@@ -111,6 +111,13 @@ namespace NeonSyndicate.Editor
                 SessionState.SetBool(Key + "Auto", false);
                 Begin();
             }
+            if (Awaiting && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                // Play Mode ended before the route did: never resume an old route in a later, ordinary Play session.
+                Awaiting = false;
+                Say("Stopped: Play Mode ended before the route finished. Press Run to start again.");
+                return;
+            }
             if (!Awaiting || !EditorApplication.isPlaying) return;
             double deadline;
             if (double.TryParse(SessionState.GetString(Key + "Deadline", "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out deadline) &&
@@ -140,6 +147,13 @@ namespace NeonSyndicate.Editor
                 return;
             }
             CrystalWarProof running = CrystalWarProof.Running;
+            if (SessionState.GetBool(Key + "Started", false) && running == null)
+            {
+                Awaiting = false;
+                Say("BLOCKED: the proof route stopped before it finished (see proof.json and the first red Console line).");
+                EditorApplication.isPlaying = false;
+                return;
+            }
             if (SessionState.GetBool(Key + "Started", false) && running != null)
             {
                 if (!running.Done) { if (_message != running.Message) Say("Running: " + running.Message); return; }

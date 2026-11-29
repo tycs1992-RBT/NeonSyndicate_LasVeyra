@@ -52,7 +52,9 @@ namespace NeonSyndicate
         public void TakeDamage(DamageInfo info)
         {
             if (_down || info.Type == DamageType.Fall || float.IsNaN(info.Amount) || info.Amount <= 0f) return;
-            if (MayBreak != null && !MayBreak(this))
+            // Only the player's own hits (a companion's carry the player as their source) wear the ward down; the keep's
+            // defenders, the police or a passing explosion never break it, and never start a siege.
+            if (!info.FromPlayer || (MayBreak != null && !MayBreak(this)))
             {
                 if (Game.Fx != null) Game.Fx.Sparks(info.Point, -info.Direction * 2f, 5);
                 return;

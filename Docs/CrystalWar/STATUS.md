@@ -22,7 +22,8 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | 4d996cf3 | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
 | 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | be681650 | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
 | 9 | Proof route: Verify Crystal War window, `VerifyCrystalWar.cmd`, `tools/verify_crystal_war.ps1` | Done | 5fb9128f | SOURCE IMPLEMENTED, the route itself NOT RUN (no Unity here); runtime 0 new compile errors, the window checked against editor stand-ins |
-| 10 | F2 War page, `[CW1]` log lines, sprint page, CLAUDE.md, RESUME_NEXT.md | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; docs only otherwise |
+| 10 | F2 War page, `[CW1]` log lines, sprint page, CLAUDE.md, RESUME_NEXT.md | Done | 65d94b2d | SOURCE IMPLEMENTED: 0 new compile errors; docs only otherwise |
+| Review | Fixes from an independent read of the runtime code (below) | Done | (this commit) | SOURCE IMPLEMENTED: 60 offline tests pass, 0 new compile errors |
 
 ## Keep budget (step 4)
 
@@ -59,9 +60,10 @@ to the loot armory's champion list so its affixes, name plate and champion loot 
 own "C" marker. TacticalTurrets stand on the corner towers (2, 3 and 2) and are rebuilt 4 seconds after one folds away
 (25 seconds after one is broken). The gear score and city tier scale all of them through the game's own pass
 (`GearScore.ScaleNewEnemies`, which scales every fighter the first time it is seen). The garrison never exceeds the
-quality level's body cap (8, 12, 18, 22). Every body, living or fallen, and every turret is removed the moment the
-fight stops (the player left, the siphon filled, the ward returned, the war was reset); a fallen body otherwise lies
-30 seconds.
+quality level's body cap (8, 12, 18, 22). Every body, living or fallen, and every turret (the wall turrets and any an
+Engineer dropped) is removed the moment the fight stops (the player left, the siphon filled, the ward returned, the war
+was reset); a fallen body otherwise lies 30 seconds. Fighters who fell, and a fallen captain, stay fallen when the same
+siege resumes; a fresh siege (after the ward returned or a choice) raises the full garrison.
 
 ## The siege (step 6)
 
@@ -71,7 +73,10 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
 - **Pause, never punish:** beyond 70 m, after a fall, in the Veil or when a story mission begins, the siege pauses (the
   book's Abandon): the garrison goes, every broken pylon stays broken and the siphon keeps its progress. Back within ten
   minutes (thirty seconds if nothing was broken yet) it resumes; otherwise the ward returns at no cost.
-- **Pylons:** only a player at the keep can break them (a shot from afar sparks off).
+- **Pylons:** only the player's own hits (a companion's count as the player's) and only at the keep break them; a shot
+  from afar, the keep's own defenders, the police or a passing explosion just spark off and never start a siege.
+- **Presence:** the keep being fought keeps the player present out to 95 m and at any height a jump or flight reaches,
+  so chasing an attacker or flying over the walls does not end the fight.
 - **Siphon:** 75 seconds of standing in the shard ring (5.4 m around the Heartshard); it waits outside the ring and
   never resets. The HUD says SIPHONING or STEP INTO THE SHARD RING.
 - **Waves:** while the ward is down and the siphon runs, OnslaughtRules paces them (build up, a 3 to 5 second peak,
@@ -120,8 +125,9 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
 - **The counterattack (one per claim in CW1):** planned 8 to 14 in-game hours after the claim, announced with a banner and
   a HUD line at least two in-game hours ahead, postponed while a story mission or another fight runs. A player at the
   keep fights it for two minutes with the same wave director, the attackers coming from outside the walls; holding it
-  adds half a day of tribute. A player who is away, or falls, loses at most a quarter of the stored tribute (the book's
-  loss cap). Either way an aftershock ward of one in-game day follows. Strains, levels and Bonds are never taken.
+  adds half a day of tribute. A short step away is forgiven: the hold timer waits and the HUD counts down ten seconds
+  (COME BACK). A player who stays away longer, or falls, loses at most a quarter of the stored tribute (the book's loss
+  cap). Either way an aftershock ward of one in-game day follows. Strains, levels and Bonds are never taken.
 - **Shatter:** one large loot burst at the plinth (two guns, three from keep level 3, Rare or better and raised by the
   gear score; four piles of money worth the daily tribute times two plus the level; the same of the keep's material),
   -35 reputation with the keep's syndicate and +20 with its rival. The keep lies in ruins for a day, then shows a
@@ -142,6 +148,31 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
 - **Evidence:** NOT RUN. The runtime part compiles offline with 0 new errors; the Editor window is outside the offline
   compile (it needs the Unity editor library), so it was compiled against small stand-ins for the editor calls it uses:
   no errors in its file. A finished route is evidence to look at, not acceptance.
+
+## Review fixes (after step 10)
+
+An independent read of the new runtime code (no Unity run) found no crash or soft-lock and these gameplay holes, all
+fixed in one commit:
+
+1. A paused and resumed siege raised the whole garrison and a new champion again (farmable): now only the survivors
+   come back (`GarrisonRecord`), and the record is forgotten when the ward returns, the choice is made or the war is
+   replaced.
+2. Pylons took anyone's damage: now only the player's hits count (`DamageInfo.FromPlayer`).
+3. A counterattack was lost the first frame the player stepped out of range: the book now forgives ten seconds away
+   (`WarClockRules.CounterattackGraceSeconds`, tested), and the keep being fought keeps the player present farther out
+   and higher up.
+4. The proof window could resume an abandoned route in a later Play session: it now forgets the route when Play Mode
+   ends early.
+5. The proof route restored the camera and the player's health only on success: every step is now guarded and an
+   interrupted route restores everything and writes a BLOCKED receipt.
+6. The wall turrets' rebuild pauses were swapped (a broken one came back fast): fixed.
+7. The "tribute raided" banner showed a wrong percentage: it now says the in-game hours lost.
+8. Turrets an Engineer dropped outlived the garrison: they are cleared with it.
+9. The ward dome's collider could close around a player standing at the plinth (after a rebuild or an F2 reset): it now
+   only becomes solid once nobody is inside.
+10. The Claim or Shatter panel could open over the phone: it now waits (the Heartshard's prompt opens it later).
+11. Smaller: a fighter is owned the moment it spawns (no stray hostile if its setup failed); the quiet lease is taken
+    again if something else released it; during any mission or quest the HUD says the war waits.
 
 ## Baseline (before any CW1 change)
 

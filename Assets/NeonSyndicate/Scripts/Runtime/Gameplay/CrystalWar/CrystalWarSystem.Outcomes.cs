@@ -110,7 +110,7 @@ namespace NeonSyndicate
             KeepView v = View(attack);
             if (v == null) return;
             ClearGarrison("a counterattack began");
-            try { _garrison = new KeepGarrison(v, transform, Game.Seed * 17 + v.Index * 104729 + Book.Revision); }
+            try { _garrison = new KeepGarrison(v, transform, Game.Seed * 17 + v.Index * 104729 + Book.Revision, null); }
             catch (System.Exception e) { Log.Exception(LogPrefix + "Counterattack " + attack, e); _garrison = null; }
             Log.Info(LogPrefix + v.Definition.title + ": counterattack under way, hold for " + Mathf.RoundToInt(WarClockRules.CounterattackSeconds) + " seconds.");
         }

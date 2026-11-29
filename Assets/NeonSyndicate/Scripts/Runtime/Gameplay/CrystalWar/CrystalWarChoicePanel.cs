@@ -24,6 +24,8 @@ namespace NeonSyndicate
         {
             if (_open || view == null || War == null || War.Book == null) return false;
             if (Game.Menus != null && (Game.Menus.IsOpen || Game.Menus.TitleOpen)) return false;
+            // Never over the phone (it does not pause): the Heartshard's prompt opens the choice once the phone is away.
+            if (Game.Phone != null && Game.Phone.IsOpen) return false;
             if (Game.State != GameState.Playing) return false;
             KeepStatus s = War.Book.Status(view.Definition.id);
             if (s == null || !s.AwaitingChoice) return false;

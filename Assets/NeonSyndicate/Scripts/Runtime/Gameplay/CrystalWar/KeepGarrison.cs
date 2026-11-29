@@ -5,6 +5,18 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
+    /// Who of a keep's garrison has fallen during its current siege, so a siege that pauses and resumes brings back only
+    /// the survivors (and no second captain). The war system keeps one per keep and forgets it when the ward returns, the
+    /// choice is made or the war is replaced; a fresh siege starts a fresh record.
+    /// </summary>
+    public sealed class GarrisonRecord
+    {
+        /// <summary>Crew posts (indexes into the garrison table, in order) whose fighter fell.</summary>
+        public readonly HashSet<int> Fallen = new HashSet<int>();
+        public bool CaptainFallen;
+    }
+
+    /// <summary>
     /// The fighters at one keep while the player fights there: the syndicate's own crew (the game's NpcController with
     /// its squad roles, cover tactics and armour plates, in the syndicate's colours), one champion captain with the
     /// keep's catalog name, the wall turrets (TacticalTurret, rebuilt on their towers after they fold away), and the
@@ -32,6 +44,8 @@ namespace NeonSyndicate
         private readonly List<CharacterBase> _beasts = new List<CharacterBase>();
         private readonly HashSet<int> _beastsCounted = new HashSet<int>();
         private readonly List<EnemyRole> _roles = new List<EnemyRole>();
+        private readonly Dictionary<NpcController, int> _slots = new Dictionary<NpcController, int>();
+        private readonly GarrisonRecord _record;
         private readonly System.Random _rand;
         private NpcController _captain;
         private Blip _captainBlip;
@@ -49,9 +63,11 @@ namespace NeonSyndicate
         public int WaveSpawned { get; private set; }
         public NpcController Captain { get { return _captain; } }
 
-        public KeepGarrison(KeepView view, Transform parent, int seed)
+        /// <summary>A garrison for a keep. record (may be null: a counterattack has no crew) remembers who fell this siege.</summary>
+        public KeepGarrison(KeepView view, Transform parent, int seed, GarrisonRecord record)
         {
             View = view;
+            _record = record;
             _def = view.Definition;
             Tag = TagPrefix + _def.id;
             _rand = new System.Random(seed);
@@ -128,21 +144,26 @@ namespace NeonSyndicate
         {
             float cap = BodyCap();
             int posts = View.Plan.Posts.Count;
+            int fallen = 0;
             for (int i = 0; i < _roles.Count && i < posts; i++)
             {
+                // A fighter who fell earlier in this siege stays fallen when it resumes.
+                if (_record != null && _record.Fallen.Contains(i)) { fallen++; continue; }
                 if (AliveBodies + 1f > cap - 1f) break;
                 Vector3 at = View.World(View.Plan.Posts[i]);
                 NpcController n = Fighter(_roles[i], at, false, true);
-                if (n != null) n.GuardAt(n.transform.position);
+                if (n == null) continue;
+                _slots[n] = i;
+                n.GuardAt(n.transform.position);
             }
-            RaiseCaptain();
+            if (_record == null || !_record.CaptainFallen) RaiseCaptain();
             _turrets = new TacticalTurret[View.Plan.TurretMounts.Count];
             _turretWait = new float[_turrets.Length];
             _turretBroken = new bool[_turrets.Length];
             for (int i = 0; i < _turrets.Length; i++) _turretWait[i] = 0.4f * i;
             if (Game.Player != null) foreach (NpcController p in _people) if (p != null && !p.IsDead) p.Attack(Game.Player);
-            Log.Info(CrystalWarSystem.LogPrefix + _def.title + ": garrison raised, " + AlivePeople + " fighters (captain " + _def.captain + "), " +
-                     _turrets.Length + " wall turrets.");
+            Log.Info(CrystalWarSystem.LogPrefix + _def.title + ": garrison raised, " + AlivePeople + " fighters (captain " + _def.captain +
+                     (_record != null && _record.CaptainFallen ? " already fell" : "") + ", " + fallen + " fell earlier this siege), " + _turrets.Length + " wall turrets.");
         }
 
         private void RaiseCaptain()
@@ -169,6 +190,10 @@ namespace NeonSyndicate
             float yaw = MathUtil.YawOf(MathUtil.Flat(View.GateWorld - p));
             NpcController n = NpcController.Spawn(p + Vector3.up * 0.05f, yaw, NpcRole.Enemy, look, -1);
             if (n == null) return null;
+            // Owned at once, so a failure in the setup below can never leave a stray hostile behind.
+            _people.Add(n);
+            Spawned++;
+            n.transform.SetParent(_root.transform, true);
             n.Persistent = true;
             n.MissionTag = Tag;
             n.DisplayName = (g != null ? g.Name : "Syndicate") + (wave ? " reinforcement" : " guard");
@@ -180,9 +205,6 @@ namespace NeonSyndicate
             n.Health.MaxHealth *= level;
             n.Health.Health = n.Health.MaxHealth;
             n.OnKilled = OnPersonKilled;
-            n.transform.SetParent(_root.transform, true);
-            _people.Add(n);
-            Spawned++;
             return n;
         }
 
@@ -190,10 +212,16 @@ namespace NeonSyndicate
         {
             Kills++;
             _freshKills++;
-            if (n == _captain && _captainBlip != null)
+            int slot;
+            if (_record != null && n != null && _slots.TryGetValue(n, out slot)) _record.Fallen.Add(slot);
+            if (n != null && n == _captain)
             {
-                Blip.Remove(_captainBlip);
-                _captainBlip = null;
+                if (_record != null) _record.CaptainFallen = true;
+                if (_captainBlip != null)
+                {
+                    Blip.Remove(_captainBlip);
+                    _captainBlip = null;
+                }
             }
         }
 
@@ -288,7 +316,12 @@ namespace NeonSyndicate
                 TacticalTurret t = _turrets[i];
                 if (t != null)
                 {
-                    if (!t.IsAlive && !_turretBroken[i]) _turretBroken[i] = true;
+                    if (!t.IsAlive && !_turretBroken[i])
+                    {
+                        // Broken by the player: its mount waits the longer pause once the wreck is gone.
+                        _turretBroken[i] = true;
+                        _turretWait[i] = TurretBrokenPause;
+                    }
                     if (!_turretsOn) { UnityEngine.Object.Destroy(t.gameObject); _turrets[i] = null; }
                     continue;
                 }
@@ -299,7 +332,8 @@ namespace NeonSyndicate
                 Vector3 outward = MathUtil.Flat(mount - View.Center);
                 _turrets[i] = TacticalTurret.Deploy(mount, MathUtil.YawOf(outward.sqrMagnitude > 0.01f ? outward : Vector3.forward), null);
                 if (_turrets[i] != null) _turrets[i].transform.SetParent(_root.transform, true);
-                _turretWait[i] = _turretBroken[i] ? TurretBrokenPause : TurretFoldPause;
+                // The next turret folds away after its battery; the fold pause applies unless it gets broken first.
+                _turretWait[i] = TurretFoldPause;
                 _turretBroken[i] = false;
             }
         }
@@ -324,6 +358,18 @@ namespace NeonSyndicate
             _beastsCounted.Clear();
             for (int i = 0; i < _turrets.Length; i++) if (_turrets[i] != null) UnityEngine.Object.Destroy(_turrets[i].gameObject);
             _turrets = new TacticalTurret[0];
+            // Turrets the crew's Engineers dropped belong to the cover system; they go with the crew (only enemy turrets exist).
+            try
+            {
+                Collider[] near = Physics.OverlapSphere(View.Center, KeepGeometry.Half + 30f, 1 << Layers.Debris, QueryTriggerInteraction.Collide);
+                foreach (Collider c in near)
+                {
+                    TacticalTurret t = c != null ? c.GetComponentInParent<TacticalTurret>() : null;
+                    if (t != null) UnityEngine.Object.Destroy(t.gameObject);
+                }
+            }
+            catch (Exception e) { Log.Exception(CrystalWarSystem.LogPrefix + "Clear engineer turrets", e); }
+            _slots.Clear();
             if (_captainBlip != null) { Blip.Remove(_captainBlip); _captainBlip = null; }
             _captain = null;
             if (_root != null) UnityEngine.Object.Destroy(_root);

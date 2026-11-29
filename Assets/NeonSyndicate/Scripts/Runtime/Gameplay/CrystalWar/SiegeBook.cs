@@ -22,6 +22,8 @@ namespace NeonSyndicate
         public bool Announced;
         public bool AttackRunning;
         public float AttackElapsed;
+        /// <summary>Seconds the player has been away from a running defense (lost at the grace).</summary>
+        public float AttackAway;
         public int Attacks;
         public float AftershockUntil;
         public float ShatteredAt;
@@ -83,6 +85,7 @@ namespace NeonSyndicate
             public bool Announced;
             public bool AttackRunning;
             public float AttackElapsed;
+            public float AttackAway;
             public bool PostponeNoted;
             public int Attacks;
             public float AftershockUntil = -1f;
@@ -160,7 +163,7 @@ namespace NeonSyndicate
                 Id = k.Id, Index = k.Index, State = k.State, Pylons = k.Pylons, PylonMask = k.PylonMask, Siphon = k.Siphon,
                 SiphonFull = k.SiphonFull, FirstSiphonDone = k.FirstSiphonDone, Suspended = k.Suspended, Level = k.Level,
                 AwaySeconds = k.Away, ClaimedAt = k.ClaimedAt, AttackAt = k.AttackAt, Announced = k.Announced,
-                AttackRunning = k.AttackRunning, AttackElapsed = k.AttackElapsed, Attacks = k.Attacks,
+                AttackRunning = k.AttackRunning, AttackElapsed = k.AttackElapsed, AttackAway = k.AttackAway, Attacks = k.Attacks,
                 AftershockUntil = k.AftershockUntil, ShatteredAt = k.ShatteredAt, TributeDays = k.TributeDays
             };
         }
@@ -256,6 +259,7 @@ namespace NeonSyndicate
             k.TributeFullNoted = false;
             k.AttackRunning = false;
             k.AttackElapsed = 0f;
+            k.AttackAway = 0f;
             k.Announced = false;
             k.PostponeNoted = false;
             if (choice == SiegeChoice.Claim)
@@ -354,9 +358,12 @@ namespace NeonSyndicate
             {
                 if (!here)
                 {
-                    Resolve(k, false, now, events);
+                    // A short step away (chasing an attacker, a dodge through the Veil) is forgiven; a long one loses the defense.
+                    k.AttackAway += dtSeconds;
+                    if (k.AttackAway >= WarClockRules.CounterattackGraceSeconds) Resolve(k, false, now, events);
                     return;
                 }
+                k.AttackAway = 0f;
                 k.AttackElapsed += dtSeconds;
                 if (k.AttackElapsed >= WarClockRules.CounterattackSeconds) Resolve(k, true, now, events);
                 return;
@@ -388,6 +395,7 @@ namespace NeonSyndicate
             {
                 k.AttackRunning = true;
                 k.AttackElapsed = 0f;
+                k.AttackAway = 0f;
                 Changed();
                 Add(events, WarEventKind.AttackStarted, k.Id, 0f);
             }
@@ -414,6 +422,7 @@ namespace NeonSyndicate
             }
             k.AttackRunning = false;
             k.AttackElapsed = 0f;
+            k.AttackAway = 0f;
             k.Attacks++;
             k.Announced = false;
             k.PostponeNoted = false;
@@ -542,6 +551,7 @@ namespace NeonSyndicate
             if (k == null || k.State != SiegeState.Claimed || k.AttackRunning || ActiveSiege != null || OtherAttack(k)) return false;
             k.AttackRunning = true;
             k.AttackElapsed = 0f;
+            k.AttackAway = 0f;
             k.Announced = true;
             Changed();
             return true;

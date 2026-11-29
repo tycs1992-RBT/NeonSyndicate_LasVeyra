@@ -321,6 +321,31 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void AShortStepAwayFromADefenseIsForgivenALongOneLosesIt()
+        {
+            SiegeBook b = Book();
+            ClaimAt(b, Void, 0f);
+            for (int h = 0; h <= 6; h++) b.Tick(1f, h, null, false, null);
+            float attack = Announce(b, Void);
+            b.Tick(0f, attack, Void, false, null);
+            Assert.That(b.Status(Void).AttackRunning, Is.True);
+            List<WarEvent> events = new List<WarEvent>();
+            for (int i = 0; i < 9; i++) b.Tick(1f, attack, null, false, events);
+            Assert.That(b.Status(Void).AttackRunning, Is.True, "nine seconds away is inside the grace");
+            Assert.That(b.Status(Void).AttackAway, Is.EqualTo(9f).Within(1e-3f));
+            float held = b.Status(Void).AttackElapsed;
+            b.Tick(1f, attack, Void, false, events);
+            Assert.That(b.Status(Void).AttackAway, Is.EqualTo(0f), "coming back clears the grace");
+            Assert.That(b.Status(Void).AttackElapsed, Is.GreaterThan(held), "the hold timer only runs at the keep");
+            float stored = b.Status(Void).TributeDays;
+            for (int i = 0; i < (int)WarClockRules.CounterattackGraceSeconds; i++) b.Tick(1f, attack, null, false, events);
+            Assert.That(b.Status(Void).AttackRunning, Is.False);
+            WarEvent lost = events.Find(e => e.Kind == WarEventKind.AttackLost);
+            Assert.That(lost.KeepId, Is.EqualTo(Void));
+            Assert.That(b.Status(Void).TributeDays, Is.EqualTo(stored * (1f - WarClockRules.LossCap)).Within(1e-3f), "at most a quarter");
+        }
+
+        [Test]
         public void LeavingOrFallingDuringADefenseLosesItWithTheCap()
         {
             SiegeBook b = Book();

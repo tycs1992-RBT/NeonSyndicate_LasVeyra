@@ -38,6 +38,8 @@ namespace NeonSyndicate
         private TextMesh _label;
         private Blip _blip;
         private Material _ringMaterial, _ringHot;
+        private SphereCollider _domeCollider;
+        private bool _domeWanted;
         private bool _ringLit;
         private float _phase;
         private KeepStatus _shown;
@@ -212,8 +214,8 @@ namespace NeonSyndicate
             MeshBuilder dome = new MeshBuilder(1);
             KeepGeometry.BuildDome(dome);
             Renderer(_dome.transform, "Veil", Track(dome.ToMesh("Ward dome")), KeepLook.Veil(glow, 0.16f), Vector3.zero, false);
-            SphereCollider ward = _dome.AddComponent<SphereCollider>();
-            ward.radius = KeepGeometry.DomeRadius;
+            _domeCollider = _dome.AddComponent<SphereCollider>();
+            _domeCollider.radius = KeepGeometry.DomeRadius;
             Colliders++;
             MeshBuilder obelisk = new MeshBuilder(2);
             KeepGeometry.BuildPylon(obelisk);
@@ -320,6 +322,8 @@ namespace NeonSyndicate
             bool whole = s.State != SiegeState.Shattered && s.State != SiegeState.Rebuilding;
             bool claimed = s.State == SiegeState.Claimed;
             if (_dome != null) _dome.SetActive(wardUp);
+            // The dome's collider only closes once nobody is inside it (see Tick), so a ward that returns never traps the player.
+            _domeWanted = wardUp;
             for (int i = 0; i < _pylons.Count; i++)
             {
                 bool down = !wardUp || s.PylonDown(i);
@@ -372,6 +376,13 @@ namespace NeonSyndicate
             if (Root.activeSelf != visible) Root.SetActive(visible);
             if (_blip != null) _blip.Visible = visible;
             if (!visible) return;
+            if (_domeCollider != null)
+            {
+                float clear = KeepGeometry.DomeRadius + 0.8f;
+                bool inside = (player - Center).sqrMagnitude < clear * clear;
+                bool solid = _domeWanted && !inside;
+                if (_domeCollider.enabled != solid) _domeCollider.enabled = solid;
+            }
             _phase += dt;
             if (_core != null) _core.localRotation = QMath.AY(_phase * 24f) * QMath.AX(Mathf.Sin(_phase * 0.6f) * 12f);
             if (_orbit != null) _orbit.localRotation = QMath.AY(-_phase * 14f) * QMath.AZ(18f);

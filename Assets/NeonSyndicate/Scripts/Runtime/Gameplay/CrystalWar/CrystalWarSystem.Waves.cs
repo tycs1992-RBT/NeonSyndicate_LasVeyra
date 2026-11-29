@@ -116,8 +116,9 @@ namespace NeonSyndicate
         {
             string fight = Book.ActiveSiege ?? Book.ActiveAttack;
             string owner = fight != null ? KeepGarrison.TagPrefix + fight : null;
-            if (owner == _quietOwner) return;
-            ReleaseQuiet();
+            // Re-acquired if something else released every lease (the F2 Encounters page can).
+            if (owner == _quietOwner && (owner == null || LocalQuiet.Holds(owner))) return;
+            if (owner != _quietOwner) ReleaseQuiet();
             KeepView v = fight != null ? View(fight) : null;
             if (v == null) return;
             LocalQuiet.AcquireAdmission(owner, v.Center, QuietRadius);

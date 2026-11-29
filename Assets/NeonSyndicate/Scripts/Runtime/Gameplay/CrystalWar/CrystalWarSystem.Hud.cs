@@ -47,7 +47,8 @@ namespace NeonSyndicate
             switch (s.State)
             {
                 case SiegeState.Dormant:
-                    UIKit.Text(row, "Ward up. Come closer and the siege begins.", 18, Color.white, TextAnchor.MiddleLeft);
+                    UIKit.Text(row, StoryMission ? "Ward up. Finish the current mission or quest first: the war waits." :
+                                    (WarOpen ? "Ward up. Come closer and the siege begins." : "Ward up. The war opens after the prologue."), 18, Color.white, TextAnchor.MiddleLeft);
                     break;
                 case SiegeState.Alerted:
                     DrawPylons(row, s, glow);
@@ -62,7 +63,9 @@ namespace NeonSyndicate
                     {
                         float share = Mathf.Clamp01(s.AttackElapsed / WarClockRules.CounterattackSeconds);
                         int left = Mathf.CeilToInt(WarClockRules.CounterattackSeconds - s.AttackElapsed);
-                        UIKit.Text(new Rect(row.x, row.y, 180f, row.height), "HOLD THE KEEP " + left / 60 + ":" + (left % 60).ToString("00"), 18, UIKit.Pink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                        string hold = s.AttackAway > 0f ? "COME BACK: " + Mathf.CeilToInt(WarClockRules.CounterattackGraceSeconds - s.AttackAway) + " s"
+                                                        : "HOLD THE KEEP " + left / 60 + ":" + (left % 60).ToString("00");
+                        UIKit.Text(new Rect(row.x, row.y, 180f, row.height), hold, 18, s.AttackAway > 0f ? UIKit.Gold : UIKit.Pink, TextAnchor.MiddleLeft, FontStyle.Bold);
                         UIKit.Bar(new Rect(row.x + 190f, row.y + 9f, row.width - 340f, 12f), share, KeepLook.Malik, new Color(0f, 0f, 0f, 0.6f));
                         DrawWave(new Rect(row.xMax - 140f, row.y, 140f, row.height));
                     }

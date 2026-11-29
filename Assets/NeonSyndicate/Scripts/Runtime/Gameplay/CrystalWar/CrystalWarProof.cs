@@ -62,6 +62,9 @@ namespace NeonSyndicate
         private string _folder;
         private bool _wasInvulnerable;
         private bool _hudHidden;
+        private bool _changedHealth;
+        private bool _changedHud;
+        private bool _restored;
 
         public static void ResetStatics()
         {
@@ -108,8 +111,9 @@ namespace NeonSyndicate
             {
                 _wasInvulnerable = player.Health.Invulnerable;
                 player.Health.Invulnerable = true;
+                _changedHealth = true;
             }
-            if (Game.Hud != null) { _hudHidden = Game.Hud.Hidden; Game.Hud.Hidden = false; }
+            if (Game.Hud != null) { _hudHidden = Game.Hud.Hidden; Game.Hud.Hidden = false; _changedHud = true; }
             foreach (KeepDefinition d in war.Catalog.keeps)
             {
                 ProofKeep pk = new ProofKeep { id = d.id, title = d.title, note = war.KeepNote(d.id) };
@@ -121,33 +125,48 @@ namespace NeonSyndicate
                 pk.z = v.Origin.z;
                 pk.triangles = v.Triangles;
                 pk.colliders = v.Colliders;
+                string id = d.id;
                 Message = d.title + ": before.";
-                war.DebugTravel(d.id, true);
+                Step(d.title + " travel", delegate { return war.DebugTravel(id, true); });
                 Vantage(v, false);
                 yield return Settle(2f);
-                yield return Capture(war, d.id, "before", pk);
+                yield return Capture(war, id, "before", pk);
                 Message = d.title + ": ward down.";
-                war.DebugDropWard(d.id);
+                Step(d.title + " drop the ward", delegate { return war.DebugDropWard(id); });
                 if (war.Garrison != null && war.Garrison.View == v) pk.garrisonRaised = war.Garrison.Spawned;
                 yield return Settle(1.5f);
-                yield return Capture(war, d.id, "ward_down", pk);
+                yield return Capture(war, id, "ward_down", pk);
                 Message = d.title + ": siphon.";
-                war.DebugStartSiphon(d.id);
+                Step(d.title + " start the siphon", delegate { return war.DebugStartSiphon(id); });
                 Vantage(v, true);
                 yield return Settle(5f);
-                yield return Capture(war, d.id, "siphon", pk);
+                yield return Capture(war, id, "siphon", pk);
                 Message = d.title + ": claimed.";
-                war.DebugFinishSiege(d.id, false);
-                war.DebugChoose(d.id, SiegeChoice.Claim);
+                Step(d.title + " finish the siege", delegate { return war.DebugFinishSiege(id, false); });
+                Step(d.title + " claim", delegate { return war.DebugChoose(id, SiegeChoice.Claim); });
                 Vantage(v, false);
                 yield return Settle(2f);
-                yield return Capture(war, d.id, "claimed", pk);
+                yield return Capture(war, id, "claimed", pk);
             }
             int expected = 0;
             foreach (ProofKeep k in Receipt.keeps) if (k.placed) expected += 4;
             if (expected == 0) Receipt.blockers.Add("No keep stands in this world.");
             if (Receipt.captures.Count < expected) Receipt.blockers.Add("Only " + Receipt.captures.Count + " of " + expected + " pictures were captured.");
             Finish(Receipt.blockers.Count == 0 ? "RUN: " + Receipt.captures.Count + " pictures of " + (expected / 4) + " keeps." : "BLOCKED: " + string.Join(" ", Receipt.blockers.ToArray()));
+        }
+
+        /// <summary>One scripted request; a refusal or an error is written down as a blocker and the route goes on.</summary>
+        private void Step(string what, Func<bool> request)
+        {
+            try
+            {
+                if (!request()) Receipt.blockers.Add(what + ": the war refused it.");
+            }
+            catch (Exception e)
+            {
+                Receipt.blockers.Add(what + ": " + e.Message);
+                Log.Exception(CrystalWarSystem.LogPrefix + "Proof step " + what, e);
+            }
         }
 
         /// <summary>A fixed camera outside the walls, on the gate's side and a little to the left; closer for the siphon.</summary>
@@ -191,12 +210,24 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>Puts back the camera, the player's health rule and the HUD, whatever happened (called once).</summary>
+        private void Restore()
+        {
+            if (_restored) return;
+            _restored = true;
+            try
+            {
+                if (Game.Cam != null) Game.Cam.ClearCinematic();
+                PlayerController player = Game.Player;
+                if (player != null && player.Health != null && _changedHealth) player.Health.Invulnerable = _wasInvulnerable;
+                if (Game.Hud != null && _changedHud) Game.Hud.Hidden = _hudHidden;
+            }
+            catch (Exception e) { Log.Exception(CrystalWarSystem.LogPrefix + "Proof restore", e); }
+        }
+
         private void Finish(string summary)
         {
-            if (Game.Cam != null) Game.Cam.ClearCinematic();
-            PlayerController player = Game.Player;
-            if (player != null && player.Health != null) player.Health.Invulnerable = _wasInvulnerable;
-            if (Game.Hud != null) Game.Hud.Hidden = _hudHidden;
+            Restore();
             Receipt.finishedUtc = DateTime.UtcNow.ToString("o");
             Receipt.summary = summary;
             Receipt.result = Receipt.blockers.Count == 0 ? "RUN" : "BLOCKED";
@@ -210,6 +241,13 @@ namespace NeonSyndicate
 
         private void OnDestroy()
         {
+            // Interrupted (Play Mode stopped, the world reloaded, an error stopped the route): put everything back and say so.
+            if (!Done && Receipt != null)
+            {
+                Receipt.blockers.Add("The route was interrupted before it finished.");
+                Finish("BLOCKED: the route was interrupted before it finished.");
+            }
+            else Restore();
             Application.logMessageReceived -= ObserveLog;
             if (Running == this) Running = null;
         }

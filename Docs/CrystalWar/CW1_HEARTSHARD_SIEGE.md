@@ -97,8 +97,8 @@ every connection uses an existing event, registry or partial. Every edit is the 
    crystal; the last one drops the dome with a loud crack and a banner "THE WARD IS DOWN".
 6. **Siphon:** stand in the glowing ring around the Heartshard. The HUD says SIPHONING with a bar; step out and it says
    STEP INTO THE SHARD RING and the bar stops (it never goes back). Waves come in rhythm (WAVE 1, a short PEAK, then a
-   LULL of about half a minute). Walk 70 m away: the siege pauses with a note and the fighters vanish; come back and it
-   resumes with the pylons still broken.
+   LULL of about half a minute). Walk about 100 m away: the siege pauses with a note and the fighters vanish; come back
+   and it resumes with the pylons still broken and only the guards you did not kill (no second captain).
 7. **Choose:** when the bar fills, the Claim or Shatter panel opens and the game pauses. Check both columns read
    clearly, then Claim. The banners and beacon turn cyan, the map marker turns cyan, and a gun was added to your
    backpack (first siphon only). Repeat at Anchorhold and choose Shatter: guns, money and material burst out, the
@@ -109,7 +109,8 @@ every connection uses an existing event, registry or partial. Every edit is the 
    grant Overclock and Event Horizon and check each looks and sounds different (blue surge into you, energy bar jumps;
    a black and violet singularity that drags enemies in for three seconds, then throws them).
 9. **Counterattack and saves:** at the claimed keep, F2 > War > Start counterattack: hold for two minutes against waves
-   from outside the walls; "KEEP HELD" should follow. Save, quit to the title, load: the keep is still yours, the Strain
+   from outside the walls; "KEEP HELD" should follow. Step far out briefly: the HUD counts down COME BACK from ten
+   seconds and the defense goes on if you return in time. Save, quit to the title, load: the keep is still yours, the Strain
    still socketed. An old save (from before this sprint) must load with every keep fresh.
 10. **Proof route:** with Unity closed, double-click `VerifyCrystalWar.cmd`. Unity should open, enter Play Mode, visit
     each keep and leave pictures and `proof.json` in `UserCaptures/CrystalWarProof/<time>/`. Send the folder (or the
@@ -124,6 +125,8 @@ every connection uses an existing event, registry or partial. Every edit is the 
   stand-ins for the editor calls it uses, so a real mismatch can still show up in Unity.
 - **Keep placement** depends on the real ground of the current world. If a plot near the anchors is not flat and clear
   the keep is skipped (never forced); the anchors may need moving in the catalog after the first Unity run.
+- **The war waits during any mission or quest** run by the mission system (guild quests and contracts too), not only
+  during story missions: no siege begins and a running one pauses, at no cost.
 - **The garrison** fights as hostile crew in the syndicate's colours. Gunfire near civilians can still be reported by a
   witness as usual; keeps stand on the outskirts, so this should be rare.
 - **The Event Horizon pull** uses the game's knockdowns (enemies are thrown down and dragged); how strong it feels, and

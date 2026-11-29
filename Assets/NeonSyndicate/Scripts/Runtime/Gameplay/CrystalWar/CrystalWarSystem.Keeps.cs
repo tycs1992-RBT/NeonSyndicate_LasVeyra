@@ -13,6 +13,9 @@ namespace NeonSyndicate
     {
         /// <summary>The player is at a keep inside this distance of its centre (the book's presence).</summary>
         public const float WarRadius = 70f;
+        /// <summary>The keep being fought keeps the player present this much farther out, and at any height a jump or flight reaches.</summary>
+        public const float FightMargin = 25f;
+        public const float FightHeight = 120f;
 
         private KeepLook _look;
         private readonly List<KeepView> _views = new List<KeepView>();
@@ -112,8 +115,14 @@ namespace NeonSyndicate
         {
             if (Game.Player == null || Game.Player.IsDead || (Game.Inner != null && Game.Inner.IsInner)) return null;
             Vector3 p = Game.PlayerPosition;
+            string fight = Book != null ? (Book.ActiveSiege ?? Book.ActiveAttack) : null;
             foreach (KeepView v in _views)
-                if (MathUtil.FlatSqrDistance(p, v.Origin) < WarRadius * WarRadius && Mathf.Abs(p.y - v.Origin.y) < 40f) return v.Definition.id;
+            {
+                // Hysteresis: chasing an attacker a little past the radius, or flying over the keep, does not leave the fight.
+                bool fought = fight != null && v.Definition.id == fight;
+                float r = fought ? WarRadius + FightMargin : WarRadius;
+                if (MathUtil.FlatSqrDistance(p, v.Origin) < r * r && Mathf.Abs(p.y - v.Origin.y) < (fought ? FightHeight : 40f)) return v.Definition.id;
+            }
             return null;
         }
 

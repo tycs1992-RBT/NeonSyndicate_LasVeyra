@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonSyndicate
@@ -12,6 +13,8 @@ namespace NeonSyndicate
     public sealed partial class CrystalWarSystem
     {
         private KeepGarrison _garrison;
+        /// <summary>Who fell in each keep's current siege (a resumed siege raises only the survivors).</summary>
+        private readonly Dictionary<string, GarrisonRecord> _records = new Dictionary<string, GarrisonRecord>(StringComparer.Ordinal);
 
         /// <summary>The fighters at the keep being fought, or null.</summary>
         public KeepGarrison Garrison { get { return _garrison; } }
@@ -23,7 +26,13 @@ namespace NeonSyndicate
             ClearGarrison("another keep's fight began");
             try
             {
-                _garrison = new KeepGarrison(view, transform, Game.Seed * 31 + view.Index * 7919 + Book.Revision);
+                GarrisonRecord record;
+                if (!_records.TryGetValue(view.Definition.id, out record))
+                {
+                    record = new GarrisonRecord();
+                    _records[view.Definition.id] = record;
+                }
+                _garrison = new KeepGarrison(view, transform, Game.Seed * 31 + view.Index * 7919 + Book.Revision, record);
                 _garrison.Raise();
             }
             catch (Exception e)
@@ -31,6 +40,12 @@ namespace NeonSyndicate
                 Log.Exception(LogPrefix + "Garrison " + view.Definition.id, e);
                 ClearGarrison("it failed to raise");
             }
+        }
+
+        /// <summary>The siege at this keep is over (the ward returned, the choice was made): its next siege starts with a full garrison.</summary>
+        private void ForgetGarrison(string id)
+        {
+            if (id != null) _records.Remove(id);
         }
 
         private void ClearGarrison(string why)

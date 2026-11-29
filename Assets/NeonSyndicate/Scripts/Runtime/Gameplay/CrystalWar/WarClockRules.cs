@@ -27,6 +27,8 @@ namespace NeonSyndicate
         public const float DefendBonusDays = 0.5f;
         /// <summary>A counterattack lasts this many seconds of active play at the keep.</summary>
         public const float CounterattackSeconds = 120f;
+        /// <summary>A defense waits this long (active play seconds) for a player who stepped away before it counts as lost.</summary>
+        public const float CounterattackGraceSeconds = 10f;
         /// <summary>A shattered keep lies in ruins for one in-game day, then the syndicate starts rebuilding.</summary>
         public const float RuinHours = 24f;
         /// <summary>A shattered keep is whole again seven in-game days after the Shatter.</summary>

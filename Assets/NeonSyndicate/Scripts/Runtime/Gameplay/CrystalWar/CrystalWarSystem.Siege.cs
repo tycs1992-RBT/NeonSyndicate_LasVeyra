@@ -44,7 +44,7 @@ namespace NeonSyndicate
             string active = Book.ActiveSiege;
             if (active != null && (presentAt != active || StoryMission))
             {
-                PauseSiege(active, StoryMission ? "a story mission began" : "you left the keep");
+                PauseSiege(active, StoryMission ? "a mission or quest began" : "you left the keep");
                 active = null;
             }
             KeepView here = presentAt != null ? View(presentAt) : null;
@@ -83,6 +83,8 @@ namespace NeonSyndicate
             KeepStatus before = Book.Status(id);
             if (before == null || !Book.Begin(id, WarOpen, StoryMission)) return false;
             bool resumed = before.State != SiegeState.Dormant;
+            // A fresh siege starts with the full garrison; a resumed one brings back only those still standing.
+            if (!resumed) ForgetGarrison(id);
             Color glow = KeepLook.Glow(view.Family);
             if (resumed) Banner("SIEGE RESUMED", view.Definition.title + ": everything you broke is still broken.", glow, 5f);
             else Banner(view.Definition.title.ToUpperInvariant() + " ALERTED",
@@ -155,6 +157,7 @@ namespace NeonSyndicate
             string id = view.Definition.id;
             KeepStatus before = Book.Status(id);
             if (before == null || !Book.Choose(id, choice, NowHours)) return false;
+            ForgetGarrison(id);
             Log.Info(LogPrefix + view.Definition.title + ": " + (choice == SiegeChoice.Claim ? "claimed." : "shattered."));
             try { ApplyChoice(view, choice, before); }
             catch (System.Exception e) { Log.Exception(LogPrefix + "Choice outcome", e); }

@@ -27,7 +27,7 @@ namespace NeonSyndicate
         private void OnWarReplaced()
         {
             Part("Reset siege", ResetSiege);
-            Part("Clear garrison", delegate { ClearGarrison("the war was replaced"); });
+            Part("Clear garrison", delegate { ClearGarrison("the war was replaced"); _records.Clear(); });
             Part("Refresh keeps", delegate { RefreshViews(true); });
         }
 
@@ -59,7 +59,11 @@ namespace NeonSyndicate
                 float dt = Time.deltaTime;
                 string present = PresentAt();
                 Book.Tick(dt, NowHours, present, StoryMission, _events);
-                for (int i = 0; i < _events.Count; i++) ShowEvent(_events[i]);
+                for (int i = 0; i < _events.Count; i++)
+                {
+                    if (_events[i].Kind == WarEventKind.WardReturned) ForgetGarrison(_events[i].KeepId);
+                    ShowEvent(_events[i]);
+                }
                 TickSiege(dt, present);
                 TickCounterattack();
                 TickWaves(dt);
@@ -104,7 +108,8 @@ namespace NeonSyndicate
                     Banner("KEEP HELD", title + " is still yours. The aftershock ward keeps the next attack away for a day.", UIKit.Cyan, 6f);
                     break;
                 case WarEventKind.AttackLost:
-                    Banner("TRIBUTE RAIDED", "The syndicate took " + Mathf.RoundToInt(e.TributeDaysLost * 100f / 3f) + " percent of the stored tribute at " + title + " (never more than a quarter). Your Strains and levels are safe.", UIKit.Gold, 7f);
+                    Banner("TRIBUTE RAIDED", "The syndicate took " + Mathf.RoundToInt(e.TributeDaysLost * 24f) + " in-game hours of the tribute stored at " + title +
+                           " (a quarter of it, never more). Your Strains and levels are safe.", UIKit.Gold, 7f);
                     break;
                 case WarEventKind.RebuildStarted:
                     Note(title + ": the syndicate is rebuilding its keep.", 4f);
