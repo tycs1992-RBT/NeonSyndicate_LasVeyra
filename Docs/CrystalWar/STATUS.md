@@ -21,7 +21,7 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | (this commit) | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
 | 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
 | 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
-| 9 | Proof route (NOT RUN) | Not started | | |
+| 9 | Proof route: Verify Crystal War window, `VerifyCrystalWar.cmd`, `tools/verify_crystal_war.ps1` | Done | (this commit) | SOURCE IMPLEMENTED, the route itself NOT RUN (no Unity here); runtime 0 new compile errors, the window checked against editor stand-ins |
 | 10 | F2 War page, `[CW1]` log lines, docs | Not started | | |
 
 ## Keep budget (step 4)
@@ -126,6 +126,22 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
   gear score; four piles of money worth the daily tribute times two plus the level; the same of the keep's material),
   -35 reputation with the keep's syndicate and +20 with its rival. The keep lies in ruins for a day, then shows a
   rebuilding scaffold, and stands again after seven in-game days, a level stronger.
+
+## Proof route (step 9, NOT RUN)
+
+- **How to run it:** double-click `VerifyCrystalWar.cmd` at the repository root (it runs `tools/verify_crystal_war.ps1`,
+  which finds Unity 6000.3.16f1 the same way the Fantasy launcher does and opens the project with
+  `-executeMethod NeonSyndicate.Editor.CrystalWarProofWindow.OpenFromCommandLine`), or in an open editor choose
+  Neon Syndicate > Acceptance > Verify Crystal War and press Run.
+- **What it does:** backs up every save file to `UserBackups/CrystalWarProof/<timestamp>/`, opens the game scene,
+  enters Play Mode, starts Free Roam, and runs `CrystalWarProof`: for each keep that stands in this world, four Game
+  view pictures from a fixed spot outside the walls (before, ward down, siphon with the HUD bar, claimed), driving the
+  siege with the war's debug requests while the player is kept unharmed. Then it writes `proof.json` (keeps, positions,
+  triangles, colliders, the book's state after each step, every picture, observed Console errors) and stops Play Mode.
+  Output: `UserCaptures/CrystalWarProof/<timestamp>/` (git-ignored). The route never saves the game.
+- **Evidence:** NOT RUN. The runtime part compiles offline with 0 new errors; the Editor window is outside the offline
+  compile (it needs the Unity editor library), so it was compiled against small stand-ins for the editor calls it uses:
+  no errors in its file. A finished route is evidence to look at, not acceptance.
 
 ## Baseline (before any CW1 change)
 
