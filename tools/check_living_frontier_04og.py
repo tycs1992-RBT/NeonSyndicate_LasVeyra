@@ -45,7 +45,7 @@ def main():
   else:assets_ok &= before(path)==(ROOT/path).read_bytes()
  check('Every pre-existing non-source asset, GUID, scene, material and reference retains accepted bytes',assets_ok and metadata_ok)
  check('Inherited quest edits only append revision 6 eligibility; IDs, stages and payments unchanged',quest_ok)
- check('Saved schema keeps the exact original prefix plus the two historically verified append-only blocks',verify_saved_prefix_l2(ROOT))
+ check('Saved schema keeps the exact original prefix plus the historically verified append-only blocks',verify_saved_prefix_l2(ROOT))
  world=text('World/CityLayout.Frontier04OG.cs')
  check('Structural collision is explicitly selected in isolated revision 6 or H1 revision 7',all(s in world for s in ['if(!L.Frontier04OG)return;','Revision04O!=CityRevision04O.Legacy04N','CityRevision04O.LivingFrontier04OG','WalkSpan04OE','EmitWildMesh04OC']) and 'lasveyra_frontier04og_save_' in text('Gameplay/SaveSystem.cs'))
  check('Title loading admits a frontier-only save bank','SaveSystem.AnyExists(6)' in text('UI/MenuSystem.cs'))

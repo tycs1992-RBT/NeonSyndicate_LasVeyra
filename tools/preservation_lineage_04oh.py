@@ -4,7 +4,9 @@ import subprocess
 from pathlib import Path
 
 
-REVIEW_ANCHOR = '6d5ca2cafa7dbff4f482aea3a0b57915df798a17'
+# Owner decision 2026-11-28 (CW1 Crystal War, decision A) appended one SaveData freeze entry: the anchor moved from
+# 6d5ca2ca to the CW1 commit that carries it. Every other record still names its original reviewed commit.
+REVIEW_ANCHOR = 'f6f79f32f9f99b38ca2ebbbfff580d5d9c9e31fa'
 PREFIX = 'Assets/NeonSyndicate/'
 # These nine versions were inspected against 721c1238 during the owner's L1 CI investigation.
 # Future edits must get their own review, not a broad OWNERS exemption.
@@ -42,9 +44,9 @@ REVIEWED = {
         'fb92d15a3131959e127ee2dc8274760b9a7d4d679a389ce6d2de2886759593f9',
         'Existing refusal to open the Veil inside generated interiors.'),
     PREFIX + 'Tests/EditMode/SaveDataTests.cs': (
-        '89644e85aa9b3270d2755ceab5f12a1ebe88e49c',
-        '545816b39d74ce31d45fd4aaa7673280ca501644264aa120ecfc2e8000ba117d',
-        'Existing freeze list appends Interiors and Wilds; no previous field removed.'),
+        'f6f79f32f9f99b38ca2ebbbfff580d5d9c9e31fa',
+        'ba7ecfa871c6b8ca99934ab6aeb75b34985cd77c14c115d96e1bba5a8514b260',
+        'Existing freeze list appends Interiors, Wilds and CrystalWar (CW1 owner decision A); no previous field removed.'),
 }
 
 

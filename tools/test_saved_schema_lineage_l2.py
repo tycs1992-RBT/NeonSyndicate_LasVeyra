@@ -22,7 +22,7 @@ class SavedPrefixTests(unittest.TestCase):
     def test_future_append_is_not_implicitly_approved(self):
         changed=self.new.replace(policy.APPENDS[1],policy.APPENDS[1]+b'        public int NewReward;\n');self.assertFalse(policy.exact_append_only(self.old,self.new,changed))
     def test_missing_reordered_or_duplicate_reviewed_block_fails(self):
-        a,b=policy.APPENDS
+        a,b=policy.APPENDS[0],policy.APPENDS[1]
         for changed in [self.new.replace(a,b''),self.new.replace(a,a+a),self.new.replace(a,b'').replace(b,b+a)]:self.assertFalse(policy.exact_append_only(self.old,self.new,changed))
     def test_forging_new_reviewed_bytes_cannot_bypass_fixed_digest(self):
         changed=self.new+b'// unreviewed\n';self.assertFalse(policy.exact_append_only(self.old,changed,changed))
