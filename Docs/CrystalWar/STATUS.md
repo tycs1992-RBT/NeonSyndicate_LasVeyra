@@ -23,7 +23,21 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | be681650 | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
 | 9 | Proof route: Verify Crystal War window, `VerifyCrystalWar.cmd`, `tools/verify_crystal_war.ps1` | Done | 5fb9128f | SOURCE IMPLEMENTED, the route itself NOT RUN (no Unity here); runtime 0 new compile errors, the window checked against editor stand-ins |
 | 10 | F2 War page, `[CW1]` log lines, sprint page, CLAUDE.md, RESUME_NEXT.md | Done | 65d94b2d | SOURCE IMPLEMENTED: 0 new compile errors; docs only otherwise |
-| Review | Fixes from an independent read of the runtime code (below) | Done | (this commit) | SOURCE IMPLEMENTED: 60 offline tests pass, 0 new compile errors |
+| Review | Fixes from an independent read of the runtime code (below) | Done | 14d99720 | SOURCE IMPLEMENTED: 60 offline tests pass, 0 new compile errors |
+
+## Checks at the end of the sprint
+
+- **Local copy of both CI workflows** on the committed tree of every step: every command passed (62 of 62, the CW1
+  guard added to the 60 of the baseline, plus its regression tests).
+- **check_living_cast_h8s.py** (not part of CI): 46 of 51, one better than the baseline's 45. The five failures are the
+  same inherited ones (Game.cs, PlayerCamera.cs, HumanoidPose.cs, ImportedVisual04OD.cs differ from `ae5003fc`, and the
+  earlier art commits' Git LFS check); SaveSystem.cs now passes as a pinned owner decision.
+- **Managed reference compile:** 48 errors in the baseline commit and 48 in the working tree, 0 introduced.
+- **Offline tests:** 60 of 60 pass (the Unity-only data and trigger tests and the JsonUtility test wait for Unity's
+  Test Runner).
+- **GitHub CI:** both workflows passed on every CW1 push from step 3 to step 10 (`65d94b2d`); the step 2 push failed (a
+  guard saw the new files before they were wired in) and was fixed in step 3. The results for the review-fix commit and
+  this ledger commit are in the sprint's final report.
 
 ## Keep budget (step 4)
 
