@@ -107,10 +107,10 @@ namespace NeonSyndicate
             foreach (KeepView v in _views) v.Tick(dt, viewer, player, visible);
         }
 
-        /// <summary>The keep the player stands at (within its war radius, alive and in this layer of the world), or null.</summary>
+        /// <summary>The keep the player stands at (within its war radius, alive, outside the Veil, on its level of the world), or null.</summary>
         private string PresentAt()
         {
-            if (Game.Player == null || Game.Player.IsDead) return null;
+            if (Game.Player == null || Game.Player.IsDead || (Game.Inner != null && Game.Inner.IsInner)) return null;
             Vector3 p = Game.PlayerPosition;
             foreach (KeepView v in _views)
                 if (MathUtil.FlatSqrDistance(p, v.Origin) < WarRadius * WarRadius && Mathf.Abs(p.y - v.Origin.y) < 40f) return v.Definition.id;
@@ -142,6 +142,8 @@ namespace NeonSyndicate
         {
             if (Book == null || pylon == null || pylon.Keep == null) return false;
             string id = pylon.Keep.Definition.id;
+            // Only a player at the keep (inside its war radius) can break its ward; a shot from afar just sparks.
+            if (_presentAt != id) return false;
             KeepStatus s = Book.Status(id);
             if (s.State == SiegeState.Dormant || (s.Suspended && SiegeBook.IsOpenState(s.State, s.SiphonFull)))
             {

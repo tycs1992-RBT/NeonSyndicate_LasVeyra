@@ -15,17 +15,23 @@ namespace NeonSyndicate
         private void InitParts()
         {
             Part("Keeps", InitKeeps);
+            Part("Siege", InitSiege);
+            Part("HUD", delegate { HudOverlays.Register(HudKey, DrawHud); });
         }
 
         /// <summary>The book was replaced (new game, load, reset): every view shows the new state.</summary>
         private void OnWarReplaced()
         {
+            Part("Reset siege", ResetSiege);
             Part("Clear garrison", delegate { ClearGarrison("the war was replaced"); });
             Part("Refresh keeps", delegate { RefreshViews(true); });
         }
 
         private void DisposeParts()
         {
+            Part("HUD", delegate { HudOverlays.Unregister(HudKey); });
+            Part("Reset siege", ResetSiege);
+            Part("Release player", delegate { HookPlayer(null); });
             Part("Clear garrison", delegate { ClearGarrison("the war closed"); });
             Part("Dispose keeps", DisposeKeeps);
         }
@@ -44,8 +50,11 @@ namespace NeonSyndicate
             {
                 _events.Clear();
                 float dt = Time.deltaTime;
-                Book.Tick(dt, NowHours, PresentAt(), StoryMission, _events);
+                string present = PresentAt();
+                Book.Tick(dt, NowHours, present, StoryMission, _events);
                 for (int i = 0; i < _events.Count; i++) ShowEvent(_events[i]);
+                TickSiege(dt, present);
+                TickWaves(dt);
                 TickGarrison(dt);
                 TickViews(dt);
             }

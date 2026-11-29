@@ -18,7 +18,7 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 3 | Save block CrystalWarSave (owner decision A), boot step and reset hub (decision B) | Done | f6f79f32, 502e63a7 | SOURCE IMPLEMENTED: 0 new compile errors, every CI command passes on the committed tree |
 | 4 | Keep placement and the keep built in code | Done | (this commit) | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
 | 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
-| 6 | The siege runtime | Not started | | |
+| 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | (this commit) | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
 | 7 | Strains, Hearthspire infusion, WAR pause tab | Not started | | |
 | 8 | Claim and Shatter outcomes, War Clock | Not started | | |
 | 9 | Proof route (NOT RUN) | Not started | | |
@@ -62,6 +62,32 @@ own "C" marker. TacticalTurrets stand on the corner towers (2, 3 and 2) and are 
 quality level's body cap (8, 12, 18, 22). Every body, living or fallen, and every turret is removed the moment the
 fight stops (the player left, the siphon filled, the ward returned, the war was reset); a fallen body otherwise lies
 30 seconds.
+
+## The siege (step 6)
+
+- **Alert on approach:** inside 48 m of a dormant keep (its walls stand 20 m out) the siege begins: banner, alarm, the
+  garrison. The war is open at once in Free Roam and after the prologue in the story; it never starts during a story
+  mission or a counterattack.
+- **Pause, never punish:** beyond 70 m, after a fall, in the Veil or when a story mission begins, the siege pauses (the
+  book's Abandon): the garrison goes, every broken pylon stays broken and the siphon keeps its progress. Back within ten
+  minutes (thirty seconds if nothing was broken yet) it resumes; otherwise the ward returns at no cost.
+- **Pylons:** only a player at the keep can break them (a shot from afar sparks off).
+- **Siphon:** 75 seconds of standing in the shard ring (5.4 m around the Heartshard); it waits outside the ring and
+  never resets. The HUD says SIPHONING or STEP INTO THE SHARD RING.
+- **Waves:** while the ward is down and the siphon runs, OnslaughtRules paces them (build up, a 3 to 5 second peak,
+  fade, a 30 to 45 second lull) from the damage the player takes and the kills near him, spending a threat budget
+  (base 6 x city tier x keep level x party 1). Bodies come through the game's own spawners at the court's doors:
+  syndicate reinforcements and the keep's wave creature, never past the quality level's body cap. Only one wave body in
+  four drops loot (reinforcements carry 15 in cash), so the siphon cannot be farmed.
+- **Quiet:** while a fight runs, a local quiet lease (95 m) keeps the ambient spawners, world events and roaming
+  champions out of the keep.
+- **HUD:** one panel in the free strip at the top (between the health bars and the money block): the keep, what to do,
+  pylon pips, the siphon bar, the wave, a claimed keep's tribute, a counterattack's timer; away from the keeps only an
+  announced counterattack. The keep's "H" marker flashes on the minimap and map while it is fought.
+- **Claim or Shatter:** a full siphon opens the panel, which pauses the game like a shop (mouse, keyboard and pad; Esc or
+  B decides later and the Heartshard waits, its prompt reopens the panel). The first siphon at a keep also gives one
+  guaranteed loot gun (Epic or better, straight into the backpack, or dropped by the ring if it is full); the book adds
+  the Strain echo.
 
 ## Baseline (before any CW1 change)
 

@@ -346,6 +346,7 @@ namespace NeonSyndicate
             {
                 _blip.Color = claimed ? KeepLook.Malik : SyndicateColour;
                 _blip.Size = claimed ? 1.35f : 1.1f;
+                _blip.Flash = s.Active || s.AttackRunning;
                 _blip.Label = Definition.title + " (" + StateWords(s) + ")";
             }
         }
