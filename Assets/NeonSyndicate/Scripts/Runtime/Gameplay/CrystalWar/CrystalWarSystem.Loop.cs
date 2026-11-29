@@ -20,6 +20,7 @@ namespace NeonSyndicate
             Part("Strains", InitStrains);
             Part("Home", InitHome);
             Part("WAR page", InitPage);
+            Part("F2 War page", InitDebugPage);
         }
 
         /// <summary>The book was replaced (new game, load, reset): every view shows the new state.</summary>
@@ -34,6 +35,7 @@ namespace NeonSyndicate
         {
             Part("HUD", delegate { HudOverlays.Unregister(HudKey); });
             Part("WAR page", DisposePage);
+            Part("F2 War page", DisposeDebugPage);
             Part("Strains", DisposeStrains);
             Part("Reset siege", ResetSiege);
             Part("Release player", delegate { HookPlayer(null); });

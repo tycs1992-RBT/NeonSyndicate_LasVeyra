@@ -16,13 +16,13 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 1 | Design page `Docs/CrystalWar/DESIGN.md` and this ledger | Done | ea3ea2d5 | Docs only |
 | 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Done | 41b5ec46 | SOURCE IMPLEMENTED: 51 offline tests pass, 0 new compile errors |
 | 3 | Save block CrystalWarSave (owner decision A), boot step and reset hub (decision B) | Done | f6f79f32, 502e63a7 | SOURCE IMPLEMENTED: 0 new compile errors, every CI command passes on the committed tree |
-| 4 | Keep placement and the keep built in code | Done | (this commit) | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
-| 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
-| 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | (this commit) | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
-| 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
-| 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
-| 9 | Proof route: Verify Crystal War window, `VerifyCrystalWar.cmd`, `tools/verify_crystal_war.ps1` | Done | (this commit) | SOURCE IMPLEMENTED, the route itself NOT RUN (no Unity here); runtime 0 new compile errors, the window checked against editor stand-ins |
-| 10 | F2 War page, `[CW1]` log lines, docs | Not started | | |
+| 4 | Keep placement and the keep built in code | Done | ad6adaa2 | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
+| 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | e4221561 | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
+| 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | ce8931bc | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
+| 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | 4d996cf3 | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
+| 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | be681650 | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
+| 9 | Proof route: Verify Crystal War window, `VerifyCrystalWar.cmd`, `tools/verify_crystal_war.ps1` | Done | 5fb9128f | SOURCE IMPLEMENTED, the route itself NOT RUN (no Unity here); runtime 0 new compile errors, the window checked against editor stand-ins |
+| 10 | F2 War page, `[CW1]` log lines, sprint page, CLAUDE.md, RESUME_NEXT.md | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; docs only otherwise |
 
 ## Keep budget (step 4)
 

@@ -1,3 +1,10 @@
+## Crystal War CW1: Heartshard Siege, 2026-11-29
+
+Built source only, SOURCE IMPLEMENTED, nothing run in Unity. Read Docs/CrystalWar/STATUS.md (the step ledger, the
+baseline and every commit) and Docs/CrystalWar/CW1_HEARTSHARD_SIEGE.md (what to check in Unity, current limits) first.
+All ten build steps are done; nothing was cut. Next: Tyler runs the Unity checklist and `VerifyCrystalWar.cmd`; fix what
+that shows before CW2 (the other five keeps and Strains). Owner decisions A and B are used; no decision C hook.
+
 ## Complete the Crystal District Circuit
 
 Read Docs/ScienceDistrict/CRYSTAL_DISTRICT_CIRCUIT.md first. The latest circuit handoff supersedes the older expansion orders below. Fetch the actual branch and preserve the recovered archive. PR12 remains draft on its original base.
