@@ -1,0 +1,96 @@
+using System;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// The Crystal War's frame: the book's clock runs on active play time (pause and menus freeze it), its events become
+    /// banners, and the parts of the war (keeps, garrisons, sieges, Strains, pages) are set up and torn down here.
+    /// </summary>
+    public sealed partial class CrystalWarSystem
+    {
+        private float _problemLogged = -999f;
+
+        /// <summary>Everything after the book: the keeps, pages, overlays and listeners.</summary>
+        private void InitParts()
+        {
+        }
+
+        /// <summary>The book was replaced (new game, load, reset): every view shows the new state.</summary>
+        private void OnWarReplaced()
+        {
+        }
+
+        private void DisposeParts()
+        {
+        }
+
+        private void Update()
+        {
+            if (Book == null || !Game.IsPlaying) return;
+            try
+            {
+                _events.Clear();
+                Book.Tick(Time.deltaTime, NowHours, PresentAt(), StoryMission, _events);
+                for (int i = 0; i < _events.Count; i++) ShowEvent(_events[i]);
+            }
+            catch (Exception e)
+            {
+                // A war bug must never stop the game: log it at most every ten seconds.
+                if (Time.unscaledTime - _problemLogged > 10f)
+                {
+                    _problemLogged = Time.unscaledTime;
+                    Log.Exception(LogPrefix + "War frame", e);
+                }
+            }
+        }
+
+        /// <summary>The keep the player stands at (inside its war radius), or null.</summary>
+        private string PresentAt()
+        {
+            return null;
+        }
+
+        private string TitleOf(string id)
+        {
+            KeepDefinition d = Book != null ? Book.Definition(id) : null;
+            return d != null ? d.title : id;
+        }
+
+        private void ShowEvent(WarEvent e)
+        {
+            string title = TitleOf(e.KeepId);
+            switch (e.Kind)
+            {
+                case WarEventKind.WardReturned:
+                    Note(title + ": the ward stands again. The siege cost you nothing; come back any time.", 5f);
+                    break;
+                case WarEventKind.AttackAnnounced:
+                    Banner("COUNTERATTACK COMING", "The syndicate is coming back for " + title + " in about two in-game hours. Be there to hold it.", UIKit.Gold, 7f);
+                    break;
+                case WarEventKind.AttackPostponed:
+                    Note("The attack on " + title + " waits until you are free.", 4f);
+                    break;
+                case WarEventKind.AttackStarted:
+                    Banner("HOLD " + title.ToUpperInvariant(), "The syndicate is attacking. Stay at the keep until the attack breaks.", UIKit.Pink, 6f);
+                    break;
+                case WarEventKind.AttackHeld:
+                    Banner("KEEP HELD", title + " is still yours. The aftershock ward keeps the next attack away for a day.", UIKit.Cyan, 6f);
+                    break;
+                case WarEventKind.AttackLost:
+                    Banner("TRIBUTE RAIDED", "The syndicate took " + Mathf.RoundToInt(e.TributeDaysLost * 100f / 3f) + " percent of the stored tribute at " + title + " (never more than a quarter). Your Strains and levels are safe.", UIKit.Gold, 7f);
+                    break;
+                case WarEventKind.RebuildStarted:
+                    Note(title + ": the syndicate is rebuilding its keep.", 4f);
+                    break;
+                case WarEventKind.Rebuilt:
+                    Banner("KEEP REBUILT", title + " stands again, its ward up and its garrison stronger.", UIKit.Gold, 6f);
+                    break;
+                case WarEventKind.TributeFull:
+                    Note(title + ": the tribute store is full. Collect it at the Heartshard.", 5f);
+                    break;
+            }
+            Log.Info(LogPrefix + e.Kind + " at " + title + (e.TributeDaysLost > 0f ? " (" + e.TributeDaysLost.ToString("0.00") + " tribute days lost)" : ""));
+        }
+    }
+}

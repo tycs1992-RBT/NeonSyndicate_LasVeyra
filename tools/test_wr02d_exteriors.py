@@ -27,7 +27,9 @@ class ExteriorChecks(unittest.TestCase):
         for name in ('Gameplay/SaveSystem.cs', 'Gameplay/Quests/QuestRunner.cs', 'Characters/PlayerController.cs'):
             path = 'Assets/NeonSyndicate/Scripts/Runtime/' + name
             before = subprocess.check_output(['git', 'show', BASE + ':' + path], cwd=ROOT)
-            self.assertEqual((ROOT / path).read_bytes(), before)
+            # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay to the original.
+            from crystal_war_lineage import original_bytes
+            self.assertEqual(original_bytes(ROOT, path), before)
 
     def test_scope_and_material_gate(self):
         source = (RUNTIME / 'ArtInhabitedCity04C/VenueView04C.ForgeWR02C3.cs').read_text()

@@ -36,7 +36,8 @@ namespace NeonSyndicate.Tests
             "Underheart:UnderheartSave", "Guidance04E:GuidanceSave", "Campaign04E:CampaignSave", "Bonds:BondSave", "Garage:GarageSave",
             "Builds:BuildSave", "HasSurfaceSafehouse:Boolean", "SurfaceSafeX:Single", "SurfaceSafeY:Single", "SurfaceSafeZ:Single", "CrystalCombat:CrystalCombatSave04F", "WorldRevision04O:Int32",
             "Interiors:InteriorSave",
-            "Wilds:WildsSave"
+            "Wilds:WildsSave",
+            "CrystalWar:CrystalWarSave"
         };
 
         private static readonly string[] GadgetSaveFields =

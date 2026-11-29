@@ -14,11 +14,15 @@ FROZEN = ['Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSetti
     'Characters/PlayerCamera.cs', 'Characters/HumanoidRig.cs', 'Characters/HumanoidAnimator.cs',
     'Characters/HumanoidPose.cs', 'Characters/BodyBuilder.cs', 'Characters/ImportedVisual04OD.cs',
     'Characters/ImportedModelRegistry04OD.cs', 'Characters/ImportedArt04OH.cs', 'Characters/ImportedBindH3.cs',
-    'Combat/WeaponController.cs', 'Gameplay/SaveSystem.cs', 'Gameplay/StoryMissions.cs',
+    'Combat/WeaponController.cs', 'Gameplay/StoryMissions.cs',
     'Gameplay/Bonds/BondSystem.Resonance04N.cs', 'Gameplay/RegionalArsenal04OE.cs', 'Gameplay/ForgeTreatments04M.cs',
     'Gameplay/Quests/QuestRunner.cs', 'Gameplay/Quests/QuestValidator.cs', 'World/CityLayout.Rebirth04O.cs']]
 # Owner decision 2026-10-23 (in chat): one unified game. The title, boot world and story start move to revision 10;
 # MenuSystem.cs is intentionally edited for that and is no longer byte-frozen here.
+# Owner decision 2026-11-28 (by pasting the CW1 Crystal War build prompt, decision A): SaveSystem.cs gains one save
+# field, CrystalWar, whose block class lives in Gameplay/CrystalWar/CrystalWarSave.cs. It stays locked: its exact new
+# bytes are pinned below, so any other edit fails this guard.
+PINNED = {RUNTIME + 'Gameplay/SaveSystem.cs': 'b138d8e71676053ce1e37be666c053d9e2e51d39563dfc94df729869d0dfda79'}
 HEARTH = 'Assets/NeonSyndicate/Resources/Quests/ascension_h3_hearth_witness.json'
 CURATED = 'Assets/NeonSyndicate/Art/ProductionH8S/Animations/MalikFullBodyH8S.json'
 CURATED_SOURCE = 'ArtSource/AscensionH8S/MalikVeyrH8S.blend'
@@ -55,6 +59,8 @@ def main():
 
     for path in FROZEN:
         check('Frozen original owner unchanged / ' + path, (ROOT / path).read_bytes() == git('show', BASE + ':' + path, text=False))
+    for path, digest in PINNED.items():
+        check('Owner decision pinned to its exact bytes / ' + path, (ROOT / path).is_file() and sha(path) == digest)
 
     hearth = json.loads((ROOT / HEARTH).read_text())
     check('Hearth Witness file byte-identical (id, phases, counts and rewards unchanged)',

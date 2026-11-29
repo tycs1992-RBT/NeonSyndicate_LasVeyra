@@ -5,6 +5,10 @@ from pathlib import Path
 from surface_lineage_wr02 import BASELINE as WR02_BASELINE, inherited_source_bytes
 from preservation_lineage_04oh import REVIEW_ANCHOR, verify_reviewed_paths
 from check_world_rewrite_wr01 import UNDERHEART_BUILDER, baseline_path_inventory, verify_underheart_render_hooks
+from crystal_war_lineage import load_contract as crystal_war_contract, original_bytes as crystal_war_original_bytes
+from preservation_lineage_04oh import REVIEWED as REVIEWED_RECORDS
+CRYSTAL_WAR_EDITS=frozenset(crystal_war_contract()['paths'])
+REVIEWED_PATHS=frozenset(REVIEWED_RECORDS)
 BASE='721c1238a070e8dea08118314511c17023528feb'
 ROOT=Path(__file__).resolve().parents[1]
 OWNERS=['Scripts/Runtime/Characters/ImportedModelRegistry04OD.cs','Scripts/Runtime/Characters/ImportedVisual04OD.cs','Scripts/Runtime/Core/Game.cs','Scripts/Runtime/QA/CinematicAcceptance04OF.cs','Scripts/Editor/ImportedVisualWizard04OF.cs','Scripts/Editor/QA/CinematicAcceptanceWindow04OF.cs']
@@ -91,6 +95,11 @@ def main():
    original=subprocess.check_output(['git','show',WR02_BASELINE+':'+row['path']],cwd=ROOT)
    row['passed']=inherited_source_bytes(ROOT,row['path'])==original
    row['purpose']='Exact pinned WR02 visual interception; every other source byte frozen.'
+  # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits: the reset hub line replays to the original.
+  if row['path'] in CRYSTAL_WAR_EDITS and row['path'] not in REVIEWED_PATHS:
+   original=subprocess.check_output(['git','show',BASE+':'+row['path']],cwd=ROOT)
+   row['passed']=crystal_war_original_bytes(ROOT,row['path'])==original
+   row['purpose']='Exact pinned Crystal War CW1 owner edit (decision B); every other source byte frozen.'
  check('Existing changes restricted to explicit H0 import and authorized H1 presentation / isolated-preview owners',all(row['passed']for row in reviewed))
  for row in reviewed:check('Exact inherited owner proof / '+row['path'],row['passed'])
  check('Renderer and package assignments remain identical to baseline',all(subprocess.check_output(['git','show',BASE+':'+p],cwd=ROOT)==(ROOT/p).read_bytes()for p in ['Packages/manifest.json','Packages/packages-lock.json','ProjectSettings/GraphicsSettings.asset','ProjectSettings/QualitySettings.asset']))

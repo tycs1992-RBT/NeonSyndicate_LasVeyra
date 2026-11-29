@@ -9,12 +9,14 @@ def main():
  runtime='Assets/NeonSyndicate/Scripts/Runtime/'
  protected=['Core/Game.cs','Core/GameRoot.cs','Core/CityRebirthBoot04O.cs','Gameplay/SaveSystem.cs','Gameplay/StoryMissions.cs','Gameplay/MissionManager.cs','Gameplay/Bonds/BondSystem.cs','Gameplay/CraftingSystem.cs','Characters/PlayerController.cs','Characters/PlayerCombat.cs','Characters/PlayerCamera.cs','Characters/LiveCastRegistry.cs','Characters/LiveCastVisual.cs','Characters/LiveCrowd.cs','AI/PedManager.cs','Creatures/CreatureDirector.cs','World/Wilds/WildsLayout.cs','World/Wilds/WildsSites.cs','World/Wilds/WildsShapes.cs','World/Wilds/WildsTypes.cs','World/Wilds/WildsSystem.cs','World/Wilds/WildsSystem.LandmarksL1.cs','World/LiveWorld/LiveWorldArtH8S.WildL1.cs']
  protected=[runtime+x for x in protected]+['ProjectSettings/GraphicsSettings.asset','ProjectSettings/QualitySettings.asset','Packages/manifest.json','Packages/packages-lock.json']
- for path in protected:check('Frozen L1 owner '+path,subprocess.check_output(['git','show',BASE+':'+path],cwd=ROOT)==(ROOT/path).read_bytes())
+ # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay to the original.
+ from crystal_war_lineage import original_bytes
+ for path in protected:check('Frozen L1 owner '+path,subprocess.check_output(['git','show',BASE+':'+path],cwd=ROOT)==original_bytes(ROOT,path))
  paths=subprocess.check_output(['git','ls-tree','-r','--name-only',BASE],cwd=ROOT,text=True).splitlines()
  for prefix in ['Assets/NeonSyndicate/Resources/Quests/','Assets/NeonSyndicate/Resources/Events/','Assets/NeonSyndicate/Art/LiveCast/','Assets/NeonSyndicate/Art/LiveWorld/OasisPavilion/','Assets/NeonSyndicate/Tests/EditMode/']:
   files=[x for x in paths if x.startswith(prefix) and (prefix.endswith('EditMode/') and x.endswith('.cs') or not prefix.endswith('EditMode/'))]
   def content(path):
-   expected=subprocess.check_output(['git','show',BASE+':'+path],cwd=ROOT);actual=(ROOT/path).read_bytes()
+   expected=subprocess.check_output(['git','show',BASE+':'+path],cwd=ROOT);actual=original_bytes(ROOT,path)
    if expected.startswith(b'version https://git-lfs.github.com/spec/v1'):
     digest=next(l[11:].decode()for l in expected.splitlines()if l.startswith(b'oid sha256:'));return hashlib.sha256(actual).hexdigest()==digest
    return actual==expected

@@ -377,6 +377,7 @@ namespace NeonSyndicate
             EncounterSiteRules04D.ResetStatics();
             EncounterRole04D.ResetStatics();
             EncounterShard04D.ResetStatics();
+            CrystalWarStatics.ResetStatics();
         }
     }
 }

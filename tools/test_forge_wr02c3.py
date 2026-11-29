@@ -79,7 +79,9 @@ class ForgeAndPreparationContracts(unittest.TestCase):
 
     def test_quest_service_and_save_authorities_remain_untouched(self):
         paths = subprocess.check_output(['git', 'diff', '--name-only', BASE], cwd=ROOT, text=True).splitlines()
-        for path in paths:
+        # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits are set aside.
+        from crystal_war_lineage import unexplained
+        for path in unexplained(ROOT, paths):
             self.assertNotIn('/SaveSystem', path)
             self.assertNotIn('/QuestRunner', path)
             self.assertNotIn('/ForgeStations', path)

@@ -40,18 +40,22 @@ def ids_in(path, pattern):
     return set(re.findall(pattern, (ROOT / path).read_text(encoding='utf-8')))
 
 
-def added_lines(before, after):
-    """Lines of after that are not in before, when after only inserts whole lines into before (else None)."""
+def line_changes(before, after):
+    """(inserted lines, changed line pairs, removed lines) turning before into after, line by line."""
+    import difflib
     b, a = before.split(b'\n'), after.split(b'\n')
-    i = j = 0
-    added = []
-    while j < len(a):
-        if i < len(b) and a[j] == b[i]:
-            i += 1
-        else:
-            added.append(a[j])
-        j += 1
-    return added if i == len(b) else None
+    inserted, changed, removed = [], [], []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, b, a, autojunk=False).get_opcodes():
+        if tag == 'insert':
+            inserted += a[j1:j2]
+        elif tag == 'delete':
+            removed += b[i1:i2]
+        elif tag == 'replace':
+            pairs = list(zip(b[i1:i2], a[j1:j1 + (i2 - i1)]))
+            changed += pairs
+            inserted += a[j1 + (i2 - i1):j2]
+            removed += b[i1 + len(pairs):i2]
+    return inserted, changed, removed
 
 
 def main():
@@ -91,13 +95,22 @@ def main():
         ok = (before is not None and hashlib.sha256(before).hexdigest() == row['before_sha256'] and expected is not None
               and hashlib.sha256(expected).hexdigest() == row['after_sha256'] and current == expected)
         check('Complete exact owner edit (decision ' + row.get('decision', '?') + ') / ' + path, ok)
-        lines = added_lines(before or b'', expected or b'') if ok else None
-        check('Owner edit only inserts whole lines / ' + path, lines is not None, '' if lines is None else str(len(lines)) + ' lines')
-        if row.get('decision') == 'B':
-            check('Decision B adds exactly one line / ' + path, lines is not None and len(lines) == 1)
-        if row.get('decision') == 'C':
+        inserted, changed, removed = line_changes(before or b'', expected or b'') if ok else ([], [], [b'?'])
+        decision = row.get('decision')
+        # Decision A may close the previous freeze list entry with a comma; nothing else may change or go.
+        commas = all(new == old + b',' for old, new in changed)
+        check('Owner edit only adds lines / ' + path, ok and not removed and (not changed or (decision == 'A' and commas)),
+              str(len(inserted)) + ' added, ' + str(len(changed)) + ' changed, ' + str(len(removed)) + ' removed')
+        if decision == 'A':
+            check('Decision A adds the CrystalWar save field or its freeze entry / ' + path,
+                  any(b'CrystalWar' in line for line in inserted) and len(inserted) <= 2)
+        elif decision == 'B':
+            check('Decision B adds exactly one line / ' + path, len(inserted) == 1 and not changed)
+        elif decision == 'C':
             decision_c += 1
-            check('Decision C is one one-line hook / ' + path, lines is not None and len(lines) == 1)
+            check('Decision C is one one-line hook / ' + path, len(inserted) == 1 and not changed)
+        else:
+            check('Owner edit names its decision / ' + path, False, str(decision))
     check('At most ' + str(MAX_DECISION_C_HOOKS) + ' decision C hooks', decision_c <= MAX_DECISION_C_HOOKS, str(decision_c))
     changed = [p for p in git('diff', '--name-only', BASELINE, '--', 'Assets').split() if blob(p) is not None]
     unexplained = sorted(p for p in changed if p not in contract['paths'])

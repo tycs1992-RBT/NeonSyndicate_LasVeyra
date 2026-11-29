@@ -37,8 +37,10 @@ class SupportedDistrictContracts(unittest.TestCase):
         for path in paths:
             path = RUNTIME + path
             self.assertEqual(science_original_view(ROOT, path, (ROOT / path).read_bytes()), subprocess.check_output(['git', 'show', BASE + ':' + path], cwd=ROOT), path)
-        self.assertEqual(subprocess.check_output(['git', 'diff', BASE, '--name-only', '--',
-            'Assets/NeonSyndicate/Resources', 'Assets/NeonSyndicate/Art', 'ArtSource', 'Packages', 'ProjectSettings'], cwd=ROOT, text=True), '')
+        # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits may differ.
+        from crystal_war_lineage import unexplained
+        self.assertEqual(unexplained(ROOT, subprocess.check_output(['git', 'diff', BASE, '--name-only', '--',
+            'Assets/NeonSyndicate/Resources', 'Assets/NeonSyndicate/Art', 'ArtSource', 'Packages', 'ProjectSettings'], cwd=ROOT, text=True).splitlines()), [])
 
     def test_no_new_physical_or_gameplay_owner_and_no_geometry_displacement(self):
         text = '\n'.join((ROOT / p).read_text() for p in ADDITIONS if '/Runtime/' in p)

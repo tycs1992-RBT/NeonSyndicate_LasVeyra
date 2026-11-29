@@ -81,7 +81,10 @@ class ScienceDistrictContracts(unittest.TestCase):
         paths = ['Assets/NeonSyndicate/Resources', 'Assets/NeonSyndicate/Art', 'ArtSource', 'Packages', 'ProjectSettings']
         paths += [R + p for p in ['Gameplay', 'Characters', 'Vehicles', 'Creatures', 'Combat', 'World/CityLayout.Gothic04OB.cs',
                   'World/GothicCivicH5.cs', 'World/GothicHeartH3.cs', 'World/CityBuilder.Gothic04OB.cs', 'World/GothicRealmGeometry04OB.cs']]
-        self.assertEqual(subprocess.check_output(['git', 'diff', BASE, '--name-only', '--'] + paths, cwd=ROOT, text=True), '')
+        # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits may differ.
+        from crystal_war_lineage import unexplained
+        changed = subprocess.check_output(['git', 'diff', BASE, '--name-only', '--'] + paths, cwd=ROOT, text=True).splitlines()
+        self.assertEqual(unexplained(ROOT, changed), [])
 
     def test_actual_play_entry_and_save_restoration_stay_authoritative(self):
         for path in ['UI/MenuSystem.cs', 'UI/VisibleRealityV0.FantasySessionV1.cs', 'World/HeartFR01/HeartPresentationFR01.ProofV1.cs']:

@@ -24,7 +24,9 @@ def main():
         'Gameplay/Bonds/BondSystem.cs','Gameplay/CraftingSystem.cs','Combat/WeaponController.cs',
         'World/Wilds/WildsSystem.cs','World/Wilds/WildsLayout.cs','World/Wilds/WildsSites.cs','World/Wilds/WildsShapes.cs',
         'World/Wilds/WildsTypes.cs','World/Wilds/WildsMap.cs']]
-    for path in owners: check('Original owner byte-identical: '+path, (ROOT/path).read_bytes()==old(path))
+    # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay to the original.
+    from crystal_war_lineage import original_bytes
+    for path in owners: check('Original owner byte-identical: '+path, original_bytes(ROOT,path)==old(path))
     for prefix in ['Assets/NeonSyndicate/Art/LiveCast','Assets/NeonSyndicate/Art/ProductionH9','Assets/NeonSyndicate/Resources/Quests','Assets/NeonSyndicate/Resources/Events']:
         changed=subprocess.check_output(['git','diff','--name-only',BASE,'--',prefix],cwd=ROOT).strip()
         check('Original content unchanged: '+prefix,not changed)

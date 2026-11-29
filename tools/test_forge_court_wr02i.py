@@ -35,7 +35,9 @@ class ForgeCourtSourceTests(unittest.TestCase):
                      'World/HeartFR01/HeartPresentationFR01.FoundryWR02A.cs',
                      'World/HeartFR01/HeartPlanFR01.CompositionWR02B.cs']:
             path = RUNTIME + tail
-            self.assertEqual((ROOT / path).read_bytes(), subprocess.check_output(['git', 'show', BASE + ':' + path], cwd=ROOT), path)
+            # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay to the original.
+            from crystal_war_lineage import original_bytes
+            self.assertEqual(original_bytes(ROOT, path), subprocess.check_output(['git', 'show', BASE + ':' + path], cwd=ROOT), path)
         path = RUNTIME + 'ArtInhabitedCity04C/VenueView04C.GothicHeartH3.cs'
         current = science_original_view(ROOT, path, (ROOT / path).read_bytes()).decode()
         before = subprocess.check_output(['git', 'show', BASE + ':' + path], cwd=ROOT, text=True)

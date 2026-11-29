@@ -102,6 +102,8 @@ namespace NeonSyndicate
         public InteriorSave Interiors = new InteriorSave();
         // The wilds (WildsSystem): named places found and the all-found bonus. Old saves start with nothing found.
         public WildsSave Wilds = new WildsSave();
+        // The Crystal War (CrystalWarSystem): keeps, Strains, sockets, tribute and the War Clock. Old saves start a fresh war.
+        public CrystalWarSave CrystalWar = new CrystalWarSave();
     }
 
     /// <summary>JSON save games (autosave plus three slots) in Application.persistentDataPath.</summary>

@@ -39,8 +39,10 @@ def main():
             protected = check_frozen_tree(ROOT, BASE, tree, additions)
             check('Frozen original tree: ' + tree, protected['passed'])
             continue
-        delta = subprocess.check_output(['git', 'diff', BASE, '--', tree], cwd=ROOT)
-        check('Frozen original tree: ' + tree, not delta.strip())
+        # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits may differ.
+        from crystal_war_lineage import unexplained
+        delta = unexplained(ROOT, subprocess.check_output(['git', 'diff', '--name-only', BASE, '--', tree], cwd=ROOT, text=True).splitlines())
+        check('Frozen original tree: ' + tree, not delta)
     for name in ['CityBuilder.cs', 'CityBuilder.Gothic04OB.cs', 'CityBuilder.HeartFR01.cs',
                  'CityBuilder.GroundL3.cs', 'CityDressing.Frost.cs', 'GothicHeartH3.cs', 'GothicCivicH5.cs']:
         path = runtime + 'World/' + name

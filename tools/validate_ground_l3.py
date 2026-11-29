@@ -34,7 +34,9 @@ def main():
  baseline='7a28c90f00d25a06ff946cd47f6c17f0e6a99b2e'
  for rel in ['Core/Game.cs','Core/GameRoot.cs','Gameplay/SaveSystem.cs','Characters/PlayerController.cs','Characters/PlayerCamera.cs','Characters/PlayerCombat.cs','World/Wilds/WildsLayout.cs','World/Wilds/WildsShapes.cs','World/Wilds/WildsSites.cs','World/Wilds/WildsTypes.cs','World/Wilds/WildsSystem.cs','World/Wilds/WildsChunkL1.cs','World/Wilds/WildsChunkL1.ArtL2.cs','World/Wilds/WildsSystem.ArtL2.cs']:
   path=runtime/rel;expected=subprocess.check_output(['git','show',baseline+':'+path.relative_to(ROOT).as_posix()],cwd=ROOT)
-  check('Original owner '+rel,path.read_bytes()==expected)
+  # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay to the original.
+  from crystal_war_lineage import original_bytes
+  check('Original owner '+rel,original_bytes(ROOT,path.relative_to(ROOT).as_posix())==expected)
  city=(runtime/'World/CityBuilder.cs').read_text();frost=(runtime/'World/CityDressing.Frost.cs').read_bytes()
  original_frost=subprocess.check_output(['git','show',baseline+':Assets/NeonSyndicate/Scripts/Runtime/World/CityDressing.Frost.cs'],cwd=ROOT)
  check('Original frost geometry and snow material owner byte-identical',frost==original_frost)

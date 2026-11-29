@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = '9affc809a7a250aae51a123441e9ccde515fc0bd'
 HOOKS = Path(__file__).with_name('crystal_war_hooks.json')
-HOOKS_SHA256 = '62b1ea6df8ed5b334f9da42c5413fa09e151a567c35c4a72944ab116a9be986d'
+HOOKS_SHA256 = 'c888ff85fc5caa5a31dd35ff60f8ae044001109d41493a232f3d8a22d1dca067'
 MAX_DECISION_C_HOOKS = 6
 
 # BEGIN ADDITIONS (exact bytes of every new CW1 file under Assets; regenerated only by a reviewed edit)
@@ -27,6 +27,12 @@ ADDITIONS = {
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar.meta': '97ce4befb741ef3d2cd0a585b7029653be9bafb2a839ce8e32f4f9152f2ab3a8',
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSave.cs': '76f3817492ca7a6e272f241280715208d7cb8b803464162a170d896e664e0a3a',
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSave.cs.meta': 'ce5ada1e2dd72b7a0737ecb875559e0e09a26b3beea254871cf1e3fba8f51fc6',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarStatics.cs': 'd59e463b32642775e8fda42d3907514d7f758acd6e6287d4dd447e68951e6cbd',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarStatics.cs.meta': '256d414e6cc5fb810661ce246dc619c7f4b175ee8829bffa226eddb3902c8136',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Loop.cs': 'e0bd648a91b39848b2e8f9a3cf084b960d58908cad4abf9fd07b5641ba76ab8d',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Loop.cs.meta': '911802b8b6fc92e004dd71102cab5b033fbaad465c6086a4995fb3b2f06c72be',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.cs': '388202f4648b75e4aac57deec6b1b0d329d99ebcc3a65a4a97c05fe224414be5',
+    'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.cs.meta': 'c229b4d1d1571e4880c0f7b2b9709690b5cc50fa77086ac15aa6903055e0d6fb',
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepCatalog.cs': '2c3a05ccdf928a832f39669ddf8646972b5029a649e8528b371631b229c5c8a6',
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepCatalog.cs.meta': '6af778a8c1a1dd63e4810290ce19a047a6c1973a955b484e5f6b455ff15dd442',
     'Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepPlacementRules.cs': 'ec5348eff84590123ea504f5ebc04ffa1ee320f686bc8ef857d8998128b9e397',
@@ -122,3 +128,24 @@ def original_bytes(root, path):
     file = Path(root) / path
     current = file.read_bytes() if file.is_file() else b''
     return original_view(root, path, current)
+
+
+def explained(root, path):
+    """True for a pinned CW1 addition with its exact bytes, or an inherited file carrying exactly its pinned owner edit."""
+    file = Path(root) / path
+    digest = ADDITIONS.get(path)
+    if digest is not None:
+        return file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() == digest
+    try:
+        row = load_contract()['paths'].get(path)
+    except (OSError, ValueError):
+        return False
+    if row is None or not file.is_file():
+        return False
+    current = file.read_bytes()
+    return original_view(root, path, current) != current or hashlib.sha256(current).hexdigest() == row['before_sha256']
+
+
+def unexplained(root, paths):
+    """The paths a frozen-tree diff still shows once the exact pinned CW1 additions and owner edits are set aside."""
+    return [p for p in paths if p and not explained(root, p)]

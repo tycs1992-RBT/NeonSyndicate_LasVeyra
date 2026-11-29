@@ -47,6 +47,9 @@ def contract():
 
 
 def original_view(root, path, current):
+    # CW1 Crystal War (owner decisions 2026-11-28): only its exact pinned additions and owner edits replay first.
+    from crystal_war_lineage import original_view as crystal_war_view
+    current = crystal_war_view(root, path, current)
     row = contract()['paths'].get(path)
     if row is None:
         return current
