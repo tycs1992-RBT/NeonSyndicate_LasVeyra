@@ -19,7 +19,7 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 4 | Keep placement and the keep built in code | Done | (this commit) | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
 | 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
 | 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | (this commit) | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
-| 7 | Strains, Hearthspire infusion, WAR pause tab | Not started | | |
+| 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
 | 8 | Claim and Shatter outcomes, War Clock | Not started | | |
 | 9 | Proof route (NOT RUN) | Not started | | |
 | 10 | F2 War page, `[CW1]` log lines, docs | Not started | | |
@@ -88,6 +88,28 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
   B decides later and the Heartshard waits, its prompt reopens the panel). The first siphon at a keep also gives one
   guaranteed loot gun (Epic or better, straight into the backpack, or dropped by the ring if it is full); the book adds
   the Strain echo.
+
+## Strains and the WAR tab (step 7)
+
+- **Driven by `ResonanceSystem.BurstFired`** (the target and its mark). A Strain in one of the two sockets fires when a
+  burst consumes a mark of its own family. Each has its own colour, shape and sound, and its name flashes under the
+  crosshair for a moment:
+  - **Chainflare** (Ember, on Kindled): arcs of flame leap from the target to the two nearest enemies within 12 m and
+    leave them Kindled (orange, crackling chain sound).
+  - **Overclock** (Storm, on Stormlit): 30 percent of the crystal bar (the energy bar, `Abilities.AddEnergy`) comes
+    back in a blue electric surge from the target into the player (rising whine).
+  - **Event Horizon** (Void, on Unmoored): a black core with a violet accretion ring opens for three seconds where the
+    burst hit, throws down and drags every enemy within 10 m toward it (strongest at the edge, through the game's own
+    knockdowns), then collapses with a violet boom that throws them outward and upward and hurts each by 35 percent of
+    a burst hit. Bosses and great beasts are not moved. At most two at once.
+- **Carrying an echo home:** the first siphon at a keep gives its echo (the book keeps it as carried). At Hearthspire's
+  core the war adds its own prompt, "Infuse the Crystal War echo", through a new partial `StrongholdSystem.CrystalWar.cs`
+  that only reads the stronghold (core point, claimed, no stronghold echo waiting, the core's own safety rule). The
+  stronghold Resonance counter, echoes, tiers and sockets are untouched. If a world has no Hearthspire, Pause > WAR
+  offers the infusion instead, so an echo is never stranded.
+- **WAR pause tab** (Order 36, beside STRONGHOLDS at 37): the keeps with their syndicate, family, state and level, the
+  selected keep's details and MARK ON THE GPS (the player waypoint); the two sockets (a click or pad press cycles through
+  owned Strains); all eight Strains (owned, socketed, carried, still to find, or kept for a later keep).
 
 ## Baseline (before any CW1 change)
 

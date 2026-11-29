@@ -17,6 +17,9 @@ namespace NeonSyndicate
             Part("Keeps", InitKeeps);
             Part("Siege", InitSiege);
             Part("HUD", delegate { HudOverlays.Register(HudKey, DrawHud); });
+            Part("Strains", InitStrains);
+            Part("Home", InitHome);
+            Part("WAR page", InitPage);
         }
 
         /// <summary>The book was replaced (new game, load, reset): every view shows the new state.</summary>
@@ -30,6 +33,8 @@ namespace NeonSyndicate
         private void DisposeParts()
         {
             Part("HUD", delegate { HudOverlays.Unregister(HudKey); });
+            Part("WAR page", DisposePage);
+            Part("Strains", DisposeStrains);
             Part("Reset siege", ResetSiege);
             Part("Release player", delegate { HookPlayer(null); });
             Part("Clear garrison", delegate { ClearGarrison("the war closed"); });

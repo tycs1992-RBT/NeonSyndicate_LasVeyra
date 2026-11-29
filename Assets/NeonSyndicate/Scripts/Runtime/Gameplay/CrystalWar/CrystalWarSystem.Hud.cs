@@ -28,6 +28,7 @@ namespace NeonSyndicate
         private void DrawHud(float W, float H)
         {
             if (Book == null) return;
+            DrawStrainFlash(W, H);
             string id = Book.ActiveSiege ?? Book.ActiveAttack ?? _presentAt;
             KeepStatus s = id != null ? Book.Status(id) : null;
             KeepView v = id != null ? View(id) : null;
