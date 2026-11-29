@@ -26,6 +26,7 @@ namespace NeonSyndicate
             CrystalWarSounds.Play(CrystalWarSounds.Clip.Alarm, view.Center + Vector3.up * 6f, 0.9f, 1f, 200f);
             Log.Info(LogPrefix + view.Definition.title + (resumed ? ": siege resumed." : ": siege begun (alerted)."));
             RefreshViews(true);
+            RaiseGarrison(view);
             return true;
         }
 

@@ -17,7 +17,7 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Done | 41b5ec46 | SOURCE IMPLEMENTED: 51 offline tests pass, 0 new compile errors |
 | 3 | Save block CrystalWarSave (owner decision A), boot step and reset hub (decision B) | Done | f6f79f32, 502e63a7 | SOURCE IMPLEMENTED: 0 new compile errors, every CI command passes on the committed tree |
 | 4 | Keep placement and the keep built in code | Done | (this commit) | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
-| 5 | Garrison | Not started | | |
+| 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
 | 6 | The siege runtime | Not started | | |
 | 7 | Strains, Hearthspire infusion, WAR pause tab | Not started | | |
 | 8 | Claim and Shatter outcomes, War Clock | Not started | | |
@@ -47,6 +47,21 @@ towers, the gate lintel, the court floor and the plinth), one sphere for the war
 box per pylon: 18 for Cinderhall, 19 for Staticfane and Anchorhold. All are on the World layer. The rubble and the
 rebuilding scaffold carry no colliders. Nothing of the city moves: a keep that finds no safe plot is skipped and says why
 (F2 page, Console).
+
+## Garrison (step 5)
+
+When a keep's siege begins (or resumes) its garrison is raised in the court: the syndicate's own fighters (the game's
+NpcController in the gang's colours, as hostile crew so a keep fight is a private war and not a street crime), each
+with the squad role from the catalog (`ForceRole`: Rifleman, Rusher, Heavy, Marksman, Engineer, with their cover
+tactics and guns), armour plates by keep level (`EquipArmor`), and health raised by the keep level. The captain is a
+champion (`MakeChampion` with rolled affixes and the catalog name: Ash Marshal, Dead Air Deacon, Tower Steward), added
+to the loot armory's champion list so its affixes, name plate and champion loot work as for every champion, with its
+own "C" marker. TacticalTurrets stand on the corner towers (2, 3 and 2) and are rebuilt 4 seconds after one folds away
+(25 seconds after one is broken). The gear score and city tier scale all of them through the game's own pass
+(`GearScore.ScaleNewEnemies`, which scales every fighter the first time it is seen). The garrison never exceeds the
+quality level's body cap (8, 12, 18, 22). Every body, living or fallen, and every turret is removed the moment the
+fight stops (the player left, the siphon filled, the ward returned, the war was reset); a fallen body otherwise lies
+30 seconds.
 
 ## Baseline (before any CW1 change)
 
