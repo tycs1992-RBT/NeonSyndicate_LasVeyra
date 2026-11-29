@@ -14,15 +14,39 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | Step | What | State | Commit | Evidence |
 |---|---|---|---|---|
 | 1 | Design page `Docs/CrystalWar/DESIGN.md` and this ledger | Done | ea3ea2d5 | Docs only |
-| 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Done | (this commit) | SOURCE IMPLEMENTED: 51 offline tests pass, 0 new compile errors |
-| 3 | Save block CrystalWarSave (owner decision A) | Not started | | |
-| 4 | Keep placement and the keep built in code | Not started | | |
+| 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Done | 41b5ec46 | SOURCE IMPLEMENTED: 51 offline tests pass, 0 new compile errors |
+| 3 | Save block CrystalWarSave (owner decision A), boot step and reset hub (decision B) | Done | f6f79f32, 502e63a7 | SOURCE IMPLEMENTED: 0 new compile errors, every CI command passes on the committed tree |
+| 4 | Keep placement and the keep built in code | Done | (this commit) | SOURCE IMPLEMENTED: 56 offline tests pass, 0 new compile errors; placement and looks NOT RUN in Unity |
 | 5 | Garrison | Not started | | |
 | 6 | The siege runtime | Not started | | |
 | 7 | Strains, Hearthspire infusion, WAR pause tab | Not started | | |
 | 8 | Claim and Shatter outcomes, War Clock | Not started | | |
 | 9 | Proof route (NOT RUN) | Not started | | |
 | 10 | F2 War page, `[CW1]` log lines, docs | Not started | | |
+
+## Keep budget (step 4)
+
+Every keep is the same frame, built in code (KeepGeometry, pure, tested): a 40 m square court with crenellated walls,
+four corner towers, a gate with two gate towers, banners in the syndicate's colour, the Heartshard on its plinth, the
+ward dome, three or four pylons and the shard ring.
+
+| Part | Triangles |
+|---|---|
+| Walls, towers, gate, court and plinth (one mesh per surface) | 3,550 |
+| Citadel kit pieces (arches, lancets, crystals, banners) | 4,352 |
+| The Heartshard (two layers of shards) | up to 536 |
+| Ward dome | 616 |
+| Shard ring | 96 |
+| Each pylon | 40 |
+| **A keep with four pylons (Staticfane, Anchorhold)** | **about 9,310** |
+| **A keep with three pylons (Cinderhall)** | **about 9,270** |
+
+Small extra pieces (the turning core gem, its orbit ring, the weak points, the beams and the beacon) are counted exactly
+in the `[CW1] ... placed at` Console line when the keep is built. **Colliders per keep:** 14 boxes (five wall runs, six
+towers, the gate lintel, the court floor and the plinth), one sphere for the ward dome while the ward stands, and one
+box per pylon: 18 for Cinderhall, 19 for Staticfane and Anchorhold. All are on the World layer. The rubble and the
+rebuilding scaffold carry no colliders. Nothing of the city moves: a keep that finds no safe plot is skipped and says why
+(F2 page, Console).
 
 ## Baseline (before any CW1 change)
 

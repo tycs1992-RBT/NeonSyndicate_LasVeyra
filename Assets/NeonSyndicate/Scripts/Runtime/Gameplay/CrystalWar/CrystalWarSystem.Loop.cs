@@ -11,18 +11,28 @@ namespace NeonSyndicate
     {
         private float _problemLogged = -999f;
 
-        /// <summary>Everything after the book: the keeps, pages, overlays and listeners.</summary>
+        /// <summary>Everything after the book: the keeps, pages, overlays and listeners. Each part is wrapped on its own.</summary>
         private void InitParts()
         {
+            Part("Keeps", InitKeeps);
         }
 
         /// <summary>The book was replaced (new game, load, reset): every view shows the new state.</summary>
         private void OnWarReplaced()
         {
+            Part("Refresh keeps", delegate { RefreshViews(true); });
         }
 
         private void DisposeParts()
         {
+            Part("Dispose keeps", DisposeKeeps);
+        }
+
+        /// <summary>Runs one part of the war so that its failure is logged and the rest still runs.</summary>
+        private static void Part(string name, Action run)
+        {
+            try { run(); }
+            catch (Exception e) { Log.Exception(LogPrefix + name, e); }
         }
 
         private void Update()
@@ -31,8 +41,10 @@ namespace NeonSyndicate
             try
             {
                 _events.Clear();
-                Book.Tick(Time.deltaTime, NowHours, PresentAt(), StoryMission, _events);
+                float dt = Time.deltaTime;
+                Book.Tick(dt, NowHours, PresentAt(), StoryMission, _events);
                 for (int i = 0; i < _events.Count; i++) ShowEvent(_events[i]);
+                TickViews(dt);
             }
             catch (Exception e)
             {
@@ -43,12 +55,6 @@ namespace NeonSyndicate
                     Log.Exception(LogPrefix + "War frame", e);
                 }
             }
-        }
-
-        /// <summary>The keep the player stands at (inside its war radius), or null.</summary>
-        private string PresentAt()
-        {
-            return null;
         }
 
         private string TitleOf(string id)

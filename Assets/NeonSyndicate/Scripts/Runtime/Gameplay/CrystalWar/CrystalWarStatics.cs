@@ -9,6 +9,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             CrystalWarSystem.ResetStatics();
+            CrystalWarSounds.ResetStatics();
         }
     }
 }
