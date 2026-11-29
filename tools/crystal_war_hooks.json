@@ -1,0 +1,54 @@
+{
+  "baseline": "9affc809a7a250aae51a123441e9ccde515fc0bd",
+  "scope": "Crystal War CW1 (Heartshard Siege). Owner decisions 2026-11-28, given by pasting the CW1 build prompt: A one SaveData field CrystalWar and its freeze list entry; B one boot step line in GameRoot.cs and one line in an existing reset hub; C at most six one-line hooks where no event, registration or partial seam exists (CW1 needs none). Each path is the complete exact transformation from its bytes at the baseline. Every other byte stays frozen. Not permission for any later change.",
+  "paths": {
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/SaveSystem.cs": {
+      "decision": "A",
+      "purpose": "SaveData.CrystalWar, the one new save field (owner decision A); its block class lives in Gameplay/CrystalWar/CrystalWarSave.cs.",
+      "before_sha256": "788e17cdb6e8942cae97bd6332b6b2fe06a5ab26c5c93d260be472c8ed486d88",
+      "after_sha256": "b138d8e71676053ce1e37be666c053d9e2e51d39563dfc94df729869d0dfda79",
+      "edits": [
+        {
+          "before": "        // The wilds (WildsSystem): named places found and the all-found bonus. Old saves start with nothing found.\n        public WildsSave Wilds = new WildsSave();\n",
+          "after": "        // The wilds (WildsSystem): named places found and the all-found bonus. Old saves start with nothing found.\n        public WildsSave Wilds = new WildsSave();\n        // The Crystal War (CrystalWarSystem): keeps, Strains, sockets, tribute and the War Clock. Old saves start a fresh war.\n        public CrystalWarSave CrystalWar = new CrystalWarSave();\n"
+        }
+      ]
+    },
+    "Assets/NeonSyndicate/Tests/EditMode/SaveDataTests.cs": {
+      "decision": "A",
+      "purpose": "The SaveData freeze list gains CrystalWar (owner decision A); no previous entry changes.",
+      "before_sha256": "545816b39d74ce31d45fd4aaa7673280ca501644264aa120ecfc2e8000ba117d",
+      "after_sha256": "ba7ecfa871c6b8ca99934ab6aeb75b34985cd77c14c115d96e1bba5a8514b260",
+      "edits": [
+        {
+          "before": "            \"Wilds:WildsSave\"\n        };\n",
+          "after": "            \"Wilds:WildsSave\",\n            \"CrystalWar:CrystalWarSave\"\n        };\n"
+        }
+      ]
+    },
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/GameRoot.cs": {
+      "decision": "B",
+      "purpose": "The one boot step line (owner decision B): the war builds after the wilds, so it can clear wild scatter from its plots.",
+      "before_sha256": "40d7b270d92a210abc4d8ff53964614407bbda4baf4095862060b06657021cdb",
+      "after_sha256": "d8c35124b7758a573cd0176e8e01789a942d4210d5d6fe2252f5838b0e5b3867",
+      "edits": [
+        {
+          "before": "            Step(\"Starter companion\", () => AddSystem<StarterCompanion>(\"Starter Companion\"));\n",
+          "after": "            Step(\"Starter companion\", () => AddSystem<StarterCompanion>(\"Starter Companion\"));\n            Step(\"Crystal war\", () => AddSystem<CrystalWarSystem>(\"Crystal War CW1\").Init(layout));\n"
+        }
+      ]
+    },
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEncounters.cs": {
+      "decision": "B",
+      "purpose": "The one reset hub line (owner decision B): CrystalEncounterStatics, already called by Game.ResetStatics, also resets the war.",
+      "before_sha256": "5a1904d4b870e5e810c69a7938dd95c69f688efa97293d6b2279b90942c4307b",
+      "after_sha256": "fad330ee7c388d32d52dbaecff03bedaace48f6b7d89e0b8489d351649203355",
+      "edits": [
+        {
+          "before": "            EncounterShard04D.ResetStatics();\n        }\n",
+          "after": "            EncounterShard04D.ResetStatics();\n            CrystalWarStatics.ResetStatics();\n        }\n"
+        }
+      ]
+    }
+  }
+}
