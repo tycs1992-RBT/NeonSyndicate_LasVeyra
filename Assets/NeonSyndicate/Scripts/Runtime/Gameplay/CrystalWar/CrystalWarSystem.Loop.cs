@@ -59,6 +59,7 @@ namespace NeonSyndicate
                 Book.Tick(dt, NowHours, present, StoryMission, _events);
                 for (int i = 0; i < _events.Count; i++) ShowEvent(_events[i]);
                 TickSiege(dt, present);
+                TickCounterattack();
                 TickWaves(dt);
                 TickGarrison(dt);
                 TickViews(dt);

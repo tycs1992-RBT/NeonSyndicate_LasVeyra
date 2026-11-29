@@ -20,7 +20,7 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 | 5 | Garrison: the syndicate's crew, a champion captain, wall turrets | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new data test (Unity only); fights NOT RUN in Unity |
 | 6 | The siege: alert, pause, HUD, markers, shard ring, siphon, waves, Claim or Shatter panel | Done | (this commit) | SOURCE IMPLEMENTED: 59 offline tests pass, 0 new compile errors; play NOT RUN in Unity |
 | 7 | Strains (Chainflare, Overclock, Event Horizon), Hearthspire infusion, WAR pause tab | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; one new trigger test (Unity only); effects NOT RUN in Unity |
-| 8 | Claim and Shatter outcomes, War Clock | Not started | | |
+| 8 | After the choice: Claim (tribute, the counterattack), Shatter (loot burst, reputation, rebuild) | Done | (this commit) | SOURCE IMPLEMENTED: 0 new compile errors; the clock's rules are covered by the step 2 tests; play NOT RUN in Unity |
 | 9 | Proof route (NOT RUN) | Not started | | |
 | 10 | F2 War page, `[CW1]` log lines, docs | Not started | | |
 
@@ -110,6 +110,22 @@ fight stops (the player left, the siphon filled, the ward returned, the war was 
 - **WAR pause tab** (Order 36, beside STRONGHOLDS at 37): the keeps with their syndicate, family, state and level, the
   selected keep's details and MARK ON THE GPS (the player waypoint); the two sockets (a click or pad press cycles through
   owned Strains); all eight Strains (owned, socketed, carried, still to find, or kept for a later keep).
+
+## After the choice (step 8)
+
+- **Claim:** the keep's banners, beacon and "H" marker turn Malik's colour (cyan). Tribute builds up for every in-game
+  day (Cinderhall 450 and 2 ember crystal, Staticfane 500 and 2 regulator cogs, Anchorhold 550 and 1 void thread),
+  stored for up to three days; the Heartshard's prompt collects it in the game's own money (`Economy.Earn`) and
+  materials (`MaterialStore.Add`). No new currency.
+- **The counterattack (one per claim in CW1):** planned 8 to 14 in-game hours after the claim, announced with a banner and
+  a HUD line at least two in-game hours ahead, postponed while a story mission or another fight runs. A player at the
+  keep fights it for two minutes with the same wave director, the attackers coming from outside the walls; holding it
+  adds half a day of tribute. A player who is away, or falls, loses at most a quarter of the stored tribute (the book's
+  loss cap). Either way an aftershock ward of one in-game day follows. Strains, levels and Bonds are never taken.
+- **Shatter:** one large loot burst at the plinth (two guns, three from keep level 3, Rare or better and raised by the
+  gear score; four piles of money worth the daily tribute times two plus the level; the same of the keep's material),
+  -35 reputation with the keep's syndicate and +20 with its rival. The keep lies in ruins for a day, then shows a
+  rebuilding scaffold, and stands again after seven in-game days, a level stronger.
 
 ## Baseline (before any CW1 change)
 
