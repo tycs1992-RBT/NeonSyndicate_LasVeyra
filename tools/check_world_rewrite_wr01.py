@@ -60,6 +60,10 @@ NEW_SOURCES = NEW_SOURCES | frozenset('Assets/NeonSyndicate/' + p for p in (
 'Scripts/Runtime/Characters/BasiliskReviewAssetWR02B.cs','Scripts/Runtime/Characters/BasiliskSkinRulesWR02B.cs','Scripts/Runtime/Characters/ImportedVisual04OD.BasiliskWR02B.cs',
 'Scripts/Runtime/World/CityBuilder.CompositionWR02B.cs','Scripts/Runtime/World/HeartFR01/HeartPlanFR01.CompositionWR02B.cs','Scripts/Runtime/World/HeartFR01/HeartPresentationFR01.CompositionWR02B.cs','Tests/EditMode/KingdomWR02BTests.cs'))
 NEW_SOURCES = NEW_SOURCES | SCIENCE_ADDITIONS | frozenset(WR02C3_ADDITIONS) | frozenset(WR02I_ADDITIONS) | frozenset(WR02J_ADDITIONS)
+# CW1 Crystal War (owner decisions 2026-11-28): only the exact pinned new files in crystal_war_lineage.ADDITIONS.
+from crystal_war_lineage import sources as crystal_war_sources, non_sources as crystal_war_non_sources
+NEW_SOURCES = NEW_SOURCES | crystal_war_sources()
+ART_ADDITIONS = ART_ADDITIONS + crystal_war_non_sources()
 POINTER = re.compile(rb'version https://git-lfs.github.com/spec/v1\r?\n'
                      rb'(?:[^\r\n]+\r?\n)*?oid sha256:([0-9a-f]{64})\r?\n'
                      rb'size ([0-9]+)(?:\r?\n)?\Z')

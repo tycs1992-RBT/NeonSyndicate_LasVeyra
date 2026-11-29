@@ -13,8 +13,8 @@ Branch `feature/04oh-ascension-art-foundation`. Started 2026-11-29 from commit `
 
 | Step | What | State | Commit | Evidence |
 |---|---|---|---|---|
-| 1 | Design page `Docs/CrystalWar/DESIGN.md` and this ledger | Done | (this commit) | Docs only |
-| 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Not started | | |
+| 1 | Design page `Docs/CrystalWar/DESIGN.md` and this ledger | Done | ea3ea2d5 | Docs only |
+| 2 | Pure rules: KeepCatalog, SiegeBook, OnslaughtRules, StrainRules, WarClockRules, tests | Done | (this commit) | SOURCE IMPLEMENTED: 51 offline tests pass, 0 new compile errors |
 | 3 | Save block CrystalWarSave (owner decision A) | Not started | | |
 | 4 | Keep placement and the keep built in code | Not started | | |
 | 5 | Garrison | Not started | | |
@@ -69,3 +69,22 @@ against these numbers.
 - **Names that differ from the prompt:** the Brass Tower Union's faction id is `brass_union`; the creature body caps
   live in `CreatureEcology.Caps` (CreatureLogic.cs); there is no `Game.X` field for the war (Game.cs is byte-frozen),
   the system keeps its own static `CrystalWarSystem.Instance` like `StarterHabitat.Instance`.
+
+## How the offline checks run
+
+The build container has no Unity. The pure classes and their EditMode tests are compiled with the real Roslyn C# 9
+compiler against small managed stand-ins for the Unity value types (Vector3, Mathf; anything that is native in Unity
+throws), and run with NUnit under the Mono runtime. Tests marked `NeedsEngine` (JsonUtility) and
+`CrystalWarCatalogDataTests` (it needs the full game databases) are left for Unity's Test Runner. This proves the rules
+compute what the tests expect; it does not prove Unity compiles or plays them.
+
+## Guards that know about CW1
+
+- `tools/crystal_war_lineage.py` pins every new CW1 file under Assets by the SHA256 of its exact bytes, and replays the
+  owner edits in `tools/crystal_war_hooks.json` (decisions A, B and C, each the complete literal edit from `9affc809`).
+- `tools/check_world_rewrite_wr01.py`, `tools/check_foundry_wr02a.py` and `tools/check_kingdom_wr02b.py` accept exactly
+  those pinned paths as new files (the surface guard reads the world rewrite guard's list). Their token rules for the
+  visual arcs still cover only their own files.
+- `tools/check_crystal_war_cw1.py` (with `tools/test_crystal_war_lineage.py`) runs in CI: exact additions, exact owner
+  edits, Game.cs, packages, project settings, quests and events byte-frozen since `9affc809`, no new world revision, no
+  dash characters, and the keep catalog's references read from the C# databases.

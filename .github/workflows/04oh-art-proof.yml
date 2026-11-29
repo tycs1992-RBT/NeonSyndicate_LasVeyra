@@ -25,6 +25,10 @@ jobs:
           python3 tools/test_science_district_contracts.py --dotnet "$(command -v dotnet)"
           python3 tools/test_preservation_lineage_04oh.py
           python3 tools/test_saved_schema_lineage_l2.py
+      - name: CW1 Crystal War exact additions and owner decisions
+        run: |
+          python3 tools/test_crystal_war_lineage.py
+          python3 tools/check_crystal_war_cw1.py --report Logs/04OH/crystal-war-cw1.json
       - name: Solid wild landmark preservation and integrity
         run: python3 tools/check_live_wild_l1.py --report Logs/04OH/solid-wild-l1.json
       - name: Redspire kit and unchanged original owners

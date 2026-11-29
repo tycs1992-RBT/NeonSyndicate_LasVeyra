@@ -10,6 +10,8 @@ from science_district_lineage import ADDITIONS as SCIENCE_ADDITIONS
 from forge_freight_contract import verify as freight_contacts_verified
 from test_science_district_contracts import paired_contract
 from wr02i_lineage import ADDITIONS as WR02I_ADDITIONS
+# CW1 Crystal War (owner decisions 2026-11-28): exact pinned gameplay additions, outside the visual arcs' token checks.
+from crystal_war_lineage import sources as crystal_war_sources, assets as crystal_war_assets
 ROOT=Path(__file__).resolve().parents[1]
 NEW_SOURCES_WR02B=frozenset('Assets/NeonSyndicate/'+p for p in (
 'Scripts/Editor/FantasyAcceptanceV1.BasiliskWR02B.cs','Scripts/Editor/HeartSetupFR01.CompositionWR02B.cs',
@@ -25,13 +27,13 @@ def main():
    original=subprocess.check_output(['git','show',BASELINE+':'+path],cwd=ROOT);current=(ROOT/path).read_bytes()if(ROOT/path).is_file()else b''
    if canonical_composition_bytes(ROOT,path,current)!=original:violations.append(path)
  check('Every inherited C# byte except complete pinned WR02-B hooks',not violations,violations)
- paths=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z','--','Assets'],cwd=ROOT).split(b'\0');unknown=[p.decode()for p in paths if p and p.decode().endswith('.cs')and p.decode()not in inherited and p.decode()not in NEW_SOURCES_WR02B];check('Only explicit reviewed new source paths',not unknown,unknown)
+ paths=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z','--','Assets'],cwd=ROOT).split(b'\0');unknown=[p.decode()for p in paths if p and p.decode().endswith('.cs')and p.decode()not in inherited and p.decode()not in NEW_SOURCES_WR02B and p.decode()not in crystal_war_sources()];check('Only explicit reviewed new source paths',not unknown,unknown)
  for path,digest in WR02C3_ADDITIONS.items():check('Exact reviewed WR02-C3 source '+path,(ROOT/path).is_file() and hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest)
  for path,digest in WR02J_ADDITIONS.items():check('Exact reviewed WR02-J source '+path,(ROOT/path).is_file() and hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest)
  for path,digest in WR02I_ADDITIONS.items():check('Exact reviewed WR02-I source '+path,(ROOT/path).is_file() and hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest)
  reader=BaselinePayloads(ROOT)
  try:
-  for tree,predicate,allowed in [('Assets',lambda p:not p.endswith('.cs'),PREFIXES+tuple(p+'.meta'for p in NEW_SOURCES_WR02B)),('ArtSource',None,PREFIXES),('Packages',None,()),('ProjectSettings',None,()),('Assets/NeonSyndicate/Tests',None,tuple(NEW_SOURCES_WR02B)+tuple(p+'.meta'for p in NEW_SOURCES_WR02B))]:
+  for tree,predicate,allowed in [('Assets',lambda p:not p.endswith('.cs'),PREFIXES+tuple(p+'.meta'for p in NEW_SOURCES_WR02B)+crystal_war_assets()),('ArtSource',None,PREFIXES),('Packages',None,()),('ProjectSettings',None,()),('Assets/NeonSyndicate/Tests',None,tuple(NEW_SOURCES_WR02B)+tuple(p+'.meta'for p in NEW_SOURCES_WR02B)+crystal_war_assets())]:
    result=check_frozen_tree(ROOT,BASELINE,tree,allowed,predicate,reader);check('Inherited owner payloads, GUIDs and hydration '+tree,result['passed']and result['hydrated'],result)
  finally:reader.close()
  for tool in ['process_asset.py','policy.py','tripo_v3.py','factory_queue.py','author_heroes.py','inspect_fbx.c','seal_delivery.py','check_motion.py']:

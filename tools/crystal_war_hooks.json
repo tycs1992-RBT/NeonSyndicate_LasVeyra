@@ -1,0 +1,5 @@
+{
+  "baseline": "9affc809a7a250aae51a123441e9ccde515fc0bd",
+  "scope": "Crystal War CW1 (Heartshard Siege). Owner decisions 2026-11-28, given by pasting the CW1 build prompt: A one SaveData field CrystalWar and its freeze list entry; B one boot step line in GameRoot.cs and one line in an existing reset hub; C at most six one-line hooks where no event, registration or partial seam exists (CW1 needs none). Each path is the complete exact transformation from its bytes at the baseline. Every other byte stays frozen. Not permission for any later change.",
+  "paths": {}
+}
