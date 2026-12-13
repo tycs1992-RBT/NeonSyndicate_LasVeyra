@@ -1,0 +1,85 @@
+{
+  "version": "CW1",
+  "keeps": [
+    {
+      "id": "keep_ember_court",
+      "title": "Cinderhall",
+      "faction": "ember_court",
+      "family": "Ember",
+      "power": "Ember Chain",
+      "strain": "chainflare",
+      "pylons": 3,
+      "level": 1,
+      "garrison": [
+        { "role": "Rifleman", "count": 3 },
+        { "role": "Rusher", "count": 2 },
+        { "role": "Heavy", "count": 1 }
+      ],
+      "captain": "Ash Marshal",
+      "turrets": 2,
+      "waveCreature": "neon_jackal",
+      "tributeMoney": 450,
+      "tributeMaterial": "ember_crystal",
+      "tributeMaterialCount": 2,
+      "anchors": [
+        { "x": -1180, "z": -1180 },
+        { "x": -1300, "z": -940 },
+        { "x": -940, "z": -1300 }
+      ]
+    },
+    {
+      "id": "keep_static_saints",
+      "title": "Staticfane",
+      "faction": "static_saints",
+      "family": "Storm",
+      "power": "Static Lance",
+      "strain": "overclock",
+      "pylons": 4,
+      "level": 2,
+      "garrison": [
+        { "role": "Rifleman", "count": 2 },
+        { "role": "Marksman", "count": 2 },
+        { "role": "Engineer", "count": 1 },
+        { "role": "Rusher", "count": 1 }
+      ],
+      "captain": "Dead Air Deacon",
+      "turrets": 3,
+      "waveCreature": "shard_golem",
+      "tributeMoney": 500,
+      "tributeMaterial": "regulator_cog",
+      "tributeMaterialCount": 2,
+      "anchors": [
+        { "x": -1200, "z": 640 },
+        { "x": -1320, "z": 860 },
+        { "x": -1180, "z": 420 }
+      ]
+    },
+    {
+      "id": "keep_brass_union",
+      "title": "Anchorhold",
+      "faction": "brass_union",
+      "family": "Void",
+      "power": "Gravity Well",
+      "strain": "event_horizon",
+      "pylons": 4,
+      "level": 2,
+      "garrison": [
+        { "role": "Rifleman", "count": 2 },
+        { "role": "Heavy", "count": 2 },
+        { "role": "Rusher", "count": 1 },
+        { "role": "Engineer", "count": 1 }
+      ],
+      "captain": "Tower Steward",
+      "turrets": 2,
+      "waveCreature": "hollow",
+      "tributeMoney": 550,
+      "tributeMaterial": "void_thread",
+      "tributeMaterialCount": 1,
+      "anchors": [
+        { "x": 1220, "z": -160 },
+        { "x": 1300, "z": 80 },
+        { "x": 1180, "z": -420 }
+      ]
+    }
+  ]
+}
