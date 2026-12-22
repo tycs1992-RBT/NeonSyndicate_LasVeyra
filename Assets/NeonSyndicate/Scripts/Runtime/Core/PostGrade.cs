@@ -83,15 +83,16 @@ namespace NeonSyndicate
             // Only true emissives bloom (crystals, lanterns, abilities), never sunlit stone.
             v.BloomThreshold = Mathf.Lerp(1.1f, 0.95f, night);
             v.BloomTint = Color.Lerp(new Color(1f, 0.95f, 0.88f), new Color(0.95f, 0.9f, 1.05f), night);
-            v.Exposure = Mathf.Lerp(1.06f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
-            v.Saturation = Mathf.Lerp(0.98f, 0.96f, night);
-            v.Contrast = 1.1f;
+            v.Exposure = Mathf.Lerp(1.10f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
+            v.Saturation = Mathf.Lerp(1.05f, 0.98f, night);
+            v.Contrast = Mathf.Lerp(1.07f, 1.1f, night);
             // Lifted blacks: the darkest tones sit a touch above pure black, in the palette's cool charcoal.
-            v.Lift = Color.Lerp(new Color(0.010f, 0.012f, 0.018f), new Color(0.008f, 0.011f, 0.022f), night);
-            v.Gain = Color.Lerp(new Color(1.03f, 1f, 0.94f), new Color(1f, 0.99f, 1.03f), night);
-            // Split tone: cool slate shadows, warm parchment and bronze highlights; amber lantern highlights by night.
-            v.ShadowTint = Color.Lerp(new Color(-0.014f, 0.001f, 0.022f), new Color(-0.008f, 0.003f, 0.024f), night);
-            v.HighlightTint = Color.Lerp(new Color(0.026f, 0.012f, -0.022f), new Color(0.03f, 0.012f, -0.012f), night);
+            v.Lift = Color.Lerp(new Color(0.009f, 0.010f, 0.012f), new Color(0.008f, 0.011f, 0.022f), night);
+            v.Gain = Color.Lerp(new Color(1.01f, 1f, 0.975f), new Color(1f, 0.99f, 1.03f), night);
+            // Split tone: cool slate shadows, warm highlights; amber lantern highlights by night. Look Revamp keeps only a
+            // hint of it by day: the full split turned dark cloth navy and the haze pink.
+            v.ShadowTint = Color.Lerp(new Color(-0.003f, 0.000f, 0.005f), new Color(-0.008f, 0.003f, 0.024f), night);
+            v.HighlightTint = Color.Lerp(new Color(0.006f, 0.005f, -0.006f), new Color(0.03f, 0.012f, -0.012f), night);
             v.Vignette = Mathf.Lerp(0.2f, 0.22f, night);
             v.Chromatic = chromatic ? 0.003f : 0f;
             v.Grain = Settings.FilmGrain ? Mathf.Lerp(0.012f, 0.02f, night) : 0f;

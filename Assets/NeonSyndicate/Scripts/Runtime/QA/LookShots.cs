@@ -34,6 +34,8 @@ namespace NeonSyndicate
         private readonly List<Spot> _spots = new List<Spot>();
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private readonly StringBuilder _csv = new StringBuilder();
+        private Vector3 _eye, _aim;
+        private float _lens;
         private string _folder;
         private string _filter;
         private string _when;
@@ -92,7 +94,7 @@ namespace NeonSyndicate
             if (Game.Player.Health != null) Game.Player.Health.Invulnerable = true;
             bool grain = Settings.FilmGrain;
             Settings.FilmGrain = false;
-            _csv.Append("file,ms,triangles,batches,setpass,x,y,z\n");
+            _csv.Append("file,ms,triangles,batches,setpass,x,y,z,cx,cy,cz,pitch,yaw,fov\n");
             int count = 0;
             foreach (Spot spot in _spots)
             {
@@ -138,7 +140,8 @@ namespace NeonSyndicate
                     setpass = UnityEditor.UnityStats.setPassCalls;
 #endif
                     Vector3 at = Game.PlayerPosition;
-                    _csv.AppendFormat(CultureInfo.InvariantCulture, "{0},{1:0.0},{2},{3},{4},{5:0.0},{6:0.0},{7:0.0}\n", file, ms, tris, batches, setpass, at.x, at.y, at.z);
+                    if (Game.Cam != null && Game.Cam.Cam != null) { Transform eye = Game.Cam.Cam.transform; _eye = eye.position; _aim = eye.eulerAngles; _lens = Game.Cam.Cam.fieldOfView; }
+                    _csv.AppendFormat(CultureInfo.InvariantCulture, "{0},{1:0.0},{2},{3},{4},{5:0.0},{6:0.0},{7:0.0},{8:0.00},{9:0.00},{10:0.00},{11:0.0},{12:0.0},{13:0}\n", file, ms, tris, batches, setpass, at.x, at.y, at.z, _eye.x, _eye.y, _eye.z, _aim.x, _aim.y, _lens);
                     if (w != 1920 || h != 1080) Log.Warn("[Look] picture is " + w + "x" + h + ", not 1920x1080");
                 }
                 if (arrived)
@@ -281,7 +284,7 @@ namespace NeonSyndicate
         private void BuildSpots()
         {
             _spots.Clear();
-            Add("home_court", true, () => At(new Vector3(2.8f, 0f, -24.6f), new Vector3(-24f, 0f, -4f), 2f));
+            Add("home_court", true, () => At(new Vector3(7.5f, 0f, -12f), new Vector3(-30f, 0f, 14f), 2f));
             Add("court_plaza", true, () => At(new Vector3(6f, 0f, 14f), new Vector3(-6f, 0f, 120f), 0f));
             Add("archive", true, () => At(new Vector3(-6f, 0f, 112f), new Vector3(-6f, 0f, 152f), -4f));
             Add("busy_street", true, BusyStreet);
@@ -462,7 +465,7 @@ namespace NeonSyndicate
             string[] ids = { "neon_jackal", "quartz_drake", "shard_golem" };
             for (int i = 0; i < ids.Length; i++)
             {
-                Vector3 p = GameRoot.FindGround(Stage + f * (5.5f + i * 2.4f) + r * ((i - 1) * 3.4f + 0.8f) + Vector3.up);
+                Vector3 p = GameRoot.FindGround(Stage + f * (3.0f + i * 1.8f) + r * ((i - 1) * 2.7f + 0.5f) + Vector3.up);
                 CreatureSpawnOptions o = new CreatureSpawnOptions { Hostile = false, CalmUntilProvoked = true, NoRewards = true, Persistent = true, Tag = "look_shots", Seed = 11 + i };
                 CharacterBase c = Game.Creatures != null ? Game.Creatures.Spawn(ids[i], p, YawTo(p, Stage) + 24f, o) : null;
                 if (c != null) _spawned.Add(c.gameObject);

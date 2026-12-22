@@ -250,7 +250,7 @@ namespace NeonSyndicate
         {
             Mesh hairMesh = null, beardMesh = null, headMesh = null;
             LiveHeadTint tint = new LiveHeadTint();
-            if (_kit != null && _kit.Fit != null && _kit.Fit.Valid)
+            if (_kit != null && _kit.Fit != null && _kit.Fit.Valid && !LookWardrobe.OwnHead(_visual))
             {
                 LiveHeadpiece piece = cast != null ? LiveHairRules.CastHeadpiece(cast.Costume.Head, look) : LiveHairRules.Headpiece(role, look);
                 LiveHairCover cover = LiveHairRules.Cover(piece);

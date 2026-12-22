@@ -35,7 +35,7 @@ Shader "NeonSyndicate/Look Sky"
         _Flash ("Lightning", Float) = 0
         _Exposure ("Exposure", Float) = 1
         _BaseCover ("Cloud cover on a clear day", Range(0,1)) = 0.40
-        _Milk ("Milky air", Range(0,1)) = 0.18
+        _Milk ("Milky air", Range(0,1)) = 0.06
     }
     SubShader
     {

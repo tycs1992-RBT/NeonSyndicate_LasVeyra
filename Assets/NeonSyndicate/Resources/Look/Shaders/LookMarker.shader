@@ -50,9 +50,9 @@ Shader "NeonSyndicate/Look Marker"
                 v /= max(dist, 1e-3);
                 float h = saturate((i.ws.y - lo.y) / size.y);
                 // Beams, wards and domes fade upwards and show at the rim; rings, discs and small signs keep their light.
-                float tall = saturate((size.y - 0.6) / 1.4);
-                float up = lerp(1.0, pow(1.0 - h, 1.8) + 0.05, tall);
-                float rim = pow(1.0 - abs(dot(normalize(i.nw), v)), 1.7);
+                float tall = saturate((size.y - 0.45) / 0.55);
+                float up = lerp(1.0, pow(saturate(1.0 - h), 2.4), tall);
+                float rim = pow(saturate(1.0 - abs(dot(normalize(i.nw), v))), 1.7);
                 float body = lerp(1.0, 0.28 + 1.0 * rim, tall);
                 float gap = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(i.pos)), _ZBufferParams) - i.pos.w;
                 float soft = saturate(gap / lerp(0.04, 0.5, tall)), near = saturate((dist - 0.5) / 1.8);

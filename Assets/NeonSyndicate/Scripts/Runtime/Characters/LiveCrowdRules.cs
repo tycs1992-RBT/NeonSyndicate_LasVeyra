@@ -67,9 +67,9 @@ namespace NeonSyndicate
         /// <summary>The recorded owner direction behind the crowd rows.</summary>
         public const string OwnerDirectionRecord = "owner direction in chat 2026-10-23: swap NPCs and enemies for realistic bodies";
         /// <summary>Crowd visuals drawn at once by default, and the hard cap of the F2 page.</summary>
-        public const int DefaultBudget = 20, MaxBudget = 40;
+        public const int DefaultBudget = 32, MaxBudget = 40;
         /// <summary>How far from the camera a person may receive a body, and the F2 limits.</summary>
-        public const float DefaultRadius = 60f, MinRadius = 15f, MaxRadius = 120f;
+        public const float DefaultRadius = 80f, MinRadius = 15f, MaxRadius = 120f;
         /// <summary>A person who has a body keeps it this much beyond the radius (hysteresis).</summary>
         public const float ReleaseMargin = 8f;
         /// <summary>When every slot is taken, a newcomer must be this much nearer than the farthest holder to swap in.</summary>

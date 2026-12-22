@@ -49,6 +49,8 @@ namespace NeonSyndicate
                 _kit = EnsureKit(model, _target[RigLayout.Head], _target[RigLayout.Chest]);
                 if (_kit.Fit.Valid && !CreateHeadSlots(_target[RigLayout.Head])) LiveCrowd.NoteHairProblem(Label, LiveHairMaterials.Why);
             }
+            // Look Revamp: tailored clothes replace the old suit or coat, on the same bones.
+            if (LookWardrobe.Prepare(_visual, LookWardrobe.KeyOf(_row))) LookWardrobe.DressCast(_visual, _row.CastId);
             CacheRenderers();
             _block = new MaterialPropertyBlock();
             _glowId = Shader.PropertyToID("_Glow");

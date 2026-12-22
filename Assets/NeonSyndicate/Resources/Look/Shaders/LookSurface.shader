@@ -148,8 +148,8 @@ Shader "NeonSyndicate/Look Surface"
                 float shade = 1.0;
                 UNITY_BRANCH if (_Kit > 0.5)
                 {
-                    shade = lerp(0.10, 1.0, pow(saturate(i.c.r), 1.25));
-                    s.col *= (0.80 + 0.40 * stone) * (1.0 + (i.c.g - 0.5) * 0.75) * lerp(0.62, 1.0, saturate(i.c.r * 1.5));
+                    shade = lerp(0.36, 1.0, pow(saturate(i.c.r), 1.15));
+                    s.col *= (0.80 + 0.40 * stone) * (1.0 + (i.c.g - 0.5) * 0.75) * lerp(0.80, 1.0, saturate(i.c.r * 1.5));
                 }
                 s.n = N;
                 s.ao = mask.r * shade;

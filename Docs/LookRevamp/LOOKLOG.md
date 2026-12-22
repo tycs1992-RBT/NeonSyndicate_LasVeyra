@@ -17,3 +17,5 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 17:08 R4, the same six. Gatehouses with real gables, open stone towers with arched storeys, lawns and weeds in the city, keep
   walls with arcades and merlons, canal with piers and ivy, calmer water, clearer air. Cheapest: the player's plastic suit, box
   cars, smooth far mountains, sky a little grey, black sides on kerbs, gilt brick arches. Score 6 (keep and Badlands 6.5).
+- 17:46 WARD1: first people in clothes made in Blender (Malik plus 15 crowd outfits). People 5.5 (were 2.5). Cheapest: Malik nearly black, pink haze, enemies still in the old suit.
+- 17:54 R5: calmer colour grade, clearer air, lighter dyes, kerbs no longer black in the kit. Score 6.5. Cheapest: plain slab buildings with hovering roofs south of the home court, lime moss, black shaded sides, old enemy suits.

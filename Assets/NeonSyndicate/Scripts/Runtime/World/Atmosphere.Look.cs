@@ -60,7 +60,7 @@ namespace NeonSyndicate
             air.a = 1f;
             RenderSettings.fogColor = air;
             // Clear days are clear: distance fades late, and only the far clip plane still sets a floor.
-            RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity * Mathf.Lerp(1f, 0.55f, day * clear * open), 1.55f / Mathf.Max(100f, Settings.ViewDistance));
+            RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity * Mathf.Lerp(1f, 0.42f, day * clear * open), 1.55f / Mathf.Max(100f, Settings.ViewDistance));
             if (Sun != null) Sun.intensity *= Mathf.Lerp(1f, 1.16f, day * open * clear);
 
             // ---- ambient probe
@@ -69,7 +69,8 @@ namespace NeonSyndicate
             sky = LookSoften(sky, 0.58f * day * open, white);
             side = LookSoften(side, 0.70f * day * open, new Color(1.02f, 1.0f, 0.96f));
             ground = LookSoften(ground, 0.25f * day * open, new Color(1.06f, 1.0f, 0.90f));
-            float room = Mathf.Lerp(1f, 0.42f, _interiorShelter * open);
+            // Open shade by day: the sky and the sunlit ground fill it, so faces and doorways stay readable.
+            float room = Mathf.Lerp(1f, 0.42f, _interiorShelter * open) * Mathf.Lerp(1f, 1.30f, day * open);
             sky *= room; side *= room; ground *= room;
             // Never pitch black: a little moon and lamp light reaches everywhere outdoors.
             Color floor = new Color(0.020f, 0.024f, 0.036f) * open;
@@ -101,7 +102,7 @@ namespace NeonSyndicate
             // ---- air for the Look shaders, the sky and the beams
             Color toSun = Color.Lerp(new Color(1.34f, 1.14f, 0.86f), new Color(1.9f, 1.05f, 0.55f), low);
             Shader.SetGlobalVector(IdLookAir, new Vector4(toSun.r, toSun.g, toSun.b, Mathf.Clamp01(day + low) * open * (1f - 0.8f * cloud)));
-            float mist = (0.0006f * day * (1f - 0.5f * cloud) + 0.0020f * low + 0.0013f * (1f - day) + 0.0018f * rain + 0.0040f * fog) * open * (1f - 0.8f * _interiorShelter) * (1f - 0.7f * sand);
+            float mist = (0.0004f * day * (1f - 0.5f * cloud) + 0.0020f * low + 0.0013f * (1f - day) + 0.0018f * rain + 0.0040f * fog) * open * (1f - 0.8f * _interiorShelter) * (1f - 0.7f * sand);
             Shader.SetGlobalVector(IdLookMist, new Vector4(mist, 0.055f, 0f, 0f));
             float beams = (0.62f * clear * day + 1.15f * low) * open * (1f - 0.35f * _interiorShelter);
             Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0052f + 0.004f * low, 0.018f, beams, 95f));

@@ -92,6 +92,8 @@ namespace NeonSyndicate
                     _kit = EnsureKit(model, _target[RigLayout.Head], _target[RigLayout.Chest]);
                     if (_kit.Fit.Valid && !CreateHeadSlots(_target[RigLayout.Head])) LiveCrowd.NoteHairProblem(Label, LiveHairMaterials.Why);
                 }
+                // Look Revamp: tailored clothes replace the old coat pieces before the renderers are cached.
+                LookWardrobe.Prepare(_visual, LookWardrobe.KeyOf(_row));
                 CacheRenderers();
                 FindHeadSlots();
                 LiveCrowdSurface[] surfaces = Surfaces();
@@ -205,6 +207,7 @@ namespace NeonSyndicate
             bool elite = _npc != null && (_npc.Elite || _npc.IsChampion);
             Color gangColor = gang != null ? gang.MapColor : Color.black;
             LiveCrowdTint tint = LiveCrowdRules.Tint(_crowdRole, _rig.Look, gangColor, gang != null, elite);
+            LookWardrobe.DressCrowd(_visual, _crowdRole, _rig.Look, gangColor, gang != null, elite);
             int total = _puppet.Emission.Length;
             _tints = new Color[total];
             _emission = new Color[total];
