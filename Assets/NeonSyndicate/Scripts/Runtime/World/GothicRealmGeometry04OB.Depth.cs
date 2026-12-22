@@ -6,7 +6,7 @@ namespace NeonSyndicate
     {
         /// <summary>Real arched masonry opening through the whole wall, including its intrados and deep sill.</summary>
         public static void ArchedWallBay(MeshBuilder stone, MeshBuilder trim, Vector3 origin, float yaw,
-            float width, float height, float depth, bool detailed)
+            float width, float height, float depth, bool detailed, int face = -1)
         {
             if (width < 1.8f || height < 2.5f)
             {
@@ -33,18 +33,20 @@ namespace NeonSyndicate
                 Hex(stone, p);
             }
             // Broad sill and nested pointed moulding occupy actual depth; the opening is not a textured black quad.
+            int from = trim.VertexCount;
             Box(trim, origin, yaw, new Vector3(0f, sill - .06f, depth * .5f), new Vector3(aperture + .28f, .12f, depth + .18f));
             Vault(trim, At(origin, yaw, new Vector3(0f, 0f, -.08f)), yaw, aperture, depth + .16f, spring, rise, .12f, segments);
+            WindowLook(trim, from, origin, yaw, aperture, spring, rise, depth, face);
         }
 
         private static void PiercedWall(MeshBuilder stone, MeshBuilder trim, Vector3 origin, float yaw,
-            float length, float height, float thickness, bool detailed)
+            float length, float height, float thickness, bool detailed, int face = -1)
         {
             int bays = Mathf.Clamp(Mathf.FloorToInt(length / 5f), 1, detailed ? 3 : 2);
             float bayWidth = length / bays;
             for (int i = 0; i < bays; i++)
                 ArchedWallBay(stone, trim, At(origin, yaw, new Vector3(-length * .5f + bayWidth * (i + .5f), 0f, 0f)),
-                    yaw, bayWidth, height, thickness, detailed);
+                    yaw, bayWidth, height, thickness, detailed, face);
         }
 
         /// <summary>A closed beam between endpoints, used for real stair handrails without native quaternion calls.</summary>
@@ -61,6 +63,7 @@ namespace NeonSyndicate
 
         public static void Railing(MeshBuilder mesh, Vector3 a, Vector3 b, float height = 1.05f)
         {
+            int from = mesh.VertexCount;
             Beam(mesh, a + Vector3.up * height, b + Vector3.up * height, .09f, .09f);
             Beam(mesh, a + Vector3.up * .48f, b + Vector3.up * .48f, .06f, .06f);
             int spans = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / 1.4f));
@@ -69,6 +72,7 @@ namespace NeonSyndicate
                 Vector3 p = Vector3.Lerp(a, b, i / (float)spans);
                 Beam(mesh, p, p + Vector3.up * height, .10f, .10f);
             }
+            RailingLook(mesh, from, a, b, height);
         }
 
         /// <summary>Bounded ceiling-rooted mineral plan, keeping at least 3.2m of original cavern headroom.</summary>
@@ -93,6 +97,7 @@ namespace NeonSyndicate
                 source.Vertices[i] = root + rotation * source.Vertices[i];
                 source.Normals[i] = rotation * source.Normals[i];
             }
+            source.StandIns = null;
             mesh.Append(source);
         }
 

@@ -46,7 +46,7 @@ namespace NeonSyndicate
                 _label = label.AddComponent<TextMesh>(); _label.font = Mats.UIFont; _label.fontSize = 48; _label.characterSize = .065f;
                 _label.anchor = TextAnchor.MiddleCenter; _label.alignment = TextAlignment.Center;
                 MeshRenderer lr = label.GetComponent<MeshRenderer>();
-                if (_label.font != null) lr.sharedMaterial = _label.font.material;
+                if (_label.font != null) lr.sharedMaterial = LookMats.Text(_label.font);
                 GameObject light = new GameObject("02I / bounded core light"); light.transform.SetParent(Root.transform,false);
                 light.transform.localPosition = new Vector3(0f,3.7f,5f);
                 _coreLight = light.AddComponent<Light>(); _coreLight.type = LightType.Point;

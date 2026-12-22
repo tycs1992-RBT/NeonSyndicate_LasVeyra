@@ -79,7 +79,7 @@ namespace NeonSyndicate
                 try
                 {
                     if(LiveWildsRulesL2.Eligible(p))live.Metrics.Eligible++;
-                    if(authored && LiveWildsRulesL2.Eligible(p))
+                    if(authored && !LookKit.On && LiveWildsRulesL2.Eligible(p))
                     {
                         MeshBuilder original=new MeshBuilder(WildsShapes.MatCount);
                         WildsShapes.Build(p,original,c.Collider);
@@ -91,6 +91,9 @@ namespace NeonSyndicate
                 }
                 catch (System.Exception e) { Log.Exception("Wilds piece " + p.Kind, e); }
             }
+            // The Blender rocks, crystals and plants stand where the plain shapes were; both keep the same collision.
+            c.Big = LookBuild.Draw(c.Big, null, null, root);
+            c.Small = LookBuild.Draw(c.Small, null, null, root);
             Cull(Emit(root, "Landforms", c.Big, true, result), BigCull);
             Cull(Emit(root, "Scatter", c.Small, false, result), SmallCull);
             live.Emit(root,result);

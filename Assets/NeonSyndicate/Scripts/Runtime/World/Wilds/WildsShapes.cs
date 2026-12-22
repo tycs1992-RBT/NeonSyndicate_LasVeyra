@@ -30,6 +30,7 @@ namespace NeonSyndicate
             Vector3 s = p.Size;
             MeshBuilder c = p.Solid ? col : null;
             WildMat rock = RockOf(p.Biome);
+            int from = m.VertexCount;
             switch (p.Kind)
             {
                 case WildPieceKind.Boulder: Rock(m, c, o, s, q, r, rock, Mathf.Max(s.x, s.z) > 2.5f ? 1 : 0, 0.22f); break;
@@ -85,6 +86,39 @@ namespace NeonSyndicate
                     }
                     break;
             }
+            Plant(m, from, p);
+        }
+
+        /// <summary>The kit plant that takes the place of a whole plant piece, with the height it should have.</summary>
+        private static void Plant(MeshBuilder m, int from, WildPiece p)
+        {
+            string part;
+            float tall;
+            switch (p.Kind)
+            {
+                case WildPieceKind.Shrub: part = "bush"; tall = p.Size.x * 0.72f; break;
+                case WildPieceKind.GrassTuft: part = "tuft"; tall = p.Size.y * 0.95f; break;
+                case WildPieceKind.DeadTree: part = "dead"; tall = p.Size.y; break;
+                case WildPieceKind.Juniper: part = "juniper"; tall = p.Size.y * 1.05f; break;
+                case WildPieceKind.Palm: part = "palm"; tall = p.Size.y * 1.12f; break;
+                case WildPieceKind.Reeds: part = "reeds"; tall = p.Size.y * 1.25f; break;
+                default: return;
+            }
+            m.StandIn(from, part, null, LookStandIn.Frame(p.Position - Vector3.up * 0.06f, p.Yaw, Vector3.one * tall));
+        }
+
+        /// <summary>The kit's name for a rock slot.</summary>
+        private static string StyleOf(WildMat mat)
+        {
+            switch (mat)
+            {
+                case WildMat.RedRock: return "red";
+                case WildMat.PaleRock: return "pale";
+                case WildMat.DarkRock: return "dark";
+                case WildMat.FrostRock: return "frost";
+                case WildMat.Snow: return "snow";
+                default: return "grey";
+            }
         }
 
         /// <summary>The ground colour of each land's patches and swells.</summary>
@@ -139,6 +173,7 @@ namespace NeonSyndicate
         /// <summary>The same faceted rock into any submesh (the city builder's mountain ring uses it).</summary>
         public static void RockInto(MeshBuilder m, int sub, MeshBuilder col, Vector3 o, Vector3 size, Quaternion q, GRand r, int detail, float rough)
         {
+            int from = m.VertexCount;
             System.Collections.Generic.List<Vector3> v = new System.Collections.Generic.List<Vector3>();
             System.Collections.Generic.List<int> f = new System.Collections.Generic.List<int>();
             foreach (Vector3 p in IcoV) v.Add(p.normalized);
@@ -163,6 +198,7 @@ namespace NeonSyndicate
                 m.Triangle(sub, a, b, c, n, Uv(a, n), Uv(b, n), Uv(c, n));
                 if (col != null) col.Triangle(0, a, b, c, n, Vector2.zero, Vector2.zero, Vector2.zero);
             }
+            m.StandIn(from, "rock", m.SubmeshCount == MatCount ? StyleOf((WildMat)sub) : null, LookStandIn.Frame(o - q * Vector3.up * (size.y * 0.06f), q, new Vector3(size.x, size.y * 0.79f, size.z)));
         }
 
         private static void Subdivide(System.Collections.Generic.List<Vector3> v, System.Collections.Generic.List<int> f)
@@ -242,6 +278,7 @@ namespace NeonSyndicate
         private static void Spire(MeshBuilder m, MeshBuilder col, Vector3 o, Vector3 s, Quaternion q, GRand r, WildMat rock)
         {
             // A hoodoo: a column that narrows in waves, a darker cap rock balanced on top.
+            int from = m.VertexCount;
             float h = s.y, w = s.x * 0.5f;
             float[] hs = { -0.3f, h * r.Range(0.12f, 0.24f), h * r.Range(0.32f, 0.44f), h * r.Range(0.5f, 0.6f), h * r.Range(0.66f, 0.76f), h * 0.84f };
             float[] rx = { w * 1.25f, w * r.Range(0.95f, 1.1f), w * r.Range(0.7f, 0.85f), w * r.Range(0.8f, 0.95f), w * r.Range(0.58f, 0.7f), w * 0.55f };
@@ -252,6 +289,7 @@ namespace NeonSyndicate
             if (r.Range(0f, 1f) < 0.6f) mats[band] = alt;
             Stack(m, col, o, q, hs, rx, rx, mats, 9, r, 0.16f, true);
             Rock(m, col, o + Vector3.up * (h * 0.8f), new Vector3(w * 2.3f, h * 0.2f, w * 2.1f), q * QMath.AZ(r.Range(-8f, 8f)), r, rock == WildMat.RedRock ? WildMat.DarkRock : rock, 1, 0.15f);
+            m.StandIn(from, "hoodoo", StyleOf(rock), LookStandIn.Frame(o - Vector3.up * 0.1f, q, new Vector3(s.x, s.y * 0.95f, s.z)));
         }
 
         private static void Butte(MeshBuilder m, MeshBuilder col, Vector3 o, Vector3 s, Quaternion q, GRand r, WildBiome biome)
@@ -263,7 +301,9 @@ namespace NeonSyndicate
             float[] rx = { wx * 1.08f, wx, wx * 0.9f, wx * 0.86f, wx * 0.8f, wx * 0.76f };
             float[] rz = { wz * 1.08f, wz, wz * 0.9f, wz * 0.86f, wz * 0.8f, wz * 0.76f };
             WildMat lid = biome == WildBiome.FrostTaiga ? WildMat.Snow : a;
+            int from = m.VertexCount;
             Stack(m, col, o, q, hs, rx, rz, new[] { a, a, b, a, a, lid }, 14, r, 0.09f, true);
+            m.StandIn(from, "butte", StyleOf(a), LookStandIn.Frame(o, q, new Vector3(s.x * 0.98f, s.y, s.z * 0.98f)));
             for (int i = r.Range(6, 12); i > 0; i--)
             {
                 float ang = r.Range(0f, Mathf.PI * 2f), k = r.Range(1.6f, 4.5f);
@@ -276,6 +316,7 @@ namespace NeonSyndicate
         {
             // Two legs and a span of overlapping rocks along a flattened half circle.
             float span = s.x * 0.5f, h = s.y, t = s.z;
+            int from = m.VertexCount;
             for (int side = -1; side <= 1; side += 2)
             {
                 Vector3 foot = o + q * new Vector3(side * span * 0.82f, 0f, 0f);
@@ -289,6 +330,7 @@ namespace NeonSyndicate
                 Vector3 at = o + q * new Vector3(-Mathf.Cos(a) * span * 0.82f, h * 0.55f + Mathf.Sin(a) * h * 0.38f, 0f);
                 Rock(m, col, at - Vector3.up * (t * 0.3f), new Vector3(t * 1.3f, t * 0.95f, t * 1.05f), q * QMath.AZ(r.Range(-20f, 20f)), r, rock, 1, 0.14f);
             }
+            m.StandIn(from, "rockarch", StyleOf(rock), LookStandIn.Frame(o - Vector3.up * 0.15f, q, new Vector3(s.x, s.y * 1.05f, s.z)));
         }
 
         // ------------------------------------------------------------------ sand
@@ -344,7 +386,9 @@ namespace NeonSyndicate
         /// <summary>A six-sided quartz prism with a pointed tip, standing on o along the rotated up axis.</summary>
         public static void Crystal(MeshBuilder m, MeshBuilder col, Vector3 o, float radius, float height, Quaternion q, GRand r)
         {
+            int from = m.VertexCount;
             Prism(m, (int)WildMat.Crystal, o - q * Vector3.up * 0.3f, radius, height, 6, q, 0.26f);
+            m.StandIn(from, "solo", "quartz", LookStandIn.Frame(o - q * Vector3.up * 0.3f, q, new Vector3(radius * 2.25f, height, radius * 2.25f)));
             if (col != null) col.Cylinder(0, o, radius, radius * 0.6f, height * 0.8f, 6, q, true, UVMode.Fixed);
         }
 
@@ -386,7 +430,10 @@ namespace NeonSyndicate
             {
                 float h = s.y * (i == 0 ? 1f : r.Range(0.4f, 0.75f));
                 Quaternion t = q * QMath.AY(r.Range(0f, 360f)) * QMath.AX(i == 0 ? r.Range(-6f, 6f) : r.Range(14f, 30f));
+                int from = m.VertexCount;
                 Prism(m, (int)WildMat.Ice, o - Vector3.up * 0.4f, s.x * 0.5f * (i == 0 ? 1f : 0.6f), h, 5, t, 0.35f);
+                float wide = s.x * (i == 0 ? 1.1f : 0.66f);
+                m.StandIn(from, "solo", "ice", LookStandIn.Frame(o - Vector3.up * 0.4f, t, new Vector3(wide, h, wide)));
             }
             if (col != null) col.Cylinder(0, o, s.x * 0.45f, s.x * 0.2f, s.y * 0.85f, 5, q, true, UVMode.Fixed);
         }

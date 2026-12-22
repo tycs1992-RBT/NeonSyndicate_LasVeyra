@@ -15,6 +15,7 @@ namespace NeonSyndicate
         public const int RegionSize = 256, NoiseSize = 64;
 
         private static Texture3D _noise;
+        private static Color32[] _pixels;
         private static Texture2D _region;
         private static bool _ready;
         private static float _wet;
@@ -26,6 +27,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             _noise = null;
+            _pixels = null;
             _region = null;
             _ready = false;
             _wet = 0f;
@@ -53,6 +55,7 @@ namespace NeonSyndicate
         public static void Tick(float rain, float night, float dt)
         {
             if (!_ready) return;
+            LookGround.Ensure();
             _wet = rain > _wet ? Mathf.MoveTowards(_wet, rain, dt * 0.12f) : Mathf.MoveTowards(_wet, rain, dt * 0.006f);
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
         }
@@ -166,6 +169,21 @@ namespace NeonSyndicate
             return (byte)Mathf.Clamp(Mathf.RoundToInt(n * 255f), 0, 255);
         }
 
+        /// <summary>The shared noise on the processor, 0 to 1 per channel, so grass grows exactly where the shader shows it.</summary>
+        public static Color NoiseAt(Vector3 p)
+        {
+            if (_pixels == null) return new Color(0.5f, 0.5f, 0.5f, 0.5f);
+            const int n = NoiseSize;
+            float x = (p.x - Mathf.Floor(p.x)) * n - 0.5f, y = (p.y - Mathf.Floor(p.y)) * n - 0.5f, z = (p.z - Mathf.Floor(p.z)) * n - 0.5f;
+            int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y), z0 = Mathf.FloorToInt(z);
+            float fx = x - x0, fy = y - y0, fz = z - z0;
+            x0 &= n - 1; y0 &= n - 1; z0 &= n - 1;
+            int x1 = (x0 + 1) & (n - 1), y1 = (y0 + 1) & (n - 1), z1 = (z0 + 1) & (n - 1);
+            Color a = Color.Lerp(Color.Lerp(_pixels[(z0 * n + y0) * n + x0], _pixels[(z0 * n + y0) * n + x1], fx), Color.Lerp(_pixels[(z0 * n + y1) * n + x0], _pixels[(z0 * n + y1) * n + x1], fx), fy);
+            Color b = Color.Lerp(Color.Lerp(_pixels[(z1 * n + y0) * n + x0], _pixels[(z1 * n + y0) * n + x1], fx), Color.Lerp(_pixels[(z1 * n + y1) * n + x0], _pixels[(z1 * n + y1) * n + x1], fx), fy);
+            return Color.Lerp(a, b, fz);
+        }
+
         /// <summary>A tileable 64 cubed noise with four independent channels (4, 8, 4 and 16 cells per side).</summary>
         private static Texture3D MakeNoise()
         {
@@ -184,6 +202,7 @@ namespace NeonSyndicate
             t.name = "Look noise";
             t.wrapMode = TextureWrapMode.Repeat;
             t.filterMode = FilterMode.Trilinear;
+            _pixels = px;
             t.SetPixels32(px);
             t.Apply(true, true);
             return t;

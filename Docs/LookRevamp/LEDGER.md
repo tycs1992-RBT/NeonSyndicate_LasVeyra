@@ -30,6 +30,8 @@ Clock started 2026-12-22 14:59. After any interruption: read this file, then car
 | 15:27 | BEFORE pictures: 52 taken at 1920x1080, all opened; 24 retaken after 15:30 (a story card hid 13, the close-ups were framed too near) | Builds/Look/BEFORE |
 | 15:30 | 49 scanned CC0 surfaces packed (`tools/look/fetch_surfaces.py`), look shaders, material table and hooks in ten art banks | compiled, not yet drawn: they switch on with URP |
 
+| 17:08 | Blender building parts, rocks, trees and grass drawn all over the world (about 38,000 placed parts), round R4 pictures opened | LOOKLOG R3, R4 |
+
 Failing before any look change (8 old, 1 mine for a moment): CinematicNative04LTests.PausedMissionDoesNotAdvance...,
 CrystalCity02FTests.LandmarkMapMarkerIsRemovedWithItsOwner, CrystalCity02FTests.ModelsAreSharedUntilReset,
 DanteReviewH9Tests.DeliveredH9ReceiptMatchesTheExactCandidate, KingdomWR02BTests.PreparedFoundryArchiveUsesOriginalSharedSurfaces,
@@ -54,10 +56,17 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
   `Core/Look/LookHazeFeature.cs` with `LookHaze.shader` (High and Ultra). Water: `LookWater.shader` for every canal, pond and
   pool (`Mats.Water`, `Mats.UhWater`).
 
+- Blender parts: `tools/look/blender/kitlib.py`, `kit_gothic.py`, `kit_nature.py` write `Resources/Look/Kit/*.bytes` (three
+  levels of detail, baked shade, edges, one number per stone). `LookKit` loads them, `LookField` draws them (instanced, with
+  distances per family), `LookBuild` puts them where the old code built plain shapes. A `MeshBuilder` carries the notes
+  ("draw this part instead of my vertices"); collision still comes from the old shapes. `LookGround` plants the grass.
+- Leaf pictures: `tools/look/make_plants.py`. Markers, sign letters and the canal: `LookMats.Signs.cs`.
+- Instancing variants are kept in builds (GraphicsSettings, instancing stripping "keep all"), or the parts vanish in the exe.
+
 ## NEXT
 
-1. Building parts, trees, rocks and crystals from Blender, drawn through one kit; ground cover; path edges; towers.
-2. People and creatures; weapons, vehicles, effects; then tests, old save copy, build and autopilot.
+1. People: the player first, then enemies, civilians, story people; then creatures, weapons, vehicles, effects.
+2. Far mountains, sky colour, night, rain, snow, Veil and rooms; then tests, old save copy, build and autopilot.
 
 ## Problems
 
@@ -75,4 +84,4 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 
 ## Hours worked
 
-1.0
+2.2

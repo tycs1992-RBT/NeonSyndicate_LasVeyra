@@ -131,6 +131,7 @@ namespace NeonSyndicate
 
         private void Emit(long key, Material mat, MeshBuilder b, int index)
         {
+            b = LookBuild.Draw(b, mat);
             if (b.VertexCount == 0) return;
             Mesh mesh = b.ToMesh("Chunk " + key + " " + mat.name + " " + index);
             GameObject go = Shapes.MeshObject(mat.name + " " + key, mesh, new[] { mat }, _meshRoot, !_noShadow.Contains(mat));

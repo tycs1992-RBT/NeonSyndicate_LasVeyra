@@ -35,7 +35,7 @@ Shader "NeonSyndicate/Look Sky"
         _Flash ("Lightning", Float) = 0
         _Exposure ("Exposure", Float) = 1
         _BaseCover ("Cloud cover on a clear day", Range(0,1)) = 0.40
-        _Milk ("Milky air", Range(0,1)) = 0.42
+        _Milk ("Milky air", Range(0,1)) = 0.18
     }
     SubShader
     {
@@ -193,7 +193,7 @@ Shader "NeonSyndicate/Look Sky"
                 // High wisps above everything, thin and white.
                 float2 hu = d.xz / (d.y + 0.3) * 0.085 + wind * 0.45;
                 float wisp = tex2Dgrad(_LookClouds, hu, clamp(ddx(hu), -lim, lim), clamp(ddy(hu), -lim, lim)).b;
-                float wa = smoothstep(0.15, 0.95, wisp) * 0.34 * (1.0 - _Cloud);
+                float wa = smoothstep(0.05, 1.0, wisp) * 0.17 * (1.0 - _Cloud);
                 float3 wc = lerp(_CloudColor.rgb, airGlow, 0.35);
                 o.rgb = (o.rgb * o.a + wc * wa * (1.0 - o.a)) / max(o.a + wa * (1.0 - o.a), 1e-4);
                 o.a = o.a + wa * (1.0 - o.a);

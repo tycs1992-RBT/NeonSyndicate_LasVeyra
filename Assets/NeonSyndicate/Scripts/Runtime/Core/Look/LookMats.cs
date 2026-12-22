@@ -39,6 +39,9 @@ namespace NeonSyndicate
             Textures.Clear();
             LookWorld.ResetStatics();
             ResetPartStatics();
+            ResetSigns();
+            LookKit.ResetStatics();
+            LookField.ResetStatics();
         }
 
         /// <summary>True when the scanned surfaces are in use (Medium and up on URP, with the shader available).</summary>

@@ -38,9 +38,11 @@ namespace NeonSyndicate
                 original = new VisualRebirth04ABatch("SF01 retained physical source / " + id, parent, Vector3.zero, style);
                 foreach (KeyValuePair<string, MeshBuilder> part in originalNear)
                 {
-                    Mesh near = part.Value.ToMesh("SF01 original " + id + " / " + part.Key);
+                    MeshBuilder seenNear = LookBuild.Draw(part.Value, AscensionArtH2.Surface(part.Key), parent, original.Transform), seenFar = LookBuild.Rest(originalFar[part.Key]);
+                    if (seenNear.VertexCount == 0) continue;
+                    Mesh near = seenNear.ToMesh("SF01 original " + id + " / " + part.Key);
                     temporary.Add(near);
-                    Mesh far = originalFar[part.Key].ToMesh("SF01 original far " + id + " / " + part.Key);
+                    Mesh far = (seenFar.VertexCount > 0 ? seenFar : seenNear).ToMesh("SF01 original far " + id + " / " + part.Key);
                     temporary.Add(far);
                     original.PartMeshes(Settings.Graphics == GraphicsPreset.Low ? far : near, far, AscensionArtH2.Surface(part.Key),Vector3.zero,Vector3.one,Quaternion.identity);
                 }

@@ -281,7 +281,7 @@ namespace NeonSyndicate
         private void BuildSpots()
         {
             _spots.Clear();
-            Add("home_court", true, () => At(new Vector3(0f, 0f, -27f), new Vector3(-24f, 0f, -5f), 2f));
+            Add("home_court", true, () => At(new Vector3(2.8f, 0f, -24.6f), new Vector3(-24f, 0f, -4f), 2f));
             Add("court_plaza", true, () => At(new Vector3(6f, 0f, 14f), new Vector3(-6f, 0f, 120f), 0f));
             Add("archive", true, () => At(new Vector3(-6f, 0f, 112f), new Vector3(-6f, 0f, 152f), -4f));
             Add("busy_street", true, BusyStreet);

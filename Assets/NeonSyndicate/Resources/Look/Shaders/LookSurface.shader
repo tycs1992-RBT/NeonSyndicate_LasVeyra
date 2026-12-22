@@ -36,13 +36,16 @@ Shader "NeonSyndicate/Look Surface"
         _BlendSize("Patch size in metres", Float) = 18
         _BlendBias("Share of the second surface", Range(-1,1)) = 0
         _BlendGreen("Second surface follows the green map", Range(0,1)) = 0
+        _Kit("Blender part (baked shade, wear and a number per stone)", Float) = 0
+        _Night("Window glass, lit at night", Float) = 0
+        _SnowLine("Snow above this height in metres (0 is off)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _BaseColor2, _EmissionColor, _UvScale;
-    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen;
+    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -73,7 +76,7 @@ Shader "NeonSyndicate/Look Surface"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); TEXTURE2D(_MaskMap);
             TEXTURE2D(_BaseMap2); TEXTURE2D(_BumpMap2); TEXTURE2D(_MaskMap2);
             struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float2 uv:TEXCOORD3; float3 os:TEXCOORD4; float3 no:TEXCOORD5; float4 region:TEXCOORD6; float fog:TEXCOORD7; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
+            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float2 uv:TEXCOORD3; float3 os:TEXCOORD4; float3 no:TEXCOORD5; float3 p2:TEXCOORD8; float4 region:TEXCOORD6; float fog:TEXCOORD7; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
             V Vert(A i)
             {
                 V o;
@@ -86,6 +89,7 @@ Shader "NeonSyndicate/Look Surface"
                 o.uv = i.uv;
                 o.os = i.p.xyz * LookScale();
                 o.no = i.n;
+                o.p2 = o.os;
                 o.region = LookRegionAt(o.ws);
                 o.fog = ComputeFogFactor(o.pos.z);
                 o.c = i.c;
@@ -101,6 +105,19 @@ Shader "NeonSyndicate/Look Surface"
                 bool vary = _Vary > 0.5;
                 float k = 0;
                 UNITY_BRANCH if (vary) k = LookN(float3(i.ws.xz / (_Tile * 26.0), 0.31)).r;
+                // A Blender part carries a number per stone: every stone takes its own piece of the scan and its own tone.
+                float stone = 0.5, copy = 0.5;
+                UNITY_BRANCH if (_Kit > 0.5)
+                {
+                    float3 at = UNITY_MATRIX_M._m03_m13_m23;
+                    copy = LookHash(at.xz * 0.731 + at.y * 1.37 + 3.1);
+                    stone = frac(i.c.b * 7.13 + copy * 5.7);
+                    // Mountains and mesas take the scan larger, so it still reads from afar.
+                    float3 size = LookScale();
+                    i.os /= clamp(max(size.x, size.z) / 16.0, 1.0, 9.0);
+                    if (_SnowLine > 0.5) i.region.g = max(i.region.g, smoothstep(_SnowLine, _SnowLine + 45.0, i.ws.y));
+                    i.os += float3(stone * 5.3, frac(stone * 3.7) * 4.1, frac(stone * 11.3) * 6.7);
+                }
                 UNITY_BRANCH if (_UseUv > 0.5)
                 {
                     float2 uv = i.uv * _UvScale.xy + _UvScale.zw;
@@ -128,12 +145,29 @@ Shader "NeonSyndicate/Look Surface"
                 }
                 LookSurfaceData s;
                 s.col = col * lerp(float3(1, 1, 1), i.c.rgb, _VColor);
+                float shade = 1.0;
+                UNITY_BRANCH if (_Kit > 0.5)
+                {
+                    shade = lerp(0.10, 1.0, pow(saturate(i.c.r), 1.25));
+                    s.col *= (0.80 + 0.40 * stone) * (1.0 + (i.c.g - 0.5) * 0.75) * lerp(0.62, 1.0, saturate(i.c.r * 1.5));
+                }
                 s.n = N;
-                s.ao = mask.r;
+                s.ao = mask.r * shade;
                 s.smooth = (1.0 - mask.g) * _Smoothness + _SmoothAdd;
                 s.metal = _Metallic * lerp(1.0, mask.b, _MetalMap);
                 s.height = lerp(mask.b, 0.6, _MetalMap);
                 s.emission = _EmissionColor.rgb;
+                UNITY_BRANCH if (_Night > 0.5)
+                {
+                    // Leaded glass: small diamond panes, each set a little out of true, with lamplight behind some windows.
+                    float2 q = float2(i.p2.x + i.p2.y, i.p2.x - i.p2.y) * 3.3, c = floor(q), f = abs(q - c - 0.5);
+                    float wide = saturate(fwidth(q.x) * 1.5), lead = (1.0 - smoothstep(0.03, 0.06 + wide, 0.5 - max(f.x, f.y))) * (1.0 - wide * 0.7);
+                    float pane = LookHash(c + copy * 17.0);
+                    s.col = lerp(s.col * (0.6 + 0.9 * pane), float3(0.035, 0.035, 0.04), lead);
+                    s.n = normalize(s.n + (float3(LookHash(c + 3.3), LookHash(c + 7.1), LookHash(c + 5.7)) - 0.5) * 0.10 * (1.0 - wide));
+                    s.smooth = lerp(s.smooth, 0.35, lead);
+                    s.emission *= _LookWeather.y * step(0.38, copy) * (1.0 - lead * 0.95) * (0.45 + 0.75 * pane) * (0.55 + 0.6 * copy);
+                }
                 LookWear w;
                 w.macro = _Macro; w.grime = _Grime; w.moss = _Moss; w.dust = _Dust; w.snow = _Snow; w.wet = _Wet; w.puddle = _Puddle;
                 LookWeathering(s, w, i.ws, ng, i.region);

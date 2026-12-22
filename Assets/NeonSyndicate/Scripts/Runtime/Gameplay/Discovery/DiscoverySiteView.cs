@@ -51,7 +51,7 @@ namespace NeonSyndicate
                     text.text = title; text.fontSize = 48; text.characterSize = .035f;
                     text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center; text.color = Color.white;
                     MeshRenderer renderer = label.GetComponent<MeshRenderer>();
-                    if (text.font != null) renderer.sharedMaterial = text.font.material;
+                    if (text.font != null) renderer.sharedMaterial = LookMats.Text(text.font);
                     renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
                     _labels[i] = text;
                     Interactable it = Interactable.Create("02G " + title, points[i], 1.35f, "Press E to resonate", null, Root.transform);

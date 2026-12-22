@@ -147,7 +147,7 @@ namespace NeonSyndicate
             t.font = font; t.text = text; t.fontSize = 64; t.characterSize = size;
             t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = color;
             MeshRenderer r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = font.material;
+            r.sharedMaterial = LookMats.Text(font);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
         }

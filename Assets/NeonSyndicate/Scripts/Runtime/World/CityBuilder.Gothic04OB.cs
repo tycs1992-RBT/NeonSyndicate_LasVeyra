@@ -21,7 +21,8 @@ namespace NeonSyndicate
         {
             if(source.VertexCount==0)return;
             // Render through the original per-material chunk merger. Exact collision owns the same source vertices.
-            if(!CaptureCliffSurfaceWR02(at,source,role,cliffSeedWR02))Get(at,GothicRealmMaterials04OB.For(role),2f).Append(source);
+            MeshBuilder seen=LookBuild.Draw(source,GothicRealmMaterials04OB.For(role));
+            if(seen.VertexCount>0 && !CaptureCliffSurfaceWR02(at,seen,role,cliffSeedWR02))Get(at,GothicRealmMaterials04OB.For(role),2f).Append(seen);
             GameObject solid=new GameObject("04O-B exact "+role);solid.transform.SetParent(ColliderParent(at),false);solid.layer=Layers.World;solid.isStatic=true;
             Mesh mesh=OwnedMeshes.Track(solid,source.ToMesh("04O-B closed structural "+role));solid.AddComponent<MeshCollider>().sharedMesh=mesh;
         }
@@ -35,6 +36,9 @@ namespace NeonSyndicate
                 {
                     RectF pad=building.Footprint.Inset(-.5f);
                     TiledRect(GothicRealmMaterials04OB.For("paving"),pad,CityLayout.CurbHeight+.002f,3f);
+                    Vector3 p00=new Vector3(pad.X0,0f,pad.Z0),p10=new Vector3(pad.X1,0f,pad.Z0),p11=new Vector3(pad.X1,0f,pad.Z1),p01=new Vector3(pad.X0,0f,pad.Z1);
+                    LookBuild.Kerb(L,p00,p10,CityLayout.CurbHeight+.03f);LookBuild.Kerb(L,p10,p11,CityLayout.CurbHeight+.03f);
+                    LookBuild.Kerb(L,p11,p01,CityLayout.CurbHeight+.03f);LookBuild.Kerb(L,p01,p00,CityLayout.CurbHeight+.03f);
                     foreach(RectF piece in WorldApertures.Subtract(pad))AddBoxCollider(piece.Center(CityLayout.CurbHeight-.15f),new Vector3(piece.Width,.3f,piece.Depth),Quaternion.identity);
                 }
             }
@@ -49,6 +53,7 @@ namespace NeonSyndicate
                 if (route.Id.StartsWith("04oe/") || route.Id.StartsWith("04oh/h3/")) continue;
                 Vector3 a=route.Points[i-1],b=route.Points[i],direction=MathUtil.Flat(b-a).normalized,side=MathUtil.RightOf(direction);
                 AddFlatStrip(GothicRealmMaterials04OB.For("paving"),a,b,side,-route.Width*.5f,route.Width*.5f,CityLayout.CurbHeight+.014f,3f);
+                for(int edge=-1;edge<=1;edge+=2)LookBuild.Kerb(L,a+side*(edge*(route.Width*.5f+.06f)),b+side*(edge*(route.Width*.5f+.06f)),CityLayout.CurbHeight+.04f);
                 float length=Vector3.Distance(a,b);Quaternion yaw=Quaternion.LookRotation(direction);
                 // A real flush, supported walk surface. Split the Pressure House aperture before geometry, never cover it.
                 AddBoxCollider((a+b)*.5f-Vector3.up*.12f,new Vector3(route.Width,.24f,length+.15f),yaw);

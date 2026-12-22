@@ -61,7 +61,7 @@ namespace NeonSyndicate
             tm.alignment = TextAlignment.Center;
             tm.color = color;
             MeshRenderer r = go.GetComponent<MeshRenderer>();
-            if (tm.font != null) r.sharedMaterial = tm.font.material;
+            if (tm.font != null) r.sharedMaterial = LookMats.Text(tm.font);
             r.shadowCastingMode = ShadowCastingMode.Off;
         }
     }

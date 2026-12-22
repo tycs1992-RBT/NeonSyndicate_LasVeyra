@@ -32,6 +32,23 @@ namespace NeonSyndicate
         /// <summary>When >= 0 every added vertex is skinned 100% to this bone index.</summary>
         public int CurrentBone = -1;
 
+        /// <summary>Blender parts that take the place of ranges of this geometry when it is drawn; collision keeps the old shapes.</summary>
+        public List<LookStandIn> StandIns;
+        /// <summary>The kit part this whole source shape can be drawn as (null for most).</summary>
+        public string LookName;
+
+        /// <summary>
+        /// Notes a Blender part for the vertices added since from (parts noted for pieces of them are forgotten). A negative
+        /// from adds the part without replacing anything.
+        /// </summary>
+        public void StandIn(int from, string part, string style, Matrix4x4 m)
+        {
+            if (StandIns == null) StandIns = new List<LookStandIn>();
+            int n = Vertices.Count;
+            if (from >= 0) for (int i = StandIns.Count - 1; i >= 0 && StandIns[i].V0 >= from; i--) StandIns.RemoveAt(i);
+            StandIns.Add(new LookStandIn { V0 = from < 0 ? n : from, V1 = n, Part = part, Style = style, M = m });
+        }
+
         public MeshBuilder(int submeshes)
         {
             _tris = new List<int>[Mathf.Max(1, submeshes)];
@@ -45,6 +62,27 @@ namespace NeonSyndicate
                 throw new System.ArgumentException("Append requires matching, unskinned source batches.");
             int offset=Vertices.Count;Vertices.AddRange(source.Vertices);Normals.AddRange(source.Normals);UVs.AddRange(source.UVs);
             for(int sub=0;sub<_tris.Length;sub++)foreach(int index in source._tris[sub])_tris[sub].Add(index+offset);
+            if(source.StandIns==null)return;
+            if(StandIns==null)StandIns=new List<LookStandIn>();
+            foreach(LookStandIn part in source.StandIns){LookStandIn moved=part;moved.V0+=offset;moved.V1+=offset;StandIns.Add(moved);}
+        }
+        /// <summary>A copy without the marked vertices and every triangle that uses them (and without the notes).</summary>
+        public MeshBuilder Without(bool[] gone)
+        {
+            MeshBuilder rest=new MeshBuilder(_tris.Length);
+            int[] map=new int[Vertices.Count];
+            for(int i=0;i<map.Length;i++)
+            {
+                if(gone[i]){map[i]=-1;continue;}
+                map[i]=rest.Vertices.Count;rest.Vertices.Add(Vertices[i]);rest.Normals.Add(Normals[i]);rest.UVs.Add(UVs[i]);
+            }
+            for(int sub=0;sub<_tris.Length;sub++)
+            {
+                List<int> from=_tris[sub],to=rest._tris[sub];
+                for(int i=0;i+2<from.Count;i+=3)
+                    if(map[from[i]]>=0 && map[from[i+1]]>=0 && map[from[i+2]]>=0){to.Add(map[from[i]]);to.Add(map[from[i+1]]);to.Add(map[from[i+2]]);}
+            }
+            return rest;
         }
         public int SubmeshCount { get { return _tris.Length; } }
         /// <summary>The triangle indices of one submesh (read only; the wilds builder packs only the used submeshes).</summary>

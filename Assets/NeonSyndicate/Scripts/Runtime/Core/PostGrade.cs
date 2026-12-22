@@ -83,8 +83,8 @@ namespace NeonSyndicate
             // Only true emissives bloom (crystals, lanterns, abilities), never sunlit stone.
             v.BloomThreshold = Mathf.Lerp(1.1f, 0.95f, night);
             v.BloomTint = Color.Lerp(new Color(1f, 0.95f, 0.88f), new Color(0.95f, 0.9f, 1.05f), night);
-            v.Exposure = Mathf.Lerp(0.82f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
-            v.Saturation = Mathf.Lerp(0.9f, 0.96f, night);
+            v.Exposure = Mathf.Lerp(1.06f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
+            v.Saturation = Mathf.Lerp(0.98f, 0.96f, night);
             v.Contrast = 1.1f;
             // Lifted blacks: the darkest tones sit a touch above pure black, in the palette's cool charcoal.
             v.Lift = Color.Lerp(new Color(0.010f, 0.012f, 0.018f), new Color(0.008f, 0.011f, 0.022f), night);

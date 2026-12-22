@@ -37,12 +37,12 @@ namespace NeonSyndicate
         private static void AddBankRows(Dictionary<string, LookRow> t)
         {
             // Gothic Realm blocks: the stone every Heart street is built from.
-            t["g_stone"] = new LookRow { Map = "StoneAshlar", Tile = 3.2f, Desat = 0.5f, Tint = C(0.80f, 0.80f, 0.86f), Bump = 1.35f, Smooth = 0.7f, Grime = 0.7f, Moss = 0.75f };
+            t["g_stone"] = new LookRow { Map = "StoneAshlar", Tile = 3.2f, Desat = 0.62f, Tint = C(0.90f, 0.90f, 0.94f), Bump = 1.35f, Smooth = 0.7f, Grime = 0.7f, Moss = 0.75f };
             t["g_paving"] = new LookRow { Map = "PavingSlabs", Tile = 2.6f, Tint = C(0.88f, 0.88f, 0.92f), Bump = 1.3f, Smooth = 0.85f, Grime = 0.4f, Moss = 0.55f, Wet = 1f, Puddle = 0.75f };
             t["g_metal"] = new LookRow { Map = "MetalPlate2", Tile = 1.8f, Desat = 1f, Tint = C(1.35f, 1.12f, 0.92f), Metal = 0.8f, Smooth = 0.9f, SmoothAdd = 0.06f, Grime = 0.5f, Moss = 0.05f };
             t["g_timber"] = new LookRow { Map = "WoodPlanks", Tile = 1.8f, Tint = C(0.86f, 0.78f, 0.70f), Smooth = 0.75f, Grime = 0.4f, Moss = 0.3f };
             // Ascension modules: arches, buttresses, vaults and columns are carved from the same quarry.
-            t["h2_masonry"] = new LookRow { Map = "StoneCastle", Tile = 2.6f, Desat = 0.35f, Tint = C(1.02f, 1.0f, 1.0f), Bump = 1.4f, Smooth = 0.7f, Grime = 0.75f, Moss = 0.85f };
+            t["h2_masonry"] = new LookRow { Map = "StoneCastle", Tile = 2.6f, Desat = 0.55f, Tint = C(1.02f, 1.0f, 1.0f), Bump = 1.4f, Smooth = 0.7f, Grime = 0.75f, Moss = 0.85f };
             t["h2_basalt"] = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.75f, Tint = C(0.66f, 0.70f, 0.74f), Bump = 1.5f, Smooth = 0.75f, Grime = 0.3f, Moss = 0.9f };
             t["h2_slate"] = new LookRow { Map = "RoofSlate", Tile = 3.0f, Tint = C(0.80f, 0.84f, 0.95f), Bump = 1.4f, Smooth = 1f, Grime = 0.6f, Moss = 0.9f, Wet = 1f };
             t["h2_iron"] = new LookRow { Map = "MetalPlate2", Tile = 1.6f, Desat = 1f, Tint = G(0.95f), Metal = 0.85f, Smooth = 0.9f, SmoothAdd = 0.04f, Grime = 0.45f, Moss = 0.03f };
@@ -74,7 +74,7 @@ namespace NeonSyndicate
             t["d_fabric"] = new LookRow { Map = "Linen", Tile = 0.6f, Desat = 1f, Smooth = 0.5f, Grime = 0.3f, Moss = 0f, Snow = 0.2f, Wet = 0.6f };
             // Imported Blender modules of the live world, in the palette of the place they stand in.
             t["lw_stone"] = new LookRow { Map = "StoneCastle", Tile = 2.6f, Desat = 0.45f, Bump = 1.4f, Smooth = 0.7f, Grime = 0.75f, Moss = 0.85f };
-            t["lw_trim"] = new LookRow { Map = "StoneTrim", Tile = 2.0f, Desat = 0.5f, Bump = 1.2f, Smooth = 0.7f, Grime = 0.7f, Moss = 0.6f };
+            t["lw_trim"] = new LookRow { Map = "StoneTrim", Tile = 2.0f, Desat = 0.95f, Bump = 1.2f, Smooth = 0.7f, Grime = 0.7f, Moss = 0.6f };
             t["lw_bark"] = new LookRow { Map = "Bark", Tile = 1.8f, Bump = 1.6f, Smooth = 0.45f, Grime = 0.2f, Moss = 1.0f };
             t["lw_metal"] = new LookRow { Map = "MetalPlate2", Tile = 1.6f, Desat = 1f, Metal = 0.85f, Smooth = 0.95f, SmoothAdd = 0.05f, Grime = 0.45f, Moss = 0.03f };
             // The wilds.
@@ -121,14 +121,14 @@ namespace NeonSyndicate
             switch (key)
             {
                 case "g_amethyst":
-                case "h2_amethyst": return Crystal("Look amethyst", C(0.40f, 0.20f, 0.62f), C(0.09f, 0.03f, 0.18f), C(0.30f, 0.10f, 0.55f), 0.35f);
+                case "h2_amethyst": return Crystal("Look amethyst", C(0.50f, 0.36f, 0.66f), C(0.13f, 0.07f, 0.24f), C(0.30f, 0.12f, 0.52f), 0.42f);
                 case "g_teal":
-                case "h2_azure": return Crystal("Look azure crystal", C(0.16f, 0.50f, 0.58f), C(0.02f, 0.10f, 0.14f), C(0.05f, 0.34f, 0.42f), 0.35f);
+                case "h2_azure": return Crystal("Look azure crystal", C(0.34f, 0.60f, 0.64f), C(0.05f, 0.16f, 0.20f), C(0.05f, 0.30f, 0.38f), 0.42f);
                 case "innercrystal": return Crystal("Look veil crystal", C(0.55f, 0.18f, 0.66f), C(0.12f, 0.02f, 0.16f), C(0.80f, 0.22f, 1.0f), 0.2f);
                 case "innercrystalcrimson": return Crystal("Look veil crystal crimson", C(0.66f, 0.12f, 0.24f), C(0.16f, 0.01f, 0.04f), C(1.0f, 0.15f, 0.32f), 0.2f);
                 case "icecrystal": return Crystal("Look ice crystal", C(0.62f, 0.86f, 0.96f), C(0.16f, 0.36f, 0.50f), C(0.10f, 0.34f, 0.52f), 0.45f);
                 case "glacierice": return Crystal("Look glacier ice", C(0.60f, 0.78f, 0.88f), C(0.14f, 0.32f, 0.44f), C(0.02f, 0.08f, 0.13f), 0.7f);
-                case "wilds_quartz": return Crystal("Look wilds quartz", C(0.70f, 0.58f, 0.86f), C(0.20f, 0.12f, 0.34f), C(0.20f, 0.11f, 0.42f), 0.5f);
+                case "wilds_quartz": return Crystal("Look wilds quartz", C(0.76f, 0.70f, 0.84f), C(0.30f, 0.23f, 0.40f), C(0.18f, 0.11f, 0.36f), 0.55f);
                 case "treeleaf": return Leaf("Look tree leaf", C(0.21f, 0.31f, 0.12f), C(0.55f, 0.72f, 0.20f), 0.25f);
                 case "h2_leaf":
                 case "a_leaf": return Leaf("Look kit leaf", C(0.22f, 0.33f, 0.14f), C(0.55f, 0.72f, 0.22f), 0.25f);
@@ -138,7 +138,7 @@ namespace NeonSyndicate
                 case "cactus": return Leaf("Look cactus", C(0.27f, 0.37f, 0.22f), C(0.10f, 0.14f, 0.05f), 0.3f);
                 case "lakeice": return Crystal("Look lake ice", C(0.66f, 0.80f, 0.88f), C(0.20f, 0.36f, 0.46f), C(0.01f, 0.03f, 0.05f), 0.8f);
                 // Canals, ponds and fountains: clear green river water. The Underheart pools carry a cold light of their own.
-                case "water": return Water("Look water", new Vector4(0.52f, 0.78f, 0.62f, 1f), new Vector4(0.030f, 0.085f, 0.060f, 1f), Color.black, 0.9f);
+                case "water": return Water("Look water", new Vector4(0.56f, 0.74f, 0.67f, 1f), new Vector4(0.034f, 0.064f, 0.054f, 1f), Color.black, 0.52f);
                 case "uh_water": return Water("Look cooled pool", new Vector4(0.42f, 0.74f, 0.80f, 1f), new Vector4(0.020f, 0.080f, 0.105f, 1f), new Color(0.010f, 0.050f, 0.075f), 0.45f);
                 default: return null;
             }

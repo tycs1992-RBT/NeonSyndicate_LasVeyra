@@ -359,7 +359,7 @@ namespace NeonSyndicate
             tm.alignment = TextAlignment.Center;
             tm.color = color;
             MeshRenderer mr = go.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = font.material;
+            mr.sharedMaterial = LookMats.Text(font);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
             RendererCount++;

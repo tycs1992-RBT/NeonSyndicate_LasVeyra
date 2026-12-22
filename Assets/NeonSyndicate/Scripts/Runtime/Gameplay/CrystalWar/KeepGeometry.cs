@@ -52,7 +52,7 @@ namespace NeonSyndicate
     /// (MeshBuilder) are made from numbers only, so their triangle and collider counts are tested offline. The keep's own
     /// frame has the gate at local -z; KeepView turns it to face the city.
     /// </summary>
-    public static class KeepGeometry
+    public static partial class KeepGeometry
     {
         // Shell submeshes.
         public const int Stone = 0, Trim = 1, Floor = 2, Dark = 3, ShellMats = 4;
@@ -326,8 +326,11 @@ namespace NeonSyndicate
                 float u = -len * 0.5f + step * (i + 0.5f);
                 Vector3 at = mid + (alongX ? new Vector3(u, wh + 0.42f, 0f) : new Vector3(0f, wh + 0.42f, u));
                 Vector3 ms = alongX ? new Vector3(step * 0.55f, 0.84f, t) : new Vector3(t, 0.84f, step * 0.55f);
+                int from = m.VertexCount;
                 m.Box(Stone, at, ms, id, UVMode.World);
+                MerlonLook(m, from, new Vector3(at.x, wh, at.z), ms);
             }
+            WallLook(m, mid, len, alongX);
         }
 
         private static void Tower(MeshBuilder m, Vector3 at, float size, float height)
@@ -344,8 +347,11 @@ namespace NeonSyndicate
                     float u = -size * 0.5f + ms * (i + 0.5f);
                     if (i % 2 == 1) continue;
                     Vector3 off = side == 0 ? new Vector3(u, 0f, size * 0.5f) : side == 1 ? new Vector3(u, 0f, -size * 0.5f) : side == 2 ? new Vector3(size * 0.5f, 0f, u) : new Vector3(-size * 0.5f, 0f, u);
+                    int from = m.VertexCount;
                     m.Box(Stone, at + off + new Vector3(0f, height + 0.4f, 0f), new Vector3(ms * 0.9f, 0.8f, ms * 0.9f), id, UVMode.World);
+                    MerlonLook(m, from, at + off + new Vector3(0f, height, 0f), new Vector3(ms * 0.9f, 0.8f, ms * 0.9f));
                 }
+            TowerLook(m, at, size, height);
         }
 
         /// <summary>A closed crystal shard: a prism of the given sides with a pointed tip and a base, leaning out from the centre.</summary>

@@ -65,14 +65,14 @@ namespace NeonSyndicate
             if(Sources.TryGetValue(key,out result))return result;
             TextAsset asset=Resources.Load<TextAsset>(Root+"Meshes/"+key);
             if(asset==null)throw new FileNotFoundException("Missing H2 mesh "+key);
-            result=Decode(asset.bytes);Sources.Add(key,result);return result;
+            result=Decode(asset.bytes);result.LookName=model;Sources.Add(key,result);return result;
         }
         public static void Append(MeshBuilder target,MeshBuilder source,Vector3 at,float yaw,Vector3 scale)
         {
             if(!MathUtil.IsFinite(at) || !MathUtil.IsFinite(scale) || scale.x<=0 || scale.y<=0 || scale.z<=0)throw new ArgumentOutOfRangeException(nameof(scale));
             Quaternion rotation=QMath.AY(yaw);
             // H8S realism: each placement slides the tiling textures by its own amount, so identical modules differ.
-            Vector2 shift=RealismMaterialsH8S.ModuleUvShift(at);
+            Vector2 shift=RealismMaterialsH8S.ModuleUvShift(at);int from=target.VertexCount;
             for(int i=0;i<source.VertexCount;i+=3)
             {
                 Vector3[] p=new Vector3[3],n=new Vector3[3];
@@ -83,6 +83,7 @@ namespace NeonSyndicate
                 }
                 int start=target.VertexCount;target.Triangle(0,p[0],p[1],p[2],n[0],source.UVs[i]+shift,source.UVs[i+1]+shift,source.UVs[i+2]+shift);target.Normals[start+1]=n[1];target.Normals[start+2]=n[2];
             }
+            if(source.LookName!=null)LookBuild.Module(target,from,source.LookName,at,yaw,scale);
         }
         public static MeshBuilder MirrorX(MeshBuilder source)
         {

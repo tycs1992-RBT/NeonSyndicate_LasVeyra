@@ -6,7 +6,7 @@ namespace NeonSyndicate
         /// <summary>The exact old landing stays, but open leaning mineral supports replace the continuous tower facade.</summary>
         private static void FracturedReliquary04OC(MeshBuilder stone,MeshBuilder trim,MeshBuilder mineral,Building b)
         {
-            RectF f=b.Footprint;Vector3 root=f.Center(CityLayout.CurbHeight);
+            RectF f=b.Footprint;Vector3 root=f.Center(CityLayout.CurbHeight);int s0=stone.VertexCount,t0=trim.VertexCount,m0=mineral.VertexCount;
             Box(stone,root,0,new Vector3(0,b.Height-.3f,0),new Vector3(f.Width,.6f,f.Depth));
             float r=Mathf.Min(f.Width,f.Depth)*.11f;
             for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)
@@ -22,10 +22,11 @@ namespace NeonSyndicate
                 Box(trim,a,0,new Vector3(0,b.Height-1.3f,0),new Vector3(.7f,1.7f,f.Depth));
                 Crystal(stone,a+new Vector3(0,b.Height,side*f.Depth*.33f),new Vector3(1.4f,4f,1.4f),side*.08f,b.Seed+side);
             }
+            TowerLook(stone,s0,trim,t0,mineral,m0,root,f.Width,f.Depth,b.Height);
         }
         public static void WildTree04OC(MeshBuilder wood,MeshBuilder leaves,WildScenery04OC s,bool detailed)
         {
-            Vector3 p=s.Position;float height=s.Size.y;
+            Vector3 p=s.Position;float height=s.Size.y;int trunk=wood.VertexCount,crown=leaves.VertexCount;
             Crystal(wood,p,new Vector3(.85f,height*.74f,.9f),.12f,s.Seed);
             int arms=detailed?5:3;
             for(int n=0;n<arms;n++)
@@ -37,6 +38,7 @@ namespace NeonSyndicate
                 // Heavy sparse leaf/mineral clusters leave creatures readable beneath the canopy.
                 Rock(leaves,branch+side*1.3f+Vector3.up*height*.20f,new Vector3(s.Size.x*.85f,1.6f+n*.22f,s.Size.z*.85f),s.Seed+n);
             }
+            TreeLook(wood,trunk,leaves,crown,p,height*1.12f,s.Seed);
         }
         public static void WildTerrain04OC(MeshBuilder mesh,CityLayout layout,WildPatch04OC patch)
         {

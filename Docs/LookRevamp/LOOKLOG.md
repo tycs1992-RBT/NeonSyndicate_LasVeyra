@@ -11,3 +11,9 @@ One line per round: time, what changed, places checked, what still looks cheapes
   light as a real ambient probe, moving water with reflections, polished crystal, no motion blur, less grain. Shade reads now.
   Cheapest: hovering roofs, box trees, bare ground, flat-sided rocks, stilt towers, paving slabs that float over the ground,
   swirly canal bed. Score 4.
+- 16:49 R3, six places by day, 37,901 Blender parts drawn in the world (arches, halls, roofs, rocks, trees, grass). Badlands and
+  keep land look like a real place. Cheapest: roofs bright green and on hanging posts, no grass in the city, stilt towers, fat
+  purple crystals, marbled water. Score 5 (Badlands 6, city and canal 4).
+- 17:08 R4, the same six. Gatehouses with real gables, open stone towers with arched storeys, lawns and weeds in the city, keep
+  walls with arcades and merlons, canal with piers and ivy, calmer water, clearer air. Cheapest: the player's plastic suit, box
+  cars, smooth far mountains, sky a little grey, black sides on kerbs, gilt brick arches. Score 6 (keep and Badlands 6.5).

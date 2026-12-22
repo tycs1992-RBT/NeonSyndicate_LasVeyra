@@ -60,6 +60,7 @@ namespace NeonSyndicate
         }
         public static void Arch(MeshBuilder m,Vector3 origin,float yaw,float width,float spring,float rise,float rib,float depth,int segments=12)
         {
+            int from=m.VertexCount;
             for(int side=-1;side<=1;side+=2)
             {
                 Box(m,origin,yaw,new Vector3(side*(width*.5f+rib*.5f),spring*.5f,depth*.5f),new Vector3(rib,spring,depth));
@@ -67,10 +68,12 @@ namespace NeonSyndicate
                 Box(m,origin,yaw,new Vector3(side*(width*.5f+rib*.5f),spring-.15f,depth*.5f),new Vector3(rib+.35f,.3f,depth+.35f));
             }
             Vault(m,origin,yaw,width,depth,spring,rise,rib,segments);
+            ArchLook(m,from,origin,yaw,width,spring,rise,rib,depth);
         }
         public static void Crystal(MeshBuilder mesh,Vector3 root,Vector3 size,float lean,int seed)
         {
             // Unequal six-sided mineral column, leaning from a broad root. Vertical facets carry real mass.
+            int from=mesh.VertexCount;
             int sides=6;Vector3[] bottom=new Vector3[sides],shoulder=new Vector3[sides];
             Vector3 tip=root+new Vector3(lean*size.y,size.y,size.z*.12f);
             for(int i=0;i<sides;i++)
@@ -85,6 +88,7 @@ namespace NeonSyndicate
                 int j=(i+1)%sides;Quad(mesh,bottom[i],bottom[j],shoulder[j],shoulder[i],inside);
                 Tri(mesh,shoulder[i],shoulder[j],tip,inside);Tri(mesh,root,bottom[j],bottom[i],inside);
             }
+            CrystalLook(mesh,from,root,size,lean,seed);
         }
         private static void Tri(MeshBuilder m,Vector3 a,Vector3 b,Vector3 c,Vector3 inside)
         {
@@ -95,6 +99,7 @@ namespace NeonSyndicate
         public static void Rock(MeshBuilder mesh,Vector3 root,Vector3 size,int seed)
         {
             // Irregular closed mineral escarpment, not an identical roof diamond or visual-only rock.
+            int from=mesh.VertexCount;
             const int sides=9;Vector3[] bottom=new Vector3[sides],upper=new Vector3[sides];
             for(int i=0;i<sides;i++)
             {
@@ -104,6 +109,7 @@ namespace NeonSyndicate
             }
             Vector3 middle=root+Vector3.up*size.y*.4f,top=root+new Vector3(size.x*.12f,size.y,0f);
             for(int i=0;i<sides;i++){int j=(i+1)%sides;Quad(mesh,bottom[i],bottom[j],upper[j],upper[i],middle);Tri(mesh,upper[i],upper[j],top,middle);Tri(mesh,root,bottom[j],bottom[i],middle);}
+            RockLook(mesh,from,root,size,seed);
         }
         public static void Stairs(MeshBuilder stone,Vector3 root,float yaw,float width,float rise,float run,int steps)
         {
@@ -152,7 +158,7 @@ namespace NeonSyndicate
             }
             else if(kind==7) // Low canonical roof receipts retain their exact supported landing height and footprint.
             {
-                Hall(stone,trim,mineral,origin,0f,w,d,Mathf.Min(4.2f,h*.5f),Mathf.Max(.5f,h-Mathf.Min(4.2f,h*.5f)-.55f),detailed);
+                Hall(stone,trim,mineral,origin,0f,w,d,Mathf.Min(4.2f,h*.5f),Mathf.Max(.5f,h-Mathf.Min(4.2f,h*.5f)-.55f),detailed,false);
                 Box(stone,origin,0f,new Vector3(0f,h-.2f,d*.5f),new Vector3(w,.4f,d));
                 for(int side=-1;side<=1;side+=2)for(int end=0;end<3;end++)
                     Box(stone,origin,0f,new Vector3(side*(w*.5f-.65f),h*.5f,d*(.08f+end*.42f)),new Vector3(.9f,h,.9f));
@@ -166,25 +172,28 @@ namespace NeonSyndicate
                 Crystal(mineral,origin+new Vector3(-w*.35f,0,d*.68f),new Vector3(w*.13f,h*.7f,d*.16f),.16f,building.Seed);
             }
         }
-        public static void Hall(MeshBuilder stone,MeshBuilder trim,MeshBuilder mineral,Vector3 origin,float yaw,float width,float depth,float spring,float rise,bool detailed)
+        public static void Hall(MeshBuilder stone,MeshBuilder trim,MeshBuilder mineral,Vector3 origin,float yaw,float width,float depth,float spring,float rise,bool detailed,bool roof=true)
         {
             for(int side=-1;side<=1;side+=2)
             {
-                PiercedWall(stone,trim,At(origin,yaw,new Vector3(side*(width*.5f-.4f)-.4f,0f,depth*.5f)),yaw+90f,depth,spring,.8f,detailed);
+                PiercedWall(stone,trim,At(origin,yaw,new Vector3(side*(width*.5f-.4f)-.4f,0f,depth*.5f)),yaw+90f,depth,spring,.8f,detailed,side);
                 for(int rib=0;rib<4;rib++)
                 {
                     float z=depth*(rib+.5f)/4f;
+                    int from=stone.VertexCount;
                     Box(stone,origin,yaw,new Vector3(side*(width*.5f-1f),spring*.4f,z),new Vector3(1.2f,spring*.8f,1.6f));
+                    Part(stone,from,"hall_pier",null,origin,yaw,new Vector3(side*(width*.5f-1f),0f,z),new Vector3(1f,spring*.8f,1f));
                     if(detailed)Crystal(mineral,At(origin,yaw,new Vector3(side*(width*.5f-.7f),0,z)),new Vector3(1.4f,spring*.7f,1.5f),side*.05f,rib);
                 }
             }
             // Recessed entry and back wall. The central five-metre doorway is genuinely open.
             float door=Mathf.Min(5f,width*.4f);
             for(int side=-1;side<=1;side+=2)Box(stone,origin,yaw,new Vector3(side*(width+door)*.25f,spring*.5f,.6f),new Vector3((width-door)*.5f,spring,1.2f));
-            PiercedWall(stone,trim,At(origin,yaw,new Vector3(0,0,depth-.8f)),yaw,width,spring,.8f,detailed);
+            PiercedWall(stone,trim,At(origin,yaw,new Vector3(0,0,depth-.8f)),yaw,width,spring,.8f,detailed,1);
             Vault(stone,origin,yaw,width,depth,spring,rise,.45f,detailed?16:8);
             for(int rib=0;rib<5;rib++)Arch(trim,At(origin,yaw,new Vector3(0,0,depth*rib/4f)),yaw,width-1.1f,spring,rise-.2f,.25f,.55f,detailed?16:8);
             Box(stone,origin,yaw,new Vector3(0,-.05f,depth*.5f),new Vector3(width,.1f,depth));
+            HallLook(stone,origin,yaw,width,depth,spring,rise,roof);
         }
         /// <summary>New exterior and ribbed roof around the exact existing service room/actors and stair contracts.</summary>
         public static void Venue(MeshBuilder stone,MeshBuilder trim,MeshBuilder mineral,float width,float depth,float top,string id,bool detailed,bool roofPad=false)

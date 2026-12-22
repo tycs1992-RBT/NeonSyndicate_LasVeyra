@@ -54,7 +54,7 @@ namespace NeonSyndicate
         }
         private void EmitWildMesh04OC(Vector3 at,MeshBuilder mesh,Material material,bool collision,string roleWR02="",int seedWR02=0)
         {
-            if(mesh.VertexCount==0)return;if(!CaptureWildSurfaceWR02(at,mesh,material,roleWR02,seedWR02))Get(at,material,3f).Append(mesh);if(!collision)return;
+            if(mesh.VertexCount==0)return;MeshBuilder seen=LookBuild.Draw(mesh,material);if(seen.VertexCount>0 && !CaptureWildSurfaceWR02(at,seen,material,roleWR02,seedWR02))Get(at,material,3f).Append(seen);if(!collision)return;
             long key=ChunkKey(at.x,at.z);MeshBuilder batch;
             if(!_wildCollision04OC.TryGetValue(key,out batch) || batch.VertexCount+mesh.VertexCount>220000)
             {

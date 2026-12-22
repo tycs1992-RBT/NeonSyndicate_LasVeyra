@@ -154,7 +154,7 @@ namespace NeonSyndicate
                 MeshRenderer mr = text.GetComponent<MeshRenderer>();
                 if (mr != null)
                 {
-                    mr.sharedMaterial = font.material;
+                    mr.sharedMaterial = LookMats.Text(font);
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }

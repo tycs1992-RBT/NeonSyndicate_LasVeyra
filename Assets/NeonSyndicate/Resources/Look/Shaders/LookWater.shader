@@ -12,11 +12,11 @@ Shader "NeonSyndicate/Look Water"
         _RippleA("Large ripple size (m)", Float) = 0.85
         _RippleB("Small ripple size (m)", Float) = 0.26
         _Height("Ripple strength", Range(0,2)) = 0.9
-        _Refract("Refraction", Range(0,1)) = 0.35
+        _Refract("Refraction", Range(0,1)) = 0.09
         _Reflect("Reflection strength", Range(0,1.5)) = 1
         _Sparkle("Sun sparkle", Range(0,60)) = 14
         _Foam("Foam", Range(0,2)) = 0.7
-        _Caustic("Light on the bed", Range(0,3)) = 1
+        _Caustic("Light on the bed", Range(0,3)) = 0.6
         _Flow("Flow direction", Vector) = (0.42,-0.10,0,0)
         [HDR] _EmissionColor("Own light", Color) = (0,0,0,1)
         [MainColor] _BaseColor("Unused", Color) = (1,1,1,1)
@@ -171,7 +171,8 @@ Shader "NeonSyndicate/Look Water"
                 float3 glow = _Scatter.rgb * (amb * 1.7 + L.color * (0.35 + 0.65 * sh) * 0.8) + _EmissionColor.rgb;
                 col = col * T + glow * (1 - exp(-path * _ScatterDensity));
                 // Reflections: what the screen shows first, the sky where it does not.
-                float3 Nr = normalize(float3(-s.x * 0.85, 1, -s.y * 0.85)), R = reflect(-view, Nr);
+                float calm = 0.85 / (1.0 + dist * 0.05);
+                float3 Nr = normalize(float3(-s.x * calm, 1, -s.y * calm)), R = reflect(-view, Nr);
                 R.y = abs(R.y) + 0.01;
                 R = normalize(R);
                 float3 env = GlossyEnvironmentReflection(R, 0.10, 1);

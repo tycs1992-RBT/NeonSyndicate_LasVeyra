@@ -12,6 +12,7 @@ Shader "NeonSyndicate/Look Crystal"
         _Scale("Band size in metres", Float) = 1.1
         _Frost("Cloudy surface", Range(0,1)) = 0.35
         _NightGlow("Glow gained at night", Range(0,4)) = 1.4
+        _Kit("Blender part (baked shade, edges, root at 0 and tip at 1)", Float) = 0
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
@@ -19,7 +20,7 @@ Shader "NeonSyndicate/Look Crystal"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor;
-    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull;
+    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -46,8 +47,8 @@ Shader "NeonSyndicate/Look Crystal"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "LookCommon.hlsl"
-            struct A { float4 p:POSITION; float3 n:NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float3 os:TEXCOORD2; float4 region:TEXCOORD3; float fog:TEXCOORD4; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float3 os:TEXCOORD2; float4 region:TEXCOORD3; float fog:TEXCOORD4; float4 c:TEXCOORD5; float up:TEXCOORD6; UNITY_VERTEX_INPUT_INSTANCE_ID };
             V Vert(A i)
             {
                 V o;
@@ -57,53 +58,66 @@ Shader "NeonSyndicate/Look Crystal"
                 o.pos = TransformWorldToHClip(o.ws);
                 o.nw = TransformObjectToWorldNormal(i.n);
                 o.os = i.p.xyz * LookScale();
+                o.c = _Kit > 0.5 ? i.c : float4(1, 0.5, 0.5, 0);
+                o.up = i.p.y;
                 o.region = LookRegionAt(o.ws);
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
-            // Growth bands of a cut mineral: every band has its own depth of colour, some are thin and pale.
+            // Growth bands of a mineral: broad quiet steps of depth, a few thin pale threads.
             float3 Bands(float3 p, float3 deep, float3 body, out float clear)
             {
                 float4 a = LookN(p * 0.45), b = LookN(p * 1.35 + 0.41);
-                float t = (a.r * 1.25 + a.b * 0.55 + b.g * 0.16 + b.r * 0.10 + dot(p, float3(0.22, 0.55, 0.31))) * 6.5;
+                float t = (a.r * 1.0 + a.b * 0.45 + b.g * 0.14 + dot(p, float3(0.22, 0.55, 0.31))) * 3.4;
                 float id = floor(t), f = t - id, fade = saturate(1.25 - fwidth(t) * 1.6);
                 float h0 = LookHash(float2(id, id * 1.7 + 3.1)), h1 = LookHash(float2(id + 1.0, (id + 1.0) * 1.7 + 3.1));
-                float tone = lerp(h0, h1, smoothstep(0.55, 1.0, f));
-                float thread = smoothstep(0.10, 0.02, abs(f - 0.5)) * step(0.70, frac(h0 * 7.3));
+                float tone = lerp(h0, h1, smoothstep(0.35, 1.0, f));
+                float thread = smoothstep(0.08, 0.0, abs(f - 0.5)) * step(0.78, frac(h0 * 7.3));
                 clear = lerp(0.5, tone, fade);
-                float3 c = lerp(deep, body, lerp(0.42, tone * 0.85, fade));
-                return lerp(c, body * 1.5 + 0.10, thread * 0.45 * fade);
+                float3 c = lerp(deep, body, 0.52 + (tone - 0.5) * 0.42 * fade);
+                return lerp(c, body * 1.4 + 0.10, thread * 0.25 * fade);
             }
             half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 float3 ng = normalize(i.nw) * (front ? 1 : -1);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
+                bool kit = _Kit > 0.5;
                 float3 p = i.os / max(_Scale, 0.05);
                 float3 rd = TransformWorldToObjectDir(normalize(refract(-v, ng, 0.65) + 1e-4));
                 float c0, c1;
                 float3 top = Bands(p, _DeepColor.rgb, _BaseColor.rgb, c0);
                 float3 inner = Bands(p + rd * 0.45 + 5.3, _DeepColor.rgb * 0.7, _BaseColor.rgb * 1.1, c1);
                 float4 a = LookN(p * 0.8), g = LookN(p * 4.7);
-                float cloudy = _Frost * saturate(a.g * 0.9 + 0.35);
+                // Minerals grow milky and dark from the rock and end in a clear bright tip.
+                float tip = kit ? smoothstep(0.10, 0.92, i.up) : 0.45, edge = saturate((i.c.g - 0.56) * 2.6), shade = lerp(0.55, 1.0, i.c.r);
+                float cloudy = saturate(_Frost * (a.g * 0.9 + 0.45) + (kit ? (0.30 - tip * 0.55) + (i.c.b - 0.5) * 0.25 : 0.0));
                 float3 body = lerp(inner, top, saturate(0.45 + cloudy * 0.5));
-                body = lerp(body, dot(body, 0.33).xxx * 1.5 + 0.05, cloudy * 0.30);
-                float3 n = normalize(ng + a.agb * 0.035 + g.rga * 0.018);
+                body = lerp(body, dot(body, 0.33).xxx * 1.6 + 0.06, cloudy * 0.38);
+                body *= kit ? lerp(0.62, 1.25, tip) * (0.86 + 0.28 * i.c.b) : 1.0;
+                float3 n = normalize(ng + a.agb * 0.030 + g.rga * 0.012);
                 float nv = saturate(dot(n, v)), rim = pow(1.0 - nv, 4.0);
+                // What stands behind shows through, bent by the facet and stained by the length of its way.
+                float3 bent = normalize(refract(-v, n, 0.66) + a.rgb * 0.10 + 1e-4);
+                float3 behind = GlossyEnvironmentReflection(half3(bent), half(lerp(0.16, 0.6, cloudy)), half(1));
+                float way = lerp(0.55, 2.3, nv) * lerp(1.45, 0.6, tip);
+                float3 stain = pow(saturate(_BaseColor.rgb * 1.25 + 0.10), way);
+                float see = saturate(lerp(0.30, 0.78, tip) * (1.0 - cloudy * 0.75)) * (1.0 - _Metallic);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
                 LookSurfaceData s;
-                s.col = body;
+                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.10 + _BaseColor.rgb * 0.22)) * lerp(0.75, 1.0, shade);
                 s.n = n;
-                s.smooth = _Smoothness - cloudy * 0.28 - saturate(g.a) * 0.06;
+                s.smooth = _Smoothness - cloudy * 0.30 - saturate(g.a) * 0.05;
                 s.metal = _Metallic;
-                s.ao = lerp(0.8, 1.0, c0);
+                s.ao = lerp(0.8, 1.0, c0) * shade;
                 s.height = 0.8;
-                // Light comes through thin edges by day; a low inner glow wakes up at night.
-                s.emission = _EmissionColor.rgb * (0.02 + 0.07 * c1 + 0.10 * rim) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y)
-                    + _BaseColor.rgb * (back * 0.7 + rim * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
+                // Daylight comes through thin edges; a low inner glow wakes up at night.
+                s.emission = behind * stain * see * shade * 0.85
+                    + _EmissionColor.rgb * (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade
+                    + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
                 LookWear w;
-                w.macro = 0.30; w.grime = 0.18; w.moss = 0.20; w.dust = 0.45; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
+                w.macro = 0.18; w.grime = kit ? 0.30 : 0.18; w.moss = 0.12; w.dust = 0.40; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
                 LookWeathering(s, w, i.ws, ng, i.region);
                 return LookLight(s, i.ws, i.pos, i.fog);
             }

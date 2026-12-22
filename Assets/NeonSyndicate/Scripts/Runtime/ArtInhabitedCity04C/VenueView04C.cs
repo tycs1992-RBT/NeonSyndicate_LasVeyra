@@ -176,7 +176,7 @@ namespace NeonSyndicate
                 text.fontSize = 64; text.characterSize = source.characterSize;
                 text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
                 text.color = new Color(1f, .93f, .73f);
-                MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = font.material;
+                MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = LookMats.Text(font);
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
                 RendererCount++;
             }

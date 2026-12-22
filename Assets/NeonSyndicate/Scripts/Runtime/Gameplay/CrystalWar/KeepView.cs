@@ -112,6 +112,8 @@ namespace NeonSyndicate
             _clothMalik = _look.Cloth(Family, KeepLook.Malik, Definition.title + " claimed");
             MeshBuilder shell = new MeshBuilder(KeepGeometry.ShellMats);
             KeepGeometry.BuildShell(shell);
+            // Look Revamp: carved stones stand on the plain walls; the collision solids below stay as planned.
+            shell = LookBuild.Draw(shell, stone, Root.transform, Root.transform);
             Dictionary<Material, List<CombineInstance>> parts = new Dictionary<Material, List<CombineInstance>>();
             Add(parts, stone, Track(Sub(shell, KeepGeometry.Stone, "stone")), Matrix4x4.identity);
             Add(parts, trim, Track(Sub(shell, KeepGeometry.Trim, "trim")), Matrix4x4.identity);
@@ -307,7 +309,7 @@ namespace NeonSyndicate
             _label.anchor = TextAnchor.MiddleCenter;
             _label.alignment = TextAlignment.Center;
             MeshRenderer lr = label.GetComponent<MeshRenderer>();
-            if (_label.font != null) lr.sharedMaterial = _label.font.material;
+            if (_label.font != null) lr.sharedMaterial = LookMats.Text(_label.font);
             _blip = Blip.Add(BlipKind.Activity, Root.transform, Origin, SyndicateColour, "H", Definition.title, false);
         }
 

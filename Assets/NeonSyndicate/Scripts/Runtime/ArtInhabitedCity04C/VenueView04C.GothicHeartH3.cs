@@ -28,7 +28,9 @@ namespace NeonSyndicate
             if (!StageForgeCourtWR02I(binding, structure, high, low))
             foreach(KeyValuePair<string,MeshBuilder> group in high)
             {
-                Mesh near=group.Value.ToMesh("H3 "+binding.Definition.Id+" / "+group.Key),far=low[group.Key].ToMesh("H3 bounded far / "+group.Key);
+                MeshBuilder seenNear=LookBuild.Draw(group.Value,AscensionArtH2.Surface(group.Key),transform,transform),seenFar=LookBuild.Rest(low[group.Key]);
+                if(seenNear.VertexCount==0)continue;
+                Mesh near=seenNear.ToMesh("H3 "+binding.Definition.Id+" / "+group.Key),far=(seenFar.VertexCount>0?seenFar:seenNear).ToMesh("H3 bounded far / "+group.Key);
                 temporary.Add(near);temporary.Add(far);
                 if(!StageExteriorMasonryWR02D(group.Key,near,far))batch.PartMeshes(near,far,AscensionArtH2.Surface(group.Key),Vector3.zero,Vector3.one,Quaternion.identity);
             }

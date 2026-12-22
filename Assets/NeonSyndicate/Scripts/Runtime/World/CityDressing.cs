@@ -11,6 +11,21 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ canal
 
+        /// <summary>A stone coping, wall piers and hanging green along one canal wall. Only for the eye.</summary>
+        private static void CanalLook(float x0, float x1, float wz, float depth, int side)
+        {
+            MeshBuilder notes = new MeshBuilder(1);
+            float yaw = side > 0 ? 0f : 180f;
+            GRand r = new GRand(side * 971 + 5);
+            for (float x = x0 + 1f; x < x1; x += 2f)
+                notes.StandIn(-1, "cornice", null, LookStandIn.Frame(new Vector3(x, -0.66f, wz), yaw, Vector3.one));
+            for (float x = x0 + 6f; x < x1; x += 12f)
+                notes.StandIn(-1, "hall_pier", null, LookStandIn.Frame(new Vector3(x, -depth, wz), yaw, new Vector3(0.95f, depth - 0.62f, 0.62f)));
+            for (float x = x0 + r.Range(1f, 6f); x < x1; x += r.Range(2.5f, 13f))
+                notes.StandIn(-1, "ivyhang", null, LookStandIn.Frame(new Vector3(x, 0.02f, wz - side * 0.30f), yaw, Vector3.one * r.Range(0.9f, 1.7f)));
+            LookBuild.Draw(notes, Mats.Concrete);
+        }
+
         private void BuildCanal()
         {
             float x0 = -900f, x1 = 900f;
@@ -19,9 +34,10 @@ namespace NeonSyndicate
             float depth = CityLayout.CanalDepth;
             float band = CityLayout.CanalBandHalf;
             float rampLen = 70f;
+            Material canal = LookMats.Canal() ?? Surface02E(new Vector3(0f, 0f, cz), "wall", Mats.Concrete);
             // Bed (between ramps) and ramps at both ends.
             RectF bed = new RectF(x0 + rampLen, cz - hw, x1 - rampLen, cz + hw);
-            TiledRect(Surface02E(new Vector3(0f,0f,CityLayout.CanalZ), "wall", Mats.Concrete), bed, -depth, 4f);
+            TiledRect(canal, bed, -depth, 4f);
             AddBoxCollider(new Vector3(0f, -depth - 0.5f, cz), new Vector3(bed.Width, 1f, hw * 2f), Quaternion.identity);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -31,7 +47,7 @@ namespace NeonSyndicate
                 Vector3 mid = new Vector3((top + bottomX) * 0.5f, -depth * 0.5f, cz);
                 Quaternion rot = Quaternion.Euler(0f, 0f, side < 0 ? -angle : angle);
                 float slopeLen = Mathf.Sqrt(rampLen * rampLen + depth * depth);
-                Get(mid, Surface02E(new Vector3(0f,0f,CityLayout.CanalZ), "wall", Mats.Concrete), 4f).Box(0, mid + rot * new Vector3(0f, -0.25f, 0f), new Vector3(slopeLen, 0.5f, hw * 2f), rot, UVMode.World, 4);
+                Get(mid, canal, 4f).Box(0, mid + rot * new Vector3(0f, -0.25f, 0f), new Vector3(slopeLen, 0.5f, hw * 2f), rot, UVMode.World, 4);
                 AddBoxCollider(mid + rot * new Vector3(0f, -0.5f, 0f), new Vector3(slopeLen, 1f, hw * 2f), rot);
             }
             // Walls along both sides (from bed to street level) and embankment walks.
@@ -44,9 +60,10 @@ namespace NeonSyndicate
                 {
                     float xe = Mathf.Min(x1, x + ChunkSize);
                     Vector3 c = new Vector3((x + xe) * 0.5f, -depth * 0.5f, wz + s * 0.25f);
-                    Get(c, Surface02E(new Vector3(0f,0f,CityLayout.CanalZ), "wall", Mats.Concrete), 3f).Box(0, c, new Vector3(xe - x, depth, 0.5f), Quaternion.identity, UVMode.World, s < 0 ? 16 : 32);
+                    Get(c, canal, 3f).Box(0, c, new Vector3(xe - x, depth, 0.5f), Quaternion.identity, UVMode.World, s < 0 ? 16 : 32);
                 }
                 AddBoxCollider(wc, new Vector3(x1 - x0, depth, 0.5f), Quaternion.identity);
+                CanalLook(x0, x1, wz, depth, s);
                 // Embankment walk between the channel edge and the block curbs.
                 float ez0 = s < 0 ? cz - band : cz + hw;
                 float ez1 = s < 0 ? cz - hw : cz + band;
@@ -178,7 +195,8 @@ namespace NeonSyndicate
                     {
                         Vector3 box = p.Pos + Vector3.up * 0.4f;
                         Get(box, Surface02E(p.Pos, "wall", Mats.Concrete), 1f).Box(0, box, new Vector3(1.2f, 0.8f, 1.2f), rot, UVMode.World);
-                        if (CrystalCity02ECoverage.IsCityProp(p.Pos)) PlanterPlant02E(p.Pos, rot);
+                        if (LookBuild.Planter(p.Pos)) { }
+                        else if (CrystalCity02ECoverage.IsCityProp(p.Pos)) PlanterPlant02E(p.Pos, rot);
                         else Get(box, Mats.TreeLeaf, 1f).Sphere(0, p.Pos + Vector3.up * 1.15f, new Vector3(0.7f, 0.5f, 0.7f), 4, 6, Quaternion.identity);
                         AddBoxCollider(box, new Vector3(1.2f, 0.8f, 1.2f), rot);
                     }
@@ -250,7 +268,7 @@ namespace NeonSyndicate
         private void Tree(Vector3 p, int seed)
         {
             float s = 0.85f + (Mathf.Abs(seed) % 100) / 220f;
-            if (!StreetTree02E(p, seed, s))
+            if (!LookBuild.StreetTree(p, seed, s) && !StreetTree02E(p, seed, s))
             {
                 Get(p, Mats.PalmTrunk, 1f).Cylinder(0, p, 0.2f * s, 0.13f * s, 3.2f * s, 6, Quaternion.identity, false);
                 Get(p, Mats.TreeLeaf, 1f).Sphere(0, p + Vector3.up * 4.1f * s, new Vector3(1.9f, 1.5f, 1.9f) * s, 4, 7, Quaternion.Euler(0f, seed % 360, 0f));
@@ -263,6 +281,7 @@ namespace NeonSyndicate
         {
             int hs = Mathf.Abs(seed);
             float h = (8.5f + (hs % 40) / 10f) * scale;
+            if (LookBuild.Palm(p, seed, h)) { AddCapsule(p, 0.3f * scale, h * 0.9f); return; }
             float lean = ((hs % 30) - 15) * 0.012f;
             Vector3 leanDir = MathUtil.DirFromYaw(seed % 360);
             Vector3 basePos = p;
@@ -646,7 +665,7 @@ namespace NeonSyndicate
             MeshRenderer mr = go.GetComponent<MeshRenderer>();
             if (mr != null)
             {
-                mr.sharedMaterial = f.material;
+                mr.sharedMaterial = LookMats.Text(f);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             SignObjects.Add(go);
@@ -848,6 +867,8 @@ namespace NeonSyndicate
                     float f = gr.Range(0.45f, 0.7f);
                     WildsShapes.RockInto(rock, 0, null, shoulder, new Vector3(2f * rx * f, ry * 1.38f * f * gr.Range(0.8f, 1.05f), 2f * rz * f), rot * QMath.AY(gr.Range(-30f, 30f)), gr, 2, 0.2f);
                 }
+                if (mt.Snow > 0f && rock.StandIns != null)
+                    for (int k = Mathf.Max(0, rock.StandIns.Count - 3); k < rock.StandIns.Count; k++) { LookStandIn peak = rock.StandIns[k]; peak.Style = "peak"; rock.StandIns[k] = peak; }
                 if (mt.Snow > 0f)
                 {
                     // A ragged snow cap: a smaller noise rock whose top breaks out just above the summit.
@@ -859,7 +880,10 @@ namespace NeonSyndicate
             foreach (MesaSpec ms in L.Mesas)
             {
                 Vector3 p = ms.Position;
-                Get(p, Mats.Rock, 8f).Cylinder(0, p, ms.Radius, ms.TopRadius, ms.Height, 9, Quaternion.identity, true, UVMode.World);
+                MeshBuilder mesaRock = Get(p, Mats.Rock, 8f);
+                int mesaFrom = mesaRock.VertexCount;
+                mesaRock.Cylinder(0, p, ms.Radius, ms.TopRadius, ms.Height, 9, Quaternion.identity, true, UVMode.World);
+                mesaRock.StandIn(mesaFrom, "butte", null, LookStandIn.Frame(p, p.x * 7.3f + p.z * 3.1f, new Vector3(ms.Radius * 1.95f, ms.Height, ms.Radius * 1.95f)));
                 if (CityLayout.IsSnowGround(p.x, p.z)) MesaSnowCap(ms);
                 // Collider built from the same frustum so cars and helicopters touch the rock they see.
                 MeshBuilder cb = new MeshBuilder(1);

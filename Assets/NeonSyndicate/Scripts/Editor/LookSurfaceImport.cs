@@ -26,7 +26,7 @@ namespace NeonSyndicate.EditorTools
             t.wrapMode = cutout ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             t.filterMode = FilterMode.Trilinear;
             t.anisoLevel = mask ? 4 : 8;
-            t.maxTextureSize = 2048;
+            t.maxTextureSize = name.StartsWith("Sprays", System.StringComparison.Ordinal) ? 4096 : 2048;
             t.alphaIsTransparency = cutout;
             t.mipMapsPreserveCoverage = cutout;
             if (cutout) t.alphaTestReferenceValue = 0.4f;

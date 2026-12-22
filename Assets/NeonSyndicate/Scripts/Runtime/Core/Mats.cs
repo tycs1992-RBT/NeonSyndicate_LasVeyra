@@ -571,6 +571,8 @@ namespace NeonSyndicate
             string key = "marker_" + ColorUtility.ToHtmlStringRGBA(c);
             return Cached(key, () =>
             {
+                Material look = LookMats.Marker("Marker " + key, c);
+                if (look != null) return look;
                 Material m = Standard("Marker " + key, c, 0.5f, 0f);
                 MakeTransparent(m, true);
                 SetEmission(m, new Color(c.r, c.g, c.b) * 1.5f, null);
@@ -590,6 +592,13 @@ namespace NeonSyndicate
             string key = "emis_" + ColorUtility.ToHtmlStringRGBA(c) + "_" + Mathf.RoundToInt(intensity * 100f);
             return Cached(key, () =>
             {
+                if (LookMats.On)
+                {
+                    // Light of a clear colour on a dark body, so sunlight does not wash a lamp or a ring out to white.
+                    Material lamp = Standard("Emissive " + key, new Color(c.r * 0.35f, c.g * 0.35f, c.b * 0.35f, c.a), 0.6f, 0f);
+                    SetEmission(lamp, c.linear * (intensity * 0.85f), null);
+                    return lamp;
+                }
                 Material m = Standard("Emissive " + key, c, 0.6f, 0f);
                 SetEmission(m, c * intensity, null);
                 return m;
