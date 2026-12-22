@@ -1,0 +1,107 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Look Revamp light for the URP path, the last step of Apply. The older code mixes the sky, street and ground colours
+    /// for every hour, weather and zone; this part turns that mix into real light: an ambient probe that is brighter
+    /// towards the sky, warm on the sun's side and lit from below by the ground, softer and less blue shade, a warm hazy
+    /// horizon, low mist and sunbeams. Nothing here changes the clock, the weather or gameplay.
+    /// </summary>
+    public sealed partial class Atmosphere
+    {
+        private static readonly int IdLookAir = Shader.PropertyToID("_LookAir");
+        private static readonly int IdLookMist = Shader.PropertyToID("_LookMist");
+        private static readonly int IdLookShaft = Shader.PropertyToID("_LookShaft");
+        private static readonly Color LookDayHaze = new Color(0.70f, 0.725f, 0.685f), LookDuskHaze = new Color(0.86f, 0.62f, 0.46f);
+
+        /// <summary>The ambient light from above, the side and below that the last frame used (scene radiance, for debug pages).</summary>
+        public Color LookAmbientSky { get; private set; }
+        public Color LookAmbientSide { get; private set; }
+        public Color LookAmbientGround { get; private set; }
+
+        /// <summary>
+        /// The mixed ambient colours were tuned as picture values. By day they already are radiances and are used as they
+        /// are; at night, in the Veil and underground they were eye values, so those are decoded.
+        /// </summary>
+        public static Color LookRadiance(Color c, float asIs)
+        {
+            Color dark = new Color(Mathf.Pow(Mathf.Max(0f, c.r), 2.2f), Mathf.Pow(Mathf.Max(0f, c.g), 2.2f), Mathf.Pow(Mathf.Max(0f, c.b), 2.2f), 1f);
+            Color v = Color.Lerp(dark, c, Mathf.Clamp01(asIs));
+            v.a = 1f;
+            return v;
+        }
+
+        /// <summary>Pulls a colour towards its own grey by an amount from 0 to 1, keeping the brightness.</summary>
+        public static Color LookSoften(Color c, float amount, Color white)
+        {
+            float l = SkyMath.Luminance(c);
+            Color g = new Color(l * white.r, l * white.g, l * white.b, 1f);
+            return Color.Lerp(c, g, Mathf.Clamp01(amount));
+        }
+
+        private void ApplyLookLight(float day, float cloud, float fog, float sand, float frost, float inner, float rain)
+        {
+            if (!RenderPath.IsURP) return;
+            float open = (1f - Mathf.Clamp01(inner)) * (1f - Mathf.Clamp01(_under));
+            float clear = (1f - Mathf.Clamp01(cloud)) * (1f - Mathf.Clamp01(fog)) * (1f - Mathf.Clamp01(sand));
+            float low = Mathf.Clamp01(1f - Mathf.Abs(SunElevation - 4f) / 14f) * open * (1f - 0.8f * cloud);
+            float asIs = Mathf.Clamp01(day) * open;
+
+            // ---- haze: a pale, slightly green grey by day, amber when the sun is low
+            Color air = RenderSettings.fogColor;
+            float mix = 0.72f * day * open * (1f - 0.75f * sand) * (1f - 0.6f * frost);
+            air = Color.Lerp(air, LookDayHaze * Mathf.Lerp(1f, 0.86f, Mathf.Clamp01(cloud + rain * 0.5f)), mix);
+            air = Color.Lerp(air, LookDuskHaze * Mathf.Lerp(0.55f, 1f, day), low * 0.55f);
+            // The city's glow keeps night haze visible without a purple wash.
+            float dark = (1f - day) * open;
+            air = Color.Lerp(air, new Color(0.105f, 0.115f, 0.155f), dark * 0.65f);
+            air.a = 1f;
+            RenderSettings.fogColor = air;
+
+            // ---- ambient probe
+            Color sky = LookRadiance(RenderSettings.ambientSkyColor, asIs), side = LookRadiance(RenderSettings.ambientEquatorColor, asIs), ground = LookRadiance(RenderSettings.ambientGroundColor, asIs);
+            Color white = new Color(0.985f, 1.0f, 1.01f);
+            sky = LookSoften(sky, 0.58f * day * open, white);
+            side = LookSoften(side, 0.70f * day * open, new Color(1.02f, 1.0f, 0.96f));
+            ground = LookSoften(ground, 0.25f * day * open, new Color(1.06f, 1.0f, 0.90f));
+            float room = Mathf.Lerp(1f, 0.42f, _interiorShelter * open);
+            sky *= room; side *= room; ground *= room;
+            // Never pitch black: a little moon and lamp light reaches everywhere outdoors.
+            Color floor = new Color(0.020f, 0.024f, 0.036f) * open;
+            sky += floor * (1f - day); side += floor * (1f - day); ground += floor * (0.5f * (1f - day));
+            LookAmbientSky = sky; LookAmbientSide = side; LookAmbientGround = ground;
+            SphericalHarmonicsL2 sh = new SphericalHarmonicsL2();
+            sh.Clear();
+            Color sunCol = Sun != null && Sun.enabled ? Sun.color.linear * Sun.intensity : Color.black;
+            Vector3 flat = new Vector3(SunDir.x, 0f, SunDir.z);
+            if (flat.sqrMagnitude > 1e-4f) flat.Normalize();
+            // Sunlit air and sunlit walls light the shade from the sun's side.
+            float warm = 0.085f * day * open * (1f - 0.7f * cloud) * room;
+            for (int c = 0; c < 3; c++)
+            {
+                float mid = (sky[c] + side[c] * 2f + ground[c]) * 0.25f, up = (sky[c] - ground[c]) * 0.42f;
+                sh[c, 0] = mid + sunCol[c] * warm * 0.5f;
+                sh[c, 1] = up;
+                sh[c, 2] = sunCol[c] * warm * flat.z;
+                sh[c, 3] = sunCol[c] * warm * flat.x;
+            }
+            if (RenderSettings.ambientMode != AmbientMode.Custom) RenderSettings.ambientMode = AmbientMode.Custom;
+            RenderSettings.ambientIntensity = 1f;
+            RenderSettings.ambientProbe = sh;
+
+            // ---- sun: full shadows now that the shade has its own light, softer under cloud
+            if (Sun != null) Sun.shadowStrength = Mathf.Lerp(1f, 0.72f, cloud) * Mathf.Lerp(1f, 0.9f, inner);
+            if (Moon != null) Moon.shadowStrength = 0.9f;
+
+            // ---- air for the Look shaders, the sky and the beams
+            Color toSun = Color.Lerp(new Color(1.34f, 1.14f, 0.86f), new Color(1.9f, 1.05f, 0.55f), low);
+            Shader.SetGlobalVector(IdLookAir, new Vector4(toSun.r, toSun.g, toSun.b, Mathf.Clamp01(day + low) * open * (1f - 0.8f * cloud)));
+            float mist = (0.0011f * day * (1f - 0.5f * cloud) + 0.0020f * low + 0.0013f * (1f - day) + 0.0018f * rain + 0.0040f * fog) * open * (1f - 0.8f * _interiorShelter) * (1f - 0.7f * sand);
+            Shader.SetGlobalVector(IdLookMist, new Vector4(mist, 0.055f, 0f, 0f));
+            float beams = (0.62f * clear * day + 1.15f * low) * open * (1f - 0.35f * _interiorShelter);
+            Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0052f + 0.004f * low, 0.018f, beams, 95f));
+        }
+    }
+}

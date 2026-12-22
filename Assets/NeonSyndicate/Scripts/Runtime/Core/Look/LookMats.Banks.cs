@@ -13,12 +13,14 @@ namespace NeonSyndicate
     {
         public const string CrystalShaderName = "NeonSyndicate/Look Crystal";
         public const string FoliageShaderName = "NeonSyndicate/Look Foliage";
-        private static Shader _crystal, _foliage;
+        public const string WaterShaderName = "NeonSyndicate/Look Water";
+        private static Shader _crystal, _foliage, _water;
 
         private static void ResetPartStatics()
         {
             _crystal = null;
             _foliage = null;
+            _water = null;
         }
 
         /// <summary>The material of an art bank role (prefix g_, h2_, a_ or r_), tinted, or null when the bank keeps its own.</summary>
@@ -134,8 +136,28 @@ namespace NeonSyndicate
                 case "palmdead": return Leaf("Look dead frond", C(0.44f, 0.35f, 0.22f), C(0.60f, 0.45f, 0.24f), 0.15f);
                 case "pineneedles": return Leaf("Look pine needles", C(0.12f, 0.20f, 0.12f), C(0.28f, 0.42f, 0.18f), 0.2f);
                 case "cactus": return Leaf("Look cactus", C(0.27f, 0.37f, 0.22f), C(0.10f, 0.14f, 0.05f), 0.3f);
+                case "lakeice": return Crystal("Look lake ice", C(0.66f, 0.80f, 0.88f), C(0.20f, 0.36f, 0.46f), C(0.01f, 0.03f, 0.05f), 0.8f);
+                // Canals, ponds and fountains: clear green river water. The Underheart pools carry a cold light of their own.
+                case "water": return Water("Look water", new Vector4(0.52f, 0.78f, 0.62f, 1f), new Vector4(0.030f, 0.085f, 0.060f, 1f), Color.black, 0.9f);
+                case "uh_water": return Water("Look cooled pool", new Vector4(0.42f, 0.74f, 0.80f, 1f), new Vector4(0.020f, 0.080f, 0.105f, 1f), new Color(0.010f, 0.050f, 0.075f), 0.45f);
                 default: return null;
             }
+        }
+
+        /// <summary>Moving water: the light it keeps per metre, its own colour, light of its own and how rough it is.</summary>
+        public static Material Water(string name, Vector4 keeps, Vector4 glow, Color light, float ripple)
+        {
+            if (!On) return null;
+            if (_water == null) _water = LoadShader("LookWater", WaterShaderName);
+            if (_water == null) return null;
+            LookWorld.Ensure();
+            Material m = new Material(_water);
+            m.name = name;
+            m.SetVector("_Shallow", keeps);
+            m.SetVector("_Scatter", glow);
+            m.SetColor("_EmissionColor", light);
+            m.SetFloat("_Height", ripple);
+            return m;
         }
 
         /// <summary>A mineral crystal with depth (body, deep colour, inner light, cloudiness).</summary>

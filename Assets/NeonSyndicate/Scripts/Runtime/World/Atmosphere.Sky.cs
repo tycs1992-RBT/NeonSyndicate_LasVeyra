@@ -53,14 +53,20 @@ namespace NeonSyndicate
         /// <summary>Picks the sky material for the preset and settings (NeonSky on Medium and up, Unity's procedural sky otherwise).</summary>
         private void ChooseSkyMaterial()
         {
-            // Built-in only: the dome is a classic CG skybox pass, so the URP beta keeps Unity's procedural skybox.
-            bool wantNeon = Settings.ProceduralSky && Settings.Graphics >= GraphicsPreset.Medium && !RenderPath.IsURP;
+            // URP draws the Look Revamp dome (same inputs, better clouds and haze), Built-in keeps the older one.
+            bool wantNeon = Settings.ProceduralSky && Settings.Graphics >= GraphicsPreset.Medium;
             if (wantNeon && _neonSky == null && !_neonSkyTried)
             {
                 _neonSkyTried = true;
                 try
                 {
-                    Shader sh = Resources.Load<Shader>("NeonSky");
+                    Shader sh = null;
+                    if (RenderPath.IsURP)
+                    {
+                        LookClouds.Ensure();
+                        sh = Resources.Load<Shader>("Look/Shaders/LookSky");
+                    }
+                    if (sh == null) sh = Resources.Load<Shader>("NeonSky");
                     if (sh == null) sh = Shader.Find("Skybox/NeonSky");
                     if (sh != null && sh.isSupported)
                     {

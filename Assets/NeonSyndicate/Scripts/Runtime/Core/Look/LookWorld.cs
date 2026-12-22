@@ -29,6 +29,7 @@ namespace NeonSyndicate
             _region = null;
             _ready = false;
             _wet = 0f;
+            LookClouds.ResetStatics();
         }
 
         /// <summary>Builds and binds the shared textures the first time any look material is made.</summary>
@@ -55,6 +56,9 @@ namespace NeonSyndicate
             _wet = rain > _wet ? Mathf.MoveTowards(_wet, rain, dt * 0.12f) : Mathf.MoveTowards(_wet, rain, dt * 0.006f);
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
         }
+
+        /// <summary>1 while the camera is under a roof: moss and rain leave the room around it.</summary>
+        public static void SetInside(float shelter) { Shader.SetGlobalFloat("_LookInside", Mathf.Clamp01(shelter)); }
 
         /// <summary>Sets the wetness at once (the picture runs and an instant weather change use it).</summary>
         public static void SnapWetness(float wet) { _wet = Mathf.Clamp01(wet); }

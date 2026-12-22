@@ -401,6 +401,10 @@ namespace NeonSyndicate
                 _lastWet = wet;
                 Mats.SetWetness(wet);
             }
+            // Look Revamp: moss, dust, puddles and wet stone follow the same rain and night (drawn on URP only).
+            if (force) LookWorld.SnapWetness(rain * (1f - frost) * dry);
+            LookWorld.Tick(rain * (1f - frost) * dry, night, Time.deltaTime);
+            LookWorld.SetInside(_interiorShelter);
 
             if (_rain != null)
             {
@@ -426,6 +430,7 @@ namespace NeonSyndicate
             ApplyRealismH8S(day, cloud, fog, sand, frost, inner);
             ApplyInteriorShelter04C();
             ApplyUnderground04E();
+            ApplyLookLight(day, cloud, fog, sand, frost, inner, rain);
             UpdateAmbientModeAndEnvironment(cloud, fog, sand, frost, inner, night);
         }
 

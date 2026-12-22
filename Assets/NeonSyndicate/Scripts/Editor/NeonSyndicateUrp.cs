@@ -234,17 +234,35 @@ namespace NeonSyndicate.EditorTools
 #if NS_URP
         // ------------------------------------------------------------------ the switch (URP compiled in)
 
+        /// <summary>
+        /// The switch without a single dialog (the owner made URP the default on 2026-12-22): pipeline asset, renderer,
+        /// every quality level, shader keep materials and the Linear colour space URP's lighting is made for. Safe to run again.
+        /// </summary>
+        public static string SwitchSilently()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return "leave Play mode first";
+            Assign();
+            if (PlayerSettings.colorSpace != ColorSpace.Linear) PlayerSettings.colorSpace = ColorSpace.Linear;
+            AssetDatabase.SaveAssets();
+            return RenderPath.Describe() + ", colour space " + PlayerSettings.colorSpace;
+        }
+
+        private static void Assign()
+        {
+            UniversalRendererData renderer = EnsureRenderer();
+            UniversalRenderPipelineAsset asset = EnsurePipelineAsset(renderer);
+            GraphicsSettings.defaultRenderPipeline = asset;
+            QualitySettings.ForEach(() => QualitySettings.renderPipeline = asset);
+            AssetDatabase.SaveAssets();
+            EnsureUrpShaderKeep(true);
+            AssetDatabase.SaveAssets();
+        }
+
         private static void Complete()
         {
             try
             {
-                UniversalRendererData renderer = EnsureRenderer();
-                UniversalRenderPipelineAsset asset = EnsurePipelineAsset(renderer);
-                GraphicsSettings.defaultRenderPipeline = asset;
-                QualitySettings.ForEach(() => QualitySettings.renderPipeline = asset);
-                AssetDatabase.SaveAssets();
-                EnsureUrpShaderKeep(true);
-                AssetDatabase.SaveAssets();
+                Assign();
                 Debug.Log("[Neon Syndicate] Switched to the Universal Render Pipeline (" + PipelineAssetPath + ").");
                 string space = PlayerSettings.colorSpace == ColorSpace.Linear ? ""
                     : "\n\nThe project's colour space is " + PlayerSettings.colorSpace + "; URP is made for Linear (Project Settings > Player > Other Settings). The switch does not change it because it changes the Built-in look too.";
@@ -275,6 +293,7 @@ namespace NeonSyndicate.EditorTools
             if (data.postProcessData == null) data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
             AddFeature<ScreenSpaceAmbientOcclusion>(data, ConfigureAmbientOcclusion);
             AddFeature<NeonPostFeature>(data, null);
+            AddFeature<LookHazeFeature>(data, null);
             data.SetDirty();
             EditorUtility.SetDirty(data);
             return data;
@@ -286,9 +305,9 @@ namespace NeonSyndicate.EditorTools
         /// </summary>
         private static void ConfigureAmbientOcclusion(SerializedObject so)
         {
-            SetFloat(so, "m_Settings.Intensity", 1.2f);
-            SetFloat(so, "m_Settings.Radius", 0.45f);
-            SetFloat(so, "m_Settings.DirectLightingStrength", 0.85f);
+            SetFloat(so, "m_Settings.Intensity", 2.2f);
+            SetFloat(so, "m_Settings.Radius", 0.55f);
+            SetFloat(so, "m_Settings.DirectLightingStrength", 0.30f);
             SetFloat(so, "m_Settings.Falloff", 180f);
             SetBool(so, "m_Settings.Downsample", true);
         }

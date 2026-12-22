@@ -47,10 +47,17 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 - Pictures: `LookShots.Begin(set, "ids", "day,night,rain")` in Play mode; it writes to `Builds/Look/<set>`. Autosaves are
   held while it runs, so the owner's saves are never written. Backup of the saves: `Builds/TylerSavesBackup_20261222`.
 
+- URP is the default renderer since 15:37 (asset `Assets/NeonSyndicate/Rendering/NeonURP`, silent switch
+  `NeonSyndicateUrp.SwitchSilently()`), colour space Linear.
+- Light: `World/Atmosphere.Look.cs` (last step of Atmosphere.Apply on URP) builds the ambient probe, the haze colour, the
+  ground mist and the sunbeams. Sky: `Look/Shaders/LookSky` with the cloud map from `Core/Look/LookClouds.cs`. Air:
+  `Core/Look/LookHazeFeature.cs` with `LookHaze.shader` (High and Ultra). Water: `LookWater.shader` for every canal, pond and
+  pool (`Mats.Water`, `Mats.UhWater`).
+
 ## NEXT
 
-1. URP package in, Linear, silent switch, no pink or black pieces, first picture round.
-2. Light, haze, water; then buildings, ground and nature; then people and creatures; see the order in the owner brief.
+1. Building parts, trees, rocks and crystals from Blender, drawn through one kit; ground cover; path edges; towers.
+2. People and creatures; weapons, vehicles, effects; then tests, old save copy, build and autopilot.
 
 ## Problems
 
@@ -68,4 +75,4 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 
 ## Hours worked
 
-0.6
+1.0

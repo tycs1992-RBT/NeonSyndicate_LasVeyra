@@ -163,7 +163,7 @@ namespace NeonSyndicate
             {
                 _data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
                 ref TemporalAA.Settings taa = ref _data.taaSettings;
-                taa.quality = q >= GraphicsPreset.Ultra ? TemporalAAQuality.High : TemporalAAQuality.Medium;
+                taa.quality = q >= GraphicsPreset.Ultra ? TemporalAAQuality.VeryHigh : TemporalAAQuality.High;
                 taa.contrastAdaptiveSharpening = TaaSharpening;
             }
             else
@@ -212,7 +212,7 @@ namespace NeonSyndicate
             _chromatic.intensity.value = r.ChromaticIntensity;
 
             _grain.type.value = (FilmGrainLookup)r.GrainType;
-            _grain.intensity.value = r.GrainIntensity;
+            _grain.intensity.value = r.GrainIntensity * 0.35f; // a clean picture: just enough to hide banding
             _grain.response.value = r.GrainResponse;
 
             _motionBlur.intensity.value = r.MotionBlurIntensity;

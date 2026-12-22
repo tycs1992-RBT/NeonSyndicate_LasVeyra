@@ -28,7 +28,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>The night glow multiplier the NeonSky dome gets this frame (RealismRulesH8S.NightGlowScale in the gamma colour space).</summary>
-        private float RealismNightGlow { get { return RealismGammaSpace ? RealismRulesH8S.NightGlowScale : 1f; } }
+        private float RealismNightGlow { get { return RealismGammaSpace || RenderPath.IsURP ? RealismRulesH8S.NightGlowScale : 1f; } }
 
         /// <summary>The sun direction on the leaning H8S path for the clock's sun angle (clamped like the old light rotation).</summary>
         private static Vector3 RealismSunDirection(float sunAngle)

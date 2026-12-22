@@ -114,7 +114,7 @@ namespace NeonSyndicate
             AimAssist = PlayerPrefs.GetInt(Prefix + "assist", 1) == 1;
             FilmGrain = PlayerPrefs.GetInt(Prefix + "grain", 1) == 1;
             AmbientOcclusion = PlayerPrefs.GetInt(Prefix + "ao", 1) == 1;
-            MotionBlur = PlayerPrefs.GetInt(Prefix + "mblur", 1) == 1;
+            MotionBlur = PlayerPrefs.GetInt(Prefix + "mblur2", 0) == 1; // Look Revamp: off unless the player asks for it
             AutoExposure = PlayerPrefs.GetInt(Prefix + "autoexp", 1) == 1;
             Brightness = PlayerPrefs.GetFloat(Prefix + "bright", 0f);
             DamageNumbers = PlayerPrefs.GetInt(Prefix + "dmgnum", 1) == 1;
@@ -162,7 +162,7 @@ namespace NeonSyndicate
             PlayerPrefs.SetInt(Prefix + "assist", AimAssist ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "grain", FilmGrain ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "ao", AmbientOcclusion ? 1 : 0);
-            PlayerPrefs.SetInt(Prefix + "mblur", MotionBlur ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "mblur2", MotionBlur ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "autoexp", AutoExposure ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "bright", Brightness);
             PlayerPrefs.SetInt(Prefix + "dmgnum", DamageNumbers ? 1 : 0);

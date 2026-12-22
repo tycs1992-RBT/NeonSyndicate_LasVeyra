@@ -1,5 +1,5 @@
-// Look Revamp crystal: a mineral with depth. Facets catch the sky, the inside shows layered veins and inclusions by
-// parallax, thin edges let light through, and a low inner glow (stronger at night) replaces the flat neon wash.
+// Look Revamp crystal: a mineral with depth. Growth bands run through the body and shift
+// with the view, the skin is polished with cloudy patches, thin edges let sunlight through, and a low glow wakes at night.
 Shader "NeonSyndicate/Look Crystal"
 {
     Properties
@@ -9,7 +9,7 @@ Shader "NeonSyndicate/Look Crystal"
         [HDR] _EmissionColor("Inner light", Color) = (0.35,0.12,0.7,1)
         _Smoothness("Smoothness", Range(0,1)) = 0.93
         _Metallic("Metallic", Range(0,1)) = 0
-        _Scale("Vein size in metres", Float) = 1.1
+        _Scale("Band size in metres", Float) = 1.1
         _Frost("Cloudy surface", Range(0,1)) = 0.35
         _NightGlow("Glow gained at night", Range(0,4)) = 1.4
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
@@ -61,44 +61,93 @@ Shader "NeonSyndicate/Look Crystal"
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
+            // Growth bands of a cut mineral: every band has its own depth of colour, some are thin and pale.
+            float3 Bands(float3 p, float3 deep, float3 body, out float clear)
+            {
+                float4 a = LookN(p * 0.45), b = LookN(p * 1.35 + 0.41);
+                float t = (a.r * 1.25 + a.b * 0.55 + b.g * 0.16 + b.r * 0.10 + dot(p, float3(0.22, 0.55, 0.31))) * 6.5;
+                float id = floor(t), f = t - id, fade = saturate(1.25 - fwidth(t) * 1.6);
+                float h0 = LookHash(float2(id, id * 1.7 + 3.1)), h1 = LookHash(float2(id + 1.0, (id + 1.0) * 1.7 + 3.1));
+                float tone = lerp(h0, h1, smoothstep(0.55, 1.0, f));
+                float thread = smoothstep(0.10, 0.02, abs(f - 0.5)) * step(0.70, frac(h0 * 7.3));
+                clear = lerp(0.5, tone, fade);
+                float3 c = lerp(deep, body, lerp(0.42, tone * 0.85, fade));
+                return lerp(c, body * 1.5 + 0.10, thread * 0.45 * fade);
+            }
             half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 float3 ng = normalize(i.nw) * (front ? 1 : -1);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
-                float3 p = i.os / (_Scale * 4.0);
-                float3 vd = TransformWorldToObjectDir(-v);
-                float4 a = LookN(p * 1.0);
-                // Two layers under the surface, seen through a bent ray: veins and cloudy inclusions with real depth.
-                float3 rd = normalize(refract(-v, ng, 0.65) + 1e-4), ro = TransformWorldToObjectDir(rd);
-                float4 d1 = LookN(p + ro * 0.05 + 0.31), d2 = LookN(p * 1.9 + ro * 0.14 + 0.77);
-                float vein = pow(1.0 - saturate(abs(d1.r) * 3.2), 3.0) * 0.8 + pow(1.0 - saturate(abs(d2.b) * 3.6), 3.0) * 0.6;
-                float cloud = saturate(d2.g * 0.8 + 0.45);
-                float3 n = normalize(ng + (a.agb * 0.05 + LookN(p * 3.1).rga * 0.05));
-                float nv = saturate(dot(n, v)), rim = pow(1.0 - nv, 3.0);
-                float3 body = lerp(_DeepColor.rgb, _BaseColor.rgb, saturate(cloud * 0.75 + vein * 0.6));
-                body = lerp(body, dot(body, 0.33).xxx * 1.8 + 0.06, _Frost * saturate(a.g * 0.7 + 0.25) * 0.35);
-                Light sun = GetMainLight();
-                float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.45))), 3.0);
-                float glow = 0.30 + vein * 0.9 + rim * 0.55;
+                float3 p = i.os / max(_Scale, 0.05);
+                float3 rd = TransformWorldToObjectDir(normalize(refract(-v, ng, 0.65) + 1e-4));
+                float c0, c1;
+                float3 top = Bands(p, _DeepColor.rgb, _BaseColor.rgb, c0);
+                float3 inner = Bands(p + rd * 0.45 + 5.3, _DeepColor.rgb * 0.7, _BaseColor.rgb * 1.1, c1);
+                float4 a = LookN(p * 0.8), g = LookN(p * 4.7);
+                float cloudy = _Frost * saturate(a.g * 0.9 + 0.35);
+                float3 body = lerp(inner, top, saturate(0.45 + cloudy * 0.5));
+                body = lerp(body, dot(body, 0.33).xxx * 1.5 + 0.05, cloudy * 0.30);
+                float3 n = normalize(ng + a.agb * 0.035 + g.rga * 0.018);
+                float nv = saturate(dot(n, v)), rim = pow(1.0 - nv, 4.0);
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
+                float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
                 LookSurfaceData s;
-                s.col = body * 0.85;
+                s.col = body;
                 s.n = n;
-                s.smooth = _Smoothness - _Frost * saturate(a.g * 0.8 + 0.2) * 0.30;
+                s.smooth = _Smoothness - cloudy * 0.28 - saturate(g.a) * 0.06;
                 s.metal = _Metallic;
-                s.ao = lerp(0.75, 1.0, cloud);
+                s.ao = lerp(0.8, 1.0, c0);
                 s.height = 0.8;
-                s.emission = _EmissionColor.rgb * glow * lerp(0.35, 1.0 + _NightGlow * 0.6, _LookWeather.y) + _BaseColor.rgb * back * sun.color * 0.5;
+                // Light comes through thin edges by day; a low inner glow wakes up at night.
+                s.emission = _EmissionColor.rgb * (0.02 + 0.07 * c1 + 0.10 * rim) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y)
+                    + _BaseColor.rgb * (back * 0.7 + rim * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
                 LookWear w;
-                w.macro = 0.35; w.grime = 0.12; w.moss = 0.18; w.dust = 0.35; w.snow = 0.7; w.wet = 0.5; w.puddle = 0;
+                w.macro = 0.30; w.grime = 0.18; w.moss = 0.20; w.dust = 0.45; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
                 LookWeathering(s, w, i.ws, ng, i.region);
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL
         }
-        UsePass "NeonSyndicate/Look Surface/ShadowCaster"
-        UsePass "NeonSyndicate/Look Surface/DepthOnly"
-        UsePass "NeonSyndicate/Look Surface/DepthNormals"
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookShadowVert
+            #pragma fragment LookShadowFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookDepthVert
+            #pragma fragment LookDepthFrag
+            #pragma multi_compile_instancing
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookDepthNormalsVert
+            #pragma fragment LookDepthNormalsFrag
+            #pragma multi_compile_instancing
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
     }
     FallBack "Universal Render Pipeline/Lit"
 }

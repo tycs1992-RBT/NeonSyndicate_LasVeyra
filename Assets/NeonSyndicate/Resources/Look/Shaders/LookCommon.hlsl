@@ -13,6 +13,8 @@ float4 _LookRegionST;    // xy scale, zw offset from world xz to the region map
 float4 _LookWeather;     // x wetness, y night, z ripples (rain falling now), w game time in seconds
 #endif
 float4 _LookAir;         // rgb haze tint towards the sun, w strength
+float4 _LookMist;        // x ground mist density, y how fast it thins with height, z the height it lies on
+float _LookInside;       // 1 while the camera is under a roof: rooms near it stay dry and unmossed
 
 // Four independent smooth noises, -1..1: r 4 cells, g 8 cells, b 4 cells, a 16 cells per period of 1.
 float4 LookN(float3 p) { return SAMPLE_TEXTURE3D(_LookNoise, sampler_LookNoise, p) * 2.0 - 1.0; }
@@ -39,7 +41,8 @@ struct LookMaps { float3 col; float3 n; float3 mask; };
 // One planar projection, optionally breaking the repeat with two offset copies blended by broad noise.
 void LookPlane(TEXTURE2D_PARAM(cm, ss), TEXTURE2D(nm), TEXTURE2D(mm), float2 uv, float bump, bool vary, float k, out float3 c, out float3 t, out float3 m)
 {
-    if (!vary)
+    c = 0; t = float3(0, 0, 1); m = 0;
+    UNITY_BRANCH if (!vary)
     {
         c = SAMPLE_TEXTURE2D(cm, ss, uv).rgb;
         t = UnpackNormalScale(SAMPLE_TEXTURE2D(nm, ss, uv), bump);
@@ -63,7 +66,7 @@ LookMaps LookTri(TEXTURE2D_PARAM(cm, ss), TEXTURE2D(nm), TEXTURE2D(mm), float3 p
     w /= w.x + w.y + w.z;
     LookMaps o;
     o.col = 0; o.n = 0; o.mask = 0;
-    float3 c, t, m;
+    float3 c = 0, t = float3(0, 0, 1), m = 0;
     UNITY_BRANCH if (w.x > 0.02)
     {
         LookPlane(TEXTURE2D_ARGS(cm, ss), nm, mm, float2(p.z * (n.x < 0 ? -1 : 1), p.y), bump, vary, k, c, t, m);
@@ -84,6 +87,18 @@ LookMaps LookTri(TEXTURE2D_PARAM(cm, ss), TEXTURE2D(nm), TEXTURE2D(mm), float3 p
     }
     o.n = normalize(o.n);
     return o;
+}
+
+// The normal of a mesh-UV map without mesh tangents (many city meshes have none): the frame comes from the derivatives.
+float3 LookUvNormal(float3 t, float3 n, float3 ws, float2 uv)
+{
+    float3 dpx = ddx(ws), dpy = ddy(ws);
+    float2 dux = ddx(uv), duy = ddy(uv);
+    float s = dux.x * duy.y - duy.x * dux.y < 0 ? -1.0 : 1.0;
+    float3 T = (dpx * duy.y - dpy * dux.y) * s, B = (dpy * dux.x - dpx * duy.x) * s;
+    T = normalize(T - n * dot(T, n) + 1e-6);
+    B = normalize(B - n * dot(B, n) + 1e-6);
+    return normalize(t.x * T + t.y * B + t.z * n);
 }
 
 struct LookSurfaceData
@@ -130,6 +145,8 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
     float up = saturate(ng.y), wall = saturate(1.0 - abs(ng.y) * 1.6);
     float cav = saturate(1.0 - s.ao * lerp(1.0, saturate(s.height * 1.5 + 0.2), 0.5));
     float lum = dot(s.col, float3(0.3, 0.6, 0.1));
+    float sheltered = _LookInside * (1.0 - smoothstep(14.0, 26.0, distance(ws, _WorldSpaceCameraPos)));
+    region.r *= 1.0 - sheltered;
     // Broad stains so no two metres match, with a slow drift between warm and cool.
     s.col *= 1.0 + w.macro * (a.r * 0.20 + b.r * 0.26 + a.a * 0.06);
     s.col *= lerp(float3(1, 1, 1), lerp(float3(0.93, 0.98, 1.05), float3(1.08, 1.0, 0.88), saturate(b.g * 0.7 + 0.5)), w.macro);
@@ -179,7 +196,7 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         s.ao = lerp(s.ao, 1.0, k * 0.7);
     }
     // Rain darkens pores, fills joints and pools on flat ground.
-    float open = step(ws.y, 700.0) * step(-30.0, ws.y);
+    float open = step(ws.y, 700.0) * step(-30.0, ws.y) * (1.0 - sheltered);
     float wet = saturate(_LookWeather.x * w.wet) * open * (1.0 - region.g);
     float pool = 0;
     if (w.puddle > 0.001)
@@ -197,6 +214,22 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         s.n = normalize(lerp(s.n, normalize(float3(r.x, 1, r.y)), pool));
         s.ao = lerp(s.ao, 1, pool);
     }
+}
+
+// Distance haze plus a low ground mist, both warmer towards the sun. Every Look shader and the sky use the same air.
+float3 LookFog(float3 c, float3 ws, float fogFactor)
+{
+#if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
+    float3 to = ws - _WorldSpaceCameraPos;
+    float dist = length(to);
+    float3 d = to / max(dist, 1e-3);
+    float y0 = max(_WorldSpaceCameraPos.y - _LookMist.z, 0.0) * _LookMist.y, y1 = max(ws.y - _LookMist.z, 0.0) * _LookMist.y;
+    float mean = abs(y1 - y0) > 1e-3 ? (exp(-y0) - exp(-y1)) / (y1 - y0) : exp(-y0);
+    float keep = ComputeFogIntensity(fogFactor) * exp(-_LookMist.x * max(dist - 6.0, 0.0) * mean);
+    float3 fog = unity_FogColor.rgb * lerp(float3(1, 1, 1), _LookAir.rgb, _LookAir.w * pow(saturate(dot(d, _MainLightPosition.xyz)), 4.0));
+    c = lerp(fog, c, keep);
+#endif
+    return c;
 }
 
 half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
@@ -220,7 +253,7 @@ half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
     f.alpha = 1;
     f.normalTS = half3(0, 0, 1);
     half4 c = UniversalFragmentPBR(d, f);
-    c.rgb = MixFog(c.rgb, d.fogCoord);
+    c.rgb = LookFog(c.rgb, ws, d.fogCoord);
     return half4(c.rgb, 1);
 }
 #endif

@@ -131,8 +131,9 @@ namespace NeonSyndicate
         /// </summary>
         private void UpdateAmbientModeAndEnvironment(float cloud, float fog, float sand, float frost, float inner, float night)
         {
-            bool wantSky = Settings.SkyAmbient && Settings.Graphics >= GraphicsPreset.High && NeonSkyActive && _under <= 0.001f;
-            AmbientMode mode = wantSky ? AmbientMode.Skybox : AmbientMode.Trilight;
+            // On URP the ambient probe is built by ApplyLookLight (Atmosphere.Look.cs); only the reflections follow the dome.
+            bool wantSky = Settings.SkyAmbient && Settings.Graphics >= GraphicsPreset.High && NeonSkyActive && _under <= 0.001f && !RenderPath.IsURP;
+            AmbientMode mode = RenderPath.IsURP ? AmbientMode.Custom : (wantSky ? AmbientMode.Skybox : AmbientMode.Trilight);
             if (RenderSettings.ambientMode != mode)
             {
                 RenderSettings.ambientMode = mode;
