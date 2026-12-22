@@ -53,6 +53,8 @@ namespace NeonSyndicate
             LastOutput = "";
             LastSucceeded = false;
             QaRunner.ResetStatics();
+            LookShots.ResetStatics();
+            LookMats.ResetStatics();
         }
 
         /// <summary>Captures the golden screenshots. Returns false (with the reason in LastMessage) if it cannot start.</summary>

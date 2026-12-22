@@ -64,6 +64,9 @@ namespace NeonSyndicate
             EnsureCatalog();
             Surface surface;
             if (!Surfaces.TryGetValue(key, out surface)) throw new InvalidDataException("Unknown 04A surface: " + key);
+            // Look Revamp: the kit's stone, slate, metal, bark, leaf and cloth as scans, leaning towards the style's own colour.
+            Material look = role == "cloth" ? LookMats.BankTo("a_cloth", ColorOf(surface.tint)) : LookMats.Bank("a_" + role, LookMats.Lean(ColorOf(surface.tint), 0.45f));
+            if (look != null) { look.name = "Visual Rebirth 04A / " + key; Materials.Add(key, look); return look; }
             Shader shader = Mats.StandardShader;
             if (shader == null) throw new InvalidOperationException("04A requires the existing Lit shader.");
             Material material = new Material(shader) { name = "Visual Rebirth 04A / " + key, enableInstancing = true };

@@ -64,6 +64,14 @@ namespace NeonSyndicate
         /// <summary>A keep's tinted copy of a Citadel surface role (stone, trim, cloth, gilt).</summary>
         public Material Surface(WarFamily family, string role, Color tint, string label)
         {
+            // Look Revamp: the keep's stone, trim and banners are scans in the family's colour.
+            Material look = LookMats.BankTo(label.EndsWith(" flagstones", System.StringComparison.Ordinal) ? "c_floor" : "c_" + role, tint);
+            if (look != null)
+            {
+                look.name = "Crystal War CW1 / " + label;
+                _owned.Add(look);
+                return look;
+            }
             Material source = _kit.Surface(Style(family), role, _assets);
             Material m = new Material(source) { name = "Crystal War CW1 / " + label, enableInstancing = true };
             if (m.HasProperty("_Color")) m.SetColor("_Color", tint);

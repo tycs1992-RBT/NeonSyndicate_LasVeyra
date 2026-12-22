@@ -25,15 +25,42 @@ Clock started 2026-12-22 14:59. After any interruption: read this file, then car
 | Time | Step | Evidence |
 |---|---|---|
 | 15:05 | Worktree and branch made, 2382 LFS files pulled, none left as pointer text | git |
+| 15:10 | UNITY COMPILED: first compile of the whole game with Crystal War in it, 0 errors, no fix needed | Editor.log |
+| 15:20 | EditMode tests before any look change: total 2897, passed 2888, failed 9, skipped 0, 810.8 s | Logs/look_editmode_BASELINE.xml |
+| 15:27 | BEFORE pictures: 52 taken at 1920x1080, all opened; 24 retaken after 15:30 (a story card hid 13, the close-ups were framed too near) | Builds/Look/BEFORE |
+| 15:30 | 49 scanned CC0 surfaces packed (`tools/look/fetch_surfaces.py`), look shaders, material table and hooks in ten art banks | compiled, not yet drawn: they switch on with URP |
+
+Failing before any look change (8 old, 1 mine for a moment): CinematicNative04LTests.PausedMissionDoesNotAdvance...,
+CrystalCity02FTests.LandmarkMapMarkerIsRemovedWithItsOwner, CrystalCity02FTests.ModelsAreSharedUntilReset,
+DanteReviewH9Tests.DeliveredH9ReceiptMatchesTheExactCandidate, KingdomWR02BTests.PreparedFoundryArchiveUsesOriginalSharedSurfaces,
+LiveSkinCoverTests.CoveredUpperHalfGoesBareLowerHalfStays, ScienceCircuitNativeTests.OccupiedUpperSurfaceDefers... (lofts and
+forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files were being added while it ran).
+
+## How the new look is wired (read this first when carrying on)
+
+- `Core/Look/LookMats*.cs`: one table row per surface (scan, tint, size, wear). `LookMats.For(key)` feeds `Mats.Cached`;
+  `Bank` and `BankTo` feed the art banks (Gothic, Ascension, Rebirth, Citadel, keeps, District, live world, wilds, rooms).
+  Everything returns null unless URP renders and the preset is Medium or higher, so the old look is the fallback.
+- `Resources/Look/Shaders`: Look Surface (world-space scans, moss, dust, snow, rain), Look Crystal, Look Foliage.
+- `Core/Look/LookWorld.cs`: the shared noise, the region map (green, frost, dust, city) and the weather globals.
+- Colour space: Linear goes in together with URP (the lighting is made for it). Light strengths are retuned by picture.
+- Pictures: `LookShots.Begin(set, "ids", "day,night,rain")` in Play mode; it writes to `Builds/Look/<set>`. Autosaves are
+  held while it runs, so the owner's saves are never written. Backup of the saves: `Builds/TylerSavesBackup_20261222`.
 
 ## NEXT
 
-1. First Unity compile (Crystal War never compiled there), EditMode tests, raw numbers.
-2. BEFORE picture run.
+1. URP package in, Linear, silent switch, no pink or black pieces, first picture round.
+2. Light, haze, water; then buildings, ground and nature; then people and creatures; see the order in the owner brief.
 
 ## Problems
 
-(none yet)
+- **GitHub refuses new large files (15:36): the repository is over its Git LFS budget.** Only the owner can raise it (GitHub,
+  Settings, Billing). So code, shaders, scripts and notes are pushed as always, and the new art stays in the work folder
+  and goes into one commit at the end that can be pushed once the budget is raised. The code falls back to the old look
+  when an art file is missing. The surfaces can also be made again with `tools/look/fetch_surfaces.py`.
+
+- `com.unity.pipeline` 1.2.0 (drives the open editor) and URP are copied from the lab's package cache when Unity cannot rename
+  its own download folder.
 
 ## Checks updated or retired
 
@@ -41,4 +68,4 @@ Clock started 2026-12-22 14:59. After any interruption: read this file, then car
 
 ## Hours worked
 
-0.1
+0.6

@@ -122,6 +122,8 @@ namespace NeonSyndicate
             bool civic=Game.Layout!=null && Game.Layout.GothicCivicH5;
             string key=role+(civic?"/H5":heart?"/H3":"");
             Material result;if(Materials.TryGetValue(key,out result))return result;
+            // Look Revamp: scanned quarry stone, slate, iron and mineral crystal.
+            result=LookMats.Bank("h2_"+role);if(result!=null){Materials.Add(key,result);return result;}
             Shader shader=Mats.StandardShader;if(shader==null)throw new InvalidOperationException("Existing Lit shader missing.");
             Texture2D albedo=Texture(role,"Albedo"),normal=Texture(role,"Normal"),mask=Texture(role,"Mask");
             result=new Material(shader){name="Ascension H2 / "+role,enableInstancing=true};

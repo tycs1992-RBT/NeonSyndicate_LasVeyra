@@ -1,0 +1,226 @@
+#ifndef NS_LOOK_COMMON
+#define NS_LOOK_COMMON
+// Shared parts of the Look Revamp shaders: noise, region (green, frost, dust, city), weather, scanned map sampling,
+// moss, grime, snow, puddles and the lighting call. The globals are filled by LookWorld (Core/Look/LookWorld.cs).
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+TEXTURE3D(_LookNoise);   SAMPLER(sampler_LookNoise);
+TEXTURE2D(_LookMossC);   SAMPLER(sampler_LookMossC);
+TEXTURE2D(_LookMossN);
+TEXTURE2D(_LookRegion);  SAMPLER(sampler_LookRegion);
+float4 _LookRegionST;    // xy scale, zw offset from world xz to the region map
+#ifndef NS_LOOK_WEATHER_DECLARED
+float4 _LookWeather;     // x wetness, y night, z ripples (rain falling now), w game time in seconds
+#endif
+float4 _LookAir;         // rgb haze tint towards the sun, w strength
+
+// Four independent smooth noises, -1..1: r 4 cells, g 8 cells, b 4 cells, a 16 cells per period of 1.
+float4 LookN(float3 p) { return SAMPLE_TEXTURE3D(_LookNoise, sampler_LookNoise, p) * 2.0 - 1.0; }
+float4 LookNLod(float3 p) { return SAMPLE_TEXTURE3D_LOD(_LookNoise, sampler_LookNoise, p, 0) * 2.0 - 1.0; }
+
+// r green (moss and grass), g frost, b dust, a city
+float4 LookRegionAt(float3 ws)
+{
+    float4 r = SAMPLE_TEXTURE2D_LOD(_LookRegion, sampler_LookRegion, ws.xz * _LookRegionST.xy + _LookRegionST.zw, 0);
+    // Rooms far above or below the street have no weather of their own.
+    float outside = step(ws.y, 700.0) * step(-30.0, ws.y);
+    return float4(r.rgb * outside, r.a);
+}
+
+float LookHash(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x); }
+
+float3 LookScale()
+{
+    return float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), length(UNITY_MATRIX_M._m02_m12_m22));
+}
+
+struct LookMaps { float3 col; float3 n; float3 mask; };
+
+// One planar projection, optionally breaking the repeat with two offset copies blended by broad noise.
+void LookPlane(TEXTURE2D_PARAM(cm, ss), TEXTURE2D(nm), TEXTURE2D(mm), float2 uv, float bump, bool vary, float k, out float3 c, out float3 t, out float3 m)
+{
+    if (!vary)
+    {
+        c = SAMPLE_TEXTURE2D(cm, ss, uv).rgb;
+        t = UnpackNormalScale(SAMPLE_TEXTURE2D(nm, ss, uv), bump);
+        m = SAMPLE_TEXTURE2D(mm, ss, uv).rgb;
+        return;
+    }
+    float l = (k * 0.5 + 0.5) * 9.0, i = floor(l), f = l - i;
+    float2 o1 = sin(float2(3.0, 7.0) * i) * 0.5, o2 = sin(float2(3.0, 7.0) * (i + 1.0)) * 0.5;
+    float2 dx = ddx(uv), dy = ddy(uv);
+    float3 c1 = SAMPLE_TEXTURE2D_GRAD(cm, ss, uv + o1, dx, dy).rgb, c2 = SAMPLE_TEXTURE2D_GRAD(cm, ss, uv + o2, dx, dy).rgb;
+    float w = smoothstep(0.2, 0.8, f - 0.15 * dot(c1 - c2, 1.0));
+    c = lerp(c1, c2, w);
+    t = lerp(UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(nm, ss, uv + o1, dx, dy), bump), UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(nm, ss, uv + o2, dx, dy), bump), w);
+    m = lerp(SAMPLE_TEXTURE2D_GRAD(mm, ss, uv + o1, dx, dy).rgb, SAMPLE_TEXTURE2D_GRAD(mm, ss, uv + o2, dx, dy).rgb, w);
+}
+
+// Scanned maps projected along the three axes of p (metres divided by the tile size); n is the normal in the same space.
+LookMaps LookTri(TEXTURE2D_PARAM(cm, ss), TEXTURE2D(nm), TEXTURE2D(mm), float3 p, float3 n, float bump, bool vary, float k)
+{
+    float3 w = pow(abs(n), 6.0);
+    w /= w.x + w.y + w.z;
+    LookMaps o;
+    o.col = 0; o.n = 0; o.mask = 0;
+    float3 c, t, m;
+    UNITY_BRANCH if (w.x > 0.02)
+    {
+        LookPlane(TEXTURE2D_ARGS(cm, ss), nm, mm, float2(p.z * (n.x < 0 ? -1 : 1), p.y), bump, vary, k, c, t, m);
+        o.col += w.x * c; o.mask += w.x * m;
+        o.n += w.x * float3(n.x, n.y + t.y, n.z + t.x * (n.x < 0 ? -1 : 1));
+    }
+    UNITY_BRANCH if (w.y > 0.02)
+    {
+        LookPlane(TEXTURE2D_ARGS(cm, ss), nm, mm, p.xz, bump, vary, k, c, t, m);
+        o.col += w.y * c; o.mask += w.y * m;
+        o.n += w.y * float3(n.x + t.x, n.y, n.z + t.y);
+    }
+    UNITY_BRANCH if (w.z > 0.02)
+    {
+        LookPlane(TEXTURE2D_ARGS(cm, ss), nm, mm, float2(p.x * (n.z > 0 ? -1 : 1), p.y), bump, vary, k, c, t, m);
+        o.col += w.z * c; o.mask += w.z * m;
+        o.n += w.z * float3(n.x + t.x * (n.z > 0 ? -1 : 1), n.y + t.y, n.z);
+    }
+    o.n = normalize(o.n);
+    return o;
+}
+
+struct LookSurfaceData
+{
+    float3 col;
+    float3 n;        // world
+    float smooth;
+    float metal;
+    float ao;
+    float height;    // 0 deep in a joint, 1 on top
+    float3 emission;
+};
+
+struct LookWear
+{
+    float macro;     // broad light and dark variation
+    float grime;     // soot, rain streaks, dirt near the street
+    float moss;
+    float dust;
+    float snow;
+    float wet;       // how far rain changes it
+    float puddle;    // pools on flat ground
+};
+
+// Small rings from falling rain on flat water.
+float2 LookRipples(float2 p, float time)
+{
+    float2 sum = 0;
+    for (int i = 0; i < 2; i++)
+    {
+        float2 q = p * (3.1 + i * 1.7) + i * 7.3, c = floor(q), f = q - c - 0.5;
+        float h = LookHash(c), t = frac(time * 0.9 + h);
+        float2 o = (float2(LookHash(c + 3.7), LookHash(c + 9.1)) - 0.5) * 0.4;
+        float d = length(f - o), ring = sin((d - t * 0.55) * 42.0) * smoothstep(0.10, 0.0, abs(d - t * 0.5)) * (1.0 - t);
+        sum += normalize(f - o + 1e-4) * ring;
+    }
+    return sum;
+}
+
+// Everything the world does to a surface over the years: applied after the scanned maps, the same way everywhere.
+void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, float4 region)
+{
+    float4 a = LookN(ws / 13.0), b = LookN(ws / 61.0 + 0.37);
+    float up = saturate(ng.y), wall = saturate(1.0 - abs(ng.y) * 1.6);
+    float cav = saturate(1.0 - s.ao * lerp(1.0, saturate(s.height * 1.5 + 0.2), 0.5));
+    float lum = dot(s.col, float3(0.3, 0.6, 0.1));
+    // Broad stains so no two metres match, with a slow drift between warm and cool.
+    s.col *= 1.0 + w.macro * (a.r * 0.20 + b.r * 0.26 + a.a * 0.06);
+    s.col *= lerp(float3(1, 1, 1), lerp(float3(0.93, 0.98, 1.05), float3(1.08, 1.0, 0.88), saturate(b.g * 0.7 + 0.5)), w.macro);
+    // Rain streaks run down walls; soot and splashed dirt gather near the street and in the joints.
+    if (w.grime > 0.001)
+    {
+        float2 along = float2(dot(ws.xz, normalize(float2(-ng.z, ng.x) + 1e-4)), ws.y);
+        float4 st = LookN(float3(along.x * 0.21, along.y * 0.013, 0.43));
+        float streak = saturate(st.g * 1.1 + 0.1) * saturate(st.r * 0.8 + 0.55);
+        s.col *= 1.0 - streak * wall * w.grime * 0.55;
+        float low = (1.0 - smoothstep(0.0, 1.9 + a.g * 1.1, ws.y)) * wall * region.a;
+        float soot = smoothstep(-0.05, 0.75, a.b + b.r * 0.6 + wall * 0.12 + low * 0.7) * w.grime;
+        s.col *= lerp(float3(1, 1, 1), float3(0.50, 0.49, 0.44), soot * 0.75);
+        s.col *= lerp(1.0, 0.32, saturate(cav * 1.35 - 0.12) * saturate(w.grime * 1.4));
+    }
+    // Dust lies on ledges and in the open desert.
+    float du = w.dust * region.b * saturate(up * 1.4 - 0.25 + a.g * 0.35 + cav * 0.3 - w.dust * 0.1);
+    s.col = lerp(s.col, float3(0.46, 0.33, 0.22) * (0.8 + 0.35 * a.a), saturate(du) * 0.75);
+    s.smooth *= 1.0 - saturate(du) * 0.7;
+    // Moss on tops, in joints and low on shaded walls.
+    float mossy = w.moss * region.r;
+    if (mossy > 0.01)
+    {
+        float shade = saturate(0.5 - dot(ng, _MainLightPosition.xyz) * 0.35);
+        float m = mossy * (saturate(s.n.y * 1.35 - 0.18) * 1.0 + cav * 0.8 + wall * shade * 0.30) + a.r * 0.45 + a.a * 0.22 - 0.50 - (lum - 0.3) * 0.3;
+        float mk = smoothstep(0.03, 0.42, m) * saturate(mossy * 2.0);
+        float2 mu = up > 0.6 ? ws.xz : (abs(ng.x) > abs(ng.z) ? ws.zy : ws.xy);
+        float3 mc = SAMPLE_TEXTURE2D(_LookMossC, sampler_LookMossC, mu / 1.1).rgb;
+        float3 mt = UnpackNormalScale(SAMPLE_TEXTURE2D(_LookMossN, sampler_LookMossC, mu / 1.1), 1.2);
+        mc *= lerp(0.6, 1.15, saturate(a.g * 0.6 + 0.5));
+        mc = lerp(mc, mc * float3(1.35, 1.15, 0.6), saturate(b.b * 0.7 + 0.2));
+        s.col = lerp(lerp(s.col, s.col * float3(0.80, 0.93, 0.58), saturate(m * 1.2 + 0.35) * 0.5 * saturate(mossy * 2.0)), mc, mk);
+        float3 mn = up > 0.6 ? float3(ng.x + mt.x, ng.y, ng.z + mt.y) : (abs(ng.x) > abs(ng.z) ? float3(ng.x, ng.y + mt.y, ng.z + mt.x) : float3(ng.x + mt.x, ng.y + mt.y, ng.z));
+        s.n = normalize(lerp(s.n, normalize(mn), mk * 0.8));
+        s.smooth *= 1.0 - mk * 0.75;
+        s.metal *= 1.0 - mk;
+    }
+    // Snow settles on anything that faces the sky.
+    float sn = w.snow * region.g;
+    if (sn > 0.01)
+    {
+        float k = smoothstep(0.32, 0.62, up * 0.9 + s.n.y * 0.25 + a.g * 0.22 + sn * 0.35 - 0.42);
+        s.col = lerp(s.col, float3(0.80, 0.85, 0.92) * (0.92 + 0.10 * a.a), k);
+        s.n = normalize(lerp(s.n, normalize(ng + float3(a.a, 0, b.a) * 0.16), k * 0.85));
+        s.smooth = lerp(s.smooth, 0.34, k);
+        s.metal *= 1.0 - k;
+        s.ao = lerp(s.ao, 1.0, k * 0.7);
+    }
+    // Rain darkens pores, fills joints and pools on flat ground.
+    float open = step(ws.y, 700.0) * step(-30.0, ws.y);
+    float wet = saturate(_LookWeather.x * w.wet) * open * (1.0 - region.g);
+    float pool = 0;
+    if (w.puddle > 0.001)
+    {
+        float hollow = b.a * 0.45 + a.r * 0.55 + (0.5 - s.height) * 0.55;
+        float level = lerp(0.80 - 0.10 * w.puddle * region.a, 0.18, wet);
+        pool = smoothstep(level, level + 0.16, hollow + 0.18) * smoothstep(0.965, 0.992, ng.y) * w.puddle * open * (1.0 - region.g) * (1.0 - region.b * 0.9 * (1.0 - wet));
+    }
+    float damp = saturate(wet * lerp(0.55, 1.0, up) + pool);
+    s.col *= lerp(1.0, 0.52, damp * (1.0 - s.metal));
+    s.smooth = lerp(s.smooth, lerp(max(s.smooth, 0.62), 0.93, pool), damp);
+    if (pool > 0.01)
+    {
+        float2 r = _LookWeather.z > 0.01 ? LookRipples(ws.xz, _LookWeather.w) * 0.35 * _LookWeather.z : 0;
+        s.n = normalize(lerp(s.n, normalize(float3(r.x, 1, r.y)), pool));
+        s.ao = lerp(s.ao, 1, pool);
+    }
+}
+
+half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
+{
+    InputData d = (InputData)0;
+    d.positionWS = ws;
+    d.positionCS = posCS;
+    d.normalWS = s.n;
+    d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(ws);
+    d.shadowCoord = TransformWorldToShadowCoord(ws);
+    d.fogCoord = InitializeInputDataFog(float4(ws, 1.0), fogCoord);
+    d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(posCS);
+    d.shadowMask = half4(1, 1, 1, 1);
+    d.bakedGI = SampleSH(s.n);
+    SurfaceData f = (SurfaceData)0;
+    f.albedo = saturate(s.col);
+    f.metallic = saturate(s.metal);
+    f.smoothness = saturate(s.smooth);
+    f.occlusion = saturate(s.ao);
+    f.emission = s.emission;
+    f.alpha = 1;
+    f.normalTS = half3(0, 0, 1);
+    half4 c = UniversalFragmentPBR(d, f);
+    c.rgb = MixFog(c.rgb, d.fogCoord);
+    return half4(c.rgb, 1);
+}
+#endif

@@ -25,7 +25,7 @@ namespace NeonSyndicate
             Material material;
             if (key == "crystal" || key == "crystalWarm" || key == "crystalViolet") material = CreateCrystal(key);
             else if (key == "particle") material = CreateParticle();
-            else material = CreateSurface(key);
+            else material = Look(key) ?? CreateSurface(key);
             material.name = "CM District / " + key;
             material.enableInstancing = true;
             Cache[key] = material;
@@ -42,6 +42,24 @@ namespace NeonSyndicate
                 else UnityEngine.Object.DestroyImmediate(pair.Value);
             }
             Cache.Clear();
+        }
+
+        /// <summary>Look Revamp: the kit's stone, bronze, glazed roofs, bark, cloth and leaves as scans in their old colours.</summary>
+        private static Material Look(string key)
+        {
+            switch (key)
+            {
+                case "sandstone": return LookMats.BankTo("d_sandstone", new Color(0.52f, 0.49f, 0.44f));
+                case "basalt": return LookMats.BankTo("d_basalt", new Color(0.24f, 0.26f, 0.30f));
+                case "promenade": return LookMats.BankTo("d_promenade", new Color(0.36f, 0.37f, 0.40f));
+                case "bronze": return LookMats.BankTo("d_bronze", new Color(0.47f, 0.37f, 0.25f));
+                case "ceramic": return LookMats.BankTo("d_ceramic", new Color(0.17f, 0.30f, 0.33f));
+                case "ceramicViolet": return LookMats.BankTo("d_ceramic", new Color(0.27f, 0.22f, 0.38f));
+                case "bark": return LookMats.BankTo("d_bark", new Color(0.33f, 0.30f, 0.25f));
+                case "fabric": return LookMats.BankTo("d_fabric", new Color(0.36f, 0.25f, 0.42f));
+                case "foliage": return LookMats.Leaf("Look district leaf", new Color(0.20f, 0.32f, 0.16f), new Color(0.5f, 0.7f, 0.25f), 0.3f);
+                default: return null;
+            }
         }
 
         private static Material CreateSurface(string key)

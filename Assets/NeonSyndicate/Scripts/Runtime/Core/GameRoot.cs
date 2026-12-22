@@ -1112,6 +1112,8 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.IsDead || _transition) return;
             if (Game.State != GameState.Playing && Game.State != GameState.Cutscene) return;
+            // The look picture run plays Free Roam by itself and must never write over the owner's autosave.
+            if (LookShots.Busy) return;
             // A running mission blocks autosaves, except a 04E campaign quest at a committed checkpoint (it resumes there).
             if (Game.Missions != null && Game.Missions.Active != null && !(Game.Quests != null && Game.Quests.CheckpointSafeNow)) return;
             if (Time.unscaledTime - _lastAutosave < 4f) return;

@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// One row of the look table: which scanned surface a material family uses and how the world wears it down.
+    /// </summary>
+    public sealed class LookRow
+    {
+        public string Map = "StoneAshlar", Map2;
+        public Color Tint = Color.white, Tint2 = Color.white;
+        public float Tile = 2f, Tile2 = 2f, Bump = 1f, Desat, Smooth = 0.8f, SmoothAdd, Metal;
+        public float Macro = 1f, Grime = 0.5f, Moss = 0.5f, Dust = 1f, Snow = 1f, Wet = 0.7f, Puddle;
+        public float BlendSize = 18f, BlendBias;
+        public bool MetalMap, Vary, Uv;
+        public Vector2 UvScale = Vector2.one;
+    }
+
+    /// <summary>
+    /// The Look Revamp material library. Every shared material family of the game (Mats and the art banks) asks here first:
+    /// from Medium up on the Universal Render Pipeline it gets a scanned stone, brick, metal, road or earth surface on the
+    /// NeonSyndicate/Look Surface shader, projected in metres, so all streets change together and no geometry is touched.
+    /// </summary>
+    public static partial class LookMats
+    {
+        public const string SurfaceShaderName = "NeonSyndicate/Look Surface";
+        private static Shader _surface;
+        private static bool _tried;
+        private static Dictionary<string, LookRow> _rows;
+        private static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+
+        public static void ResetStatics()
+        {
+            _surface = null;
+            _tried = false;
+            _rows = null;
+            Textures.Clear();
+            LookWorld.ResetStatics();
+            ResetPartStatics();
+        }
+
+        /// <summary>True when the scanned surfaces are in use (Medium and up on URP, with the shader available).</summary>
+        public static bool On
+        {
+            get
+            {
+                if (!RenderPath.IsURP || !Mats.PbrEnabled) return false;
+                if (!_tried)
+                {
+                    _tried = true;
+                    _surface = LoadShader("LookSurface", SurfaceShaderName);
+                }
+                return _surface != null;
+            }
+        }
+
+        private static Shader LoadShader(string file, string name)
+        {
+            Shader s = Resources.Load<Shader>("Look/Shaders/" + file);
+            if (s == null) s = Shader.Find(name);
+            if (s == null || !s.isSupported)
+            {
+                Log.Warn("Look shader " + name + " is missing or not supported.");
+                return null;
+            }
+            return s;
+        }
+
+        /// <summary>A scanned map by surface name and kind (C colour, N normal, M mask), or null.</summary>
+        public static Texture2D Map(string surface, string kind)
+        {
+            string key = surface + "_" + kind;
+            Texture2D t;
+            if (Textures.TryGetValue(key, out t) && t != null) return t;
+            t = Resources.Load<Texture2D>("Look/Surfaces/" + key);
+            if (t == null) Log.Warn("Look surface missing: " + key);
+            Textures[key] = t;
+            return t;
+        }
+
+        /// <summary>The look material for a family key of the shared library, or null when that family keeps its own material.</summary>
+        public static Material For(string key)
+        {
+            if (!On) return null;
+            LookRow row;
+            if (_rows == null) _rows = BuildRows();
+            if (_rows.TryGetValue(key, out row)) return Make("Look " + key, row);
+            return Special(key);
+        }
+
+        /// <summary>The row of a key, for the art banks that tint or adjust it (null when unknown).</summary>
+        public static LookRow Row(string key)
+        {
+            if (_rows == null) _rows = BuildRows();
+            LookRow row;
+            return _rows.TryGetValue(key, out row) ? row : null;
+        }
+
+        /// <summary>Builds a material from a row. tint multiplies the row's own tint.</summary>
+        public static Material Make(string name, LookRow r, Color? tint = null)
+        {
+            if (!On || r == null) return null;
+            LookWorld.Ensure();
+            Material m = new Material(_surface);
+            m.name = name;
+            m.SetTexture("_BaseMap", Map(r.Map, "C"));
+            m.SetTexture("_BumpMap", Map(r.Map, "N"));
+            m.SetTexture("_MaskMap", Map(r.Map, "M"));
+            Color c = tint.HasValue ? r.Tint * tint.Value : r.Tint;
+            c.a = 1f;
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Tile", r.Tile);
+            m.SetFloat("_BumpScale", r.Bump);
+            m.SetFloat("_Desat", r.Desat);
+            m.SetFloat("_Smoothness", r.Smooth);
+            m.SetFloat("_SmoothAdd", r.SmoothAdd);
+            m.SetFloat("_Metallic", r.Metal);
+            m.SetFloat("_MetalMap", r.MetalMap ? 1f : 0f);
+            m.SetFloat("_Macro", r.Macro);
+            m.SetFloat("_Grime", r.Grime);
+            m.SetFloat("_Moss", r.Moss);
+            m.SetFloat("_Dust", r.Dust);
+            m.SetFloat("_Snow", r.Snow);
+            m.SetFloat("_Wet", r.Wet);
+            m.SetFloat("_Puddle", r.Puddle);
+            if (r.Uv)
+            {
+                m.SetFloat("_UseUv", 1f);
+                m.SetVector("_UvScale", new Vector4(r.UvScale.x, r.UvScale.y, 0f, 0f));
+                m.EnableKeyword("_LOOK_UV");
+            }
+            if (r.Vary)
+            {
+                m.SetFloat("_Vary", 1f);
+                m.EnableKeyword("_LOOK_VARY");
+            }
+            if (!string.IsNullOrEmpty(r.Map2))
+            {
+                m.SetTexture("_BaseMap2", Map(r.Map2, "C"));
+                m.SetTexture("_BumpMap2", Map(r.Map2, "N"));
+                m.SetTexture("_MaskMap2", Map(r.Map2, "M"));
+                m.SetColor("_BaseColor2", r.Tint2);
+                m.SetFloat("_Tile2", r.Tile2);
+                m.SetFloat("_BlendSize", r.BlendSize);
+                m.SetFloat("_BlendBias", r.BlendBias);
+                m.SetFloat("_Blend", 1f);
+                m.EnableKeyword("_LOOK_BLEND");
+            }
+            m.enableInstancing = true;
+            return m;
+        }
+
+        private static Color G(float v) { return new Color(v, v, v); }
+        private static Color C(float r, float g, float b) { return new Color(r, g, b); }
+
+        /// <summary>The look table: family key of Mats (and the art banks' own keys) to scanned surface.</summary>
+        private static Dictionary<string, LookRow> BuildRows()
+        {
+            Dictionary<string, LookRow> t = new Dictionary<string, LookRow>(StringComparer.Ordinal);
+            // Roads and pavements.
+            t["asphalt"] = new LookRow { Map = "Asphalt", Tile = 3.6f, Tint = C(0.74f, 0.75f, 0.78f), Smooth = 0.75f, Vary = true, Grime = 0.35f, Moss = 0.05f, Wet = 1f, Puddle = 0.9f, Macro = 0.9f };
+            t["highway"] = new LookRow { Map = "Asphalt", Tile = 4.2f, Tint = C(0.86f, 0.86f, 0.9f), Smooth = 0.75f, Vary = true, Grime = 0.3f, Moss = 0f, Wet = 1f, Puddle = 0.7f, Macro = 0.8f };
+            t["lanewhite"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = G(2.05f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
+            t["laneyellow"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = C(2.1f, 1.45f, 0.3f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
+            t["sidewalk"] = new LookRow { Map = "PavingLarge", Tile = 3.4f, Tint = C(0.80f, 0.80f, 0.82f), Smooth = 0.85f, Bump = 1.2f, Grime = 0.5f, Moss = 0.45f, Wet = 1f, Puddle = 0.75f };
+            t["curb"] = new LookRow { Map = "StoneTrim", Tile = 1.6f, Desat = 0.55f, Tint = C(0.80f, 0.80f, 0.84f), Grime = 0.7f, Moss = 0.6f, Wet = 1f };
+            // Walls and roofs.
+            t["concrete"] = new LookRow { Map = "ConcreteWorn", Tile = 3.2f, Tint = C(1.42f, 1.42f, 1.42f), Smooth = 0.6f, Grime = 0.75f, Moss = 0.35f };
+            t["trim"] = new LookRow { Map = "StoneTrim", Tile = 1.8f, Desat = 0.6f, Tint = C(0.60f, 0.60f, 0.65f), Grime = 0.7f, Moss = 0.4f };
+            t["roof"] = new LookRow { Map = "RoofGravel", Tile = 3f, Tint = C(0.95f, 0.95f, 0.95f), Vary = true, Grime = 0.6f, Moss = 0.7f, Wet = 1f, Puddle = 0.6f };
+            t["rooftile"] = new LookRow { Map = "RoofSlate", Tile = 3.2f, Tint = C(0.86f, 0.88f, 0.95f), Smooth = 1f, Bump = 1.3f, Grime = 0.6f, Moss = 0.9f, Wet = 1f };
+            // Ground.
+            t["grass"] = new LookRow { Map = "Grass", Tile = 2.2f, Tint = C(0.62f, 0.74f, 0.42f), Smooth = 0.4f, Vary = true, Grime = 0.1f, Moss = 0.35f, Wet = 0.6f, Map2 = "ForestFloor", Tile2 = 3.1f, Tint2 = C(0.72f, 0.68f, 0.60f), BlendSize = 9f, BlendBias = -0.16f };
+            t["dirt"] = new LookRow { Map = "Dirt", Tile = 2.2f, Tint = C(0.95f, 0.92f, 0.88f), Smooth = 0.45f, Vary = true, Grime = 0.2f, Moss = 0.25f, Wet = 1f, Puddle = 0.6f, Map2 = "ForestFloor", Tile2 = 3.1f, BlendSize = 12f, BlendBias = -0.05f };
+            t["sand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Tint = C(0.86f, 0.88f, 0.86f), Desat = 0.25f, Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0.05f, Moss = 0.15f, Dust = 0.2f, Wet = 0.8f, Puddle = 0.3f, Map2 = "RockDry", Tile2 = 3.6f, Tint2 = C(0.70f, 0.60f, 0.50f), BlendSize = 22f, BlendBias = -0.22f };
+            t["rock"] = new LookRow { Map = "RockCliff", Tile = 4.2f, Desat = 0.45f, Tint = C(0.98f, 0.98f, 1.02f), Bump = 1.5f, Smooth = 0.6f, Grime = 0.25f, Moss = 0.9f, Dust = 0.8f };
+            // Metal, wood and small things.
+            t["metal"] = new LookRow { Map = "MetalPlate2", Tile = 2.2f, Desat = 1f, Tint = G(1.75f), Metal = 0.75f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.5f, Moss = 0.05f };
+            t["darkmetal"] = new LookRow { Map = "MetalPlate2", Tile = 1.8f, Desat = 1f, Tint = G(0.62f), Metal = 0.7f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.45f, Moss = 0.05f };
+            t["corrugated"] = new LookRow { Map = "MetalCorrugated", Tile = 2.7f, Tint = G(1.25f), Metal = 0.65f, Smooth = 0.9f, Bump = 1.4f, Grime = 0.7f, Moss = 0.1f };
+            t["fence"] = new LookRow { Map = "MetalPlate2", Tile = 1.2f, Desat = 1f, Tint = G(1.8f), Metal = 0.8f, Smooth = 0.9f, Grime = 0.4f, Moss = 0f, Snow = 0f };
+            t["wood"] = new LookRow { Map = "WoodPlanks", Tile = 1.8f, Tint = C(0.92f, 0.88f, 0.82f), Smooth = 0.75f, Grime = 0.4f, Moss = 0.35f };
+            t["palmtrunk"] = new LookRow { Map = "Bark", Tile = 1.4f, Tint = C(0.86f, 0.84f, 0.80f), Bump = 1.5f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.8f };
+            AddBankRows(t);
+            return t;
+        }
+    }
+}

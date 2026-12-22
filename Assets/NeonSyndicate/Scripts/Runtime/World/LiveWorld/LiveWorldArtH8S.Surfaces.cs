@@ -104,12 +104,37 @@ namespace NeonSyndicate
             return m;
         }
 
+        private static Material LookWorldMaterial(LiveWorldSurfaceH8S surface, LiveWorldPaletteH8S palette)
+        {
+            Color target = LiveWorldSurfacesH8S.Target(palette, surface);
+            switch (surface)
+            {
+                case LiveWorldSurfaceH8S.Stone: return LookMats.BankTo("lw_stone", target * 1.1f);
+                case LiveWorldSurfaceH8S.Trim: return LookMats.BankTo("lw_trim", target);
+                case LiveWorldSurfaceH8S.Bark: return LookMats.BankTo("lw_bark", target * 1.15f);
+                case LiveWorldSurfaceH8S.Metal: return LookMats.BankTo("lw_metal", target);
+                case LiveWorldSurfaceH8S.Leaf: return LookMats.Leaf("Look live leaf", target, new Color(0.5f, 0.7f, 0.25f), 0.3f);
+                case LiveWorldSurfaceH8S.Crystal:
+                    Color glow = LiveWorldSurfacesH8S.Glow(palette);
+                    return LookMats.Crystal("Look live crystal", target, target * 0.28f, glow * 0.55f, 0.35f);
+                default: return null;
+            }
+        }
+
         /// <summary>A world surface in a palette: the revision-10 world's own texture set tinted to the canon swatch (cached).</summary>
         private Material WorldMaterial(LiveWorldSurfaceH8S surface, LiveWorldPaletteH8S palette)
         {
             string key = "world/" + palette + "/" + surface;
             Material m;
             if (_materials.TryGetValue(key, out m)) return m;
+            // Look Revamp: the same scans the city's own stone uses, in this place's palette.
+            m = LookWorldMaterial(surface, palette);
+            if (m != null)
+            {
+                m.name = "Live world " + palette + " " + surface;
+                _materials.Add(key, m);
+                return m;
+            }
             Shader shader = Mats.StandardShader;
             if (shader == null) return null;
             bool urp = RenderPath.IsURP;

@@ -266,7 +266,9 @@ namespace NeonSyndicate
         {
             Material m;
             if (_cache.TryGetValue(key, out m) && m != null) return m;
-            m = build();
+            // Look Revamp: scanned surfaces first (Medium and up on URP); every other family builds as before.
+            m = LookMats.For(key);
+            if (m == null) m = build();
             _cache[key] = m;
             return m;
         }

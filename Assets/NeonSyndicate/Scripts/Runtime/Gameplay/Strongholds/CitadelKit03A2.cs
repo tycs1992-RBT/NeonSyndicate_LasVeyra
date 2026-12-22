@@ -21,6 +21,9 @@ namespace NeonSyndicate
         {
             string key=style+"/"+role;Material material;
             if(_materials.TryGetValue(key,out material)&&material!=null)return material;
+            // Look Revamp: scanned blocks, carved trim, woven cloth and bronze in the citadel's own colours.
+            material=LookMats.BankTo("c_"+role,Tint(style,role));
+            if(material!=null){material.name="Citadel 03A2 / "+key;_materials[key]=material;return material;}
             string sourceRole=role=="trim"?"stone":(role=="bloom"?"crystal":role);
             Material source=original.Surface(Mathf.Clamp(style,0,2),sourceRole);
             if(source==null)throw new InvalidOperationException("Citadel base surface is missing: "+role);

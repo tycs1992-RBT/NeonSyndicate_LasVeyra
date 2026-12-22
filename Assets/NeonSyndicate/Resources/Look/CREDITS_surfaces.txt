@@ -1,0 +1,50 @@
+Scanned surfaces (all CC0, public domain): name | source id | creator | license | size | mean colour
+Asphalt | asphalt_02 | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.355 0.352 0.331
+Bark | bark_brown_02 | Poly Haven, by Rob Tuytel | CC0 | tile 1.00 m | mean colour 0.372 0.337 0.250
+BarkPalm | palm_tree_bark | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 1.30 m | mean colour 0.612 0.565 0.506
+BrickDark | factory_brick | Poly Haven, by Rob Tuytel | CC0 | tile 1.50 m | mean colour 0.529 0.425 0.338
+BrickOld | brick_wall_001 | Poly Haven, by Rob Tuytel, Dimitrios Savva | CC0 | tile 3.00 m | mean colour 0.393 0.291 0.235
+BrickRed | red_brick_03 | Poly Haven, by Rob Tuytel | CC0 | tile 1.00 m | mean colour 0.417 0.327 0.295
+Cobbles | cobblestone_floor_08 | Poly Haven, by Rob Tuytel | CC0 | tile 2.00 m | mean colour 0.572 0.547 0.501
+CobblesLarge | cobblestone_large_01 | Poly Haven, by Rob Tuytel | CC0 | tile 4.00 m | mean colour 0.573 0.496 0.385
+Concrete | concrete_wall_003 | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 3.00 m | mean colour 0.807 0.722 0.616
+ConcreteWorn | concrete_floor_worn_001 | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 3.00 m | mean colour 0.337 0.340 0.330
+Denim | denim_fabric | Poly Haven, by Rob Tuytel | CC0 | tile 0.10 m | mean colour 0.305 0.444 0.556
+Dirt | dirt | Poly Haven, by Charlotte Baglioni | CC0 | tile 2.00 m | mean colour 0.388 0.323 0.244
+FloorTiles | floor_tiles_06 | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.476 0.437 0.420
+ForestFloor | forest_ground_04 | Poly Haven, by Rob Tuytel, Rico Cilliers | CC0 | tile 3.15 m | mean colour 0.416 0.352 0.265
+Grass | leafy_grass | Poly Haven, by Charlotte Baglioni | CC0 | tile 2.00 m | mean colour 0.592 0.515 0.350
+GrassSparse | sparse_grass | Poly Haven, by Amal Kumar | CC0 | tile 2.00 m | mean colour 0.311 0.241 0.083
+Leather | brown_leather | Poly Haven, by Rob Tuytel | CC0 | tile 0.40 m | mean colour 0.318 0.178 0.063
+Linen | rough_linen | Poly Haven, by colormass, Rico Cilliers | CC0 | tile 0.27 m | mean colour 0.570 0.671 0.806
+MarbleFloor | marble_01 | Poly Haven, by Rob Tuytel | CC0 | tile 1.50 m | mean colour 0.696 0.615 0.477
+MetalCorrugated | corrugated_iron_02 | Poly Haven, by Jenelle van Heerden, Sergej Majboroda | CC0 | tile 2.70 m | mean colour 0.347 0.345 0.318
+MetalPainted | green_metal_rust | Poly Haven, by Rob Tuytel | CC0 | tile 1.00 m | mean colour 0.247 0.301 0.203
+MetalPlate | metal_plate | Poly Haven, by Rob Tuytel | CC0 | tile 0.50 m | mean colour 0.241 0.196 0.110
+MetalPlate2 | blue_metal_plate | Poly Haven, by Rob Tuytel | CC0 | tile 2.50 m | mean colour 0.161 0.244 0.300
+MetalRust | rusty_metal_02 | Poly Haven, by Rob Tuytel | CC0 | tile 1.00 m | mean colour 0.673 0.563 0.354
+PavingLarge | large_grey_tiles | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.517 0.496 0.450
+PavingSlabs | stone_tiles_02 | Poly Haven, by Charlotte Baglioni | CC0 | tile 2.00 m | mean colour 0.480 0.478 0.449
+Plaster | beige_wall_001 | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 3.00 m | mean colour 0.618 0.549 0.471
+PlasterOld | painted_plaster_wall | Poly Haven, by Amal Kumar | CC0 | tile 2.00 m | mean colour 0.670 0.639 0.626
+RedEarth | red_laterite_soil_stones | Poly Haven, by Amal Kumar | CC0 | tile 2.00 m | mean colour 0.396 0.244 0.182
+RiverBed | ganges_river_pebbles | Poly Haven, by Amal Kumar | CC0 | tile 2.16 m | mean colour 0.500 0.460 0.412
+RockCliff | rock_face_03 | Poly Haven, by Dario Barresi, Rico Cilliers | CC0 | tile 2.70 m | mean colour 0.513 0.412 0.315
+RockDry | rock_boulder_dry | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 1.80 m | mean colour 0.658 0.609 0.550
+RockMossy | mossy_rock | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.425 0.418 0.340
+RoofClay | clay_roof_tiles_02 | Poly Haven, by Amal Kumar | CC0 | tile 2.50 m | mean colour 0.570 0.313 0.169
+RoofGravel | gravel_concrete_03 | Poly Haven, by Charlotte Baglioni | CC0 | tile 2.10 m | mean colour 0.353 0.351 0.324
+RoofSlate | roof_slates_03 | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.442 0.433 0.407
+Sand | sand_01 | Poly Haven, by Rob Tuytel | CC0 | tile 1.50 m | mean colour 0.648 0.586 0.436
+SandGravel | gravelly_sand | Poly Haven, by Dario Barresi | CC0 | tile 2.48 m | mean colour 0.572 0.434 0.299
+Snow | snow_02 | Poly Haven, by Rob Tuytel | CC0 | tile 2.00 m | mean colour 0.648 0.648 0.655
+Soil | brown_mud_leaves_01 | Poly Haven, by Rob Tuytel | CC0 | tile 1.30 m | mean colour 0.395 0.329 0.201
+StoneAshlar | large_sandstone_blocks_01 | Poly Haven, by Rob Tuytel | CC0 | tile 3.00 m | mean colour 0.574 0.522 0.409
+StoneCastle | medieval_blocks_03 | Poly Haven, by Rob Tuytel | CC0 | tile 2.00 m | mean colour 0.465 0.416 0.344
+StoneMossy | mossy_sandstone | Poly Haven, by Dimitrios Savva | CC0 | tile 2.00 m | mean colour 0.451 0.391 0.278
+StoneOld | medieval_wall_02 | Poly Haven, by Rob Tuytel | CC0 | tile 3.50 m | mean colour 0.388 0.337 0.271
+StoneRough | rough_block_wall | Poly Haven, by Rob Tuytel | CC0 | tile 3.04 m | mean colour 0.509 0.465 0.376
+StoneTrim | worn_rock_natural_01 | Poly Haven, by Rob Tuytel, Dimitrios Savva | CC0 | tile 2.00 m | mean colour 0.660 0.559 0.413
+WoodDark | dark_wood | Poly Haven, by Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 | tile 2.00 m | mean colour 0.365 0.167 0.093
+WoodFloor | wood_floor | Poly Haven, by Dimitrios Savva | CC0 | tile 1.70 m | mean colour 0.501 0.375 0.259
+WoodPlanks | weathered_brown_planks | Poly Haven, by Dimitrios Savva, Rico Cilliers | CC0 | tile 1.80 m | mean colour 0.376 0.295 0.224

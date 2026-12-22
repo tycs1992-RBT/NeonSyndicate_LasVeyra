@@ -25,7 +25,7 @@ namespace NeonSyndicate
         {
             Material m;
             if (Cache.TryGetValue(slot, out m) && m != null) return m;
-            try { m = Make(slot); }
+            try { m = Look(slot) ?? Make(slot); }
             catch (System.Exception e)
             {
                 Log.Exception("Wilds material " + slot, e);
@@ -43,6 +43,30 @@ namespace NeonSyndicate
             m.color = new Color(source.color.r * tint.r, source.color.g * tint.g, source.color.b * tint.b, source.color.a);
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.color);
             return m;
+        }
+
+        /// <summary>Look Revamp: scanned rock, earth, turf, rust, cloth and bone for each land; null keeps the older material.</summary>
+        private static Material Look(WildMat slot)
+        {
+            switch (slot)
+            {
+                case WildMat.RedRock: return LookMats.BankTo("w_redrock", new Color(0.52f, 0.32f, 0.22f));
+                case WildMat.PaleRock: return LookMats.BankTo("w_palerock", new Color(0.58f, 0.49f, 0.38f));
+                case WildMat.DarkRock: return LookMats.BankTo("w_darkrock", new Color(0.24f, 0.22f, 0.28f));
+                case WildMat.Crystal: return LookMats.Bank("wilds_quartz");
+                case WildMat.DryGrass: return LookMats.Leaf("Look dry grass", new Color(0.52f, 0.44f, 0.24f), new Color(0.75f, 0.62f, 0.3f), 0.15f);
+                case WildMat.Bone: return LookMats.BankTo("w_bone", new Color(0.70f, 0.65f, 0.55f));
+                case WildMat.Stone: return LookMats.BankTo("w_stone", new Color(0.50f, 0.46f, 0.39f));
+                case WildMat.Adobe: return LookMats.BankTo("w_adobe", new Color(0.60f, 0.45f, 0.32f));
+                case WildMat.Cloth: return LookMats.BankTo("w_cloth", new Color(0.56f, 0.50f, 0.40f));
+                case WildMat.ClothRed: return LookMats.BankTo("w_cloth", new Color(0.46f, 0.15f, 0.12f));
+                case WildMat.Rust: return LookMats.BankTo("w_rust", new Color(0.40f, 0.26f, 0.17f));
+                case WildMat.Salt: return LookMats.BankTo("w_salt", new Color(0.78f, 0.76f, 0.72f));
+                case WildMat.Dirt: return LookMats.Bank("w_redearth");
+                case WildMat.DryTurf: return LookMats.Bank("w_dryturf");
+                case WildMat.GlassSand: return LookMats.BankTo("w_glasssand", new Color(0.40f, 0.37f, 0.44f));
+                default: return null;
+            }
         }
 
         private static Material Make(WildMat slot)

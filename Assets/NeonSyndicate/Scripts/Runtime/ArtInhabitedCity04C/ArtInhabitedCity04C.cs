@@ -72,6 +72,8 @@ namespace NeonSyndicate
             string key = style + "/" + role;
             Material cached;
             if (Materials.TryGetValue(key, out cached) && cached != null) return cached;
+            Material look = LookMats.Bank("r_" + role);
+            if (look != null) { look.name = "Inhabited City 04C / " + role; Materials.Add(key, look); return look; }
             Material result = new Material(VisualRebirth04AAssets.Material(style, role == "timber" ? "bark" : role == "linen" ? "cloth" : role == "plaster" ? "stone" : "crystal"));
             result.name = "Inhabited City 04C / " + role;
             Color tint = role == "timber" ? new Color(.72f,.52f,.32f) : role == "linen" ? new Color(.9f,.86f,.72f) : role == "plaster" ? new Color(.94f,.96f,.89f) : new Color(1f,.67f,.3f);

@@ -10,6 +10,8 @@ namespace NeonSyndicate
         {
             string key=role=="crystal"||role=="glass"?"amethyst":role=="teal"?"teal":role=="metal"||role=="trim"||role=="roof"?"metal":role=="timber"?"timber":role=="linen"||role=="cloth"?"cloth":role=="lamp"?"lamp":role=="paving"?"paving":"stone";
             Material material;if(Cache.TryGetValue(key,out material) && material!=null)return material;
+            // Look Revamp: scanned stone, slate, bronze, timber and mineral crystal.
+            material=LookMats.Bank("g_"+key);if(material!=null){Cache[key]=material;return material;}
             Material source=key=="timber"||key=="cloth"||key=="lamp"?ArtInhabitedCity04C.Surface(0,key=="cloth"?"linen":key):VisualRebirth04AAssets.Material(0,key=="amethyst"||key=="teal"?"crystal":key=="paving"?"stone":key);
             material=new Material(source);material.name="04O-B / "+key;
             Color color=key=="amethyst"?new Color(.32f,.12f,.52f):key=="teal"?new Color(.08f,.44f,.48f):key=="stone"?new Color(.23f,.24f,.29f):key=="metal"?new Color(.38f,.34f,.31f):key=="paving"?new Color(.38f,.4f,.43f):key=="cloth"?new Color(.43f,.32f,.27f):key=="lamp"?new Color(1f,.67f,.3f):new Color(.38f,.28f,.2f);
