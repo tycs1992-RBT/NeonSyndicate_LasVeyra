@@ -28,6 +28,7 @@ Shader "NeonSyndicate/Character URP"
         _SkinScatter ("Skin Scatter (RGB tint, A strength)", Color) = (1.0, 0.32, 0.22, 0.6)
         _ClothSheen ("Cloth Sheen (RGB tint, A strength)", Color) = (1.0, 1.0, 1.0, 0.22)
         _HairAniso ("Hair Highlight (RGB tint, A strength)", Color) = (1.0, 0.92, 0.82, 0.35)
+        _LookTone ("Look tone", Color) = (1, 1, 1, 1)
     }
 
     SubShader
@@ -62,6 +63,7 @@ Shader "NeonSyndicate/Character URP"
             half4 _SkinScatter;
             half4 _ClothSheen;
             half4 _HairAniso;
+            half4 _LookTone;
         CBUFFER_END
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
@@ -110,6 +112,9 @@ Shader "NeonSyndicate/Character URP"
                 float4 tangentOS : TANGENT;
                 float2 uv0 : TEXCOORD0;
                 float2 uv1 : TEXCOORD1;
+                float4 restPose : TEXCOORD2;      // Look Revamp: creatures carry their rest pose and cover here (people: zero)
+                float3 restNormal : TEXCOORD3;
+                float4 shade : COLOR;             // Look Revamp: x shade, y edge wear
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -117,6 +122,11 @@ Shader "NeonSyndicate/Character URP"
             {
                 float4 uv : TEXCOORD0;            // xy palette (_MainTex_ST), zw detail (_DetailTex_ST)
                 float3 positionWS : TEXCOORD1;
+                float4 restPose : TEXCOORD13;
+                float3 restNormal : TEXCOORD14;
+                float3 tone : TEXCOORD15;         // Look Revamp: the palette colour, read per vertex so that it blends
+                float4 shade : TEXCOORD16;        // x shade, y edge wear, z metal, w smooth
+                float3 glow : TEXCOORD17;
                 float3 normalWS : TEXCOORD2;
                 half4 tangentWS : TEXCOORD3;      // xyz tangent, w bitangent sign
             #ifdef _ADDITIONAL_LIGHTS_VERTEX
@@ -163,7 +173,81 @@ Shader "NeonSyndicate/Character URP"
                 half4 probeOcclusion = 0;
                 OUTPUT_SH4(vertexInput.positionWS, output.normalWS.xyz, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, probeOcclusion);
                 output.positionCS = vertexInput.positionCS;
+                output.restPose = input.restPose;
+                output.restNormal = input.restNormal;
+                half4 lookMg = SAMPLE_TEXTURE2D_LOD(_MGTex, sampler_MGTex, output.uv.xy, 0);
+                output.tone = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, output.uv.xy, 0).rgb;
+                output.shade = float4(input.shade.xy, lookMg.r, lookMg.a);
+                output.glow = SAMPLE_TEXTURE2D_LOD(_EmTex, sampler_EmTex, output.uv.xy, 0).rgb;
                 return output;
+            }
+
+            float _LookDebug;
+            TEXTURE2D(_LookHide); SAMPLER(sampler_LookHide);
+            TEXTURE2D(_LookRockC); TEXTURE2D(_LookRockN); TEXTURE2D(_LookIronC); TEXTURE2D(_LookIronN); TEXTURE2D(_LookLeatherN);
+            #define TRI(map, tile) (SAMPLE_TEXTURE2D(map, sampler_LookHide, p.zy / (tile)) * w.x + SAMPLE_TEXTURE2D(map, sampler_LookHide, p.xz / (tile)) * w.y + SAMPLE_TEXTURE2D(map, sampler_LookHide, p.xy / (tile)) * w.z)
+
+            float3 LookTriN(TEXTURE2D_PARAM(map, smp), float3 p, float3 n, float3 w, float tile, float k)
+            {
+                float3 x = UnpackNormalScale(SAMPLE_TEXTURE2D(map, smp, p.zy / tile), k), y = UnpackNormalScale(SAMPLE_TEXTURE2D(map, smp, p.xz / tile), k), z = UnpackNormalScale(SAMPLE_TEXTURE2D(map, smp, p.xy / tile), k);
+                return float3(0, x.y, x.x) * w.x + float3(y.x, 0, y.y) * w.y + float3(z.x, z.y, 0) * w.z;
+            }
+
+            // Look Revamp: what covers a creature, laid on its rest pose, which is scaled so that every animal is 1.4 m long.
+            // Kinds: 1 scales, 2 fur, 3 chitin, 4 stone, 5 old iron, 6 thin skin, 7 wing, 8 horn, 9 crystal, 10 eye.
+            float LookCover(float3 p, float3 n, float kind, inout float3 col, inout float smooth, inout float metal, out float3 lean)
+            {
+                float3 w = pow(abs(n), 4.0); w /= max(w.x + w.y + w.z, 1e-4);
+                float up = n.y * 0.5 + 0.5, height = 0; float3 tone = 1; lean = 0;
+                half4 big = SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, p.xz * 0.35 + p.y * 0.27);
+                [branch] if (kind < 1.5)
+                {
+                    half4 h = TRI(_LookHide, 0.36), f = TRI(_LookHide, 0.095);
+                    height = h.r * 0.0042 + f.r * 0.0009;
+                    tone = lerp(0.42, 1.30, h.r) * lerp(0.85, 1.08, f.r) * lerp(0.80, 1.22, h.a);
+                    smooth += lerp(-0.18, 0.12, h.r) - 0.10;
+                    lean = LookTriN(TEXTURE2D_ARGS(_LookLeatherN, sampler_LookHide), p, n, w, 0.5, 0.5);
+                }
+                else if (kind < 2.5)
+                {
+                    float3 q = p; float2 a = q.zy * float2(1.6, 9.0), b = q.xz * float2(9.0, 1.6), c = q.xy * float2(9.0, 1.6);
+                    half4 h = SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, a) * w.x + SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, b) * w.y + SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, c) * w.z;
+                    height = h.b * 0.0030; tone = lerp(0.55, 1.45, h.b); smooth = min(smooth, 0.30);
+                }
+                else if (kind < 3.5)
+                {
+                    half4 h = TRI(_LookHide, 1.15), f = TRI(_LookHide, 0.16);
+                    height = -h.g * 0.0050 + f.b * 0.0010; tone = lerp(1.12, 0.45, h.g) * lerp(0.74, 1.22, f.b) * lerp(0.78, 1.2, h.a); smooth += 0.08 - 0.22 * f.b - 0.2 * h.g;
+                }
+                else if (kind < 4.5)
+                {
+                    float3 s = TRI(_LookRockC, 0.85).rgb; float l = dot(s, float3(0.3, 0.6, 0.1));
+                    col = lerp(max(col, 0.05), s * float3(0.86, 0.90, 0.96), 0.72) * (0.65 + 1.1 * l); smooth = 0.14 + 0.25 * l; metal = 0;
+                    lean = LookTriN(TEXTURE2D_ARGS(_LookRockN, sampler_LookHide), p, n, w, 0.85, 1.25);
+                }
+                else if (kind < 5.5)
+                {
+                    float3 s = TRI(_LookIronC, 0.8).rgb; half4 h = TRI(_LookHide, 1.6); float rust = saturate(big.b * 2.4 - 0.75);
+                    col = lerp(max(col, 0.06) * (0.55 + 1.4 * dot(s, float3(0.3, 0.6, 0.1))), s, rust * 0.75) * lerp(1.0, 0.45, h.g); metal = lerp(metal, 0.1, rust); smooth = lerp(0.52, 0.2, rust);
+                    height = -h.g * 0.0040; lean = LookTriN(TEXTURE2D_ARGS(_LookIronN, sampler_LookHide), p, n, w, 0.8, 0.8);
+                }
+                else if (kind < 6.5)
+                {
+                    half4 h = TRI(_LookHide, 0.9), f = TRI(_LookHide, 0.22); float vein = pow(h.g, 3.0);
+                    height = vein * 0.0022 + f.b * 0.0012; tone = lerp(0.78, 1.22, f.b) * lerp(1.0, 0.62, vein); smooth = clamp(smooth, 0.28, 0.52);
+                    lean = LookTriN(TEXTURE2D_ARGS(_LookLeatherN, sampler_LookHide), p, n, w, 0.45, 0.8);
+                }
+                else if (kind < 7.5)
+                {
+                    half4 h = TRI(_LookHide, 0.8), f = TRI(_LookHide, 0.20); float vein = pow(h.g, 2.0);
+                    height = vein * 0.0030 + f.b * 0.0014; tone = lerp(1.15, 0.45, vein) * lerp(0.75, 1.25, f.b); smooth = 0.36;
+                    lean = LookTriN(TEXTURE2D_ARGS(_LookLeatherN, sampler_LookHide), p, n, w, 0.4, 0.9);
+                }
+                else if (kind < 8.5) { half4 f = TRI(_LookHide, 0.11), h = TRI(_LookHide, 0.5); height = f.b * 0.0012; tone = lerp(0.62, 1.25, f.b) * lerp(0.75, 1.15, h.b); smooth = clamp(smooth, 0.3, 0.55); }
+                else if (kind < 9.5) { half4 h = TRI(_LookHide, 0.55); tone = lerp(0.62, 1.18, h.b); smooth = 0.86; }
+                if (kind < 8.5) tone *= lerp(1.18, 0.84, smoothstep(0.35, 0.95, up) * (kind < 3.5 ? 1.0 : 0.3)) * lerp(0.80, 1.20, big.b);
+                col *= tone;
+                return height;
             }
 
             half4 CharacterFragment(Varyings input) : SV_Target
@@ -180,12 +264,33 @@ Shader "NeonSyndicate/Character URP"
                 half3 normalTS = normalize(half3(dn.xy * k, 1.0));
 
                 SurfaceData surface = (SurfaceData)0;
+                float3 lookN = normalize(input.normalWS);
+                float kind = input.restPose.w, shade = input.shade.x;
+                if (kind > 0.5)
+                {
+                    c.rgb = input.tone.rgb * _LookTone.rgb; mg.r = input.shade.z; mg.a = input.shade.w; em = input.glow; k = 0; normalTS = half3(0, 0, 1);
+                    float wear = saturate((input.shade.y - 0.5) * 2.0), dent = saturate((0.5 - input.shade.y) * 2.0);
+                    // The old palettes are close to black: give the light something to work with.
+                    if (kind < 8.5) c.rgb = c.rgb * 1.15 + 0.020;
+                    float smooth = mg.a, metal = mg.r; float3 lean, col = c.rgb;
+                    float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean);
+                    if (kind < 8.5) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
+                    c.rgb = saturate(col); mg.a = saturate(smooth); mg.r = saturate(metal);
+                    // The bump from the height itself, so no tangents are needed; the scan leans the normal in the rest pose.
+                    float3 dx = ddx(input.positionWS), dy = ddy(input.positionWS), rx = ddx(input.restPose.xyz), r1 = cross(dy, lookN), r2 = cross(lookN, dx);
+                    float det = dot(dx, r1), fade = saturate(1.5 - length(input.positionWS - _WorldSpaceCameraPos) * 0.045), unit = length(dx) / max(length(rx), 1e-6);
+                    float3 slope = sign(det) * (ddx(height) * r1 + ddy(height) * r2);
+                    float3 ry = ddy(input.restPose.xyz); float3 t0 = normalize(rx + 1e-7), tw = normalize(dx + 1e-7), rn = normalize(input.restNormal + 1e-5), b0 = cross(rn, t0), bw = cross(lookN, tw) * (dot(cross(lookN, tw), dy) * dot(b0, ry) < 0 ? -1.0 : 1.0);
+                    lookN = normalize(abs(det) * lookN - slope * unit * fade * 1.6);
+                    lookN = normalize(lookN + (tw * dot(lean, t0) + bw * dot(lean, b0)) * saturate(fade + 0.25));
+                    if (kind > 8.5 && kind < 9.5) { float fr = pow(1.0 - saturate(abs(dot(lookN, normalize(_WorldSpaceCameraPos - input.positionWS)))), 2.5); em *= 0.35 + 1.1 * fr + 0.5 * wear; c.rgb *= 0.55 + 0.5 * shade; }
+                }
                 surface.albedo = c.rgb * (1.0 - _Wet * 0.25);
                 surface.metallic = mg.r;
                 surface.specular = half3(0.0, 0.0, 0.0);
                 surface.smoothness = saturate(mg.a + _Wet * 0.35);
                 surface.normalTS = normalTS;
-                surface.occlusion = 1.0;
+                surface.occlusion = kind > 0.5 ? lerp(0.35, 1.0, shade) : 1.0;
                 surface.alpha = 1.0;
 
                 // ---- lighting inputs (as URP Lit's InitializeInputData)
@@ -198,6 +303,7 @@ Shader "NeonSyndicate/Character URP"
                 half3x3 tangentToWorld = half3x3(input.tangentWS.xyz, bitangent.xyz, input.normalWS.xyz);
                 inputData.tangentToWorld = tangentToWorld;
                 inputData.normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, tangentToWorld));
+                if (kind > 0.5) inputData.normalWS = lookN;
                 inputData.viewDirectionWS = viewDirWS;
             #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
                 inputData.shadowCoord = input.shadowCoord;
@@ -227,6 +333,7 @@ Shader "NeonSyndicate/Character URP"
                 half isSkin = row < 0.5 ? 1.0 : 0.0;
                 half isCloth = (row > 0.5 && row < 1.5) ? 1.0 : ((row > 2.5 && row < 3.5) ? 0.5 : 0.0);
                 half isHair = (row > 1.5 && row < 2.5) ? 1.0 : 0.0;
+                if (kind > 0.5) { isSkin = kind > 5.5 && kind < 6.5 ? 0.6 : 0.0; isCloth = kind > 1.5 && kind < 2.5 ? 1.0 : 0.0; isHair = 0.0; }
                 Light mainLight = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
                 half3 light = mainLight.color * (mainLight.distanceAttenuation * mainLight.shadowAttenuation);
                 half3 L = mainLight.direction;
@@ -250,8 +357,12 @@ Shader "NeonSyndicate/Character URP"
                 half aniso = pow(sinTH, 64.0) * saturate(ndl + 0.2) * isHair * _HairAniso.a;
                 color.rgb += skin + light * (sheen * _ClothSheen.rgb + aniso * _HairAniso.rgb);
 
+                // Light through a wing.
+                if (kind > 6.5 && kind < 7.5) color.rgb += surface.albedo * float3(1.25, 0.85, 0.65) * light * saturate(-ndl) * 0.85;
+
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 color.a = 1.0;
+                if (_LookDebug > 0.5) { if (_LookDebug < 1.5) color.rgb = input.tone; else if (_LookDebug < 2.5) color.rgb = surface.albedo; else if (_LookDebug < 3.5) color.rgb = inputData.normalWS * 0.5 + 0.5; else if (_LookDebug < 4.5) color.rgb = surface.emission; else if (_LookDebug < 5.5) color.rgb = inputData.bakedGI; else color.rgb = half3(surface.metallic, surface.smoothness, surface.occlusion); }
                 return color;
             }
             ENDHLSL

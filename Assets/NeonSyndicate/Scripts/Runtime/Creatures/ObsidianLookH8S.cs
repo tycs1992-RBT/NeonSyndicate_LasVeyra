@@ -22,6 +22,13 @@ namespace NeonSyndicate
         /// <summary>The species look with the H8S treatment applied (or the classic look while Classic is on).</summary>
         public static CreatureLook For(string speciesId, int seed)
         {
+            CreatureLook look = Preset(speciesId, seed);
+            if (look != null) look.Species = speciesId;
+            return look;
+        }
+
+        private static CreatureLook Preset(string speciesId, int seed)
+        {
             CreatureLook k = CreatureLooks.For(speciesId, seed);
             if (!Classic) Apply(k, speciesId);
             return k;

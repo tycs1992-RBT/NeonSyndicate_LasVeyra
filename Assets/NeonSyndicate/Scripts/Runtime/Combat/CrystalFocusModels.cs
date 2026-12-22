@@ -371,9 +371,9 @@ namespace NeonSyndicate
         {
             switch (sub)
             {
-                case SubStructure: return Mats.Solid(p.Structure, p.StructureSmooth);
+                case SubStructure: return LookGear.Gun(p.Structure, false) ?? Mats.Solid(p.Structure, p.StructureSmooth);
                 case SubMetal:
-                    return CachedMat("metal_" + p.Key, () => Mats.Standard("Crystal Metal " + p.Key, p.Metal, p.MetalSmooth, p.Metallic));
+                    return CachedMat("metal_" + p.Key, () => LookGear.Gun(p.Metal, true) ?? Mats.Standard("Crystal Metal " + p.Key, p.Metal, p.MetalSmooth, p.Metallic));
                 case SubCrystal:
                     return CachedMat("crystal_" + p.Key, () =>
                     {

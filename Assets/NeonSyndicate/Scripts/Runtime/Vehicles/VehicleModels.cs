@@ -8,6 +8,10 @@ namespace NeonSyndicate
     public sealed class VehicleParts
     {
         public GameObject Body;
+        /// <summary>True when the body is a Blender hull (Look Revamp), which carries its livery and trim itself.</summary>
+        public bool LookBody;
+        /// <summary>The thin far body of a Blender hull (null for the others).</summary>
+        public MeshRenderer FarRenderer;
         public MeshFilter BodyFilter;
         public MeshRenderer BodyRenderer;
         public Transform[] Wheels = new Transform[4];
@@ -128,6 +132,10 @@ namespace NeonSyndicate
             }
             else
             {
+                // Look Revamp: with a Blender hull the old shapes go to a scratch builder; only their numbers are kept.
+                bool blender = LookVehicle.Has(d);
+                MeshBuilder real = b;
+                if (blender) b = new MeshBuilder(6);
                 // ---------------------------------------------------------------- lower body sections (rear to front)
                 float halfW = W * 0.5f;
                 float inner = halfW - 0.34f;
@@ -232,23 +240,31 @@ namespace NeonSyndicate
                 float doorZ1 = zf - arch - 0.03f;
                 if (d.Body == BodyStyle.Coupe || d.Body == BodyStyle.Wedge) doorZ0 = Mathf.Max(doorZ0, doorZ1 - 1.25f);
                 else doorZ0 = Mathf.Max(doorZ0, doorZ1 - 1.1f);
-                p.DoorL = BuildDoor(root, p, -1, halfW, c + 0.1f, belt, doorZ0, doorZ1, H, cab);
-                p.DoorR = BuildDoor(root, p, 1, halfW, c + 0.1f, belt, doorZ0, doorZ1, H, cab);
+                b = real;
+                if (blender) LookVehicle.Car(d, b, p, root, HoverColor(d, paint));
+                else
+                {
+                    p.DoorL = BuildDoor(root, p, -1, halfW, c + 0.1f, belt, doorZ0, doorZ1, H, cab);
+                    p.DoorR = BuildDoor(root, p, 1, halfW, c + 0.1f, belt, doorZ0, doorZ1, H, cab);
+                }
             }
 
             // Class extras.
             BuildExtras(b, d, p, root);
 
-            Mesh mesh = OwnedMeshes.Track(root.gameObject, b.ToMesh(d.Name));
+            Mesh mesh = OwnedMeshes.Track(root.gameObject, p.LookBody ? LookVehicle.Hull(d, b) : b.ToMesh(d.Name));
             GameObject bodyGo = Shapes.MeshObject("Body", mesh, p.BodyMaterials, root, true);
             bodyGo.layer = Layers.Vehicles;
             p.Body = bodyGo;
             p.BodyFilter = bodyGo.GetComponent<MeshFilter>();
             p.BodyRenderer = bodyGo.GetComponent<MeshRenderer>();
+            if (p.LookBody) LookVehicle.Far(d, p);
 
             // Lights as separate renderers so their materials can switch on and off.
-            p.Headlights = LightCluster(root, "Headlights", p.HeadlightLocal, new Vector3(0.34f, 0.12f, 0.05f), Mats.Headlight);
-            p.Taillights = LightCluster(root, "Taillights", p.TaillightLocal, new Vector3(0.3f, 0.12f, 0.05f), Mats.Taillight);
+            p.Headlights = p.LookBody ? LookVehicle.Lamps(root, "Headlights", p.HeadlightLocal, 0.091f, Mats.Headlight)
+                : LightCluster(root, "Headlights", p.HeadlightLocal, new Vector3(0.34f, 0.12f, 0.05f), Mats.Headlight);
+            p.Taillights = p.LookBody ? LookVehicle.Lamps(root, "Taillights", p.TaillightLocal, 0.053f, Mats.Taillight)
+                : LightCluster(root, "Taillights", p.TaillightLocal, new Vector3(0.3f, 0.12f, 0.05f), Mats.Taillight);
 
             // Wheels, or (Las Veyra's hover traffic) glowing thruster pads in the same places.
             float wx = d.Track * 0.5f;
@@ -354,6 +370,8 @@ namespace NeonSyndicate
             z = baseZ - (seat / 2) * 0.95f;
             float y = Mathf.Max(0.02f, d.Clearance - 0.12f);
             if (d.Body == BodyStyle.SUV || d.Body == BodyStyle.Pickup || d.Body == BodyStyle.Van) y = d.Clearance + 0.05f;
+            // Under a rounded Blender roof the driver sits a little lower and further in.
+            if (p.LookBody) return new Vector3(x * 0.80f, y - (d.Height < 1.2f ? 0.34f : d.Height < 1.7f ? 0.26f : 0.08f), z);
             return new Vector3(x, y, z);
         }
 
@@ -550,14 +568,14 @@ namespace NeonSyndicate
                 case VehicleClass.Ambulance:
                 {
                     // Livery stripe.
-                    if (d.Class != VehicleClass.Enforcer)
+                    if (d.Class != VehicleClass.Enforcer && !p.LookBody)
                     {
                         float y = (p.BeltY + d.Clearance) * 0.5f + 0.05f;
                         b.Box(SubAccent, new Vector3(-d.Width * 0.5f - 0.004f, y, 0f), new Vector3(0.01f, 0.32f, d.Length * 0.62f), UVMode.Fixed);
                         b.Box(SubAccent, new Vector3(d.Width * 0.5f + 0.004f, y, 0f), new Vector3(0.01f, 0.32f, d.Length * 0.62f), UVMode.Fixed);
                     }
                     // Light bar.
-                    float barZ = d.Class == VehicleClass.Ambulance ? d.Length * 0.5f - 0.6f : roofZ;
+                    float barZ = d.Class == VehicleClass.Ambulance && !p.LookBody ? d.Length * 0.5f - 0.6f : roofZ;
                     float barY = d.Class == VehicleClass.Ambulance ? d.Height : H;
                     b.Box(SubDark, new Vector3(0f, barY + 0.04f, barZ), new Vector3(1.1f, 0.08f, 0.24f), UVMode.Fixed);
                     p.LightbarRed = LightCluster(root, "Lightbar Red", new[] { new Vector3(-0.3f, barY + 0.12f, barZ) }, new Vector3(0.46f, 0.1f, 0.2f), Mats.LightOff);
@@ -575,7 +593,7 @@ namespace NeonSyndicate
                     sign.transform.localScale = new Vector3(0.45f, 0.18f, 0.18f);
                     sign.layer = Layers.Vehicles;
                     // Checker stripe.
-                    for (int i = -6; i <= 6; i++)
+                    for (int i = -6; i <= 6 && !p.LookBody; i++)
                     {
                         float z = i * 0.18f;
                         if ((i & 1) == 0) continue;
@@ -588,6 +606,7 @@ namespace NeonSyndicate
                 case VehicleClass.Sports:
                 {
                     // Rear wing.
+                    if (p.LookBody) break;
                     float z = -d.Length * 0.5f + 0.25f;
                     float y = p.BeltY + 0.22f;
                     b.Box(SubDark, new Vector3(0f, y, z), new Vector3(d.Width * 0.8f, 0.04f, 0.3f), UVMode.Fixed);
@@ -598,6 +617,7 @@ namespace NeonSyndicate
                 case VehicleClass.Muscle:
                 {
                     // Hood scoop.
+                    if (p.LookBody) break;
                     b.Box(SubDark, new Vector3(0f, p.EngineLocal.y + 0.06f, p.EngineLocal.z), new Vector3(0.5f, 0.12f, 0.6f), UVMode.Fixed);
                     break;
                 }
@@ -614,6 +634,7 @@ namespace NeonSyndicate
                 case VehicleClass.Pickup:
                 {
                     // Roof rails.
+                    if (p.LookBody) break;
                     b.Box(SubDark, new Vector3(-d.Width * 0.36f, H + 0.04f, roofZ), new Vector3(0.05f, 0.05f, p.CabinSize.z * 0.8f), UVMode.Fixed);
                     b.Box(SubDark, new Vector3(d.Width * 0.36f, H + 0.04f, roofZ), new Vector3(0.05f, 0.05f, p.CabinSize.z * 0.8f), UVMode.Fixed);
                     break;
@@ -657,12 +678,28 @@ namespace NeonSyndicate
             return m;
         }
 
+        /// <summary>The road light under hover cars: a faint sheen by day, a real glow at night. Called by LookWorld.</summary>
+        internal static void GlowByHour(float night)
+        {
+            if (Mathf.Abs(night - _glowNight) < 0.02f) return;
+            _glowNight = night;
+            foreach (Material m in _underglow.Values) if (m != null) m.color = GlowColour(m.color);
+        }
+
+        private static float _glowNight;
+
+        private static Color GlowColour(Color c)
+        {
+            return new Color(c.r, c.g, c.b, Mathf.Lerp(0.022f, 0.30f, _glowNight));
+        }
+
         internal static Material UnderglowMaterial(Color c)
         {
             int key = ColorKey(c);
             Material m;
             if (_underglow.TryGetValue(key, out m) && m != null) return m;
             m = Mats.Additive("Underglow", new Color(c.r, c.g, c.b, 0.55f), Tex.SoftDot());
+            if (LookMats.On) m.color = GlowColour(m.color);
             _underglow[key] = m;
             return m;
         }

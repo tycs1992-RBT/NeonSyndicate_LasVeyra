@@ -176,7 +176,8 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         float2 mu = up > 0.6 ? ws.xz : (abs(ng.x) > abs(ng.z) ? ws.zy : ws.xy);
         float3 mc = SAMPLE_TEXTURE2D(_LookMossC, sampler_LookMossC, mu / 1.1).rgb;
         float3 mt = UnpackNormalScale(SAMPLE_TEXTURE2D(_LookMossN, sampler_LookMossC, mu / 1.1), 1.2);
-        mc *= lerp(0.6, 1.15, saturate(a.g * 0.6 + 0.5));
+        mc *= lerp(0.6, 1.15, saturate(a.g * 0.6 + 0.5)) * float3(0.50, 0.45, 0.37);
+        mc = lerp(dot(mc, float3(0.3, 0.6, 0.1)), mc, 0.78);
         mc = lerp(mc, mc * float3(1.35, 1.15, 0.6), saturate(b.b * 0.7 + 0.2));
         s.col = lerp(lerp(s.col, s.col * float3(0.80, 0.93, 0.58), saturate(m * 1.2 + 0.35) * 0.5 * saturate(mossy * 2.0)), mc, mk);
         float3 mn = up > 0.6 ? float3(ng.x + mt.x, ng.y, ng.z + mt.y) : (abs(ng.x) > abs(ng.z) ? float3(ng.x, ng.y + mt.y, ng.z + mt.x) : float3(ng.x + mt.x, ng.y + mt.y, ng.z));

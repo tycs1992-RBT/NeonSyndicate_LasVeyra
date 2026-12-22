@@ -112,8 +112,18 @@ namespace NeonSyndicate
 
             MeshBuilder b = new MeshBuilder(7);
             b.FixedUV = new Vector2(0.5f, 0.5f);
-            BuildHull(b, s);
-            BuildDetails(b, d, s);
+            bool blender = LookVehicle.Has(d);
+            if (blender)
+            {
+                // Look Revamp: the whole bike from Blender on the same numbers, with the LVPD strobe mast.
+                LookVehicle.Bike(d, b, s.NoseZ);
+                if (s.Police) b.Limb(SubDark, new Vector3(0f, s.TailTop, s.TailZ + 0.1f), new Vector3(0f, s.TailTop + 0.17f, s.TailZ + 0.1f), 0.015f, 6);
+            }
+            else
+            {
+                BuildHull(b, s);
+                BuildDetails(b, d, s);
+            }
             Mesh mesh = OwnedMeshes.Track(root.gameObject, b.ToMesh(d.Name));
             GameObject bodyGo = Shapes.MeshObject("Body", mesh, p.BodyMaterials, lean, true);
             bodyGo.layer = Layers.Vehicles;
@@ -128,7 +138,8 @@ namespace NeonSyndicate
             p.HeadlightLocal[1] = new Vector3(0.045f, lampY, s.NoseZ + 0.012f);
             p.TaillightLocal[0] = new Vector3(-0.05f, s.TailTop - 0.07f, s.TailZ - 0.012f);
             p.TaillightLocal[1] = new Vector3(0.05f, s.TailTop - 0.07f, s.TailZ - 0.012f);
-            p.Headlights = VehicleModels.LightCluster(lean, "Headlights", p.HeadlightLocal, new Vector3(0.075f, 0.065f, 0.03f), Mats.Headlight);
+            p.Headlights = blender ? LookVehicle.Lamps(lean, "Headlights", new[] { new Vector3(0f, lampY, s.NoseZ + 0.008f) }, 0.077f, Mats.Headlight)
+                : VehicleModels.LightCluster(lean, "Headlights", p.HeadlightLocal, new Vector3(0.075f, 0.065f, 0.03f), Mats.Headlight);
             p.Taillights = VehicleModels.LightCluster(lean, "Taillights", p.TaillightLocal, new Vector3(0.085f, 0.04f, 0.03f), Mats.Taillight);
             if (s.Police)
             {

@@ -1162,12 +1162,15 @@ namespace NeonSyndicate
             Material[] mats = Parts.BodyRenderer.sharedMaterials;
             for (int i = 0; i < mats.Length; i++) mats[i] = i == 1 ? Mats.Solid(new Color(0.02f, 0.02f, 0.02f), 0.3f) : burnt;
             Parts.BodyRenderer.sharedMaterials = mats;
+            if (Parts.FarRenderer != null) Parts.FarRenderer.sharedMaterials = mats;
             foreach (Transform door in new[] { Parts.DoorL, Parts.DoorR })
             {
                 if (door == null) continue;
                 foreach (MeshRenderer mr in door.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = burnt;
             }
             if (Parts.Headlights != null) Parts.Headlights.sharedMaterial = burnt;
+            Transform crystal = transform.Find("Crystal");
+            if (crystal != null) crystal.gameObject.SetActive(false);
             if (Parts.Taillights != null) Parts.Taillights.sharedMaterial = burnt;
             if (Parts.Bars != null) foreach (MeshRenderer mr in Parts.Bars.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterials = new[] { burnt, burnt, burnt };
             for (int i = 0; i < 2; i++) if (_glows[i] != null) _glows[i].SetActive(false);
@@ -1227,6 +1230,7 @@ namespace NeonSyndicate
             Material[] mats = Parts.BodyRenderer.sharedMaterials;
             mats[0] = Parts.Paint;
             Parts.BodyRenderer.sharedMaterials = mats;
+            if (Parts.FarRenderer != null) Parts.FarRenderer.sharedMaterials = mats;
             foreach (Transform door in new[] { Parts.DoorL, Parts.DoorR })
             {
                 if (door == null) continue;

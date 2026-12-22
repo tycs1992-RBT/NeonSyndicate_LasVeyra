@@ -58,6 +58,7 @@ namespace NeonSyndicate
             LookGround.Ensure();
             _wet = rain > _wet ? Mathf.MoveTowards(_wet, rain, dt * 0.12f) : Mathf.MoveTowards(_wet, rain, dt * 0.006f);
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
+            VehicleModels.GlowByHour(night);
         }
 
         /// <summary>1 while the camera is under a roof: moss and rain leave the room around it.</summary>

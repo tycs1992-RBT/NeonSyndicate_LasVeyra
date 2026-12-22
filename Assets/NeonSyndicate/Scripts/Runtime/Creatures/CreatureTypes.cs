@@ -101,6 +101,8 @@ namespace NeonSyndicate
     {
         public CreaturePlan Plan;
         public int Seed;
+        /// <summary>The species this look belongs to (set by CreatureLooks.For), for the Look Revamp hides.</summary>
+        public string Species;
         /// <summary>Overall size multiplier applied to every length below.</summary>
         public float Scale = 1f;
         /// <summary>Nose to rump at Scale 1, metres (serpent: total length).</summary>

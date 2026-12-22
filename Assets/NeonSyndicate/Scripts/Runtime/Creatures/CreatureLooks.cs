@@ -25,6 +25,13 @@ namespace NeonSyndicate
         /// <summary>The look for a species id (unknown ids fall back to the Neon Jackal) with seeded variation.</summary>
         public static CreatureLook For(string speciesId, int seed)
         {
+            CreatureLook look = Preset(speciesId, seed);
+            if (look != null) look.Species = speciesId;
+            return look;
+        }
+
+        private static CreatureLook Preset(string speciesId, int seed)
+        {
             string id = speciesId ?? "";
             Rng r = new Rng(Hash(id) ^ (uint)(seed * 747796405 + 2891336453u));
             CreatureLook k = new CreatureLook();

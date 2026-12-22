@@ -98,6 +98,7 @@ namespace NeonSyndicate
             // The existing QuartzRegalia mesh gets a private 01B surface. Its bones, UVs and hit volumes stay intact. The
             // H8S look picks the creature material of its relief family (CreatureSurfaceH8S), else the shared character one.
             _normalMat = body.Look != null && body.Look.CrystalRegalia ? CrystalDrakeSurface.Get() : CreatureSurfaceH8S.For(body.Look);
+            if (body.Look != null && body.Look.CrystalRegalia && mesh.name.StartsWith("Look ", System.StringComparison.Ordinal)) _normalMat = LookBeast.Drake(_normalMat);
             if (_normalMat == null) _normalMat = Mats.CharacterMaterial;
             Renderer.sharedMaterial = _normalMat;
             Renderer.updateWhenOffscreen = false;
@@ -116,6 +117,8 @@ namespace NeonSyndicate
         /// <summary>The Unity mesh for a body. Bind poses come straight from the skeleton (identity rotations, so each is a translation).</summary>
         public static Mesh MakeMesh(CreatureBody body)
         {
+            Mesh sculpted = LookBeast.For(body);
+            if (sculpted != null) return sculpted;
             BodyData d = body.Mesh;
             Mesh mesh = new Mesh();
             mesh.name = "Creature";
@@ -124,6 +127,7 @@ namespace NeonSyndicate
             mesh.SetNormals(d.Normals);
             mesh.SetUVs(0, d.Palette);
             mesh.SetUVs(1, d.Detail);
+            if (body.Look != null) LookFlesh.Hide(mesh, d.Vertices, d.Normals, body.Look.Species ?? string.Empty);
             if (d.Tangents.Count == d.Vertices.Count) mesh.SetTangents(d.Tangents);
             mesh.boneWeights = d.Weights.ToArray();
             mesh.SetTriangles(d.Triangles, 0);

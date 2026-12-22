@@ -288,6 +288,11 @@ namespace NeonSyndicate
             HumanoidRig rig = Npc != null ? Npc.Rig : null;
             if (rig == null) return;
             float s = Mathf.Max(0.3f, rig.Scale);
+            if (LookGear.Has("armor_chest"))
+            {
+                BuildForged(rig, s);
+                return;
+            }
             Material plate = Mats.Solid(new Color(0.16f, 0.17f, 0.2f), 0.55f);
             Material trim = Mats.Emissive(Trim, 1.8f);
             if (Loadout.Chest)
@@ -316,6 +321,33 @@ namespace NeonSyndicate
                 Part(r, Shapes.CubeMesh, trim, new Vector3(0.071f, 0f, 0f) * s, new Vector3(0.01f, 0.02f, 0.12f) * s);
                 _pieces[(int)ArmorPiece.ShoulderR] = r;
             }
+        }
+
+        /// <summary>Look Revamp: forged plate made in Blender on the same pivots, so every piece still breaks off as before.</summary>
+        private void BuildForged(HumanoidRig rig, float s)
+        {
+            bool guard = Npc.Role == NpcRole.Police || Npc.Role == NpcRole.Swat;
+            Color steel = guard ? new Color(0.36f, 0.40f, 0.46f) : new Color(0.42f, 0.40f, 0.37f);
+            Material glow = Mats.Emissive(Trim, 1.6f);
+            if (Loadout.Chest)
+            {
+                GameObject root = PieceRoot("Chest Plate", rig.Chest, new Vector3(0f, 0.07f, 0.115f) * s);
+                LookGear.Wear(root, "armor_chest", new Vector3(1.05f, 1f, 1.04f) * s, steel, glow);
+                _pieces[(int)ArmorPiece.Chest] = root;
+            }
+            if (Loadout.Helmet)
+            {
+                GameObject root = PieceRoot("Helmet", rig.Head, new Vector3(0f, 0.13f, -0.005f) * s);
+                LookGear.Wear(root, guard ? "armor_helm_2" : "armor_helm_1", Vector3.one * s, steel, glow);
+                _pieces[(int)ArmorPiece.Helmet] = root;
+            }
+            if (!Loadout.Shoulders) return;
+            GameObject l = PieceRoot("Shoulder L", rig.UpperArmL, new Vector3(-0.025f, 0.01f, 0f) * s);
+            LookGear.Wear(l, "armor_pad", new Vector3(-s, s, s), steel, glow);
+            _pieces[(int)ArmorPiece.ShoulderL] = l;
+            GameObject r = PieceRoot("Shoulder R", rig.UpperArmR, new Vector3(0.025f, 0.01f, 0f) * s);
+            LookGear.Wear(r, "armor_pad", new Vector3(s, s, s), steel, glow);
+            _pieces[(int)ArmorPiece.ShoulderR] = r;
         }
 
         private GameObject PieceRoot(string name, Transform bone, Vector3 local)

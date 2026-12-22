@@ -76,15 +76,20 @@ namespace NeonSyndicate
             if (!On) return null;
             LookRow row = Row(key);
             if (row == null) return Bank(key, null);
+            return Make("Look " + key, row, TintTo(row, target));
+        }
+
+        /// <summary>The tint that makes a row's average colour the target.</summary>
+        public static Color TintTo(LookRow row, Color target)
+        {
             Color mean;
             if (!Means.TryGetValue(row.Map, out mean)) mean = new Color(0.5f, 0.5f, 0.5f);
             float grey = mean.r * 0.3f + mean.g * 0.6f + mean.b * 0.1f;
             Color flat = Color.Lerp(mean, new Color(grey, grey, grey), row.Desat);
-            Color tint = new Color(
+            return new Color(
                 Mathf.Clamp(target.r / Mathf.Max(0.04f, flat.r * row.Tint.r), 0.05f, 4f),
                 Mathf.Clamp(target.g / Mathf.Max(0.04f, flat.g * row.Tint.g), 0.05f, 4f),
                 Mathf.Clamp(target.b / Mathf.Max(0.04f, flat.b * row.Tint.b), 0.05f, 4f));
-            return Make("Look " + key, row, tint);
         }
     }
 }

@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Look Revamp: the creatures sculpted in Blender (tools/look/blender/beasts.py). Each file holds one body hung on the
+    /// skeleton the game's own builder made, so movement, hit areas and breakable parts stay as they were. A creature that
+    /// came out a little bigger, longer or smaller gets the same body moved bone by bone onto its own skeleton.
+    /// </summary>
+    public static class LookBeast
+    {
+        private sealed class Beast
+        {
+            public float Unit;
+            public string[] Names;
+            public Vector3[] At, P;
+            public Vector3[] N;
+            public Vector2[] Uv;
+            public byte[] Slot, Kind;
+            public Color32[] Shade;
+            public BoneWeight[] W;
+            public int[] T;
+        }
+
+        private static readonly Dictionary<string, Beast> All = new Dictionary<string, Beast>(StringComparer.Ordinal);
+        private static Material _drake;
+        private static bool _maps;
+
+        public static void ResetStatics()
+        {
+            All.Clear();
+            _drake = null;
+            _maps = false;
+        }
+
+        /// <summary>The sculpted mesh for a creature body, or null when there is none for it (the old body is used then).</summary>
+        public static Mesh For(CreatureBody body)
+        {
+            if (body == null || body.Look == null || string.IsNullOrEmpty(body.Look.Species)) return null;
+            CreatureSkeleton sk = body.Skeleton;
+            Vector3[] at = new Vector3[sk.Count];
+            for (int i = 0; i < at.Length; i++) at[i] = sk.ModelPosition(i);
+            CreatureLook k = body.Look;
+            Vector2Int[] cells = { k.Hide, k.Belly, k.Crystal, k.Glow, k.Claw, k.Accent, k.Membrane, k.Mouth };
+            Mesh mesh = Build(k.Species, sk.Names, at, cells);
+            if (mesh == null) return null;
+            Matrix4x4[] bind = new Matrix4x4[at.Length];
+            for (int i = 0; i < bind.Length; i++) bind[i] = Matrix4x4.Translate(-at[i]);
+            mesh.bindposes = bind;
+            return mesh;
+        }
+
+        /// <summary>The sculpted mesh for a creature that walks like a person (golems, hollows, wraiths), without bind poses.</summary>
+        public static Mesh For(HumanoidCreature kind, RigLayout layout)
+        {
+            if (kind == HumanoidCreature.None) return null;
+            Vector3[] at = new Vector3[RigLayout.BodyBoneCount];
+            for (int i = 0; i < at.Length; i++) at[i] = layout.Local[i] + (RigLayout.Parent[i] < 0 ? Vector3.zero : at[RigLayout.Parent[i]]);
+            return Build(kind.ToString(), RigLayout.Names, at, null);
+        }
+
+        /// <summary>The small dragon keeps its pearl and cyan colours but gets the shared creature surface.</summary>
+        public static Material Drake(Material old)
+        {
+            if (!LookMats.On || old == null) return old;
+            if (_drake != null) return _drake;
+            _drake = new Material(Mats.CharacterMaterial) { name = "Look drake" };
+            foreach (string map in new[] { "_MainTex", "_MGTex", "_EmTex" }) if (old.HasProperty(map) && old.GetTexture(map) != null) _drake.SetTexture(map, old.GetTexture(map));
+            _drake.SetColor("_LookTone", new Color(0.50f, 0.60f, 0.70f, 1f));
+            return _drake;
+        }
+
+        private static Mesh Build(string key, IList<string> names, Vector3[] at, Vector2Int[] cells)
+        {
+            if (!LookMats.On) return null;
+            Beast b;
+            if (!All.TryGetValue(key, out b))
+            {
+                try { b = Load(key); }
+                catch (Exception e)
+                {
+                    Log.Exception("Look beast " + key, e);
+                    b = null;
+                }
+                All[key] = b;
+            }
+            if (b == null || b.At.Length != at.Length) return null;
+            for (int i = 0; i < at.Length; i++) if (!string.Equals(b.Names[i], names[i], StringComparison.Ordinal)) return null;
+            Maps();
+
+            // How much bigger this one is, and how far each bone moved.
+            float mine = 0f, theirs = 0f;
+            for (int i = 1; i < at.Length; i++)
+            {
+                mine += (at[i] - at[0]).magnitude;
+                theirs += (b.At[i] - b.At[0]).magnitude;
+            }
+            float grow = theirs > 1e-4f ? mine / theirs : 1f;
+            Vector3[] move = new Vector3[at.Length];
+            for (int i = 0; i < at.Length; i++) move[i] = at[i] - b.At[i] * grow;
+
+            int n = b.P.Length;
+            Vector3[] p = new Vector3[n];
+            Vector2[] uv = new Vector2[n];
+            Vector4[] rest = new Vector4[n];
+            for (int i = 0; i < n; i++)
+            {
+                BoneWeight w = b.W[i];
+                p[i] = b.P[i] * grow + move[w.boneIndex0] * w.weight0 + move[w.boneIndex1] * w.weight1 + move[w.boneIndex2] * w.weight2 + move[w.boneIndex3] * w.weight3;
+                int s = b.Slot[i];
+                uv[i] = cells != null && s < cells.Length ? BodyBuilder.Pal(cells[s].y, cells[s].x) : b.Uv[i];
+                rest[i] = new Vector4(b.P[i].x * b.Unit, b.P[i].y * b.Unit, b.P[i].z * b.Unit, b.Kind[i]);
+            }
+            Mesh mesh = new Mesh { name = "Look " + key };
+            if (n > 65000) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(p);
+            mesh.SetNormals(b.N);
+            mesh.SetUVs(0, uv);
+            mesh.SetUVs(1, uv);
+            mesh.SetUVs(2, rest);
+            mesh.SetUVs(3, b.N);
+            mesh.SetColors(b.Shade);
+            mesh.boneWeights = b.W;
+            mesh.SetTriangles(b.T, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>Scanned rock, rusty iron and leather for the hides, shared by every creature.</summary>
+        private static void Maps()
+        {
+            if (_maps) return;
+            _maps = true;
+            LookFlesh.Hide();
+            Shader.SetGlobalTexture("_LookRockC", LookMats.Map("RockCliff", "C"));
+            Shader.SetGlobalTexture("_LookRockN", LookMats.Map("RockCliff", "N"));
+            Shader.SetGlobalTexture("_LookIronC", LookMats.Map("MetalRust", "C"));
+            Shader.SetGlobalTexture("_LookIronN", LookMats.Map("MetalRust", "N"));
+            Shader.SetGlobalTexture("_LookLeatherN", LookMats.Map("Leather", "N"));
+        }
+
+        private static Beast Load(string key)
+        {
+            TextAsset file = Resources.Load<TextAsset>("Look/Beasts/" + key);
+            if (file == null) return null;
+            byte[] raw;
+            using (MemoryStream packed = new MemoryStream(file.bytes))
+            using (DeflateStream open = new DeflateStream(packed, CompressionMode.Decompress))
+            using (MemoryStream all = new MemoryStream())
+            {
+                open.CopyTo(all);
+                raw = all.ToArray();
+            }
+            Resources.UnloadAsset(file);
+            using (BinaryReader r = new BinaryReader(new MemoryStream(raw)))
+            {
+                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "LKB1") return null;
+                Beast b = new Beast { Unit = r.ReadSingle() };
+                int bones = r.ReadInt32();
+                b.Names = new string[bones];
+                b.At = new Vector3[bones];
+                for (int i = 0; i < bones; i++)
+                {
+                    b.Names[i] = Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
+                    b.At[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                }
+                r.ReadInt32();
+                int n = r.ReadInt32(), t = r.ReadInt32();
+                b.P = new Vector3[n];
+                b.N = new Vector3[n];
+                b.Uv = new Vector2[n];
+                b.Slot = new byte[n];
+                b.Kind = new byte[n];
+                b.Shade = new Color32[n];
+                b.W = new BoneWeight[n];
+                for (int i = 0; i < n; i++)
+                {
+                    b.P[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                    b.N[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()).normalized;
+                    r.ReadSByte();
+                    b.Uv[i] = new Vector2(r.ReadUInt16() / 65535f, r.ReadUInt16() / 65535f);
+                    b.Slot[i] = r.ReadByte();
+                    b.Kind[i] = r.ReadByte();
+                    b.Shade[i] = new Color32(r.ReadByte(), r.ReadByte(), 0, 255);
+                    BoneWeight w = new BoneWeight { boneIndex0 = r.ReadByte(), boneIndex1 = r.ReadByte(), boneIndex2 = r.ReadByte(), boneIndex3 = r.ReadByte() };
+                    w.weight0 = r.ReadByte() / 255f;
+                    w.weight1 = r.ReadByte() / 255f;
+                    w.weight2 = r.ReadByte() / 255f;
+                    w.weight3 = r.ReadByte() / 255f;
+                    b.W[i] = w;
+                }
+                b.T = new int[t * 3];
+                for (int i = 0; i < b.T.Length; i++) b.T[i] = (int)r.ReadUInt32();
+                return b;
+            }
+        }
+    }
+}

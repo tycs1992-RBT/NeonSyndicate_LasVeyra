@@ -40,6 +40,7 @@ namespace NeonSyndicate
                 case WeaponId.ArcGauntlets: accent = Mats.Emissive(new Color(0.45f, 0.7f, 1f), 3f); break;
                 default: accent = Mats.Solid(new Color(0.12f, 0.12f, 0.13f), 0.35f); break;
             }
+            if (LookMats.On) return new[] { LookGear.Gun(Color.black, false), LookGear.Gun(Color.gray, true), accent };
             return new[] { Mats.DarkMetal, Mats.Metal, accent };
         }
 

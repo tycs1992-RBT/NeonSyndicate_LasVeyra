@@ -1,0 +1,132 @@
+// Look Revamp: living skin. The painted map stays; on top come pores, light that travels a little way through the skin and
+// leaves it red past the edge of the shade, the soft bounce of ground and clothes on a shaded face, and a skin sheen.
+Shader "NeonSyndicate/Look Skin"
+{
+    Properties
+    {
+        _BaseMap("Skin", 2D) = "white" {}
+        [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        [Normal] _PoreN("Pores", 2D) = "bump" {}
+        _BaseColor("Tint", Color) = (1,1,1,1)
+        _EmissionColor("Glow", Color) = (0,0,0,0)
+        _BumpScale("Normal strength", Float) = 1
+        _Pores("Pore repeats over the map", Float) = 26
+        _Lift("Lift", Float) = 1.22
+        _Smoothness("Sheen", Float) = 0.46
+    }
+    HLSLINCLUDE
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+    CBUFFER_START(UnityPerMaterial)
+    float4 _BaseMap_ST, _BaseColor, _EmissionColor;
+    float _BumpScale, _Pores, _Lift, _Smoothness;
+    CBUFFER_END
+    ENDHLSL
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fog
+            #include "LookCommon.hlsl"
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+            TEXTURE2D(_PoreN); SAMPLER(sampler_PoreN);
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; };
+            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float4 tw:TEXCOORD2; float2 uv:TEXCOORD3; float fog:TEXCOORD4; };
+            V Vert(A i)
+            {
+                V o;
+                o.ws = TransformObjectToWorld(i.p.xyz);
+                o.pos = TransformWorldToHClip(o.ws);
+                o.nw = TransformObjectToWorldNormal(i.n);
+                o.tw = float4(TransformObjectToWorldDir(i.t.xyz), i.t.w * GetOddNegativeScale());
+                o.uv = i.uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
+                o.fog = ComputeFogFactor(o.pos.z);
+                return o;
+            }
+            half4 Frag(V i):SV_Target
+            {
+                float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                float3 n = normalize(i.nw), t = normalize(i.tw.xyz + float3(1e-5, 0, 0)), b = cross(n, t) * i.tw.w;
+                float3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
+                float near = saturate(1.6 - length(i.ws - _WorldSpaceCameraPos) * 0.22);
+                float3 pore = UnpackNormalScale(SAMPLE_TEXTURE2D(_PoreN, sampler_PoreN, i.uv * _Pores), 0.38 * near);
+                nt = normalize(float3(nt.xy + pore.xy, nt.z));
+                float3 nn = normalize(t * nt.x + b * nt.y + n * nt.z), v = GetWorldSpaceNormalizeViewDir(i.ws);
+                float wet = _LookWeather.x * (1.0 - _LookInside), ndv = saturate(dot(nn, v));
+                LookSurfaceData s = (LookSurfaceData)0;
+                // Dark painted maps lose their shape in shade: lift the low end, keep the light end.
+                float lum = dot(base, float3(0.3, 0.6, 0.1));
+                s.col = saturate(base * lerp(_Lift * 1.28, 1.0, saturate(lum * 2.6)));
+                s.n = nn;
+                s.smooth = saturate(_Smoothness + 0.10 * (1.0 - ndv) + 0.24 * wet - (pore.x + pore.y) * 0.25);
+                s.ao = 1.0;
+                s.height = 0.5;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
+                float nl = dot(normalize(lerp(nn, n, 0.6)), sun.direction), wrap = saturate((nl + 0.5) / 1.5);
+                float bleed = max(0.0, wrap * wrap - saturate(nl));
+                float3 through = float3(0.95, 0.34, 0.20) * (0.35 + s.col);
+                float3 extra = s.col * through * sun.color * bleed * lerp(0.45, 1.0, sun.shadowAttenuation) * 1.15;
+                // Ears and the sides of the nose glow when the sun stands behind them.
+                extra += s.col * through * sun.color * pow(saturate(dot(v, -normalize(sun.direction + n * 0.35))), 5.0) * pow(1.0 - ndv, 2.0) * 0.8;
+                // What the paving and a light coat throw back into a shaded face.
+                float3 ground = SampleSH(float3(0, 1, 0)) * float3(0.62, 0.56, 0.48);
+                extra += s.col * ground * (0.34 + 0.30 * saturate(dot(nn, normalize(v + float3(0, -0.25, 0)))));
+                extra += (s.col * 0.8 + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 0.9;
+                s.emission = extra + _EmissionColor.rgb;
+                return LookLight(s, i.ws, i.pos, i.fog);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookShadowVert
+            #pragma fragment LookShadowFrag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookDepthVert
+            #pragma fragment LookDepthFrag
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LookDepthNormalsVert
+            #pragma fragment LookDepthNormalsFrag
+            #include "LookPasses.hlsl"
+            ENDHLSL
+        }
+    }
+    FallBack "Universal Render Pipeline/Lit"
+}

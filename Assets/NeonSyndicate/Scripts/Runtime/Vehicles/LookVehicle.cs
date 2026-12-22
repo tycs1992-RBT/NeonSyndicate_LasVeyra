@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Look Revamp: the Blender bodies of the hover cars and bikes (tools/look/blender/kit_metal.py). The numbers of a car
+    /// (size, seats, doors, pads, collision) still come from VehicleModels; only what is drawn changes.
+    /// </summary>
+    public static class LookVehicle
+    {
+        /// <summary>The sizes a model was made with, the same as in the Blender script.</summary>
+        private sealed class Model
+        {
+            public string Part;
+            public float L, W, H, C, R, D1, Rise = 0.17f;
+        }
+
+        private static readonly Dictionary<string, Mesh> Hulls = new Dictionary<string, Mesh>();
+        private static readonly int[] CarSubs = { 0, 1, 2, 3, 4, 5, -1 };
+
+        public static void ResetStatics() { Hulls.Clear(); }
+
+        private static Model ModelOf(BodyStyle s)
+        {
+            switch (s)
+            {
+                case BodyStyle.Sedan: return new Model { Part = "car_sedan", L = 4.7f, W = 1.86f, H = 1.45f, C = 0.20f, R = 0.34f, D1 = 0.70f };
+                case BodyStyle.Hatch: return new Model { Part = "car_hatch", L = 3.9f, W = 1.75f, H = 1.48f, C = 0.20f, R = 0.31f, D1 = 0.46f };
+                case BodyStyle.Coupe: return new Model { Part = "car_coupe", L = 4.85f, W = 1.94f, H = 1.33f, C = 0.16f, R = 0.355f, D1 = 0.56f };
+                case BodyStyle.Wedge: return new Model { Part = "car_wedge", L = 4.62f, W = 2.0f, H = 1.13f, C = 0.14f, R = 0.36f, D1 = 0.76f, Rise = 0.09f };
+                case BodyStyle.SUV: return new Model { Part = "car_suv", L = 4.75f, W = 1.98f, H = 1.82f, C = 0.30f, R = 0.415f, D1 = 0.50f };
+                case BodyStyle.Pickup: return new Model { Part = "car_pickup", L = 5.3f, W = 1.98f, H = 1.83f, C = 0.30f, R = 0.425f, D1 = 0.80f };
+                case BodyStyle.Van: return new Model { Part = "car_van", L = 5.3f, W = 2.02f, H = 2.20f, C = 0.20f, R = 0.37f, D1 = 0.78f };
+                default: return null;
+            }
+        }
+
+        /// <summary>True when this vehicle has a Blender body.</summary>
+        public static bool Has(VehicleDef d)
+        {
+            if (d.IsBike) return LookGear.Has(BikePart(d));
+            Model m = ModelOf(d.Body);
+            return m != null && LookGear.Has(m.Part);
+        }
+
+        private static int SlotOf(string slot)
+        {
+            switch (slot)
+            {
+                case "paint": return 0;
+                case "glass": return 1;
+                case "chrome": return 2;
+                case "dark": return 3;
+                case "leather": return 4;
+                case "accent": return 5;
+                default: return -1;
+            }
+        }
+
+        private static int[] Subs(GearPart part, bool glow, int glowSub)
+        {
+            int[] subs = new int[part.Slots.Length];
+            for (int i = 0; i < subs.Length; i++) subs[i] = part.Slots[i] == "glow" ? glowSub : glow ? -1 : SlotOf(part.Slots[i]);
+            return subs;
+        }
+
+        private static Matrix4x4 Fit(VehicleDef d, Model m)
+        {
+            float ky = (d.Height - d.Clearance) / (m.H - m.C);
+            return Matrix4x4.TRS(new Vector3(0f, d.Clearance - m.C * ky, 0f), Quaternion.identity, new Vector3(d.Width / m.W, ky, d.Length / m.L));
+        }
+
+        /// <summary>Puts the hull into the body mesh, moves the lamps into the fenders and hangs the doors.</summary>
+        public static void Car(VehicleDef d, MeshBuilder b, VehicleParts p, Transform root, Color neon)
+        {
+            Model m = ModelOf(d.Body);
+            Matrix4x4 fit = Fit(d, m);
+            GearPart hull = LookGear.Get(m.Part, 0);
+            p.LookBody = true;
+            p.BodyMaterials = new[] { p.Paint, p.BodyMaterials[1], Mats.Chrome, LookGear.Worn("dark", LookGear.Usual("dark")), Mats.CarInterior, Accent(d, p) };
+            if (!Hulls.ContainsKey(d.Name)) b.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, false, -1), fit);
+
+            // The lamps sit in the noses and tails of the fenders.
+            float cx = m.W * 0.5f - 0.205f, zf = 0.3f * m.L, lampZ = Mathf.Min(zf + 0.70f, m.L * 0.5f - 0.12f), cut = m.R * 0.92f, top = 2f * m.R + m.Rise;
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                p.HeadlightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.60f), lampZ + 0.012f));
+                p.TaillightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.55f) + 0.007f, Mathf.Max(-zf - 0.80f, -m.L * 0.5f + 0.10f) - 0.072f));
+            }
+            p.DoorL = Door(d, m, p, root, fit, -1f);
+            p.DoorR = Door(d, m, p, root, fit, 1f);
+
+            // The crystals light in the colour of the pads.
+            MeshBuilder c = new MeshBuilder(1);
+            c.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, true, 0), fit);
+            if (c.VertexCount > 0) Crystal(root, OwnedMeshes.Track(root.gameObject, c.ToMesh("Crystal")), neon);
+        }
+
+        private static void Crystal(Transform root, Mesh mesh, Color neon)
+        {
+            GameObject go = Shapes.MeshObject("Crystal", mesh, new[] { Mats.Emissive(neon, 1.4f) }, root, false);
+            go.layer = Layers.Vehicles;
+        }
+
+        /// <summary>Two-tone doors carry the livery of the police, the ambulances and the cabs.</summary>
+        private static Material Accent(VehicleDef d, VehicleParts p)
+        {
+            switch (d.Class)
+            {
+                case VehicleClass.Police:
+                case VehicleClass.PoliceSUV: return LookGear.Worn("paint", new Color(0.80f, 0.79f, 0.75f));
+                case VehicleClass.Ambulance: return LookGear.Worn("paint", new Color(0.56f, 0.13f, 0.11f));
+                case VehicleClass.Taxi: return LookGear.Worn("paint", new Color(0.13f, 0.13f, 0.14f));
+                default: return p.Paint;
+            }
+        }
+
+        private static Transform Door(VehicleDef d, Model m, VehicleParts p, Transform root, Matrix4x4 fit, float side)
+        {
+            GameObject hinge = new GameObject(side < 0f ? "Door L" : "Door R");
+            hinge.layer = Layers.Vehicles;
+            hinge.transform.SetParent(root, false);
+            Vector3 at = fit.MultiplyPoint3x4(new Vector3(side * (m.W * 0.5f - 0.085f), 0f, m.D1));
+            at.y = 0f;
+            hinge.transform.localPosition = at;
+            string key = d.Name + (side < 0f ? "/L" : "/R");
+            Mesh mesh;
+            if (!Hulls.TryGetValue(key, out mesh) || mesh == null)
+            {
+                GearPart part = LookGear.Get(m.Part + "_door", 0);
+                MeshBuilder b = new MeshBuilder(5);
+                if (part != null)
+                    b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, -1), Matrix4x4.Translate(-at) * fit * Matrix4x4.Scale(new Vector3(side, 1f, 1f)));
+                mesh = b.ToMesh("Door");
+                Hulls[key] = mesh;
+            }
+            Material[] mats = { p.BodyMaterials[5], p.BodyMaterials[1], p.BodyMaterials[2], p.BodyMaterials[3], p.BodyMaterials[4] };
+            GameObject go = Shapes.MeshObject("Panel", mesh, mats, hinge.transform, true);
+            go.layer = Layers.Vehicles;
+            return hinge.transform;
+        }
+
+        /// <summary>The body mesh of this vehicle: built once per model, then copied, since every car dents on its own.</summary>
+        public static Mesh Hull(VehicleDef d, MeshBuilder b)
+        {
+            Mesh mesh;
+            if (!Hulls.TryGetValue(d.Name, out mesh) || mesh == null)
+            {
+                mesh = b.ToMesh(d.Name);
+                Hulls[d.Name] = mesh;
+            }
+            Mesh copy = Object.Instantiate(mesh);
+            copy.name = d.Name;
+            return copy;
+        }
+
+        /// <summary>The thin body drawn beyond about twenty five metres (never dented; it follows paint and fire through FarRenderer).</summary>
+        public static void Far(VehicleDef d, VehicleParts p)
+        {
+            Mesh mesh;
+            string key = d.Name + "/far";
+            if (!Hulls.TryGetValue(key, out mesh) || mesh == null)
+            {
+                Model m = ModelOf(d.Body);
+                GearPart part = LookGear.Get(m.Part, 1);
+                MeshBuilder b = new MeshBuilder(6);
+                b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, -1), Fit(d, m));
+                mesh = b.ToMesh(d.Name + " far");
+                Hulls[key] = mesh;
+            }
+            GameObject go = Shapes.MeshObject("Body Far", mesh, p.BodyMaterials, p.Body.transform, true);
+            go.layer = Layers.Vehicles;
+            p.FarRenderer = go.GetComponent<MeshRenderer>();
+            LODGroup group = p.Body.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.20f, new Renderer[] { p.BodyRenderer }), new LOD(0.006f, new Renderer[] { p.FarRenderer }) });
+            group.RecalculateBounds();
+        }
+
+        /// <summary>Round lamp glasses.</summary>
+        public static MeshRenderer Lamps(Transform root, string name, Vector3[] at, float radius, Material mat)
+        {
+            MeshBuilder b = new MeshBuilder(1);
+            foreach (Vector3 pos in at) b.Sphere(0, pos, new Vector3(radius, radius, radius * 0.28f), 6, 18, Quaternion.identity);
+            GameObject go = Shapes.MeshObject(name, OwnedMeshes.Track(root.gameObject, b.ToMesh(name)), new[] { mat }, root, false);
+            go.layer = Layers.Vehicles;
+            return go.GetComponent<MeshRenderer>();
+        }
+
+        // ------------------------------------------------------------------ bikes
+
+        private static string BikePart(VehicleDef d)
+        {
+            return d.Name == VehicleDb.CruiserBikeName ? "bike_cruiser" : d.Name == VehicleDb.CourierBikeName ? "bike_courier" : "bike_sport";
+        }
+
+        /// <summary>The whole bike without bars and pods; noseZ is where the game's own numbers put the tip of the nose.</summary>
+        public static void Bike(VehicleDef d, MeshBuilder b, float noseZ)
+        {
+            string name = BikePart(d);
+            GearPart part = LookGear.Get(name, 0);
+            float nose = name == "bike_cruiser" ? 1.20f : name == "bike_courier" ? 0.97f : 1.05f;
+            b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, 5), Matrix4x4.Scale(new Vector3(1f, 1f, noseZ / nose)));
+        }
+    }
+}

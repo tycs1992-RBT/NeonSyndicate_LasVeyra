@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// cells, each copy with the level of detail its distance deserves. Copies behind the camera that still throw a shadow
     /// into view are drawn as shadows only. It never touches collision or gameplay.
     /// </summary>
-    [DefaultExecutionOrder(31000)]
+    [DefaultExecutionOrder(32000)]
     public sealed class LookField : MonoBehaviour
     {
         /// <summary>How far each level reaches, in metres from the surface of a copy, and where it stops being drawn.</summary>

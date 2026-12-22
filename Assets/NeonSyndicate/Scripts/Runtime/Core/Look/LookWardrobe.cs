@@ -153,6 +153,7 @@ namespace NeonSyndicate
         /// <summary>A named story person: one fixed outfit and one fixed set of dyes per name.</summary>
         internal static void DressCast(GameObject visual, string castId)
         {
+            LookFlesh.Dress(visual);
             LookWardrobeBody worn = visual != null ? visual.GetComponent<LookWardrobeBody>() : null;
             if (worn == null || worn.Body == "malik") return;
             int seed = 17;
@@ -165,6 +166,7 @@ namespace NeonSyndicate
         /// <summary>Picks the outfit and the dyes of a crowd person from the role and the look. Works on fresh and reused bodies.</summary>
         internal static void DressCrowd(GameObject visual, NpcRole role, Appearance look, Color gang, bool hasGang, bool elite)
         {
+            LookFlesh.Dress(visual);
             LookWardrobeBody worn = visual != null ? visual.GetComponent<LookWardrobeBody>() : null;
             if (worn == null) return;
             int seed = (look.Shirt * 7 + look.ShirtRow * 5 + look.Pants * 13 + look.Hair * 3 + look.Skin * 11) & 0xFFFF;

@@ -14,7 +14,7 @@ namespace NeonSyndicate
     /// Builds/Look/(set name) as 1920x1080 PNGs with a shots.csv (frame time and, in the editor, triangles and batches).
     /// Start it from code: LookShots.Begin("BEFORE", "") for every place or LookShots.Begin("round_3", "forge,court") for some.
     /// </summary>
-    [DefaultExecutionOrder(32000)]
+    [DefaultExecutionOrder(31500)]
     public sealed class LookShots : MonoBehaviour
     {
         /// <summary>True while a run is going.</summary>

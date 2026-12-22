@@ -82,8 +82,13 @@ namespace NeonSyndicate
         private void BuildMesh()
         {
             // Ambient characters usually arrive with their body already built on a worker thread.
-            BodyData d = BodyFactory.TakePrebuilt(Look, Detail) ?? BodyBuilder.Build(Look, Layout, Detail);
-            Mesh mesh = new Mesh();
+            BodyData d = BodyFactory.TakePrebuilt(Look, Detail);
+            Mesh mesh = LookBeast.For(Look.Creature, Layout);
+            bool sculpted = mesh != null;
+            if (!sculpted)
+            {
+            if (d == null) d = BodyBuilder.Build(Look, Layout, Detail);
+            mesh = new Mesh();
             mesh.name = "Humanoid";
             if (d.Vertices.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(d.Vertices);
@@ -93,13 +98,14 @@ namespace NeonSyndicate
             mesh.SetTangents(d.Tangents);
             mesh.boneWeights = d.Weights.ToArray();
             mesh.SetTriangles(d.Triangles, 0);
+            }
             mesh = OwnedMeshes.Track(gameObject, mesh);
             // Build while the rig is in its bind pose (identity rotations): that is what bind poses must capture.
             Matrix4x4[] bind = new Matrix4x4[Bones.Length];
             for (int i = 0; i < Bones.Length; i++) bind[i] = Bones[i].worldToLocalMatrix * transform.localToWorldMatrix;
             mesh.bindposes = bind;
             mesh.RecalculateBounds();
-            foreach (var shape in d.FaceShapes04L) mesh.AddBlendShapeFrame(shape.Key, 100f, shape.Value, null, null);
+            if (!sculpted) foreach (var shape in d.FaceShapes04L) mesh.AddBlendShapeFrame(shape.Key, 100f, shape.Value, null, null);
 
             GameObject skinGo = new GameObject("Body");
             skinGo.layer = gameObject.layer;

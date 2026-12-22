@@ -52,6 +52,8 @@ namespace NeonSyndicate
             CreatureLook look = CompanionLooks.For(archetype, seed, evolution);
             CreatureBody body = CreatureBuilder.Build(look, detail);
             CompanionSculpt.Apply(body, archetype, evolution, spec, detail);
+            // The Look Revamp keeps a sculpted body per companion and stage.
+            if (body != null && body.Look != null) body.Look.Species = "pet_" + archetype + "_" + evolution;
             return body;
         }
 

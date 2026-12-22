@@ -43,6 +43,8 @@ namespace NeonSyndicate
             LookKit.ResetStatics();
             LookField.ResetStatics();
             LookWardrobe.ResetStatics();
+            LookGear.ResetStatics();
+            LookFlesh.ResetStatics();
         }
 
         /// <summary>True when the scanned surfaces are in use (Medium and up on URP, with the shader available).</summary>
@@ -91,7 +93,8 @@ namespace NeonSyndicate
             LookRow row;
             if (_rows == null) _rows = BuildRows();
             if (_rows.TryGetValue(key, out row)) return Make("Look " + key, row);
-            return Special(key);
+            Material gear = LookGear.ForKey(key);
+            return gear != null ? gear : Special(key);
         }
 
         /// <summary>The row of a key, for the art banks that tint or adjust it (null when unknown).</summary>
@@ -117,7 +120,8 @@ namespace NeonSyndicate
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Tile", r.Tile);
             m.SetFloat("_BumpScale", r.Bump);
-            m.SetFloat("_Desat", r.Desat);
+            // Weathered stone is grey first and warm second.
+            m.SetFloat("_Desat", r.Map.StartsWith("Stone", StringComparison.Ordinal) ? Mathf.Lerp(r.Desat, 1f, 0.42f) : r.Desat);
             m.SetFloat("_Smoothness", r.Smooth);
             m.SetFloat("_SmoothAdd", r.SmoothAdd);
             m.SetFloat("_Metallic", r.Metal);
@@ -166,7 +170,7 @@ namespace NeonSyndicate
             t["highway"] = new LookRow { Map = "Asphalt", Tile = 4.2f, Tint = C(0.86f, 0.86f, 0.9f), Smooth = 0.75f, Vary = true, Grime = 0.3f, Moss = 0f, Wet = 1f, Puddle = 0.7f, Macro = 0.8f };
             t["lanewhite"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = G(2.05f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
             t["laneyellow"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = C(2.1f, 1.45f, 0.3f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
-            t["sidewalk"] = new LookRow { Map = "PavingLarge", Tile = 3.4f, Tint = C(0.80f, 0.80f, 0.82f), Smooth = 0.85f, Bump = 1.2f, Grime = 0.5f, Moss = 0.45f, Wet = 1f, Puddle = 0.75f };
+            t["sidewalk"] = new LookRow { Map = "PavingLarge", Tile = 3.4f, Tint = C(0.80f, 0.80f, 0.82f), Smooth = 0.85f, Bump = 1.2f, Grime = 0.22f, Moss = 0.45f, Wet = 1f, Puddle = 0.75f };
             t["curb"] = new LookRow { Map = "StoneTrim", Tile = 1.6f, Desat = 0.55f, Tint = C(0.80f, 0.80f, 0.84f), Grime = 0.7f, Moss = 0.6f, Wet = 1f };
             // Walls and roofs.
             t["concrete"] = new LookRow { Map = "ConcreteWorn", Tile = 3.2f, Tint = C(1.42f, 1.42f, 1.42f), Smooth = 0.6f, Grime = 0.75f, Moss = 0.35f };

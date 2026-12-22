@@ -97,12 +97,13 @@ namespace NeonSyndicate
         {
             int m = (int)g.Maker;
             Color rc = GearSystem.RarityColor(g.Rarity);
-            Material body = Mats.Solid(BodyColor[m], g.Maker == LootMaker.Brassjaw || g.Maker == LootMaker.Saltglass ? 0.65f : (g.Maker == LootMaker.Cinderline ? 0.55f : 0.35f));
+            Material body = LookGear.Gun(BodyColor[m], g.Maker == LootMaker.Brassjaw) ?? Mats.Solid(BodyColor[m], g.Maker == LootMaker.Brassjaw || g.Maker == LootMaker.Saltglass ? 0.65f : (g.Maker == LootMaker.Cinderline ? 0.55f : 0.35f));
             Material metal = g.Maker == LootMaker.Saltglass || g.Maker == LootMaker.Veyra ? Mats.Chrome : (g.Maker == LootMaker.Oddwire ? Mats.Solid(new Color(0.62f, 0.36f, 0.2f), 0.7f) : Mats.DarkMetal);
             Material accent;
             if (g.Maker == LootMaker.Veyra) accent = Mats.Emissive(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : AccentColor[m], 1.6f);
             else if (g.Maker == LootMaker.Cinderline) accent = Mats.Emissive(AccentColor[m], 1.5f);
-            else accent = Mats.Solid(AccentColor[m], 0.45f);
+            else accent = LookGear.Gun(AccentColor[m], false) ?? Mats.Solid(AccentColor[m], 0.45f);
+            if (LookMats.On) metal = g.Maker == LootMaker.Oddwire ? LookGear.Gun(new Color(0.62f, 0.36f, 0.2f), true) : LookGear.Gun(Color.gray, true);
             Material rarity = Mats.Emissive(rc, RarityGlow[(int)g.Rarity]);
             Material element = Mats.Emissive(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : rc, 2.6f);
             return new[] { body, metal, accent, rarity, element };

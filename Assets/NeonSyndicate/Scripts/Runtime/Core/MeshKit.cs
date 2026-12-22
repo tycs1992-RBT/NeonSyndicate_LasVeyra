@@ -36,6 +36,40 @@ namespace NeonSyndicate
         public List<LookStandIn> StandIns;
         /// <summary>The kit part this whole source shape can be drawn as (null for most).</summary>
         public string LookName;
+        /// <summary>Baked shade per vertex (null for most): ToMesh writes it as vertex colours, plain shapes stay white.</summary>
+        private List<Color32> _shades;
+
+        /// <summary>Adds a ready-made Blender part: one list of corners per slot goes to the submesh named in subs (-1 leaves it out).</summary>
+        public void AddPart(Vector3[] points, Vector3[] normals, Vector2[] uvs, Color32[] shade, int[][] faces, int[] subs, Matrix4x4 m)
+        {
+            if (_shades == null) _shades = new List<Color32>(points.Length);
+            while (_shades.Count < Vertices.Count) _shades.Add(new Color32(255, 255, 255, 255));
+            int[] map = new int[points.Length];
+            Matrix4x4 turn = m.inverse.transpose;
+            bool flip = m.determinant < 0f;
+            for (int s = 0; s < faces.Length; s++)
+            {
+                if (subs[s] < 0) continue;
+                List<int> tris = _tris[subs[s]];
+                int[] f = faces[s];
+                for (int i = 0; i + 2 < f.Length; i += 3)
+                {
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int v = f[i + (flip ? 2 - k : k)];
+                        if (map[v] == 0)
+                        {
+                            Vertices.Add(m.MultiplyPoint3x4(points[v]));
+                            Normals.Add(turn.MultiplyVector(normals[v]).normalized);
+                            UVs.Add(uvs[v]);
+                            _shades.Add(shade[v]);
+                            map[v] = Vertices.Count;
+                        }
+                        tris.Add(map[v] - 1);
+                    }
+                }
+            }
+        }
 
         /// <summary>
         /// Notes a Blender part for the vertices added since from (parts noted for pieces of them are forgotten). A negative
@@ -450,6 +484,11 @@ namespace NeonSyndicate
             mesh.SetVertices(Vertices);
             mesh.SetNormals(Normals);
             mesh.SetUVs(0, UVs);
+            if (_shades != null)
+            {
+                while (_shades.Count < Vertices.Count) _shades.Add(new Color32(255, 255, 255, 255));
+                mesh.SetColors(_shades);
+            }
             int used = 0;
             for (int i = 0; i < _tris.Length; i++) if (_tris[i].Count > 0) used++;
             mesh.subMeshCount = _tris.Length;
@@ -466,6 +505,7 @@ namespace NeonSyndicate
             Normals.Clear();
             UVs.Clear();
             Weights.Clear();
+            _shades = null;
             for (int i = 0; i < _tris.Length; i++) _tris[i].Clear();
         }
     }
