@@ -6,6 +6,10 @@ namespace NeonSyndicate
         Jab, Cross, Hook, Uppercut,
         SlashRight, SlashLeft, Stab, Overhead,
         HomeRun, Thrust, Slam, SpinSlash, Flurry,
-        ShieldBash
+        ShieldBash,
+        /// <summary>A push kick into the middle of the body.</summary>
+        Kick,
+        /// <summary>From low at the side up across the body.</summary>
+        RisingSlash
     }
 }

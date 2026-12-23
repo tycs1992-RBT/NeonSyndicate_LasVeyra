@@ -28,6 +28,8 @@ namespace NeonSyndicate
         public static System.Collections.Generic.IReadOnlyList<string> Problems { get { return _problems; } }
         public static string LastProblem { get; private set; } = "";
         public static bool CompareLegacy { get; set; }
+        /// <summary>True shows each problem over the game for a while (off: the player never sees it).</summary>
+        public static bool OnScreen { get; set; }
 
         /// <summary>Forgets the notice (Enter Play Mode without a domain reload starts clean).</summary>
         public static void ResetStatics()
@@ -40,6 +42,7 @@ namespace NeonSyndicate
             _problems.Clear();
             LastProblem = "";
             CompareLegacy = false;
+            OnScreen = false;
             VisibleRealityV0.ResetStatics();
             LiveWorldImportRulesV0.ResetStatics();
         }
@@ -86,7 +89,9 @@ namespace NeonSyndicate
             if (_shown.Count >= 16 || !_shown.Add(category ?? "Asset")) return;
             LastProblem = (category ?? "Asset") + ": " + Short(reason) + " " + remedy;
             _problems.Add(LastProblem);
-            Show(LastProblem);
+            // A note for the maker of the game, never for the player: it goes to the log and to F2 > Live characters.
+            Log.Warn("Live art: " + LastProblem);
+            if (OnScreen) Show(LastProblem);
         }
 
         private static string Short(string reason)

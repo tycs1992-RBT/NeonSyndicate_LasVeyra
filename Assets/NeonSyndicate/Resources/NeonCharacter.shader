@@ -143,7 +143,7 @@ Shader "NeonSyndicate/Character"
             o.Aniso = isHair * _HairAniso.a;
             o.Strand = normalize(WorldNormalVector(IN, float3(0.0, 1.0, 0.0)));
             half rim = pow(1.0 - saturate(dot(normalize(IN.viewDir), o.Normal)), 3.0);
-            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.85, 0.7);
+            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.72, 0.48) * (0.05 + 0.75 * rim);
         }
         ENDCG
     }

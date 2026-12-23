@@ -63,7 +63,7 @@ Shader "NeonSyndicate/Crystal Drake"
             o.Smoothness = saturate(mg.a + (scale.g - 0.5) * mask * 0.28 + _Wet * 0.35);
             o.Occlusion = lerp(1.0, scale.r, mask * 0.6);
             half rim = pow(1.0 - saturate(dot(normalize(IN.viewDir), o.Normal)), 3.0);
-            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.85, 0.7);
+            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.72, 0.48) * (0.05 + 0.75 * rim);
         }
         ENDCG
     }

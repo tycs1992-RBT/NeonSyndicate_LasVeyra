@@ -151,7 +151,7 @@ namespace NeonSyndicate
             _fallback.GetPropertyBlock(_properties);
             for(int i=0;i<_renderers.Length;i++)if(_renderers[i]!=null)
             {
-                if(_surfaceH6)_properties.SetColor("_EmissionColor",MalikReviewH6.SurfaceEmission(_emissionH6[i],_properties.GetFloat("_Glow"),_properties.GetFloat("_HitFlash")));
+                if(_surfaceH6)_properties.SetColor("_EmissionColor",MalikReviewH6.SurfaceEmission(_emissionH6[i],_properties.GetFloat("_Glow"),_properties.GetFloat("_HitFlash")*LiveCastVisual.HitGlow));
                 _renderers[i].SetPropertyBlock(_properties);
             }
         }

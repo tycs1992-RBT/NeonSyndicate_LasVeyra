@@ -29,7 +29,7 @@ namespace NeonSyndicate
         /// <summary>Facing requested by attacks and rolls (degrees).</summary>
         public float Facing { get; private set; }
         public bool OverridesMovement { get { return State == Phase.Attacking || State == Phase.Dodging || State == Phase.Staggered; } }
-        public bool Invulnerable { get { return State == Phase.Dodging && _dodgeT >= _iStart && _dodgeT <= _iEnd; } }
+        public bool Invulnerable { get { return Finishing || (State == Phase.Dodging && _dodgeT >= _iStart && _dodgeT <= _iEnd); } }
         public float GuardWeight { get; private set; }
 
         public float SpeedScale
@@ -133,6 +133,7 @@ namespace NeonSyndicate
             _hasQueue = false;
             _queuedAt = 0f;
             ResetResponse04G();
+            ResetCombo();
             _riposteTarget = null;
             _snap = null;
             _hits.Clear();
@@ -182,6 +183,8 @@ namespace NeonSyndicate
             else if (Stamina > MaxStamina * 0.3f) Exhausted = false;
 
             UpdateLock(dt, canControl);
+            TickCombo(d, melee, wish);
+            TickFinishInput(canControl);
 
             if (canControl)
             {
@@ -193,7 +196,7 @@ namespace NeonSyndicate
 
             // Guard: right mouse with a melee weapon or fists, or the pad's guard button with anything.
             bool guardHeld = canControl && (Act.PadGuardHeld || (!gun && d.Fire != FireKind.Throw && GInput.GameMouse(1)));
-            if (guardHeld && !_guardPrev) _guardStart = Time.time;
+            if (guardHeld && !_guardPrev) _guardStart = GuardRaised();
             _guardPrev = guardHeld;
             if (guardHeld && State == Phase.Attacking && _move != null && CombatResponse04G.CanDefend(_move, _t, MeleeMoves.ClassOf(_moveWeapon)))
             {
@@ -204,7 +207,7 @@ namespace NeonSyndicate
             GuardWeight = Mathf.MoveTowards(GuardWeight, Guarding ? 1f : 0f, dt * 9f);
 
             // Attacks.
-            if (canControl && !P.InVehicle)
+            if (canControl && !P.InVehicle && !Finishing)
             {
                 if (melee || (gun && Act.PadLight)) HandleAttackInput(d, melee);
             }
@@ -212,7 +215,7 @@ namespace NeonSyndicate
 
             switch (State)
             {
-                case Phase.Attacking: UpdateAttack(dt, canControl); break;
+                case Phase.Attacking: if (Finishing) UpdateFinisher(dt); else UpdateAttack(dt, canControl); break;
                 case Phase.Dodging: UpdateDodge(dt); break;
                 case Phase.Staggered: UpdateStagger(dt); break;
                 case Phase.Drinking: UpdateDrink(dt, canControl); break;
@@ -284,6 +287,8 @@ namespace NeonSyndicate
 
         private void BeginAttack(MoveKind kind, WeaponDef d, bool melee)
         {
+            _ender = false;
+            if (melee && HeavyFinishes(kind)) return;
             if (Stamina <= 0.5f)
             {
                 if (Game.Hud != null) Game.Hud.CombatText("Out of stamina", new Color(0.6f, 0.8f, 0.3f));
@@ -296,7 +301,7 @@ namespace NeonSyndicate
             {
                 move = MeleeMoves.GunBash;
             }
-            else if (kind == MoveKind.Light && RiposteReady())
+            else if (kind == MoveKind.Light && (RiposteReady() || CounterBeastReady()))
             {
                 move = MeleeMoves.Riposte(c);
             }
@@ -310,7 +315,7 @@ namespace NeonSyndicate
             }
             else if (kind == MoveKind.Heavy)
             {
-                move = MeleeMoves.Heavy(c);
+                move = HeavyMove(c);
             }
             else
             {
@@ -321,14 +326,15 @@ namespace NeonSyndicate
                 // Chain advances only after stamina admission.
             }
             bool maulWave = c == MeleeClass.Maul && kind == MoveKind.Heavy && Time.time >= _maulWaveReadyAt;
-            if (c == MeleeClass.Maul && kind == MoveKind.Heavy && !maulWave) move = MeleeMoves.Lights(c)[1];
+            if (c == MeleeClass.Maul && kind == MoveKind.Heavy && !maulWave && !_ender) move = MeleeMoves.Lights(c)[1];
             move=RegionalArsenal04OE.Move(move,d.Loot);
             move=RegionalGear04OD.Move(move,c,Game.Crafting);
             bool admitted = StartMove(move, d, 0f);
             if (admitted && move.Kind == MoveKind.Light && kind == MoveKind.Light && melee) _chain = (_chain + 1) % MeleeMoves.Lights(c).Length;
+            if (admitted && melee) OnSwingAdmitted(kind, move);
             if (admitted && State == Phase.Attacking && _move == move)
             {
-                if (maulWave) _maulWaveReadyAt = Time.time + 6f;
+                if (maulWave && !_ender) _maulWaveReadyAt = Time.time + 6f;
                 // A heavy buffered through a previous swing or roll retains the current hold intent.
                 if (move.Kind == MoveKind.Heavy)
                 {
@@ -360,7 +366,7 @@ namespace NeonSyndicate
             _staminaDelay = 0.6f;
             State = Phase.Attacking;
             // Pick who to swing at: the locked target, a riposte target, or the best enemy in front.
-            _snap = move.Kind == MoveKind.Riposte && _riposteTarget != null ? _riposteTarget : (LockTarget != null ? LockTarget : FindMeleeTarget(Mathf.Max(3.2f, move.Range + move.Lunge + 0.8f)));
+            _snap = PickTarget(move);
             if (_snap != null)
             {
                 Vector3 to = MathUtil.Flat(_snap.transform.position - P.transform.position);
@@ -418,9 +424,9 @@ namespace NeonSyndicate
             }
             Vector3 fwd = MathUtil.DirFromYaw(Facing);
             Motion = Vector3.zero;
-            if (_t > lungeStart && _t < lungeEnd && m.Lunge > 0f)
+            if (_t > lungeStart && _t < lungeEnd && _reach > 0f)
             {
-                float speed = m.Lunge / Mathf.Max(0.05f, lungeEnd - lungeStart);
+                float speed = Mathf.Min(16f, _reach / Mathf.Max(0.05f, lungeEnd - lungeStart));
                 if (_snap != null && !_snap.IsDead)
                 {
                     // Big creatures are measured to their edge so the lunge stops at the body, not inside it.
@@ -442,7 +448,7 @@ namespace NeonSyndicate
                 float mult = (1f + _charge / Mathf.Max(0.01f, m.ChargeMax) * 0.6f) * DamageMultiplier(d);
                 bool killed=false;
                 int before = _hits.Count;
-                int n = QueueBlade04N(m,mult,prevT,!_propsResolved04H)?0:CombatDirector.Strike(P, m, _moveBaseDamage, mult, _moveWeapon, _hits, out killed,
+                int n = !MeleeComboRules.BodyHit(m.Anim) && QueueBlade04N(m,mult,prevT,!_propsResolved04H)?0:CombatDirector.Strike(P, m, _moveBaseDamage, mult, _moveWeapon, _hits, out killed,
                     Mathf.Clamp01((prevT-m.Windup)/Mathf.Max(.01f,m.Active)),
                     Mathf.Clamp01((_t-m.Windup)/Mathf.Max(.01f,m.Active)),P.Anim.AttackMirror,!_propsResolved04H);
                 _propsResolved04H=true;
@@ -454,7 +460,7 @@ namespace NeonSyndicate
                 }
             }
             // Combo buffer: the next attack starts as soon as this one may be cancelled.
-            float cancelAt = m.Windup + m.Active + m.Recovery * m.CancelAt;
+            float cancelAt = m.Windup + m.Active + m.Recovery * CancelShare(m);
             if (_hasQueue && !_bladePending04N && Time.time - _queuedAt > MeleeMoves.InputBufferSeconds(m)) _hasQueue = false;
             if (_hasQueue && _t >= cancelAt && canControl && !_bladePending04N)
             {
@@ -485,6 +491,7 @@ namespace NeonSyndicate
             if (Game.Gear != null) k *= Game.Gear.MeleeMultiplier(d.Id);
             // Skill trees: melee damage, the riposte bonus and the skill critical roll (SkillMods; never on a gear critical).
             k *= SkillMods.MeleeRoll(_move != null && _move.Kind == MoveKind.Riposte, Game.Gear != null && Game.Gear.LastCrit, out _skillCrit);
+            k *= MeleeComboRules.ComboBonus(Streak);
             return k;
         }
 
@@ -494,16 +501,7 @@ namespace NeonSyndicate
             if(Game.Crafting!=null && Game.Fx!=null && Game.Crafting.BuffLeft("brew_vanguard_edge_04k")>0f)
                 Game.Fx.RockBurst(P.ChestPosition+P.transform.forward,new Color(.6f,.85f,1f),
                     Game.CrystalCombat!=null&&Game.CrystalCombat.ReducedEffects?1:3,.22f);
-            bool heavy = m.Kind == MoveKind.Heavy || m.Kind == MoveKind.Riposte;
-            CombatDirector.HitStop((m.Kind == MoveKind.Riposte ? 0.09f : (heavy ? 0.065f : 0.035f)) * (Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects ? 0.35f : 1f));
-            if (Game.Cam != null) Game.Cam.Shake(heavy ? 0.22f : 0.1f);
-            Pad.Rumble(heavy ? 0.7f : 0.35f, heavy ? 0.5f : 0.3f, heavy ? 0.22f : 0.1f);
-            if (Game.Audio != null)
-            {
-                WeaponDef d = Weapons.Get(_moveWeapon);
-                Game.Audio.PlayVar(d.Fire == FireKind.Melee ? d.Sound : SfxId.Punch, P.ChestPosition + P.transform.forward, heavy ? 0.95f : 0.75f, 0.1f, 30f);
-            }
-            if (Game.Hud != null) Game.Hud.HitMarker(killed);
+            MeleeImpact.Landed(P, m, killed, _hits.Count > 0 ? _hits[_hits.Count - 1] : null, Weapons.Get(_moveWeapon), P.Anim != null && P.Anim.AttackMirror, _ender);
             if (Game.Gear != null) Game.Gear.OnMeleeHit(_hits.Count > 0 ? _hits[_hits.Count - 1] : null, m);
             Stamina = Mathf.Min(MaxStamina, Stamina + 2f);
         }
@@ -556,7 +554,7 @@ namespace NeonSyndicate
             if (_riposteTarget == null) return false;
             if (_riposteTarget.IsDead || !_riposteTarget.CanBeRiposted) { _riposteTarget = null; return false; }
             Vector3 to = MathUtil.Flat(_riposteTarget.transform.position - P.transform.position);
-            return to.magnitude < 3.2f;
+            return to.magnitude < MeleeComboRules.CounterReach;
         }
 
         // ================================================================== dodge
@@ -670,6 +668,8 @@ namespace NeonSyndicate
             P.Anim.StaggerT = 0f;
             Vector3 local = P.transform.InverseTransformDirection(push);
             P.Anim.StaggerSide = Mathf.Clamp(local.x * 2f, -1f, 1f);
+            P.Anim.ReelFrom(push, seconds > 0.5f ? 1.15f : 0.85f);
+            if (seconds > 0.4f) BreakStreak();
             P.Weapons.CancelActions();
         }
 
@@ -880,6 +880,7 @@ namespace NeonSyndicate
         public bool FilterDamage(ref DamageInfo info)
         {
             if (P.IsDead) return true;
+            if (Finishing && info.Type != DamageType.Fall) return false;
             bool melee = info.Type == DamageType.Melee;
             // Dodge invulnerability (and the perfect dodge: slip a hit right as the roll starts).
             if (Invulnerable && info.Type != DamageType.Fall && info.Type != DamageType.Vehicle)
@@ -1005,6 +1006,7 @@ namespace NeonSyndicate
             {
                 // Parrying a creature's bite or claw knocks it off balance: it reels, open to punishment.
                 creature.OnParried(P);
+                OpenCounter(creature);
                 CombatDirector.Slow(0.35f, 0.25f);
                 if (Game.Hud != null) Game.Hud.CombatText("PARRY", new Color(0.55f, 0.95f, 1f));
                 if (Game.Cam != null) Game.Cam.Shake(0.18f);
@@ -1013,6 +1015,8 @@ namespace NeonSyndicate
             else if (info.Type == DamageType.Melee && npc != null)
             {
                 npc.OnParried(P);
+                if (npc.Anim != null) npc.Anim.ReelFrom(npc.transform.position - P.transform.position, 1.5f);
+                MoveBook.Teach("fight.counter");
                 _riposteTarget = npc;
                 if (Game.Gear != null) Game.Gear.OnParry(npc);
                 CombatDirector.Slow(0.35f, 0.25f);

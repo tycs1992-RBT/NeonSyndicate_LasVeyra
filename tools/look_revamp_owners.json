@@ -183,6 +183,26 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/CombatDirector.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Whole game run 2, order 3a (fighting): combo endings, soft lock, counter hits, finishers, directional reactions; blades now touch people",
+   "files": [
+    "Assets/NeonSyndicate/Resources/CrystalDrake.shader",
+    "Assets/NeonSyndicate/Resources/CrystalDrakeURP.shader",
+    "Assets/NeonSyndicate/Resources/NeonCharacter.shader",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidAnimator.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidPose.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/ImportedVisual04OD.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCastNotice.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCastVisual.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerCamera.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerCombat.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CombatFeedbackH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/MeleeAnim.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/HudCombat.cs",
+    "Docs/CONTROLS.md"
+   ]
   }
  ],
  "new_in": [

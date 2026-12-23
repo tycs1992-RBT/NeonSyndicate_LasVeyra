@@ -87,8 +87,14 @@ namespace NeonSyndicate
             if (string.IsNullOrEmpty(text)) return;
             foreach (Note n in _notes) if (n.Text == text) { n.Time = Mathf.Max(n.Time, seconds); return; }
             _notes.Add(new Note { Text = text, Time = seconds });
-            if (_notes.Count > 4) _notes.RemoveAt(0);
+            if (_notes.Count > 7) _notes.RemoveAt(0);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.Notify, 0.35f);
+        }
+
+        /// <summary>Long notes (tips, new quests) wait while the player fights; short ones that matter now still show.</summary>
+        private static bool Waits(Note n)
+        {
+            return n.Text.Length > 46 && CombatDirector.InCombat && Game.IsPlaying;
         }
 
         public void Subtitle(string speaker, string line, float seconds)
@@ -212,10 +218,13 @@ namespace NeonSyndicate
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            for (int i = _notes.Count - 1; i >= 0; i--)
+            // Two notes at a time are shown; the others keep their full time until it is their turn.
+            for (int i = 0, read = 0; i < _notes.Count && read < 2; i++)
             {
+                if (Waits(_notes[i])) continue;
+                read++;
                 _notes[i].Time -= dt;
-                if (_notes[i].Time <= 0f) _notes.RemoveAt(i);
+                if (_notes[i].Time <= 0f) _notes.RemoveAt(i--);
             }
             for (int i = _money.Count - 1; i >= 0; i--)
             {
@@ -634,7 +643,13 @@ namespace NeonSyndicate
                 string verb = v.Driver != null && !v.Driver.IsPlayer ? "carjack the " : "enter the ";
                 lines.Add(GInput.Prompt("Press F to " + verb + v.Def.Name));
             }
-            foreach (Note n in _notes) lines.Add(GInput.Prompt(n.Text));
+            int read = 0;
+            foreach (Note n in _notes)
+            {
+                if (Waits(n)) continue;
+                lines.Add(GInput.Prompt(n.Text));
+                if (++read >= 2) break;
+            }
             // Contextual prompts sit low in the centre, clear of the vitals and the minimap. 04E: underground on foot they
             // start under the Underheart heat row, which owns the top of this column there (HudLayout04E.PromptsTop).
             float y = HudLayout04E.PromptsTop(H, _underground && !p.InVehicle);

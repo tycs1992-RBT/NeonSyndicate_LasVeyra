@@ -14,12 +14,15 @@ namespace NeonSyndicate
         public static void Boot(Transform systems, CityLayout layout)
         {
             Step("Move book", MoveBook.Init);
+            Step("Melee impact", () => Add<MeleeImpact>(systems, "Melee impact").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
         public static void ResetStatics()
         {
             MoveBook.ResetStatics();
+            MeleeImpact.ResetStatics();
+            MeleeHud.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

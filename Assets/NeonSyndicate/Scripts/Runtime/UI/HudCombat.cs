@@ -115,10 +115,10 @@ namespace NeonSyndicate
         {
             PlayerCombat combat=player.Combat;
             if(combat==null || player.InVehicle || !CombatDirector.InCombat) return;
-            string state=combat.Guarding?"GUARD":combat.Invulnerable?"DODGE":combat.CurrentMove!=null?
-                (combat.DefenseReady04H?"RECOVERY: guard or dodge ready":"STRIKE COMMITTED"):combat.Stamina<15f?"LOW STAMINA: make space to recover":"";
+            // Only what the player can act on: the pose already shows a guard, a dodge and a blow.
+            string state=combat.CurrentMove==null && combat.Stamina<15f?"LOW STAMINA: step back to recover":"";
             if(state.Length==0) return;
-            UIKit.Text(new Rect(W*.5f-210f,H-91f,420f,22f),state,15,combat.DefenseReady04H?UIKit.Gold:Color.white,
+            UIKit.Text(new Rect(W*.5f-210f,H-91f,420f,22f),state,15,UIKit.Gold,
                 TextAnchor.MiddleCenter,FontStyle.Bold);
         }
 

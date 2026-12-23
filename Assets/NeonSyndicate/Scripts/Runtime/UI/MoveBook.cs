@@ -45,7 +45,7 @@ namespace NeonSyndicate
         {
             Load();
             HudOverlays.Register("move book", DrawCard);
-            MenuPages.Register(new MenuPage { Title = "MOVES", Order = 4, Draw = DrawPage });
+            MenuPages.Register(new MenuPage { Title = "MOVES", Order = 2, Draw = DrawPage });
         }
 
         /// <summary>Lists a move. Keys and pad are plain button names ("Hold left mouse", "RT"); text says what it does in one or two short sentences.</summary>
@@ -111,7 +111,27 @@ namespace NeonSyndicate
         /// <summary>The button text for the device used last.</summary>
         public static string Buttons(Move m)
         {
-            return Pad.Connected && Pad.LastUsed && m.Pad.Length > 0 ? m.Pad : m.Keys;
+            return Pad.Connected && Pad.LastUsed && m.Pad.Length > 0 ? PadNames(m.Pad) : m.Keys;
+        }
+
+        private static readonly string[] Plain = { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "L3", "R3" };
+        private static readonly PadButton[] Real =
+        {
+            PadButton.South, PadButton.East, PadButton.West, PadButton.North, PadButton.LB, PadButton.RB, PadButton.LT, PadButton.RT, PadButton.L3, PadButton.R3
+        };
+
+        /// <summary>The pad text with every button named the way the connected pad names it.</summary>
+        private static string PadNames(string text)
+        {
+            string[] words = text.Split(' ');
+            for (int i = 0; i < words.Length; i++)
+            {
+                string w = words[i], tail = "";
+                if (w.EndsWith(",", StringComparison.Ordinal)) { tail = ","; w = w.Substring(0, w.Length - 1); }
+                int k = Array.IndexOf(Plain, w);
+                if (k >= 0) words[i] = Pad.Tag(Real[k]) + tail;
+            }
+            return string.Join(" ", words);
         }
 
         private static void DrawCard(float w, float h)
@@ -131,7 +151,7 @@ namespace NeonSyndicate
                 _cardAt = now;
             }
             float t = now - _cardAt, a = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((CardSeconds - t) / 0.35f);
-            Rect r = new Rect(w - 40f - 430f + (1f - Mathf.Clamp01(t / 0.25f)) * 40f, h * 0.36f, 430f, 132f);
+            Rect r = new Rect(w - 40f - 430f + (1f - Mathf.Clamp01(t / 0.25f)) * 40f, h * 0.56f, 430f, 132f);
             UIKit.Rect(r, new Color(0.02f, 0.03f, 0.05f, 0.82f * a));
             UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(0.62f, 0.36f, 1f, a));
             UIKit.Text(new Rect(r.x + 18f, r.y + 8f, r.width - 28f, 20f), "NEW MOVE", 15, new Color(0.75f, 0.62f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);
@@ -164,7 +184,7 @@ namespace NeonSyndicate
                     UIKit.Text(new Rect(14f, y + 4f, 330f, 24f), m.Title, 19, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
                     UIKit.Text(new Rect(14f, y + 28f, 330f, 24f), Known(m.Id) ? "learned" : "not used yet", 14, new Color(0.62f, 0.68f, 0.76f), TextAnchor.UpperLeft);
                     UIKit.Text(new Rect(350f, y + 4f, 330f, 24f), m.Keys, 16, UIKit.Gold, TextAnchor.UpperLeft);
-                    UIKit.Text(new Rect(350f, y + 28f, 330f, 24f), m.Pad, 16, new Color(0.6f, 0.9f, 1f), TextAnchor.UpperLeft);
+                    UIKit.Text(new Rect(350f, y + 28f, 330f, 24f), Pad.Connected ? PadNames(m.Pad) : m.Pad, 16, new Color(0.6f, 0.9f, 1f), TextAnchor.UpperLeft);
                     UIKit.Text(new Rect(700f, y + 4f, width - 714f, rowHeight - 10f), m.Text, 16, new Color(0.86f, 0.89f, 0.94f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 }
                 y += rowHeight;

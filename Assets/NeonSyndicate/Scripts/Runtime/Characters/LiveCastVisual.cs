@@ -38,6 +38,8 @@ namespace NeonSyndicate
         private MaterialPropertyBlock _block;
         private int _glowId, _flashId, _emissionId;
         private float _sentGlow = -1f, _sentFlash = -1f;
+        /// <summary>How much of a hit's flash the new bodies show (a warm lift, not a white figure).</summary>
+        public static float HitGlow { get { return LookMats.On ? 0.13f : 1f; } }
         private MeshRenderer[] _costume;
         private bool[] _costumeForcedPrior;
         private CadenceLoanH8S _cadence;
@@ -299,6 +301,7 @@ namespace NeonSyndicate
         /// </summary>
         private void CopyProperties()
         {
+            // The new cloth and skin answer to light by themselves: a full-strength flash would turn a whole body white.
             if (_body == null) return;
             _body.GetPropertyBlock(_block);
             float glow = _block.GetFloat(_glowId), flash = _block.GetFloat(_flashId);
@@ -324,7 +327,7 @@ namespace NeonSyndicate
                         _block.SetColor(_colorId, _tints[start + m]);
                         _block.SetColor(_baseColorId, _tints[start + m]);
                     }
-                    _block.SetColor(_emissionId, MalikReviewH6.SurfaceEmission(_emission[start + m], glow, flash));
+                    _block.SetColor(_emissionId, MalikReviewH6.SurfaceEmission(_emission[start + m], glow, flash * HitGlow));
                     renderer.SetPropertyBlock(_block, m);
                 }
             }

@@ -325,12 +325,15 @@ namespace NeonSyndicate
                 if (!physicalBlade04N.HasValue && move.Arc < 300f && dist > 0.3f + c.BodyRadius && Vector3.Angle(fwd, to) > move.Arc * 0.5f + Mathf.Atan2(c.BodyRadius, Mathf.Max(0.5f, dist)) * Mathf.Rad2Deg) continue;
                 if (Physics.Linecast(origin, c.ChestPosition, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
                 Vector3 contactPoint04N=c.ChestPosition;
+                // People carry no body size of their own (0 and 0): without one a blade only met their shins.
+                float bodyTall = c.BodyHeight > 0.01f ? c.BodyHeight : MeleeComboRules.PersonHeight * (c.Rig != null ? Mathf.Clamp(c.Rig.Scale, 0.5f, 1.6f) : 1f);
+                float bodyWide = c.BodyRadius > 0.01f ? c.BodyRadius : MeleeComboRules.PersonRadius;
                 if(physicalBlade04N.HasValue)
                 {
-                    Vector3 low=c.transform.position+Vector3.up*Mathf.Min(.35f,c.BodyHeight*.25f);
-                    Vector3 high=c.transform.position+Vector3.up*Mathf.Max(.4f,c.BodyHeight-.25f);
+                    Vector3 low=c.transform.position+Vector3.up*Mathf.Min(.35f,bodyTall*.25f);
+                    Vector3 high=c.transform.position+Vector3.up*Mathf.Max(.4f,bodyTall-.25f);
                     Vector3 hilt,contact;
-                    if(!physicalBlade04N.Value.Contact(low,high,c.BodyRadius,out hilt,out contact))continue;
+                    if(!physicalBlade04N.Value.Contact(low,high,bodyWide,out hilt,out contact))continue;
                     Vector3 blade=contact-hilt;
                     if(Physics.CheckSphere(hilt,.05f,Layers.WorldMask,QueryTriggerInteraction.Ignore) || Physics.Linecast(origin,hilt,Layers.WorldMask,QueryTriggerInteraction.Ignore) ||
                         blade.sqrMagnitude>.0001f && Physics.SphereCast(hilt,.05f,blade.normalized,out RaycastHit obstruction04N,blade.magnitude,Layers.WorldMask,QueryTriggerInteraction.Ignore))continue;
@@ -339,10 +342,10 @@ namespace NeonSyndicate
                 else if (swept)
                 {
                     Quaternion inv = QMath.AY(-t.eulerAngles.y);
-                    Vector3 low = inv*(c.transform.position+Vector3.up*Mathf.Min(.35f,c.BodyHeight*.25f)-t.position);
-                    Vector3 high = inv*(c.transform.position+Vector3.up*Mathf.Max(.4f,c.BodyHeight-.25f)-t.position);
+                    Vector3 low = inv*(c.transform.position+Vector3.up*Mathf.Min(.35f,bodyTall*.25f)-t.position);
+                    Vector3 high = inv*(c.transform.position+Vector3.up*Mathf.Max(.4f,bodyTall-.25f)-t.position);
                     Vector3 localHilt,localContact;
-                    if (!MeleeContact04H.Contact04I(weapon,move,activeFrom,activeTo,mirror,low,high,c.BodyRadius,out localHilt,out localContact)) continue;
+                    if (!MeleeContact04H.Contact04I(weapon,move,activeFrom,activeTo,mirror,low,high,bodyWide,out localHilt,out localContact)) continue;
                     Quaternion facing=QMath.AY(t.eulerAngles.y);
                     Vector3 hilt=t.position+facing*localHilt,contact=t.position+facing*localContact;
                     // A clear chest ray alone cannot prove the off-centre weapon corridor is clear.
@@ -352,7 +355,7 @@ namespace NeonSyndicate
                     if(blade.sqrMagnitude>.0001f && Physics.SphereCast(hilt,.065f,blade.normalized,out RaycastHit bladeBlock,
                         blade.magnitude,Layers.WorldMask,QueryTriggerInteraction.Ignore)) continue;
                     // Check the contact corridor as well as the chest ray. A narrow wall must stop a blade.
-                    Vector3 nearest = c.transform.position + Vector3.up*Mathf.Clamp(origin.y-c.transform.position.y,.25f,c.BodyHeight);
+                    Vector3 nearest = c.transform.position + Vector3.up*Mathf.Clamp(origin.y-c.transform.position.y,.25f,bodyTall);
                     if (Physics.SphereCast(origin,.075f,nearest-origin,out RaycastHit block,
                         Vector3.Distance(origin,nearest),Layers.WorldMask,QueryTriggerInteraction.Ignore)) continue;
                 }
@@ -363,6 +366,8 @@ namespace NeonSyndicate
                 if (na != null && na.CityActor04F == null && !c.IsPlayer && c.Team != null && attacker.Team != null && c.Team.Team == attacker.Team.Team) continue;
                 if (alreadyHit != null) alreadyHit.Add(c);
                 Vector3 dir = dist > 0.05f ? to / dist : fwd;
+                // The player's blows push the way the weapon travels, so bodies fall the way they were hit.
+                if (attacker.IsPlayer) dir = MeleeComboRules.HitDirection(dir, move.Anim, mirror);
                 DamageInfo info = DamageInfo.Make(baseDamage * move.Damage * multiplier, contactPoint04N, dir, attacker.gameObject, DamageType.Melee);
                 info.Force = move.Force;
                 info.WeaponId = (int)weapon;

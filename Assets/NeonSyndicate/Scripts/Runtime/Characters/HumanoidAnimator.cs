@@ -243,6 +243,7 @@ namespace NeonSyndicate
             p.Backstep = Backstep;
             p.StaggerT = StaggerT;
             p.StaggerSide = StaggerSide;
+            ImpactInput(ref p);
             p.DrinkT = DrinkT;
             p.ParryT = ParryT;
             p.SwingT = AttackT >= 0f ? -1f : MeleeT;

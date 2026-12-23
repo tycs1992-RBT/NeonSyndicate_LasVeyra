@@ -43,6 +43,12 @@ namespace NeonSyndicate
         public Vector3 DodgeDir;
         public bool Backstep;
         public float StaggerT, StaggerSide;
+        /// <summary>The way the last blow pushes, root space (zero for the plain stagger), and how hard (from 1.4 on: dazed).</summary>
+        public Vector3 StaggerDir;
+        public float StaggerPower;
+        /// <summary>A short jolt on top of any pose: direction in root space and strength 0..1.2.</summary>
+        public Vector3 FlinchDir;
+        public float FlinchPower;
         public float DrinkT;
         public float ParryT;
         /// <summary>Older weapon-controller swings (punch or bat) and grenade throws, 0..1 or negative when idle.</summary>
@@ -570,7 +576,12 @@ namespace NeonSyndicate
             if (p.ThrowT >= 0f) Throw(ref b, p.ThrowT);
             if (p.ParryT >= 0f) Parry(ref p, ref b, p.ParryT);
             if (p.DrinkT >= 0f) Drink(ref b, p.DrinkT);
-            if (p.StaggerT >= 0f) Stagger(ref b, p.StaggerT, p.StaggerSide);
+            if (p.StaggerT >= 0f)
+            {
+                if (p.StaggerPower > 0.01f) Reel(ref p, ref b, p.StaggerT);
+                else Stagger(ref b, p.StaggerT, p.StaggerSide);
+            }
+            else if (p.FlinchPower > 0.01f) FlinchJolt(ref p, ref b);
             if (p.DodgeT >= 0f)
             {
                 if (p.Backstep) Backstep(ref b, p.DodgeT);
@@ -1254,6 +1265,9 @@ namespace NeonSyndicate
             Vector3 guardL = V(-0.1f, 1.48f, 0.22f), guardLPole = V(-0.4f, -1f, -0.2f);
             switch (anim)
             {
+                case MeleeAnim.RisingSlash:
+                    RisingKeys(out k1, out k2, out k3);
+                    return;
                 case MeleeAnim.Jab:
                     k1 = KL(K(8f, 6f, 4f, 0.03f, 0f, 0f, V(0.16f, 1.4f, 0.16f), V(0.4f, -1f, -0.4f), z0, z0), guardL, guardLPole);
                     k2 = KL(K(-10f, -14f, 6f, 0.03f, 0.08f, 0f, V(0.05f, 1.46f, 0.7f), V(1f, -0.6f, -0.4f), z0, z0), V(-0.12f, 1.48f, 0.18f), guardLPole);
@@ -1406,6 +1420,11 @@ namespace NeonSyndicate
 
         private void Attack(ref PoseInput p, ref Body b, MeleeAnim anim, bool mirror, float t, float W, float A)
         {
+            if (anim == MeleeAnim.Kick)
+            {
+                KickPose(ref p, ref b, t, W, A);
+                return;
+            }
             Key k1, k2, k3;
             Keys(anim, out k1, out k2, out k3);
             if (p.TwoHanded)

@@ -209,7 +209,7 @@ Shader "NeonSyndicate/Crystal Drake URP"
                 half pearl = mask * scale.b * pow(1.0 - facing, 4.0) * 0.18;
                 surface.albedo *= lerp(half3(1, 1, 1), half3(0.80, 0.93, 1.0), pearl);
                 half rim = pow(1.0 - facing, 3.0);
-                surface.emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.85, 0.7);
+                surface.emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.72, 0.48) * (0.05 + 0.75 * rim);
 
                 half4 color = UniversalFragmentPBR(inputData, surface);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);

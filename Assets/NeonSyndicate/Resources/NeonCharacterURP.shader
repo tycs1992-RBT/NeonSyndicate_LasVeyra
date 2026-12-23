@@ -381,7 +381,7 @@ Shader "NeonSyndicate/Character URP"
 
                 // ---- glow, rim light and hit flash (emission, on top of the lighting like the surface shader's)
                 half rim = pow(1.0 - saturate(dot(viewDirWS, inputData.normalWS)), 3.0);
-                surface.emission = crystal + em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.85, 0.7);
+                surface.emission = crystal + em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.72, 0.48) * (0.05 + 0.75 * rim);
 
                 half4 color = UniversalFragmentPBR(inputData, surface);
 

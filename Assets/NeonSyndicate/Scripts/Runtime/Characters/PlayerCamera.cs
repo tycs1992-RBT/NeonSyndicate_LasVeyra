@@ -420,6 +420,7 @@ namespace NeonSyndicate
             }
             if (!aim) TravelFraming(p, ref wantDist, ref wantShoulder, ref wantFov);
             CoverFraming(p, aim, ref wantDist, ref wantShoulder, ref wantFov);
+            DuelFraming(p, aim, dt, ref wantDist, ref wantShoulder);
             // Local framing preserves the selected view, first-person option and all outdoor travel camera settings.
             if (Game.Inhabited != null && Game.Inhabited.isActiveAndEnabled && Game.Inhabited.IsOperational && Game.Inhabited.Inside)
             {
@@ -579,6 +580,7 @@ namespace NeonSyndicate
 
         private void ApplyShakeAndRecoil(float dt)
         {
+            ApplyKick();
             _recoilPitch = Mathf.Lerp(_recoilPitch, 0f, MathUtil.Damp(9f, dt));
             _recoilYaw = Mathf.Lerp(_recoilYaw, 0f, MathUtil.Damp(9f, dt));
             if (_trauma > 0.001f)

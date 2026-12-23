@@ -203,10 +203,11 @@ pets, story, world, closing checks. After any interruption: read this part, then
 |---|---|---|
 | 14:51 | Gear and gadgets (the item that was open) | Done: nine named sets (three rounds) and six gadgets (one round) are in the game, pictures GEAR/GEAR3_* opened |
 | 15:10 | The building in the way | Done: the hotel CINDER ROYALE on the Strip (185 m long, 134 m high) is out of the normal game. In its place: an open garden with five paths, a small round square with crystals, about 46 trees, benches, lanterns, and a small slots hall with the same name, door place and services. Switch: `OpenGroundR2.GiantStands` in `World/CityLayout.OpenGroundR2.cs`. Tests: 173 of 173 that touch the map |
+| 15:52 | Fighting | Done, played in Free Roam with fists, katana, maul and gun against people, a jackal and a golem (three rounds, pictures `Builds/Look/FIGHT`). Light hits chain into four different heavy endings, blows go to the enemy you push toward, a parry opens a counter hit, an enemy that lost its balance can be finished (E, pad Y, or a heavy hit). Every hit has a short pause, a camera kick, rumble, sound and sparks; bodies reel the way they were hit. Old bug fixed: blades never touched people. 76 of 76 tests that touch it |
 
 Notes of this run:
-- 14:15: the PC was switched off by its power button while files were being written (Windows log: Kernel-Power 41, no blue
-  screen). 28 files written in the last seconds were empty. All were made again or taken back from Git; Git and the four save
+- 14:15: the PC restarted by itself while files were being written (Windows log: Kernel-Power 41, then "A fatal hardware error
+  has occurred"; seven earlier sudden restarts since 2026-11-30). 28 files written in the last seconds were empty. All were made again or taken back from Git; Git and the four save
   files were not damaged.
 - The owner's saves were copied to `Builds/TylerSavesBackup_RUN2_20261223` before the run; `Builds/LookTools/saves.sh`
   compares them.

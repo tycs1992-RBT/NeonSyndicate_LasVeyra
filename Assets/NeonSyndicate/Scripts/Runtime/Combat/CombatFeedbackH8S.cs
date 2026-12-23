@@ -42,7 +42,9 @@ namespace NeonSyndicate
         /// </summary>
         public static void OnPlayerHit(CharacterBase target, DamageInfo info, float health, float armor, bool burst)
         {
-            if (target == null || target.Health == null || !IsFoe(target)) return;
+            if (target == null || target.Health == null) return;
+            MeleeImpact.OnHit(target, info, burst);
+            if (!IsFoe(target)) return;
             bool killed = !target.Health.IsAlive;
             KillTierH8S tier = HitWeightRulesH8S.KillTier(killed, IsElite(target), ResonanceSystem.IsBossLike(target));
             float now = Time.unscaledTime;

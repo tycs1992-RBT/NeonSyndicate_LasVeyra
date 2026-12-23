@@ -23,6 +23,11 @@ Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most
 | Aim a gun | Right mouse | LT (L2) |
 | Fire | Left mouse while aiming | RT (R2) |
 | Riposte a staggered or parried enemy | Light attack when RIPOSTE shows | RB (R1) |
+| End a combo: one, two or three light hits, then a heavy one (each count has its own ending) | Click one to three times, then hold | RB (R1) one to three times, then RT (R2) |
+| Counter hit after a parry | Right mouse just before the blow lands, then left mouse | LB (L1) just before the blow lands, then RB (R1) |
+| Finisher on an enemy that lost its balance (FINISH shows on it) | E, or a heavy attack | Y (Triangle), or RT (R2) |
+| Choose who the next blow goes to (it also closes the gap) | Movement keys while you strike | Left stick while you strike |
+| Every special move with its buttons | Pause > MOVES | Pause > MOVES |
 | Lock on, switch target | Middle mouse or Z (mouse movement switches) | R3, then flick the right stick |
 | Drink a Shard Tonic (heal) | Q | X (Square) |
 | Reload | R | Tap D-pad down |
