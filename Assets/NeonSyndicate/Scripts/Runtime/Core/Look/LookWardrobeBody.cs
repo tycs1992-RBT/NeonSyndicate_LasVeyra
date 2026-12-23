@@ -15,6 +15,14 @@ namespace NeonSyndicate
         internal Dictionary<string, SkinnedMeshRenderer> Skins;
         internal Matrix4x4[] Bind;
         internal LookWardrobe.Outfit Worn;
+        /// <summary>The new head, or null when this body keeps its old one.</summary>
+        internal SkinnedMeshRenderer Face;
+        /// <summary>The name of the outfit that is worn now.</summary>
+        internal string Outfit = "";
+        /// <summary>The meshes and skin materials the body came with.</summary>
+        internal readonly Dictionary<string, Mesh> First = new Dictionary<string, Mesh>();
+        internal readonly Dictionary<string, Material> Flesh = new Dictionary<string, Material>();
+        private Mesh[] _heads;
         private int _level, _tick;
 
         internal void Wear(LookWardrobe.Outfit outfit)
@@ -22,6 +30,12 @@ namespace NeonSyndicate
             Worn = outfit;
             _level = 0;
             if (Clothes != null) Clothes.sharedMesh = outfit.Levels[0];
+        }
+
+        internal void Head(Mesh[] levels)
+        {
+            _heads = levels;
+            if (Face != null) Face.sharedMesh = levels[Mathf.Min(_level, levels.Length - 1)];
         }
 
         private void Update()
@@ -33,6 +47,7 @@ namespace NeonSyndicate
             if (level == _level) return;
             _level = level;
             Clothes.sharedMesh = Worn.Levels[level];
+            if (Face != null && _heads != null && _heads.Length > level) Face.sharedMesh = _heads[level];
         }
 
         private void OnDestroy()

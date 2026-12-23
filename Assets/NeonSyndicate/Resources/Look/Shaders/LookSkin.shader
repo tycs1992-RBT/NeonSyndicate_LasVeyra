@@ -13,12 +13,14 @@ Shader "NeonSyndicate/Look Skin"
         _Pores("Pore repeats over the map", Float) = 26
         _Lift("Lift", Float) = 1.22
         _Smoothness("Sheen", Float) = 0.46
+        _Tone("Own tone (w: use it and forget the tint)", Vector) = (1,1,1,0)
+        _Face("Made as a face: vertex colours carry shade and eyes", Float) = 0
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseMap_ST, _BaseColor, _EmissionColor;
-    float _BumpScale, _Pores, _Lift, _Smoothness;
+    float4 _BaseMap_ST, _BaseColor, _EmissionColor, _Tone;
+    float _BumpScale, _Pores, _Lift, _Smoothness, _Face;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -45,8 +47,8 @@ Shader "NeonSyndicate/Look Skin"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_PoreN); SAMPLER(sampler_PoreN);
-            struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; };
-            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float4 tw:TEXCOORD2; float2 uv:TEXCOORD3; float fog:TEXCOORD4; };
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; float4 c:COLOR; };
+            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float4 tw:TEXCOORD2; float2 uv:TEXCOORD3; float fog:TEXCOORD4; float4 c:COLOR; };
             V Vert(A i)
             {
                 V o;
@@ -55,26 +57,39 @@ Shader "NeonSyndicate/Look Skin"
                 o.nw = TransformObjectToWorldNormal(i.n);
                 o.tw = float4(TransformObjectToWorldDir(i.t.xyz), i.t.w * GetOddNegativeScale());
                 o.uv = i.uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
+                o.c = _Face > 0.5 ? i.c : float4(1, 0, 0, 1);
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
             half4 Frag(V i):SV_Target
             {
-                float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * lerp(_BaseColor.rgb, 1.0, _Tone.w) * _Tone.rgb;
+                float eye = i.c.g, shade = i.c.r;
+                // The new heads are photographed skin: a calmer, darker read keeps them from shining out of the street in the sun.
+                base = lerp(base, lerp(dot(base, float3(0.3, 0.6, 0.1)).xxx, base, 0.88) * lerp(0.70, 0.92, eye), _Tone.w);
                 float3 n = normalize(i.nw), t = normalize(i.tw.xyz + float3(1e-5, 0, 0)), b = cross(n, t) * i.tw.w;
                 float3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 float near = saturate(1.6 - length(i.ws - _WorldSpaceCameraPos) * 0.22);
                 float3 pore = UnpackNormalScale(SAMPLE_TEXTURE2D(_PoreN, sampler_PoreN, i.uv * _Pores), 0.38 * near);
+                pore.xy *= 1.0 - eye;
                 nt = normalize(float3(nt.xy + pore.xy, nt.z));
+                if (_Face > 0.5)
+                {
+                    // The picture carries wrinkles, lip lines and brows: its light and dark become a fine relief.
+                    float3 k = float3(0.3, 0.6, 0.1);
+                    float h = dot(base, k), hx = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(0.0012, 0)).rgb * _Tone.rgb, k), hy = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(0, 0.0012)).rgb * _Tone.rgb, k);
+                    nt = normalize(float3(nt.xy - clamp(float2(hx - h, hy - h) / max(h, 0.04), -0.6, 0.6) * 1.5 * near * (1.0 - eye), nt.z));
+                }
                 float3 nn = normalize(t * nt.x + b * nt.y + n * nt.z), v = GetWorldSpaceNormalizeViewDir(i.ws);
                 float wet = _LookWeather.x * (1.0 - _LookInside), ndv = saturate(dot(nn, v));
                 LookSurfaceData s = (LookSurfaceData)0;
                 // Dark painted maps lose their shape in shade: lift the low end, keep the light end.
                 float lum = dot(base, float3(0.3, 0.6, 0.1));
-                s.col = saturate(base * lerp(_Lift * 1.28, 1.0, saturate(lum * 2.6)));
+                s.col = saturate(base * lerp(lerp(_Lift * 1.28, 1.0, saturate(lum * 2.6)), 0.92, eye));
                 s.n = nn;
                 s.smooth = saturate(_Smoothness + 0.10 * (1.0 - ndv) + 0.24 * wet - (pore.x + pore.y) * 0.25);
-                s.ao = 1.0;
+                s.smooth = lerp(s.smooth, 0.93, eye);
+                s.ao = shade;
                 s.height = 0.5;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float nl = dot(normalize(lerp(nn, n, 0.6)), sun.direction), wrap = saturate((nl + 0.5) / 1.5);
@@ -87,7 +102,7 @@ Shader "NeonSyndicate/Look Skin"
                 float3 ground = SampleSH(float3(0, 1, 0)) * float3(0.62, 0.56, 0.48);
                 extra += s.col * ground * (0.34 + 0.30 * saturate(dot(nn, normalize(v + float3(0, -0.25, 0)))));
                 extra += (s.col * 0.8 + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 0.9;
-                s.emission = extra + _EmissionColor.rgb;
+                s.emission = extra * lerp(1.0, 0.35, eye) * lerp(0.35, 1.0, shade) + _EmissionColor.rgb;
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

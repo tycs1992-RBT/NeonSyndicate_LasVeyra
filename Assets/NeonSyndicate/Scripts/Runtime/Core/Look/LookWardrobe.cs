@@ -49,14 +49,14 @@ namespace NeonSyndicate
         // Dyes as picture colours: muted plant dyes for the big pieces, livelier ones for scarves and sashes.
         private static readonly Color[] Mains =
         {
-            Rgb(0.17f, 0.31f, 0.31f), Rgb(0.28f, 0.32f, 0.20f), Rgb(0.43f, 0.22f, 0.14f), Rgb(0.19f, 0.22f, 0.38f), Rgb(0.33f, 0.18f, 0.29f), Rgb(0.51f, 0.38f, 0.18f),
-            Rgb(0.30f, 0.33f, 0.37f), Rgb(0.60f, 0.54f, 0.43f), Rgb(0.34f, 0.25f, 0.17f), Rgb(0.38f, 0.43f, 0.34f), Rgb(0.38f, 0.13f, 0.15f), Rgb(0.20f, 0.20f, 0.21f),
+            Rgb(0.33f, 0.27f, 0.20f), Rgb(0.30f, 0.32f, 0.22f), Rgb(0.20f, 0.24f, 0.33f), Rgb(0.24f, 0.24f, 0.25f), Rgb(0.33f, 0.21f, 0.27f), Rgb(0.45f, 0.37f, 0.26f),
+            Rgb(0.30f, 0.34f, 0.37f), Rgb(0.55f, 0.50f, 0.41f), Rgb(0.37f, 0.25f, 0.18f), Rgb(0.36f, 0.39f, 0.33f), Rgb(0.32f, 0.17f, 0.16f), Rgb(0.23f, 0.29f, 0.29f),
         };
-        private static readonly Color[] Brights = { Rgb(0.56f, 0.21f, 0.12f), Rgb(0.17f, 0.35f, 0.56f), Rgb(0.61f, 0.46f, 0.17f), Rgb(0.22f, 0.43f, 0.35f), Rgb(0.47f, 0.17f, 0.31f), Rgb(0.67f, 0.63f, 0.55f) };
-        private static readonly Color[] Linens = { Rgb(0.68f, 0.63f, 0.53f), Rgb(0.54f, 0.50f, 0.43f), Rgb(0.43f, 0.47f, 0.49f) };
-        private static readonly Color[] Trousers = { Rgb(0.23f, 0.23f, 0.25f), Rgb(0.31f, 0.26f, 0.20f), Rgb(0.19f, 0.22f, 0.30f), Rgb(0.26f, 0.28f, 0.23f) };
-        private static readonly Color[] Coats = { Rgb(0.26f, 0.23f, 0.19f), Rgb(0.20f, 0.23f, 0.26f), Rgb(0.30f, 0.25f, 0.18f), Rgb(0.22f, 0.18f, 0.22f) };
-        private static readonly Color[] Leathers = { Rgb(0.34f, 0.22f, 0.14f), Rgb(0.25f, 0.17f, 0.12f), Rgb(0.41f, 0.29f, 0.18f) };
+        private static readonly Color[] Brights = { Rgb(0.47f, 0.25f, 0.17f), Rgb(0.25f, 0.33f, 0.43f), Rgb(0.51f, 0.41f, 0.22f), Rgb(0.30f, 0.37f, 0.30f), Rgb(0.38f, 0.21f, 0.28f), Rgb(0.60f, 0.55f, 0.46f) };
+        private static readonly Color[] Linens = { Rgb(0.62f, 0.57f, 0.47f), Rgb(0.52f, 0.47f, 0.39f), Rgb(0.44f, 0.45f, 0.43f) };
+        private static readonly Color[] Trousers = { Rgb(0.24f, 0.23f, 0.22f), Rgb(0.32f, 0.26f, 0.19f), Rgb(0.21f, 0.23f, 0.28f), Rgb(0.28f, 0.27f, 0.20f) };
+        private static readonly Color[] Coats = { Rgb(0.29f, 0.24f, 0.18f), Rgb(0.20f, 0.23f, 0.29f), Rgb(0.33f, 0.27f, 0.19f), Rgb(0.24f, 0.21f, 0.22f) };
+        private static readonly Color[] Leathers = { Rgb(0.35f, 0.23f, 0.14f), Rgb(0.26f, 0.18f, 0.12f), Rgb(0.42f, 0.29f, 0.18f) };
 
         private static readonly Dictionary<string, Outfit> Outfits = new Dictionary<string, Outfit>(StringComparer.Ordinal);
         private static Texture2DArray _colours, _normals, _masks;
@@ -138,6 +138,8 @@ namespace NeonSyndicate
                 worn.Dyes = material;
                 worn.Skins = skins;
                 worn.Bind = reference.sharedMesh.bindposes;
+                foreach (KeyValuePair<string, SkinnedMeshRenderer> pair in skins) worn.First[pair.Key] = pair.Value.sharedMesh;
+                LookFaces.Prepare(worn, reference);
                 for (int i = 0; i < old.Count; i++) UnityEngine.Object.DestroyImmediate(old[i]);
                 Put(worn, body + "_" + first);
                 if (body == "malik") { Dye(worn, MalikDye); LookHair.Dress(visual); }
@@ -161,6 +163,7 @@ namespace NeonSyndicate
             string[] list = List(worn.Body, NpcRole.Civilian);
             Put(worn, worn.Body + "_" + list[seed % list.Length]);
             Dye(worn, slot => Townsfolk(slot, seed / 7, Rgb(0.16f, 0.10f, 0.07f)));
+            LookFaces.Put(worn, seed + 3);
         }
 
         /// <summary>Picks the outfit and the dyes of a crowd person from the role and the look. Works on fresh and reused bodies.</summary>
@@ -174,6 +177,7 @@ namespace NeonSyndicate
             Put(worn, worn.Body + "_" + list[seed % list.Length]);
             Color hair = LiveHairRules.Naturals[LiveHairRules.NaturalIndex(look)];
             Dye(worn, slot => Role(slot, role, seed / 3, hair, gang, hasGang, elite));
+            LookFaces.Put(worn, seed);
         }
 
         /// <summary>True when the outfit brings its own hair, hood, hat or helmet, so the old head pieces stay off.</summary>
@@ -228,6 +232,7 @@ namespace NeonSyndicate
             switch (slot)
             {
                 case "cloth": return Mains[seed % Mains.Length];
+                case "crystal": return Rgb(1.00f, 0.62f, 0.26f);
                 case "cloth2": return Mains[(seed + 5 + seed / 12 % 3) % Mains.Length];
                 case "vest": return Mains[(seed + 3) % Mains.Length];
                 case "scarf": return Brights[(seed / 2) % Brights.Length];
@@ -287,12 +292,19 @@ namespace NeonSyndicate
         {
             Outfit outfit = Load(id);
             if (outfit == null || outfit == worn.Worn) return;
-            if (outfit.Levels == null) Build(outfit, worn.Bind, id);
+            if (outfit.Levels == null) Build(outfit, worn.Bind, id, worn.Face != null);
+            worn.Outfit = id.Substring(id.IndexOf('_') + 1);
             foreach (KeyValuePair<string, SkinnedMeshRenderer> pair in worn.Skins)
             {
                 Mesh skin;
                 if (pair.Value == null) continue;
-                if (!outfit.Skins.TryGetValue(pair.Key, out skin)) { skin = Skin(outfit, pair.Key, pair.Value.sharedMesh, worn.Bind, id); outfit.Skins[pair.Key] = skin; }
+                if (!outfit.Skins.TryGetValue(pair.Key, out skin)) 
+                {
+                    skin = Skin(outfit, pair.Key, worn.First[pair.Key], worn.Bind, id);
+                    // A body with a new head loses the old painted one, its eyes and its brows.
+                    if (worn.Face != null) skin = LookFaces.Behead(skin != null ? skin : worn.First[pair.Key], pair.Value.bones) ?? skin;
+                    outfit.Skins[pair.Key] = skin;
+                }
                 if (skin != null) pair.Value.sharedMesh = skin;
             }
             worn.Wear(outfit);
@@ -410,8 +422,9 @@ namespace NeonSyndicate
 
         private static string Text(BinaryReader r) { return Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32())); }
 
-        private static void Build(Outfit outfit, Matrix4x4[] bind, string id)
+        private static void Build(Outfit outfit, Matrix4x4[] bind, string id, bool ownHair)
         {
+            int hair = ownHair ? Array.IndexOf(outfit.Slots, "hair") : -1;
             outfit.Levels = new Mesh[outfit.LevelAt.Length];
             for (int level = 0; level < outfit.Levels.Length; level++)
             {
@@ -442,7 +455,20 @@ namespace NeonSyndicate
                     mesh.SetUVs(2, normal);
                     mesh.boneWeights = weight;
                     mesh.bindposes = bind;
-                    mesh.triangles = Faces(r, faces);
+                    int[] all = Faces(r, faces);
+                    if (hair >= 0)
+                    {
+                        // The sewn cap of hair stays off: the new head grows its own.
+                        int kept = 0;
+                        for (int i = 0; i < all.Length; i += 3)
+                        {
+                            if (Mathf.Clamp((int)((colour[all[i]].b + 0.5f) / 25f), 0, 9) == hair) continue;
+                            all[kept] = all[i]; all[kept + 1] = all[i + 1]; all[kept + 2] = all[i + 2];
+                            kept += 3;
+                        }
+                        Array.Resize(ref all, kept);
+                    }
+                    mesh.triangles = all;
                     mesh.RecalculateBounds();
                     mesh.UploadMeshData(true);
                     outfit.Levels[level] = mesh;

@@ -8,13 +8,27 @@ Shader "NeonSyndicate/Look Hair"
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         _EmissionColor("Emission", Color) = (0,0,0,1)
         _Shine("Shine", Range(0,2)) = 1
+        _Tone("Own colour (w: use it, no picture)", Vector) = (1,1,1,0)
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseColor, _EmissionColor, _BaseMap_ST;
+    float4 _BaseColor, _EmissionColor, _BaseMap_ST, _Tone;
     float _Shine;
     CBUFFER_END
+    // A wide ribbon of a townsperson is many fine hairs: uv.x says how many, uv.y how far along. Close by, the gaps between
+    // the hairs open towards the tip. The player's own strands (no tone of their own) stay whole.
+    float LookFibre(float4 c, float2 uv, out float phase)
+    {
+        phase = (c.a * uv.x + frac(c.g * 37.31) + sin(uv.y * 95.0 + c.g * 61.0) * 0.16) * 6.2831853;
+        return 0.5 + 0.5 * sin(phase);
+    }
+    void LookThin(float4 c, float2 uv)
+    {
+        if (_Tone.w < 0.5) return;
+        float phase, hair = LookFibre(c, uv, phase), wide = 1.0 / max(fwidth(c.a) * uv.x, 1e-4);
+        clip(hair - saturate(wide * 0.5 - 0.6) * (0.10 + 0.55 * smoothstep(0.35, 1.0, c.r)) * saturate(uv.x - 1.5));
+    }
     ENDHLSL
     SubShader
     {
@@ -56,7 +70,9 @@ Shader "NeonSyndicate/Look Hair"
             float Band(float3 dir, float3 h, float power) { float th = dot(dir, h); return pow(sqrt(saturate(1.0 - th * th)), power) * saturate(1.0 - 0.6 * abs(th)); }
             half4 Frag(V i):SV_Target
             {
-                float id = i.c.g, along = i.c.r, ao = i.c.b, across = i.c.a;
+                LookThin(i.c, i.uv);
+                float id = i.c.g, along = i.c.r, ao = i.c.b, across = i.c.a, phase = 0;
+                bool own = _Tone.w > 0.5;
                 bool under = id < 0.01;
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws), dir = normalize(i.tw), n = normalize(i.nw);
                 n = normalize(n - dir * dot(n, dir) * 0.8);
@@ -64,18 +80,19 @@ Shader "NeonSyndicate/Look Hair"
                 float3 side = normalize(cross(n, dir));
                 float r1 = frac(id * 91.7), r2 = frac(id * 37.31 + 0.31), r3 = frac(id * 173.1 + 0.7);
                 // The painted map gives root and tip their colour; every strand has a tone of its own.
-                float3 col = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, i.uv, 3.0).rgb * _BaseColor.rgb;
+                float3 col = own ? _Tone.rgb : SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, i.uv, 3.0).rgb * _BaseColor.rgb;
                 float grain = LookNLod(float3(i.uv * float2(41.0, 1.3), id * 7.0)).r;
                 float hairs = under ? grain : 0.5 + 0.5 * sin((across * 2.0 + r2 + grain * 0.35) * 6.2831853);
-                col *= lerp(0.66, 1.30, r1) * (0.78 + 0.40 * hairs);
+                if (own) hairs = LookFibre(i.c, i.uv, phase);
+                col *= lerp(0.66, 1.30, r1) * (own ? 0.62 + 0.62 * hairs : 0.78 + 0.40 * hairs);
                 col = lerp(col, col * float3(1.10, 0.97, 0.82), r2 * 0.7);
                 col *= lerp(0.62, 1.0, saturate(along * 3.5 + 0.12));
                 if (under) col *= 0.60;
                 // Sun-warmed brown rather than copper.
-                col = lerp(dot(col, float3(0.30, 0.59, 0.11)).xxx * float3(1.06, 0.98, 0.88), col, 0.52) * 0.92;
+                col = lerp(dot(col, float3(0.30, 0.59, 0.11)).xxx * float3(1.06, 0.98, 0.88), col, own ? 1.0 : 0.52) * 0.92;
                 float wet = _LookWeather.x * (1.0 - _LookInside);
                 col *= lerp(1.0, 0.6, wet);
-                n = normalize(n + side * (across - 0.5) * 1.1);
+                n = normalize(n + side * (own ? cos(phase) * 0.55 + (across - 0.5) * 0.5 : (across - 0.5) * 1.1));
                 float shade = lerp(0.42, 1.0, ao);
                 LookSurfaceData s = (LookSurfaceData)0;
                 s.col = saturate(col * shade);
@@ -136,9 +153,12 @@ Shader "NeonSyndicate/Look Hair"
             ColorMask R
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex LookDepthVert
-            #pragma fragment LookDepthFrag
-            #include "LookPasses.hlsl"
+            #pragma vertex Vert
+            #pragma fragment Frag
+            struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; };
+            struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; float4 c:COLOR; };
+            V Vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = i.c; return o; }
+            half4 Frag(V i):SV_Target { LookThin(i.c, i.uv); return i.p.z; }
             ENDHLSL
         }
         Pass
@@ -147,9 +167,12 @@ Shader "NeonSyndicate/Look Hair"
             Tags { "LightMode"="DepthNormals" }
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex LookDepthNormalsVert
-            #pragma fragment LookDepthNormalsFrag
-            #include "LookPasses.hlsl"
+            #pragma vertex Vert
+            #pragma fragment Frag
+            struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; };
+            struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; float4 c:COLOR; };
+            V Vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = i.c; return o; }
+            half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target { LookThin(i.c, i.uv); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
             ENDHLSL
         }
     }

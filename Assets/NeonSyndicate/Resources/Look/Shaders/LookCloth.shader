@@ -91,6 +91,7 @@ Shader "NeonSyndicate/Look Cloth"
                 float4 s[10] = { _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9 };
                 dye = d[k]; set = s[k];
             }
+            float Crease(float3 p) { float c = 1.0 - abs(LookN(p).r); return c * c; }
             float Strand(float turn, float high) { return LookNLod(float3(turn * 3.0, high * 0.45, 0.31)).r * 0.62 + LookNLod(float3(turn * 8.0, high * 0.7, 0.73)).g * 0.5; }
             half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target
             {
@@ -143,8 +144,35 @@ Shader "NeonSyndicate/Look Cloth"
                     else col *= 1.0 + edge * 0.22;
                     if (kind < 2)
                     {
-                        float seam = abs(i.c.a * 0.05 - 0.0115);
-                        col *= 1.0 - 0.32 * (1.0 - smoothstep(0.0012, 0.0034, seam));
+                        // Worn cloth up close: creases that catch the light, threads thick enough to see, rubbed high spots,
+                        // grime at the hems and a line of stitches.
+                        float px = max(length(ddx(i.p0)), length(ddy(i.p0)));
+                        float3 cp = i.p0 * (kind == 1 ? 3.1 : 2.2) + big.gbr * 0.045 + own * 5.3;
+                        const float d = 0.020;
+                        float h0 = Crease(cp);
+                        float3 g = float3(Crease(cp + float3(d, 0, 0)), Crease(cp + float3(0, d, 0)), Crease(cp + float3(0, 0, d))) - h0;
+                        r0 = normalize(r0 - (g - n0 * dot(g, n0)) * (kind == 1 ? 1.0 : 1.7));
+                        col *= lerp(0.80, 1.10, h0);
+                        float2 u = (w.x > 0.5 ? i.p0.zy : w.y > 0.5 ? i.p0.xz : i.p0.xy);
+                        if (kind == 0)
+                        {
+                            float pitch = 0.0020 + set.x * 0.0045, seen = saturate(1.55 - px / (pitch * 0.42));
+                            float2 q = u * 6.2831853 / pitch, o = sin(q);
+                            float over = step(0.0, sin(q.x * 0.5) * sin(q.y * 0.5)), thread = lerp(o.x, o.y, over) * 0.5 + 0.5;
+                            float slub = LookN(float3(u.x * 2.4, u.y * 26.0, 0.37 + own)).r + LookN(float3(u.x * 26.0, u.y * 2.4, 0.71 + own)).g;
+                            col *= lerp(1.0, 0.66 + 0.56 * thread, seen) * (1.0 + 0.16 * slub);
+                            float2 tilt = float2(cos(q.x) * (1.0 - over), cos(q.y) * over) * 0.34 * seen;
+                            r0 = normalize(r0 + (w.x > 0.5 ? float3(0, tilt.y, tilt.x) : w.y > 0.5 ? float3(tilt.x, 0, tilt.y) : float3(tilt.x, tilt.y, 0)));
+                            smooth *= 0.85;
+                        }
+                        float rub = saturate(edge * 1.5 + saturate(h0 * 1.6 - 1.05) * 0.5) * saturate(0.45 + 0.7 * fine.b);
+                        col = lerp(col, dot(col, float3(0.3, 0.59, 0.11)) * float3(1.55, 1.48, 1.38) + 0.012, rub * (kind == 1 ? 0.42 : 0.30));
+                        float grime = saturate(1.05 - i.c.a * 1.25) * saturate(0.62 + 0.55 * big.g + 0.3 * fine.r) + saturate(big.b * 1.5 - 0.62) * 0.6;
+                        col = lerp(col, col * float3(0.56, 0.47, 0.38), saturate(grime) * 0.62);
+                        float seam = abs(i.c.a * 0.05 - 0.0115), line0 = 1.0 - smoothstep(0.0012, 0.0036, seam);
+                        col *= 1.0 - 0.42 * line0;
+                        float dash = step(0.42, frac(dot(i.p0, float3(1.0, 1.27, 0.83)) * 165.0));
+                        col = lerp(col, col * 2.1 + 0.02, dash * (1.0 - smoothstep(0.0006, 0.0014, seam)) * saturate(1.6 - px / 0.0010));
                     }
                 }
                 col *= (1.0 - 0.32 * dent) * lerp(0.5, 1.0, ao);

@@ -23,6 +23,9 @@ rng = np.random.default_rng(7)
 
 # ---------------------------------------------------------------- reading a body
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import undercloth
+
 
 def rstr(f):
     n = s = 0
@@ -681,6 +684,94 @@ def buttons(b, V, F, slot, x, z0, z1, k, r=.009, bone=None):
         h = t.ray_cast(Vector((x, -.7, z)), Vector((0, 1, 0)), 1.2)
         if h[0] is not None: b.wear(*stud(np.array(h[0]) + np.array(h[1]) * r * .3, np.array(h[1]), r), slot, layer=False, hemmed=False, own=bone or ('spine_03' if z > b.J['spine_03'][2] else 'spine_02' if z > b.J['spine_02'][2] else 'pelvis' if z < b.J['spine_01'][2] else 'spine_01'))
 
+# ---------------------------------------------------------------- working details
+
+UP = np.array([0, 0, 1.])
+
+
+def tube(C, r, n=6, close=False):
+    """A round cord along the points C; r is one radius or one for every point."""
+    C = np.asarray(C, float); k = len(C); r = np.broadcast_to(np.asarray(r, float), k); T = unit(np.roll(C, -1, 0) - np.roll(C, 1, 0)) if close else unit(np.gradient(C, axis=0)); u = unit(np.cross(T, [.31, .22, .92])); w = np.cross(T, u); th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    V = (C[:, None] + (np.cos(th)[None, :, None] * u[:, None] + np.sin(th)[None, :, None] * w[:, None]) * r[:, None, None]).reshape(-1, 3); m = k if close else k - 1
+    F = tris(np.array([(i * n + j, i * n + (j + 1) % n, ((i + 1) % k) * n + (j + 1) % n, ((i + 1) % k) * n + j) for i in range(m) for j in range(n)]))
+    if not close: F = np.concatenate([F, [(0, j + 1, j) for j in range(1, n - 1)], [((k - 1) * n, (k - 1) * n + j, (k - 1) * n + j + 1) for j in range(1, n - 1)]])
+    if ((V - np.repeat(C, n, 0)) * normals(V, F)).sum() < 0: F = F[:, ::-1]
+    return V, F
+
+
+def pack(*parts): return join(*[(np.asarray(v, float), tris(np.asarray(f))) for v, f in parts])
+
+
+def fix(b, m, slot, bone='pelvis'): b.wear(*m, slot, layer=False, hemmed=False, own=bone)
+
+
+def at_belt(P, D, a): ang = np.arctan2(D[:, 0], -D[:, 1]); i = int(np.argmin(np.abs(np.angle(np.exp(1j * (ang - a)))))); out = unit(D[i] * [1, 1, 0]); return i, P[i], out, np.cross(UP, out)
+
+
+def hammer(b, B, a, wood='leather', metal='metal'):
+    i, p, out, side = at_belt(*B, a); dn = unit(-UP + out * .10); h = p + out * .022 + UP * .030; fix(b, tube([h, h + dn * .13, h + dn * .28], [.0090, .0085, .0110], 8), wood); fix(b, pack(rbox(h + UP * .004, [side, out, UP], (.075, .036, .036), .005, 4), rbox(h + UP * .004 + side * .052, [side, out, UP], (.040, .026, .022), .006, 4)), metal)
+
+
+def tongs(b, B, a, metal='metal'):
+    i, p, out, side = at_belt(*B, a); dn = unit(-UP + out * .10); h = p + out * .020 + UP * .02
+    fix(b, pack(*[tube([h + side * s * .020, h + dn * .09 + side * s * .006, h + dn * .13 - side * s * .003, h + dn * .24 - side * s * .024, h + dn * .36 - side * s * .017], .0046, 6) for s in (-1, 1)], stud(h + dn * .12 + out * .006, out, .008)), metal)
+
+
+def rope(b, B, a, slot='linen'):
+    i, p, out, side = at_belt(*B, a); c = p + out * .018 - UP * .080; th = np.linspace(0, 2 * np.pi, 26, endpoint=False); A = []
+    for k in range(5): A.append(tube(c + np.outer(np.cos(th) * (.060 + .006 * (k % 2)), side) + np.outer(np.sin(th) * (.086 + .004 * k), UP) + np.outer(.0062 * k + .005 * np.sin(2 * th + k), out), .0060, 6, True))
+    for k in range(4): A.append(tube(c + UP * (.060 - .010 * k) + np.outer(np.cos(th[::2]) * .020, side) + np.outer(np.sin(th[::2]) * .026 + .014, out), .0058, 6, True))
+    A.append(tube([c + UP * .03 + out * .04, c - UP * .05 + out * .045 + side * .012, c - UP * .15 + out * .035 + side * .006], .0056, 6)); fix(b, pack(*A), slot)
+
+
+def lantern(b, B, a, metal='metal', glow='crystal'):
+    i, p, out, side = at_belt(*B, a); c = p + out * .050 - UP * .118; ax = [side, out, UP]; th = np.linspace(0, 2 * np.pi, 14, endpoint=False); A = [rbox(c + UP * z, ax, q, .003, 3) for z, q in ((-.047, (.068, .068, .011)), (.040, (.062, .062, .010)), (.052, (.036, .036, .018)))]
+    A += [tube([c + side * x + out * y - UP * .044, c + side * x + out * y + UP * .038], .0029, 5) for x in (-.027, .027) for y in (-.027, .027)]; A.append(tube(c + UP * .078 + np.outer(np.cos(th) * .018, side) + np.outer(np.sin(th) * .020, UP), .0023, 5, True)); fix(b, pack(*A), metal); fix(b, tube([c - UP * .041, c - UP * .02, c + UP * .015, c + UP * .036], [.016, .021, .020, .011], 10), glow)
+
+
+def satchel(b, B, a, slot, strap, metal, size=(.22, .175, .065), z=-.085):
+    i, p, out, side = at_belt(*B, a); m, st = pouch(*B, i, z, None, size); fix(b, m, slot); c = p + out * (size[2] + .001) + UP * z
+    for s in (-1, 1): fix(b, rbox(c + side * s * size[0] * .27 + UP * .012, [side, UP, out], (.017, size[1] * .78, .007), .002, 3), strap); fix(b, stud(c + side * s * size[0] * .27 - UP * size[1] * .20 + out * .004, out, .0075), metal)
+
+
+def book(b, B, a, cover='leather', pages='linen'):
+    i, p, out, side = at_belt(*B, a); c = p + out * .026 - UP * .100; ax = [side, UP, out]; fix(b, pack(rbox(c + out * .017, ax, (.128, .178, .006), .002, 3), rbox(c - out * .017, ax, (.128, .178, .006), .002, 3), rbox(c - side * .062, ax, (.007, .178, .038), .003, 3), rbox(c + UP * .09, ax, (.022, .10, .010), .003, 3)), cover); fix(b, rbox(c + side * .002, ax, (.118, .168, .030), .002, 3), pages)
+
+
+def laces(b, slot='linen', z0=.115, z1=.36, k=7, w=.017):
+    """Crossed laces up the front of both boots."""
+    for sd in 'lr':
+        a, c = b.J['foot_' + sd], b.J['calf_' + sd]; pts = {}; A = []
+        for i in range(k + 1):
+            z = z0 + (z1 - z0) * i / k; x = a[0] + (c[0] - a[0]) * np.clip((z - a[2]) / (c[2] - a[2]), 0, 1)
+            for s in (-1, 1):
+                hits = [h for h in (t.ray_cast(Vector((x + s * w, -.8, z)), Vector((0, 1, 0)), 1.2)[0] for t in b.layers + [b.bvh]) if h is not None]
+                if hits: pts[i, s] = np.array(min(hits, key=lambda h: h[1])) + [0, -.0025, 0]
+        for i in range(k):
+            for s in (-1, 1):
+                if (i, s) in pts and (i + 1, -s) in pts: p, q = pts[i, s], pts[i + 1, -s]; A.append(tube([p, (p + q) / 2 + [0, -.0035, 0], q], .0027, 5))
+        if A: fix(b, pack(*A), slot, 'calf_' + sd)
+
+
+def kneewraps(b, slot='linen', strap='leather'):
+    v, f = b.worn[0]
+    for sd in 'lr':
+        nm = ('thigh_' + sd, 'calf_' + sd, 'foot_' + sd); sx = np.sign(b.J['calf_' + sd][0]); only = [tree(keep(v, f, (v[:, 0] * sx > .004)[np.asarray(f)].all(1)))]
+        for i, t in enumerate((.86, .93, 1.0, 1.07, 1.14)): p, d = b.along(nm, t); V, F, _, _ = ring(b, only, p, unit(-d + np.array([.10 * (-1) ** i, .05, 0])), .046, .0042 + .0012 * (i % 2), n=56, reach=.22, wob=.004); b.wear(V, F, slot, layer=False, hemmed=False, soft=3)
+        for t in (.90, 1.10): p, d = b.along(nm, t); V, F, _, _ = ring(b, only, p, -d, .015, .0105, n=56, reach=.22); b.wear(V, F, strap, layer=False, hemmed=False, soft=3)
+
+
+def fringe(b, V, F, slot, n=120, length=.058, seed=3):
+    """Loose threads along the lower edge of a shawl made by mantle()."""
+    rng = np.random.default_rng(seed); N = normals(V, F); R, Q, M = V[-n:], V[-2 * n:-n], N[-n:]; A = []
+    for i in range(n - 1):
+        for u in (0., .5):
+            p = R[i] * (1 - u) + R[i + 1] * u; d = unit((R[i] - Q[i]) * (1 - u) + (R[i + 1] - Q[i + 1]) * u); no = M[i]; t = np.cross(d, no); L = length * rng.uniform(.75, 1.1); A.append(tube([p - d * .004 + no * .002, p + d * L * .5 + no * .005 + t * rng.normal(0, .003), p + d * L + no * .003 + t * rng.normal(0, .007)], [.0025, .0023, .0015], 3))
+    b.wear(*pack(*A), slot, layer=False, hemmed=False, soft=2)
+
+
+def band(b, V, F, z, h, slot, lift=.0045): patch(b, V, F, [((0, 0, z + h), (0, 0, 1), None), ((0, 0, z), (0, 0, -1), None)], slot, lift)
+
 # ---------------------------------------------------------------- outfits
 
 
@@ -787,18 +878,18 @@ def _j(b): return b.J['pelvis'][2], b.J['calf_l'][2], b.J['spine_03'][2]
 
 def worker(b):
     hip, knee, chest = _j(b); trousers(b, 'denim', .012, 1.28, .015, loose=.014, frames=24); boots(b, 'leather', 'leather2', 1.22, straps=(1.93,), vox=.013); top(b, 'linen', .014, 1.40, hip - .04, .015, frames=26, neck=.022, foldamp=.006)
-    V, F = top(b, 'vest', .021, .03, hip - .09, .014, vneck=(chest - .01, .10), frames=22, gap=.008, foldamp=0); buttons(b, V, F, 'metal', .02, hip + .02, chest - .04, 4); belt(b, 'leather2', 'metal', hip + .045, .046, bags=((-1.2, (.09, .11, .045)), (2.6, (.12, .09, .05)))); hair(b, 'bun' if b.fem else 'short', 3)
+    V, F = top(b, 'leather', .021, .03, hip - .09, .014, vneck=(chest - .01, .10), frames=22, gap=.008, foldamp=0); buttons(b, V, F, 'metal', .02, hip + .02, chest - .04, 4); B = belt(b, 'leather2', 'metal', hip + .045, .046, bags=((1.2, (.09, .11, .045)), (2.6, (.12, .09, .05)))); rope(b, B, -1.5); hammer(b, B, 1.9); laces(b); scarf(b, 'scarf', 1, .020, .10); hair(b, 'bun' if b.fem else 'short', 3)
 
 
 def trader(b):
     hip, knee, chest = _j(b); trousers(b, 'denim', .010, 1.5, .015, frames=20); boots(b, 'leather', 'leather2', 1.42, straps=(1.93,), vox=.013); top(b, 'linen', .008, .3, hip + .05, .015, frames=0, neck=.03)
     sk = b.skirt(hip + .17, knee + .04, .026, .075, 8, .016, 2); V, F = top(b, 'coat', .020, 1.90, knee + .05, .014, sk, .02, front=(.030, .070), frames=36, stiff=22, bend=2, gap=.007, arm_ease=.017, waistpin=hip + .05); cuffs(b, V, F, 'cloth2', 1.68); collar(b, 'cloth2', .06, .016, .40); buttons(b, V, F, 'metal', -.055, hip + .10, chest, 4)
-    belt(b, 'leather', 'metal', hip + .05, .044, bags=((1.3, (.10, .11, .05)),)); scarf(b, 'scarf', 1, .024, .24); hair(b, 'short', 5); hat(b, 'coat', 'leather2')
+    B = belt(b, 'leather', 'metal', hip + .05, .044, bags=((1.0, (.09, .10, .05)),)); satchel(b, B, -1.75, 'leather', 'leather2', 'metal'); baldric(b, 'leather2', 'metal', 1, .034); scarf(b, 'scarf', 1, .024, .24); hair(b, 'short', 5); hat(b, 'coat', 'leather2')
 
 
 def robe(b):
     hip, knee, chest = _j(b); boots(b, 'leather', 'leather', 1.6, straps=(), cuff=False, vox=.014); sk = b.skirt(hip + .17, .10, .030, .13, 13, .022, 4); V, F = top(b, 'cloth', .020, 1.88, .11, .0155, sk, .02, frames=36, stiff=14, bend=.8, gap=.008, wide=.050, waistpin=hip + .07); cuffs(b, V, F, 'cloth2', 1.72); patch(b, V, F, [((0, 0, .20), (0, 0, 1), None)], 'cloth2', .003)
-    sash(b, 'scarf', hip + .07); mantle(b, 'cloth2', .19, .13); baldric(b, 'leather', 'metal', -1, .034); scarf(b, 'cloth2', 1, .026, 0); shell(b, 'cloth2', 'hood', .018, taper=False, hemmed=True, back=.020, high=.006)
+    sash(b, 'scarf', hip + .07); B = belt(b, 'leather', 'metal', hip + .015, .030, bags=()); satchel(b, B, 1.5, 'leather', 'leather', 'metal'); book(b, B, -1.4); mantle(b, 'cloth2', .19, .13); baldric(b, 'leather', 'metal', -1, .034); scarf(b, 'cloth2', 1, .026, 0); shell(b, 'cloth2', 'hood', .018, taper=False, hemmed=True, back=.020, high=.006)
 
 
 def guard(b):
@@ -814,21 +905,21 @@ def raider(b):
 
 def dress(b):
     hip, knee, chest = _j(b); boots(b, 'leather', 'leather', 1.6, straps=(), cuff=False, vox=.014); top(b, 'linen', .010, 1.84, hip + .05, .014, frames=24, neck=.022, wide=.014, foldamp=.006); sk = b.skirt(hip + .15, .09, .022, .17, 15, .026, 3); V, F = top(b, 'cloth', .015, .46, .10, .0155, sk, .0, vneck=(chest + .04, .085), frames=36, stiff=12, bend=.7, gap=.007, waistpin=hip + .08); patch(b, V, F, [((0, 0, .17), (0, 0, 1), None)], 'cloth2', .003)
-    top(b, 'leather', .021, .0, hip + .045, .013, vneck=(chest - .075, .16), frames=0, gap=.006, foldamp=0); belt(b, 'leather2', 'metal', hip + .06, .030, bags=((1.3, (.085, .10, .045)),)); scarf(b, 'scarf', 1, .022, .20); hair(b, 'bun', 2)
+    top(b, 'leather', .021, .0, hip + .045, .013, vneck=(chest - .075, .16), frames=0, gap=.006, foldamp=0); panel(b, 'linen', -.15, .15, hip + .075, knee - .10, .008, nx=17, flare=.30, ripple=.007); belt(b, 'leather2', 'metal', hip + .06, .030, bags=((1.2, (.085, .10, .045)), (-1.1, (.10, .12, .05)), (-1.9, (.07, .09, .04)))); V, F = mantle(b, 'scarf', .13, .13); fringe(b, V, F, 'scarf'); shell(b, 'scarf', 'wrap', .012, taper=False, hemmed=True, back=.010); hair(b, 'bun', 2)
 
 
 def artisan(b):
     hip, knee, chest = _j(b); trousers(b, 'denim', .010, 1.27, .014, frames=22); boots(b, 'leather', 'leather2', 1.14, vox=.013); top(b, 'linen', .013, 1.42, hip - .05, .0145, frames=26, neck=.020, foldamp=.006); top(b, 'cloth', .018, .03, hip + .02, .013, vneck=(chest - .01, .11), frames=0, gap=.007, foldamp=0)
-    panel(b, 'leather2', -.13, .13, chest - .02, knee + .06, .008, nx=17, flare=.25, ripple=.005); belt(b, 'leather', 'metal', hip + .06, .046, bags=((-1.2, (.09, .11, .045)), (1.3, (.08, .09, .04)))); hair(b, 'long' if b.fem else 'short', 4); c, zt = skull(b); R, G, _, _ = ring(b, b.headlayers, np.array([0, c[1], zt - .050]), [0, .34, 1.], .032, .003, n=72, reach=.3); b.wear(R, G, 'scarf', layer=False, hemmed=False, own='Head')
+    panel(b, 'leather2', -.13, .13, chest - .02, knee + .06, .008, nx=17, flare=.25, ripple=.005); B = belt(b, 'leather', 'metal', hip + .06, .046, bags=((1.45, (.08, .09, .04)), (2.5, (.11, .09, .05)))); hammer(b, B, -1.25); tongs(b, B, -1.75); bracers(b, 'leather', 'metal'); hair(b, 'long' if b.fem else 'short', 4); c, zt = skull(b); R, G, _, _ = ring(b, b.headlayers, np.array([0, c[1], zt - .050]), [0, .34, 1.], .032, .003, n=72, reach=.3); b.wear(R, G, 'scarf', layer=False, hemmed=False, own='Head')
 
 
 def traveler(b):
     hip, knee, chest = _j(b); trousers(b, 'denim', .009, 1.24, .014, frames=20); boots(b, 'leather', 'leather2', 1.10, vox=.013); sk = b.skirt(hip + .16, knee + .13, .024, .085, 9, .018, 9); V, F = top(b, 'coat', .017, 1.88, knee + .14, .014, sk, .02, front=(.018, .070), vent=hip - .04, frames=34, stiff=18, bend=1.4, gap=.007, waistpin=hip + .07); cuffs(b, V, F, 'cloth2', 1.66); patch(b, V, F, [((0, 0, b.J['upperarm_l'][2] - .06), (0, 0, -1), None)] + b.sleeve(.34), 'cloth2', .0035)
-    belt(b, 'leather2', 'metal', hip + .07, .046, bags=((-1.2, (.085, .10, .045)),)); baldric(b, 'leather2', 'metal', 1, .036); scarf(b, 'scarf', 2, .025, .26); gloves(b, 'leather2'); hair(b, 'swept', 6)
+    B = belt(b, 'leather2', 'metal', hip + .07, .046, bags=((-1.2, (.085, .10, .045)), (2.4, (.11, .09, .05)))); lantern(b, B, 1.45); kneewraps(b); laces(b); baldric(b, 'leather2', 'metal', 1, .036); scarf(b, 'scarf', 2, .025, .26); gloves(b, 'leather2'); hair(b, 'swept', 6)
 
 
 def gown(b):
-    hip, knee, chest = _j(b); boots(b, 'leather', 'leather', 1.6, straps=(), cuff=False, vox=.014); sk = b.skirt(hip + .17, .08, .024, .15, 14, .024, 11); V, F = top(b, 'cloth', .016, 1.80, .09, .0155, sk, .015, frames=36, stiff=12, bend=.7, gap=.007, wide=.060, waistpin=hip + .09); cuffs(b, V, F, 'cloth2', 1.62); patch(b, V, F, [((0, 0, .18), (0, 0, 1), None)], 'cloth2', .003); sash(b, 'scarf', hip + .09, .085)
+    hip, knee, chest = _j(b); boots(b, 'leather', 'leather', 1.6, straps=(), cuff=False, vox=.014); sk = b.skirt(hip + .17, .08, .024, .15, 14, .024, 11); V, F = top(b, 'cloth', .016, 1.80, .09, .0155, sk, .015, frames=36, stiff=12, bend=.7, gap=.007, wide=.060, waistpin=hip + .09); cuffs(b, V, F, 'cloth2', 1.62); patch(b, V, F, [((0, 0, .18), (0, 0, 1), None)], 'cloth2', .003); band(b, V, F, .195, .014, 'metal'); band(b, V, F, .225, .005, 'metal'); sash(b, 'scarf', hip + .09, .085); gloves(b, 'leather')
     shell(b, 'cloth2', 'wrap', .012, taper=False, hemmed=True, back=.010); scarf(b, 'cloth2', 2, .024, .24)
 
 
@@ -842,4 +933,4 @@ if __name__ == '__main__' and ARGS:
         try: OUTFITS[name](b)
         except Exception as e:
             import traceback; traceback.print_exc(); print('FAILED', key, name, e); continue
-        print('CUT %s %.0f s' % (name, time.time() - t0)); b.save(os.path.join(out, '%s_%s.bytes' % (key, name)), (80000,) if key == 'malik' else (24000, 6000)); b.picture(os.path.join(prev, '%s_%s' % (key, name)), TINT); print('DONE', name, '%.0f s' % (time.time() - t0))
+        print('CUT %s %.0f s' % (name, time.time() - t0)); b.save(os.path.join(out, '%s_%s.bytes' % (key, name)), (80000,) if key == 'malik' else (27000, 6500)); key != 'malik' and undercloth.strip(os.path.join(out, '%s_%s.bytes' % (key, name))); b.picture(os.path.join(prev, '%s_%s' % (key, name)), TINT); print('DONE', name, '%.0f s' % (time.time() - t0))
