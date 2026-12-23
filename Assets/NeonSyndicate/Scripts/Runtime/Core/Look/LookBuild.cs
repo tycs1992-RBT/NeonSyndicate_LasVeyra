@@ -4,7 +4,7 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// Turns the notes shapes leave behind (LookStandIn) into drawn Blender parts, in the stone, rock or crystal of the
-    /// place they stand in, and hands back the geometry that no part replaced. Collision never passes through here.
+    /// place they stand in, and hands back the geometry that no part replaced (Solid does the same for collision).
     /// </summary>
     public static class LookBuild
     {
@@ -23,6 +23,20 @@ namespace NeonSyndicate
 
         /// <summary>The same leftover geometry without drawing anything (the far version of a batch).</summary>
         public static MeshBuilder Rest(MeshBuilder b) { return Swap(b, "", null, null, false); }
+
+        /// <summary>What still has to stop the player from a batch: everything except the shapes whose drawn part brings its own solid (LookSolid).</summary>
+        public static MeshBuilder Solid(MeshBuilder b)
+        {
+            if (b == null || b.StandIns == null || b.StandIns.Count == 0 || !LookKit.On || !Application.isPlaying) return b;
+            bool[] gone = new bool[b.VertexCount];
+            for (int i = 0; i < b.StandIns.Count; i++)
+            {
+                LookStandIn s = b.StandIns[i];
+                if (!LookSolidRules.Carries(s.Part) || !Exists(s.Part)) continue;
+                for (int v = s.V0; v < s.V1; v++) gone[v] = true;
+            }
+            return b.Without(gone);
+        }
 
         private static MeshBuilder Swap(MeshBuilder b, string tone, Transform space, Transform owner, bool draw)
         {

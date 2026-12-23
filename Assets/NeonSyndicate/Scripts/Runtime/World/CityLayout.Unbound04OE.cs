@@ -138,13 +138,13 @@ namespace NeonSyndicate
                 if(!route.Id.StartsWith("04oe/"))continue;
                 MeshBuilder stone=new MeshBuilder(1),mineral=new MeshBuilder(1);
                 GothicRealmGeometry04OB.UnboundRoute04OE(stone,mineral,route);
-                // Added 04OF decoration has no collision. Preserve every revision-five saved position and the
-                // existing walk/flight collision mesh; structural collision needs separate native acceptance.
+                // The stone and timber of the 04OF decoration stop the player since the look revamp (what you see is what
+                // you touch); its crystals stay soft.
                 MeshBuilder decorStone=new MeshBuilder(1),decorMineral=new MeshBuilder(1),root=new MeshBuilder(1);
                 GothicRealmGeometry04OB.CinematicRoute04OF(decorStone,decorMineral,root,route);
-                if(decorStone.VertexCount>0)EmitWildMesh04OC(route.Points[0],decorStone,GothicRealmMaterials04OB.For("stone"),false);
+                if(decorStone.VertexCount>0)EmitWildMesh04OC(route.Points[0],decorStone,GothicRealmMaterials04OB.For("stone"),LookKit.On);
                 if(decorMineral.VertexCount>0)EmitWildMesh04OC(route.Points[0],decorMineral,GothicRealmMaterials04OB.For(route.Id.Contains("oath")?"crystal":"teal"),false);
-                if(root.VertexCount>0)EmitWildMesh04OC(route.Points[0],root,GothicRealmMaterials04OB.For("timber"),false);
+                if(root.VertexCount>0)EmitWildMesh04OC(route.Points[0],root,GothicRealmMaterials04OB.For("timber"),LookKit.On);
                 EmitWildMesh04OC(route.Points[0],stone,GothicRealmMaterials04OB.For("stone"),true);
                 EmitWildMesh04OC(route.Points[0],mineral,GothicRealmMaterials04OB.For(route.Id.Contains("oath")?"crystal":"teal"),true);
             }

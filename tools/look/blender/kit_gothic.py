@@ -463,7 +463,10 @@ def gate_wall(k):
         if k.lod==0:
             for i in range(6): a=i*math.pi/3; k.tube([(.10*math.cos(a),y+o*.5,14.55+.10*math.sin(a)),(.70*math.cos(a),y+o*.5,14.55+.70*math.sin(a))],.045,5)
         m=12; k.slot='glow'; k.add([(0,y+o*.25,14.55)]+[(.72*math.cos(i*2*math.pi/m),y+o*.25,14.55+.72*math.sin(i*2*math.pi/m)) for i in range(m)],[(0,i+1,(i+1)%m+1) for i in range(m)],None,False,flip=y>0); k.slot='stone'
-def spire_bay(k):
+def spire_base(k):
+    """the ground storey of a great open tower: the arches are open down to the street, one can walk and drive through"""
+    spire_bay(k,True)
+def spire_bay(k,ground=False):
     """one storey of a great open tower on four legs: x and y -.5 to .5, z 0 to 1 (a storey about as high as it is wide)"""
     c,h,zs,rise,zt=.345,.088,.50,.33,.885; w=c-h; n=17 if k.lod==0 else 9 if k.lod==1 else 5; q=dict(amt=.0015,jit=0,rot=0)
     U=np.linspace(0,1,(n+1)//2+1)**1.6; pts=[(1-u,zs+rise*UF(u)) for u in U]; pts=pts+[(-x,z) for x,z in pts[::-1][1:]]
@@ -472,6 +475,8 @@ def spire_bay(k):
             X0,Y0=a*c,b*c
             k.block((X0-h-.034,Y0-h-.034,0),(X0+h+.034,Y0+h+.034,.034),r=.006,faces='xXyYZ',cell=.09,**q); k.block((X0-h-.016,Y0-h-.016,.034),(X0+h+.016,Y0+h+.016,.058),r=.005,faces='xXyYZ',cell=.09,keep=1,**q)
             pier(k,X0-h,X0+h,Y0-h,Y0+h,.058,zt,.046,r=.0045,amt=.0018,jit=.0012,rot=.0005,cell=.075)
+            # a core close behind the courses, or the sky shines through the joints of a great tower
+            k.block((X0-h+.004,Y0-h+.004,.05),(X0+h-.004,Y0+h-.004,zt),r=0,faces='xXyY',cell=.5,chip=0,amt=0,jit=0,rot=0)
             for e in(-1,1):
                 for f in(-1,1): k.lathe(X0+e*h,Y0+f*h,[(.030,.058),(.030,.070),(.018,.082),(.018,.27),(.025,.276),(.025,.292),(.018,.30),(.018,zs-.035),(.031,zs-.004),(.031,zs+.004),(.018,zs+.010),(.018,zt)] if k.lod<2 else [(.020,.058),(.020,zt)],8 if k.lod==0 else 5,amt=0)
                 k.lathe(X0+e*(h+.004),Y0,[(.012,.07),(.012,zs-.02),(.018,zs)],6,amt=0,keep=0); k.lathe(X0,Y0+e*(h+.004),[(.012,.07),(.012,zs-.02),(.018,zs)],6,amt=0,keep=0)
@@ -495,7 +500,7 @@ def spire_bay(k):
             # twin lights on a slim mullion under a pierced web, and a balustrade: a belfry storey, not a frame
             hw=w*.5-.006; zl=zs-.105; top=.150; L=[(x*hw,zl+(z-zs)/rise*top) for x,z in pts[::-1]]; lx=[a for a,_ in L]; lz=[b for _,b in L]; ax_=[x*w for x,_ in pts[::-1]]; az_=[z for _,z in pts[::-1]]
             for s in(-1,1): k.tube([P(s*w*.5+x,d*c,z) for x,z in L],.014,6 if k.lod==0 else 4,smooth=k.lod<2)
-            mx,my=(0,d*c) if ax==0 else (d*c,0); k.lathe(mx,my,[(.024,.058),(.024,.074),(.0135,.088),(.0135,zl-.022),(.023,zl-.002),(.023,zl+.008),(.0135,zl+.018),(.0135,zl+.045)] if k.lod<2 else [(.015,.058),(.015,zl+.03)],8 if k.lod==0 else 4,amt=0)
+            mx,my=(0,d*c) if ax==0 else (d*c,0); foot=[(.034,0),(.034,.020),(.027,.024),(.027,.036),(.0165,.050),(.0135,.060)] if ground else [(.024,.058),(.024,.074),(.0135,.088)]; k.lathe(mx,my,foot+[(.0135,zl-.022),(.023,zl-.002),(.023,zl+.008),(.0135,zl+.018),(.0135,zl+.045)] if k.lod<2 else [(.015,0 if ground else .058),(.015,zl+.03)],8 if k.lod==0 else 4,amt=0)
             def low(x):
                 u=abs(x)-w*.5; z=float(np.interp(u,lx,lz)) if abs(u)<hw else zl
                 if abs(x)<.080: z=max(z,Z+.076*math.sqrt(1-(x/.080)**2))
@@ -505,6 +510,7 @@ def spire_bay(k):
                 V=[]
                 for x in xs: h1=float(np.interp(x,ax_,az_)); V+=[P(x,y,min(low(x),h1)),P(x,y,h1)]
                 m=len(xs); want=(d>0)==out; k.add(V,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(m-1)],.5,False,flip=want if ax==0 else not want)
+            if ground: continue
             ya,yb=min(d*(c-.017),d*(c+.017)),max(d*(c-.017),d*(c+.017)); B(-w,w,ya,yb,.142,.160,r=.004,faces='yYzZ',cell=.13,**q); B(-w,w,ya+.004,yb-.004,.058,.070,r=.003,faces='yYZ',cell=.13,**q)
             if k.lod<2:
                 for i in range(10):
@@ -547,7 +553,7 @@ def merlon(k):
 PARTS=dict(portal_bay=(portal_bay,11,1.6),slate_roof=(slate_roof,12,1.6),tracery_wall=(tracery_wall,13,.9),reliquary_door=(reliquary_door,14,1.2),forge_bay=(forge_bay,15,1.5),ribbed_vault=(ribbed_vault,16,1.4),
     cluster_column=(cluster_column,17,.7),flying_buttress=(flying_buttress,18,1.1),broken_apse=(broken_apse,19,1.4),gallery_rail=(gallery_rail,20,.5),processional_stair=(processional_stair,21,.7),
     arch_thin=(arch_thin,22,.2),arch_mid=(arch_mid,25,.25),arch_thick=(arch_thick,26,.3),arch_leg=(arch_leg,23,.25),keel_roof=(keel_roof,24,.14),gable_rose=(gable_rose,27,.12),hall_window=(hall_window,28,.6),cornice=(cornice,29,.4),plinth=(plinth,30,.4),quoin=(quoin,31,.5),hall_pier=(hall_pier,32,.4),rail_post=(rail_post,33,.4),kerb=(kerb,34,.3),
-    open_roof=(open_roof,40,1.2),gate_roof=(gate_roof,35,1.2),gate_wall=(gate_wall,36,1.0),spire_bay=(spire_bay,37,.12),spire_top=(spire_top,38,.12),merlon=(merlon,39,.4))
+    open_roof=(open_roof,40,1.2),gate_roof=(gate_roof,35,1.2),gate_wall=(gate_wall,36,1.0),spire_bay=(spire_bay,37,.12),spire_base=(spire_base,37,.12),spire_top=(spire_top,38,.12),merlon=(merlon,39,.4))
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]
     for p in a[2:]:

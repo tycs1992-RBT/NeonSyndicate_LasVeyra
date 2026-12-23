@@ -1,0 +1,553 @@
+{
+  "Format": 1,
+  "Quests": [
+    {
+      "Id": "ve_water_tune",
+      "Title": "A Tune the Water Knows",
+      "Arc": "canal_choir",
+      "Order": 1,
+      "Giver": "Rust Canal Boathouse",
+      "GiverOffsetX": 0,
+      "GiverOffsetZ": 5,
+      "Presenter": "Sister Oona",
+      "Summary": "The Canal Choir sings to the water and the water sings back. Lately it sings one tune, over and over, and nobody taught it. Sister Oona thinks you know it. Listen on the other side of the Veil.",
+      "Done": "It was the song you hummed to Luma when she was small. The Veil has been keeping it. Something in there has been listening too.",
+      "Requires": { "Story": 1, "ThirdEye": true },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "The Choir",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Preacher", "Name": "Sister Oona", "Prompt": "Press E to talk to Sister Oona",
+              "Objective": "Talk to Sister Oona at the Rust Canal Boathouse.",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "We sing to the canal so it knows we're coming. It's polite. It sings back, a little late, like an old aunt." },
+                { "Speaker": "Sister Oona", "Text": "Since last week it sings one tune only. Five notes up, two down, and then it stops, as if somebody fell asleep." },
+                { "Speaker": "Malik", "Text": "Hum it." },
+                { "Speaker": "Sister Oona", "Text": "I don't need to. You're humming it." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "cross",
+          "Title": "The other side of the water",
+          "Steps": [
+            { "Type": "Shift", "Inner": true, "Objective": "Shift into the Inner World at the canal: hold the Third Eye (Caps Lock or T, LB + RB on a controller)." },
+            { "Type": "Interact", "At": "World", "OffsetX": -172, "OffsetZ": -520, "Prop": "Mote", "Count": 4, "Radius": 13, "Name": "NOTES", "Prompt": "Press E to touch the note", "Objective": "Four notes of light hang over the canal bank. Touch each one.", "Text": "A small bed. A smaller voice: again, Dad. Again.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "That's ours. That's the song from the old flat. The heating was broken, so I hummed until she was warm." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "listener",
+          "Title": "Something is listening",
+          "Steps": [
+            { "Type": "Scan", "At": "World", "OffsetX": -186, "OffsetZ": -514, "Species": "hollow", "Seconds": 3, "Name": "Listener", "Objective": "A Hollow is standing by the water and it isn't hunting. Read it with the Third Eye.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "It's swaying. It's listening to my kid's lullaby." },
+                { "Speaker": "Malik", "Text": "Who told you that you could keep that?" }
+              ]
+            },
+            { "Type": "Kill", "At": "World", "OffsetX": -172, "OffsetZ": -520, "Radius": 22, "Species": "hollow_shade", "Count": 3, "Objective": "Hollow Shades are coming for the notes. Drive all three away.", "Veil": "Inner", "HoldVeil": true },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Again, Dad",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Sister Oona at the boathouse what the water was singing." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "So it is yours. The Veil doesn't make things up. It only keeps what somebody meant with their whole heart." },
+                { "Speaker": "Malik", "Text": "Then why is it singing now?" },
+                { "Speaker": "Sister Oona", "Text": "Because somebody in there is asking for it." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Luma (phone)", "Text": "Dad? I had that song in my head all morning. The sleepy one. Were you humming?" },
+                { "Speaker": "Malik", "Text": "From across town, kid. Go and eat something." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1800,
+        "Lumen": 220,
+        "Materials": [ { "Id": "void_thread", "Count": 1 }, { "Id": "hollow_essence", "Count": 2 } ],
+        "Rep": [ { "Faction": "canal_choir", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "ve_rooms_of_rain",
+      "Title": "Three Rooms of Rain",
+      "Arc": "canal_choir",
+      "Order": 2,
+      "Giver": "Rust Canal Boathouse",
+      "GiverOffsetX": 0,
+      "GiverOffsetZ": 5,
+      "Presenter": "Sister Oona",
+      "Summary": "Three small tears have opened between the canal and the hospital, and it rains out of every one of them. Behind each is a room you used to live in. Close them before somebody else moves in.",
+      "Done": "A kitchen, a diner booth, a waiting room. You closed all three. In each one, a chair had been pulled up, as if a visitor had been sitting there.",
+      "Requires": { "Quests": [ "ve_water_tune" ] },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "Indoor weather",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Preacher", "Name": "Sister Oona", "Prompt": "Press E to talk to Sister Oona",
+              "Objective": "Talk to Sister Oona at the Rust Canal Boathouse.",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "It's raining on the Row, out of a clear sky, in three places. We put a bucket under one. The bucket says it misses you." },
+                { "Speaker": "Malik", "Text": "Rifts." },
+                { "Speaker": "Sister Oona", "Text": "Small ones. Memories leak like old pipes. If you leave them open, hungry things come and live in the nice parts." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "kitchen",
+          "Title": "The kitchen",
+          "Steps": [
+            { "Type": "CloseRift", "At": "World", "OffsetX": 62, "OffsetZ": -520, "Species": "hollow", "MaxAlive": 2, "Seconds": 7, "Health": 500, "Objective": "Inside the Veil, east along the canal: close the rift that smells of burnt toast.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "The kitchen. I burnt the toast every single morning for a year. She said it was her favourite kind." },
+                { "Speaker": "Malik", "Text": "There's a chair pulled out. We only had the two." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "booth",
+          "Title": "The corner booth",
+          "Steps": [
+            { "Type": "CloseRift", "At": "World", "OffsetX": 212, "OffsetZ": -476, "Species": "hollow", "AddSpecies": "hollow_shade", "MaxAlive": 3, "Seconds": 7, "Health": 600, "Objective": "Close the second rift, by the Canal Street Diner.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "The corner booth. Sundays. She'd read me the menu as if it was a story. The villain was always the soup." },
+                { "Speaker": "Malik", "Text": "Somebody has been sitting on my side." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "waiting",
+          "Title": "The waiting room",
+          "Steps": [
+            { "Type": "CloseRift", "At": "World", "OffsetX": 252, "OffsetZ": -250, "Species": "hollow_shade", "MaxAlive": 3, "Seconds": 7, "Health": 700, "Objective": "Close the last rift, in front of the Saint Lumen Medical Center.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "The waiting room. The night she was born. Eleven hours on a plastic chair, and then somebody handed me the whole world in a towel." },
+                { "Speaker": "A man's voice", "Text": "Yours had blue lights too?" },
+                { "Speaker": "Malik", "Text": "Who's there?" }
+              ]
+            },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "The visitor",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go back to Sister Oona at the boathouse." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Somebody is in there. A man. He's been visiting my memories like they were a museum." },
+                { "Speaker": "Sister Oona", "Text": "Did he break anything?" },
+                { "Speaker": "Malik", "Text": "He straightened a picture." },
+                { "Speaker": "Sister Oona", "Text": "Then he isn't a thief. Thieves don't straighten pictures." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2400,
+        "Lumen": 320,
+        "Materials": [ { "Id": "rift_shard", "Count": 2 }, { "Id": "shade_essence", "Count": 1 } ],
+        "Rep": [ { "Faction": "canal_choir", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "ve_yellow_door",
+      "Title": "The House With the Yellow Door",
+      "Arc": "canal_choir",
+      "Order": 3,
+      "Giver": "Rust Canal Boathouse",
+      "GiverOffsetX": 0,
+      "GiverOffsetZ": 5,
+      "Presenter": "Sister Oona",
+      "Summary": "Inside the Veil, in Old Silver, stands a house you promised Luma and never bought. The Veil built it from the promise. Everything hungry in the Inner World can see its windows shine.",
+      "Done": "You held the door of a house that never existed. There was a second name on the letterbox: Finch.",
+      "Requires": { "Quests": [ "ve_rooms_of_rain" ] },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "A promise with windows",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Preacher", "Name": "Sister Oona", "Prompt": "Press E to talk to Sister Oona",
+              "Objective": "Talk to Sister Oona at the Rust Canal Boathouse.",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "One of our singers walked the other side last night. She says there's a new house in Old Silver. With a yellow door." },
+                { "Speaker": "Malik", "Text": "There's no house with a yellow door." },
+                { "Speaker": "Sister Oona", "Text": "Did you ever promise somebody one?" },
+                { "Speaker": "Malik", "Text": "Every winter. Yellow, so she could find it in the fog." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "find",
+          "Title": "Yellow, for the fog",
+          "Steps": [
+            { "Type": "Shift", "Inner": true, "Objective": "Go to Old Silver and shift into the Inner World: hold the Third Eye." },
+            { "Type": "GoTo", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Radius": 18, "Objective": "Find the yellow door inside the Veil, in the east of Old Silver.", "Veil": "Inner", "HoldVeil": true },
+            { "Type": "Interact", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Prop": "Shrine", "Prompt": "Press E to light the porch lamp", "Objective": "Light the lamp beside the yellow door.", "Text": "The lamp catches. For a moment you can smell dinner.", "Veil": "Inner", "HoldVeil": true }
+          ]
+        },
+        {
+          "Id": "hold",
+          "Title": "Hold the door",
+          "Steps": [
+            { "Type": "Survive", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Seconds": 75, "Species": "hollow", "Count": 3, "Waves": 4, "Objective": "The light has been seen. Hold the porch for a minute and a quarter.", "Veil": "Inner", "HoldVeil": true },
+            { "Type": "Kill", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Radius": 20, "Species": "hollow_shade", "Count": 2, "Elite": true, "Objective": "Two old shades want the house for themselves. Put them out.", "Veil": "Inner", "HoldVeil": true }
+          ]
+        },
+        {
+          "Id": "letterbox",
+          "Title": "The letterbox",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -516, "OffsetZ": 36, "Prop": "Board", "Prompt": "Press E to read the letterbox", "Objective": "Read the names on the letterbox.", "Text": "Two names, in two different hands. One of them is yours.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Malik and Luma. And under it: Finch. Abel and Josie Finch." },
+                { "Speaker": "A man's voice", "Text": "I'm sorry. It was the only house with the lights on." }
+              ]
+            },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Abel and Josie",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Ask Sister Oona at the boathouse about the name Finch." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "Abel Finch. Oh. He ran the lock on this canal. He was on the water the night the first tear opened, with his girl." },
+                { "Speaker": "Malik", "Text": "And?" },
+                { "Speaker": "Sister Oona", "Text": "And we found the boat." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Luma (phone)", "Text": "Dad, random question. If we ever get the house, can the door be yellow?" },
+                { "Speaker": "Malik", "Text": "It was always going to be yellow." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2600,
+        "Lumen": 360,
+        "Materials": [ { "Id": "void_thread", "Count": 2 }, { "Id": "hollow_essence", "Count": 3 } ],
+        "Rep": [ { "Faction": "canal_choir", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "ve_borrowed",
+      "Title": "The Man Who Borrowed a Daughter",
+      "Arc": "canal_choir",
+      "Order": 4,
+      "Giver": "Rust Canal Boathouse",
+      "GiverOffsetX": 0,
+      "GiverOffsetZ": 5,
+      "Presenter": "Sister Oona",
+      "Summary": "Abel Finch lost his daughter and then he lost her face. He has been holding himself together with your memories of Luma. The shades have found him. Reach him first, then decide what he may keep.",
+      "Done": "Abel Finch is an echo made of love and other people's Sundays. You decided what he was allowed to keep.",
+      "Requires": { "Quests": [ "ve_yellow_door" ] },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "The lock keeper",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Preacher", "Name": "Sister Oona", "Prompt": "Press E to talk to Sister Oona",
+              "Objective": "Talk to Sister Oona at the Rust Canal Boathouse.",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "The shades have stopped singing along. They are all walking to the old lock, in a line. I think they've found your visitor." },
+                { "Speaker": "Malik", "Text": "What happens to an echo when they catch it?" },
+                { "Speaker": "Sister Oona", "Text": "The same as to a candle." },
+                { "Speaker": "Sister Oona", "Text": "He took what isn't his, bearer. I know. Go and be angry with him while he's still there." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "lock",
+          "Title": "The old lock",
+          "Steps": [
+            { "Type": "Shift", "Inner": true, "Objective": "Shift into the Inner World by the canal: hold the Third Eye." },
+            { "Type": "GoTo", "At": "World", "OffsetX": -180, "OffsetZ": -520, "Radius": 20, "Objective": "Find Abel Finch at the old lock, inside the Veil, west of the boathouse.", "Veil": "Inner", "HoldVeil": true },
+            { "Type": "Defend", "At": "World", "OffsetX": -180, "OffsetZ": -520, "Radius": 16, "Species": "hollow_shade", "Count": 3, "Waves": 2, "Seconds": 6, "Objective": "The shades have found his hiding place. Hold the old lock against two waves of them.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk", "At": "World", "OffsetX": -183, "OffsetZ": -522, "Look": "Echo", "Name": "Abel Finch", "Prompt": "Press E to talk to Abel Finch", "Veil": "Inner", "HoldVeil": true,
+              "Objective": "A man steps out from behind the lock gate. Talk to him.",
+              "Lines": [
+                { "Speaker": "Abel Finch", "Text": "You're him. You look tireder than in the memories." },
+                { "Speaker": "Malik", "Text": "You've been sitting in my kitchen." },
+                { "Speaker": "Abel Finch", "Text": "I had one of my own. I had a girl. I know she had a laugh, because I remember being happy. I can't hear it anymore. So I borrowed yours." },
+                { "Speaker": "Abel Finch", "Text": "I put everything back. I even wiped the table. If I give it all back now, I won't know why I'm here, and then I won't be." }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "WHAT ABEL MAY KEEP",
+              "Text": "One Sunday morning, the corner booth, would be enough to hold Abel Finch together. You would never quite remember it again. Or take back everything that is yours.",
+              "Options": [
+                { "Label": "Give him Sunday", "Phase": "give" },
+                { "Label": "Take it all back", "Phase": "take" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "give",
+          "Title": "One Sunday",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -176, "OffsetZ": -517, "Prop": "Mote", "Prompt": "Press E to let the memory go", "Objective": "Hold out the Sunday morning, and let go.", "Text": "A menu. A villain. You know there was a joke. It's all right. Somebody still has it.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Abel Finch", "Text": "Oh. The villain is the soup!" },
+                { "Speaker": "Malik", "Text": "Is it? I'd forgotten." },
+                { "Speaker": "Abel Finch", "Text": "Josie would have loved her. There. Josie. I said it. Her name is Josie." }
+              ]
+            },
+            { "Type": "AddRep", "Faction": "canal_choir", "Amount": 5 },
+            { "Type": "Give", "Material": "mirror_glass", "Count": 1 },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Sister Oona at the boathouse." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "You gave away a Sunday." },
+                { "Speaker": "Malik", "Text": "I'll make her another one. He can't." }
+              ]
+            },
+            { "Type": "Flag", "Key": "ve_gave_sunday" }
+          ]
+        },
+        {
+          "Id": "take",
+          "Title": "Everything that is yours",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -180, "OffsetZ": -520, "Prop": "Mote", "Count": 3, "Radius": 6, "Name": "TAKEN BACK", "Prompt": "Press E to take the memory back", "Objective": "Take back the three memories Abel is holding.", "Text": "Warm toast. A plastic chair. The soup. Yours again, all of it.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Abel Finch", "Text": "That's fair. That's quite all right. Would you tell me one thing? Did I have somebody?" },
+                { "Speaker": "Malik", "Text": "You had a girl. Her name was Josie." },
+                { "Speaker": "Abel Finch", "Text": "Josie. That's pretty. I'll try to hold on to that one by myself." }
+              ]
+            },
+            { "Type": "Give", "Lumen": 400 },
+            { "Type": "Give", "Material": "void_thread", "Count": 2 },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Sister Oona at the boathouse." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "And the visitor?" },
+                { "Speaker": "Malik", "Text": "He's still at the lock. I don't think he knows why." },
+                { "Speaker": "Sister Oona", "Text": "Then we'll sing to him. It's what we're for." }
+              ]
+            },
+            { "Type": "Flag", "Key": "ve_took_all" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2800,
+        "Lumen": 400,
+        "Materials": [ { "Id": "shade_essence", "Count": 2 } ],
+        "Rep": [ { "Faction": "canal_choir", "Amount": 4 } ]
+      }
+    },
+    {
+      "Id": "ve_what_remains",
+      "Title": "What the Veil Remembers",
+      "Arc": "canal_choir",
+      "Order": 5,
+      "Giver": "Rust Canal Boathouse",
+      "GiverOffsetX": 0,
+      "GiverOffsetZ": 5,
+      "Presenter": "Sister Oona",
+      "Summary": "A Mirror Wraith has moved into the house with the yellow door. It wears your voice and it hums the song all night, to call Luma through the Veil. Take your voice back. Then listen to the last note: it isn't an old one.",
+      "Done": "The last memory in the Veil had not happened yet. A grown woman, humming the song to somebody small. It was Luma. She still had it by heart.",
+      "Requires": { "Quests": [ "ve_borrowed" ] },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "The wrong voice",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Preacher", "Name": "Sister Oona", "Prompt": "Press E to talk to Sister Oona",
+              "Objective": "Talk to Sister Oona at the Rust Canal Boathouse.",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "You were humming at the yellow door last night. For hours. Come home, you were singing. Come home." },
+                { "Speaker": "Malik", "Text": "I was in bed." },
+                { "Speaker": "Sister Oona", "Text": "I know. That's why I called." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Luma (phone)", "Text": "Dad? Are you outside? I can hear you humming outside." },
+                { "Speaker": "Malik", "Text": "Luma, listen to me. Stay inside. Put the radio on, loud. I'll be there for dinner." }
+              ]
+            },
+            {
+              "Type": "Branch",
+              "Options": [
+                { "When": "flag:ve_gave_sunday", "Phase": "friend" },
+                { "When": "else", "Phase": "alone" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "friend",
+          "Title": "A friend at the door",
+          "Next": "last",
+          "Steps": [
+            { "Type": "Shift", "Inner": true, "Objective": "Go to Old Silver and shift into the Inner World: hold the Third Eye." },
+            { "Type": "GoTo", "At": "World", "OffsetX": -546, "OffsetZ": 30, "Radius": 16, "Objective": "Go to the house with the yellow door, inside the Veil in Old Silver.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk", "At": "World", "OffsetX": -542, "OffsetZ": 32, "Look": "Echo", "Name": "Abel Finch", "Prompt": "Press E to talk to Abel Finch", "Veil": "Inner", "HoldVeil": true,
+              "Objective": "Abel Finch is waiting in front of the house. Talk to him.",
+              "Lines": [
+                { "Speaker": "Abel Finch", "Text": "It tried to wear my voice first. There wasn't enough of me. Now there is." },
+                { "Speaker": "Malik", "Text": "You don't have to be here." },
+                { "Speaker": "Abel Finch", "Text": "Somebody is calling a child through a dark door. Of course I have to be here." },
+                { "Speaker": "Abel Finch", "Text": "I can't fight. But I can hold the lamp. In good light it won't look like you at all." }
+              ]
+            },
+            { "Type": "Kill", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Radius": 14, "Species": "mirror_wraith", "Count": 1, "HealthScale": 1.4, "Name": "The Lullaby", "Objective": "A Mirror Wraith is singing with your voice, and Abel's lamp has made it weak. Break it.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Abel Finch", "Text": "Go home now. I'll keep the lamp lit. Josie always wanted a yellow door." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "alone",
+          "Title": "Nobody at the door",
+          "Next": "last",
+          "Steps": [
+            { "Type": "Shift", "Inner": true, "Objective": "Go to Old Silver and shift into the Inner World: hold the Third Eye." },
+            { "Type": "GoTo", "At": "World", "OffsetX": -546, "OffsetZ": 30, "Radius": 16, "Objective": "Go to the house with the yellow door, inside the Veil in Old Silver.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik's voice", "Text": "Come home. Come home. Come home." },
+                { "Speaker": "Malik", "Text": "That's a terrible impression." }
+              ]
+            },
+            { "Type": "Kill", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Radius": 14, "Species": "mirror_wraith", "Count": 1, "Elite": true, "HealthScale": 2.4, "Name": "The Lullaby", "Objective": "A Mirror Wraith is singing with your voice. Break it.", "Veil": "Inner", "HoldVeil": true },
+            { "Type": "Survive", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Seconds": 45, "Species": "hollow", "Count": 3, "Waves": 3, "Objective": "The song has woken the street. Hold the porch until it is quiet.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "There. Quiet." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "last",
+          "Title": "The last note",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -520, "OffsetZ": 40, "Prop": "Mote", "Prompt": "Press E to touch the last note", "Objective": "One note is still hanging over the doorstep. Touch it.", "Text": "A room you have never seen. Rain on a window. A yellow door.", "Veil": "Inner", "HoldVeil": true },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "A woman's voice", "Text": "Five notes up, two down. That's how your grandfather did it. He was terrible at it. Go to sleep now." },
+                { "Speaker": "Malik", "Text": "I don't remember this one." },
+                { "Speaker": "Malik", "Text": "It hasn't happened yet." }
+              ]
+            },
+            { "Type": "Shift", "Inner": false, "Objective": "Shift back out of the Inner World: hold the Third Eye." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Home for dinner",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Sister Oona at the boathouse what the Veil remembers." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Sister Oona", "Text": "It remembers forwards?" },
+                { "Speaker": "Malik", "Text": "Whatever somebody means with their whole heart, you said. You never said when." },
+                { "Speaker": "Sister Oona", "Text": "No. I suppose I didn't." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Luma (phone)", "Text": "The humming stopped. Are you coming? I made toast. I burnt it a bit." },
+                { "Speaker": "Malik", "Text": "That's my favourite kind." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Epic", "Archetype": "CrystalCaster" },
+            { "Type": "Give", "Gear": "Core", "Rarity": "Epic" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 5000,
+        "Lumen": 900,
+        "SkillPoints": 2,
+        "Materials": [ { "Id": "mirror_glass", "Count": 1 }, { "Id": "core_void", "Count": 1 } ],
+        "Rep": [ { "Faction": "canal_choir", "Amount": 8 }, { "Faction": "frequency_order", "Amount": 3 } ]
+      }
+    }
+  ]
+}

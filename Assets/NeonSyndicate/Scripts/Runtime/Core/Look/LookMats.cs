@@ -44,6 +44,7 @@ namespace NeonSyndicate
             ResetSigns();
             LookKit.ResetStatics();
             LookField.ResetStatics();
+            LookSolid.ResetStatics();
             LookWardrobe.ResetStatics();
             LookFaces.ResetStatics();
             LookGear.ResetStatics();

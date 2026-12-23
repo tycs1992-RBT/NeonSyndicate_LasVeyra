@@ -61,7 +61,7 @@ namespace NeonSyndicate
                 if(batch!=null)FlushWildCollision04OC(batch);
                 batch=new MeshBuilder(1);_wildCollision04OC[key]=batch;
             }
-            batch.Append(mesh);
+            batch.Append(LookBuild.Solid(mesh));
         }
         private void FlushWildCollision04OC(MeshBuilder mesh)
         {

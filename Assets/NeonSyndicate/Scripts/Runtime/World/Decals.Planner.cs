@@ -133,7 +133,7 @@ namespace NeonSyndicate
         {
             DressItem it = new DressItem();
             it.Kind = kind;
-            it.Pos = pos;
+            it.Pos = L.Stand(pos);
             it.Yaw = yaw;
             it.Size = size;
             it.Variant = variant;

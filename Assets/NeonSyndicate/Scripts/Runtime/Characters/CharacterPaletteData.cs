@@ -140,6 +140,15 @@ namespace NeonSyndicate
 
         private static readonly Color Unused = new Color(0.5f, 0.5f, 0.5f);
 
+        /// <summary>Row 4, columns 8 to 15: the eight neon colours as real dyed cloth. Whole shirts, coats and hats use these,
+        /// so only trims, eyes and implants shine (a shirt made of light looked like a lamp).</summary>
+        private static Color Dyed(int col)
+        {
+            Color c = Neon[col & 7];
+            float grey = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            return new Color(Mathf.Lerp(c.r, grey, 0.3f) * 0.52f + 0.05f, Mathf.Lerp(c.g, grey, 0.3f) * 0.52f + 0.05f, Mathf.Lerp(c.b, grey, 0.3f) * 0.52f + 0.05f);
+        }
+
         public static bool IsSkinLikeCloth(int column)
         {
             return System.Array.IndexOf(SkinLikeCloth, column) >= 0;
@@ -162,7 +171,7 @@ namespace NeonSyndicate
                     if (col >= BeardShadeOffset && col - BeardShadeOffset < BeardShades.Length) return BeardShades[col - BeardShadeOffset];
                     return Unused;
                 case 3: return col < Special.Length ? Special[col] : Unused;
-                case 4: return col < Neon.Length ? Neon[col] : Unused;
+                case 4: return col < Neon.Length ? Neon[col] : Dyed(col);
                 case 5: return col < Armor.Length ? Armor[col] : Unused;
                 case 6: return col < Eyes.Length ? Eyes[col] : Unused;
                 case 7:
@@ -187,7 +196,7 @@ namespace NeonSyndicate
                 case 1: return new Color(0f, 1f, 0f, 0.22f);
                 case 2: return new Color(0f, 0.35f, 0f, 0.52f);
                 case 3: return new Color(SpecialMetal[col], SpecialDetail[col], 0f, SpecialSmooth[col]);
-                case 4: return new Color(0f, 0f, 0f, 0.85f);
+                case 4: return col < Neon.Length ? new Color(0f, 0f, 0f, 0.85f) : new Color(0f, 1f, 0f, 0.22f);
                 case 5: return new Color(ArmorMetal[col], ArmorDetail[col], 0f, ArmorSmooth[col]);
                 case 6: return new Color(0f, 0f, 0f, 0.92f);
                 case 7: return new Color(0f, 0.1f, 0f, 0.58f);

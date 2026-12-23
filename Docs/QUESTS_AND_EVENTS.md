@@ -399,6 +399,22 @@ Under Pressure, Gardens That Burn, The Cinder Matron. Act III: Names on the Ledg
 Vaultbreaker, What We Choose to Keep. Act IV: Down to the Crown, Break the Extraction Choir, The Kiln Regent, A City That
 Answers. Side arcs from Nessa, Jax, Mara and Iris, three quests each. Details: `Docs/Underheart04E/CAMPAIGN.md`.
 
+### The open regions (23 quests, 9 contracts, 20 events)
+
+Data only. Every quest names its own Giver place and presenter; each file is one chain (`district_stories.json`: three pairs).
+
+| File | Where, and who asks | Quests |
+|---|---|---|
+| `open_road.json` | The beltway and the Badlands, Roscoe Tull of the Quartz Kings | Dead Cell on the Beltway, Something Follows the Trucks, Twelve Doses, The Convoy That Stopped, A Fair Price for a Road (choice), The Road That Lies (boss) |
+| `wilds_trails.json` | Ten named places of the wilds, Ines Farrow | A Map Full of Names, The Ship That Never Landed, Harlan Vey's Temple (choice), What the Trees Were Told, Cold Ink, The Last Name on the Map (choice) |
+| `veil_echoes.json` | The Inner World, Sister Oona of the Canal Choir | A Tune the Water Knows, Three Rooms of Rain, The House With the Yellow Door, The Man Who Borrowed a Daughter (choice), What the Veil Remembers |
+| `district_stories.json` | Mirage Strip, Skyrail Orbit, Brass Projects | The Lucky Seat, The Voice of the Glass Saint (choice), The Last Train Has No Driver, Run It Clean, Nobody Touches the Boiler (choice), The Line Holds |
+
+`road_contracts.json` adds 9 templates to the boards below. `Events/wilds_events.json` (9) and `Events/road_events.json` (11) add
+events for the wilds, the beltway, the Strip and the starter court. In the court only calm events may happen (`PeacefulEvents`:
+Talk, Relight or Pickup without creatures, crews or guards); attacks stay out of it (`AmbientEncounterRules`).
+`LookNewQuestsTests` checks for every quest, old and new, that its places are open ground in the real world (seed 61724, revision 10).
+
 ### Contracts (19 templates)
 
 Frost Wardens: stalker bounty, Snow Hollow cull, rogue griffin (20 reputation), scout escort, supply run. Frequency

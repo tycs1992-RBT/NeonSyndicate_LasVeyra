@@ -250,6 +250,7 @@ namespace NeonSyndicate
             BuildFracturedWilds04OC();
             SealSurfaceSourcesWR02();
             yield return EmitAll(progress);
+            LookSolid.Build(false);
             ReportCoverage02E();
             ReportCoverage04A();
             if (progress != null) progress(1f, "Las Veyra ready");

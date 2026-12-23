@@ -221,6 +221,7 @@ namespace NeonSyndicate
         {
             _finished = true;
             enabled = false;
+            LookSolid.Stand(_root);
             _state = LiveWorldMessagesH8S.Summary(_pieces.Count, _copies, _skipped);
             Log.Info(_state);
             ModuleStatus.Report(ModuleId, ModuleTitle, _skipped == 0 ? ModuleState.Loaded : ModuleState.Partial,

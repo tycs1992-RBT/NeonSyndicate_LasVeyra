@@ -148,8 +148,8 @@ namespace NeonSyndicate
                     yield return null;
                 }
             }
-            foreach (Vector3 t in L.TreeSpots) Tree(t, MathUtil.Hash((int)t.x, (int)t.z));
-            foreach (Vector3 t in L.PalmSpots) Palm(t, MathUtil.Hash((int)t.x, (int)t.z), 1f);
+            foreach (Vector3 t in L.TreeSpots) Tree(L.Stand(t), MathUtil.Hash((int)t.x, (int)t.z));
+            foreach (Vector3 t in L.PalmSpots) Palm(L.Stand(t), MathUtil.Hash((int)t.x, (int)t.z), 1f);
             yield return null;
             foreach (Vector3 c in L.CactusSpots) Cactus(c, MathUtil.Hash((int)c.x, (int)c.z));
             foreach (Vector3 r in L.RockSpots) RockProp(r, MathUtil.Hash((int)r.x, (int)r.z));
@@ -166,6 +166,7 @@ namespace NeonSyndicate
 
         private void BuildProp(PropSpot p)
         {
+            p.Pos = L.Stand(p.Pos);
             Quaternion rot = Quaternion.Euler(0f, p.Yaw, 0f);
             Vector3 fwd = rot * Vector3.forward;
             switch (p.Kind)

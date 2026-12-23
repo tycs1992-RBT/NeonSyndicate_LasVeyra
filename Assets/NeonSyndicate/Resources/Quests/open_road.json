@@ -1,0 +1,578 @@
+{
+  "Format": 1,
+  "Quests": [
+    {
+      "Id": "or_dead_cell",
+      "Title": "Dead Cell on the Beltway",
+      "Arc": "quartz_kings",
+      "Order": 1,
+      "Giver": "Fuel+ Beltway West",
+      "GiverOffsetX": 4,
+      "GiverOffsetZ": 7,
+      "Presenter": "Roscoe Tull",
+      "Summary": "Roscoe Tull keeps the beltway open for the Quartz Kings. His best mechanic is stuck beside a dead rig north of Fuel+ Beltway West, and the jackals have noticed. Walk her home.",
+      "Done": "Pilar Quint is back at the pumps, coffee cold, temper warm. She swears the road lights told her to turn into the desert.",
+      "Requires": { "Story": 1 },
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "The road captain",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at Fuel+ Beltway West.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "You drive like somebody who has never been stranded. Give it time." },
+                { "Speaker": "Malik", "Text": "I heard the Quartz Kings need a hand out here." },
+                { "Speaker": "Roscoe Tull", "Text": "The road is ours. The dark beside it isn't. Pilar Quint fixes every rig we own, and now hers has died, a little way north." },
+                { "Speaker": "Roscoe Tull", "Text": "Walk her back to the pumps before the jackals read the menu." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "rig",
+          "Title": "The dead rig",
+          "Steps": [
+            { "Type": "Prop", "At": "World", "OffsetX": -1072, "OffsetZ": -119, "Prop": "Wreck" },
+            { "Type": "GoTo", "At": "World", "OffsetX": -1064, "OffsetZ": -128, "Radius": 20, "Objective": "Find Pilar's dead rig in the desert, north of Fuel+ Beltway West." }
+          ]
+        },
+        {
+          "Id": "walk",
+          "Title": "The walk back",
+          "Steps": [
+            {
+              "Type": "Escort", "At": "World", "OffsetX": -1064, "OffsetZ": -128, "To": "Giver", "ToRadius": 9, "Name": "Pilar Quint", "Look": "Worker", "Health": 700, "Pacifist": true, "Species": "neon_jackal", "Count": 3, "Waves": 1,
+              "Objective": "Walk Pilar back to Fuel+ Beltway West. Keep the jackals off her.",
+              "Lines": [
+                { "Speaker": "Pilar Quint", "Text": "If you're here to rob me: the rig is dead and the coffee is cold." },
+                { "Speaker": "Malik", "Text": "Roscoe sent me. What happened?" },
+                { "Speaker": "Pilar Quint", "Text": "The road lights said turn right, so I turned right. There is no right out here. Just sand." },
+                { "Speaker": "Pilar Quint", "Text": "You walk in front. I throw wrenches from the back." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Lights over the sand",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Bring Pilar to Roscoe at the pumps." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "Pilar. You look like a flat tyre." },
+                { "Speaker": "Pilar Quint", "Text": "Somebody hung lights over the sand, Roscoe. A whole row of them. They look just like ours." },
+                { "Speaker": "Roscoe Tull", "Text": "Nobody hangs lights out there. Nobody but us." },
+                { "Speaker": "Roscoe Tull", "Text": "Stay close, friend. I may have more road for you than I thought." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1800,
+        "Lumen": 140,
+        "Materials": [ { "Id": "jackal_fang", "Count": 2 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "or_howl_line",
+      "Title": "Something Follows the Trucks",
+      "Arc": "quartz_kings",
+      "Order": 2,
+      "Giver": "Fuel+ Beltway West",
+      "GiverOffsetX": 4,
+      "GiverOffsetZ": 7,
+      "Presenter": "Roscoe Tull",
+      "Summary": "Neon Jackals used to run from engines. Now a pack trails every truck on the west beltway. Follow its tracks from the road to the leader and find out who taught it.",
+      "Done": "The leader wore a collar with a road beacon in it. Jackals don't make jewellery. Somebody has been feeding them drivers.",
+      "Requires": { "Quests": [ "or_dead_cell" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "A polite distance",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at Fuel+ Beltway West.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "Jackals used to run from engines. Now they trail them, twenty metres back, polite as a funeral." },
+                { "Speaker": "Malik", "Text": "Waiting for a breakdown?" },
+                { "Speaker": "Roscoe Tull", "Text": "Waiting for a wrong turn. The driver sees lights, leaves the road, and the pack is already there. That's not hunger. That's a routine." },
+                { "Speaker": "Roscoe Tull", "Text": "The tracks start just south of here. The one in front is big. The haulers call her Auntie." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "tracks",
+          "Title": "Auntie's trail",
+          "Steps": [
+            {
+              "Type": "Hunt", "At": "World", "OffsetX": -1060, "OffsetZ": -352, "To": "World", "ToOffsetX": -1318, "ToOffsetZ": -262, "Species": "neon_jackal", "Name": "Auntie", "Elite": true, "HealthScale": 2.2, "Clues": 4,
+              "Objective": "Follow the jackal tracks into the desert west of the beltway, print by print.",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "That's her. And she's wearing jewellery." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "collar",
+          "Title": "The collar",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -1318, "OffsetZ": -262, "Prop": "Crystal", "Prompt": "Press E to take the stone from the collar", "Objective": "Take the glowing stone from Auntie's collar.", "Text": "The stone hums. Far away on the beltway, a truck horn answers." },
+            { "Type": "Kill", "At": "World", "OffsetX": -1318, "OffsetZ": -262, "Radius": 22, "Species": "neon_jackal", "Count": 5, "Objective": "The pack is coming for the stone. Put down five Neon Jackals." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Not a dog tag",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Take the stone to Roscoe at Fuel+ Beltway West." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "She wore a collar. This was in it. It hums when a truck goes by." },
+                { "Speaker": "Roscoe Tull", "Text": "That's a road beacon. Ours call a tow truck. This one calls dinner." },
+                { "Speaker": "Pilar Quint", "Text": "Same crystal as the lights over the sand. Somebody is feeding those dogs on our drivers." },
+                { "Speaker": "Roscoe Tull", "Text": "Somebody with money. Crystal like that doesn't grow on a cactus." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2200,
+        "Lumen": 160,
+        "Materials": [ { "Id": "neon_hide", "Count": 1 }, { "Id": "jackal_fang", "Count": 3 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "or_twelve_doses",
+      "Title": "Twelve Doses",
+      "Arc": "quartz_kings",
+      "Order": 3,
+      "Giver": "Fuel+ Beltway West",
+      "GiverOffsetX": 4,
+      "GiverOffsetZ": 7,
+      "Presenter": "Roscoe Tull",
+      "Summary": "The field doctor at the desert airstrip has six drivers in beds and a dead freezer. Carry twelve cold doses around the beltway before the case goes warm.",
+      "Done": "The doses arrived cold. All six drivers told the doctor the same story: street lamps in the desert, and a road that smiled.",
+      "Requires": { "Quests": [ "or_howl_line" ] },
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "The cold case",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at Fuel+ Beltway West.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "How fast are you? Don't be modest. Modest takes too long." },
+                { "Speaker": "Malik", "Text": "Where to?" },
+                { "Speaker": "Roscoe Tull", "Text": "The airstrip, other side of the city. Doc Abara has six drivers in beds and a dead freezer. Twelve doses, one cold case." },
+                { "Speaker": "Roscoe Tull", "Text": "Five minutes from the moment you lift it. Stay on the beltway, go around by the north, and don't stop for the scenery." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "load",
+          "Title": "Lift the case",
+          "Steps": [
+            { "Type": "Interact", "At": "Giver", "OffsetX": 4, "OffsetZ": 5, "Prop": "Satchel", "Prompt": "Press E to lift the cold case (the clock starts)", "Objective": "Pick up the cold case beside Roscoe. The clock starts when you lift it.", "Text": "The case is so cold it burns. Go." }
+          ]
+        },
+        {
+          "Id": "run",
+          "Title": "Around the beltway",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -1000, "OffsetZ": 560, "Radius": 34, "Objective": "Race north on the beltway. The case stays cold for five minutes." },
+            { "Type": "GoTo", "At": "World", "OffsetX": -400, "OffsetZ": 1000, "Radius": 34, "Objective": "Keep going: past Fuel+ Beltway North." },
+            { "Type": "GoTo", "At": "World", "OffsetX": 600, "OffsetZ": 1000, "Radius": 34, "Objective": "East along the north beltway, then on to the airstrip." },
+            { "Type": "GoTo", "At": "World", "OffsetX": 1296, "OffsetZ": 668, "Radius": 14, "Objective": "Get the case to Doc Abara at the desert airstrip." }
+          ]
+        },
+        {
+          "Id": "deliver",
+          "Title": "Six drivers",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "World", "OffsetX": 1296, "OffsetZ": 668, "Look": "Mender", "Name": "Doc Abara", "Prompt": "Press E to talk to Doc Abara",
+              "Objective": "Hand the case to Doc Abara at the desert airstrip.",
+              "Lines": [
+                { "Speaker": "Doc Abara", "Text": "You're early. Nobody is ever early with my freezer." },
+                { "Speaker": "Malik", "Text": "How bad is it?" },
+                { "Speaker": "Doc Abara", "Text": "They'll live. All six tell the same story. Street lamps in the desert, all the way to the horizon, and a road that felt right under the wheels." },
+                { "Speaker": "Doc Abara", "Text": "One of them says the road smiled at him. He hasn't slept since." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull (radio)", "Text": "A road that smiles. I hate that more than the jackals. Good driving, friend." }
+              ]
+            }
+          ]
+        }
+      ],
+      "FailIf": [ { "Type": "TimeLimit", "Phases": [ "run" ], "Seconds": 300, "Message": "The case went warm. Roscoe always keeps a second one on ice." } ],
+      "Reward": {
+        "Cash": 2600,
+        "Lumen": 180,
+        "Materials": [ { "Id": "core_volt", "Count": 1 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 4 }, { "Faction": "menders", "Amount": 3 } ]
+      }
+    },
+    {
+      "Id": "or_broken_convoy",
+      "Title": "The Convoy That Stopped",
+      "Arc": "quartz_kings",
+      "Order": 4,
+      "Giver": "Fuel+ Beltway East",
+      "GiverOffsetX": -5,
+      "GiverOffsetZ": 7,
+      "Presenter": "Roscoe Tull",
+      "Summary": "Three rigs followed the false lights off the east beltway and sank to the axles. The crew is alive, and the desert knows it. Hold out with them, then put out the light that called them.",
+      "Done": "Three rigs, three haulers, no funerals. The false light was a lamp on a stick, and its maker's plate shows a crown on fire.",
+      "Requires": { "Quests": [ "or_twelve_doses" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "A straight line into nothing",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at Fuel+ Beltway East.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "Three rigs left the beltway an hour ago. In a straight line. Into nothing." },
+                { "Speaker": "Malik", "Text": "More lights?" },
+                { "Speaker": "Roscoe Tull", "Text": "My best haulers, and they drove off the road like it was a parade. They're south of here, sunk to the axles, and the sand is moving." },
+                { "Speaker": "Roscoe Tull", "Text": "Get to them. I'll bring the winch. Don't let anything eat the winch's customers." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "reach",
+          "Title": "Sunk to the axles",
+          "Steps": [
+            { "Type": "Prop", "At": "World", "OffsetX": 1090, "OffsetZ": 110, "Prop": "Wreck", "Count": 3, "Radius": 11 },
+            { "Type": "GoTo", "At": "World", "OffsetX": 1090, "OffsetZ": 110, "Radius": 22, "Objective": "Reach the stranded convoy in the desert south of Fuel+ Beltway East." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Hauler Bettina", "Text": "Are you real? Say something boring." },
+                { "Speaker": "Malik", "Text": "Your insurance has expired." },
+                { "Speaker": "Hauler Bettina", "Text": "He's real! Everybody down behind the rigs!" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "hold",
+          "Title": "The winch's customers",
+          "Steps": [
+            { "Type": "Defend", "At": "World", "OffsetX": 1090, "OffsetZ": 110, "Radius": 18, "Species": "neon_jackal", "Count": 4, "Waves": 2, "Seconds": 6, "Allies": 3, "Look": "Worker", "Name": "Hauler", "Objective": "Stay with the stranded haulers and hold off the jackals." },
+            { "Type": "Kill", "At": "World", "OffsetX": 1090, "OffsetZ": 110, "Radius": 26, "Species": "sand_golem", "Count": 2, "MaxAlive": 1, "Objective": "The sand is standing up. Break two Sand Golems before they reach the rigs." }
+          ]
+        },
+        {
+          "Id": "lamp",
+          "Title": "The false light",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": 1132, "OffsetZ": 50, "Prop": "Jammer", "Prompt": "Press E to pull the crystal out of the lamp", "Objective": "One false light is still burning, south-east of the rigs. Put it out.", "Text": "The lamp goes dark. The road it was showing goes with it." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "A crown on fire",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Roscoe at Fuel+ Beltway East what you found." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "Three rigs, three haulers, zero funerals. I could kiss you. I won't. I have a reputation." },
+                { "Speaker": "Malik", "Text": "The light was a lamp on a stick. There's a maker's plate on it. A crown on fire." },
+                { "Speaker": "Roscoe Tull", "Text": "Ember Court. They move fuel under the city. If our road scares people away, guess whose tunnels get busy." },
+                { "Speaker": "Roscoe Tull", "Text": "Take this one. It kicks. So do I, when people touch my road." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Rare", "Archetype": "Shotgun" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 3200,
+        "Lumen": 240,
+        "Materials": [ { "Id": "sand_core", "Count": 2 }, { "Id": "shard_chunk", "Count": 3 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 6 } ]
+      }
+    },
+    {
+      "Id": "or_fair_price",
+      "Title": "A Fair Price for a Road",
+      "Arc": "quartz_kings",
+      "Order": 5,
+      "Giver": "Fuel+ Beltway East",
+      "GiverOffsetX": -5,
+      "GiverOffsetZ": 7,
+      "Presenter": "Roscoe Tull",
+      "Summary": "The Ember Court wants to talk about the false lights. Its man waits at the Starlite Motel with a case of cash and very clean shoes. Hear him out, then decide what a road is worth.",
+      "Done": "You found out what the Ember Court pays for a road. Roscoe found out what you charge.",
+      "Requires": { "Quests": [ "or_broken_convoy" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "A real paper card",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at Fuel+ Beltway East.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "The Court sent a card. Real paper. A Mr. Marcel Dray would like to discuss the lights, at the Starlite Motel." },
+                { "Speaker": "Malik", "Text": "You want me to go?" },
+                { "Speaker": "Roscoe Tull", "Text": "If I go, I'll hit him with the card. You go. Listen. And remember who you listened for." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "offer",
+          "Title": "Very clean shoes",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "World", "OffsetX": 1246, "OffsetZ": -330, "Look": "Civilian", "Name": "Marcel Dray", "Prompt": "Press E to talk to Marcel Dray",
+              "Objective": "Meet Marcel Dray of the Ember Court in front of the Starlite Motel.",
+              "Lines": [
+                { "Speaker": "Marcel Dray", "Text": "A few lamps on sticks. Cheap, harmless, and the road does the rest. People blame the desert. The desert never sues." },
+                { "Speaker": "Malik", "Text": "There are drivers in hospital beds." },
+                { "Speaker": "Marcel Dray", "Text": "And there will be fewer next month, when they use our tunnels. Nobody gets lost in a tunnel. It's practically charity." },
+                { "Speaker": "Marcel Dray", "Text": "Four thousand, now, and you tell Mr. Tull you found nothing. Or walk out to the lamp field behind the motel, and I whistle for the dogs." }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "A FAIR PRICE",
+              "Text": "Take the Court's money and lie to Roscoe, or tear down the lamps and fight the dogs. The Quartz Kings will remember this the next time you need them.",
+              "Options": [
+                { "Label": "Take the money", "Phase": "sold" },
+                { "Label": "Tear them down", "Phase": "field" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "sold",
+          "Title": "Four thousand",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Give", "Cash": 4000 },
+            { "Type": "AddRep", "Faction": "ember_court", "Amount": 6 },
+            { "Type": "AddRep", "Faction": "quartz_kings", "Amount": -6 },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Marcel Dray", "Text": "Sensible. The lamps come down in a week, when everybody has learned the way to our door." },
+                { "Speaker": "Malik", "Text": "And the thing that smiles?" },
+                { "Speaker": "Marcel Dray", "Text": "I beg your pardon?" },
+                { "Speaker": "Malik", "Text": "The drivers said the road smiled at them." },
+                { "Speaker": "Marcel Dray", "Text": "That isn't ours. We only sell lamps." }
+              ]
+            },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go back to Roscoe at Fuel+ Beltway East. Tell him something." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Nothing out there. Just a man with nice shoes." },
+                { "Speaker": "Roscoe Tull", "Text": "Nothing. Funny. Pilar says the lamps are still warm." },
+                { "Speaker": "Roscoe Tull", "Text": "Go home, friend. I'll call if I get lonely." }
+              ]
+            },
+            { "Type": "Flag", "Key": "or_took_the_money" }
+          ]
+        },
+        {
+          "Id": "field",
+          "Title": "The lamp field",
+          "Next": "family",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1392, "OffsetZ": -300, "Radius": 22, "Objective": "Go to the lamp field in the desert east of the Starlite Motel." },
+            { "Type": "Interact", "At": "World", "OffsetX": 1392, "OffsetZ": -300, "Prop": "Jammer", "Count": 4, "Radius": 13, "Name": "LAMPS", "Prompt": "Press E to pull the lamp down", "Objective": "Pull down the Court's four false lamps.", "Text": "The lamp comes out of the sand like a bad tooth." },
+            { "Type": "Kill", "At": "World", "OffsetX": 1392, "OffsetZ": -300, "Radius": 24, "Species": "neon_jackal", "Count": 6, "Objective": "Dray whistled. Put down his six trained jackals." },
+            { "Type": "AddRep", "Faction": "quartz_kings", "Amount": 8 },
+            { "Type": "AddRep", "Faction": "ember_court", "Amount": -6 }
+          ]
+        },
+        {
+          "Id": "family",
+          "Title": "Family",
+          "Next": "END",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Roscoe at Fuel+ Beltway East that the lamps are down." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Four lamps, one salesman. He whistles nicely." },
+                { "Speaker": "Roscoe Tull", "Text": "And the money?" },
+                { "Speaker": "Malik", "Text": "Didn't match my shoes." },
+                { "Speaker": "Roscoe Tull", "Text": "Ha! Then hear this. The Kings don't hire people twice. The second time, they're family." },
+                { "Speaker": "Pilar Quint", "Text": "The lamps are out, Roscoe. So why can I still see lights on the horizon?" }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Epic", "Archetype": "AssaultRifle" },
+            { "Type": "Flag", "Key": "or_tore_them_down" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1200,
+        "Lumen": 260,
+        "Materials": [ { "Id": "ember_crystal", "Count": 2 } ]
+      }
+    },
+    {
+      "Id": "or_road_that_lies",
+      "Title": "The Road That Lies",
+      "Arc": "quartz_kings",
+      "Order": 6,
+      "Giver": "StarliteMotel",
+      "GiverOffsetX": -46,
+      "GiverOffsetZ": 34,
+      "Presenter": "Roscoe Tull",
+      "Summary": "The lamps are gone and drivers still see a road at night. Something in the Mirage Flats learned the trick from them. It builds whole streets now, and it smiles at the end of each one. End it.",
+      "Done": "Every false light on the horizon went out at once. The road is just a road again, which is all anybody ever asked of it.",
+      "Requires": { "Quests": [ "or_fair_price" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "briefing",
+          "Title": "Something bought the idea",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Biker", "Name": "Roscoe Tull", "Prompt": "Press E to talk to Roscoe Tull",
+              "Objective": "Talk to Roscoe Tull at the Starlite Motel.",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "No more lamps, and drivers still see a road out there. With lane lines. One of them saw a diner." },
+                { "Speaker": "Malik", "Text": "The Court only sold the idea. Something else bought it." },
+                { "Speaker": "Pilar Quint", "Text": "The old miners call it the Mirage Djinn. It used to show people water. Now it shows them the way home." },
+                { "Speaker": "Roscoe Tull", "Text": "It's in the flats, far south, past the last stone. It splits when you hurt it. Hit the one that casts a shadow." }
+              ]
+            },
+            {
+              "Type": "Branch",
+              "Options": [
+                { "When": "flag:or_tore_them_down", "Phase": "together" },
+                { "When": "else", "Phase": "alone" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "together",
+          "Title": "The Kings ride with you",
+          "Next": "fight",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1352, "OffsetZ": -1322, "Radius": 26, "Objective": "Meet Pilar at the edge of the Mirage Flats, far south of the motel." },
+            { "Type": "Ally", "At": "World", "OffsetX": 1352, "OffsetZ": -1322, "Name": "Pilar Quint", "Look": "Worker", "Health": 900 },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Pilar Quint", "Text": "Roscoe said stay home. I said the wrench says otherwise." },
+                { "Speaker": "Malik", "Text": "Can you shoot?" },
+                { "Speaker": "Pilar Quint", "Text": "I can hit things that annoy me. It's most things." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "alone",
+          "Title": "Nobody rides with you",
+          "Next": "fight",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1352, "OffsetZ": -1322, "Radius": 26, "Objective": "Go to the edge of the Mirage Flats, far south of the motel. Alone." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull (radio)", "Text": "I'd send somebody with you. But nobody here owes you anything, and we both know why." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Title": "The smile at the end",
+          "Steps": [
+            {
+              "Type": "Boss", "Species": "mirage_djinn",
+              "Objective": "Defeat the Mirage Djinn in the Mirage Flats. Hit the one that casts a shadow.",
+              "Lines": [
+                { "Speaker": "The Road", "Text": "You are almost home. Turn here." },
+                { "Speaker": "Malik", "Text": "I know the way home. It's behind you." }
+              ]
+            },
+            { "Type": "Message", "Text": "Every light on the horizon goes out at once. The stars come back.", "Seconds": 6 },
+            {
+              "Type": "Branch",
+              "Options": [
+                { "When": "flag:or_tore_them_down", "Phase": "report" },
+                { "When": "else", "Phase": "amends" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Just a road",
+          "Next": "END",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go back to Roscoe at the Starlite Motel." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "I watched it from the roof. Thirty kilometres of road, folding up like a napkin." },
+                { "Speaker": "Malik", "Text": "It wanted people to feel like they were almost home." },
+                { "Speaker": "Roscoe Tull", "Text": "Then it died of a very good lie. Here. This belonged to the first road captain. She'd like you. She liked nobody." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Legendary" }
+          ]
+        },
+        {
+          "Id": "amends",
+          "Title": "Not friends",
+          "Next": "END",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go back to Roscoe at the Starlite Motel." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Roscoe Tull", "Text": "You told me there was nothing out there." },
+                { "Speaker": "Malik", "Text": "I did. I took the money." },
+                { "Speaker": "Roscoe Tull", "Text": "And then you walked into it alone and turned it off. I've been sitting here trying to find a word for that." },
+                { "Speaker": "Pilar Quint", "Text": "Expensive?" },
+                { "Speaker": "Roscoe Tull", "Text": "Take this. The first road captain carried it, and she was a liar too, early on. We're not friends. Come by on Sunday anyway." }
+              ]
+            },
+            { "Type": "AddRep", "Faction": "quartz_kings", "Amount": 4 },
+            { "Type": "GiveGun", "Rarity": "Legendary" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 9000,
+        "Lumen": 900,
+        "SkillPoints": 2,
+        "Materials": [ { "Id": "core_prism", "Count": 1 }, { "Id": "ember_gland", "Count": 1 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 12 } ]
+      }
+    }
+  ]
+}

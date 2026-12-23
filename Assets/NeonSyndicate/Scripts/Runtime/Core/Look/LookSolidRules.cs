@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// What each drawn Blender part feels like to a body: a few boxes in the part's own space, its coarsest mesh, or nothing.
+    /// Pure data, so a test can check it.
+    /// </summary>
+    public static class LookSolidRules
+    {
+        /// <summary>Natural copies lower than this (metres) stay soft, so nobody trips over pebbles.</summary>
+        public const float LowestRock = 0.7f;
+
+        private static readonly Dictionary<string, Bounds[]> Table = Make();
+
+        private static Bounds B(float x, float y, float z, float wide, float high, float deep) { return new Bounds(new Vector3(x, y, z), new Vector3(wide, high, deep)); }
+
+        private static Dictionary<string, Bounds[]> Make()
+        {
+            Dictionary<string, Bounds[]> t = new Dictionary<string, Bounds[]>(System.StringComparer.Ordinal);
+            // Four legs with their feet, the slim middle posts and the closed top of the storey. The street storey is open below,
+            // the storeys above it have a railing between the legs.
+            List<Bounds> street = new List<Bounds>(), upper = new List<Bounds>();
+            for (int x = -1; x <= 1; x += 2)
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    // The leg itself, its two foot slabs, the shafts at its corners and in the middle of its faces. Some towers
+                    // are 170 metres deep, so even a hand's breadth here is a step the player would feel.
+                    float cx = x * 0.345f, cz = z * 0.345f;
+                    street.Add(B(cx, 0.5f, cz, 0.178f, 1f, 0.178f));
+                    street.Add(B(cx, 0.017f, cz, 0.244f, 0.034f, 0.244f));
+                    street.Add(B(cx, 0.046f, cz, 0.208f, 0.024f, 0.208f));
+                    for (int e = -1; e <= 1; e += 2)
+                    {
+                        for (int f = -1; f <= 1; f += 2) street.Add(B(cx + e * 0.088f, 0.45f, cz + f * 0.088f, 0.034f, 0.9f, 0.034f));
+                        street.Add(B(cx + e * 0.092f, 0.27f, cz, 0.022f, 0.46f, 0.022f));
+                        street.Add(B(cx, 0.27f, cz + e * 0.092f, 0.022f, 0.46f, 0.022f));
+                    }
+                }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                street.Add(B(0f, 0.22f, s * 0.345f, 0.036f, 0.44f, 0.036f));
+                street.Add(B(s * 0.345f, 0.22f, 0f, 0.036f, 0.44f, 0.036f));
+                upper.Add(B(0f, 0.109f, s * 0.345f, 0.5f, 0.102f, 0.036f));
+                upper.Add(B(s * 0.345f, 0.109f, 0f, 0.036f, 0.102f, 0.5f));
+            }
+            street.Add(B(0f, 0.95f, 0f, 0.95f, 0.10f, 0.95f));
+            upper.AddRange(street);
+            t["spire_base"] = street.ToArray();
+            t["spire_bay"] = upper.ToArray();
+            // The landing on top of a tower; its crown uses the mesh.
+            t["spire_top"] = new[] { B(0f, -0.02f, 0f, 1f, 0.04f, 1f) };
+            t["hall_window"] = new[] { B(0f, 2.05f, 0.45f, 2f, 4.1f, 0.35f) };
+            t["arch_leg"] = new[] { B(0f, 0.5f, 0f, 0.98f, 1f, 0.98f) };
+            t["hall_pier"] = new[] { B(0f, 0.5f, 0f, 1.2f, 1f, 1.5f) };
+            // Trunks only: nobody bumps into leaves.
+            t["tree_1"] = new[] { B(0f, 1.1f, 0f, 0.36f, 2.4f, 0.36f) };
+            t["tree_2"] = new[] { B(0f, 1f, 0f, 0.36f, 2.2f, 0.36f) };
+            t["tree_3"] = new[] { B(0.06f, 1.1f, 0f, 0.42f, 2.4f, 0.42f) };
+            t["island"] = new[] { B(0.1f, 0.9f, -0.08f, 0.9f, 1.8f, 0.95f) };
+            t["jacaranda"] = new[] { B(0.2f, 1f, -0.1f, 0.8f, 2.1f, 0.9f) };
+            t["pine_1"] = new[] { B(0f, 1.6f, 0f, 0.5f, 3.4f, 0.5f) };
+            t["pine_2"] = new[] { B(0f, 1.8f, 0f, 0.6f, 3.8f, 0.6f) };
+            t["palm_1"] = new[] { B(0f, 2f, 0f, 0.42f, 4.2f, 0.42f) };
+            t["palm_2"] = new[] { B(0f, 2f, 0f, 0.44f, 4.2f, 0.44f) };
+            return t;
+        }
+
+        /// <summary>The boxes of a part, or null.</summary>
+        public static Bounds[] Boxes(string part)
+        {
+            Bounds[] b;
+            return Table.TryGetValue(part, out b) ? b : null;
+        }
+
+        /// <summary>True for parts whose coarsest mesh is the solid: rock, crystal and open stonework one can walk through.</summary>
+        public static bool UsesMesh(string part)
+        {
+            if (part == "spire_top") return true;
+            if (Natural(part)) return true;
+            switch (part)
+            {
+                case "portal_bay": case "broken_apse": case "reliquary_door": case "tracery_wall": case "gate_wall": case "gate_roof":
+                case "flying_buttress": case "cluster_column": case "bridge_face": case "arch_mid": case "arch_thick": case "arch_thin":
+                    return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>Rock and crystal of every kind.</summary>
+        public static bool Natural(string part)
+        {
+            int cut = part.IndexOf('_');
+            if (cut <= 0) return false;
+            switch (part.Substring(0, cut))
+            {
+                case "rock": case "outcrop": case "cliff": case "hoodoo": case "butte": case "rockarch": case "cluster": case "solo":
+                    return part != "cluster_column";
+                default: return false;
+            }
+        }
+
+        /// <summary>Placed art pieces that stop a body like the stone they show.</summary>
+        public static bool Stands(string piece)
+        {
+            return piece == "SanctuaryPortal" || piece == "RootSpringArch" || piece == "ProcessionalVault" || piece == "RootMineralBank" || piece == "SanctuaryStair";
+        }
+
+        /// <summary>
+        /// Noted shapes whose old plain solid is left out because the drawn part brings its own. Everything else keeps the old
+        /// solid and only gains what is drawn beyond it.
+        /// </summary>
+        public static bool Carries(string note)
+        {
+            switch (note)
+            {
+                case "spire_bay": case "spire_base": case "cluster": case "solo": case "rock": case "outcrop": case "cliff": case "hoodoo": case "tree": return true;
+                default: return false;
+            }
+        }
+    }
+}

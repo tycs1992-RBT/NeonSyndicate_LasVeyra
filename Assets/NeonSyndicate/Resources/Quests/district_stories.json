@@ -1,0 +1,538 @@
+{
+  "Format": 1,
+  "Quests": [
+    {
+      "Id": "ds_lucky_seat",
+      "Title": "The Lucky Seat",
+      "Arc": "mirage_lotus",
+      "Order": 1,
+      "Giver": "GOLDEN ORBIT",
+      "GiverOffsetX": 4,
+      "GiverOffsetZ": -6,
+      "Presenter": "Delphine Roux",
+      "Summary": "Seat nineteen at the Golden Orbit has paid out three nights in a row, and three winners never got home. Delphine Roux doesn't want the money back. She wants her customers back. Follow the chips they dropped.",
+      "Done": "A Mirror Wraith had been inviting the winners across the street, wearing their own faces. All three are home. Seat nineteen is now pink.",
+      "Requires": { "Story": 1, "ThirdEye": true },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "Seat nineteen",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Civilian", "Name": "Delphine Roux", "Prompt": "Press E to talk to Delphine Roux",
+              "Objective": "Talk to Delphine Roux in front of the Golden Orbit.",
+              "Lines": [
+                { "Speaker": "Delphine Roux", "Text": "Seat nineteen paid out again. The winner walks out smiling, and nobody sees them after the taxi rank. That's three." },
+                { "Speaker": "Malik", "Text": "You want your money back?" },
+                { "Speaker": "Delphine Roux", "Text": "Sweetheart, money is weather. I want my customers back. Missing people don't play." },
+                { "Speaker": "Delphine Roux", "Text": "They always drop a few chips on the way. Winners do. Follow those." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "trail",
+          "Title": "Dropped chips",
+          "Steps": [
+            { "Type": "Interact", "At": "THE NEON SPHINX", "OffsetX": 6, "OffsetZ": -22, "Prop": "Crystal", "Prompt": "Press E to pick up the chip", "Objective": "Follow the dropped chips north along the Strip.", "Text": "A hundred-mark chip, still warm." },
+            { "Type": "Interact", "At": "THE NEON SPHINX", "OffsetX": 6, "OffsetZ": 12, "Prop": "Crystal", "Prompt": "Press E to pick up the chip", "Objective": "Another chip, by The Neon Sphinx.", "Text": "Two sets of footprints now, side by side." },
+            { "Type": "Interact", "At": "THE NEON SPHINX", "OffsetX": 6, "OffsetZ": 46, "Prop": "Crystal", "Prompt": "Press E to pick up the chip", "Objective": "One more chip, a little further north.", "Text": "The second set of footprints walks backwards." }
+          ]
+        },
+        {
+          "Id": "winner",
+          "Title": "The fourth winner",
+          "Steps": [
+            { "Type": "Scan", "At": "THE NEON SPHINX", "OffsetX": 8, "OffsetZ": 62, "Species": "mirror_wraith", "Seconds": 3, "Name": "Lucky Winner", "Objective": "Somebody with a big smile is waving at you from the pavement. Read them with the Third Eye." },
+            { "Type": "Kill", "At": "THE NEON SPHINX", "OffsetX": 8, "OffsetZ": 62, "Radius": 14, "Species": "mirror_wraith", "Count": 1, "Name": "Lucky Winner", "Objective": "That's no winner. It's a Mirror Wraith. Break it." },
+            {
+              "Type": "Talk", "At": "THE NEON SPHINX", "OffsetX": 7, "OffsetZ": 50, "Look": "Civilian", "Name": "Seat Nineteen", "Prompt": "Press E to talk to Seat Nineteen",
+              "Objective": "Three people are climbing out of a shop window. Talk to the first one.",
+              "Lines": [
+                { "Speaker": "Seat Nineteen", "Text": "I won. Then I saw myself across the street, waving. It seemed rude not to go over." },
+                { "Speaker": "Malik", "Text": "How long have you been in there?" },
+                { "Speaker": "Seat Nineteen", "Text": "In where? Is the buffet still open?" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Pink",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Delphine at the Golden Orbit that the winners are back." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Delphine Roux", "Text": "Three winners, back from the dead, and all they want is a refund on the taxi." },
+                { "Speaker": "Malik", "Text": "And seat nineteen?" },
+                { "Speaker": "Delphine Roux", "Text": "I've had it painted pink. Nobody trusts a mirror, but people will sit in anything if it's pink." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2400,
+        "Lumen": 190,
+        "Materials": [ { "Id": "mirror_glass", "Count": 1 } ],
+        "Rep": [ { "Faction": "mirage_lotus", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "ds_glass_saint_song",
+      "Title": "The Voice of the Glass Saint",
+      "Arc": "mirage_lotus",
+      "Order": 2,
+      "Giver": "THE GLASS SAINT",
+      "GiverOffsetX": 4,
+      "GiverOffsetZ": -6,
+      "Presenter": "Vesper Lane",
+      "Summary": "Vesper Lane sings at The Glass Saint with a crystal at her throat, and the whole Strip cries. Somebody has stolen the crystal. The doorman next door saw him run, and says the thief was crying too.",
+      "Done": "The crystal was singing instead of her, a little more each night. You decided which voice the Strip would hear.",
+      "Requires": { "Quests": [ "ds_lucky_seat" ] },
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "A whisper",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Civilian", "Name": "Vesper Lane", "Prompt": "Press E to talk to Vesper Lane",
+              "Objective": "Talk to Vesper Lane in front of The Glass Saint.",
+              "Lines": [
+                { "Speaker": "Vesper Lane", "Text": "Forgive the whisper. I sing at nine, and somebody has stolen my voice." },
+                { "Speaker": "Malik", "Text": "Stolen how?" },
+                { "Speaker": "Vesper Lane", "Text": "It's a crystal. I wear it here, at my throat. It was in my dressing room, and now it isn't." },
+                { "Speaker": "Vesper Lane", "Text": "The doorman at the Static Garden saw somebody run. Please hurry. I don't know who I am without it." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "doorman",
+          "Title": "A crying thief",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "STATIC GARDEN", "OffsetX": 6, "OffsetZ": -6, "Look": "Worker", "Name": "Doorman Fitch", "Prompt": "Press E to talk to Doorman Fitch",
+              "Objective": "Ask the doorman at Static Garden, just north of The Glass Saint.",
+              "Lines": [
+                { "Speaker": "Doorman Fitch", "Text": "Young man, big coat, running and crying. In my experience people do one or the other." },
+                { "Speaker": "Malik", "Text": "Which way?" },
+                { "Speaker": "Doorman Fitch", "Text": "North, to the Veyra Grand. He stopped to hold the door for a lady. Terrible thief." }
+              ]
+            },
+            {
+              "Type": "Talk", "At": "VEYRA GRAND", "OffsetX": 6, "OffsetZ": -6, "Look": "Courier", "Name": "Milo Lane", "Prompt": "Press E to talk to Milo Lane",
+              "Objective": "Find the young man in the big coat in front of the Veyra Grand.",
+              "Lines": [
+                { "Speaker": "Milo Lane", "Text": "You're here for the stone. I'm her brother. Milo. Have you listened to her? Really listened?" },
+                { "Speaker": "Milo Lane", "Text": "It sings, and she gets quieter. Every night a bit more. Last week she couldn't think of my name." },
+                { "Speaker": "Malik", "Text": "So break it." },
+                { "Speaker": "Milo Lane", "Text": "I tried. My hands won't do it. It sounds like her." }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "HER VOICE",
+              "Text": "Break the crystal: Vesper may hate you for it, but her own voice would be all she has. Or bring it back: the show goes on, and the Lotus pays well for it.",
+              "Options": [
+                { "Label": "Break it", "Phase": "break" },
+                { "Label": "Bring it back", "Phase": "bring" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "break",
+          "Title": "Four-part harmony",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Interact", "At": "VEYRA GRAND", "OffsetX": 8, "OffsetZ": -2, "Prop": "Crystal", "Prompt": "Press E to break the voice crystal", "Objective": "Break the voice crystal in front of the Veyra Grand.", "Text": "It screams in four-part harmony. Then it's only glass." },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Vesper at The Glass Saint what you did." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Vesper Lane", "Text": "You did what? That was my whole life, you... you..." },
+                { "Speaker": "Vesper Lane", "Text": "That was loud." },
+                { "Speaker": "Malik", "Text": "That was you." },
+                { "Speaker": "Vesper Lane", "Text": "It's awful. It cracks in the middle." },
+                { "Speaker": "Vesper Lane", "Text": "Milo always said it cracked in the right place. Milo! Where is he? Tell the band we go on at nine." }
+              ]
+            },
+            { "Type": "AddRep", "Faction": "mirage_lotus", "Amount": -2 },
+            { "Type": "Give", "Lumen": 350 },
+            { "Type": "Give", "Gear": "Implant", "Rarity": "Epic" }
+          ]
+        },
+        {
+          "Id": "bring",
+          "Title": "Not a dry eye",
+          "Next": "END",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Take the crystal back to Vesper at The Glass Saint." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Vesper Lane", "Text": "There you are. Hear that? Not a dry eye on the Strip." },
+                { "Speaker": "Malik", "Text": "Your brother says hello." },
+                { "Speaker": "Vesper Lane", "Text": "Who?" }
+              ]
+            },
+            { "Type": "Give", "Cash": 2600 },
+            { "Type": "AddRep", "Faction": "mirage_lotus", "Amount": 6 }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1500,
+        "Lumen": 160,
+        "Rep": [ { "Faction": "mirage_lotus", "Amount": 2 } ]
+      }
+    },
+    {
+      "Id": "ds_last_train",
+      "Title": "The Last Train Has No Driver",
+      "Arc": "roof_oni",
+      "Order": 1,
+      "Giver": "Orbit Diner",
+      "GiverOffsetX": 6,
+      "GiverOffsetZ": -1,
+      "Presenter": "Kaz Umber",
+      "Summary": "A train that hasn't existed for six years keeps coming through Skyrail Orbit, lights on, doors open, nobody driving. Kaz Umber says it isn't a ghost. It's a timetable problem. Set three old signals to stop.",
+      "Done": "Eleven passengers got off, six years late. One of them was Kaz's mother. Coffee at the Orbit Diner is free now, for ever.",
+      "Requires": { "Story": 1, "ThirdEye": true },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "A timetable problem",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Worker", "Name": "Kaz Umber", "Prompt": "Press E to talk to Kaz Umber",
+              "Objective": "Talk to Kaz Umber outside the Orbit Diner.",
+              "Lines": [
+                { "Speaker": "Kaz Umber", "Text": "The night train came through again. Lights on, doors open, nobody driving. It hasn't existed for six years." },
+                { "Speaker": "Malik", "Text": "So it's a ghost." },
+                { "Speaker": "Kaz Umber", "Text": "It's a timetable problem. There are three signals on the old line, and they still say go. If they say go, it has to go. That's the tragedy of trains." },
+                { "Speaker": "Kaz Umber", "Text": "Nobody else can see the levers anymore. You've got that eye. Set all three to stop." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "signals",
+          "Title": "Three levers",
+          "Steps": [
+            { "Type": "Interact", "At": "Neon Mesa Car Wash", "OffsetX": 6, "OffsetZ": -7, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the first signal to stop, by the Neon Mesa Car Wash.", "Text": "Clack. Somewhere overhead, a brake begins to sing." },
+            { "Type": "Interact", "At": "Neon Respray Skyrail", "OffsetX": 8, "OffsetZ": -2, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the second signal, by Neon Respray Skyrail.", "Text": "Clack. Now you can hear people talking, very quietly, in rows." },
+            { "Type": "Interact", "At": "Palm Terminal Hangar 3", "OffsetX": -8, "OffsetZ": 2, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the last signal, outside Palm Terminal Hangar 3.", "Text": "Clack. The rails go still." }
+          ]
+        },
+        {
+          "Id": "platform",
+          "Title": "Orbit, all change",
+          "Steps": [
+            { "Type": "Kill", "At": "Palm Terminal Hangar 3", "OffsetX": 0, "OffsetZ": -10, "Radius": 18, "Species": "hollow_shade", "Count": 4, "MaxAlive": 3, "Objective": "Four Hollow Shades were riding on the roof. Don't let them follow anybody home." },
+            {
+              "Type": "Talk", "At": "Palm Terminal Hangar 3", "OffsetX": 7, "OffsetZ": 1, "Look": "Echo", "Name": "Conductor Maren", "Prompt": "Press E to talk to Conductor Maren",
+              "Objective": "Someone in uniform is waiting outside the hangar. Talk to her.",
+              "Lines": [
+                { "Speaker": "Conductor Maren", "Text": "Is this Orbit? Thank goodness. I have eleven passengers who would like to get off." },
+                { "Speaker": "Malik", "Text": "You're running a little late." },
+                { "Speaker": "Conductor Maren", "Text": "I did tell them. You set the signal to stop. Nobody ever set it to stop. Mind the gap, everybody." }
+              ]
+            },
+            { "Type": "Message", "Text": "Eleven people you can't quite see walk past you, toward home. One of them thanks the driver.", "Seconds": 6 }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Eleven",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Kaz at the Orbit Diner that the train has stopped." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Kaz Umber", "Text": "Listen to that. Nothing. I haven't heard nothing in six years." },
+                { "Speaker": "Malik", "Text": "There was a conductor. She kept a count. Eleven passengers." },
+                { "Speaker": "Kaz Umber", "Text": "Eleven. My mother was on that train. Did they get off?" },
+                { "Speaker": "Malik", "Text": "All of them." },
+                { "Speaker": "Kaz Umber", "Text": "Then the coffee's free. For ever. That's the timetable." }
+              ]
+            },
+            { "Type": "Give", "Gear": "Visor", "Rarity": "Rare" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2000,
+        "Lumen": 260,
+        "Materials": [ { "Id": "void_thread", "Count": 2 } ],
+        "Rep": [ { "Faction": "roof_oni", "Amount": 4 } ]
+      }
+    },
+    {
+      "Id": "ds_run_it_clean",
+      "Title": "Run It Clean",
+      "Arc": "roof_oni",
+      "Order": 2,
+      "Giver": "Neon Mesa Car Wash",
+      "GiverOffsetX": 3,
+      "GiverOffsetZ": -6,
+      "Presenter": "Kite",
+      "Summary": "The Roof Oni are one rider short for the Captain's lap: one fast loop through Skyrail Orbit, with a masked case beside you and no braking at the hangar. Kite won't say what's in the case until you ask.",
+      "Done": "Captain Juniper's mask did its last lap and hangs outside the hangar. Nobody braked. He would have said it was slow.",
+      "Requires": { "Quests": [ "ds_last_train" ] },
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "One rider short",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Courier", "Name": "Kite", "Prompt": "Press E to talk to Kite",
+              "Objective": "Talk to Kite at the Neon Mesa Car Wash.",
+              "Lines": [
+                { "Speaker": "Kite", "Text": "You ride, right? Don't say a bit. Nobody rides a bit. The Oni are one short for the Captain's lap." },
+                { "Speaker": "Malik", "Text": "Which captain?" },
+                { "Speaker": "Kite", "Text": "Juniper. He ran this loop every night for nine years and never once braked at the hangar. We buried him on Sunday." },
+                { "Speaker": "Kite", "Text": "His mask gets one more lap. Ninety seconds, that was his bad time. The case goes with you." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "load",
+          "Title": "The case",
+          "Steps": [
+            { "Type": "Interact", "At": "Neon Mesa Car Wash", "OffsetX": 7, "OffsetZ": 5, "Prop": "Satchel", "Prompt": "Press E to take the mask (the clock starts)", "Objective": "Get your ride ready, then take the Captain's mask. The clock starts when you lift it.", "Text": "It weighs nothing at all. Go." }
+          ]
+        },
+        {
+          "Id": "run",
+          "Title": "The Captain's lap",
+          "Steps": [
+            { "Type": "GoTo", "At": "LVPD Strip Division", "OffsetX": 12, "OffsetZ": 0, "Radius": 26, "Objective": "North first, past the police station. Wave." },
+            { "Type": "GoTo", "At": "Orbit Diner", "OffsetX": 0, "OffsetZ": 12, "Radius": 26, "Objective": "Back south, past the Orbit Diner." },
+            { "Type": "GoTo", "At": "Neon Respray Skyrail", "OffsetX": 0, "OffsetZ": 12, "Radius": 26, "Objective": "On to Neon Respray Skyrail." },
+            { "Type": "GoTo", "At": "Palm Terminal Hangar 3", "OffsetX": 0, "OffsetZ": -10, "Radius": 22, "Objective": "Palm Terminal Hangar 3. Don't brake." }
+          ]
+        },
+        {
+          "Id": "hang",
+          "Title": "Slow",
+          "Steps": [
+            { "Type": "Interact", "At": "Palm Terminal Hangar 3", "OffsetX": 7, "OffsetZ": 2, "Prop": "Totem", "Prompt": "Press E to hang the mask on the post", "Objective": "Hang the Captain's mask on the post outside the hangar.", "Text": "The wind goes through the mask once, like a whistle." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Kite (radio)", "Text": "What was the time? No. Don't tell me. He'd say it was slow. He always said it was slow." },
+                { "Speaker": "Malik", "Text": "I didn't brake at the hangar." },
+                { "Speaker": "Kite (radio)", "Text": "We know. We were all on the roof, watching. Look up." }
+              ]
+            },
+            { "Type": "Message", "Text": "On the roof, thirty masked riders lift one hand each, and don't say anything.", "Seconds": 6 },
+            { "Type": "Give", "Gear": "Striders", "Rarity": "Epic" }
+          ]
+        }
+      ],
+      "FailIf": [ { "Type": "TimeLimit", "Phases": [ "run" ], "Seconds": 90, "Message": "Ninety seconds. The mask goes back to the start line. The Captain would want another go." } ],
+      "Reward": {
+        "Cash": 2200,
+        "Lumen": 160,
+        "Rep": [ { "Faction": "roof_oni", "Amount": 6 } ]
+      }
+    },
+    {
+      "Id": "ds_boiler",
+      "Title": "Nobody Touches the Boiler",
+      "Arc": "brass_union",
+      "Order": 1,
+      "Giver": "Lotus Row Noodle House",
+      "GiverOffsetX": 6,
+      "GiverOffsetZ": -2,
+      "Presenter": "Bernadette Okoro",
+      "Summary": "Four towers, nine hundred flats and no hot water. Something is living in the boiler line under Brass Projects, and it ticks. Bernadette Okoro of the Brass Tower Union wants it out, or at least wants a word with it.",
+      "Done": "The hot water is back on in all four towers. Bernadette says the ticking was never in the pipes. It was in the meeting minutes.",
+      "Requires": { "Story": 1 },
+      "IgnoreCrimes": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "A strongly worded letter",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Worker", "Name": "Bernadette Okoro", "Prompt": "Press E to talk to Bernadette Okoro",
+              "Objective": "Talk to Bernadette Okoro at the Lotus Row Noodle House.",
+              "Lines": [
+                { "Speaker": "Bernadette Okoro", "Text": "Four towers. Nine hundred flats. No hot water since the weekend. The Union has sent a strongly worded letter to the pipes." },
+                { "Speaker": "Malik", "Text": "What did the pipes say?" },
+                { "Speaker": "Bernadette Okoro", "Text": "They ticked." },
+                { "Speaker": "Bernadette Okoro", "Text": "There are two valve boxes, by the gun shop and by the hospital. Open them both, and stand well back from the second one." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "valves",
+          "Title": "Two valve boxes",
+          "Steps": [
+            { "Type": "Interact", "At": "Gun Vault Brass Projects", "OffsetX": 7, "OffsetZ": 6, "Prop": "Jammer", "Prompt": "Press E to open the valve", "Objective": "Open the first valve box, by the Gun Vault in Brass Projects.", "Text": "Hiss. Then, from somewhere below: tick tick tick tick." },
+            { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": 1, "OffsetZ": 10, "Prop": "Jammer", "Prompt": "Press E to open the valve", "Objective": "Open the second valve box, by Brass Projects Hospital.", "Text": "The ticking stops. That's worse." },
+            { "Type": "Kill", "At": "Brass Projects Hospital", "OffsetX": 0, "OffsetZ": 16, "Radius": 12, "Species": "glass_mite", "Count": 9, "Objective": "Glass Mites are pouring out of the valve. Clear nine of them." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "They're not eating the pipes. They're sleeping on them." },
+                { "Speaker": "Bernadette Okoro (radio)", "Text": "On my pipes? Why?" },
+                { "Speaker": "Malik", "Text": "It's the only warm thing on the block." }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "THE BOILER LINE",
+              "Text": "There's a whole nest left down there, asleep. Turn the pressure up and drive them out, or open the old boiler in the empty tower and let them have it.",
+              "Options": [
+                { "Label": "Drive them out", "Phase": "drive" },
+                { "Label": "Share the heat", "Phase": "share" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "drive",
+          "Title": "Full pressure",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": 1, "OffsetZ": 10, "Prop": "Jammer", "Prompt": "Press E to turn the pressure up", "Objective": "Turn the pressure all the way up at the second valve box.", "Text": "The street begins to rattle." },
+            { "Type": "Kill", "At": "Brass Projects Hospital", "OffsetX": 0, "OffsetZ": 16, "Radius": 14, "Species": "glass_mite", "Count": 12, "Objective": "The whole nest is coming up. Clear twelve more Glass Mites." },
+            { "Type": "Give", "Material": "mite_dust", "Count": 5 },
+            { "Type": "Give", "Cash": 900 },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Bernadette at the Lotus Row Noodle House." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Bernadette Okoro", "Text": "Hot water. In the taps! There's a queue for my own bathroom." },
+                { "Speaker": "Malik", "Text": "They won't be back." },
+                { "Speaker": "Bernadette Okoro", "Text": "Good. Sit. Eat. The soup is on the Union, and the Union is me." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "share",
+          "Title": "The old boiler",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Interact", "At": "Lotus Row Noodle House", "OffsetX": 8, "OffsetZ": -7, "Prop": "Brazier", "Prompt": "Press E to light the old boiler", "Objective": "Light the old boiler behind the grate near the Lotus Row Noodle House.", "Text": "It coughs, glows and starts to purr. After a minute, something down there starts to purr back." },
+            { "Type": "AddRep", "Faction": "brass_union", "Amount": 4 },
+            { "Type": "Give", "Material": "glass_chitin", "Count": 6 },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Bernadette at the Lotus Row Noodle House." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Bernadette Okoro", "Text": "You gave them a flat." },
+                { "Speaker": "Malik", "Text": "The empty tower. They pay in glass. It's lying all over the stairs." },
+                { "Speaker": "Bernadette Okoro", "Text": "Nine hundred and one tenants, then. I'll put it in the minutes. Sit. Eat." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1900,
+        "Lumen": 150,
+        "Rep": [ { "Faction": "brass_union", "Amount": 4 } ]
+      }
+    },
+    {
+      "Id": "ds_line_holds",
+      "Title": "The Line Holds",
+      "Arc": "brass_union",
+      "Order": 2,
+      "Giver": "Brass Projects Hospital",
+      "GiverOffsetX": -2,
+      "GiverOffsetZ": 6,
+      "Presenter": "Philippa Dunn",
+      "Summary": "The nurses of Brass Projects Hospital are on strike for gloves without holes. Somebody has answered with stone strikebreakers, three metres tall. Hold the line with them and find out who signed the order.",
+      "Done": "The order for the golems was signed by the Union's own treasurer. He bought them cheap, to help. He carries the big sign now.",
+      "Requires": { "Quests": [ "ds_boiler" ] },
+      "IgnoreCrimes": true,
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "Gloves",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Mender", "Name": "Philippa Dunn", "Prompt": "Press E to talk to Philippa Dunn",
+              "Objective": "Talk to Philippa Dunn in front of Brass Projects Hospital.",
+              "Lines": [
+                { "Speaker": "Philippa Dunn", "Text": "We're on strike. Nurses, kitchen, laundry, lift. We want gloves that don't have holes in them." },
+                { "Speaker": "Malik", "Text": "And the hospital said no?" },
+                { "Speaker": "Philippa Dunn", "Text": "The hospital hasn't said a word. Something else came. It's three metres tall and made of rock, and it pointed at the road." },
+                { "Speaker": "Philippa Dunn", "Text": "There are more on the way. We're not going to move. I'd be grateful if they didn't move us." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "line",
+          "Title": "The picket line",
+          "Steps": [
+            { "Type": "Defend", "At": "Brass Projects Hospital", "OffsetX": -6, "OffsetZ": 18, "Radius": 16, "Species": "shard_golem", "Count": 2, "Waves": 2, "Seconds": 6, "Allies": 3, "Look": "Mender", "Name": "Nurse", "Objective": "Hold the picket line beside the hospital. Keep the nurses on their feet." },
+            { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": -9, "OffsetZ": 17, "Prop": "Crate", "Prompt": "Press E to read the order plate", "Objective": "There's an order plate in the rubble. Read it.", "Text": "Ordered by: Brass Tower Union, treasurer's office. Paid in full." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Philippa Dunn", "Text": "That can't be right. That's us. That's our own union." },
+                { "Speaker": "Malik", "Text": "Where do I find your treasurer?" },
+                { "Speaker": "Philippa Dunn", "Text": "By the gun shop. Gil always stands by the gun shop. He says it makes him feel decisive." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "treasurer",
+          "Title": "Eighty percent off",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Gun Vault Brass Projects", "OffsetX": -7, "OffsetZ": 6, "Look": "Civilian", "Name": "Gil Sutter", "Prompt": "Press E to talk to Gil Sutter",
+              "Objective": "Find Gil Sutter, the treasurer, outside the Gun Vault in Brass Projects.",
+              "Lines": [
+                { "Speaker": "Gil Sutter", "Text": "I bought them to protect the line! Second-hand. Eighty percent off. You don't see that kind of price." },
+                { "Speaker": "Malik", "Text": "They still have their old orders, Gil." },
+                { "Speaker": "Gil Sutter", "Text": "Break the strike. Yes. I see that now. It was in very small letters." },
+                { "Speaker": "Gil Sutter", "Text": "There was a fifth one. A big one. They threw it in for free. It's standing right behind me, isn't it?" }
+              ]
+            },
+            { "Type": "Kill", "At": "Gun Vault Brass Projects", "OffsetX": 0, "OffsetZ": 9, "Radius": 14, "Species": "shard_golem", "Count": 1, "HealthScale": 1.6, "Name": "The Bargain", "Objective": "The free golem has found its treasurer. Break it." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "The small print",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Philippa in front of the hospital." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Philippa Dunn", "Text": "Gil is on the line now. In front. He's holding the big sign." },
+                { "Speaker": "Malik", "Text": "What does it say?" },
+                { "Speaker": "Philippa Dunn", "Text": "It says: read the small print. The gloves come on Monday." },
+                { "Speaker": "Philippa Dunn", "Text": "Take this. It was in lost property for a year, and it frightens the porters." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Rare", "Archetype": "HandCannon" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2400,
+        "Lumen": 210,
+        "Materials": [ { "Id": "golem_core", "Count": 1 } ],
+        "Rep": [ { "Faction": "brass_union", "Amount": 6 }, { "Faction": "menders", "Amount": 3 } ]
+      }
+    }
+  ]
+}

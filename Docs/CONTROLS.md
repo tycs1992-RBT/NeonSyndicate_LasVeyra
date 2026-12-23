@@ -243,6 +243,9 @@ No new buttons: guild quests, contract boards and world events use the keys abov
 | Accept or decline a quest (NOT NOW), take a contract, answer a quest choice | Mouse or arrow keys, Enter | D-pad or left stick, A (Cross) |
 | Journal: quests, contracts, recent world events, waypoints | Esc, then the JOURNAL tab | Start, then LB and RB to the JOURNAL tab |
 | Retry a failed quest (within 12 seconds) | Enter | Hold A (Cross) |
+| Talk to people at a road stop, the Strip or the court | E | Y |
+| Push the broken-down truck (stand at its back) | hold E | hold Y |
+| Give the street musician 5 coins | E | Y |
 
 World events show a callout at the top of the screen and an E on the map. See Docs/QUESTS_AND_EVENTS.md.
 

@@ -13,6 +13,7 @@ namespace NeonSyndicate
         /// <summary>Called by CrystalWarSystem.Init, the last gameplay step of the boot.</summary>
         public static void Boot(Transform systems, CityLayout layout)
         {
+            Step("Solid stone", () => LookSolid.Build(true));
             Step("Move book", MoveBook.Init);
             Step("First steps", () => Add<FirstSteps>(systems, "First steps").Init());
             Step("Melee impact", () => Add<MeleeImpact>(systems, "Melee impact").Init());
@@ -22,6 +23,10 @@ namespace NeonSyndicate
             Step("Power wheel", () => Add<PowerWheel>(systems, "Power wheel").Init());
             Step("Mark fusions", () => Add<MarkFusionSystem>(systems, "Mark fusions").Init());
             Step("Arm weapons", () => Add<ArmWeapons>(systems, "Arm weapons").Init());
+            Step("Rain", () => Add<LookRain>(systems, "Rain").Init());
+            Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
+            Step("Street life", () => Add<LookStreetLife>(systems, "Street life").Init());
+            Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -41,6 +46,13 @@ namespace NeonSyndicate
             StoryTune.ResetStatics();
             CreditsRoll.ResetStatics();
             FirstSteps.ResetStatics();
+            LookRain.ResetStatics();
+            LookRoadLife.ResetStatics();
+            LookPeople.ResetStatics();
+            LookLifeProps.ResetStatics();
+            LookStreetLife.ResetStatics();
+            LookStreetMusic.ResetStatics();
+            LookVeil.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

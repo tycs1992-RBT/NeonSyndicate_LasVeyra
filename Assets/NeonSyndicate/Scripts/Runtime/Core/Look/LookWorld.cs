@@ -77,6 +77,7 @@ namespace NeonSyndicate
             if (!_ready) return;
             LookGround.Ensure();
             _wet = rain > _wet ? Mathf.MoveTowards(_wet, rain, dt * 0.12f) : Mathf.MoveTowards(_wet, rain, dt * 0.006f);
+            LookRain.Feed(rain, dt);
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
             VehicleModels.GlowByHour(night);
             Air(night);
@@ -86,7 +87,7 @@ namespace NeonSyndicate
         public static void SetInside(float shelter) { Shader.SetGlobalFloat("_LookInside", Mathf.Clamp01(shelter)); }
 
         /// <summary>Sets the wetness at once (the picture runs and an instant weather change use it).</summary>
-        public static void SnapWetness(float wet) { _wet = Mathf.Clamp01(wet); }
+        public static void SnapWetness(float wet) { _wet = Mathf.Clamp01(wet); LookRain.Snap(_wet); }
 
         // ------------------------------------------------------------------ region map
 

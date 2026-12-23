@@ -12,7 +12,8 @@ namespace NeonSyndicate
             EmitHeartFR01(building,at,stone,building.GothicFamily04OB==8?Mats.UhRock(2):GothicRealmMaterials04OB.For("stone"));
             EmitHeartFR01(building,at,trim,GothicRealmMaterials04OB.For("metal"));
             EmitHeartFR01(building,at,crystal,GothicRealmMaterials04OB.For(building.GothicFamily04OB==4||building.GothicFamily04OB==5||building.GothicFamily04OB==8?"teal":"crystal"));
-            MeshBuilder collision=new MeshBuilder(1);collision.Append(stone);collision.Append(trim);collision.Append(crystal);
+            MeshBuilder collision=new MeshBuilder(1);collision.Append(LookBuild.Solid(stone));collision.Append(LookBuild.Solid(trim));collision.Append(LookBuild.Solid(crystal));
+            if(collision.VertexCount==0){RecordBuilding04A(building,null,true,false);return true;}
             GameObject solid=new GameObject("04O-B exact compound solid");solid.transform.SetParent(ColliderParent(at),false);solid.layer=Layers.World;solid.isStatic=true;
             Mesh mesh=OwnedMeshes.Track(solid,collision.ToMesh("04O-B compound structure"));solid.AddComponent<MeshCollider>().sharedMesh=mesh;
             RecordBuilding04A(building,null,true,false);return true;
@@ -23,6 +24,7 @@ namespace NeonSyndicate
             // Render through the original per-material chunk merger. Exact collision owns the same source vertices.
             MeshBuilder seen=LookBuild.Draw(source,GothicRealmMaterials04OB.For(role));
             if(seen.VertexCount>0 && !CaptureCliffSurfaceWR02(at,seen,role,cliffSeedWR02))Get(at,GothicRealmMaterials04OB.For(role),2f).Append(seen);
+            source=LookBuild.Solid(source);if(source.VertexCount==0)return;
             GameObject solid=new GameObject("04O-B exact "+role);solid.transform.SetParent(ColliderParent(at),false);solid.layer=Layers.World;solid.isStatic=true;
             Mesh mesh=OwnedMeshes.Track(solid,source.ToMesh("04O-B closed structural "+role));solid.AddComponent<MeshCollider>().sharedMesh=mesh;
         }

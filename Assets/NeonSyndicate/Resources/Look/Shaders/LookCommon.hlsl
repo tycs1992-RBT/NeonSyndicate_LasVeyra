@@ -15,6 +15,7 @@ float4 _LookWeather;     // x wetness, y night, z ripples (rain falling now), w 
 float4 _LookAir;         // rgb haze tint towards the sun, w strength
 float4 _LookMist;        // x ground mist density, y how fast it thins with height, z the height it lies on
 float _LookInside;       // 1 while the camera is under a roof: rooms near it stay dry and unmossed
+float _LookPuddle;       // 0 to 1, how far the rain has filled the puddles (LookRain.cs)
 
 // Four independent smooth noises, -1..1: r 4 cells, g 8 cells, b 4 cells, a 16 cells per period of 1.
 float4 LookN(float3 p) { return SAMPLE_TEXTURE3D(_LookNoise, sampler_LookNoise, p) * 2.0 - 1.0; }
@@ -204,7 +205,7 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
     {
         float hollow = b.a * 0.45 + a.r * 0.55 + (0.5 - s.height) * 0.55;
         // On a dry day only the deepest hollows still hold water, each inside a dark damp ring.
-        float level = lerp(0.98 - 0.05 * w.puddle * region.a, 0.18, saturate(wet * 1.25));
+        float level = lerp(0.98 - 0.05 * w.puddle * region.a, 0.18, saturate(_LookPuddle * 1.1) * saturate(w.wet * 1.25) * open * (1.0 - region.g));
         float held = smoothstep(0.965, 0.992, ng.y) * w.puddle * open * (1.0 - region.g) * (1.0 - region.b * 0.9 * (1.0 - wet));
         pool = smoothstep(level, level + 0.16, hollow + 0.18) * held;
         rim = smoothstep(level - 0.20, level + 0.03, hollow + 0.18) * held;
@@ -214,7 +215,9 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
     s.smooth = lerp(s.smooth, lerp(max(s.smooth, 0.62), 0.93, pool), damp);
     if (pool > 0.01)
     {
-        float2 r = _LookWeather.z > 0.01 ? LookRipples(ws.xz, _LookWeather.w) * 0.35 * _LookWeather.z : 0;
+        // Rings of falling drops near the eye; further away they would only shimmer.
+        float close = saturate(1.35 - distance(ws, _WorldSpaceCameraPos) / 24.0);
+        float2 r = _LookWeather.z * close > 0.01 ? LookRipples(ws.xz, _LookWeather.w) * 0.48 * _LookWeather.z * close : 0;
         s.n = normalize(lerp(s.n, normalize(float3(r.x, 1, r.y)), pool));
         s.ao = lerp(s.ao, 1, pool);
     }

@@ -409,7 +409,7 @@ namespace NeonSyndicate
             if (_rain != null)
             {
                 ParticleSystem.EmissionModule e = _rain.emission;
-                e.rateOverTime = rain * (1500f + storm * 1500f) * (1f - frost) * dry;
+                e.rateOverTime = rain * (1500f + storm * 1500f) * (1f - frost) * dry * LookRain.OldRain;
             }
             if (_dust != null)
             {
@@ -424,7 +424,7 @@ namespace NeonSyndicate
             }
             // Snow is quiet: no rain hiss, but wind that rises with the storm. The Veil (and the Underheart, 04E) silences the weather.
             float heard = dry * (1f - _under);
-            if (Game.Audio != null) Game.Audio.SetWeatherAmbience(rain * (1f - frost) * heard, storm * (1f - frost * 0.5f) * heard, Mathf.Max(sand * (1f - frost), frost * (0.25f + rain * 0.55f)) * heard);
+            if (Game.Audio != null) Game.Audio.SetWeatherAmbience(rain * (1f - frost) * heard * LookRain.Heard, storm * (1f - frost * 0.5f) * heard, Mathf.Max(sand * (1f - frost), frost * (0.25f + rain * 0.55f)) * heard);
             if (ArtDistrict != null && ArtDistrict.isActiveAndEnabled) ArtDistrict.Apply(this);
             VisualRebirth04AAmbience.ApplyAtmosphere(this);
             ApplyRealismH8S(day, cloud, fog, sand, frost, inner);
@@ -484,8 +484,8 @@ namespace NeonSyndicate
             if (_nextLightning <= 0f)
             {
                 _nextLightning = Random.Range(6f, 18f);
-                _lightning = 1f;
-                if (Game.Audio != null) Game.Audio.PlayThunder(Random.Range(0.4f, 2.5f));
+                _lightning = LookRain.Flash;
+                if (!LookRain.Strike() && Game.Audio != null) Game.Audio.PlayThunder(Random.Range(0.4f, 2.5f));
             }
             if (Sun != null && _lightning > 0.05f)
             {

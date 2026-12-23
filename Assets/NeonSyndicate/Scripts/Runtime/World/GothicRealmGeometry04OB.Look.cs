@@ -107,7 +107,7 @@ namespace NeonSyndicate
             int n = Mathf.Max(1, Mathf.RoundToInt((height - .5f) / (w * 1.08f)));
             float storey = (height - crown * .066f) / n;
             for (int i = 0; i < n; i++)
-                Part(stone, i == 0 ? s : -1, "spire_bay", null, root, 0f, new Vector3(0f, i * storey, 0f), new Vector3(width, storey, depth));
+                Part(stone, i == 0 ? s : -1, i == 0 && LookKit.Has("spire_base") ? "spire_base" : "spire_bay", null, root, 0f, new Vector3(0f, i * storey, 0f), new Vector3(width, storey, depth));
             Part(stone, -1, "spire_top", null, root, 0f, new Vector3(0f, height, 0f), new Vector3(width, crown, depth));
             trim.StandIn(t, "drop", null, Matrix4x4.identity);
             mineral.StandIn(c, "drop", null, Matrix4x4.identity);

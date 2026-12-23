@@ -4,7 +4,7 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// A note a shape leaves in its MeshBuilder: "from Medium up, draw this Blender part here instead of my vertices V0 to
-    /// V1". Collision is always built from the old vertices, so nothing the player can touch moves. Pure data and maths.
+    /// V1". Collision keeps the old vertices unless the drawn part brings its own solid (LookSolidRules). Pure data and maths.
     /// </summary>
     public struct LookStandIn
     {

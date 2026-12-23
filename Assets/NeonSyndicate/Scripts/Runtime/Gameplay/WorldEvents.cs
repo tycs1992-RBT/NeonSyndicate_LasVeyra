@@ -230,7 +230,7 @@ namespace NeonSyndicate
                     e.DespawnCreatures();
                 }
                 bool explicitlyRequested = _forced.Contains(e) || e.PlayerAccepted;
-                if (!CityCombatRules04F.IsCityKind(e.T.Kind) && AmbientEncounterRules.RetireForSafety(playerProtected, StarterSafety.BlockAmbientAggression(e.FocusPos), explicitlyRequested, e.Done))
+                if (!CityCombatRules04F.IsCityKind(e.T.Kind) && !PeacefulEvents.Allows(e.T) && AmbientEncounterRules.RetireForSafety(playerProtected, StarterSafety.BlockAmbientAggression(e.FocusPos), explicitlyRequested, e.Done))
                 {
                     // Never advance the runner after retiring it: cleanup must not look like defeated enemies and pay a reward.
                     e.Miss("");
@@ -351,11 +351,8 @@ namespace NeonSyndicate
                 _nextSpawn = _clock + 10f;
                 return;
             }
-            if (StarterSafety.BlockAmbientAggression(Game.PlayerPosition))
-            {
-                _nextSpawn = _clock + 10f;
-                return;
-            }
+            // In the starter court only calm events (PeacefulEvents) are picked.
+            bool court = StarterSafety.BlockAmbientAggression(Game.PlayerPosition);
             if (!MayStartSurfaceEvent(PlayerUnderground(), false))
             {
                 // 04E: surface events would fire on the street over the player's head; wait until they come back up.
@@ -376,6 +373,7 @@ namespace NeonSyndicate
             EventSituation s = Situation();
             _blocked.Clear();
             foreach (EventInstance e in _active) _blocked.Add(e.T.Id);
+            if (court) PeacefulEvents.BlockOthers(Templates, _blocked);
             for (int attempt = 0; attempt < 6; attempt++)
             {
                 EventTemplate t = EventSelector.Pick(Templates, s, LastFired, _blocked, _rng, _scratch);
@@ -402,7 +400,7 @@ namespace NeonSyndicate
             if (TerritoryEventActive || (Game.Territories != null && Game.Territories.HasActiveEncounter)) return false;
             bool crystalCity = CityCombatRules04F.IsCityKind(t.Kind);
             if (crystalCity && CrystalCityRunning04F) return false;
-            if (!crystalCity && !AmbientEncounterRules.MaySpawn(StarterSafety.BlockAmbientAggression(Game.PlayerPosition), false, force)) return false;
+            if (!crystalCity && !PeacefulEvents.Allows(t) && !AmbientEncounterRules.MaySpawn(StarterSafety.BlockAmbientAggression(Game.PlayerPosition), false, force)) return false;
             if (!MayStartSurfaceEvent(PlayerUnderground(), force)) return false;
             Vector3 pos;
             if (!Place(t, force, out pos)) return false;
@@ -460,7 +458,7 @@ namespace NeonSyndicate
             {
                 Vector3 c = _cands[i];
                 bool bad = L.IsInsideBuilding(c, 0.5f) || (!force && !EventSelector.DistrictAllowed(t, CityLayout.DistrictAt(c)))
-                    || (!crystalCity && !AmbientEncounterRules.MaySpawn(false, StarterSafety.BlockAmbientAggression(c), force));
+                    || (!crystalCity && !PeacefulEvents.Allows(t) && !AmbientEncounterRules.MaySpawn(false, StarterSafety.BlockAmbientAggression(c), force));
                 if (!bad && crystalCity) bad = !CrystalPlacementSafe04F(c);
                 if (!bad && !force && LocalQuiet.Blocks(c)) bad = true;
                 if (!bad)

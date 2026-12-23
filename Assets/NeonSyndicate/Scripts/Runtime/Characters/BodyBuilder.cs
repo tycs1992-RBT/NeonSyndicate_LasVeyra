@@ -266,10 +266,12 @@ namespace NeonSyndicate
         private Vector2 HairUV { get { return Pal(2, _look.Hair); } }
         /// <summary>A darker natural shade of the hair colour for beards, brows and shaved stubble.</summary>
         private Vector2 BeardUV { get { return Pal(2, CharacterPaletteData.BeardShadeOffset + Mathf.Clamp(_look.Hair, 0, 5)); } }
-        private Vector2 ShirtUV { get { return Pal(_look.ShirtRow, _look.Shirt); } }
-        private Vector2 PantsUV { get { return Pal(_look.PantsRow, _look.Pants); } }
-        private Vector2 ShoesUV { get { return Pal(_look.ShoesRow, _look.Shoes); } }
-        private Vector2 JacketUV { get { return _look.Jacket ? Pal(_look.JacketRow, _look.JacketColor) : ShirtUV; } }
+        /// <summary>The cell of a whole garment: a neon colour comes as dyed cloth, so clothes never shine like lamps.</summary>
+        private static Vector2 Worn(int row, int col) { return row == 4 && col < 8 ? Pal(4, col + 8) : Pal(row, col); }
+        private Vector2 ShirtUV { get { return Worn(_look.ShirtRow, _look.Shirt); } }
+        private Vector2 PantsUV { get { return Worn(_look.PantsRow, _look.Pants); } }
+        private Vector2 ShoesUV { get { return Worn(_look.ShoesRow, _look.Shoes); } }
+        private Vector2 JacketUV { get { return _look.Jacket ? Worn(_look.JacketRow, _look.JacketColor) : ShirtUV; } }
         private Vector2 GlowUV { get { return Pal(4, Mathf.Max(0, _look.Glow - 1)); } }
         private bool HasGlow { get { return _look.Glow > 0; } }
         private Vector2 ArmorUV { get { return Pal(5, _look.ArmorColor); } }
@@ -286,7 +288,7 @@ namespace NeonSyndicate
         }
         private Vector2 SoleUV { get { return Pal(5, 15); } }
         private Vector2 LipUV { get { return Pal(7, _look.Skin); } }
-        private Vector2 HatUV { get { return Pal(_look.HatRow, _look.Hat); } }
+        private Vector2 HatUV { get { return Worn(_look.HatRow, _look.Hat); } }
         private bool Suit { get { return _look.SuitStyle >= 2; } }
         private bool Gloves { get { return _look.SuitStyle >= 2 || _look.GauntletStyle > 0 || (_look.SuitStyle == 1 && (_look.Shirt & 1) == 1); } }
         private bool LongSleeves { get { return _look.LongSleeves || _look.Jacket || _look.SuitStyle >= 2; } }

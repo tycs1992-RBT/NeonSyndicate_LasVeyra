@@ -50,6 +50,7 @@ Shader "NeonSyndicate/Look Sky"
             #include "UnityCG.cginc"
             sampler2D _LookClouds;
             float4 _LookAir;
+            float4 _LookBolt;   // xyz where the last lightning stood, w 1 while LookRain gives it a place
             float4 _SunDir, _MieTint, _MoonDir, _NightZenith, _NightHorizon, _CloudColor, _CloudShade, _GroundColor, _VeilTint, _VeilHorizon, _VeilGround;
             float _SunIrradiance, _SunDisc, _SunSize, _Haze, _CamHeight, _MoonPhase, _MoonDisc, _Night, _Dark, _Stars, _StarRotation, _Cloud, _CloudOctaves, _Wind, _HazeBlend, _Veil, _Flash, _Exposure, _BaseCover, _Milk;
 
@@ -226,7 +227,17 @@ Shader "NeonSyndicate/Look Sky"
                 }
                 if (moon.y > -0.05) sky += MoonDisc(d, moon, sun) * Transmittance(max(moon.y, 0.0)) * _Dark;
                 float4 cloud = Clouds(d, sun, sky);
-                sky = lerp(sky, cloud.rgb, cloud.a * (1.0 - _Veil));
+                // Rain clouds close the sky: a low grey lid with darker bellies that drift under it.
+                float lid = smoothstep(0.55, 0.88, _Cloud) * (1.0 - _Veil);
+                float belly = 0.5;
+                if (lid > 0.001)
+                {
+                    float2 lu = d.xz / (max(d.y, 0.0) + 0.24) * 0.075 + float2(0.0021, 0.0013) * _Time.y * _Wind * 0.8;
+                    belly = tex2Dlod(_LookClouds, float4(lu, 0, 2)).a * 0.62 + tex2Dlod(_LookClouds, float4(lu * 2.6 + 0.31, 0, 1)).r * 0.38;
+                    float3 grey = lerp(_CloudShade.rgb * 1.05, _CloudColor.rgb * 0.86, saturate(belly * 1.35 - 0.18 + horizonness * 0.22));
+                    sky = lerp(sky, grey, lid * 0.95 * smoothstep(-0.02, 0.06, d.y));
+                }
+                sky = lerp(sky, cloud.rgb, cloud.a * (1.0 - _Veil) * lerp(1.0, 0.5, lid));
                 // The horizon melts into the same haze the city fades into, warmer on the sun's side.
                 float3 fog = unity_FogColor.rgb * lerp(1.0, _LookAir.rgb, _LookAir.w * pow(saturate(cosSun), 4.0));
                 float haze = saturate(pow(1.0 - saturate(d.y * 1.35), 5.0) * (_HazeBlend + 0.28));
@@ -240,7 +251,9 @@ Shader "NeonSyndicate/Look Sky"
                 veilSky = lerp(veilSky, veilSky * 1.55 + float3(0.030, 0.012, 0.024), cloud.a * 0.6);
                 if (angSun < _SunSize * 1.6) veilSky += float3(1.0, 0.2, 0.26) * _SunDisc * 0.5 * (1.0 - smoothstep(0.7, 1.0, angSun / (_SunSize * 1.6)));
                 col = lerp(col, lerp(veilSky, float3(0.055, 0.032, 0.060), below), _Veil);
-                col += float3(0.6, 0.65, 0.8) * _Flash;
+                // Lightning lights the clouds where it stands, the rest of the sky only a little.
+                float at = pow(saturate(dot(d, normalize(_LookBolt.xyz + float3(0, 1e-4, 0))) * 0.5 + 0.5), 14.0);
+                col += float3(0.6, 0.65, 0.8) * _Flash * lerp(1.0, 0.22 + at * (0.7 + 2.2 * belly), saturate(_LookBolt.w));
                 return float4(max(col * _Exposure, 0.0), 1.0);
             }
             ENDCG

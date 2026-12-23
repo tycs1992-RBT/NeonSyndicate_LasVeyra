@@ -316,6 +316,18 @@
     "Assets/NeonSyndicate/Tests/EditMode/CrystalWarSaveTests.cs",
     "Assets/NeonSyndicate/Tests/EditMode/CrystalWarSiegeBookTests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Owner run 2 item 3f and 3g: drawn stone is solid, open tower ground floors, new quests, contracts, events, rain, road life, Strip, court and Veil",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/BodyBuilder.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/CharacterPaletteData.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/WorldEvents.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout.Unbound04OE.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Decals.Planner.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/LiveWorld/LiveWorldArtH8S.cs",
+    "Docs/QUESTS_AND_EVENTS.md"
+   ]
   }
  ],
  "new_in": [
@@ -358,13 +370,10 @@
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Pad.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Save*",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/*",
-  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/*Mission*",
-  "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout*",
   "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsLayout*",
   "Assets/NeonSyndicate/Scripts/Runtime/AI/*",
   "Assets/NeonSyndicate/Resources/Quests/*",
   "Assets/NeonSyndicate/Resources/Events/*",
-  "Assets/NeonSyndicate/Resources/CrystalWar/*",
   "*CREDITS*",
   "*LICENSE*",
   "*License*",

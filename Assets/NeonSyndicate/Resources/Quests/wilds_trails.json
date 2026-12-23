@@ -1,0 +1,597 @@
+{
+  "Format": 1,
+  "Quests": [
+    {
+      "Id": "wt_map_of_names",
+      "Title": "A Map Full of Names",
+      "Arc": "solane_holdings",
+      "Order": 1,
+      "Giver": "Airstrip",
+      "GiverOffsetX": -44,
+      "GiverOffsetZ": -50,
+      "Presenter": "Ines Farrow",
+      "Summary": "Ines Farrow drew the only map of the wilds. Every name on it belonged to somebody on her crew, and none of them came home. She has kept the runway lights on for nineteen years. Wake the Old Wind Relay for her.",
+      "Done": "The relay still held one message from the skyship Dawnstrider: we are coming home by the south, keep the lights on.",
+      "Requires": { "Story": 1, "ThirdEye": true },
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "The woman with the lights",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow at the desert airstrip.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "You're standing on my runway. Don't worry, nothing has landed here in nineteen years." },
+                { "Speaker": "Malik", "Text": "Then why are the lights on?" },
+                { "Speaker": "Ines Farrow", "Text": "Because I said I would leave them on. My crew mapped the wilds for Solane Holdings. Five of us. I had a broken foot, so I stayed. They flew." },
+                { "Speaker": "Ines Farrow", "Text": "There is a relay north-west of here with a tall mast. If they ever called, it heard them. I can't walk that far anymore. You can." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "relay",
+          "Title": "The Old Wind Relay",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1037, "OffsetZ": 1183, "Radius": 20, "Objective": "Go to the Old Wind Relay in the steppe, north-west of the airstrip." },
+            { "Type": "Kill", "At": "World", "OffsetX": 1037, "OffsetZ": 1183, "Radius": 14, "Species": "glass_mite", "Count": 8, "Objective": "Glass Mites have nested in the warm cables. Clear out eight of them." },
+            { "Type": "Interact", "At": "World", "OffsetX": 1048, "OffsetZ": 1222, "Prop": "Jammer", "Prompt": "Press E to wake the relay", "Objective": "Wake the old relay at the foot of the mast.", "Text": "The mast shivers. Nineteen years of dust fall off it at once." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Recorded voice", "Text": "Dawnstrider to Farrow. We found it, Ines. It isn't a mine. It's alive." },
+                { "Speaker": "Recorded voice", "Text": "We're coming home by the south. Keep the lights on." },
+                { "Speaker": "Malik", "Text": "She did." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "One message",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Take the message to Ines at the desert airstrip." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "That's Aurel's voice. He always sounded like he was about to laugh." },
+                { "Speaker": "Malik", "Text": "He says they found something alive." },
+                { "Speaker": "Ines Farrow", "Text": "By the south. So they turned over the Dune Sea. I sent people to look in the north for a year. Nineteen years, and I had the wrong half of the sky." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 1800,
+        "Lumen": 160,
+        "Materials": [ { "Id": "mite_dust", "Count": 3 }, { "Id": "core_volt", "Count": 1 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 3 } ]
+      }
+    },
+    {
+      "Id": "wt_dawnstrider",
+      "Title": "The Ship That Never Landed",
+      "Arc": "solane_holdings",
+      "Order": 2,
+      "Giver": "StarliteMotel",
+      "GiverOffsetX": 48,
+      "GiverOffsetZ": -6,
+      "Presenter": "Ines Farrow",
+      "Summary": "Ines has left her runway for the first time in nineteen years. She drove as far as the Starlite Motel and could not drive further. Go on without her, to the wreck of the Dawnstrider in the Dune Sea, and read its log.",
+      "Done": "The Dawnstrider did not fall by accident. Somebody cut the hose of a lift cell before it ever left the ground.",
+      "Requires": { "Quests": [ "wt_map_of_names" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "As far as the motel",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow behind the Starlite Motel.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "I packed a bag. I drove an hour. Then my hands stopped." },
+                { "Speaker": "Malik", "Text": "Nobody says you have to see it." },
+                { "Speaker": "Ines Farrow", "Text": "The south-west dunes. If she came down anywhere, it was there. The Dawnstrider. Eleven tonnes, blue sails, terrible kitchen." },
+                { "Speaker": "Ines Farrow", "Text": "Bring me the log, please. Pilots lie to people. They never lie to the log." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "wreck",
+          "Title": "The Dawnstrider",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 366, "OffsetZ": -1415, "Radius": 24, "Objective": "Find the wreck of the Dawnstrider in the Dune Sea, far south of the city." },
+            { "Type": "Interact", "At": "World", "OffsetX": 366, "OffsetZ": -1415, "Prop": "Crate", "Count": 3, "Radius": 7, "Name": "LOCKERS", "Prompt": "Press E to search the locker", "Objective": "Search the three lockers thrown clear of the wreck.", "Text": "Sand, a blue scarf, a tin cup with a name scratched off." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ship's log", "Text": "Pilot Aurel Brandt. Lift cell two is losing pressure. There is a cut in the hose. A clean one, made on the ground." },
+                { "Speaker": "Ship's log", "Text": "I am setting her down in the dunes. Everybody out while she still floats. That's an order, Harlan, put down the rocks." },
+                { "Speaker": "Malik", "Text": "This ship didn't fall. Somebody dropped it." }
+              ]
+            },
+            { "Type": "Message", "Text": "The sand under the wreck is moving. Something has been living here.", "Seconds": 5 },
+            { "Type": "Kill", "At": "World", "OffsetX": 372, "OffsetZ": -1385, "Radius": 20, "Species": "dune_wyrm", "Count": 1, "HealthScale": 0.7, "Name": "The Wreck's Tenant", "Objective": "A Dune Wyrm lives under the wreck and it doesn't like visitors. Kill it." }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "A clean cut",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Take the log to Ines at the Starlite Motel." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "On the ground. The only people who touched her on the ground were company mechanics." },
+                { "Speaker": "Malik", "Text": "Solane Holdings brought down its own ship?" },
+                { "Speaker": "Ines Farrow", "Text": "They'd found something alive. You can't own a thing that's alive. You can own a map nobody else has read." },
+                { "Speaker": "Ines Farrow", "Text": "He wrote: everybody out. So they were out. Do you hear me? They were out." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Rare", "Archetype": "Sniper" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 3000,
+        "Lumen": 320,
+        "Materials": [ { "Id": "wyrm_scale", "Count": 3 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 4 } ]
+      }
+    },
+    {
+      "Id": "wt_temple_of_vey",
+      "Title": "Harlan Vey's Temple",
+      "Arc": "solane_holdings",
+      "Order": 3,
+      "Giver": "TrailerPark",
+      "GiverOffsetX": -20,
+      "GiverOffsetZ": 36,
+      "Presenter": "Ines Farrow",
+      "Summary": "Harlan Vey collected rocks, bad jokes and one whole temple. If the crew walked west, he would have left a light in Redwatch Tower and a letter in the Sunken Temple that carries his name. Follow them both.",
+      "Done": "Harlan's letter says the crew went on to the east, on foot, all of them. What happened to the stone eye is between you and the temple.",
+      "Requires": { "Quests": [ "wt_dawnstrider" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "Rocks and bad jokes",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow at the trailer park in the west.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "I rented a trailer. The shower is a rumour. But look west: those red towers are where Harlan lost his heart." },
+                { "Speaker": "Malik", "Text": "To a person?" },
+                { "Speaker": "Ines Farrow", "Text": "To a hole in the ground. He found a temple under the sand and put his own name on my map in ink. We didn't speak for a week." },
+                { "Speaker": "Ines Farrow", "Text": "If they came this way, he lit the lamp in Redwatch Tower. He could never pass a lamp. Start there." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "tower",
+          "Title": "Redwatch Tower",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -1285, "OffsetZ": -873, "Radius": 20, "Objective": "Go to Redwatch Tower in the Redspire Badlands, south of the trailer park." },
+            { "Type": "Interact", "At": "World", "OffsetX": -1289, "OffsetZ": -873, "Prop": "Brazier", "Prompt": "Press E to light the tower lamp", "Objective": "Light Harlan's lamp at the foot of the tower.", "Text": "The flame leans north. There's an arrow scratched in the stone under it, and a very small drawing of a rock." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "He drew himself as a rock." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "temple",
+          "Title": "The Sunken Temple of Vey",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -1335, "OffsetZ": -352, "Radius": 22, "Objective": "Follow the arrow north to the Sunken Temple of Vey." },
+            { "Type": "Scan", "At": "World", "OffsetX": -1364, "OffsetZ": -319, "Species": "crystal_basilisk", "Seconds": 3, "Objective": "Something with a crown of crystal guards the temple. Read it with the Third Eye." },
+            { "Type": "Kill", "At": "World", "OffsetX": -1364, "OffsetZ": -319, "Radius": 16, "Species": "crystal_basilisk", "Count": 1, "HealthScale": 1.2, "Name": "The Temple's Guest", "Objective": "The Crystal Basilisk has seen you. Kill it, and don't stare at its crown." },
+            { "Type": "Interact", "At": "World", "OffsetX": -1335, "OffsetZ": -352, "Prop": "Altar", "Prompt": "Press E to read the letter on the altar", "Objective": "Read the letter Harlan left on the altar stone." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Harlan's letter", "Text": "Ines, if it's you: we're walking east, all of us, on eight good legs. Aurel says that's enough for four people." },
+                { "Speaker": "Harlan's letter", "Text": "Do not take the green eye out of the wall. It isn't a jewel. It's a lid." },
+                { "Speaker": "Malik", "Text": "It's a very expensive looking lid." }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "THE GREEN EYE",
+              "Text": "A green stone sits in the temple wall. A forge would pay a fortune for it. Harlan says it keeps something shut.",
+              "Options": [
+                { "Label": "Take the eye", "Phase": "take" },
+                { "Label": "Leave it", "Phase": "leave" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "take",
+          "Title": "The lid comes off",
+          "Next": "report",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -1364, "OffsetZ": -319, "Prop": "Crystal", "Prompt": "Press E to pull the eye out of the wall", "Objective": "Take the green eye from the temple wall.", "Text": "Behind the eye there is only dark. The dark was waiting." },
+            { "Type": "Give", "Material": "crown_gem", "Count": 2 },
+            { "Type": "Give", "Cash": 1500 },
+            { "Type": "Kill", "At": "World", "OffsetX": -1335, "OffsetZ": -352, "Radius": 20, "Species": "hollow_shade", "Count": 5, "MaxAlive": 3, "Objective": "It was a lid. Put down the five Hollow Shades that came out." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Fine, Harlan. It was a lid." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "leave",
+          "Title": "The lid stays on",
+          "Next": "report",
+          "Steps": [
+            { "Type": "Interact", "At": "World", "OffsetX": -1364, "OffsetZ": -319, "Prop": "Shrine", "Prompt": "Press E to press the eye back into place", "Objective": "The green eye is loose. Press it firmly back into the temple wall.", "Text": "Something behind the wall sighs, turns over and goes back to sleep." },
+            { "Type": "Give", "Lumen": 250 },
+            { "Type": "AddRep", "Faction": "frequency_order", "Amount": 4 },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Malik", "Text": "Goodnight, whatever you are." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Eight good legs",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Take Harlan's letter to Ines at the trailer park." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "Eight legs. That's all four. All four of them, walking." },
+                { "Speaker": "Malik", "Text": "East, he says." },
+                { "Speaker": "Ines Farrow", "Text": "East is the Glasslight. Casper used to say the ground there breathes and the trees remember what you tell them." },
+                { "Speaker": "Ines Farrow", "Text": "I told him trees don't do that. I'd like to be wrong about something, for once." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 2800,
+        "Lumen": 300,
+        "Materials": [ { "Id": "basilisk_scale", "Count": 2 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 3 } ]
+      }
+    },
+    {
+      "Id": "wt_singing_grove",
+      "Title": "What the Trees Were Told",
+      "Arc": "solane_holdings",
+      "Order": 4,
+      "Giver": "StarliteMotel",
+      "GiverOffsetX": 48,
+      "GiverOffsetZ": -6,
+      "Presenter": "Ines Farrow",
+      "Summary": "East of the city the ground breathes and glass trees keep whatever is said to them. If the crew crossed the Glasslight, the Singing Grove heard them. Take a tuning stone from the Breathing Flats and ask it.",
+      "Done": "The grove kept Casper Reed's voice for nineteen years. The crew went north, to the snow, to stay out of the company's sight.",
+      "Requires": { "Quests": [ "wt_temple_of_vey" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "Trees that listen",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow behind the Starlite Motel.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "Glass trees. You strike one with a warm stone and it gives back the last thing it was told. Casper swore by it." },
+                { "Speaker": "Malik", "Text": "And the warm stone?" },
+                { "Speaker": "Ines Farrow", "Text": "The Breathing Flats, just north-west of here. The ground coughs them up. Then it tries to take them back, so be quick." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "flats",
+          "Title": "The Breathing Flats",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1130, "OffsetZ": -200, "Radius": 20, "Objective": "Go to the Breathing Flats, north-west of the Starlite Motel." },
+            { "Type": "Survive", "At": "World", "OffsetX": 1130, "OffsetZ": -200, "Seconds": 60, "Species": "sand_golem", "Count": 1, "Waves": 3, "Objective": "Wait for the ground to breathe out. Stay alive for one minute while the sand gets up and walks." },
+            { "Type": "Interact", "At": "World", "OffsetX": 1130, "OffsetZ": -198, "Prop": "Crystal", "Prompt": "Press E to take the warm stone", "Objective": "The flats coughed up a tuning stone. Take it.", "Text": "It's as warm as a loaf of bread." }
+          ]
+        },
+        {
+          "Id": "grove",
+          "Title": "The Singing Grove",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 1257, "OffsetZ": -545, "Radius": 20, "Objective": "Carry the warm stone to the Singing Grove, south of the motel." },
+            { "Type": "Interact", "At": "World", "OffsetX": 1257, "OffsetZ": -545, "Prop": "Totem", "Count": 4, "Radius": 10, "Name": "TREES HEARD", "Prompt": "Press E to strike the tree with the stone", "Objective": "Strike the four old listening posts among the glass trees.", "Text": "The glass rings, and somewhere inside it, somebody clears his throat." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "The grove, in a man's voice", "Text": "Is it on? How do you know if a tree is on? Ines. It's Casper." },
+                { "Speaker": "The grove, in a man's voice", "Text": "They cut the ship. If we come home, they'll cut you too. So we're going north, into the snow, all four of us. We're staying dead." },
+                { "Speaker": "The grove, in a man's voice", "Text": "Turn off the lights, Ines. Please. You'll ruin your eyes." },
+                { "Speaker": "Malik", "Text": "She didn't turn them off, Casper." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Staying dead",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Ines at the Starlite Motel what the trees were told." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "To protect me. Nineteen years. That stupid, stupid, lovely man." },
+                { "Speaker": "Malik", "Text": "Are you all right?" },
+                { "Speaker": "Ines Farrow", "Text": "I am going to find him, and I am going to shout at him for a week. Get a warm coat." }
+              ]
+            },
+            { "Type": "Give", "Gear": "Visor", "Rarity": "Epic" }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 3000,
+        "Lumen": 380,
+        "Materials": [ { "Id": "sand_core", "Count": 2 }, { "Id": "shard_chunk", "Count": 2 } ],
+        "Rep": [ { "Faction": "quartz_kings", "Amount": 3 } ]
+      }
+    },
+    {
+      "Id": "wt_cold_ink",
+      "Title": "Cold Ink",
+      "Arc": "solane_holdings",
+      "Order": 5,
+      "Giver": "Fuel+ Beltway North",
+      "GiverOffsetX": 6,
+      "GiverOffsetZ": -5,
+      "Presenter": "Ines Farrow",
+      "Summary": "Four people who want to stay dead need warmth in the snow. Read the frozen log of the Icebound Barge, look into Frostmaw Cave, then search the Steamveil Springs. If anybody is still there, walk him home.",
+      "Done": "Casper Reed spent nineteen years in a hot spring and has the skin to prove it. He and Ines are still shouting at each other. It sounds a lot like laughing.",
+      "Requires": { "Quests": [ "wt_singing_grove" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "A warm coat",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow at Fuel+ Beltway North.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "Four people, no ship, no fire. You'd go to the barge first. It's frozen into the ice, but it has walls." },
+                { "Speaker": "Malik", "Text": "And after that?" },
+                { "Speaker": "Ines Farrow", "Text": "After that you'd go where it's warm. There are springs in the snow. Casper hates the cold. He used to sleep in two hats." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "barge",
+          "Title": "The Icebound Barge",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -783, "OffsetZ": 1101, "Radius": 20, "Objective": "Find the Icebound Barge in the west of the Frostline." },
+            { "Type": "Kill", "At": "World", "OffsetX": -783, "OffsetZ": 1101, "Radius": 18, "Species": "snow_hollow", "Count": 5, "MaxAlive": 3, "Objective": "Snow Hollows have moved into the barge. Put down five of them." },
+            { "Type": "Interact", "At": "World", "OffsetX": -783, "OffsetZ": 1097, "Prop": "Campfire", "Prompt": "Press E to light a fire under the ice", "Objective": "A book is frozen into the ice beside the hull. Melt it free.", "Text": "The ice lets go of the book with a sound like a kiss." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Frozen log", "Text": "Aurel, Harlan and Hester have gone east with a village woman who says there's room. Room! I'd forgotten the word." },
+                { "Speaker": "Frozen log", "Text": "My knee can't walk that far. I'm moving to the cave, out of the wind. If you read this, bring soap. C. Reed." },
+                { "Speaker": "Malik", "Text": "Out of the wind, then." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "cave",
+          "Title": "Frostmaw Cave",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -664, "OffsetZ": 1359, "Radius": 18, "Objective": "Follow Casper to Frostmaw Cave, north-east of the barge." },
+            { "Type": "Interact", "At": "World", "OffsetX": -664, "OffsetZ": 1363, "Prop": "Satchel", "Prompt": "Press E to open the old satchel", "Objective": "Somebody camped outside the cave. Look through what he left.", "Text": "A wool hat. There is a second hat inside it." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Note in the hat", "Text": "The cave is either haunted or drafty. Gone to the springs. Really do bring soap." },
+                { "Speaker": "Malik", "Text": "Two hats. That's him." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "springs",
+          "Title": "Steamveil Springs",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": -214, "OffsetZ": 1323, "Radius": 20, "Objective": "Search the Steamveil Springs, east of the Frost Wardens Outpost." },
+            {
+              "Type": "Escort", "At": "World", "OffsetX": -214, "OffsetZ": 1323, "To": "WardenOutpost", "ToOffsetZ": -20, "ToRadius": 12, "Name": "Casper Reed", "Look": "Prospector", "Health": 800, "Pacifist": true, "Species": "frost_stalker", "Count": 1, "Waves": 1,
+              "Objective": "Walk Casper to the Frost Wardens Outpost. Something in the snow has been watching him.",
+              "Lines": [
+                { "Speaker": "Casper Reed", "Text": "Company man? If you're a company man, I'm a tree." },
+                { "Speaker": "Malik", "Text": "Ines sent me." },
+                { "Speaker": "Casper Reed", "Text": "Ines. Does she still have the lights on?" },
+                { "Speaker": "Malik", "Text": "Every night." },
+                { "Speaker": "Casper Reed", "Text": "Nineteen years. Oh, she's going to kill me. Slowly now, my knee is a liar." }
+              ]
+            },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Captain Rhosyn Hale", "Text": "He has been in our hot spring for nineteen years? We thought he was a rumour. We leave soap out for him." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "report",
+          "Title": "Two hats",
+          "Steps": [
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go back to Ines at Fuel+ Beltway North." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Casper Reed (radio)", "Text": "Ines? It's me. I have a radio now. They gave me a radio and a sandwich." },
+                { "Speaker": "Ines Farrow", "Text": "Say something only you would say." },
+                { "Speaker": "Casper Reed (radio)", "Text": "You still owe me eleven marks for the boots." },
+                { "Speaker": "Ines Farrow", "Text": "It's him. Oh, it's him. Give me that. Casper Reed, you listen to me!" }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 3400,
+        "Lumen": 420,
+        "Materials": [ { "Id": "frost_fang", "Count": 2 }, { "Id": "frost_essence", "Count": 3 } ],
+        "Rep": [ { "Faction": "frost_wardens", "Amount": 5 } ]
+      }
+    },
+    {
+      "Id": "wt_last_name",
+      "Title": "The Last Name on the Map",
+      "Arc": "solane_holdings",
+      "Order": 6,
+      "Giver": "Airstrip",
+      "GiverOffsetX": -44,
+      "GiverOffsetZ": -50,
+      "Presenter": "Ines Farrow",
+      "Summary": "One place on Ines's map was never explained: Emberfall Village. Aurel, Harlan and Hester are there, and so is the living thing Solane Holdings brought down a ship to hide. The company has found it too.",
+      "Done": "The skyship Dawnstrider has landed, nineteen years late and without the ship. Ines turned off the runway lights herself.",
+      "Requires": { "Quests": [ "wt_cold_ink" ] },
+      "NoAmbient": true,
+      "Phases": [
+        {
+          "Id": "meet",
+          "Title": "The place with no story",
+          "Steps": [
+            {
+              "Type": "Talk", "At": "Giver", "Look": "Prospector", "Name": "Ines Farrow", "Prompt": "Press E to talk to Ines Farrow",
+              "Objective": "Talk to Ines Farrow at the desert airstrip.",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "Every name on this map has a story. Vey, Redwatch, Saltroad. But I never wrote Emberfall. Somebody else did. In Aurel's hand." },
+                { "Speaker": "Malik", "Text": "After the crash." },
+                { "Speaker": "Ines Farrow", "Text": "He put it on the company's own copy, under their noses. That man. And this morning three company trucks drove north." },
+                { "Speaker": "Ines Farrow", "Text": "They have stone golems on board. Go. I'll keep the lights on. One more time." }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "village",
+          "Title": "Emberfall Village",
+          "Steps": [
+            { "Type": "GoTo", "At": "World", "OffsetX": 592, "OffsetZ": 1320, "Radius": 22, "Objective": "Reach Emberfall Village in the steppe, north of the city, before the company does." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Aurel Brandt", "Text": "You're not company. Company people never look at the sky first." },
+                { "Speaker": "Malik", "Text": "Ines Farrow sent me. She has a runway for you." },
+                { "Speaker": "Aurel Brandt", "Text": "Ines is alive? They told us... never mind what they told us. Get behind the wall. Here they come." }
+              ]
+            },
+            { "Type": "Defend", "At": "World", "OffsetX": 592, "OffsetZ": 1320, "Radius": 18, "Species": "shard_golem", "Count": 2, "Waves": 3, "Seconds": 6, "Allies": 3, "Look": "Pilgrim", "Name": "Villager", "Objective": "Hold Emberfall against the company's stone golems. Keep the villagers alive." }
+          ]
+        },
+        {
+          "Id": "alive",
+          "Title": "It isn't a mine",
+          "Steps": [
+            { "Type": "Message", "Text": "The ground under the village answers the noise. Something old and quartz-bright climbs into the light, and it is furious.", "Seconds": 6 },
+            { "Type": "Kill", "At": "World", "OffsetX": 535, "OffsetZ": 1333, "Radius": 20, "Species": "quartz_drake", "Count": 1, "HealthScale": 0.75, "Name": "Emberfall's Heart", "Objective": "The company's drills have driven a Quartz Drake mad. Bring it down before it burns the village." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Aurel Brandt", "Text": "That's what was under here. A nest. They were never crystals. They were eggs. We've been guarding them for nineteen years." },
+                { "Speaker": "Malik", "Text": "And this one?" },
+                { "Speaker": "Aurel Brandt", "Text": "Old, sick and full of drill holes. You were kind. There are eleven more, sleeping. They need a world that knows, or one that never finds out." },
+                { "Speaker": "Aurel Brandt", "Text": "It's your word Ines will print. What do we tell people?" }
+              ]
+            },
+            {
+              "Type": "Choice", "Name": "THE MAP",
+              "Text": "Print the true map, so everybody knows what sleeps here and the company can't touch it in the dark. Or sell the silence back to Solane Holdings, who pay very well for it.",
+              "Options": [
+                { "Label": "Print the map", "Phase": "print" },
+                { "Label": "Sell the silence", "Phase": "sell" }
+              ]
+            }
+          ]
+        },
+        {
+          "Id": "print",
+          "Title": "Everybody's map",
+          "Next": "END",
+          "Steps": [
+            { "Type": "AddRep", "Faction": "quartz_kings", "Amount": 7 },
+            { "Type": "AddRep", "Faction": "menders", "Amount": 4 },
+            { "Type": "AddRep", "Faction": "solane_holdings", "Amount": -8 },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Aurel Brandt", "Text": "Then everybody will know. Good. I was getting tired of whispering." }
+              ]
+            },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go home to the desert airstrip. Ines is waiting under the lights." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "I printed four thousand. The boys at the pumps are handing them out for free. Solane has already telephoned. I told them they had the wrong half of the sky." },
+                { "Speaker": "Malik", "Text": "Is that a truck on the runway?" },
+                { "Speaker": "Ines Farrow", "Text": "That's Aurel, driving like a pilot. Harlan, holding a rock. Hester Saltroad, asleep, as always. And Casper, in two hats." },
+                { "Speaker": "Ines Farrow", "Text": "Would you do me a favour? Stand over there. I want to turn the lights off, and I don't want anybody to see my face." }
+              ]
+            },
+            { "Type": "GiveGun", "Rarity": "Epic", "Archetype": "CrystalCaster" }
+          ]
+        },
+        {
+          "Id": "sell",
+          "Title": "A quiet price",
+          "Next": "END",
+          "Steps": [
+            { "Type": "Give", "Cash": 6000 },
+            { "Type": "AddRep", "Faction": "solane_holdings", "Amount": 8 },
+            { "Type": "AddRep", "Faction": "quartz_kings", "Amount": -5 },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Aurel Brandt", "Text": "Money. All right. Quiet is quiet, I suppose, whoever pays for it." },
+                { "Speaker": "Malik", "Text": "They'll leave you alone. It's in writing." },
+                { "Speaker": "Aurel Brandt", "Text": "So was my flight plan." }
+              ]
+            },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Go home to the desert airstrip. Ines is waiting under the lights." },
+            {
+              "Type": "Talk",
+              "Lines": [
+                { "Speaker": "Ines Farrow", "Text": "They're coming home. All of them. Aurel called." },
+                { "Speaker": "Malik", "Text": "The company won't bother you again." },
+                { "Speaker": "Ines Farrow", "Text": "No. I don't suppose they will. He told me what it cost." },
+                { "Speaker": "Ines Farrow", "Text": "I'm turning the lights off now. You can find your own way in the dark. I think you know it." }
+              ]
+            }
+          ]
+        }
+      ],
+      "Reward": {
+        "Cash": 5000,
+        "Lumen": 700,
+        "SkillPoints": 2,
+        "Materials": [ { "Id": "drake_plate", "Count": 1 }, { "Id": "core_prism", "Count": 1 } ],
+        "Rep": [ { "Faction": "menders", "Amount": 3 } ]
+      }
+    }
+  ]
+}

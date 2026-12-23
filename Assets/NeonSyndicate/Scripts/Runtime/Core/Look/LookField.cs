@@ -7,7 +7,7 @@ namespace NeonSyndicate
     /// <summary>
     /// Draws every kit part of the city, the wilds and the ground cover: thousands of copies of a few meshes, sorted into
     /// cells, each copy with the level of detail its distance deserves. Copies behind the camera that still throw a shadow
-    /// into view are drawn as shadows only. It never touches collision or gameplay.
+    /// into view are drawn as shadows only. LookSolid makes the parts without an owner solid.
     /// </summary>
     [DefaultExecutionOrder(32000)]
     public sealed class LookField : MonoBehaviour
@@ -173,6 +173,7 @@ namespace NeonSyndicate
                 f._cells.Add(cell);
             }
             cell.Add(k, m);
+            if (owner == null) LookSolid.Note(part, m);
             f._copies++;
             f._dirty = true;
             return true;
