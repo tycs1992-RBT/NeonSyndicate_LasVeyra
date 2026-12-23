@@ -202,6 +202,7 @@ pets, story, world, closing checks. After any interruption: read this part, then
 | Time | Item | State |
 |---|---|---|
 | 14:51 | Gear and gadgets (the item that was open) | Done: nine named sets (three rounds) and six gadgets (one round) are in the game, pictures GEAR/GEAR3_* opened |
+| 15:10 | The building in the way | Done: the hotel CINDER ROYALE on the Strip (185 m long, 134 m high) is out of the normal game. In its place: an open garden with five paths, a small round square with crystals, about 46 trees, benches, lanterns, and a small slots hall with the same name, door place and services. Switch: `OpenGroundR2.GiantStands` in `World/CityLayout.OpenGroundR2.cs`. Tests: 173 of 173 that touch the map |
 
 Notes of this run:
 - 14:15: the PC was switched off by its power button while files were being written (Windows log: Kernel-Power 41, no blue
@@ -209,6 +210,15 @@ Notes of this run:
   files were not damaged.
 - The owner's saves were copied to `Builds/TylerSavesBackup_RUN2_20261223` before the run; `Builds/LookTools/saves.sh`
   compares them.
+
+- Why this building: measured from the start and 104 points on the main roads. CINDER ROYALE is seen from 93 of 104 points and
+  stands on 17,058 square metres, the most of all; view share times ground is the highest. Nearly as bad and left standing:
+  THE GLASS SAINT (163 m high, 11,825 square metres, 83 of 104 points), EMBER COURT HOTEL (136 m, 16,879) and LOTUS CASINO
+  (91 m, 7,315, but the largest share of the view, 1.28 percent). Pictures: `Builds/Look/GIANT` (BEFORE_sky_east, road_b).
+- No quest, story or event file names the giant. Its casino, slots, payphone and data chip kept their exact places; all 140
+  chests and 40 satchels are where they were, so old saves count the same.
+- Helpers write new parts in `Builds/LookTools/stage/<name>` and check them without Unity (`stage.py`); only the main session
+  brings them into the game, compiles, plays and commits.
 
 ### Rest of the list from before this run (parked)
 

@@ -53,6 +53,7 @@ namespace NeonSyndicate
             if (layout == null) return GroundKind.Asphalt;
             Vector3 p = new Vector3(x, 0f, z);
             if (layout.RoadAt(p, 0f) != null) return GroundKind.Asphalt;
+            if (layout.OpenGardenR2.Contains(x, z)) return GroundKind.Grass;
             Block b = layout.BlockAt(p);
             if (b == null) return GroundKind.Asphalt;
             if (b.IsPark) return GroundKind.Grass;

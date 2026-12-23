@@ -112,6 +112,7 @@ namespace NeonSyndicate
                     else if (lot.Use == LotUse.Empty || (lot.Use == LotUse.Warehouse && b.District == District.AshUnderpass)) _sites.Add(lot.Area);
                 }
             }
+            if (layout.OpenGardenR2.Valid) _parks.Add(layout.OpenGardenR2);
             foreach (WalkNode w in layout.WalkNodes)
             {
                 District district = CityLayout.DistrictAt(w.Pos);

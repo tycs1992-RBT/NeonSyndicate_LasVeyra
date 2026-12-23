@@ -167,6 +167,15 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/GadgetModels.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/GadgetSystem.Units.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: the giant hotel that hid the view gives way to an open garden (one switch brings it back)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureDirector.Ecology.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/GothicCivicH5.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/MapTexture.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/SkyGround.cs"
+   ]
   }
  ],
  "new_in": [
@@ -194,7 +203,12 @@
   "tools/look_revamp_owners.json",
   "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs",
   "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs.meta",
-  "Assets/NeonSyndicate/Tests/EditMode/Look*"
+  "Assets/NeonSyndicate/Tests/EditMode/Look*",
+  "Assets/NeonSyndicate/Scripts/Runtime/*",
+  "Assets/NeonSyndicate/Tests/EditMode/*",
+  "Assets/NeonSyndicate/Resources/Quests/*",
+  "Assets/NeonSyndicate/Resources/Events/*",
+  "Docs/*"
  ],
  "must_stay": [
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",

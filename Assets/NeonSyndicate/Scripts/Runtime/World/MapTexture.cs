@@ -53,6 +53,7 @@ namespace NeonSyndicate
                     foreach (Building bld in l.Buildings) Fill(px, bld.Footprint, bld.Height > 60f ? tall : building);
                 }
             }
+            if (L.OpenGardenR2.Valid) PaintGardenR2(px, L, park, building);
             foreach (Lot l in L.DesertLots)
             {
                 Fill(px, l.Area, l.CustomBuilt ? snowPad : pad);
@@ -93,6 +94,35 @@ namespace NeonSyndicate
                 Fill(px, new RectF(n.Pos.x - n.HalfX * 0.82f, n.Pos.z - n.HalfZ * 0.82f, n.Pos.x + n.HalfX * 0.82f, n.Pos.z + n.HalfZ * 0.82f), c);
             }
             return px;
+        }
+
+        /// <summary>The open garden where the giant hotel stood: green ground, its walks and the small slots hall.</summary>
+        private static void PaintGardenR2(Color32[] px, CityLayout L, Color32 park, Color32 building)
+        {
+            RectF g = L.OpenGardenR2;
+            Fill(px, g, park);
+            Color32 walk = new Color32(126, 122, 112, 255);
+            foreach (RealmRoute04OB route in L.RealmRoutes04OB)
+            {
+                if (!route.Id.StartsWith(OpenGroundR2.PathId, System.StringComparison.Ordinal)) continue;
+                for (int i = 1; i < route.Points.Count; i++)
+                {
+                    Vector3 a = route.Points[i - 1], b = route.Points[i];
+                    int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b)));
+                    float half = route.Width * 0.5f;
+                    for (int k = 0; k <= n; k++)
+                    {
+                        Vector3 p = Vector3.Lerp(a, b, k / (float)n);
+                        Fill(px, new RectF(p.x - half, p.z - half, p.x + half, p.z + half), walk);
+                    }
+                }
+            }
+            float heart = L.GardenHeartRadiusR2 * 0.8f;
+            Fill(px, new RectF(L.GardenHeartR2.x - heart, L.GardenHeartR2.z - heart, L.GardenHeartR2.x + heart, L.GardenHeartR2.z + heart), walk);
+            foreach (Block b in L.Blocks)
+                foreach (Lot l in b.Lots)
+                    if (l.PoiName == OpenGroundR2.GiantName)
+                        foreach (Building bld in l.Buildings) Fill(px, bld.Footprint, building);
         }
 
         /// <summary>

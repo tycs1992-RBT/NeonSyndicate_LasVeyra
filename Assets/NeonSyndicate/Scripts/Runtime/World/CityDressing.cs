@@ -709,7 +709,7 @@ namespace NeonSyndicate
                     foreach (Building bld in lot.Buildings)
                     {
                         if (string.IsNullOrEmpty(bld.Sign)) continue;
-                        SignOnBuilding(bld, lot, signRoot, b.District == District.MirageStrip);
+                        SignOnBuilding(bld, lot, signRoot, b.District == District.MirageStrip && !(L.OpenGardenR2.Valid && lot.PoiName == OpenGroundR2.GiantName));
                     }
                 }
             }

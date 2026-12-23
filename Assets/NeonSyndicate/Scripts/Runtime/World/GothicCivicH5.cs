@@ -11,13 +11,14 @@ namespace NeonSyndicate
             // Roofs and colliding civic structure change. Saved revision-nine positions are never reinterpreted.
             Revision04O=CityRevision04O.GothicCivicH5;
             KeepStoryContactsWithServicesH8S(venues); // One game: the story's contacts stand at their moved service doors.
+            OpenGiantGroundR2(); // The giant hotel block in the way is an open garden now (OpenGroundR2.KeepGiant brings it back).
             return true;
         }
     }
     /// <summary>Two original civic shells in an explicit isolated preview, never duplicate services.</summary>
     public static class GothicCivicH5
     {
-        public static void ResetStatics() { }
+        public static void ResetStatics() { OpenGroundR2.ResetStatics(); }
         public static bool Replaces(string id){return id=="archive" || id=="office";}
         private static void Add(List<ArtPlacementH2> p,string model,Vector3 at,float yaw,Vector3 scale)
         {p.Add(new ArtPlacementH2(model,at,yaw,scale));}

@@ -79,6 +79,7 @@ namespace NeonSyndicate
             Vector3 market=new Vector3(42f,CityLayout.CurbHeight,68f);MeshBuilder m=new MeshBuilder(1);
             GothicRealmGeometry04OB.Crystal(m,market+Vector3.right*9f,new Vector3(1.5f,3.5f,1.5f),-.04f,71);
             EmitRealmSolid04OB(market,m,"teal");
+            BuildOpenGardenR2();
         }
     }
 }

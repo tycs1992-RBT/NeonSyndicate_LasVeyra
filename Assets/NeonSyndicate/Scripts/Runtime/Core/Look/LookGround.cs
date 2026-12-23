@@ -113,8 +113,6 @@ namespace NeonSyndicate
             return Mathf.Clamp01(Mathf.InverseLerp(0.30f, 0.62f, s + region.r * 1.5f - 0.95f));
         }
 
-        private static readonly RaycastHit[] Hits = new RaycastHit[1];
-
         /// <summary>The natural ground under a point: false on roofs, floors, steep rock and anything raised. paved marks a low walk.</summary>
         private static bool Ground(float x, float z, bool city, out Vector3 at, out Vector3 up, out bool paved)
         {
@@ -122,8 +120,9 @@ namespace NeonSyndicate
             at = new Vector3(x, 0f, z);
             up = Vector3.up;
             float from = city ? 7f : 45f;
-            if (Physics.RaycastNonAlloc(new Vector3(x, from, z), Vector3.down, Hits, from + 4f, 1 << Layers.World, QueryTriggerInteraction.Ignore) == 0) return false;
-            RaycastHit h = Hits[0];
+            RaycastHit h;
+            // The nearest surface, so nothing grows through a paved walk that lies on the open ground.
+            if (!Physics.Raycast(new Vector3(x, from, z), Vector3.down, out h, from + 4f, 1 << Layers.World, QueryTriggerInteraction.Ignore)) return false;
             at = h.point;
             up = h.normal;
             if (h.normal.y < 0.82f) return false;
