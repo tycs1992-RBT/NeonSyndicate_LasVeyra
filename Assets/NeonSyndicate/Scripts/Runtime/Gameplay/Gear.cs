@@ -849,6 +849,10 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.Rig == null) return;
             Appearance cur = p.Rig.Look;
+            Rarity finest = Rarity.Common;
+            bool dressed = false;
+            for (int g = 0; g < SlotCount; g++) if (Equipped[g] != null) { dressed = true; if (Equipped[g].Rarity > finest) finest = Equipped[g].Rarity; }
+            LookPower.Dress(p.Rig, finest, dressed);
             Appearance look = MergeVisuals(cur);
             if (look.VisorStyle == cur.VisorStyle && look.ShellStyle == cur.ShellStyle && look.GauntletStyle == cur.GauntletStyle && look.StriderStyle == cur.StriderStyle && look.Glow == cur.Glow && look.ArmorColor == cur.ArmorColor) return;
             p.Rig.ChangeLook(look);

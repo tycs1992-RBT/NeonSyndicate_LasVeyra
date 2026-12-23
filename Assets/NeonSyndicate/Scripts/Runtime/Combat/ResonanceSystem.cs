@@ -190,6 +190,7 @@ namespace NeonSyndicate
         private static void BurstFx(Vector3 at, ResonanceState s, CharacterBase target)
         {
             Color col = ResonanceRules.StateColor(s);
+            LookPower.Burst(target.transform.position, at, s, target is Creature ? 1.25f : 1f);
             Fx fx = Game.Fx;
             if (fx != null)
             {

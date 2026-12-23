@@ -18,6 +18,8 @@ namespace NeonSyndicate
     {
         public float Pool;
         public bool Chest, Helmet, Shoulders;
+        /// <summary>Looks only: the crystal family of the wearer's crew, or null for plain steel.</summary>
+        public string Crystal;
 
         public bool Any { get { return Pool > 0.5f && (Chest || Helmet || Shoulders); } }
 

@@ -200,7 +200,7 @@ namespace NeonSyndicate
             n.DropsLoot = drops || !wave;
             n.CashDrop = wave ? WaveCash : 40;
             float level = OnslaughtRules.LevelFactor(_def.level);
-            n.EquipArmor(new ArmorLoadout { Pool = 20f + 15f * _def.level, Chest = true, Helmet = _def.level >= 2 || role == EnemyRole.Heavy, Shoulders = role == EnemyRole.Heavy });
+            n.EquipArmor(new ArmorLoadout { Pool = 20f + 15f * _def.level, Chest = true, Helmet = _def.level >= 2 || role == EnemyRole.Heavy, Shoulders = role == EnemyRole.Heavy, Crystal = LookPower.CrewFamily(_def.faction) });
             n.ForceRole(role, true);
             n.Health.MaxHealth *= level;
             n.Health.Health = n.Health.MaxHealth;

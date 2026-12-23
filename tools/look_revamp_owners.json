@@ -150,6 +150,16 @@
     "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsMaterials.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsShapes.cs"
    ]
+  },
+  {
+   "reason": "Reference pass: bursts break crystals out of the street, crews wear one crystal family, better gear grows crystals on Malik, elites show their extra crystals. Drawing calls and one looks-only field; damage, armour values and spawns unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/ResonanceSystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/ArmorRules.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepGarrison.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Gear.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureDirector.Bodies.cs"
+   ]
   }
  ],
  "new_in": [

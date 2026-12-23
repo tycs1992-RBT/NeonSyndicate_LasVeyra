@@ -271,7 +271,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>One six-sided shard with a slanted tip, every face flat.</summary>
-        private static void Shard(List<Vector3> p, List<Vector3> n, List<int> t, Vector3 root, Vector3 up, float r, float h, float turn)
+        internal static void Shard(List<Vector3> p, List<Vector3> n, List<int> t, Vector3 root, Vector3 up, float r, float h, float turn)
         {
             Vector3 a = Vector3.Cross(up, Mathf.Abs(up.y) < 0.9f ? Vector3.up : Vector3.right).normalized, b = Vector3.Cross(up, a), tip = root + up * h + a * r * 0.35f;
             for (int i = 0; i < 6; i++)
