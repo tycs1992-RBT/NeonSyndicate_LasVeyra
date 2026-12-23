@@ -113,7 +113,7 @@ Shader "NeonSyndicate/Look Crystal"
                 float4 a = LookN(p * 0.8), g = LookN(p * 4.7);
                 // Minerals grow milky and dark from the rock and end in a clear bright tip.
                 float tip = kit ? smoothstep(0.06, 0.95, saturate(i.c.a * 4.0 - 3.0) * 0.72 + saturate(i.up) * 0.28) : 0.45, edge = saturate((i.c.g - 0.56) * 2.6), shade = lerp(0.55, 1.0, i.c.r);
-                float cloudy = saturate(_Frost * (a.g * 0.9 + 0.45) + (kit ? (0.30 - tip * 0.55) + (i.c.b - 0.5) * 0.25 : 0.0));
+                float cloudy = saturate(_Frost * (a.g * 0.9 + 0.45) + (kit ? ((0.30 - tip * 0.55) + (i.c.b - 0.5) * 0.25) * saturate(_Frost * 6.0 + 0.20) : 0.0));
                 float3 body = lerp(inner, top, saturate(0.45 + cloudy * 0.5));
                 body = lerp(body, dot(body, 0.33).xxx * 1.6 + 0.06, cloudy * 0.38);
                 body *= kit ? lerp(0.62, 1.25, tip) * (0.86 + 0.28 * i.c.b) : 1.0;
