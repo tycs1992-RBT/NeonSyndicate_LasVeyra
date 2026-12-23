@@ -35,7 +35,8 @@ namespace NeonSyndicate
             if (Mathf.Abs(k - _sent) < 0.02f) return;
             _sent = k;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
-            Color c = GlowColor * Mathf.Max(0f, k) * 2.2f;
+            // The newer light adds glow in linear space, where the old number burned out to white.
+            Color c = LookMats.On ? GlowColor.linear * (Mathf.Max(0f, k) * 1.1f) : GlowColor * Mathf.Max(0f, k) * 2.2f;
             for (int i = 0; i < Glowing.Length; i++)
             {
                 MeshRenderer r = Glowing[i];

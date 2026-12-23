@@ -141,12 +141,14 @@ def reduce(V, F, want):
 def fur(r, V, T, N, col, count, length, size, rng, wide=1.):
     """tufts: three triangles each, lying with the coat"""
     a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; A = np.linalg.norm(np.cross(b - a, c - a), axis=1); f = rng.choice(len(T), count, p=A / A.sum()); w = rng.random((count, 3)); w = -np.log(w + 1e-9); w /= w.sum(1, keepdims=True)
-    P = (V[T[f]] * w[:, :, None]).sum(1); n = W.unit((N[T[f]] * w[:, :, None]).sum(1)); wt = (col['W'][T[f]] * w[:, :, None]).sum(1); names = [x.lower() for x in r['names']]; top = [names[i] for i in wt.argmax(1)]
+    P = (V[T[f]] * w[:, :, None]).sum(1)
+    if len(col['eyes']): far = np.sqrt(((P[:, None] - col['eyes'][None]) ** 2).sum(-1)).min(1) > .030 * size; f, w, P = f[far], w[far], P[far]; count = len(f)      # the face stays free
+    n = W.unit((N[T[f]] * w[:, :, None]).sum(1)); wt = (col['W'][T[f]] * w[:, :, None]).sum(1); names = [x.lower() for x in r['names']]; top = [names[i] for i in wt.argmax(1)]
     leg = np.array([any(k in x for k in ('leg', 'thigh', 'shin', 'foot', 'paw', 'toe', 'arm', 'hock', 'hand', 'upper', 'lower', 'claw')) for x in top]); head = np.array([any(k in x for k in ('head', 'jaw', 'ear', 'snout')) for x in top])
     ruff = np.array([any(k in x for k in ('neck', 'chest')) for x in top]); tail = np.array(['tail' in x for x in top]); wing = np.array(['wing' in x for x in top])
     flow = np.where(leg[:, None], (0, -.30, -1.), (0, -1., -.32)); flow = flow + rng.normal(0, .22, flow.shape); flow = W.unit(flow - n * (flow * n).sum(1, keepdims=True)); side = np.cross(n, flow)
-    L = length * size * np.where(head, .26, np.where(leg, .24, np.where(ruff, 1.35, np.where(tail, 1.5, 1.)))) * rng.uniform(.65, 1.3, count); L[wing] *= .3
-    eye = V[np.isin(col['slot'], (GLOW, MOUTH))]
+    L = length * size * np.where(head, .17, np.where(leg, .22, np.where(ruff, 1.35, np.where(tail, 1.5, 1.)))) * rng.uniform(.65, 1.3, count); L[wing] *= .3
+    
     wd = (.0056 * size * wide * np.where(head, .6, 1.) * rng.uniform(.7, 1.3, count))[:, None]; L = L[:, None]; root = P - n * .004 * size
     pts = np.stack([root - side * wd, root + side * wd, P + (flow * .55 + n * .15) * L + side * wd * .7, P + (flow * .55 + n * .15) * L - side * wd * .7, P + (flow + n * .12) * L], 1).reshape(-1, 3)
     nn = np.stack([W.unit(n - side * .35), W.unit(n + side * .35), W.unit(n + side * .3), W.unit(n - side * .3), W.unit(n + flow * .2)], 1).reshape(-1, 3); o = np.arange(count)[:, None] * 5
@@ -191,6 +193,7 @@ def make(key, raw, out):
             if not g: continue
             parts = [W.closed(*W.keep(V, q['t'], np.ones(len(q['t']), bool))) for q in g]; jaw = g is groups[1]; a, f = fuse(parts, v * (.6 if jaw else 1), 0 if jaw else v * 1.7, 2 if jaw else 5); a, f = W.keep(a, f, np.ones(len(f), bool)); a = sculpt(r, a, f, cover, size, muscle * (.3 if jaw else 1), 0 if jaw else ribs, seed); hi.append((a, f, sum(q['area'] for q in g)))
     total = sum(h[2] for h in hi) or 1; levels = []; rng = np.random.default_rng(seed)
+    eyes = [V[np.unique(q['t'])] for q in hard if q['slot'] in (GLOW, MOUTH) or q['em'] > .25]; eyes = np.concatenate(eyes) if eyes else np.zeros((0, 3))
     for lv, share in ((0, 1.),):
         A = dict(V=[], N=[], T=[], uv=[], slot=[], kind=[], ao=[], edge=[], W=[]); o = 0
 
@@ -206,9 +209,11 @@ def make(key, raw, out):
             if cover == STONE:       # a stone turns as one piece where the old block did
                 pass
             near = tri[np.arange(len(P)), w.argmax(1)]; body.append((P, D, N, near, wt))
+        if os.environ.get('BEAST_STAT') and lv == 0:
+            for q in sorted(hard, key=lambda q: -q['area'])[:26]: print('PART slot %d em %.2f span %.3f thick %.3f area %.4f' % (q['slot'], q['em'], q['span'] / size, q['th'] / size, q['area'] / size ** 2), flush=True)
         keepers = [q for q in hard if not (lv == 1 and q['area'] < (size * .018) ** 2)]
         for q in keepers:
-            u, x = np.unique(q['t'], return_inverse=True); x = x.reshape(-1, 3); s = q['slot']; kd = GLASS if s == CRYSTAL or (people and q['em'] > .25 and q['span'] > size * .05) else EYE if s == GLOW or q['em'] > .25 else HORN if s == CLAW else SKIN if s == MOUTH else WING if (s == MEMBRANE or q['th'] < v * .55) and cover in (SCALES, CHITIN, SKIN) else cover
+            u, x = np.unique(q['t'], return_inverse=True); x = x.reshape(-1, 3); s = q['slot']; kd = 11 if cover == STONE and .25 < q['em'] < .55 and q['th'] > size * .035 else GLASS if s == CRYSTAL or (people and q['em'] > .25 and q['span'] > size * .05) else EYE if s == GLOW or q['em'] > .25 else HORN if s == CLAW else SKIN if s == MOUTH else WING if (s == MEMBRANE or q['th'] < v * .55) and cover in (SCALES, CHITIN, SKIN) else cover
             q['mesh'] = (V[u], x, r['N'][u], u, r['W'][u], kd)
         allV, allT = W.join(*([(b[0], b[1]) for b in body] + [(q['mesh'][0], q['mesh'][1][:, ::-1]) for q in keepers]))
         nc = np.concatenate([b[2][b[1]] for b in body] + [q['mesh'][2][q['mesh'][1][:, ::-1]] for q in keepers]); ao, wear = bake(allV, allT, nc, size * .22, 14 if lv == 0 else 8, False); sh = np.zeros(len(allV)); ct = np.zeros(len(allV)); ed = np.zeros(len(allV))
@@ -217,7 +222,7 @@ def make(key, raw, out):
         for P, D, N, near, wt in body:
             n = len(P); add(P, N, D[:, ::-1], r['uv'][near], slot[near], np.full(n, cover), sh[at:at + n], ed[at:at + n], wt)
             if blades and n > 200:
-                pts, nn, TT, s2, own = fur(r, P, D, N, dict(W=wt, slot=slot[near]), int(blades * (1 if lv == 0 else .28)), long, size, rng, 1. if lv == 0 else 1.9); add(pts, nn, TT, r['uv'][near][own], slot[near][own], np.full(len(pts), cover), s2 * (.45 + .55 * sh[at:at + n][own]), np.full(len(pts), .5), wt[own])
+                pts, nn, TT, s2, own = fur(r, P, D, N, dict(W=wt, slot=slot[near], eyes=eyes), int(blades * (1 if lv == 0 else .28)), long, size, rng, 1. if lv == 0 else 1.9); add(pts, nn, TT, r['uv'][near][own], slot[near][own], np.full(len(pts), cover), s2 * (.45 + .55 * sh[at:at + n][own]), np.full(len(pts), .5), wt[own])
             at += n
         for q in keepers:
             P, x, N, u, wt, kd = q['mesh']; n = len(P); add(P, N, x, r['uv'][u], slot[u], np.full(n, kd), sh[at:at + n], ed[at:at + n], wt); at += n

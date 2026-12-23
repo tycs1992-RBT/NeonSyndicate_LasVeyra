@@ -19,3 +19,10 @@ One line per round: time, what changed, places checked, what still looks cheapes
   cars, smooth far mountains, sky a little grey, black sides on kerbs, gilt brick arches. Score 6 (keep and Badlands 6.5).
 - 17:46 WARD1: first people in clothes made in Blender (Malik plus 15 crowd outfits). People 5.5 (were 2.5). Cheapest: Malik nearly black, pink haze, enemies still in the old suit.
 - 17:54 R5: calmer colour grade, clearer air, lighter dyes, kerbs no longer black in the kit. Score 6.5. Cheapest: plain slab buildings with hovering roofs south of the home court, lime moss, black shaded sides, old enemy suits.
+- 18:15 R6: steel plate armour, helmets, hover cars and bikes built in Blender. Better: enemies read as armoured people, cars have fenders and glass. Cheapest: driver's head through the roof, green road glow, yellow moss. Score about 7.
+- 18:23 R7: skin with pores and warm light, hides on creatures, worn gun metal, greyer stone. Better: faces read in the shade. Cheapest: the companion dragon was still white plates. Score about 7.
+- 18:37 R8: first sculpted creatures in the game. They came out pale and hollow. Cause: their surfaces were built inside out, so the far inner side was drawn.
+- 18:45 R9: surfaces turned the right way out. Scaled basilisk, furred jackal, rock golems, winged drake. Cheapest: plastic golem core, striped feathers, burned-out furnace glow (all changed since).
+- 18:52 N1: first night, rain, indoor, snow and Veil pictures since the change. Cheapest: Veil flooded with magenta, orange ground at night, white puffs of steam.
+- 18:57 N2: cool moonlight, warm lamps that reach the walls again, violet Veil with readable stone, wet misty rain. Score: night 7, rain 7.5, Veil 6.5.
+- 19:00 R10: driver sits inside the car, muzzle flash and steam no longer burn white, signs fit their arches. Score about 7.

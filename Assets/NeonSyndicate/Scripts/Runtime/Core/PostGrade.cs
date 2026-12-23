@@ -91,8 +91,8 @@ namespace NeonSyndicate
             v.Gain = Color.Lerp(new Color(1.01f, 1f, 0.975f), new Color(1f, 0.99f, 1.03f), night);
             // Split tone: cool slate shadows, warm highlights; amber lantern highlights by night. Look Revamp keeps only a
             // hint of it by day: the full split turned dark cloth navy and the haze pink.
-            v.ShadowTint = Color.Lerp(new Color(-0.003f, 0.000f, 0.005f), new Color(-0.008f, 0.003f, 0.024f), night);
-            v.HighlightTint = Color.Lerp(new Color(0.006f, 0.005f, -0.006f), new Color(0.03f, 0.012f, -0.012f), night);
+            v.ShadowTint = Color.Lerp(new Color(-0.003f, 0.000f, 0.005f), new Color(-0.004f, 0.002f, 0.012f), night);
+            v.HighlightTint = Color.Lerp(new Color(0.006f, 0.005f, -0.006f), new Color(0.008f, 0.005f, 0f), night);
             v.Vignette = Mathf.Lerp(0.2f, 0.22f, night);
             v.Chromatic = chromatic ? 0.003f : 0f;
             v.Grain = Settings.FilmGrain ? Mathf.Lerp(0.012f, 0.02f, night) : 0f;
@@ -119,13 +119,13 @@ namespace NeonSyndicate
             if (inner > 0f)
             {
                 // Supernatural but never a neon wash (1.22 before H8S).
-                v.Saturation = Mathf.Lerp(v.Saturation, 1.15f, inner);
-                v.Contrast = Mathf.Lerp(v.Contrast, 1.12f, inner);
+                v.Saturation = Mathf.Lerp(v.Saturation, 0.96f, inner);
+                v.Contrast = Mathf.Lerp(v.Contrast, 1.08f, inner);
                 v.Lift = Color.Lerp(v.Lift, new Color(0.014f, 0.004f, 0.022f), inner);
-                v.Gain = Color.Lerp(v.Gain, new Color(1.06f, 0.9f, 1.04f), inner);
-                v.ShadowTint = Color.Lerp(v.ShadowTint, new Color(0.012f, 0f, 0.03f), inner);
-                v.HighlightTint = Color.Lerp(v.HighlightTint, new Color(0.04f, -0.006f, 0.01f), inner);
-                v.BloomIntensity *= Mathf.Lerp(1f, 1.45f, inner);
+                v.Gain = Color.Lerp(v.Gain, new Color(1.03f, 0.96f, 1.04f), inner);
+                v.ShadowTint = Color.Lerp(v.ShadowTint, new Color(0.006f, 0f, 0.016f), inner);
+                v.HighlightTint = Color.Lerp(v.HighlightTint, new Color(0.014f, -0.002f, 0.006f), inner);
+                v.BloomIntensity *= Mathf.Lerp(1f, 1.25f, inner);
                 v.BloomThreshold = Mathf.Lerp(v.BloomThreshold, 0.8f, inner);
                 v.BloomTint = Color.Lerp(v.BloomTint, new Color(1.05f, 0.75f, 1.1f), inner);
                 v.Vignette = Mathf.Lerp(v.Vignette, 0.3f, inner);

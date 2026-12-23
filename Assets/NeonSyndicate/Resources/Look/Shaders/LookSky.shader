@@ -234,10 +234,12 @@ Shader "NeonSyndicate/Look Sky"
                 float3 ground = lerp(_GroundColor.rgb, fog, 0.5 * _HazeBlend);
                 float below = smoothstep(0.0, 0.08, -d.y);
                 float3 col = lerp(sky, ground, below);
-                float3 veilSky = dot(col, lum) * _VeilTint.rgb * 2.2 + horizonness * _VeilHorizon.rgb * 0.6;
-                veilSky = lerp(veilSky, veilSky * 1.9 + float3(0.05, 0.0, 0.03), cloud.a * 0.6);
+                // A bruised violet sky: the hue leans over, the light and dark of the real sky stay.
+                float veilLum = dot(col, lum); float3 veilTone = lerp(float3(0.62, 0.60, 0.92), float3(1.10, 0.66, 0.86), saturate(horizonness));
+                float3 veilSky = min(veilLum, 1.2) * 0.46 * veilTone + horizonness * float3(0.060, 0.026, 0.050);
+                veilSky = lerp(veilSky, veilSky * 1.55 + float3(0.030, 0.012, 0.024), cloud.a * 0.6);
                 if (angSun < _SunSize * 1.6) veilSky += float3(1.0, 0.2, 0.26) * _SunDisc * 0.5 * (1.0 - smoothstep(0.7, 1.0, angSun / (_SunSize * 1.6)));
-                col = lerp(col, lerp(veilSky, _VeilGround.rgb, below), _Veil);
+                col = lerp(col, lerp(veilSky, float3(0.055, 0.032, 0.060), below), _Veil);
                 col += float3(0.6, 0.65, 0.8) * _Flash;
                 return float4(max(col * _Exposure, 0.0), 1.0);
             }

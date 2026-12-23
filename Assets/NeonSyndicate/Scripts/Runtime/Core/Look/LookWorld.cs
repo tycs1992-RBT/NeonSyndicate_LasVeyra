@@ -31,6 +31,8 @@ namespace NeonSyndicate
             _region = null;
             _ready = false;
             _wet = 0f;
+            _airNight = -1f;
+            LookLamps.ResetStatics();
             LookClouds.ResetStatics();
         }
 
@@ -49,7 +51,25 @@ namespace NeonSyndicate
             if (mossC != null) Shader.SetGlobalTexture("_LookMossC", mossC);
             if (mossN != null) Shader.SetGlobalTexture("_LookMossN", mossN);
             Shader.SetGlobalVector(WeatherId, Vector4.zero);
+            LookLamps.Begin();
         }
+
+        /// <summary>Smoke, dust and spray carry no light of their own, so they darken with the hour instead of glowing at night.</summary>
+        private static void Air(float night)
+        {
+            if (!LookMats.On || Mathf.Abs(night - _airNight) < 0.01f) return;
+            Material[] air = { Mats.Smoke, Mats.Dust, Mats.WaterSpray, Mats.Rain, Mats.Snowflake, Mats.BloodPuff, Mats.Haze };
+            for (int i = 0; i < air.Length; i++)
+            {
+                if (_airNight < 0f) AirDay[i] = air[i].color;
+                Color c = AirDay[i];
+                air[i].color = new Color(c.r * Mathf.Lerp(1f, 0.34f, night), c.g * Mathf.Lerp(1f, 0.38f, night), c.b * Mathf.Lerp(1f, 0.47f, night), c.a);
+            }
+            _airNight = night;
+        }
+
+        private static readonly Color[] AirDay = new Color[7];
+        private static float _airNight = -1f;
 
         /// <summary>Called by the atmosphere every frame with the rain falling now (0 to 1) and the night factor.</summary>
         public static void Tick(float rain, float night, float dt)
@@ -59,6 +79,7 @@ namespace NeonSyndicate
             _wet = rain > _wet ? Mathf.MoveTowards(_wet, rain, dt * 0.12f) : Mathf.MoveTowards(_wet, rain, dt * 0.006f);
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
             VehicleModels.GlowByHour(night);
+            Air(night);
         }
 
         /// <summary>1 while the camera is under a roof: moss and rain leave the room around it.</summary>

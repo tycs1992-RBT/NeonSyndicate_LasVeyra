@@ -68,7 +68,8 @@ namespace NeonSyndicate
                 _muzzles.Add(NewMuzzle(i));
                 _muzzleLife.Add(0f);
             }
-            for (int i = 0; i < 8; i++)
+            HeatUp();
+            for (int i = 0; i < 14; i++)
             {
                 GameObject go = new GameObject("Flash " + i);
                 go.transform.SetParent(transform, false);
@@ -208,6 +209,7 @@ namespace NeonSyndicate
             go.transform.localScale = Vector3.one * size * Random.Range(0.8f, 1.2f);
             go.SetActive(true);
             Emit(_smoke, pos + dir * 0.2f, dir * 1.5f + Vector3.up * 0.3f, 0.35f * size, 0.6f, new Color(0.6f, 0.6f, 0.6f, 0.35f), 1, 0.2f);
+            MuzzleLook(pos, dir, size);
         }
 
         public void Impact(Vector3 point, Vector3 normal, ImpactSurface surface, bool decal, Transform hitTransform)
@@ -240,6 +242,7 @@ namespace NeonSyndicate
             }
             // Phase 4 visual pass: a secondary burst by surface, same frame, preset gated (Fx.Polish.cs).
             ImpactPolish(point, normal, surface);
+            ImpactLook(point, normal, surface);
             if (decal && surface != ImpactSurface.Flesh && surface != ImpactSurface.Water && surface != ImpactSurface.Crystal && surface != ImpactSurface.Shadow && hitTransform != null && hitTransform.gameObject.layer == Layers.World && hitTransform.GetComponentInParent<Rigidbody>() == null)
             {
                 Decal(point, normal, Mats.BulletHole, Random.Range(0.12f, 0.18f));
@@ -309,6 +312,7 @@ namespace NeonSyndicate
             Emit(_debris, pos, Vector3.up * 8f, 0.15f, 2.2f, Color.white, 20, radius * 1.6f);
             Emit(_sparks, pos, Vector3.up * 6f, 0.08f, 0.9f, new Color(1f, 0.7f, 0.3f), 40, radius * 2f);
             Flash(pos + Vector3.up, new Color(1f, 0.6f, 0.25f), 8f, radius * 5f, 0.45f);
+            ExplosionLook(pos, radius);
             RaycastHit hit;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out hit, 4f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
                 Decal(hit.point, hit.normal, Mats.Scorch, radius * 0.9f);

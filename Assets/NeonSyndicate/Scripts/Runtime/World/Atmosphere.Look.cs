@@ -69,6 +69,29 @@ namespace NeonSyndicate
             sky = LookSoften(sky, 0.58f * day * open, white);
             side = LookSoften(side, 0.70f * day * open, new Color(1.02f, 1.0f, 0.96f));
             ground = LookSoften(ground, 0.25f * day * open, new Color(1.06f, 1.0f, 0.90f));
+            // Moonlit streets are cool and quiet; only lamps are warm.
+            sky = LookSoften(sky, 0.35f * dark, new Color(0.90f, 0.98f, 1.12f));
+            side = LookSoften(side, 0.72f * dark, new Color(0.80f, 0.95f, 1.22f));
+            ground = LookSoften(ground, 0.75f * dark, new Color(0.86f, 0.97f, 1.14f));
+            if (Moon != null && Moon.enabled)
+            {
+                Moon.color = Color.Lerp(Moon.color, new Color(0.66f, 0.79f, 1f), open);
+                Moon.intensity *= Mathf.Lerp(1f, 1.35f, open);
+            }
+            // The Veil: bruised violet air, not a flood of one colour, so stone still reads as stone.
+            float veil = Mathf.Clamp01(inner);
+            if (veil > 0f)
+            {
+                sky = Color.Lerp(sky, new Color(0.150f, 0.105f, 0.205f), veil);
+                side = Color.Lerp(side, new Color(0.150f, 0.088f, 0.150f), veil);
+                ground = Color.Lerp(ground, new Color(0.060f, 0.040f, 0.066f), veil);
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.250f, 0.150f, 0.300f), veil);
+                if (Sun != null)
+                {
+                    Sun.color = Color.Lerp(Sun.color, new Color(1f, 0.66f, 0.62f), veil);
+                    Sun.intensity *= Mathf.Lerp(1f, 1.25f, veil);
+                }
+            }
             // Open shade by day: the sky and the sunlit ground fill it, so faces and doorways stay readable.
             float room = Mathf.Lerp(1f, 0.42f, _interiorShelter * open) * Mathf.Lerp(1f, 1.30f, day * open);
             sky *= room; side *= room; ground *= room;

@@ -213,7 +213,7 @@ namespace NeonSyndicate
         }
 
         private Material Motes { get { return _motes != null ? _motes : (_motes = Mats.Additive("Ambient Motes", Color.white, Tex.SoftDot())); } }
-        private Material Puff { get { return _puff != null ? _puff : (_puff = Mats.Additive("Ambient Haze", Color.white, Tex.SmokePuff())); } }
+        private Material Puff { get { return _puff != null ? _puff : (_puff = LookMats.On ? Mats.Haze : Mats.Additive("Ambient Haze", Color.white, Tex.SmokePuff())); } }
 
         /// <summary>Sets a pooled system up for one family (sizes, lifetimes, drift, material).</summary>
         private void Configure(Slot sl, AmbientVfxKind kind)

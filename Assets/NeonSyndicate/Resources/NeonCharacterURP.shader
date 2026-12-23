@@ -182,7 +182,6 @@ Shader "NeonSyndicate/Character URP"
                 return output;
             }
 
-            float _LookDebug;
             TEXTURE2D(_LookHide); SAMPLER(sampler_LookHide);
             TEXTURE2D(_LookRockC); TEXTURE2D(_LookRockN); TEXTURE2D(_LookIronC); TEXTURE2D(_LookIronN); TEXTURE2D(_LookLeatherN);
             #define TRI(map, tile) (SAMPLE_TEXTURE2D(map, sampler_LookHide, p.zy / (tile)) * w.x + SAMPLE_TEXTURE2D(map, sampler_LookHide, p.xz / (tile)) * w.y + SAMPLE_TEXTURE2D(map, sampler_LookHide, p.xy / (tile)) * w.z)
@@ -195,8 +194,9 @@ Shader "NeonSyndicate/Character URP"
 
             // Look Revamp: what covers a creature, laid on its rest pose, which is scaled so that every animal is 1.4 m long.
             // Kinds: 1 scales, 2 fur, 3 chitin, 4 stone, 5 old iron, 6 thin skin, 7 wing, 8 horn, 9 crystal, 10 eye.
-            float LookCover(float3 p, float3 n, float kind, inout float3 col, inout float smooth, inout float metal, out float3 lean)
+            float LookCover(float3 p, float3 n, float kind, inout float3 col, inout float smooth, inout float metal, out float3 lean, out float glow)
             {
+                glow = 1;
                 float3 w = pow(abs(n), 4.0); w /= max(w.x + w.y + w.z, 1e-4);
                 float up = n.y * 0.5 + 0.5, height = 0; float3 tone = 1; lean = 0;
                 half4 big = SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, p.xz * 0.35 + p.y * 0.27);
@@ -210,9 +210,9 @@ Shader "NeonSyndicate/Character URP"
                 }
                 else if (kind < 2.5)
                 {
-                    float3 q = p; float2 a = q.zy * float2(1.6, 9.0), b = q.xz * float2(9.0, 1.6), c = q.xy * float2(9.0, 1.6);
+                    float3 q = p; float2 a = q.zy * float2(1.1, 5.0), b = q.xz * float2(5.0, 1.1), c = q.xy * float2(5.0, 1.1);
                     half4 h = SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, a) * w.x + SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, b) * w.y + SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, c) * w.z;
-                    height = h.b * 0.0030; tone = lerp(0.55, 1.45, h.b); smooth = min(smooth, 0.30);
+                    height = h.b * 0.0022; tone = lerp(0.72, 1.28, h.b); smooth = min(smooth, 0.30);
                 }
                 else if (kind < 3.5)
                 {
@@ -222,7 +222,10 @@ Shader "NeonSyndicate/Character URP"
                 else if (kind < 4.5)
                 {
                     float3 s = TRI(_LookRockC, 0.85).rgb; float l = dot(s, float3(0.3, 0.6, 0.1));
-                    col = lerp(max(col, 0.05), s * float3(0.86, 0.90, 0.96), 0.72) * (0.65 + 1.1 * l); smooth = 0.14 + 0.25 * l; metal = 0;
+                    s = lerp(l.xxx * float3(0.94, 0.98, 1.02), s, 0.30);
+                    // Rock keeps a breath of its own colour: grey for the dark ones, sandstone and ice for the light ones.
+                    float own = saturate(dot(col, float3(0.3, 0.6, 0.1)) * 3.2 - 0.12);
+                    col = lerp(s * 0.95, col * (0.45 + 1.9 * l), 0.20 + 0.55 * own) * lerp(0.72, 1.18, l * 2.0); smooth = 0.14 + 0.25 * l; metal = 0;
                     lean = LookTriN(TEXTURE2D_ARGS(_LookRockN, sampler_LookHide), p, n, w, 0.85, 1.25);
                 }
                 else if (kind < 5.5)
@@ -245,6 +248,14 @@ Shader "NeonSyndicate/Character URP"
                 }
                 else if (kind < 8.5) { half4 f = TRI(_LookHide, 0.11), h = TRI(_LookHide, 0.5); height = f.b * 0.0012; tone = lerp(0.62, 1.25, f.b) * lerp(0.75, 1.15, h.b); smooth = clamp(smooth, 0.3, 0.55); }
                 else if (kind < 9.5) { half4 h = TRI(_LookHide, 0.55); tone = lerp(0.62, 1.18, h.b); smooth = 0.86; }
+                else if (kind < 10.5) { half4 h = TRI(_LookHide, 0.42); lean = 0; glow = 0.22 + 0.95 * h.g * h.g; tone = 0.6; }
+                else
+                {
+                    // The heart of a golem: dark rock with light running through its cracks.
+                    float3 s = TRI(_LookRockC, 0.7).rgb; half4 h = TRI(_LookHide, 1.0); float vein = pow(h.g, 3.0);
+                    glow = 0.02 + 1.9 * vein * vein; col = lerp(dot(s, float3(0.3, 0.6, 0.1)).xxx * 0.55, col, 0.12); smooth = 0.2; metal = 0; height = -vein * 0.004;
+                    lean = LookTriN(TEXTURE2D_ARGS(_LookRockN, sampler_LookHide), p, n, w, 0.7, 1.1);
+                }
                 if (kind < 8.5) tone *= lerp(1.18, 0.84, smoothstep(0.35, 0.95, up) * (kind < 3.5 ? 1.0 : 0.3)) * lerp(0.80, 1.20, big.b);
                 col *= tone;
                 return height;
@@ -272,9 +283,9 @@ Shader "NeonSyndicate/Character URP"
                     float wear = saturate((input.shade.y - 0.5) * 2.0), dent = saturate((0.5 - input.shade.y) * 2.0);
                     // The old palettes are close to black: give the light something to work with.
                     if (kind < 8.5) c.rgb = c.rgb * 1.15 + 0.020;
-                    float smooth = mg.a, metal = mg.r; float3 lean, col = c.rgb;
-                    float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean);
-                    if (kind < 8.5) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
+                    float smooth = mg.a, metal = mg.r, glow; float3 lean, col = c.rgb;
+                    float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean, glow); em *= glow;
+                    if (kind < 8.5 || kind > 10.5) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
                     c.rgb = saturate(col); mg.a = saturate(smooth); mg.r = saturate(metal);
                     // The bump from the height itself, so no tangents are needed; the scan leans the normal in the rest pose.
                     float3 dx = ddx(input.positionWS), dy = ddy(input.positionWS), rx = ddx(input.restPose.xyz), r1 = cross(dy, lookN), r2 = cross(lookN, dx);
@@ -362,7 +373,6 @@ Shader "NeonSyndicate/Character URP"
 
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 color.a = 1.0;
-                if (_LookDebug > 0.5) { if (_LookDebug < 1.5) color.rgb = input.tone; else if (_LookDebug < 2.5) color.rgb = surface.albedo; else if (_LookDebug < 3.5) color.rgb = inputData.normalWS * 0.5 + 0.5; else if (_LookDebug < 4.5) color.rgb = surface.emission; else if (_LookDebug < 5.5) color.rgb = inputData.bakedGI; else color.rgb = half3(surface.metallic, surface.smoothness, surface.occlusion); }
                 return color;
             }
             ENDHLSL

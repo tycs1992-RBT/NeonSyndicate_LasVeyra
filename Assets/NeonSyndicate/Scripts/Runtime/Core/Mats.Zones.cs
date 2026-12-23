@@ -94,6 +94,8 @@ namespace NeonSyndicate
         }
 
         /// <summary>Snowflakes for the Frostline snowfall particles.</summary>
+        /// <summary>Steam and ground mist as lit air instead of added light (Look Revamp); LookWorld darkens it with the hour.</summary>
+        public static Material Haze { get { return Cached("lookhaze", () => SpriteMat("Look haze", new Color(0.78f, 0.82f, 0.88f, 0.85f), Tex.SmokePuff())); } }
         public static Material Snowflake { get { return Cached("snowflake", () => SpriteMat("Snowflake", new Color(1f, 1f, 1f, 0.85f), Tex.SoftDot())); } }
 
         // ------------------------------------------------------------------ Inner World
