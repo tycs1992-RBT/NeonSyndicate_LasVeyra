@@ -39,6 +39,7 @@ namespace NeonSyndicate
             Instance = this;
             _layout = layout;
             WorldSystems.Register(this);
+            GameExtras.Boot(transform.parent, layout);
             try
             {
                 Catalog = LoadCatalog();

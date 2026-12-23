@@ -1,0 +1,39 @@
+using System;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Starts and resets the systems that came after the original boot list, so Game.cs and GameRoot.cs stay as they are.
+    /// Boot runs once, inside the "Crystal war" boot step: every step is wrapped, so one failure cannot stop the game.
+    /// A system must not use other systems before its first Update; menus, HUD and phone do not exist yet at boot.
+    /// </summary>
+    public static partial class GameExtras
+    {
+        /// <summary>Called by CrystalWarSystem.Init, the last gameplay step of the boot.</summary>
+        public static void Boot(Transform systems, CityLayout layout)
+        {
+            Step("Move book", MoveBook.Init);
+        }
+
+        /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
+        public static void ResetStatics()
+        {
+            MoveBook.ResetStatics();
+        }
+
+        /// <summary>Adds a system component on its own object under the game's systems.</summary>
+        public static T Add<T>(Transform systems, string name) where T : Component
+        {
+            GameObject go = new GameObject(name);
+            if (systems != null) go.transform.SetParent(systems, false);
+            return go.AddComponent<T>();
+        }
+
+        private static void Step(string what, Action a)
+        {
+            try { a(); }
+            catch (Exception e) { Log.Exception("Extra system: " + what, e); }
+        }
+    }
+}

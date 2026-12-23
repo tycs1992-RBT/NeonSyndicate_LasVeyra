@@ -176,6 +176,13 @@
     "Assets/NeonSyndicate/Scripts/Runtime/World/MapTexture.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/SkyGround.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: new systems start from one hub, a move book teaches every new move",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CombatDirector.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.cs"
+   ]
   }
  ],
  "new_in": [
