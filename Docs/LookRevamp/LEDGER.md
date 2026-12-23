@@ -174,7 +174,7 @@ Order: townspeople, crystals, pets, creatures and bosses, guns, gear, powers, en
 | Guns (32 to 38) | Maker surfaces and rarity crystals on the shapes used in play. 2 rounds | before: GRIP; after: REF/r5_play_makers, r5_play_shapes, r5_play_rarity | the six held shapes themselves are unchanged; Veyra has no loose shards in the hand |
 | Gear (20 to 25) | Better gear grows crystals on Malik's shoulders, back and bracers. 2 rounds | before: AFTER/malik_back_night; after: REF/r6_malik_mythic_a, _b | the nine named sets and the gadgets are not modelled |
 | Powers (2 to 4) | Four bursts break out of the street. 2 rounds | before: REF/r1_bursts; after: REF/r6_bursts | Glass burst is a white glow without a clear sphere; the six fusions (3) do not exist in this branch of the game |
-| Enemies (39) | Own helmet, chest, shoulders, cloth, metal and crystals per crew. 3 rounds | before: AFTER/fight_day; after: REF/r10_crews, r10_crews_near | no leg plates or capes; boots and bracers are the same on all; round sleeves |
+| Enemies (39) | Own helmet, chest, shoulders, cloth, metal and crystals per crew. 3 rounds | before: AFTER/fight_day; after: REF/r10_crews, r10_crews_near | no leg plates or capes; boots and bracers are the same on all; round sleeves; glove and scarf edges are jagged up close |
 | Arm weapons (26 to 31) | Blender renders only, not in the game | ARM_WEAPONS | some white glare on Void and Glass |
 
 Six sheets "your picture, before, now": Builds/Look/REF_PASS (they contain the reference pictures, never commit them).
