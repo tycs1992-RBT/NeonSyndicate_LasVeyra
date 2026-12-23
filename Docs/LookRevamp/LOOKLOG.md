@@ -26,3 +26,5 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 18:52 N1: first night, rain, indoor, snow and Veil pictures since the change. Cheapest: Veil flooded with magenta, orange ground at night, white puffs of steam.
 - 18:57 N2: cool moonlight, warm lamps that reach the walls again, violet Veil with readable stone, wet misty rain. Score: night 7, rain 7.5, Veil 6.5.
 - 19:00 R10: driver sits inside the car, muzzle flash and steam no longer burn white, signs fit their arches. Score about 7.
+- 19:01 R11, five places beside the reference. Cheapest: the canal (thin metal rails, flat slab bridges, pool blue water), yellow air close by, plain purple panes, cut-off archive sign.
+- 19:10 R12: one wide carved stone arch per canal bridge, laid quay walls, stone balustrades, fallen stones and reeds, darker river water, leaded windows, clearer air, older city landmarks in scanned stone. The waterside is now the closest place to the reference. Score: waterside 8, archive 7.5, plaza 7, home court 7, strip 6.5, shop 5.

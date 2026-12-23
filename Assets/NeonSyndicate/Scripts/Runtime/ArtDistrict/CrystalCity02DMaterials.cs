@@ -40,6 +40,8 @@ namespace NeonSyndicate
             string id = (int)style + "/" + key;
             Material result;
             if (Cache.TryGetValue(id, out result) && result != null) return result;
+            result = LookMats.City(style, key);
+            if (result != null) { Cache[id] = result; return result; }
             Material original = DistrictMaterials.Get(key);
             if (original == null) return null;
             result = new Material(original) { name = "Crystal City 02D / " + StyleName(style) + " / " + key, enableInstancing = true };

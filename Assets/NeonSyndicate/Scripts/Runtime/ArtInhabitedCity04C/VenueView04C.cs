@@ -175,9 +175,10 @@ namespace NeonSyndicate
                 TextMesh text = label.AddComponent<TextMesh>(); text.font = font; text.text = source.text;
                 text.fontSize = 64;
                 // The Look Revamp arches are narrower than the old plain openings: the name has to fit between the stones.
-                text.characterSize = source.characterSize * (LookMats.On ? 0.70f : 1f);
+                text.characterSize = source.characterSize;
                 text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
                 text.color = new Color(1f, .93f, .73f);
+                LookMats.Fit(text, 2.7f);
                 MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = LookMats.Text(font);
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
                 RendererCount++;

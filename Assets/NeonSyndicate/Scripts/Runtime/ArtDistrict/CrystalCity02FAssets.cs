@@ -64,6 +64,8 @@ namespace NeonSyndicate
             string key = (int)style + "/" + role;
             Material cached;
             if (Materials.TryGetValue(key, out cached) && cached != null) return cached;
+            cached = LookMats.City(style, role);
+            if (cached != null) { Materials[key] = cached; return cached; }
             string texture = role == "gilt" ? "gilt" : ((role == "leaf" || role == "cloth") ? "leaf" :
                 (style == CrystalCityStyle.VerdantReach ? "verdant" : "moonstone"));
             Texture2D albedo = LoadTexture(texture, "Albedo"), normal = LoadTexture(texture, "Normal"), mask = LoadTexture(texture, "Mask");

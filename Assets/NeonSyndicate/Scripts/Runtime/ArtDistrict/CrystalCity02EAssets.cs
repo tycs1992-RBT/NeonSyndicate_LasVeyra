@@ -28,6 +28,8 @@ namespace NeonSyndicate
             string key = ((int)style).ToString() + "/" + role;
             Material cached;
             if (Surfaces.TryGetValue(key, out cached) && cached != null) return cached;
+            cached = LookMats.City(style, role);
+            if (cached != null) { Surfaces[key] = cached; return cached; }
             string originalKey = role == "pane" ? "glass" : (role == "roof" ? "ceramic" : "sandstone");
             Material source = DistrictMaterials.Get(originalKey);
             if (source == null) throw new InvalidOperationException("Crystal City 02E source material missing: " + originalKey);

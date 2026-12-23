@@ -19,11 +19,33 @@ namespace NeonSyndicate
             GRand r = new GRand(side * 971 + 5);
             for (float x = x0 + 1f; x < x1; x += 2f)
                 notes.StandIn(-1, "cornice", null, LookStandIn.Frame(new Vector3(x, -0.66f, wz), yaw, Vector3.one));
+            for (float x = x0 + 3f; x < x1; x += 6f)
+                notes.StandIn(-1, "quay_wall", null, LookStandIn.Frame(new Vector3(x, 0f, wz), yaw, Vector3.one));
             for (float x = x0 + 6f; x < x1; x += 12f)
                 notes.StandIn(-1, "hall_pier", null, LookStandIn.Frame(new Vector3(x, -depth, wz), yaw, new Vector3(0.95f, depth - 0.62f, 0.62f)));
             for (float x = x0 + r.Range(1f, 6f); x < x1; x += r.Range(2.5f, 13f))
                 notes.StandIn(-1, "ivyhang", null, LookStandIn.Frame(new Vector3(x, 0.02f, wz - side * 0.30f), yaw, Vector3.one * r.Range(0.9f, 1.7f)));
+            // Stones that fell from the coping lie at the foot of the wall, too low and too close to it to be in the way.
+            for (float x = x0 + 84f; x < x1 - 84f; x += r.Range(3f, 22f))
+            {
+                float size = r.Range(0.45f, 1.15f);
+                notes.StandIn(-1, "rock", null, LookStandIn.Frame(new Vector3(x, -depth + size * 0.12f, wz - side * r.Range(0.5f, 1.3f)), r.Range(0f, 360f), new Vector3(size * 1.5f, size, size * 1.2f)));
+                if (r.Range(0f, 1f) < 0.55f) notes.StandIn(-1, "reeds", null, LookStandIn.Frame(new Vector3(x + r.Range(-1.6f, 1.6f), -depth + 0.1f, wz - side * r.Range(0.6f, 1.5f)), r.Range(0f, 360f), Vector3.one * r.Range(0.9f, 1.5f)));
+            }
             LookBuild.Draw(notes, Mats.Concrete);
+        }
+
+        /// <summary>An open stone balustrade along the quay in the place of the thin rail. The rail's collision stays.</summary>
+        private static bool QuayRail(float x0, float x1, float z, float yaw)
+        {
+            if (!LookMats.On || !LookKit.Has("gallery_rail")) return false;
+            MeshBuilder notes = new MeshBuilder(1);
+            int n = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / 4f));
+            float step = (x1 - x0) / n;
+            for (int i = 0; i < n; i++)
+                notes.StandIn(-1, "gallery_rail", null, LookStandIn.Frame(new Vector3(x0 + (i + 0.5f) * step, CityLayout.CurbHeight - 0.02f, z), yaw, new Vector3(step / 4f, 0.80f, 0.85f)));
+            LookBuild.Draw(notes, Mats.Concrete);
+            return true;
         }
 
         private void BuildCanal()
@@ -89,11 +111,14 @@ namespace NeonSyndicate
                         // Railing at the channel edge.
                         float rz = wz - s * 0.1f;
                         Vector3 rail = new Vector3(walk.CenterX, CityLayout.CurbHeight + 1f, rz);
+                        if (!QuayRail(walk.X0, walk.X1, rz, s > 0 ? 0f : 180f))
+                        {
                         Get(rail, Surface02E(new Vector3(0f,0f,CityLayout.CanalZ), "trim", Mats.Metal), 1f).Box(0, rail, new Vector3(walk.Width, 0.08f, 0.08f), Quaternion.identity, UVMode.Unit);
                         for (float px = walk.X0 + 1f; px < walk.X1; px += 3f)
                         {
                             Vector3 post = new Vector3(px, CityLayout.CurbHeight + 0.5f, rz);
                             Get(post, Surface02E(new Vector3(0f,0f,CityLayout.CanalZ), "trim", Mats.Metal), 1f).Box(0, post, new Vector3(0.08f, 1f, 0.08f), Quaternion.identity, UVMode.Unit);
+                        }
                         }
                         AddBoxCollider(rail + Vector3.down * 0.45f, new Vector3(walk.Width, 1.1f, 0.15f), Quaternion.identity);
                     }

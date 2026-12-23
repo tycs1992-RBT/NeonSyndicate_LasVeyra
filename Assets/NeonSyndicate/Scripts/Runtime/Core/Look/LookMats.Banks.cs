@@ -138,7 +138,7 @@ namespace NeonSyndicate
                 case "cactus": return Leaf("Look cactus", C(0.27f, 0.37f, 0.22f), C(0.10f, 0.14f, 0.05f), 0.3f);
                 case "lakeice": return Crystal("Look lake ice", C(0.66f, 0.80f, 0.88f), C(0.20f, 0.36f, 0.46f), C(0.01f, 0.03f, 0.05f), 0.8f);
                 // Canals, ponds and fountains: clear green river water. The Underheart pools carry a cold light of their own.
-                case "water": return Water("Look water", new Vector4(0.56f, 0.74f, 0.67f, 1f), new Vector4(0.034f, 0.064f, 0.054f, 1f), Color.black, 0.52f);
+                case "water": return Water("Look water", new Vector4(0.30f, 0.50f, 0.41f, 1f), new Vector4(0.015f, 0.036f, 0.026f, 1f), Color.black, 0.70f);
                 case "uh_water": return Water("Look cooled pool", new Vector4(0.42f, 0.74f, 0.80f, 1f), new Vector4(0.020f, 0.080f, 0.105f, 1f), new Color(0.010f, 0.050f, 0.075f), 0.45f);
                 default: return null;
             }

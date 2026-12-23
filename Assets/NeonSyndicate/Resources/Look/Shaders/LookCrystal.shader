@@ -95,13 +95,24 @@ Shader "NeonSyndicate/Look Crystal"
                 float3 body = lerp(inner, top, saturate(0.45 + cloudy * 0.5));
                 body = lerp(body, dot(body, 0.33).xxx * 1.6 + 0.06, cloudy * 0.38);
                 body *= kit ? lerp(0.62, 1.25, tip) * (0.86 + 0.28 * i.c.b) : 1.0;
-                float3 n = normalize(ng + a.agb * 0.030 + g.rga * 0.012);
+                // Flat upright panes are leaded windows: small diamonds of old glass, each a little different, in dark cames.
+                float3 on = normalize(TransformWorldToObjectNormal(ng));
+                float pane = kit ? 0.0 : step(0.985, max(abs(on.x), abs(on.z)));
+                float2 uv = abs(on.x) > abs(on.z) ? i.os.zy : i.os.xy;
+                float2 q = float2(uv.x + uv.y * 0.62, uv.x - uv.y * 0.62) / 0.36, id = floor(q), dq = abs(frac(q) - 0.5);
+                float aa = max(fwidth(q.x), fwidth(q.y)) + 1e-4;
+                float lead = pane * smoothstep(0.455 - aa, 0.455 + aa * 0.5, max(dq.x, dq.y)) * saturate(1.6 - aa * 3.0);
+                float h1 = LookHash(id + 3.7), h2 = LookHash(id.yx + 11.3);
+                float3 glass = lerp(float3(0.62, 0.66, 1.18), float3(1.22, 0.70, 0.95), h1) * lerp(0.50, 1.45, h2);
+                glass = lerp(1.0, h2 > 0.88 ? float3(1.75, 1.25, 0.62) : glass, pane);
+                body *= glass;
+                float3 n = normalize(ng + a.agb * 0.030 + g.rga * 0.012 + pane * (float3(h1, h2, frac(h1 * 7.1 + h2)) - 0.5) * 0.11);
                 float nv = saturate(dot(n, v)), rim = pow(1.0 - nv, 4.0);
                 // What stands behind shows through, bent by the facet and stained by the length of its way.
                 float3 bent = normalize(refract(-v, n, 0.66) + a.rgb * 0.10 + 1e-4);
                 float3 behind = GlossyEnvironmentReflection(half3(bent), half(lerp(0.16, 0.6, cloudy)), half(1));
                 float way = lerp(0.55, 2.3, nv) * lerp(1.45, 0.6, tip);
-                float3 stain = pow(saturate(_BaseColor.rgb * 1.25 + 0.10), way);
+                float3 stain = pow(saturate(_BaseColor.rgb * glass * 1.25 + 0.10), way);
                 float see = saturate(lerp(0.30, 0.78, tip) * (1.0 - cloudy * 0.75)) * (1.0 - _Metallic);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
@@ -116,6 +127,7 @@ Shader "NeonSyndicate/Look Crystal"
                 s.emission = behind * stain * see * shade * 0.85
                     + _EmissionColor.rgb * (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade
                     + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
+                s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;
                 LookWear w;
                 w.macro = 0.18; w.grime = kit ? 0.30 : 0.18; w.moss = 0.12; w.dust = 0.40; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
                 LookWeathering(s, w, i.ws, ng, i.region);

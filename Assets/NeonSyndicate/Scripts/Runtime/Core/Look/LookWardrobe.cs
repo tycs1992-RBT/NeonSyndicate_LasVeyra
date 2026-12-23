@@ -251,13 +251,13 @@ namespace NeonSyndicate
             Color mark = bad ? (hasGang ? Color.Lerp(gang, Rgb(0.30f, 0.26f, 0.24f), 0.35f) : Rgb(0.47f, 0.12f, 0.09f)) : police ? Rgb(0.20f, 0.28f, 0.47f) : Rgb(0.34f, 0.12f, 0.13f);
             switch (slot)
             {
-                case "cloth": return bad ? Color.Lerp(Rgb(0.24f, 0.21f, 0.19f), mark, 0.18f) : Color.Lerp(Rgb(0.20f, 0.20f, 0.23f), mark, police ? 0.75f : 0.25f);
-                case "cloth2": return bad ? Rgb(0.30f, 0.25f, 0.20f) : police ? Rgb(0.56f, 0.51f, 0.39f) : mark;
-                case "vest": return bad ? Rgb(0.23f, 0.20f, 0.19f) : c;
+                case "cloth": return bad ? Color.Lerp(Rgb(0.40f, 0.35f, 0.30f), mark, 0.25f) : Color.Lerp(Rgb(0.33f, 0.33f, 0.37f), mark, police ? 0.65f : 0.25f);
+                case "cloth2": return bad ? Rgb(0.47f, 0.39f, 0.30f) : police ? Rgb(0.56f, 0.51f, 0.39f) : mark;
+                case "vest": return bad ? Rgb(0.37f, 0.31f, 0.27f) : c;
                 case "scarf": return mark;
-                case "denim": return Rgb(0.19f, 0.185f, 0.19f);
-                case "leather": return bad ? Rgb(0.25f, 0.17f, 0.12f) : Rgb(0.23f, 0.17f, 0.13f);
-                case "steel": return swat ? Rgb(0.36f, 0.37f, 0.41f) : bad ? Rgb(0.44f, 0.42f, 0.41f) : c;
+                case "denim": return Rgb(0.31f, 0.295f, 0.29f);
+                case "leather": return bad ? Rgb(0.38f, 0.26f, 0.18f) : Rgb(0.33f, 0.245f, 0.18f);
+                case "steel": return swat ? Rgb(0.46f, 0.47f, 0.51f) : bad ? Rgb(0.56f, 0.53f, 0.51f) : c;
                 case "metal": return elite ? Rgb(0.78f, 0.62f, 0.30f) : bad ? Rgb(0.52f, 0.42f, 0.30f) : c;
                 default: return c;
             }

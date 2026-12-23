@@ -14,8 +14,8 @@ Shader "NeonSyndicate/Look Water"
         _Height("Ripple strength", Range(0,2)) = 0.9
         _Refract("Refraction", Range(0,1)) = 0.09
         _Reflect("Reflection strength", Range(0,1.5)) = 1
-        _Sparkle("Sun sparkle", Range(0,60)) = 14
-        _Foam("Foam", Range(0,2)) = 0.7
+        _Sparkle("Sun sparkle", Range(0,60)) = 22
+        _Foam("Foam", Range(0,2)) = 1.0
         _Caustic("Light on the bed", Range(0,3)) = 0.6
         _Flow("Flow direction", Vector) = (0.42,-0.10,0,0)
         [HDR] _EmissionColor("Own light", Color) = (0,0,0,1)

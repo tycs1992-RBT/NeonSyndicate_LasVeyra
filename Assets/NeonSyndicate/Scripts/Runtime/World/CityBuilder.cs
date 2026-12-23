@@ -498,6 +498,22 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>One wide stone arch with carved panels and parapets under a canal road. The deck, rails and their collision stay.</summary>
+        private static bool StoneBridge(float x, float deckHalf)
+        {
+            if (!LookMats.On || !LookKit.Has("bridge_face") || !LookKit.Has("bridge_vault")) return false;
+            MeshBuilder notes = new MeshBuilder(1);
+            float half = deckHalf + 0.06f;
+            for (int side = -1; side <= 1; side += 2)
+                notes.StandIn(-1, "bridge_face", null, LookStandIn.Frame(new Vector3(x + side * half, 0f, CityLayout.CanalZ), side > 0 ? -90f : 90f, Vector3.one));
+            int n = Mathf.Max(1, Mathf.CeilToInt(half * 2f / 3.2f));
+            float step = half * 2f / n;
+            for (int i = 0; i < n; i++)
+                notes.StandIn(-1, "bridge_vault", null, LookStandIn.Frame(new Vector3(x + half - i * step, 0f, CityLayout.CanalZ), -90f, new Vector3(1f, 1f, step / 3f)));
+            LookBuild.Draw(notes, Mats.Concrete);
+            return true;
+        }
+
         private void BuildBridge(RoadEdge e)
         {
             float x = L.Nodes[e.A].Pos.x;
@@ -509,6 +525,7 @@ namespace NeonSyndicate
             // Deck body visible from the canal.
             Get(center, Mats.Concrete, 3f).Box(0, center, new Vector3(deckHalf * 2f, 0.9f, z1 - z0), Quaternion.identity, UVMode.World, 1 | 2 | 8);
             AddBoxCollider(new Vector3(x, -0.4f, CityLayout.CanalZ), new Vector3(deckHalf * 2f, 0.8f, z1 - z0), Quaternion.identity);
+            bool arched = StoneBridge(x, deckHalf);
             // Bridge sidewalks and railings.
             for (int side = -1; side <= 1; side += 2)
             {
@@ -520,8 +537,8 @@ namespace NeonSyndicate
                 AddBoxCollider(new Vector3(walk.CenterX, CityLayout.CurbHeight * 0.5f, walk.CenterZ), new Vector3(walk.Width, CityLayout.CurbHeight, walk.Depth), Quaternion.identity);
                 float railX = x + side * (deckHalf - 0.15f);
                 Vector3 railC = new Vector3(railX, CityLayout.CurbHeight + 0.55f, CityLayout.CanalZ);
-                Get(railC, Mats.Metal, 1f).Box(0, railC + Vector3.up * 0.45f, new Vector3(0.12f, 0.12f, z1 - z0), Quaternion.identity, UVMode.Unit);
-                for (float z = z0 + 1f; z < z1; z += 2.5f)
+                if (!arched) Get(railC, Mats.Metal, 1f).Box(0, railC + Vector3.up * 0.45f, new Vector3(0.12f, 0.12f, z1 - z0), Quaternion.identity, UVMode.Unit);
+                for (float z = z0 + 1f; z < z1 && !arched; z += 2.5f)
                 {
                     Vector3 post = new Vector3(railX, CityLayout.CurbHeight + 0.5f, z);
                     Get(post, Mats.Metal, 1f).Box(0, post, new Vector3(0.1f, 1f, 0.1f), Quaternion.identity, UVMode.Unit);

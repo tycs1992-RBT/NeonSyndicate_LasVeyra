@@ -123,12 +123,12 @@ namespace NeonSyndicate
             if (Moon != null) Moon.shadowStrength = 0.9f;
 
             // ---- air for the Look shaders, the sky and the beams
-            Color toSun = Color.Lerp(new Color(1.34f, 1.14f, 0.86f), new Color(1.9f, 1.05f, 0.55f), low);
+            Color toSun = Color.Lerp(new Color(1.20f, 1.10f, 0.93f), new Color(1.9f, 1.05f, 0.55f), low);
             Shader.SetGlobalVector(IdLookAir, new Vector4(toSun.r, toSun.g, toSun.b, Mathf.Clamp01(day + low) * open * (1f - 0.8f * cloud)));
             float mist = (0.0004f * day * (1f - 0.5f * cloud) + 0.0020f * low + 0.0013f * (1f - day) + 0.0018f * rain + 0.0040f * fog) * open * (1f - 0.8f * _interiorShelter) * (1f - 0.7f * sand);
             Shader.SetGlobalVector(IdLookMist, new Vector4(mist, 0.055f, 0f, 0f));
             float beams = (0.62f * clear * day + 1.15f * low) * open * (1f - 0.35f * _interiorShelter);
-            Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0052f + 0.004f * low, 0.018f, beams, 95f));
+            Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0030f + 0.005f * low, 0.018f, beams, 95f));
         }
     }
 }
