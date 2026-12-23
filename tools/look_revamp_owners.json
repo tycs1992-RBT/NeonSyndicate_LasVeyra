@@ -143,6 +143,7 @@
     "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmGeometry04OC.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmMaterials04OB.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/HeartFR01/HeartPresentationFR01.ScienceDistrict.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/LiveWorld/LiveWorldArtH8S.Place.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/LiveWorld/LiveWorldArtH8S.Surfaces.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Props.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsBuilder.cs",
