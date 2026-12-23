@@ -16,7 +16,7 @@ namespace NeonSyndicate
         private static readonly Dictionary<string, Cloth> Armour = new Dictionary<string, Cloth>(StringComparer.Ordinal)
         {
             { "steel", new Cloth(3f, 0.62f, 0.60f, 0.90f, 2f) }, { "trim", new Cloth(3f, 0.50f, 0.68f, 0.95f, 2f) }, { "metal", new Cloth(3f, 0.50f, 0.66f, 0.95f, 2f) },
-            { "ice", new Cloth(3f, 0.62f, 0.58f, 0.88f, 11f) }, { "rime", new Cloth(3f, 0.50f, 0.62f, 0.90f, 11f) },
+            { "ice", new Cloth(3f, 0.62f, 0.58f, 0.55f, 11f) }, { "rime", new Cloth(3f, 0.50f, 0.62f, 0.60f, 11f) },
             { "dark", new Cloth(3f, 0.60f, 0.46f, 0.50f, 2f) }, { "stone", new Cloth(4f, 0.55f, 0.30f, 0.10f, 7f) }, { "mail", new Cloth(3f, 1f, 0.58f, 0.90f, 8f) },
             { "leather", new Cloth(0f, 0.44f, 0.40f, 0f, 1f) }, { "leather2", new Cloth(0f, 0.36f, 0.44f, 0f, 1f) }, { "rubber", new Cloth(0f, 0.30f, 0.48f, 0f, 1f) },
             { "coat", new Cloth(1f, 0.30f, 0.34f, 0f, 1f) }, { "cloth", new Cloth(2f, 0.24f, 0.13f, 0f, 0f) }, { "cape", new Cloth(2f, 0.27f, 0.12f, 0f, 0f) },

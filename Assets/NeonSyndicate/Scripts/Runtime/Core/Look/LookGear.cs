@@ -169,6 +169,7 @@ namespace NeonSyndicate
             {
                 case "steel": r.Tile = 0.5f; r.Bump = 0.55f; r.Metal = 0.85f; r.Smooth = 0.9f; r.SmoothAdd = 0.08f; break;
                 case "brass": r.Map = "MetalPlate"; r.Tile = 0.5f; r.Bump = 0.4f; r.Metal = 0.9f; r.Smooth = 0.9f; r.SmoothAdd = 0.12f; break;
+                case "gild": r.Tile = 0.42f; r.Bump = 0.45f; r.Metal = 0.92f; r.Smooth = 0.9f; r.SmoothAdd = 0.10f; break;
                 case "chrome": r.Bump = 0.06f; r.Metal = 1f; r.Smooth = 0.35f; r.SmoothAdd = 0.60f; break;
                 case "paint": r.Map = "MetalPainted"; r.Tile = 1.3f; r.Bump = 0.07f; r.Metal = 0.18f; r.Smooth = 0.22f; r.SmoothAdd = 0.64f; break;
                 case "leather": r.Map = "Leather"; r.Desat = 0.6f; r.Tile = 0.45f; r.Bump = 0.9f; r.Smooth = 0.8f; break;

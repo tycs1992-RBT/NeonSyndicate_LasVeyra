@@ -160,6 +160,13 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Gear.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureDirector.Bodies.cs"
    ]
+  },
+  {
+   "reason": "Decision D: the six gadgets are drawn with their Blender models. Sizes, pivots, muzzles, colliders, damage and timing unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/GadgetModels.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/GadgetSystem.Units.cs"
+   ]
   }
  ],
  "new_in": [
@@ -187,7 +194,7 @@
   "tools/look_revamp_owners.json",
   "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs",
   "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs.meta",
-    "Assets/NeonSyndicate/Tests/EditMode/Look*"
+  "Assets/NeonSyndicate/Tests/EditMode/Look*"
  ],
  "must_stay": [
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",

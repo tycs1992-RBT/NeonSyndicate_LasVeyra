@@ -152,18 +152,21 @@ Shader "NeonSyndicate/Look Cloth"
                 }
                 else if (kind == 9 || kind == 10)
                 {
-                    // Grown crystal: the room behind it bent and stained, light held at the root, veins and bright thin edges.
+                    // Grown crystal: every cut face takes the light in its own strength, from deep colour to nearly white. The room shows
+                    // through it bent and stained, light sits at the root and in a few veins, a thin bright line runs along every edge.
                     float3 nf = normalize(i.nw) * side;
-                    float nv = saturate(dot(nf, v)), rim = pow(1.0 - nv, 3.0);
+                    float nv = saturate(dot(nf, v)), rim = pow(1.0 - nv, 3.0), root = 1.0 - i.c.a, night = lerp(1.0, 0.70, _LookWeather.y);
+                    float chance = 0.5 + 0.5 * sin(dot(n0, float3(23.1, 37.7, 29.3)) + own * 9.0), glass = smoothstep(0.70, 0.97, chance);
                     float4 q = LookN(i.p0 * 10.0 + own * 5.0 - v * 0.05);
-                    float vein = pow(saturate(1.0 - abs(q.r + q.b * 0.4) * 4.5), 2.0);
+                    float vein = pow(saturate(1.0 - abs(q.r + q.b * 0.4) * 5.0), 3.0);
                     float3 behind = GlossyEnvironmentReflection(half3(normalize(refract(-v, nf, 0.66) + q.gba * 0.10 + 1e-4)), half(0.22), half(1));
-                    // Every cut face throws the light back in its own strength; without that a stone looks like coloured paper.
-                    float face = 0.50 + 0.85 * (0.5 + 0.5 * sin(dot(n0, float3(9.1, 13.7, 11.3))));
-                    extra = behind * saturate(dye.rgb * 1.25 + 0.07) * 0.65 * lerp(0.6, 1.0, ao) * face
-                        + dye.rgb * set.x * (0.13 + 0.55 * (1.0 - i.c.a) * (1.0 - i.c.a) + 0.65 * rim + 0.50 * vein) * face * lerp(1.0, 0.70, _LookWeather.y)
-                        + (dye.rgb * 0.5 + 0.12) * edge * 0.35;
-                    col = dye.rgb * 0.30;
+                    float3 mirror = GlossyEnvironmentReflection(half3(reflect(-v, nf)), half(0.12), half(1));
+                    float face = lerp(0.16, 1.25, chance * chance);
+                    extra = behind * saturate(dye.rgb * 1.2 + 0.04) * 0.55 * face * lerp(0.6, 1.0, ao)
+                        + mirror * lerp(dye.rgb, 1.0, 0.55) * (0.04 + 0.42 * glass + 0.40 * rim)
+                        + dye.rgb * set.x * (0.10 + 0.62 * root * root + 0.45 * vein * (0.25 + root)) * lerp(face, 1.0, root * 0.4) * night
+                        + (dye.rgb * 0.70 + 0.22) * set.x * edge * edge * 0.75 * night;
+                    col = dye.rgb * lerp(0.10, 0.45, chance);
                     edge = 0.0; dent = 0.0;
                 }
                 else if (kind == 8)
@@ -281,7 +284,10 @@ Shader "NeonSyndicate/Look Cloth"
                 }
                 else if (kind == 0 || kind == 6) extra += (s.col + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 1.1 * ao;
                 s.emission = extra + _EmissionColor.rgb;
-                return LookLight(s, i.ws, i.pos, i.fog);
+                half4 lit = LookLight(s, i.ws, i.pos, i.fog);
+                // Steel in full sun stays steel: the brightest light is pressed together, so a rim never turns into a white hole.
+                if (kind == 2 || kind == 8 || kind == 11) { half peak = max(lit.r, max(lit.g, lit.b)); lit.rgb *= peak > 0.85h ? (0.85h + (peak - 0.85h) * 0.30h) / peak : 1.0h; }
+                return lit;
             }
             ENDHLSL
         }

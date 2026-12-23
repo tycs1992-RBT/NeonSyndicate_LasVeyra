@@ -9,7 +9,7 @@ from armory import *
 
 def longsight(b):
     """Precision: a dark long coat over lit lines, an angular mask with one round scope, three-lame shoulders, lit cartridges."""
-    G = 'glow#2a9dff'; S = 'steel#4a525a'; M = 'trim#8a949d'; L = 'leather#6d4f39'; L2 = 'leather2#4a382b'; C = 'coat#4d443d'; K = 'dark#121417'
+    G = 'glow#2a9dff'; S = 'steel#434a51'; M = 'trim#7d868f'; L = 'leather#573f2f'; L2 = 'leather2#40312a'; C = 'coat#48403a'; K = 'dark#121417'
     b.part = 'legs'; wd.trousers(b, 'cloth#313136', .010, 1.27, .012, loose=.004, frames=0); wd.boots(b, 'leather#3b322d', L2, 1.10, straps=(1.93,), cuff=False, metal=M)
     b.part = 'shell'; wd.top(b, 'cloth#313136', .007, .30, b.hip + .02, .013, frames=0, neck=.045, foldamp=.002); wd.top(b, 'leather#3b322d', .014, .04, b.hip - .05, .012, frames=0, gap=.005, foldamp=0); vest = b.P[-1]
     sk = b.skirt(b.hip + .17, b.knee + .03, .030, .125, 9, .018); wd.top(b, C, .019, 1.80, b.knee + .03, .0125, sk, .02, front=(.066, .230), vent=b.hip - .06, frames=44, stiff=20, bend=1.6, gap=.008, wide=.012, arm_ease=.014, waistpin=b.hip + .05); coat = b.P[-1]; wd.collar(b, C, .115, .050, .50, .004, ease=.014)
@@ -19,11 +19,11 @@ def longsight(b):
     for m in (1, -1):
         line(b, W, edge(b, low, coat, m, .56, 1.24, .018), .0036, G, K); line(b, W, [(m * 62, 1.45), (m * 58, 1.30), (m * 70, 1.12), (m * 66, .98), (m * 78, .84), (m * 74, .66)], .0032, G, K); line(b, W, [(m * 140, 1.50), (m * 155, 1.36), (m * 150, 1.16), (m * 162, 1.02), (m * 156, .80), (m * 160, .60)], .0036, G, K); line(b, W, [(m * 155, 1.36), (m * 172, 1.30)], .003, G, K)
         lo, hi = (lambda t, m=m: m * (21 + 5 * (1 - t))), (lambda t, m=m: m * np.interp(t, [0, .52, .70, .74, 1], [32, 58, 68, 52, 58])); q = plate(b, T, (lo, hi) if m > 0 else (hi, lo), (1.215, 1.585), L2, 'spine_03', .018, 12, 16, trim=C, rim_=(.0055, .0018), bulge=.004, thick=.006); p, n = q.hit(m * 42, 1.47); disc(b, p, n, .008, .003, M, q.own, 12)
-    for i in range(5): z = 1.43 - i * .058; h = .036 - i * .002; line(b, V, [(-19 + i, z + h), (0, z), (19 - i, z + h)], .0072 - .0005 * i, G, K)
+    for i in range(5): z = 1.43 - i * .058; h = .036 - i * .002; line(b, V, [(-19 + i, z + h), (0, z), (19 - i, z + h)], .0084 - .0006 * i, G, K)
     line(b, V, [(0, 1.475), (0, 1.405)], .0036, G, K); p, n = V.hit(0, 1.478); star(b, p + n * .002, n, Z, .013, G, 'spine_03', 4, .6, .006)
     B = belt(b, b.hip + .075, .046, L, M); belt(b, b.hip + .030, .034, L2, M, tilt=.16, lift=.006, buckle=False)
     cartridges(b, B, np.radians(np.r_[np.arange(15, 62, 5.2), np.arange(-15, -58, -5.2)]), L2, M, G); bag(b, *on_belt(B, 76), (.075, .10, .045), L, M); bag(b, *on_belt(B, -74), (.085, .10, .045), L, M); bag(b, *on_belt(B, 160), (.12, .09, .05), L, M); holster(b, B, 98, L, M, G)
-    bandolier(b, f, -1, .044, L, M, buckles=(.16, .34))
+    bandolier(b, f, -1, .036, L, M, buckles=(.16, .34))
     for sd in 'lr':
         c, P = pauldron(b, sd, C, S, A=.108, B=.098, D=.120, n=4, point=.14, flare=.016, ridge=(.007, .22), step=.42); own = P[0].own
         for i, q in enumerate(P[:2]): line(b, q, [q.uv(.10, .50 - .1 * i), q.uv(.34, .30), q.uv(.5, .42), q.uv(.66, .30), q.uv(.90, .50 - .1 * i)], .0060, G, K)
@@ -38,14 +38,14 @@ def longsight(b):
     b.part = 'helm'; D = dome([(-80, .108), (-52, .150), (-30, .146), (-8, .137), (12, .132), (30, .137), (60, .142), (90, .136), (130, .139), (172, .136), (-155, .132), (-132, .130), (-105, .110)], p=lambda a: np.interp(a, [-90, -60, 5, 40, 120, 180], [1.0, 1.35, 1.20, .95, .92, .95]))
     plate(b, D, (26, 200), (-.30, .30), S, 'Head', .005, 26, 6, trim=M, ridge=(.011, .5), rim_=(.004, .0014))
     for m in (1, -1): plate(b, D, (18, 196), (*sorted((m * .26, m * .92)),), S, 'Head', .001, 24, 7, rim_=(.005, .0014)); q = plate(b, D, (-64, 2), (*sorted((m * .005, m * .84)),), S, 'Head', .0035, 13, 10, trim=M, shape=lambda x, t, m=m: -.004 * bell((t if m > 0 else 1 - t) - .55, .16)); line(b, q, [(-12, m * .30), (-34, m * .22), (-52, m * .30)], .0026, M); plate(b, D, (-62, 16), (*sorted((m * .80, m * .97)),), M, 'Head', .003, 10, 3)
-    plate(b, D, (196, 236), (-.88, .88), S, 'Head', .003, 7, 18, rim_=(.005, .0014)); q = plate(b, D, (2, 26), (-.90, .90), K, 'Head', -.004, 5, 20, rim_=None); plate(b, D, (22, 33), (-.86, .86), M, 'Head', lambda x, t: .006 + .004 * bell(t - .5, .12), 4, 20)
+    plate(b, D, (196, 236), (-.88, .88), S, 'Head', .003, 7, 18, rim_=(.005, .0014)); q = plate(b, D, (-2, 40), (-.93, .93), K, 'Head', -.004, 8, 22, rim_=None); plate(b, D, (22, 33), (-.86, .86), M, 'Head', lambda x, t: .006 + .004 * bell(t - .5, .12), 4, 20)
     line(b, q, [(15, -.20), (13, -.40), (18, -.70)], lambda z: .013 * (1 - .6 * np.abs(2 * z - 1) ** 2), G); scope(b, D, 14, .40, .029, S, M, G, K)
     for m in (1, -1): p = D.at(20, m * .999); disc(b, p - np.array([m * .004, 0, 0]), (m, 0, 0), .034, .014, S, 'Head'); disc(b, p + np.array([m * .008, 0, 0]), (m, 0, 0), .019, .009, M, 'Head'); lathe(b, p + np.array([m * .004, .018, .0]), (0, .25, 1), [(.0035, 0), (.0035, .05), (.0018, .055), (.0018, .10), (0, .101)], M, 'Head', 8)
 
 
 def stoneward(b):
     """Armor: a walking keep. Thick stone-grey plate with lit amber cracks, gothic windows, organ pipes on the shoulders."""
-    G = 'glow#ff8a14'; S = 'stone#8f8d89'; M = 'steel#8d8b87'; D_ = 'dark#474644'; L = 'leather#6b3426'; K = 'dark#1b1a19'; N = 'mail#6a6966'
+    G = 'glow#ff8a14'; S = 'stone#787670'; M = 'steel#7a7872'; D_ = 'dark#42413e'; L = 'leather#59301f'; K = 'dark#1b1a19'; N = 'mail#6a6966'
     b.part = 'legs'; wd.trousers(b, N, .013, 1.60, .013, loose=.002, frames=0); wd.boots(b, D_, D_, 1.30, straps=(), cuff=False, metal=M)
     b.part = 'shell'; wd.top(b, N, .014, 1.70, b.hip - .10, .013, frames=0, neck=.045, foldamp=0); b.part = 'hands'; wd.gloves(b, D_, .0045, 1.60); b.stand(spread=13, legs=3); f = Fit(b, hipflare=.30); T = f.T; neck(b, N); b.part = 'shell'; seed = 0
     # breast and back
@@ -56,7 +56,7 @@ def stoneward(b):
     for m in (1, -1): u = sorted((m * 16, m * 96)); plate(b, T, u, (1.515, 1.612), S, 'spine_03', .020, 14, 6, trim=M, rim_=(.008, .0035), dent=.001)
     q = plate(b, T, (112, 248), (1.24, lambda x: 1.590 - .02 * bell(x, .5)), S, 'spine_03', .026, 26, 12, bulge=.018, ridge=(.008, .10), trim=M, rim_=(.010, .004), dent=.0010); window(b, q, 180, 1.40, 1.51, 13, M, K)
     for a, t, an, ln in ((.20, .56, 70, .085), (.80, .30, 118, .075)): seed += 1; gash(b, q, a, t, an, ln, .016, G, K, seed, 3)
-    for i, (z0, z1) in enumerate(((1.245, 1.345), (1.175, 1.275), (1.075, 1.205))): q = plate(b, T, (-70, 70), (lambda x, z0=z0: z0 - .030 * (1 - np.abs(x)), z1), S, {'spine_02': .6, 'spine_01': .4}, .027 - i * .003, 22, 4, trim=M, rim_=(.008, .003), ridge=(.005, .14), dent=.0008); gash(b, q, .12 + .76 * (i % 2), .5, 25 if i % 2 == 0 else 155, .050, .012, G, K, 40 + i, 2) if i < 2 else None; plate(b, T, (110, 250), (z0, z1), S, {'spine_02': .6, 'spine_01': .4}, .027 - i * .003, 20, 4, trim=M, rim_=(.008, .003))
+    for i, (z0, z1) in enumerate(((1.245, 1.345), (1.175, 1.275), (1.075, 1.205))): q = plate(b, T, (-70, 70), (lambda x, z0=z0: z0 - .030 * (1 - np.abs(x)), z1), S, {'spine_02': .6, 'spine_01': .4}, tuck(.027 - i * .003, .009), 22, 4, trim=M, rim_=(.008, .003), ridge=(.005, .14), dent=.0008); gash(b, q, .12 + .76 * (i % 2), .5, 25 if i % 2 == 0 else 155, .050, .012, G, K, 40 + i, 2) if i < 2 else None; plate(b, T, (110, 250), (z0, z1), S, {'spine_02': .6, 'spine_01': .4}, tuck(.027 - i * .003, .009), 20, 4, trim=M, rim_=(.008, .003))
     # collar like a parapet
     for a0, a1 in ((-88, 88), (92, 268)): plate(b, Shape(lambda u, v: np.stack([np.sin(rad(u)) * (.112 + .16 * (v - 1.56)), -.004 - np.cos(rad(u)) * (.112 + .16 * (v - 1.56)), v - .03 * np.cos(rad(u))], -1), lambda u, v: np.stack([0 * u, 0 * u, v], -1), 2., .01), (a0, a1), (1.555, 1.672), M, {'spine_03': .8, 'neck_01': .2}, .0, 22, 4, rim_=(.010, .0045))
     # belt and hips
@@ -88,7 +88,7 @@ def stoneward(b):
     b.part = 'helm'; D = dome([(-84, .116), (-56, .160), (-34, .154), (-8, .143), (12, .139), (30, .140), (58, .150), (80, .168), (90, .174), (102, .164), (125, .150), (160, .145), (190, .142), (-152, .138), (-130, .140), (-105, .116)], W=.105, p=lambda a: np.interp(a, [-90, -60, 5, 40, 70, 90, 110, 150, 180], [.95, 1.20, 1.10, 1.0, 1.35, 1.6, 1.35, 1.0, .95]))
     for m in (1, -1): q = plate(b, D, (34, 200), (*sorted((m * .004, m * .93)),), S, 'Head', .004, 26, 12, trim=M, rim_=(.009, .0035), dent=.001); [crack(b, q, a, .5, an, .07, .004, D_, 120 + i, .3) for i, (a, an) in enumerate(((.25, 80), (.6, 250)))]
     plate(b, D, (30, 205), (-.055, .055), M, 'Head', .011, 28, 3, rim_=(.004, .003)); plate(b, D, (200, 240), (-.93, .93), S, 'Head', .005, 8, 20, trim=M, rim_=(.008, .003))
-    q = plate(b, D, (4, 22), (-.95, .95), K, 'Head', -.012, 5, 24, rim_=None); line(b, q, [(13, -.66), (12, -.34), (11, -.10)], lambda z: .0095 * (1 - .4 * z), G); line(b, q, [(13, .66), (12, .34), (11, .10)], lambda z: .0095 * (1 - .4 * z), G)
+    q = plate(b, D, (0, 46), (-.95, .95), K, 'Head', -.012, 9, 24, rim_=None); line(b, q, [(13, -.66), (12, -.34), (11, -.10)], lambda z: .0095 * (1 - .4 * z), G); line(b, q, [(13, .66), (12, .34), (11, .10)], lambda z: .0095 * (1 - .4 * z), G)
     q = plate(b, D, (18, 40), (-.94, .94), M, 'Head', lambda x, t: .010 + .010 * bell(t - .5, .16), 6, 24, rim_=(.007, .003)); rivets(b, q, [(.5, t) for t in (.12, .24, .36, .64, .76, .88)], .006, S)
     for m in (1, -1):
         q = plate(b, D, (lambda t: -66, lambda t, m=m: 5 - 9 * (1 - abs(2 * t - 1)) * 0), (*sorted((m * .004, m * .94)),), S, 'Head', .008, 16, 14, trim=M, rim_=(.009, .0035), dent=.0008)
@@ -99,7 +99,7 @@ def stoneward(b):
 
 def gearwright(b):
     """Gadgets: brown leather and worn brass, a breathing mask with round lit goggles, hoses, gauges, gears and tools."""
-    G = 'glow#ff8210'; L = 'leather#6e4127'; L2 = 'leather2#482b1b'; B_ = 'trim#c4954a'; S = 'steel#8c8883'; K = 'rubber#231e1b'; T_ = 'leather#553823'
+    G = 'glow#ff8210'; L = 'leather#5b4030'; L2 = 'leather2#3d2a20'; B_ = 'trim#c4954a'; S = 'steel#8c8883'; K = 'rubber#231e1b'; T_ = 'leather#46362b'
     b.part = 'legs'; wd.trousers(b, T_, .013, 1.27, .013, loose=.012, frames=24); wd.boots(b, L, L2, 1.10, straps=(1.35, 1.60, 1.93), metal=B_)
     b.part = 'shell'; wd.top(b, 'linen#3a2d25', .007, .30, b.hip + .02, .013, frames=0, neck=.045, foldamp=.002); wd.top(b, L, .019, 1.86, b.hip - .02, .0125, frames=30, gap=.007, wide=.010, foldamp=.007, waistpin=b.hip + .06); jack = b.P[-1]; wd.collar(b, L2, .060, .014, .20, 0)
     b.part = 'hands'; wd.gloves(b, L2, .0032, 1.60); b.stand(); f = Fit(b); T = f.T; neck(b, K); b.part = 'shell'; J = Laid(b, T, jack)
@@ -130,7 +130,7 @@ def gearwright(b):
         gauntlet(b, f, sd, B_, L2, lift=.004, thick=.0035, big=1.0, thumb=True); b.part = 'legs'
         q = knee(b, sd, L, B_, wing=0, point=0, A=.070, H=.080, D=.080, bulge=.006); rivets(b, q, round_(q, 4, .12, .12), .0055, B_)
         for s in (.40, .56): limb_strap(b, f, 'leg_' + sd, 'thigh_' + sd, 'calf_' + sd, s, .030, L2, B_)
-        g = greave(b, f, sd, L, L2, v=(.070, .325), lift=.006, back=None, rim_=(.006, .002), u=(-62, 62), flare=.004); rivets(b, g, [(.08, .1), (.92, .1), (.08, .5), (.92, .5), (.08, .9), (.92, .9)], .0055, B_); sabaton(b, f, sd, B_, B_, n=0, toe=True, grow=.004); sabaton(b, f, sd, L, L2, n=2, toe=False, grow=.002)
+        g = greave(b, f, sd, L, B_, v=(.070, .325), lift=.006, back=None, rim_=(.006, .002), u=(-62, 62), flare=.004); rivets(b, g, [(.08, .1), (.92, .1), (.08, .5), (.92, .5), (.08, .9), (.92, .9)], .0055, B_); sabaton(b, f, sd, B_, B_, n=0, toe=True, grow=.004); sabaton(b, f, sd, L, L2, n=2, toe=False, grow=.002)
     # breathing mask
     b.part = 'helm'; D = dome([(-80, .108), (-50, .140), (-28, .132), (-8, .124), (14, .122), (34, .126), (60, .130), (90, .130), (130, .134), (172, .132), (-155, .128), (-132, .126), (-105, .106)], W=.098, p=lambda a: np.interp(a, [-60, 10, 60], [.85, .85, .9]))
     for i in range(4): v0, v1 = -.92 + i * .46, -.92 + (i + 1) * .46; plate(b, D, (30, 232), (v0, v1), L, 'Head', .004, 28, 4, rim_=(.004, .0016), bulge=.003, thick=.005)

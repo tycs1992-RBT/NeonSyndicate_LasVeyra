@@ -284,6 +284,17 @@ def knots(n, L, e):
     m = np.linspace(e[-1], 1 - e[-1], n + 1)[1:-1] if isinstance(n, int) else np.array([k + s for k in sorted(n) for s in (-d, 0, d) if e[-1] + d < k < 1 - e[-1] - d]); return np.concatenate([e, m, (1 - e)[::-1]])
 
 
+def tuck(h, d=.006, up=True):
+    """The lift of a lame that slips under its neighbour: it sinks towards its upper border (or the lower one with up=False)."""
+    return lambda x, t: h - d * np.clip((t - .5 if up else .5 - t) / .5, 0, 1)
+
+
+def gemcut(a, t, nu, nv, su=1, sv=1):
+    """Pushes the facet lines of a cut plate out of their grid, so they cross like the edges of a cut stone (su, sv = -1 for a mirrored plate)."""
+    x = a * 2 - 1; alt = lambda q, k: np.interp(q, [0, *k, 1], [0, *[(-1) ** i for i in range(len(k))], 0])
+    return (x * (1 + .5 * sv * alt(t, nv) * (1 - np.abs(x))) + 1) / 2, t + .11 * su * alt(a, nu) * 4 * t * (1 - t)
+
+
 def plate(b, ch, u, v, slot, own, lift=.008, nu=14, nv=6, thick=.004, rim_=(.006, .0016), bev=.0018, bulge=0., ridge=None, trim=None, dent=0., shape=None, layer=False, cut=None):
     """A forged plate: a patch of the skin between u[0]..u[1] and v[0]..v[1]. The sides may be functions of the way down (0..1), the lower
     and upper edge functions of the way across (-1..1). It has a rolled border (rim_ = width, height), bevelled edges and real thickness.
@@ -291,7 +302,7 @@ def plate(b, ch, u, v, slot, own, lift=.008, nu=14, nv=6, thick=.004, rim_=(.006
     u0, u1, v0, v1 = call(u[0]), call(u[1]), call(v[0]), call(v[1]); m = np.linspace(0, 1, 9); path = lambda P: np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); o = np.ones(9)
     W = path(ch.at(lerp(u0(o * .5), u1(o * .5), m), o * (v0(0 * o) + v1(0 * o)) / 2)); H = np.mean([path(ch.at(o * lerp(u0(.5), u1(.5), (x + 1) / 2), lerp(v0(x), v1(x), m))) for x in (-.5, 0., .5)]); e = [0, bev, bev + rim_[0], 2 * bev + rim_[0]] if rim_ else [0, bev]
     if cut: nu, nv, dent = list(cut[0]), list(cut[1]), 0.
-    A, B = knots(nu, W, e), knots(nv, H, e); a, t = np.meshgrid(A, B); x = a * 2 - 1; uu = lerp(u0(t), u1(t), a); vv = lerp(v0(x), v1(x), t); d = np.minimum(np.minimum(a, 1 - a) * W, np.minimum(t, 1 - t) * H)
+    A, B = knots(nu, W, e), knots(nv, H, e); a0, t0 = np.meshgrid(A, B); a, t = gemcut(a0, t0, nu, nv, *cut[2:]) if cut and len(nu) > 1 else (a0, t0); x = a * 2 - 1; uu = lerp(u0(t), u1(t), a); vv = lerp(v0(x), v1(x), t); d = np.minimum(np.minimum(a0, 1 - a0) * W, np.minimum(t0, 1 - t0) * H)
     L = call(lift)(x, t) + (np.interp(d, e, [-bev, rim_[1], rim_[1], 0]) if rim_ else np.interp(d, e, [-bev, 0])) + bulge * np.sin(np.pi * a) ** .7 * np.sin(np.pi * t) ** .7
     if ridge: L = L + ridge[0] * np.clip(1 - np.abs(x) / ridge[1], 0, 1) * np.clip(np.minimum(t, 1 - t) * H / .012, .25, 1)
     if shape: L = L + shape(x, t)
@@ -302,7 +313,7 @@ def plate(b, ch, u, v, slot, own, lift=.008, nu=14, nv=6, thick=.004, rim_=(.006
     V2 = np.concatenate([V, low]); T = tris(wall); g = np.cross(V2[T[:, 1]] - V2[T[:, 0]], V2[T[:, 2]] - V2[T[:, 0]]); inner = V[np.clip(ring_, 0, len(V) - 1)].mean(0)
     if (g * (V2[T].mean(1) - inner)).sum() < 0: wall = wall[:, ::-1]
     top = tris(Q); W0 = tris(wall); sharp = 11. if cut else True; q = None
-    if cut: q = np.full(a.shape, .50); q[np.isclose(a[..., None], np.array(nu + [9.]), atol=1e-6).any(-1) | np.isclose(t[..., None], np.array(nv + [9.]), atol=1e-6).any(-1)] = .80; q[d < bev * 1.2] = .74; q = np.concatenate([q.ravel(), np.full(len(low), .5)])
+    if cut: q = np.full(a.shape, .50); q[np.isclose(a0[..., None], np.array(nu + [9.]), atol=1e-6).any(-1) | np.isclose(t0[..., None], np.array(nv + [9.]), atol=1e-6).any(-1)] = .62; q[d < bev * 1.2] = .72; q = np.concatenate([q.ravel(), np.full(len(low), .5)])
     def put(F, s):
         k = np.unique(F); at = np.zeros(len(V2), int); at[k] = np.arange(len(k)); p = b.wear(V2[k], at[F], s, layer=False, hemmed=False, own=own, hard=sharp); p.q = None if q is None else q[k]
     if trim and rim_: near = (d.ravel()[top] < bev + rim_[0] + bev * 1.01).all(1); put(top[~near], slot); put(np.concatenate([top[near], W0]), trim)
@@ -407,14 +418,25 @@ def hose(b, P, r, slot, own, n=10, ribs=0., turns=0, soft=3, W=None):
     rr = r * (1 + ribs * (np.arange(k) % 2)) if ribs else r; V, F = wd.tube(np.array(R), rr, n); return b.wear(V, F, slot, layer=False, hemmed=False, own=own, soft=soft)
 
 
-def shard(b, p, d, r, h, slot, own, seed=0, sides=6, sink=.22, flat=.8):
+def facets(b, V, P, slot, own, hem, w=.0026):
+    """A cut stone: every flat face P (a list of corner numbers) is laid out on its own and gets a thin bright border, the way light sits
+    on the edges of crystal. hem runs from 0 at the root to 1 at the tip."""
+    V = np.asarray(V, float); hem = np.asarray(hem, float); mid = V.mean(0); A = []; F = []; H = []; Q = []
+    for f in P:
+        C = V[list(f)]; h = hem[list(f)]; k = len(C); n = sum(np.cross(C[j] - C[0], C[(j + 1) % k] - C[0]) for j in range(1, k - 1))
+        if n @ (C.mean(0) - mid) < 0: C, h = C[::-1], h[::-1]
+        o = len(A); a = np.roll(C, 1, 0) - C; z = np.roll(C, -1, 0) - C; la, lz = np.linalg.norm(a, axis=1), np.linalg.norm(z, axis=1); ea, ez = a / np.maximum(la, 1e-9)[:, None], z / np.maximum(lz, 1e-9)[:, None]; s = np.minimum(w / np.maximum(np.linalg.norm(np.cross(ea, ez), axis=1), .15), .40 * np.minimum(la, lz))
+        A += list(C) + list(C + (ea + ez) * s[:, None]); H += list(h) * 2; Q += [.98] * k + [.50] * k; F += [(o + k, o + k + j, o + k + j + 1) for j in range(1, k - 1)]
+        for j in range(k): j1 = (j + 1) % k; F += [(o + j, o + j1, o + k + j1), (o + j, o + k + j1, o + k + j)]
+    p = b.wear(np.array(A), np.array(F), slot, layer=False, hemmed=False, own=own, hard=12., hem=np.array(H)); p.q = np.array(Q); return p
+
+
+def shard(b, p, d, r, h, slot, own, seed=0, sides=6, sink=.16, flat=.8):
     """One cut crystal growing along d from p, slim and pointed, every face flat."""
-    g = np.random.default_rng(seed); d = unit(np.asarray(d, float)); x = unit(np.cross(d, [.36, .48, .80])); a0 = g.uniform(0, 6.28); y = np.cross(d, x); a = a0 + np.arange(sides) * 2 * np.pi / sides + g.uniform(-.16, .16, sides); k = g.uniform(.82, 1.12, sides); V = []
-    tilt = g.uniform(-.10, .10, sides)
-    for z, q in ((-sink, .72), (.12, 1.), (.62, .82)): V += [p + d * h * (z + (tilt[i] if z > .5 else 0)) + (x * math.cos(a[i]) + y * math.sin(a[i]) * flat) * r * q * k[i] for i in range(sides)]
-    V.append(p + d * h + (x * g.uniform(-.2, .2) + y * g.uniform(-.2, .2)) * r); V = np.array(V); n = sides; F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(2) for i in range(n)]; F = np.concatenate([tris(np.array(F)), [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)]]); c = p + d * h * .3
-    if ((V - c) * normals(V, F)).sum() < 0: F = F[:, ::-1]
-    b.wear(V, F, slot, layer=False, hemmed=False, own=own, hard=True, hem=np.concatenate([np.full(n, 0.), np.full(n, .15), np.full(n, .7), [1.]]))
+    g = np.random.default_rng(seed); d = unit(np.asarray(d, float)); x = unit(np.cross(d, [.36, .48, .80])); a0 = g.uniform(0, 6.28); y = np.cross(d, x); n = sides; a = a0 + np.arange(n) * 2 * np.pi / n + g.uniform(-.22, .22, n); k = g.uniform(.78, 1.14, n); tilt = g.uniform(-.14, .12, n)
+    ring = lambda z, q: [p + d * h * z[i] + (x * math.cos(a[i]) + y * math.sin(a[i]) * flat) * r * q * k[i] for i in range(n)]
+    V = ring(np.full(n, -sink), .86) + ring(.60 + tilt, .92) + [p + d * h + (x * g.uniform(-.25, .25) + y * g.uniform(-.25, .25)) * r]; j = lambda i: (i + 1) % n
+    facets(b, V, [(i, j(i), n + j(i), n + i) for i in range(n)] + [(n + i, n + j(i), 2 * n) for i in range(n)], slot, own, np.concatenate([np.zeros(n), np.full(n, .62), [1.]]), min(.0030, r * .20))
 
 
 def cluster(b, p, d, size, slot, own, n=6, spread=.8, seed=0, slim=.17, fan=None):
@@ -424,16 +446,18 @@ def cluster(b, p, d, size, slot, own, n=6, spread=.8, seed=0, slim=.17, fan=None
         q = 0 if i == 0 else math.sqrt((i + .3) / n); a = i * 2.39996 + seed; o = x * math.cos(a) * q + y * math.sin(a) * q * (.45 if fan is not None else 1.); h = size * (1 - .55 * q) * g.uniform(.82, 1.15); shard(b, p + o * size * .26, unit(d + o * spread), h * slim * g.uniform(.85, 1.2) * (1 + .4 * q), h, slot, own, seed * 31 + i)
 
 
-def fur(b, roots, length=.045, slot='fur', own=None, seed=1, width=.0065, droop=.5, wild=.45, per=1, soft=3):
-    """Tufts of fur on (point, normal, down) triples: each a thin bent blade; normals follow the skin so the coat reads soft."""
-    g = np.random.default_rng(seed); V = []; F = []; H = []; Ns = []; To = []
+def fur(b, roots, length=.045, slot='fur', own=None, seed=1, width=.0065, droop=.5, wild=.45, per=1, soft=3, lock=.74, every=9):
+    """Fur on (point, normal, down) triples: thin bent blades whose tips lean together in locks; every lock is round and has its own tone."""
+    g = np.random.default_rng(seed); V = []; F = []; H = []; Ns = []; To = []; B = []
     for p, n, dn in roots:
-        for _ in range(per):
-            n1 = unit(n + g.normal(0, wild * .45, 3)); fl = unit(dn - n1 * (dn @ n1) + g.normal(0, wild * .6, 3) + 1e-6); L = length * g.uniform(.6, 1.25); s = unit(np.cross(n1, fl)); w = width * g.uniform(.7, 1.3); q = p + g.normal(0, .004, 3); o = len(V); To += [g.uniform(.80, 1.14)] * 5
-            for k, (z, ww) in enumerate(((0, .8), (.45, 1.), (1., 0))):
-                c = q - n * .003 + n1 * L * (z * (1 - droop * .55 * z)) + fl * L * droop * z ** 1.5
-                for sg in ((-1, 1) if ww else (0,)): V.append(c + s * w * ww * sg * .5); H.append(z); Ns.append(unit(n * 1.0 + n1 * .30))
-            G = [(o, o + 1, o + 3), (o, o + 3, o + 2), (o + 2, o + 3, o + 4)]; up = np.cross(V[o + 3] - V[o + 2], V[o + 4] - V[o + 2]); F += G if up @ (n1 - fl) > 0 else [t[::-1] for t in G]
+        for _ in range(per): n1 = unit(n + g.normal(0, wild * .45, 3)); fl = unit(dn - n1 * (dn @ n1) + g.normal(0, wild * .6, 3) + 1e-6); B.append((p + g.normal(0, .004, 3), n, n1, fl, length * g.uniform(.6, 1.25), width * g.uniform(.7, 1.3)))
+    P = np.array([k[0] for k in B]); lead = g.choice(len(P), max(1, len(P) // every), replace=False); near = lead[np.argmin(((P[:, None] - P[lead][None]) ** 2).sum(2), 1)]; shade = g.uniform(.74, 1.12, len(P)); at = lambda k, z: k[0] - k[1] * .003 + k[2] * k[4] * (z * (1 - droop * .55 * z)) + k[3] * k[4] * droop * z ** 1.5
+    for i, k in enumerate(B):
+        q, n, n1, fl, L, w = k; s = unit(np.cross(n1, fl)); o = len(V); c = B[near[i]]; To += [shade[near[i]] * g.uniform(.94, 1.06)] * 5; out = (q - c[0]) / .020; out = out / max(1., np.linalg.norm(out))
+        for z, ww in ((0, .9), (.45, 1.), (1., 0)):
+            m = lerp(at(k, z), at(c, z), lock * z ** 1.2)
+            for sg in ((-1, 1) if ww else (0,)): V.append(m + s * w * ww * sg * .5); H.append(z); Ns.append(unit(n + n1 * .30 + out * .55))
+        t = [(o, o + 1, o + 3), (o, o + 3, o + 2), (o + 2, o + 3, o + 4)]; up = np.cross(V[o + 3] - V[o + 2], V[o + 4] - V[o + 2]); F += t if up @ (n1 - fl) > 0 else [e[::-1] for e in t]
     V = np.array(V); F = np.array(F); W = b.weights(V[::1], F, own, soft) if own else None
     if W is None:
         W = np.zeros((len(V), len(b.names))); k = 5
@@ -460,9 +484,7 @@ def furroll(b, P, r, slot='fur', own=None, seed=1, length=.055, dens=560, width=
 def dart(b, p, d, r, h, slot, own, seed=0, sides=6, flat=.60, belly=.40):
     """A free crystal with a point at both ends, its belly nearer the lower one; every face flat."""
     g = np.random.default_rng(seed); d = unit(np.asarray(d, float)); x = unit(np.cross(d, [.36, .48, .80])); y = np.cross(d, x); a = g.uniform(0, 6.28) + np.arange(sides) * 2 * np.pi / sides + g.uniform(-.20, .20, sides); k = g.uniform(.80, 1.12, sides); z = belly + g.uniform(-.07, .07, sides); n = sides
-    V = np.array([p + d * h * (z[i] - .5) + (x * math.cos(a[i]) + y * math.sin(a[i]) * flat) * r * k[i] for i in range(n)] + [p - d * h * .5, p + d * h * .5]); F = np.array([(i, (i + 1) % n, n + 1) for i in range(n)] + [((i + 1) % n, i, n) for i in range(n)])
-    if ((V[F].mean(1) - p) * np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])).sum() < 0: F = F[:, ::-1]
-    b.wear(V, F, slot, layer=False, hemmed=False, own=own, hard=True, hem=np.concatenate([np.full(n, .35), [.75, 1.]]))
+    V = np.array([p + d * h * (z[i] - .5) + (x * math.cos(a[i]) + y * math.sin(a[i]) * flat) * r * k[i] for i in range(n)] + [p - d * h * .5, p + d * h * .5]); facets(b, V, [(i, (i + 1) % n, n + 1) for i in range(n)] + [((i + 1) % n, i, n) for i in range(n)], slot, own, np.concatenate([np.full(n, .35), [.75, 1.]]), min(.0028, r * .22))
 
 
 def rupture(b, pl, pts, w=.016, slot='glow', dark=None, seed=0, zig=.42, taper=.75):

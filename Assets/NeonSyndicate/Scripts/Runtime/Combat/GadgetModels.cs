@@ -29,6 +29,7 @@ namespace NeonSyndicate
             _ring = null;
             _wallFace = null;
             _bucklerFace = null;
+            LookGadgets.ResetStatics();
         }
 
         /// <summary>A flat ring (inner radius 0.9, outer 1) in the XZ plane, visible from above and below.</summary>
@@ -97,6 +98,8 @@ namespace NeonSyndicate
         /// <summary>The Spindle turret: tripod, turning head, barrel (a wide nozzle for the Kiln) and a glowing eye.</summary>
         public static GameObject Turret(bool flame, Color c, out Transform head, out Transform muzzle)
         {
+            GameObject look = LookGadgets.Turret(flame, c, out head, out muzzle);
+            if (look != null) return look;
             GameObject root = new GameObject("Spindle Turret");
             Transform t = root.transform;
             Material dark = Mats.DarkMetal, metal = Mats.Metal, glow = Mats.Emissive(c, 2.2f);
@@ -131,6 +134,8 @@ namespace NeonSyndicate
         /// <summary>The Skitter mine: a flat shell on four little legs with a glowing eye strip.</summary>
         public static GameObject Mine(Color c, float scale, out Transform body)
         {
+            GameObject look = LookGadgets.Mine(c, scale, out body);
+            if (look != null) return look;
             GameObject root = new GameObject("Skitter Mine");
             Transform t = root.transform;
             GameObject b = new GameObject("Body");
@@ -151,6 +156,8 @@ namespace NeonSyndicate
         /// <summary>The Moth drone: a round body, four arms with spinning rotor discs and an underside lamp.</summary>
         public static GameObject Drone(Color c, out Transform[] rotors)
         {
+            GameObject look = LookGadgets.Drone(c, out rotors);
+            if (look != null) return look;
             GameObject root = new GameObject("Moth Drone");
             Transform t = root.transform;
             Shapes.Ball("Body", t, Vector3.zero, new Vector3(0.26f, 0.16f, 0.3f), Mats.DarkMetal, false);
@@ -179,9 +186,22 @@ namespace NeonSyndicate
             float h = handheld ? BucklerHeight : WallHeight;
             GameObject root = new GameObject(handheld ? "Lattice Buckler" : "Lattice Wall");
             Transform t = root.transform;
+            panel = LookGadgets.Barrier(t, handheld, w, h, c);
+            if (panel == null) panel = PlainBarrier(t, handheld, w, h, c);
+            face = new GameObject("Bullet Face");
+            face.transform.SetParent(t, false);
+            face.transform.localPosition = new Vector3(0f, 0f, 0.03f);
+            face.layer = ShieldLayer;
+            MeshCollider mc = face.AddComponent<MeshCollider>();
+            mc.sharedMesh = handheld ? BucklerFace : WallFace;
+            return root;
+        }
+
+        /// <summary>The barrier's plain shapes, for when the look is off: a panel in a frame of bars, with two feet for the standing wall.</summary>
+        private static Renderer PlainBarrier(Transform t, bool handheld, float w, float h, Color c)
+        {
             GameObject p = Shapes.Box("Panel", t, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, 0.04f), Glass(c, 0.32f), false);
             p.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            panel = p.GetComponent<Renderer>();
             Material glow = Mats.Emissive(c, 2f);
             Shapes.Box("Top", t, new Vector3(0f, h, 0f), new Vector3(w, 0.05f, 0.06f), glow, false);
             Shapes.Box("Bottom", t, new Vector3(0f, 0.03f, 0f), new Vector3(w, 0.05f, 0.06f), glow, false);
@@ -196,13 +216,7 @@ namespace NeonSyndicate
                 Shapes.Box("FootL", t, new Vector3(-w * 0.5f, 0.05f, -0.15f), new Vector3(0.12f, 0.1f, 0.5f), Mats.DarkMetal, false);
                 Shapes.Box("FootR", t, new Vector3(w * 0.5f, 0.05f, -0.15f), new Vector3(0.12f, 0.1f, 0.5f), Mats.DarkMetal, false);
             }
-            face = new GameObject("Bullet Face");
-            face.transform.SetParent(t, false);
-            face.transform.localPosition = new Vector3(0f, 0f, 0.03f);
-            face.layer = ShieldLayer;
-            MeshCollider mc = face.AddComponent<MeshCollider>();
-            mc.sharedMesh = handheld ? BucklerFace : WallFace;
-            return root;
+            return p.GetComponent<Renderer>();
         }
 
         /// <summary>
@@ -222,12 +236,18 @@ namespace NeonSyndicate
             Transform t = root.transform;
             Material glow = Mats.Emissive(c, 2f);
             Material dark = Mats.DarkMetal;
-            panelMat = new Material(Glass(c, 0.32f));
             bool round = aspect == WardRules04E.VoidScreen;
+            panelMat = null;
+            Renderer lattice = round ? null : LookGadgets.Ward(t, w, h, c, out panelMat);
+            if (lattice == null) panelMat = new Material(Glass(c, 0.32f));
             GameObject p;
             if (round)
             {
                 p = Shapes.Ball("Panel", t, new Vector3(0f, h * 0.52f, 0f), new Vector3(1.2f, 1.2f, 0.04f), panelMat, false);
+            }
+            else if (lattice != null)
+            {
+                p = lattice.gameObject;
             }
             else
             {
@@ -240,8 +260,11 @@ namespace NeonSyndicate
             p.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             panel = p.GetComponent<Renderer>();
             // The grip boss behind the panel (where the hand would hold it).
-            GameObject grip = Shapes.Cyl("Grip", t, new Vector3(0f, h * 0.52f, -0.07f), new Vector3(0.16f, 0.05f, 0.16f), dark, false);
-            grip.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            if (lattice == null)
+            {
+                GameObject grip = Shapes.Cyl("Grip", t, new Vector3(0f, h * 0.52f, -0.07f), new Vector3(0.16f, 0.05f, 0.16f), dark, false);
+                grip.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
             GameObject s = new GameObject("Aspect");
             s.transform.SetParent(t, false);
             s.transform.localPosition = new Vector3(0f, h * 0.52f, 0.05f);
@@ -252,7 +275,7 @@ namespace NeonSyndicate
                 case WardRules04E.Frostglass: FrostParts(t, s.transform, w, h, c); break;
                 case WardRules04E.VoltLattice: VoltParts(t, s.transform, w, h, c); break;
                 case WardRules04E.VoidScreen: VoidParts(t, s.transform, h, c); break;
-                default: PlainParts(t, s.transform, h, glow); break;
+                default: PlainParts(t, s.transform, h, glow, lattice == null); break;
             }
             if (crown)
             {
@@ -281,9 +304,9 @@ namespace NeonSyndicate
             return root;
         }
 
-        private static void PlainParts(Transform t, Transform s, float h, Material glow)
+        private static void PlainParts(Transform t, Transform s, float h, Material glow, bool rib)
         {
-            Shapes.Box("Rib", t, new Vector3(0f, h * 0.5f, 0.01f), new Vector3(0.04f, h, 0.05f), glow, false);
+            if (rib) Shapes.Box("Rib", t, new Vector3(0f, h * 0.5f, 0.01f), new Vector3(0.04f, h, 0.05f), glow, false);
             GameObject ring = Shapes.MeshObject("Boss Ring", Ring, new[] { glow }, s, false);
             ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             ring.transform.localScale = new Vector3(0.2f, 1f, 0.2f);
@@ -381,11 +404,16 @@ namespace NeonSyndicate
         /// <summary>The Vapor canister in flight.</summary>
         public static GameObject Canister(Color c)
         {
+            GameObject look = LookGadgets.Canister(c);
+            if (look != null) return look;
             GameObject root = new GameObject("Vapor Canister");
             Shapes.Cyl("Can", root.transform, Vector3.zero, new Vector3(0.14f, 0.24f, 0.14f), Mats.DarkMetal, false);
             Shapes.Cyl("Band", root.transform, Vector3.zero, new Vector3(0.15f, 0.04f, 0.15f), Mats.Emissive(c, 2.4f), false);
             return root;
         }
+
+        /// <summary>The Chime Scanner's tuning fork, held in the hand while it rings (null when the look is off: the ring alone tells the story then).</summary>
+        public static GameObject Scanner(Color c) { return LookGadgets.Scanner(c); }
 
         /// <summary>A small glowing cloud ball (several make a cloud).</summary>
         public static GameObject Puff(Transform parent, Color c)

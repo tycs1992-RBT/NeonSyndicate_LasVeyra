@@ -145,7 +145,7 @@ def vambrace(b, f, sd, m, t, inner=None, v=(.03, .24), u=(-88, 88), lift=.006, f
     """The forearm: an outer shell, open to the inside where a second plate or leather closes it."""
     fa = f.FA[sd]; own = 'lowerarm_' + sd
     if inner: plate(b, fa, (84, 276), (v[0] + .012, v[1] - .010), inner, own, lift * .5, 14, 6, rim_=(.005, .0016), thick=.003)
-    return plate(b, fa, u, (lambda x: v[0] - point * (1 - np.abs(x)), v[1]), m, own, lambda x, q: lift + flare * (1 - q) ** 3 + cuff * q ** 5, nu, nv, trim=t, ridge=ridge, **k)
+    return plate(b, fa, u, (lambda x: v[0] - point * (1 - np.abs(x)), v[1]), m, own, lambda x, q: lift + flare * .55 * (1 - q) ** 3 + cuff * q ** 5, nu, nv, trim=t, ridge=ridge, **k)
 
 
 def fingers(b, sd, r=.0098):
@@ -188,7 +188,7 @@ def greave(b, f, sd, m, t, v=(.055, .345), u=(-76, 76), lift=.006, flare=.004, b
     return plate(b, sh, u, (lambda x: v[0] - point * (1 - np.abs(x)), lambda x: v[1] + .012 * (1 - np.abs(x))), m, own, lambda x, q: lift + flare * (1 - q) ** 3 + flare * .6 * q ** 4, nu, nv, trim=t, **k)
 
 
-def sabaton(b, f, sd, m, t, n=4, toe=True, grow=.0, u=78, rim_=(.006, .002), **k):
+def sabaton(b, f, sd, m, t, n=4, toe=True, grow=.0, u=70, rim_=(.006, .002), **k):
     """The boot plates: narrow lames over the instep, a round cap over the toes."""
     F = f.FT[sd]; e = .66 if toe else .74; h = e / max(n, 1)
     for i in range(n): v0 = i * h - .02; v1 = (i + 1) * h + .05; plate(b, F, (-u, u), (v0, lambda x, v1=v1: v1 + .03 * (1 - np.abs(x))), m, 'foot_' + sd if v1 < .62 else {'foot_' + sd: .5, 'ball_' + sd: .5}, .004 + grow + .0022 * (n - i), 14, 4, trim=t, rim_=rim_, thick=.004, **k)
@@ -325,9 +325,8 @@ def holder(b, p, o, slot, metal, steel):
     sd = 'r' if p[0] > 0 else 'l'; own = {'pelvis': .5, 'thigh_' + sd: .5}; ax = [np.cross(Z, o), Z, o]; b.wear(*wd.rbox(p + o * .020 - Z * .105, ax, (.060, .17, .030), .010, 5), slot, layer=False, hemmed=False, own=own); b.wear(*wd.rbox(p + o * .030 - Z * .06, ax, (.066, .022, .022), .004, 3), metal, layer=False, hemmed=False, own=own); wrench(b, p + o * .020 - Z * .035, o, Z + ax[0] * .08, .14, steel, own); lathe(b, p + o * .022 + ax[0] * .018 - Z * .05, Z, [(.006, 0), (.006, .06), (.009, .062), (.009, .085), (0, .086)], metal, own, 9)
 
 
-def gem(b, p, n, up, w, h, deep, slot, own, sides=6, table=.45):
-    """A cut stone lying on a surface: a long outline, slanted faces and a flat table on top, every face flat."""
-    n = unit(np.asarray(n, float)); up = unit(np.asarray(up, float) - n * (np.asarray(up, float) @ n)); x = np.cross(up, n); a = np.arange(sides) * 2 * np.pi / sides; O = np.stack([np.sin(a) * w / 2 * (1.12 if sides == 6 else 1), np.cos(a) * h / 2], 1); O[(np.abs(O[:, 1]) < h * .45), 1] *= .62 / .5; at = lambda k, z: p + (x[None] * O[:, :1] + up[None] * O[:, 1:]) * k + n * z
-    V = np.concatenate([at(1, -.004), at(1.0, deep * .35), at(table, deep), [p + n * deep * 1.02]]); k = sides; F = np.concatenate([tris(np.array([(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(2) for i in range(k)])), [(2 * k + i, 2 * k + (i + 1) % k, 3 * k) for i in range(k)]])
-    if (np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]) * (V[F].mean(1) - (p - n * deep))).sum() < 0: F = F[:, ::-1]
-    b.wear(V, F, slot, layer=False, hemmed=False, own=own, hard=True, hem=np.concatenate([np.zeros(k), np.full(k, .35), np.full(k, .8), [1.]]))
+def gem(b, p, n, up, w, h, deep, slot, own, sides=6, table=.18):
+    """A cut stone lying on a surface: a long pointed outline, a belt, two rows of slanted faces and a small flat table on top."""
+    n = unit(np.asarray(n, float)); up = unit(np.asarray(up, float) - n * (np.asarray(up, float) @ n)); x = np.cross(up, n); k = sides; a = np.arange(k) * 2 * np.pi / k; O = np.stack([np.sin(a) * w / 2 * (1.12 if k == 6 else 1), np.cos(a) * h / 2], 1); O[(np.abs(O[:, 1]) < h * .45), 1] *= .62 / .5; j = lambda i: (i + 1) % k
+    at = lambda Q, s, z: p + (x[None] * Q[:, :1] + up[None] * Q[:, 1:]) * s + n * z; M = (O + np.roll(O, -1, 0)) / 2; V = np.concatenate([at(O, 1, -.004), at(O, 1, deep * .28), at(M, .80, deep * .74), at(O, table, deep)])
+    facets(b, V, [(i, j(i), k + j(i), k + i) for i in range(k)] + [(k + i, k + j(i), 2 * k + i) for i in range(k)] + [(2 * k + i, k + j(i), 2 * k + j(i)) for i in range(k)] + [(3 * k + i, 2 * k + i, 3 * k + j(i)) for i in range(k)] + [(3 * k + j(i), 2 * k + i, 2 * k + j(i)) for i in range(k)] + [tuple(range(3 * k, 4 * k))], slot, own, np.concatenate([np.zeros(k), np.full(k, .15), np.full(k, .55), np.full(k, .95)]), min(.0028, w * .05))

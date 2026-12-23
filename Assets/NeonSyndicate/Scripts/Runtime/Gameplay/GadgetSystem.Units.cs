@@ -218,6 +218,7 @@ namespace NeonSyndicate
                 }
                 case GadgetKind.Scanner:
                 {
+                    LookGadgets.ShowScanner(p, spec.Color);
                     if (spec.Variant == 0)
                     {
                         int n = RipplePulse(p.transform.position + Vector3.up, radius, life, false, spec.Color);

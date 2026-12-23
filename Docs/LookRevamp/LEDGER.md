@@ -194,6 +194,31 @@ Evidence on the final code df013cc3 (2026-12-23):
 Next: the nine named gear sets and the gadgets (22 to 25), new gun shapes, leg plates and capes for the crews, new faces for
 children and drivers, real rain, the pets' crystal heart colours.
 
+## Whole Game Run 2 (owner order 2026-12-23 14:31: 8 hours, whole game, nobody watching)
+
+Started 2026-12-23 14:52, ends about 22:52. Order: measure, the building in the way, fighting, shooting, powers, arm weapons,
+pets, story, world, closing checks. After any interruption: read this part, then carry on from the first item that is not done.
+
+| Time | Item | State |
+|---|---|---|
+| 14:51 | Gear and gadgets (the item that was open) | Done: nine named sets (three rounds) and six gadgets (one round) are in the game, pictures GEAR/GEAR3_* opened |
+
+Notes of this run:
+- 14:15: the PC was switched off by its power button while files were being written (Windows log: Kernel-Power 41, no blue
+  screen). 28 files written in the last seconds were empty. All were made again or taken back from Git; Git and the four save
+  files were not damaged.
+- The owner's saves were copied to `Builds/TylerSavesBackup_RUN2_20261223` before the run; `Builds/LookTools/saves.sh`
+  compares them.
+
+### Rest of the list from before this run (parked)
+
+- Gadgets: look rounds 2 and 3. Gear sets once as Mythic, once with a villager standing close; picture 21 (gear without a set).
+- Side by side sheets (the owner's picture, before, now) for gear and gadgets.
+- Leg plates and capes for the crews (39); new shapes for the six held guns (32 to 38); children and drivers; real rain.
+- Weak spots: fair faces pale, hood edges torn, long beards stringy; Void too bright at night, Ember faces smooth; Glint's
+  scales coarse and eyes round, no lightning in Skein's wings; three machine-like creatures plain; Glass burst a white glow;
+  jagged glove and scarf edges; rain keeps a blue sky with hardly any drops; a cutscene camera stops about 1.5 m short.
+
 ## Hours worked
 
 6.7 at 21:42, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all

@@ -17,7 +17,7 @@ STUD = [(.0058, -.001), (.0056, .0022), (.0034, .0040), (0, .0044)]
 
 def resonant(b):
     """Powers: dark steel grown through by one big stone in the chest; its light runs over the shoulders, down the arms and the skirt."""
-    G = 'glow#0fdccb'; X = 'crystal#22e6d6'; S = 'steel#6a7078'; M = 'trim#a4aab1'; C = 'cloth#2b2d32'; L = 'leather#60432d'; L2 = 'leather2#3a322d'; K = 'dark#0d1012'
+    G = 'glow#0fdccb'; X = 'crystal#22e6d6'; S = 'steel#585d64'; M = 'trim#8d939a'; C = 'cloth#2b2d32'; L = 'leather#523b2b'; L2 = 'leather2#3a322d'; K = 'dark#0d1012'
     b.part = 'legs'; wd.trousers(b, 'cloth#3a322d', .012, 1.40, .012, loose=.010, frames=18); wd.boots(b, L2, K, 1.12, straps=(), cuff=False, metal=M)
     b.part = 'shell'; wd.top(b, C, .011, 1.76, b.hip + .02, .013, frames=0, neck=.045, foldamp=.002); b.part = 'hands'; wd.gloves(b, L2, .0036, 1.55); b.stand(); f = Fit(b, hipflare=.20); T = f.T; H = f.H; neck(b, K); b.part = 'shell'
     for a0, a1 in ((-90, 90), (90, 270)): plate(b, Shape(lambda u, v: np.stack([np.sin(rad(u)) * (.090 + .16 * (v - 1.56)), -.004 - np.cos(rad(u)) * (.092 + .16 * (v - 1.56)), v - .026 * np.cos(rad(u))], -1), lambda u, v: np.stack([0 * u, 0 * u, v], -1), 2., .01), (a0, a1), (1.560, 1.655), S, {'spine_03': .6, 'neck_01': .4}, .0, 20, 4, trim=M, rim_=(.007, .003))
@@ -27,8 +27,8 @@ def resonant(b):
         for P, w in (([(m * 7, 1.470), (m * 20, 1.505), (m * 44, 1.525), (m * 66, 1.560)], .0085), ([(m * 9, 1.425), (m * 30, 1.420), (m * 46, 1.385), (m * 72, 1.395)], .0085), ([(m * 6, 1.375), (m * 18, 1.352), (m * 30, 1.330)], .007), ([(m * 30, 1.420), (m * 38, 1.460), (m * 62, 1.470)], .0045)): line(b, q, P, lambda z, w=w: w * (1 - .55 * z), G, K)
         plate(b, T, pair(m, 18, 92), (1.520, 1.610), S, 'spine_03', .020, 14, 5, trim=M, rim_=(.006, .0026)); s = strap(b, [T.on(m * 34, 1.610, .03), T.on(m * 32, 1.56, .03), T.on(m * 31, 1.50, .03)], [b.trunk] + b.cloth('trunk'), .030, L, 'spine_03', .004, .003, inward=[-T.nrm(m * 32, z) for z in (1.61, 1.56, 1.50)]); buckle_on(b, s, .6, M)
         for a, z in ((56, 1.31), (60, 1.22), (54, 1.14)): line(b, plate(b, T, pair(m, 30, 84), (z - .060, z + .045), 'dark#42474e', {'spine_02': .6, 'spine_01': .4}, .010, 12, 4, rim_=(.004, .0014)), [(m * a, z + .040), (m * (a - 8), z), (m * (a + 2), z - .055)], .0065, G, K)
-    for i, z in enumerate((1.300, 1.240, 1.180, 1.120)): plate(b, T, (-36 + 2 * i, 36 - 2 * i), (lambda x, z=z: z - .040 * (1 - np.abs(x)) - .030, lambda x, z=z: z + .045 - .03 * (1 - np.abs(x))), S, {'spine_02': .6, 'spine_01': .4}, .020 - .002 * i, 16, 5, trim=M, rim_=(.005, .002), ridge=(.006, .2))
-    p, n = T.on(0, 1.425, .046), T.nrm(0, 1.425); gem(b, p, n, Z, .072, .150, .034, X, 'spine_03', 8, .42)
+    for i, z in enumerate((1.300, 1.240, 1.180, 1.120)): plate(b, T, (-36 + 2 * i, 36 - 2 * i), (lambda x, z=z: z - .040 * (1 - np.abs(x)) - .030, lambda x, z=z: z + .045 - .03 * (1 - np.abs(x))), S, {'spine_02': .6, 'spine_01': .4}, tuck(.020 - .002 * i, .008), 16, 5, trim=M, rim_=(.005, .002), ridge=(.006, .2))
+    p, n = T.on(0, 1.425, .046), T.nrm(0, 1.425); gem(b, p, n, Z, .084, .172, .046, X, 'spine_03', 4, .12)
     for m in (1, -1):
         for a0, a1 in ((12, 78), (102, 168)): V = [p - n * .004 + (T.nrm(m * 80, 1.425) * [1, 1, 0] * math.sin(rad(a)) * .050 + Z * math.cos(rad(a)) * .088) for a in np.linspace(a0, a1, 7)]; hose(b, V, .0085, M, 'spine_03', 6, soft=0)
     # back: a row of small stones in a lit spine
@@ -54,18 +54,18 @@ def resonant(b):
     for m in (1, -1):
         plate(b, D, (22, 200), pair(m, .05, .92), S, 'Head', .003, 26, 10, trim=M, rim_=(.006, .0022), dent=.0008); q = plate(b, D, (lambda t, m=m: -66, lambda t, m=m: 4 + 6 * (t if m > 0 else 1 - t)), pair(m, .015, .90), S, 'Head', .006, 14, 12, trim=M, rim_=(.006, .0024), shape=lambda x, t, m=m: -.007 * bell((t if m > 0 else 1 - t) - .55, .15)); line(b, q, [(4, m * .24), (-22, m * .16), (-44, m * .24)], .0050, G, K); line(b, q, [(3, m * .52), (-16, m * .44), (-30, m * .50)], .0040, G, K)
         p = D.at(16, m * .999); disc(b, p - np.array([m * .004, 0, 0]), (m, 0, 0), .032, .015, S, 'Head'); disc(b, p + np.array([m * .009, 0, 0]), (m, 0, 0), .018, .008, M, 'Head'); plate(b, D, (10, 62), pair(m, .80, .99), M, 'Head', .010, 8, 4, rim_=(.004, .002))
-    plate(b, D, (20, 204), (-.075, .075), M, 'Head', lambda x, t: .010 + .012 * np.sin(np.pi * np.clip((x + 1) / 2, 0, 1)), 28, 3, rim_=(.003, .002)); plate(b, D, (196, 238), (-.90, .90), S, 'Head', .004, 7, 18, trim=M, rim_=(.006, .0022))
-    q = plate(b, D, (1, 27), (-.90, .90), K, 'Head', -.006, 6, 24, rim_=None); [line(b, q, [(7, m * .10), (13, m * .34), (21, m * .70)], lambda z: .0145 * (1 - .75 * z), G) for m in (1, -1)]; plate(b, D, (18, 32), (-.86, .86), S, 'Head', lambda x, t: .008 + .005 * bell(t - .5, .10), 5, 22, trim=M, rim_=(.004, .002))
+    plate(b, D, (20, 204), (-.075, .075), M, 'Head', lambda x, t: .007 + .004 * np.sin(np.pi * np.clip((x + 1) / 2, 0, 1)), 28, 3, rim_=(.003, .002)); plate(b, D, (196, 238), (-.90, .90), S, 'Head', .004, 7, 18, trim=M, rim_=(.006, .0022))
+    q = plate(b, D, (-3, 40), (-.93, .93), K, 'Head', -.006, 9, 24, rim_=None); [line(b, q, [(7, m * .10), (13, m * .34), (21, m * .70)], lambda z: .0145 * (1 - .75 * z), G) for m in (1, -1)]; plate(b, D, (18, 32), (-.86, .86), S, 'Head', lambda x, t: .008 + .005 * bell(t - .5, .10), 5, 22, trim=M, rim_=(.004, .002))
 
 
 def alley(b):
     """Close range: an open biker coat over a steel breastplate, a pot helm with a halo of iron, spikes on one shoulder, wrapped fists."""
-    S = 'steel#9d9992'; M = 'trim#c2bdb3'; L = 'leather#5e3a29'; L2 = 'leather2#402a1f'; W = 'linen#74573f'; K = 'dark#121010'; G = 'glow#ffb45a'; C = 'cloth#2d2826'
-    b.part = 'legs'; wd.trousers(b, 'leather#46342a', .013, 1.40, .012, loose=.012, frames=26); wd.boots(b, L, L2, 1.24, straps=(1.36, 1.60, 1.93), metal=M)
+    S = 'steel#8d8a84'; M = 'trim#aaa69d'; L = 'leather#4d372b'; L2 = 'leather2#37291f'; W = 'linen#6a5140'; K = 'dark#121010'; G = 'glow#ffb45a'; C = 'cloth#2d2826'
+    b.part = 'legs'; wd.trousers(b, 'leather#3c2f28', .013, 1.40, .012, loose=.012, frames=26); wd.boots(b, L, L2, 1.24, straps=(1.36, 1.60, 1.93), metal=M)
     b.part = 'shell'; wd.top(b, C, .008, .30, b.hip + .02, .013, frames=0, neck=.045, foldamp=.002); wd.top(b, L, .021, 1.70, b.hip + .015, .0125, front=(.092, .118), frames=34, stiff=22, bend=2.0, gap=.012, wide=.010, foldamp=.008); coat = b.P[-1]
     b.part = 'hands'; wd.gloves(b, L2, .0034, 1.60); b.stand(); f = Fit(b); T = f.T; neck(b, K); b.part = 'shell'
-    J = Laid(b, T, coat); q = plate(b, T, (-46, 46), (1.300, lambda x: 1.580 - .040 * bell(x, .5)), S, 'spine_03', .004, 16, 12, bulge=.014, ridge=(.010, .22), trim=M, rim_=(.007, .003), dent=.0016)
-    for i, z in enumerate((1.245, 1.180, 1.115)): plate(b, T, (-44, 44), (lambda x, z=z: z - .014 * (1 - np.abs(x)), z + .080), S, {'spine_02': .6, 'spine_01': .4}, .006 - .001 * i, 14, 4, trim=M, rim_=(.005, .0024), ridge=(.005, .2), dent=.001)
+    J = Laid(b, T, coat); q = plate(b, T, (-46, 46), (1.300, lambda x: 1.580 - .040 * bell(x, .5)), S, 'spine_03', .013, 16, 12, bulge=.014, ridge=(.010, .22), trim=M, rim_=(.007, .003), dent=.0016)
+    for i, z in enumerate((1.245, 1.180, 1.115)): plate(b, T, (-44, 44), (lambda x, z=z: z - .014 * (1 - np.abs(x)), z + .080), S, {'spine_02': .6, 'spine_01': .4}, tuck(.013 - .0005 * i, .009), 14, 4, trim=M, rim_=(.005, .0024), ridge=(.005, .2), dent=.001)
     plate(b, Shape(lambda u, v: np.stack([np.sin(rad(u)) * (.082 + .10 * (v - 1.56)), -.004 - np.cos(rad(u)) * (.084 + .10 * (v - 1.56)), v - .02 * np.cos(rad(u))], -1), lambda u, v: np.stack([0 * u, 0 * u, v], -1), 2., .01), (-100, 100), (1.555, 1.660), S, {'spine_03': .5, 'neck_01': .5}, .0, 20, 5, trim=M, rim_=(.006, .0026))
     for m in (1, -1):
         lo, hi = (lambda t, m=m: m * (25 + 12 * (1 - t))), (lambda t, m=m: m * np.interp(t, [0, .50, .68, .72, 1], [42, 72, 88, 64, 64])); q = plate(b, T, (lo, hi) if m > 0 else (hi, lo), (1.270, 1.600), L, 'spine_03', .030, 14, 16, rim_=(.006, .0020), bulge=.004, thick=.006); studs(b, q, [(m * 58, 1.488), (m * 36, 1.42), (m * 40, 1.565)], STUD, M)
@@ -96,7 +96,7 @@ def alley(b):
     b.part = 'helm'; D = dome([(-84, .100), (-54, .142), (-32, .141), (-8, .136), (12, .134), (30, .137), (60, .140), (90, .140), (130, .138), (172, .134), (-155, .130), (-132, .128), (-105, .108)], W=.101, p=lambda a: np.interp(a, [-90, -60, 5, 60, 120, 180], [1.0, 1.15, 1.0, .95, .95, .95]))
     for i in range(4): v0, v1 = -.90 + i * .45, -.90 + (i + 1) * .45; plate(b, D, (24, 206), (v0, v1), S, 'Head', .003, 26, 5, rim_=(.004, .0014), dent=.0016)
     for v in (-.45, 0, .45): q = plate(b, D, (22, 206), (v - .050, v + .050), M, 'Head', .006, 26, 3, rim_=None, thick=.003); rivets(b, q, [(a, .5) for a in np.linspace(.03, .97, 10)], .0050, S)
-    q = plate(b, D, (17, 33), (-.96, .96), M, 'Head', .008, 5, 26, rim_=(.004, .0018)); rivets(b, q, [(.5, t) for t in np.linspace(.05, .95, 11)], .0052, S); plate(b, D, (196, 236), (-.92, .92), S, 'Head', .004, 7, 18, rim_=(.005, .002)); q = plate(b, D, (4, 19), (-.92, .92), K, 'Head', -.006, 4, 24, rim_=None); line(b, q, [(11, -.70), (12, -.36), (11.5, -.08)], lambda z: .0055 * np.sin(np.pi * np.clip(z, .05, .95)) + .0006, G); line(b, q, [(11, .70), (12, .36), (11.5, .08)], lambda z: .0055 * np.sin(np.pi * np.clip(z, .05, .95)) + .0006, G)
+    q = plate(b, D, (17, 33), (-.96, .96), M, 'Head', .008, 5, 26, rim_=(.004, .0018)); rivets(b, q, [(.5, t) for t in np.linspace(.05, .95, 11)], .0052, S); plate(b, D, (196, 236), (-.92, .92), S, 'Head', .004, 7, 18, rim_=(.005, .002)); q = plate(b, D, (-1, 38), (-.94, .94), K, 'Head', -.006, 8, 24, rim_=None); line(b, q, [(11, -.70), (12, -.36), (11.5, -.08)], lambda z: .0055 * np.sin(np.pi * np.clip(z, .05, .95)) + .0006, G); line(b, q, [(11, .70), (12, .36), (11.5, .08)], lambda z: .0055 * np.sin(np.pi * np.clip(z, .05, .95)) + .0006, G)
     for m in (1, -1): q = plate(b, D, (-72, 6), pair(m, .004, .94), S, 'Head', .004, 15, 12, trim=M, rim_=(.006, .0024), dent=.0016, ridge=None); [disc(b, D.on(a, m * v, .0066), D.nrm(a, m * v), .0042, .0012, K, 'Head', 8) for a, v in ((-22, .20), (-22, .32), (-22, .44), (-32, .26), (-32, .38), (-42, .20), (-42, .32))]
     c = np.array([0, -.050, 1.893]); n = unit(np.array([0, -.76, .65])); lathe(b, c, n, [(.138, -.005), (.168, -.005), (.172, 0), (.168, .006), (.138, .006), (.134, 0), (.138, -.005)], S, 'Head', 56)
     for a in np.arange(0, 360, 30): x, y, _ = frame(n); e = x * math.cos(rad(a)) + y * math.sin(rad(a)); disc(b, c + e * .153 + n * .005, n, .0050, .003, M, 'Head', 8)
@@ -105,12 +105,12 @@ def alley(b):
 
 def vanta(b):
     """Scanning: a black hood and a blind smooth mask with one thin violet line, a torn cloak, dark ribbed plates with violet seams."""
-    G = 'glow#6a3cff'; S = 'steel#4b4b53'; M = 'trim#7d7d8a'; C = 'cloth#2f2f33'; C2 = 'cape#29292d'; L = 'leather#41362f'; K = 'dark#08080a'
+    G = 'glow#6a3cff'; S = 'steel#4b4b53'; M = 'trim#7d7d8a'; C = 'cloth#48484c'; C2 = 'cape#4b4b50'; L = 'leather#41362f'; K = 'dark#08080a'
     b.part = 'legs'; wd.trousers(b, C, .010, 1.40, .012, loose=.006, frames=0); wd.boots(b, 'leather#302e32', K, 1.12, straps=(), cuff=False, metal=M)
     b.part = 'shell'; wd.top(b, C, .010, 1.76, b.hip + .02, .013, frames=0, neck=.045, foldamp=.002); b.part = 'hands'; wd.gloves(b, 'leather#2e2c2f', .0036, 1.55); b.stand(); f = Fit(b, hipflare=.14); T = f.T; H = f.H; neck(b, K); b.part = 'shell'
     for m in (1, -1):
         q = plate(b, T, pair(m, 3, 74), (lambda x, m=m: 1.375 + .030 * (x * m + 1) / 2, lambda x: 1.560), S, 'spine_03', .015, 16, 9, bulge=.016, trim=M, rim_=(.005, .002), layer=True); line(b, q, [(m * 5, 1.545), (m * 14, 1.50), (m * 12, 1.42), (m * 30, 1.392)], .0040, G, K); line(b, q, [(m * 14, 1.50), (m * 40, 1.52), (m * 60, 1.49)], .0034, G, K)
-        for i, z in enumerate((1.315, 1.245, 1.175, 1.110)): q = plate(b, T, pair(m, 4, 66 - 4 * i), (lambda x, z=z, m=m: z - .018 * (1 - (x * m + 1) / 2), lambda x, z=z, m=m: z + .070 - .012 * (1 - (x * m + 1) / 2)), S, {'spine_02': .6, 'spine_01': .4}, .014 - .001 * i, 12, 5, bulge=.006, rim_=(.004, .0018)); line(b, q, [q.uv(.12 if m > 0 else .88, .16), q.uv(.5, .30), q.uv(.86 if m > 0 else .14, .62)], .0030, G, K) if i < 3 else None
+        for i, z in enumerate((1.315, 1.245, 1.175, 1.110)): q = plate(b, T, pair(m, 4, 66 - 4 * i), (lambda x, z=z, m=m: z - .018 * (1 - (x * m + 1) / 2), lambda x, z=z, m=m: z + .070 - .012 * (1 - (x * m + 1) / 2)), S, {'spine_02': .6, 'spine_01': .4}, tuck(.0145 - .001 * i, .005), 12, 5, bulge=.006, rim_=(.004, .0018)); line(b, q, [q.uv(.12 if m > 0 else .88, .16), q.uv(.5, .30), q.uv(.86 if m > 0 else .14, .62)], .0030, G, K) if i < 3 else None
     line(b, plate(b, T, (-4.5, 4.5), (1.10, 1.50), M, 'spine_02', .012, 3, 14, rim_=None), [(0, 1.49), (0, 1.38)], .0045, G, K)
     B = belt(b, b.hip + .070, .044, L, M); belt(b, b.hip + .024, .032, L, M, tilt=.20, lift=.006, buckle=False); belt(b, b.hip + .024, .032, L, M, tilt=-.20, lift=.010, buckle=False); bag(b, *on_belt(B, 74), (.065, .085, .038), L, M); bag(b, *on_belt(B, -74), (.065, .085, .038), L, M)
     # ragged waist cloths
@@ -121,11 +121,11 @@ def vanta(b):
         b.part = 'hands'; elbow(b, sd, S, M, A=.054, H=.056, D=.060); q = vambrace(b, f, sd, S, M, L, v=(.025, .242), flare=.018, lift=.009, u=(-94, 94), rim_=(.006, .0022), point=.030); line(b, q, [q.uv(.5, .06), q.uv(.62, .24), q.uv(.60, .66), q.uv(.5, .94)], .0036, G, K); line(b, q, [q.uv(.5, .06), q.uv(.38, .24), q.uv(.40, .66), q.uv(.5, .94)], .0036, G, K); line(b, q, [q.uv(.62, .24), q.uv(.84, .16)], .003, G, K); gauntlet(b, f, sd, S, M, lift=.0045, thick=.0035, claw=.022)
         b.part = 'legs'; q = cuisse(b, f, sd, S, M, v=(.14, .375), u=(-64, 92), lift=.009, bulge=.008, rim_=(.006, .0022)); knee(b, sd, S, M, wing=.020, point=.048, A=.070, H=.086, D=.086, lames=1, cut=True); q = greave(b, f, sd, S, M, v=(.060, .350), ridge=(.008, .2), lift=.007, bulge=.006, back=S, rim_=(.006, .0022), flare=.006); line(b, q, [q.uv(.62, .30), q.uv(.74, .52)], .0042, G, K); line(b, q, [q.uv(.38, .30), q.uv(.26, .52)], .0042, G, K); line(b, q, [q.uv(.5, .90), q.uv(.62, .74)], .0032, G, K); sabaton(b, f, sd, S, M, n=4, grow=.002)
     # cloak on the back, wrap over the shoulders
-    b.part = 'shell'; u = np.linspace(66, 294, 44); r = lambda a: np.array([math.sin(rad(a)) * .200, .030 - math.cos(rad(a)) * .135, 1.560 - .02 * abs(math.sin(rad(a)))]); sheet(b, np.array([r(a) for a in u]), 1.36, C2, seed=21, deep=.34, notch=10, flare=.42, wave_=.022, folds=5.5, frames=26, out=np.array([unit(np.array([math.sin(rad(a)) * .7, -math.cos(rad(a)), 0])) for a in u]), nv=46, gap=.014, stiff=14, soft=10)
-    wrap(b, C, seed=5, fold=.020, hem=(1.500, 1.385, 1.33), gap=.014); wd.scarf(b, C, 3, .044, None, 5, 1.55)
+    b.part = 'shell'; u = np.linspace(66, 294, 44); r = lambda a: np.array([math.sin(rad(a)) * .200, .030 - math.cos(rad(a)) * .135, 1.560 - .02 * abs(math.sin(rad(a)))]); sheet(b, np.array([r(a) for a in u]), 1.36, C2, seed=21, deep=.40, notch=11, flare=.62, wave_=.036, folds=5.5, frames=26, out=np.array([unit(np.array([math.sin(rad(a)) * .7, -math.cos(rad(a)), 0])) for a in u]), nv=46, gap=.014, stiff=14, soft=10)
+    wrap(b, C, seed=5, fold=.020, hem=(1.500, 1.385, 1.33), gap=.014); wd.scarf(b, C, 2, .038, None, 5, 1.42)
     # hood and mask
     b.part = 'helm'; D = dome([(-82, .098), (-54, .136), (-32, .133), (-8, .128), (12, .126), (30, .128), (60, .130), (90, .128), (130, .128), (172, .124), (-155, .120), (-132, .118), (-105, .100)], W=.090, p=lambda a: np.interp(a, [-90, -60, 5, 60], [.95, 1.05, .95, .95]))
-    plate(b, D, (-72, 74), (-.93, .93), S, 'Head', .002, 26, 26, rim_=(.004, .0012), ridge=None, shape=lambda x, t: .003 * bell(t - .5, .10)); q = plate(b, D, (9.0, 14.5), (-.74, .74), K, 'Head', .0050, 3, 24, rim_=None, thick=.003); line(b, q, [(11.8, -.66), (11.8, 0), (11.8, .66)], lambda z: .0042 * np.minimum(1, 6 * np.minimum(z, 1 - z) + .15), G)
+    plate(b, D, (-72, 74), (-.93, .93), S, 'Head', .002, 26, 26, rim_=(.004, .0012), ridge=None, shape=lambda x, t: .003 * bell(t - .5, .10)); q = plate(b, D, (9.0, 14.5), (-.74, .74), K, 'Head', .0050, 3, 24, rim_=None, thick=.003); line(b, q, [(11.8, -.66), (11.8, 0), (11.8, .66)], lambda z: .0052 * np.minimum(1, 6 * np.minimum(z, 1 - z) + .15), G)
     Hd = dome([(-62, .150), (-40, .160), (-10, .172), (15, .178), (35, .180), (60, .182), (84, .186), (104, .188), (130, .176), (172, .172), (-155, .180), (-130, .190), (-104, .180)], W=.126, p=lambda a: np.interp(a, [-60, 0, 40, 90, 180], [.8, .85, 1.05, 1.15, .95]))
     hood(b, Hd, C2)
 
