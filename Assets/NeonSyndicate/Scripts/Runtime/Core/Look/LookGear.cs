@@ -200,6 +200,101 @@ namespace NeonSyndicate
         }
 
         /// <summary>
+        /// A gun maker's own surface (Look/Shaders/LookGun): part 0 body, 1 metal, 2 accent. The seams carry the rarity's colour, stronger
+        /// with every step up. Null when the look is off or the maker keeps its crystal.
+        /// </summary>
+        public static Material Maker(LootMaker maker, int part, Color rarity, int step)
+        {
+            if (!LookMats.On) return null;
+            int style;
+            Color c;
+            switch (maker)
+            {
+                case LootMaker.Saltglass: style = part == 0 ? 1 : 2; c = part == 0 ? Rgb(0.80f, 0.75f, 0.62f) : Rgb(0.60f, 0.52f, 0.38f); break;
+                case LootMaker.Brassjaw: style = part == 2 ? 4 : 3; c = part == 0 ? Rgb(0.62f, 0.45f, 0.20f) : Rgb(0.40f, 0.29f, 0.14f); break;
+                case LootMaker.Cinderline: if (part == 2) return null; style = part == 0 ? 5 : 6; c = Rgb(0.03f, 0.03f, 0.03f); break;
+                case LootMaker.Dunehold: style = part == 1 ? 9 : 7; c = part == 0 ? Rgb(0.56f, 0.44f, 0.29f) : part == 1 ? Rgb(0.44f, 0.34f, 0.18f) : Rgb(0.42f, 0.33f, 0.22f); break;
+                case LootMaker.Oddwire: style = part == 0 ? 8 : 9; c = part == 0 ? Rgb(0.72f, 0.36f, 0.20f) : part == 1 ? Rgb(0.55f, 0.40f, 0.18f) : Rgb(0.20f, 0.19f, 0.19f); break;
+                default: return null;
+            }
+            string key = "maker " + (int)maker + " " + part + " " + step;
+            Material m;
+            if (Worns.TryGetValue(key, out m) && m != null) return m;
+            Shader shader = Resources.Load<Shader>("Look/Shaders/LookGun");
+            if (shader == null || !shader.isSupported) return null;
+            m = new Material(shader) { name = "Look " + key, enableInstancing = true };
+            m.SetColor("_BaseColor", c);
+            m.SetColor("_SeamColor", rarity.linear * (step * 0.42f));
+            m.SetFloat("_Style", style);
+            Worns[key] = m;
+            return m;
+        }
+
+        /// <summary>The crystals a gun of high rarity grows (none below Rare): small cut shards on its shoulders, clear of the sights.</summary>
+        public static void Grow(GameObject gun, Mesh body, string key, int step, Material glow)
+        {
+            if (!LookMats.On || gun == null || body == null || glow == null || step < 2 || !body.isReadable) return;
+            string name = "shards " + key + " " + step;
+            Mesh mesh;
+            if (!Meshes.TryGetValue(name, out mesh) || mesh == null)
+            {
+                Vector3[] v = body.vertices, n = body.normals;
+                Bounds box = body.bounds;
+                List<int> spots = new List<int>();
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float along = (v[i].z - box.min.z) / Mathf.Max(0.01f, box.size.z);
+                    if (n[i].y > 0.25f && Mathf.Abs(n[i].x) > 0.25f && along > 0.22f && along < 0.68f && Mathf.Abs(v[i].x) > box.extents.x * 0.35f) spots.Add(i);
+                }
+                if (spots.Count == 0) return;
+                List<Vector3> p = new List<Vector3>(), q = new List<Vector3>();
+                List<int> t = new List<int>();
+                int count = step == 2 ? 2 : step * 3 - 3;
+                for (int i = 0; i < count; i++)
+                {
+                    int at = spots[(int)((i * 0.618034f + 0.21f) % 1f * spots.Count) % spots.Count];
+                    float size = Mathf.Lerp(0.55f, 1f, (i * 0.7548777f + 0.4f) % 1f) * (0.012f + 0.0045f * step);
+                    Shard(p, q, t, v[at] - n[at] * 0.002f, (n[at] + new Vector3(0f, 0.55f, -0.75f + 0.3f * (i % 3))).normalized, size * 0.24f, size, i * 1.3f);
+                }
+                mesh = new Mesh { name = "Look " + name };
+                mesh.SetVertices(p);
+                mesh.SetNormals(q);
+                mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();
+                Meshes[name] = mesh;
+            }
+            GameObject go = new GameObject("Rarity crystals");
+            go.layer = gun.layer;
+            go.transform.SetParent(gun.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = glow;
+        }
+
+        /// <summary>One six-sided shard with a slanted tip, every face flat.</summary>
+        private static void Shard(List<Vector3> p, List<Vector3> n, List<int> t, Vector3 root, Vector3 up, float r, float h, float turn)
+        {
+            Vector3 a = Vector3.Cross(up, Mathf.Abs(up.y) < 0.9f ? Vector3.up : Vector3.right).normalized, b = Vector3.Cross(up, a), tip = root + up * h + a * r * 0.35f;
+            for (int i = 0; i < 6; i++)
+            {
+                float u = turn + i * Mathf.PI / 3f, w = u + Mathf.PI / 3f;
+                Vector3 x = (a * Mathf.Cos(u) + b * Mathf.Sin(u)) * r, y = (a * Mathf.Cos(w) + b * Mathf.Sin(w)) * r;
+                Vector3 x1 = root + x * 1.12f + up * h * (0.62f + 0.07f * Mathf.Sin(u * 2f)), y1 = root + y * 1.12f + up * h * (0.62f + 0.07f * Mathf.Sin(w * 2f));
+                Face(p, n, t, root + x, x1, y1, root);
+                Face(p, n, t, root + x, y1, root + y, root);
+                Face(p, n, t, x1, tip, y1, root);
+            }
+        }
+
+        private static void Face(List<Vector3> p, List<Vector3> n, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 inside)
+        {
+            Vector3 m = Vector3.Cross(b - a, c - a).normalized;
+            bool turned = Vector3.Dot(m, (a + b + c) / 3f - inside) < 0f;
+            int o = p.Count;
+            p.Add(a); p.Add(turned ? c : b); p.Add(turned ? b : c);
+            for (int i = 0; i < 3; i++) { n.Add(turned ? -m : m); t.Add(o + i); }
+        }
+
+        /// <summary>
         /// Gun furniture in place of flat plastic: pale bodies become brushed steel, browns oiled leather and wood, dark ones
         /// blued iron, and true metals old brass or steel. Null when the scanned surfaces are off.
         /// </summary>

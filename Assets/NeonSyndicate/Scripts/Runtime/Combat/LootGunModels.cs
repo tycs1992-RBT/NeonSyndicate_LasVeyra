@@ -63,7 +63,9 @@ namespace NeonSyndicate
                 b = Build(g);
                 _cache[key] = b;
             }
-            GameObject go = Shapes.MeshObject(name, b.Mesh, MaterialsFor(g), parent, true);
+            Material[] worn = MaterialsFor(g);
+            GameObject go = Shapes.MeshObject(name, b.Mesh, worn, parent, true);
+            LookGear.Grow(go, b.Mesh, key, (int)g.Rarity, worn[3]);
             GameObject mz = new GameObject("Muzzle");
             mz.transform.SetParent(go.transform, false);
             mz.transform.localPosition = b.Muzzle;
@@ -108,6 +110,14 @@ namespace NeonSyndicate
             else accent = LookGear.Gun(AccentColor[m], false) ?? Mats.Solid(AccentColor[m], 0.45f);
             if (LookMats.On) metal = g.Maker == LootMaker.Oddwire ? LookGear.Gun(new Color(0.62f, 0.36f, 0.2f), true) : LookGear.Gun(Color.gray, true);
             Material rarity = Lit(rc, RarityGlow[(int)g.Rarity]);
+            if (LookMats.On)
+            {
+                // Every maker has its own stuff: ivory glaze, beetle brass, loose shards, hot black shell, carved sandstone, stained copper.
+                int step = (int)g.Rarity;
+                body = g.Maker == LootMaker.Veyra ? LookMats.GearGlow(new Color(0.46f, 0.26f, 0.86f), 0.55f) ?? body : LookGear.Maker(g.Maker, 0, rc, step) ?? body;
+                metal = g.Maker == LootMaker.Veyra ? LookMats.GearGlow(new Color(0.42f, 0.80f, 0.92f), 0.45f) ?? metal : LookGear.Maker(g.Maker, 1, rc, step) ?? metal;
+                accent = LookGear.Maker(g.Maker, 2, rc, step) ?? accent;
+            }
             Material element = Lit(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : rc, 2.6f);
             return new[] { body, metal, accent, rarity, element };
         }
