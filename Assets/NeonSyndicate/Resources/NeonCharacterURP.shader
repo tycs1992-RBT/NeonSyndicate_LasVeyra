@@ -29,6 +29,8 @@ Shader "NeonSyndicate/Character URP"
         _ClothSheen ("Cloth Sheen (RGB tint, A strength)", Color) = (1.0, 1.0, 1.0, 0.22)
         _HairAniso ("Hair Highlight (RGB tint, A strength)", Color) = (1.0, 0.92, 0.82, 0.35)
         _LookTone ("Look tone", Color) = (1, 1, 1, 1)
+        _LookPearl ("Own hide colour (a: how much)", Color) = (0, 0, 0, 0)
+        _LookWing ("Own wing colour", Color) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -64,6 +66,8 @@ Shader "NeonSyndicate/Character URP"
             half4 _ClothSheen;
             half4 _HairAniso;
             half4 _LookTone;
+            half4 _LookPearl;
+            half4 _LookWing;
         CBUFFER_END
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
@@ -143,6 +147,9 @@ Shader "NeonSyndicate/Character URP"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
+            // Look Revamp: natural hide colours, picked by the vertex colour byte (0: the palette's own).
+            static const float3 LookTint[18] = { float3(0, 0, 0), float3(.40, .46, .53), float3(.36, .25, .14), float3(.60, .52, .40), float3(.46, .34, .20), float3(.25, .255, .27), float3(.17, .085, .055), float3(.27, .235, .19), float3(.10, .11, .13), float3(.62, .40, .05), float3(.10, .068, .045), float3(.36, .10, .09), float3(.62, .55, .43), float3(.42, .52, .60), float3(.52, .49, .66), float3(.030, .030, .034), float3(.75, .38, .08), float3(.62, .65, .68) };
+
             Varyings CharacterVertex(Attributes input)
             {
                 Varyings output = (Varyings)0;
@@ -199,7 +206,6 @@ Shader "NeonSyndicate/Character URP"
             // Kinds: 1 scales, 2 fur, 3 chitin, 4 stone, 5 old iron, 6 thin skin, 7 wing, 8 horn, 9 crystal, 10 eye.
             // 11 golem heart, 12 grown crystal (shade.y runs from root to tip), 13 wet black, 14 iris, 15 molten seam, 16 lightning, 17 plain light, 18 smoke. shade.z picks a natural hide colour from LookTint (0: the palette's own).
             // Natural hide colours, in the order of TINT in tools/look/blender/clay.py.
-            static const float3 LookTint[18] = { float3(0, 0, 0), float3(.40, .46, .53), float3(.36, .25, .14), float3(.60, .52, .40), float3(.46, .34, .20), float3(.25, .255, .27), float3(.17, .085, .055), float3(.27, .235, .19), float3(.10, .11, .13), float3(.62, .40, .05), float3(.10, .068, .045), float3(.36, .10, .09), float3(.62, .55, .43), float3(.42, .52, .60), float3(.52, .49, .66), float3(.030, .030, .034), float3(.75, .38, .08), float3(.62, .65, .68) };
 
             float LookCover(float3 p, float3 n, float kind, inout float3 col, inout float smooth, inout float metal, out float3 lean, out float glow)
             {
@@ -261,7 +267,7 @@ Shader "NeonSyndicate/Character URP"
                     lean = 0; metal = 0;
                     if (kind < 12.5) { half4 h = TRI(_LookHide, 0.55); tone = lerp(0.70, 1.15, h.b); smooth = 0.90; }
                     else if (kind < 13.5) { col = 0.005; smooth = 0.96; glow = 0; }
-                    else if (kind < 14.5) { half4 h = TRI(_LookHide, 0.10); col = col * 0.55 + 0.02; tone = lerp(0.6, 1.35, h.b); smooth = 0.95; glow = 0.16; }
+                    else if (kind < 14.5) { half4 h = TRI(_LookHide, 0.10); col = col * 0.30 + 0.012; tone = lerp(0.6, 1.35, h.b); smooth = 0.95; glow = 0.035; }
                     else if (kind < 15.5)
                     {
                         half4 h = TRI(_LookHide, 0.62), f = TRI(_LookHide, 0.19); float hot = saturate(0.18 + h.b * 0.75 + f.b * 0.45 - h.g * 0.3 + 0.10 * sin(_Time.y * 1.3 + big.b * 11.0));
@@ -299,12 +305,17 @@ Shader "NeonSyndicate/Character URP"
                 float kind = input.restPose.w, shade = input.shade.x; float3 crystal = 0;
                 if (kind > 0.5)
                 {
-                    c.rgb = input.tone.rgb * _LookTone.rgb; mg.r = input.shade.z; mg.a = input.shade.w; em = input.glow; k = 0; normalTS = half3(0, 0, 1);
+                    // A companion with colours of its own: hide, wing skin and pale clear crystal.
+                    bool cut = (kind > 8.5 && kind < 9.5) || (kind > 11.5 && kind < 12.5); float3 own = input.tone.rgb * _LookTone.rgb;
+                    if (kind < 9.5 || cut) own = lerp(own, (cut ? lerp(_LookPearl.rgb, float3(0.78, 0.94, 1.0), 0.75) : kind > 6.5 && kind < 7.5 ? _LookWing.rgb : _LookPearl.rgb) * lerp(0.80, 1.12, saturate(dot(input.tone.rgb, 0.6))), _LookPearl.a);
+                    c.rgb = own; mg.r = input.shade.z; mg.a = input.shade.w; em = input.glow; k = 0; normalTS = half3(0, 0, 1);
                     float wear = saturate((input.shade.y - 0.5) * 2.0), dent = saturate((0.5 - input.shade.y) * 2.0);
                     // The old palettes are close to black: give the light something to work with.
                     if (kind < 8.5) c.rgb = c.rgb * 1.15 + 0.020;
                     float smooth = mg.a, metal = mg.r, glow; float3 lean, col = c.rgb;
                     float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean, glow); em *= glow; em /= 1.0 + dot(em, float3(0.3, 0.5, 0.2)) * 0.4;
+                    // Young pale hide: the grooves between the scales stay soft.
+                    if (kind < 8.5) col = lerp(col, own * 1.05, _LookPearl.a * 0.62);
                     if (kind < 8.5 || (kind > 10.5 && kind < 11.5)) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
                     c.rgb = saturate(col); mg.a = saturate(smooth); mg.r = saturate(metal);
                     // The bump from the height itself, so no tangents are needed; the scan leans the normal in the rest pose.
@@ -327,7 +338,7 @@ Shader "NeonSyndicate/Character URP"
                         // Crystal with depth: what stands behind shows through, bent and stained; the light sits at the root and thins out to a clear tip.
                         float3 look = normalize(_WorldSpaceCameraPos - input.positionWS); float nv = saturate(dot(lookN, look)), fr = pow(1.0 - nv, 2.5), along = kind > 11.5 ? input.shade.y : 0.45;
                         float3 bent = refract(-look, lookN, 0.68), deep = input.restPose.xyz * 2.1 + normalize(input.restNormal + 1e-5) * nv * 0.4; half crack = SAMPLE_TEXTURE2D(_LookHide, sampler_LookHide, deep.xy + deep.z * 0.7).g;
-                        float3 stain = saturate(input.tone.rgb * _LookTone.rgb * 1.5 + 0.10); crystal = GlossyEnvironmentReflection(half3(bent), 0.18, 1) * stain * lerp(0.45, 1.05, along) * lerp(0.4, 1.0, shade);
+                        float3 stain = saturate(own * 1.5 + 0.10); crystal = GlossyEnvironmentReflection(half3(bent), 0.18, 1) * stain * lerp(0.45, 1.05, along) * lerp(0.4, 1.0, shade);
                         crystal += em * (kind > 11.5 ? 1.0 : 0.6) * (crack * crack * 0.9 + 0.25 * fr); em *= kind > 11.5 ? lerp(1.35, 0.10, smoothstep(0.0, 0.75, along)) + 0.45 * fr : 0.30 + 1.0 * fr + 0.4 * wear; c.rgb *= (0.40 + 0.35 * shade);
                     }
                 }

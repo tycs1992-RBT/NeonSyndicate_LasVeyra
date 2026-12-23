@@ -105,6 +105,7 @@ namespace NeonSyndicate
             {
                 BuiltModel bm = Model("focus_" + (int)b, () => BuildFocusGeometry(b), PaletteOf(b), "Crystal Focus " + b);
                 GameObject go = Spawn(bm, name, parent, CrystalRigRole.Held, b, out muzzle);
+                DressAsMaker(bm, go, g, b);
                 // The first focus seen builds the crystal sound bank (synthesis), so the first shot never stalls on it.
                 CrystalSounds.Prewarm();
                 return go;

@@ -22,3 +22,7 @@ Look Revamp art: where everything came from
 
 5. Kept from before and still used on the player: hair "Hair 17" by culturalibre and suit parts by TioMegamanX, both
    CC-BY, credited as their licenses ask; see the CREDITS files next to that art.
+
+Townspeople heads (Resources/Look/Faces)
+Made for this game in Blender from the MakeHuman base mesh and the MakeHuman system assets (skins), CC0 1.0.
+Source: https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html

@@ -182,17 +182,17 @@ namespace NeonSyndicate
             switch (Family(style))
             {
                 case "ember":
-                    m = Crystal("Look ember crystal", C(0.46f, 0.045f, 0.040f), C(0.10f, 0.006f, 0.010f), C(0.75f, 0.10f, 0.03f), 0.10f);
-                    return Heart(m, new Color(2.6f, 0.42f, 0.045f), new Color(5.2f, 2.3f, 0.45f), new Vector4(0.24f, 0.27f, 0.85f, 1f));
+                    m = Crystal("Look ember crystal", C(0.34f, 0.026f, 0.022f), C(0.060f, 0.004f, 0.006f), C(0.60f, 0.07f, 0.02f), 0.04f);
+                    return Heart(m, new Color(1.75f, 0.22f, 0.022f), new Color(3.0f, 1.05f, 0.14f), new Vector4(0.22f, 0.22f, 1.05f, 1f));
                 case "storm":
                     m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);
                     return Heart(m, new Color(0.03f, 0.36f, 0.38f), new Color(0.05f, 0.30f, 0.34f), new Vector4(0.42f, 0.36f, 0f, 0.4f));
                 case "glass":
-                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.86f, 0.86f, 0.95f) : C(0.80f, 0.92f, 0.98f), C(0.42f, 0.58f, 0.70f), C(0.10f, 0.24f, 0.36f), 0.12f);
+                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.78f, 0.76f, 0.88f) : C(0.66f, 0.80f, 0.88f), C(0.13f, 0.23f, 0.31f), C(0.08f, 0.20f, 0.30f), 0.03f);
                     return Heart(m, new Color(0.10f, 0.17f, 0.21f), new Color(0.08f, 0.12f, 0.14f), new Vector4(0.16f, 0.30f, 0.35f, 0f));
                 default:
-                    m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.115f, 0.060f, 0.185f), C(0.018f, 0.009f, 0.036f), C(0.30f, 0.10f, 0.55f), 0.05f);
-                    return Heart(m, style == "veil" ? new Color(1.35f, 0.16f, 1.60f) : new Color(0.72f, 0.14f, 1.75f), style == "veil" ? new Color(2.4f, 0.8f, 2.6f) : new Color(1.5f, 0.75f, 3.0f), new Vector4(0.36f, 0.24f, 0.22f, 0.7f));
+                    m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.034f, 0.020f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.16f, 0.05f, 0.32f), 0.0f);
+                    return Heart(m, style == "veil" ? new Color(1.35f, 0.16f, 1.60f) : new Color(0.34f, 0.05f, 0.95f), style == "veil" ? new Color(2.4f, 0.8f, 2.6f) : new Color(0.95f, 0.30f, 2.1f), new Vector4(0.30f, 0.15f, 0.42f, 0.7f));
             }
         }
 

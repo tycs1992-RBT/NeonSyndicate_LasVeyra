@@ -225,7 +225,7 @@ def void(seed,q=None,tall=1.,wide=1.):
         class S:
             lod=min(2,k.lod+1); 
             def add(z,V,*a,**w): k.add(np.asarray(V,float)*(np.ones(3) if q is None else np.array(q)),*a,**w)
-        for i in range([9,5,0][k.lod]): a=i*2.4+1; R=g.uniform(.34,.47)*W; z=g.uniform(.016,.052)*W; lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.38,.97)*H),(z,z*.8,z*.8),G(50+i)); lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.38,.97)*H),(z*.5,z*.4,z*.45),G(70+i))
+        for i in range([9,5,0][k.lod]): a=i*2.4+1; R=g.uniform(.42,.50)*W; z=g.uniform(.016,.052)*W; lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.60,1.0)*H),(z,z*.8,z*.8),G(50+i)); lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.60,1.0)*H),(z*.5,z*.4,z*.45),G(70+i))
         base_rock(k,np.random.default_rng(seed+3),(.40*W,.40*W,.22*(1+(H-1)*.2)),q,seed=seed)
     return fn
 def glass(seed,q=None,tall=1.,wide=1.):

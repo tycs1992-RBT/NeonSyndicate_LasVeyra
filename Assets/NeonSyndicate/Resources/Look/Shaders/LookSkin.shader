@@ -66,7 +66,11 @@ Shader "NeonSyndicate/Look Skin"
                 float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * lerp(_BaseColor.rgb, 1.0, _Tone.w) * _Tone.rgb;
                 float eye = i.c.g, shade = i.c.r;
                 // The new heads are photographed skin: a calmer, darker read keeps them from shining out of the street in the sun.
-                base = lerp(base, lerp(dot(base, float3(0.3, 0.6, 0.1)).xxx, base, 0.88) * lerp(0.70, 0.92, eye), _Tone.w);
+                float light0 = dot(base, float3(0.3, 0.6, 0.1));
+                float3 calm = lerp(light0.xxx, base, 0.88) * lerp(lerp(0.70, 0.56, saturate((light0 - 0.30) * 2.4)), 0.92, eye);
+                // The older bodies' necks and hands: less orange, so they belong to the head above them.
+                float3 plain = lerp(light0.xxx, base, 0.72) * float3(0.86, 0.88, 0.90);
+                base = lerp(plain, calm, _Tone.w);
                 float3 n = normalize(i.nw), t = normalize(i.tw.xyz + float3(1e-5, 0, 0)), b = cross(n, t) * i.tw.w;
                 float3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 float near = saturate(1.6 - length(i.ws - _WorldSpaceCameraPos) * 0.22);

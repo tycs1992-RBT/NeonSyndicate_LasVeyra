@@ -99,6 +99,7 @@ namespace NeonSyndicate
             // H8S look picks the creature material of its relief family (CreatureSurfaceH8S), else the shared character one.
             _normalMat = body.Look != null && body.Look.CrystalRegalia ? CrystalDrakeSurface.Get() : CreatureSurfaceH8S.For(body.Look);
             if (body.Look != null && body.Look.CrystalRegalia && mesh.name.StartsWith("Look ", System.StringComparison.Ordinal)) _normalMat = LookBeast.Drake(_normalMat);
+            _normalMat = LookBeast.Pet(mesh.name, _normalMat);
             if (_normalMat == null) _normalMat = Mats.CharacterMaterial;
             Renderer.sharedMaterial = _normalMat;
             Renderer.updateWhenOffscreen = false;

@@ -58,7 +58,7 @@ namespace NeonSyndicate
             {
                 bool dark = family == "void";
                 if (dark) _core = Ball(Mats.Solid(new Color(0.010f, 0.008f, 0.020f), 0.9f));
-                _shell = Ball(Mats.Glow(new Color(light.r, light.g, light.b, dark ? 0.34f : 0.16f)));
+                _shell = Halo(new Color(light.r, light.g, light.b, dark ? 0.85f : 0.40f));
                 for (int i = 0; i < 3; i++)
                 {
                     GameObject ring = Shapes.MeshObject("Ring", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(light.r, light.g, light.b, 0.13f)) }, transform, false);
@@ -67,6 +67,14 @@ namespace NeonSyndicate
                 }
             }
             Pose(0f);
+        }
+
+        /// <summary>A soft round light that always faces the camera (a plain ball of glow looks like a balloon).</summary>
+        private Transform Halo(Color c)
+        {
+            GameObject go = Shapes.MeshObject("Halo", Shapes.QuadMesh, new[] { Mats.Glow(c) }, transform, false);
+            go.transform.localPosition = Vector3.up * (0.95f * _size);
+            return go.transform;
         }
 
         private Transform Ball(Material m)
@@ -113,8 +121,13 @@ namespace NeonSyndicate
                 float r = Mathf.Lerp(0.3f, 2.6f + 1.1f * i, wide) * _size * (1f - gone * 0.15f);
                 _rings[i].localScale = new Vector3(r, 0.004f * (1f - gone), r);
             }
-            if (_core != null) _core.localScale = Vector3.one * Mathf.Max(0.001f, 0.72f * _size * grow);
-            if (_shell != null) _shell.localScale = Vector3.one * Mathf.Max(0.001f, (_core != null ? 1.0f + 0.12f * Mathf.Sin(age * 40f) : 2.1f + 1.2f * gone) * _size * (_core != null ? grow : Mathf.Min(1f, up) * (1f - gone)));
+            if (_core != null) _core.localScale = Vector3.one * Mathf.Max(0.001f, 0.62f * _size * grow);
+            if (_shell != null)
+            {
+                float halo = _core != null ? (2.0f + 0.2f * Mathf.Sin(age * 40f)) * grow : (2.6f + 1.8f * gone) * Mathf.Min(1f, up) * (1f - gone);
+                _shell.localScale = Vector3.one * Mathf.Max(0.001f, halo * _size);
+                if (Game.Cam != null) _shell.rotation = Game.Cam.transform.rotation;
+            }
             if (_bolts.Count == 0 || age < _next) return;
             _next = age + Flicker;
             for (int b = 0; b < _bolts.Count; b++)

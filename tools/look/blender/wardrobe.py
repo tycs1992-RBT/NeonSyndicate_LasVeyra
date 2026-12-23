@@ -914,7 +914,7 @@ def artisan(b):
 
 
 def traveler(b):
-    hip, knee, chest = _j(b); trousers(b, 'denim', .009, 1.24, .014, frames=20); boots(b, 'leather', 'leather2', 1.10, vox=.013); sk = b.skirt(hip + .16, knee + .13, .024, .085, 9, .018, 9); V, F = top(b, 'coat', .017, 1.88, knee + .14, .014, sk, .02, front=(.018, .070), vent=hip - .04, frames=34, stiff=18, bend=1.4, gap=.007, waistpin=hip + .07); cuffs(b, V, F, 'cloth2', 1.66); patch(b, V, F, [((0, 0, b.J['upperarm_l'][2] - .06), (0, 0, -1), None)] + b.sleeve(.34), 'cloth2', .0035)
+    hip, knee, chest = _j(b); trousers(b, 'denim', .009, 1.24, .014, frames=20); boots(b, 'leather', 'leather2', 1.10, vox=.013); top(b, 'linen', .010, .62, hip + .045, .0145, frames=18, neck=.020, foldamp=.005); sk = b.skirt(hip + .16, knee + .13, .024, .085, 9, .018, 9); V, F = top(b, 'coat', .017, 1.88, knee + .14, .014, sk, .02, front=(.018, .070), vent=hip - .04, frames=34, stiff=18, bend=1.4, gap=.007, waistpin=hip + .07); cuffs(b, V, F, 'cloth2', 1.66); patch(b, V, F, [((0, 0, b.J['upperarm_l'][2] - .06), (0, 0, -1), None)] + b.sleeve(.34), 'cloth2', .0035)
     B = belt(b, 'leather2', 'metal', hip + .07, .046, bags=((-1.2, (.085, .10, .045)), (2.4, (.11, .09, .05)))); lantern(b, B, 1.45); kneewraps(b); laces(b); baldric(b, 'leather2', 'metal', 1, .036); scarf(b, 'scarf', 2, .025, .26); gloves(b, 'leather2'); hair(b, 'swept', 6)
 
 

@@ -95,9 +95,9 @@ Shader "NeonSyndicate/Look Gun"
                 }
                 else if (k == 5)
                 {
-                    float band = frac(p.z * 27.0 + abs(p.x) * 9.0 + mid.r * 0.16), edge = smoothstep(0.86, 0.99, band), lip = smoothstep(0.0, 0.10, band); float2 a = Cells(p * 34.0 + mid.rgb * 0.4); float crack = (1.0 - smoothstep(0.02, 0.09, a.x)) * saturate(big.b * 1.6 + 0.35);
+                    float band = frac(p.z * 27.0 + abs(p.x) * 9.0 + mid.r * 0.16), edge = smoothstep(0.93, 0.995, band), lip = smoothstep(0.0, 0.10, band); float2 a = Cells(p * 34.0 + mid.rgb * 0.4); float crack = (1.0 - smoothstep(0.01, 0.045, a.x)) * saturate(big.b * 1.6 + 0.15);
                     float hot = saturate(max(edge, crack)); col = float3(0.012, 0.011, 0.013) * (1.0 + mid.g * 0.4); smooth = lerp(0.90, 0.40, hot); high = -hot * 0.0012 + (1.0 - lip) * 0.0005 + LookN(p * 30.0).r * 0.0003; ao = 1.0 - hot * 0.3;
-                    seam = lerp(float3(1.0, 0.085, 0.015), _SeamColor.rgb, 0.35) * hot * hot * (1.5 + 0.7 * sin(_Time.y * 2.1 + p.z * 22.0));
+                    seam = lerp(float3(1.0, 0.085, 0.015), _SeamColor.rgb, 0.12) * hot * hot * (1.5 + 0.7 * sin(_Time.y * 2.1 + p.z * 22.0));
                 }
                 else if (k == 6)
                 {

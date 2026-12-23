@@ -165,6 +165,18 @@ check_visual_rebirth_04a_syntax, check_unity_metadata_04c, test_art_drop_04oh, t
 
 Order: townspeople, crystals, pets, creatures and bosses, guns, gear, powers, enemies, arm weapons (renders only).
 
+| Group | State | Pictures in Builds/Look | Biggest differences that are left |
+|---|---|---|---|
+| Townspeople (40) | 14 new heads, hair, beards, new clothes with shirts, belts, scarves, laced boots. 3 Unity rounds | before: REF/before_men_*, before_women_*; after: REF/r3_men_*, r3_women_* | fair faces a little pale and evenly lit; torn edge at the hood collar; long beard stringy; children and drivers still old |
+| Crystals (1) | Four clearly different families. 3 rounds | before: BEFORE_AFTER; after: REF/r3_crystals_day, r3_crystals_night | Glass is milky, not clear; Void lighter at night; Ember faces too smooth |
+| Pets (5 to 10) | Glint, Hob, Skein, each in four growth steps. 3 rounds | before: REF_BEFORE/ZOO; after: REF/r4_pet_*, r5_pet_* | Glint's scales still coarse; no lightning inside Skein's wings; crystal heart colours (6, 8, 10) not made |
+| Creatures, bosses (14 to 19) | 27 of 28 seen in Unity, new bodies on all. 2 rounds | before: REF_BEFORE/ZOO; after: ZOO | furnace caster, sentinel and repair construct carry old plain machine parts; dune wyrm not photographed above ground |
+| Guns (32 to 38) | Maker surfaces and rarity crystals on the shapes used in play. 2 rounds | before: GRIP; after: REF/r5_play_makers, r5_play_shapes, r5_play_rarity | the six held shapes themselves are unchanged; Veyra has no loose shards in the hand |
+| Gear (20 to 25) | Better gear grows crystals on Malik's shoulders, back and bracers. 2 rounds | after: REF/r3_malik_mythic_* | the nine named sets and the gadgets are not modelled |
+| Powers (2 to 4) | Four bursts break out of the street. 2 rounds | after: REF/r3_bursts | the six fusions (3) do not exist in this branch of the game |
+| Enemies (39) | One crystal family and metal per crew. 2 rounds | after: REF/r3_crews, r3_crews_near | all crews share the same helmet and coat shape |
+| Arm weapons (26 to 31) | Blender renders only, not in the game | ARM_WEAPONS | some white glare on Void and Glass |
+
 ## Hours worked
 
-6.7 at 21:42
+6.7 at 21:42, reference pass after that until 01:00 (the PC slept from 23:07 to 23:52)

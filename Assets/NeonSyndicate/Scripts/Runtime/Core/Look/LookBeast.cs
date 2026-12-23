@@ -32,12 +32,16 @@ namespace NeonSyndicate
 
         private static readonly Dictionary<string, Beast> All = new Dictionary<string, Beast>(StringComparer.Ordinal);
         private static Material _drake;
+        private static Material _glint;
+        private static Material _skein;
         private static bool _maps;
 
         public static void ResetStatics()
         {
             All.Clear();
             _drake = null;
+            _glint = null;
+            _skein = null;
             _maps = false;
         }
 
@@ -78,6 +82,25 @@ namespace NeonSyndicate
             return _drake;
         }
 
+        /// <summary>Two companions wear colours of their own: Glint is pearl white with clear crystal, Skein silver blue with pale wings.</summary>
+        public static Material Pet(string mesh, Material old)
+        {
+            if (!LookMats.On || mesh == null) return old;
+            if (mesh.StartsWith("Look pet_quartz_guide", StringComparison.Ordinal))
+                return _glint != null ? _glint : _glint = Own("Look glint", Drake(old), new Color(0.84f, 0.91f, 1.0f, 0.94f), new Color(0.90f, 0.80f, 0.83f));
+            if (mesh.StartsWith("Look pet_storm_skimmer", StringComparison.Ordinal))
+                return _skein != null ? _skein : _skein = Own("Look skein", Mats.CharacterMaterial, new Color(0.62f, 0.71f, 0.78f, 0.80f), new Color(0.64f, 0.80f, 0.94f));
+            return old;
+        }
+
+        private static Material Own(string name, Material from, Color hide, Color wing)
+        {
+            Material m = new Material(from) { name = name };
+            m.SetColor("_LookPearl", hide);
+            m.SetColor("_LookWing", wing);
+            return m;
+        }
+
         private static Mesh Build(string key, IList<string> names, Vector3[] at, Vector2Int[] cells, bool grown)
         {
             if (!LookMats.On) return null;
@@ -92,20 +115,28 @@ namespace NeonSyndicate
                 }
                 All[key] = b;
             }
-            if (b == null || b.At.Length != at.Length) return null;
-            for (int i = 0; i < at.Length; i++) if (!string.Equals(b.Names[i], names[i], StringComparison.Ordinal)) return null;
+            if (b == null) return null;
+            int[] to = Match(key, b.Names, names);
+            if (to == null) return null;
             Maps();
 
             // How much bigger this one is, and how far each bone moved.
             float mine = 0f, theirs = 0f;
-            for (int i = 1; i < at.Length; i++)
+            for (int i = 1; i < to.Length; i++)
             {
-                mine += (at[i] - at[0]).magnitude;
+                if (to[i] < 0) continue;
+                mine += (at[to[i]] - at[0]).magnitude;
                 theirs += (b.At[i] - b.At[0]).magnitude;
             }
             float grow = theirs > 1e-4f ? mine / theirs : 1f;
-            Vector3[] move = new Vector3[at.Length];
-            for (int i = 0; i < at.Length; i++) move[i] = at[i] - b.At[i] * grow;
+            // A limb this one does not have is folded away into the core (bone 1).
+            Vector3[] move = new Vector3[to.Length];
+            bool folded = false;
+            for (int i = 0; i < to.Length; i++)
+            {
+                move[i] = at[to[i] < 0 ? 1 : to[i]] - b.At[i] * grow;
+                folded |= to[i] != i;
+            }
 
             int n = b.P.Length;
             Vector3[] p = new Vector3[n];
@@ -128,10 +159,40 @@ namespace NeonSyndicate
             mesh.SetUVs(2, rest);
             mesh.SetUVs(3, b.N);
             mesh.SetColors(b.Shade);
-            mesh.boneWeights = b.W;
+            mesh.boneWeights = folded ? Moved(b.W, to) : b.W;
             mesh.SetTriangles(grown ? b.T : b.Calm, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>
+        /// The live bone of every bone in the file. Creatures must match exactly; only the shades differ among themselves, in how many
+        /// tendrils they trail (-1: this one has fewer). Null when the skeletons do not belong together.
+        /// </summary>
+        internal static int[] Match(string key, IList<string> file, IList<string> live)
+        {
+            int[] to = new int[file.Count];
+            bool same = file.Count == live.Count;
+            for (int i = 0; i < to.Length; i++)
+            {
+                to[i] = i < live.Count && string.Equals(file[i], live[i], StringComparison.Ordinal) ? i : live.IndexOf(file[i]);
+                same &= to[i] == i;
+            }
+            if (same) return to;
+            return key == "hollow_shade" && live.Count > 1 && to[0] == 0 && to[1] == 1 ? to : null;
+        }
+
+        private static BoneWeight[] Moved(BoneWeight[] from, int[] to)
+        {
+            BoneWeight[] w = (BoneWeight[])from.Clone();
+            for (int i = 0; i < w.Length; i++)
+            {
+                w[i].boneIndex0 = Mathf.Max(1, to[w[i].boneIndex0]);
+                w[i].boneIndex1 = Mathf.Max(1, to[w[i].boneIndex1]);
+                w[i].boneIndex2 = Mathf.Max(1, to[w[i].boneIndex2]);
+                w[i].boneIndex3 = Mathf.Max(1, to[w[i].boneIndex3]);
+            }
+            return w;
         }
 
         /// <summary>Scanned rock, rusty iron and leather for the hides, shared by every creature.</summary>

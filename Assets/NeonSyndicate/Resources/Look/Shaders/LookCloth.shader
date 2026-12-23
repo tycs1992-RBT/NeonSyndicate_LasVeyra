@@ -151,21 +151,21 @@ Shader "NeonSyndicate/Look Cloth"
                         const float d = 0.020;
                         float h0 = Crease(cp);
                         float3 g = float3(Crease(cp + float3(d, 0, 0)), Crease(cp + float3(0, d, 0)), Crease(cp + float3(0, 0, d))) - h0;
-                        r0 = normalize(r0 - (g - n0 * dot(g, n0)) * (kind == 1 ? 1.0 : 1.7));
-                        col *= lerp(0.80, 1.10, h0);
+                        r0 = normalize(r0 - (g - n0 * dot(g, n0)) * (kind == 1 ? 0.55 : 1.0));
+                        col *= lerp(1.03, 0.80, h0 * h0);
                         float2 u = (w.x > 0.5 ? i.p0.zy : w.y > 0.5 ? i.p0.xz : i.p0.xy);
                         if (kind == 0)
                         {
-                            float pitch = 0.0020 + set.x * 0.0045, seen = saturate(1.55 - px / (pitch * 0.42));
+                            float pitch = 0.0013 + set.x * 0.0018, seen = saturate(pitch / (px * 4.0) - 0.9);
                             float2 q = u * 6.2831853 / pitch, o = sin(q);
                             float over = step(0.0, sin(q.x * 0.5) * sin(q.y * 0.5)), thread = lerp(o.x, o.y, over) * 0.5 + 0.5;
-                            float slub = LookN(float3(u.x * 2.4, u.y * 26.0, 0.37 + own)).r + LookN(float3(u.x * 26.0, u.y * 2.4, 0.71 + own)).g;
-                            col *= lerp(1.0, 0.66 + 0.56 * thread, seen) * (1.0 + 0.16 * slub);
+                            float slub = (LookN(float3(u.x * 5.0, u.y * 95.0, 0.37 + own)).r + LookN(float3(u.x * 95.0, u.y * 5.0, 0.71 + own)).g) * saturate(1.4 - px / 0.0012);
+                            col *= lerp(1.0, 0.66 + 0.56 * thread, seen) * (1.0 + 0.07 * slub);
                             float2 tilt = float2(cos(q.x) * (1.0 - over), cos(q.y) * over) * 0.34 * seen;
                             r0 = normalize(r0 + (w.x > 0.5 ? float3(0, tilt.y, tilt.x) : w.y > 0.5 ? float3(tilt.x, 0, tilt.y) : float3(tilt.x, tilt.y, 0)));
                             smooth *= 0.85;
                         }
-                        float rub = saturate(edge * 1.5 + saturate(h0 * 1.6 - 1.05) * 0.5) * saturate(0.45 + 0.7 * fine.b);
+                        float rub = saturate(edge * 1.5) * saturate(0.45 + 0.7 * fine.b);
                         col = lerp(col, dot(col, float3(0.3, 0.59, 0.11)) * float3(1.55, 1.48, 1.38) + 0.012, rub * (kind == 1 ? 0.42 : 0.30));
                         float grime = saturate(1.05 - i.c.a * 1.25) * saturate(0.62 + 0.55 * big.g + 0.3 * fine.r) + saturate(big.b * 1.5 - 0.62) * 0.6;
                         col = lerp(col, col * float3(0.56, 0.47, 0.38), saturate(grime) * 0.62);
