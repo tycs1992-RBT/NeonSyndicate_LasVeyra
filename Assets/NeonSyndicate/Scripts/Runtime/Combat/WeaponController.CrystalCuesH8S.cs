@@ -82,11 +82,11 @@ namespace NeonSyndicate
             float heat = _crHeat.HeatOf(key);
             bool venting = _crHeat.IsVenting(key);
             bool beam = b == CrystalBehavior.PrismThread;
-            float next = FocusHeatRulesH8S.NextHeat(beam, (_crCharging || _crArmed) && _crChargeReady, p.Heat, p.ChargedHeat);
+            float next = FocusHeatRulesH8S.NextHeat(beam, (_crCharging || _crArmed) && _crChargeReady, GunHeat(d, p, false), GunHeat(d, p, true));
             HeatBandH8S band = FocusHeatRulesH8S.Band(heat, venting, next);
             _ventLeftH8S = venting ? _crHeat.VentLeftOf(key) : 0f;
             _shotsLeftH8S = beam ? -1 : FocusHeatRulesH8S.ShotsLeft(heat, next);
-            _beamLeftH8S = beam ? FocusHeatRulesH8S.BeamSecondsLeft(heat, p.Heat) : -1f;
+            _beamLeftH8S = beam ? FocusHeatRulesH8S.BeamSecondsLeft(heat, d.HeatPerShot > 0f ? d.HeatPerShot / CrystalFocusDb.BeamTick : p.Heat) : -1f;
             if (key != _heatUidH8S)
             {
                 // A different focus in hand: take its band as it is, without sounding a crossing it never made.

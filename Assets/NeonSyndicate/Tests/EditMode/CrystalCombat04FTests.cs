@@ -102,9 +102,9 @@ namespace NeonSyndicate.Tests
                 LootArmory.CardStats card = LootArmory.StatsOf(g);
                 Assert.IsTrue(card.Focus && card.Heat);
                 bool beam = WeaponController.BehaviorOf(d) == CrystalBehavior.PrismThread;
-                Assert.AreEqual(beam ? d.Damage / CrystalFocusDb.BeamTick : d.Damage, card.Damage);
+                Assert.AreEqual(beam ? d.ShotDamage / CrystalFocusDb.BeamTick : d.ShotDamage * d.Pellets, card.Damage);
                 Assert.Greater(card.SustainedDps, 0f);
-                Assert.AreEqual(CrystalFocusDb.Get(WeaponController.BehaviorOf(d)).Range, card.Range);
+                Assert.AreEqual(d.Range, card.Range);
             }
         }
         [Test] public void BufferedCrystalCombosRespectWeaponRecoveryAndStayFinite()

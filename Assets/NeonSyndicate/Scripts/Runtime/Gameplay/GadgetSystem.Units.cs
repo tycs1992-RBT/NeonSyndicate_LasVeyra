@@ -117,7 +117,10 @@ namespace NeonSyndicate
             DamageInfo info = DamageInfo.Make(amount, at, at - from, p.gameObject, type);
             info.Poise = poise;
             info.Force = type == DamageType.Explosion ? 6f : 0.8f;
+            // A turret fires on its own: only the blasts of what the player threw show a hit marker.
+            HitMarks.Mute(type != DamageType.Explosion);
             t.Health.TakeDamage(info);
+            HitMarks.Mute(false);
         }
 
         public bool AnyUnitActive

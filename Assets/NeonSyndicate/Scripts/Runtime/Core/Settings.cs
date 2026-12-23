@@ -43,6 +43,15 @@ namespace NeonSyndicate
         public static float PadLookSpeed = 210f;
         public static bool PadInvertY;
         public static bool AimAssist = true;
+        /// <summary>Aim help for the controller: Off, Light or Strong (an old "aim assist on" becomes Strong, "off" stays Off).</summary>
+        public static AimHelpLevel AimHelp = AimHelpLevel.Strong;
+
+        /// <summary>The settings button: Strong, Off, Light, Strong.</summary>
+        public static void CycleAimHelp()
+        {
+            AimHelp = AimHelpRules.Next(AimHelp);
+            AimAssist = AimHelp != AimHelpLevel.Off;
+        }
         public static bool FilmGrain = true;
         public static bool AmbientOcclusion = true;
         public static bool MotionBlur = true;
@@ -51,6 +60,8 @@ namespace NeonSyndicate
         public static float Brightness;
         /// <summary>Floating damage numbers over enemies the player hits (DamageNumbers).</summary>
         public static bool DamageNumbers = true;
+        /// <summary>Small diamonds on open weak points while aiming.</summary>
+        public static bool WeakPointMarks = true;
         // Phase 1 lighting (Docs/VisualUpgrade/PHASE1_LIGHTING.md). Each is an off switch; the presets gate the cost.
         /// <summary>The sun's colour and strength from the atmosphere model (off: the hand-tuned warm and noon colours).</summary>
         public static bool PhysicalSun = true;
@@ -112,12 +123,14 @@ namespace NeonSyndicate
             PadLookSpeed = PlayerPrefs.GetFloat(Prefix + "padlook", 210f);
             PadInvertY = PlayerPrefs.GetInt(Prefix + "padinvy", 0) == 1;
             AimAssist = PlayerPrefs.GetInt(Prefix + "assist", 1) == 1;
+            AimHelp = AimHelpRules.Level(PlayerPrefs.GetInt(Prefix + "aimhelp", (int)AimHelpRules.FromOld(AimAssist)));
             FilmGrain = PlayerPrefs.GetInt(Prefix + "grain", 1) == 1;
             AmbientOcclusion = PlayerPrefs.GetInt(Prefix + "ao", 1) == 1;
             MotionBlur = PlayerPrefs.GetInt(Prefix + "mblur2", 0) == 1; // Look Revamp: off unless the player asks for it
             AutoExposure = PlayerPrefs.GetInt(Prefix + "autoexp", 1) == 1;
             Brightness = PlayerPrefs.GetFloat(Prefix + "bright", 0f);
             DamageNumbers = PlayerPrefs.GetInt(Prefix + "dmgnum", 1) == 1;
+            WeakPointMarks = PlayerPrefs.GetInt(Prefix + "weakpoints", 1) == 1;
             PhysicalSun = PlayerPrefs.GetInt(Prefix + "physun", 1) == 1;
             ProceduralSky = PlayerPrefs.GetInt(Prefix + "procsky", 1) == 1;
             SkyAmbient = PlayerPrefs.GetInt(Prefix + "skyamb", 1) == 1;
@@ -160,12 +173,14 @@ namespace NeonSyndicate
             PlayerPrefs.SetFloat(Prefix + "padlook", PadLookSpeed);
             PlayerPrefs.SetInt(Prefix + "padinvy", PadInvertY ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "assist", AimAssist ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "aimhelp", (int)AimHelp);
             PlayerPrefs.SetInt(Prefix + "grain", FilmGrain ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "ao", AmbientOcclusion ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "mblur2", MotionBlur ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "autoexp", AutoExposure ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "bright", Brightness);
             PlayerPrefs.SetInt(Prefix + "dmgnum", DamageNumbers ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "weakpoints", WeakPointMarks ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "physun", PhysicalSun ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "procsky", ProceduralSky ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "skyamb", SkyAmbient ? 1 : 0);

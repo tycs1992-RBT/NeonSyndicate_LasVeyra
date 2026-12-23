@@ -33,7 +33,8 @@ namespace NeonSyndicate
                 if (spec.SkillMul < 0f) spec.SkillMul = ProgressionHooks.GunMultiplier((point - MuzzlePosition).magnitude);
                 skill = spec.SkillMul;
             }
-            float a = amount * DamageScale * skill * LootCombat.ElementVsTarget(body, spec.Element);
+            float a = amount * DamageScale * GunDamageFeel * skill * LootCombat.ElementVsTarget(body, spec.Element);
+            if (IsPlayer) a *= GunShare(spec, body);
             bool crit = spec.Crit && body != null;
             if (crit) a *= spec.CritMultiplier;
             DamageInfo info = DamageInfo.Make(a, point, dir, gameObject, type);
@@ -46,7 +47,7 @@ namespace NeonSyndicate
             target.TakeDamage(info);
             float dealt = ch != null ? ch.LastApplied : a;
             killed = wasAlive && !target.IsAlive;
-            if (IsPlayer && Game.Hud != null && CrystalShowsHitMarker(target)) Game.Hud.HitMarker(killed);
+            if (IsPlayer && CrystalShowsHitMarker(target)) HitMarks.OnStrike(ch, killed);
             if (crit && IsPlayer && Game.Hud != null && Time.unscaledTime - _critTextAt > 0.45f)
             {
                 _critTextAt = Time.unscaledTime;
@@ -218,7 +219,7 @@ namespace NeonSyndicate
             if (h != null) return h.Plates != null ? h.Plates.SurfaceAt(point, h.Surface) : h.Surface;
             int layer = col.gameObject.layer;
             if (layer == Layers.Vehicles || layer == Layers.Debris) return ImpactSurface.Metal;
-            return ImpactSurface.Concrete;
+            return GunMarks.SurfaceAt(col, point);
         }
 
         /// <summary>Stone, armour, an exposed weak point, crystal or flesh: the impact family for sounds.</summary>

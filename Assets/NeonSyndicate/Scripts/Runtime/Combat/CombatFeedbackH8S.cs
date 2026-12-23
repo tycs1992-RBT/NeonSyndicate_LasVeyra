@@ -42,6 +42,7 @@ namespace NeonSyndicate
         /// </summary>
         public static void OnPlayerHit(CharacterBase target, DamageInfo info, float health, float armor, bool burst)
         {
+            HitMarks.OnPlayerHit(target, info, health, armor, burst);
             if (target == null || target.Health == null) return;
             MeleeImpact.OnHit(target, info, burst);
             if (!IsFoe(target)) return;
@@ -51,8 +52,11 @@ namespace NeonSyndicate
             float share = (Mathf.Max(0f, health) + Mathf.Max(0f, armor)) / Mathf.Max(1f, target.Health.MaxHealth);
             bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             // A companion's or fused vehicle's hit is credited to the player but never freezes the player's world.
-            float stop = info.Origin == DamageOrigin.Player
-                ? HitWeightRulesH8S.HitStop(info.Type, burst, share, info.Crit || info.Headshot, tier, reduced, now - _lastStopAt) : 0f;
+            // Gun feel: guns only pause for a heavy single shot that kills or finds a weak point.
+            bool gun = info.WeaponId >= 0 && info.Focus04N != CrystalBehavior.None && info.Type != DamageType.Melee;
+            float stop = info.Origin != DamageOrigin.Player ? 0f
+                : gun ? GunFeelRules.HitPause(info.Focus04N, killed, info.Headshot, tier == KillTierH8S.Boss, reduced, now - _lastStopAt)
+                : HitWeightRulesH8S.HitStop(info.Type, burst, share, info.Crit || info.Headshot, tier, reduced, now - _lastStopAt);
             if (stop > 0f)
             {
                 _lastStopAt = now;

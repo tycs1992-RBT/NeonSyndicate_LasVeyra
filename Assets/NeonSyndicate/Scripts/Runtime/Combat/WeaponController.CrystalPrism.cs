@@ -60,7 +60,7 @@ namespace NeonSyndicate
             }
             if (!CrystalChargeReady(CrystalBehavior.PrismThread, false, target)) { StopBeam("charge"); return false; }
             bool aimed = Game.Player != null && Game.Player.AimingDownSights;
-            Vector3 want = CrystalAimDir(muzzle, target);
+            Vector3 want = GunBeamDir(muzzle, target);
             if (!_crBeamOn)
             {
                 _crBeamOn = true;
@@ -115,7 +115,8 @@ namespace NeonSyndicate
             CrystalBeamVisual v = CrystalBeamFor(CrystalBehavior.PrismThread);
             float ramp = _crBeam.RampProgress;
             if (n < 0 || v == null) { StopBeam("path or visual unavailable"); return false; }
-            if (v != null) v.Show(muzzle, end, aimed ? 0.05f : 0.09f, 0.75f + 0.25f * ramp + (aimed ? 0.15f : 0f));
+            if (v != null) v.Show(muzzle, end, aimed ? 0.06f : 0.1f, 0.75f + 0.25f * ramp + (aimed ? 0.15f : 0f));
+            GunFlash.OnBeam(this, muzzle, end - muzzle, ramp);
             if (tgt == null)
             {
                 _crBeam.BreakContact();
@@ -141,10 +142,10 @@ namespace NeonSyndicate
                     bool fx = Time.time - _crBeamImpactAt > 0.2f;
                     if (fx) _crBeamImpactAt = Time.time;
                     bool killed;
-                    dealt = CrystalStrike(spec, tgt, tgtCol, end, tgtNormal, _crBeamDir, d.Damage * mul, DamageType.Bullet, 0.3f, proc, fx, out killed);
+                    dealt = CrystalStrike(spec, tgt, tgtCol, end, tgtNormal, _crBeamDir, d.ShotDamage * mul, DamageType.Bullet, 0.3f, proc, fx, out killed);
                     _crBeamSkill = spec.SkillMul;
                 }
-                float heat = d.HeatPerShot;
+                float heat = d.HeatPerShot * GunHeatFeel;
                 _crBeam.Record(dealt, heat, id != 0);
                 if (_crHeat.Add(key, heat, p.VentSeconds))
                 {
@@ -188,6 +189,7 @@ namespace NeonSyndicate
                 try { _crBeams[i] = CrystalFocusModels.CreateBeam(b, transform); }
                 catch (System.Exception e) { Log.Exception("Crystal beam visual", e); }
             }
+            if (_crBeams[i] != null) _crBeams[i].Tint = Current != null ? Current.Element : Element.None;
             return _crBeams[i];
         }
 

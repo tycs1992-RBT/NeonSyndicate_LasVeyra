@@ -15,6 +15,9 @@ namespace NeonSyndicate
     public class CrystalBeamVisual : MonoBehaviour
     {
         public CrystalBehavior Behavior;
+        /// <summary>The element the beam is coloured by (None: the crystal's own colour).</summary>
+        public Element Tint;
+        private Element _tintFor;
 
         /// <summary>Seconds a Mirrorwake pulse takes to fade after its last Show.</summary>
         public const float PulseFade = 0.25f;
@@ -118,7 +121,7 @@ namespace NeonSyndicate
             float fade = Behavior == CrystalBehavior.Mirrorwake ? 1f - Mathf.Clamp01(_age / PulseFade) : 1f;
             float k = _intensity * fade;
             float shimmer = 1f + 0.12f * Mathf.Sin(_t * 23f) + 0.06f * Mathf.Sin(_t * 41f);
-            float coreW = Mathf.Max(0.012f, _width * 0.42f) * (Behavior == CrystalBehavior.Mirrorwake ? Mathf.Lerp(0.5f, 1.3f, fade) : 1f);
+            float coreW = Mathf.Max(0.016f, _width * 0.5f) * (Behavior == CrystalBehavior.Mirrorwake ? Mathf.Lerp(0.5f, 1.3f, fade) : 1f);
             float sleeveW = Mathf.Max(0.04f, _width * 1.9f) * shimmer;
             Color coreC = new Color(1f, 1f, 1f, Mathf.Clamp01(0.95f * k));
             Color sleeveC = new Color(1f, 1f, 1f, Mathf.Clamp01(0.32f * k));
@@ -164,12 +167,13 @@ namespace NeonSyndicate
         /// <summary>Builds the lines and glow cards the first time (or again if the family changed).</summary>
         private void Ensure()
         {
-            if (_built && _builtFor == Behavior) return;
+            if (_built && _builtFor == Behavior && _tintFor == Tint) return;
             if (_built) Teardown();
             _builtFor = Behavior;
-            Material core = CrystalFocusModels.BeamMaterial(Behavior, true);
-            Material sleeve = CrystalFocusModels.BeamMaterial(Behavior, false);
-            Material glow = CrystalFocusModels.BeamGlowMaterial(Behavior);
+            _tintFor = Tint;
+            Material core = LookGunTint.BeamMaterial(Behavior, Tint, true);
+            Material sleeve = LookGunTint.BeamMaterial(Behavior, Tint, false);
+            Material glow = LookGunTint.BeamGlow(Behavior, Tint);
             _sleeveA = NewLine("Sleeve A", sleeve);
             _coreA = NewLine("Core A", core);
             _sleeveB = NewLine("Sleeve B", sleeve);

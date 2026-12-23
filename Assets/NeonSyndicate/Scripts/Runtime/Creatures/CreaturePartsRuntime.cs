@@ -184,6 +184,7 @@ namespace NeonSyndicate
             if (partDamage <= 0f) return amount;
             int part = PartAt(info.Point);
             if (part >= 0 && Book.Damage(part, partDamage)) Break(part, info);
+            else if (part >= 0) PlateShatter.OnPart(_pieces[part], Book.Hp(part), Book.Max(part), Owner != null && Owner.Health != null ? Owner.Health.SurfaceTint : Color.cyan, info);
             return amount;
         }
 
@@ -239,9 +240,10 @@ namespace NeonSyndicate
             PartDef def = Book.Defs[i];
             Vector3 at = PartCenter(i);
             List<GameObject> pcs = _pieces[i];
-            for (int k = 0; k < pcs.Count; k++) if (pcs[k] != null) ArmorPlates.Fling(pcs[k], info.Direction);
-            pcs.Clear();
             Color tint = Owner != null && Owner.Health != null ? Owner.Health.SurfaceTint : Color.cyan;
+            if (info.FromPlayer) HitMarks.NoteBroken();
+            for (int k = 0; k < pcs.Count; k++) if (pcs[k] != null && !PlateShatter.Break(pcs[k], info, tint)) ArmorPlates.Fling(pcs[k], info.Direction);
+            pcs.Clear();
             float size = _beast != null ? _beast.Size : (_npc != null && _npc.Rig != null ? _npc.Rig.Scale : 1f);
             if (Game.Fx != null)
             {

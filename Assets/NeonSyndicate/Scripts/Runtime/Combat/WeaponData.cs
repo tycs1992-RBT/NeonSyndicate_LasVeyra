@@ -119,6 +119,11 @@ namespace NeonSyndicate
         public float HeatPerShot;
         /// <summary>Bit per LootTrait the gun carries.</summary>
         public int TraitMask;
+        /// <summary>Times Damage when the player fires a gun of the fixed arsenal (GunActionRules). Everyone else fires Damage.</summary>
+        public float GunScale = 1f;
+
+        /// <summary>The damage of one shot (one shard, one tick of the beam) in the player's hands.</summary>
+        public float ShotDamage { get { return Damage * GunScale; } }
 
         public bool HasTrait(LootTrait t) { return (TraitMask & (1 << (int)t)) != 0; }
         public bool IsLoot { get { return Loot != null; } }

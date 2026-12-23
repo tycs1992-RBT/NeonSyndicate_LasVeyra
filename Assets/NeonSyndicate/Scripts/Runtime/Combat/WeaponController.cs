@@ -155,6 +155,8 @@ namespace NeonSyndicate
         public float CurrentSpread(bool aiming, float moveSpeed, bool crouched)
         {
             WeaponDef d = Current;
+            // Gun feel: the player's crystal guns have one honest spread per maker and kind (WeaponController.GunFeel).
+            if (IsPlayer && BehaviorOf(d) != CrystalBehavior.None) return GunSpread(d, aiming, moveSpeed, crouched);
             float s = aiming ? d.SpreadAim : d.SpreadHip;
             s += Mathf.Clamp01(moveSpeed / 6f) * (aiming ? 1.2f : 2f);
             if (crouched) s *= 0.7f;
@@ -477,7 +479,7 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             _cooldown -= dt;
             WeaponDef d = Current;
-            Bloom = Mathf.MoveTowards(Bloom, 0f, dt * 4f * (d.IsLoot ? d.Handling : 1f));
+            Bloom = Mathf.MoveTowards(Bloom, 0f, dt * GunBloomClose(d));
             // A crystal focus owns its heat by item uid; the legacy caster cooling must not run on top of it.
             if (!CrystalUpdate(d, dt)) UpdateLoot(d, dt);
             if (d.Fire == FireKind.Spin && !_spinHeld) SpinUp = Mathf.MoveTowards(SpinUp, 0f, dt / 1.2f);

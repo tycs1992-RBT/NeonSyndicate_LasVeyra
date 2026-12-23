@@ -60,12 +60,12 @@ namespace NeonSyndicate
                 _cooldown = Mathf.Max(_cooldown, 0.15f);
                 return false;
             }
-            Vector3 dir = CrystalAimDir(muzzle, target);
+            Vector3 dir = GunShotDir(CrystalBehavior.Sunderheart, muzzle, target);
             if (!CrystalChargeReady(CrystalBehavior.Sunderheart, concentrated, target)) return false;
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.Sunderheart, d);
             if (spec == null) return false;
             spec.Concentrated = concentrated;
-            spec.Damage = d.Damage * (concentrated ? CrystalShotRules.ConcentratedCentreScale : 1f);
+            spec.Damage = d.ShotDamage * (concentrated ? CrystalShotRules.ConcentratedCentreScale : 1f);
             spec.Secondary = CrystalSecondary(d, p);
             spec.Radius = CrystalShotRules.RuptureRadius(concentrated, p.Radius);
             spec.Crit = CrystalCritRoll(d);
@@ -78,7 +78,7 @@ namespace NeonSyndicate
                 return false;
             }
             _cooldown = d.Interval;
-            CrystalAfterShot(d, CrystalBehavior.Sunderheart, muzzle, dir, concentrated ? p.ChargedHeat : p.Heat, target, 90f);
+            CrystalAfterShot(d, CrystalBehavior.Sunderheart, muzzle, dir, GunHeat(d, p, concentrated), target, 90f);
             if (Game.Cam != null) Game.Cam.Shake(concentrated ? 0.1f : 0.05f);
             return true;
         }

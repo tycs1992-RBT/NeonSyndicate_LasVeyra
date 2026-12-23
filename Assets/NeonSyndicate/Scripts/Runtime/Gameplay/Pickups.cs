@@ -178,9 +178,12 @@ namespace NeonSyndicate
 
         private static void AddGlow(Pickup p, Color c)
         {
+            // A soft halo: with the new look's bloom the full strength covered the enemies standing behind it.
+            bool look = LookMats.On;
+            if (look) c.a *= 0.16f;
             GameObject g = Shapes.MeshObject("Glow", Shapes.QuadMesh, new[] { Mats.Glow(c) }, p.transform, false);
             g.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-            g.transform.localScale = new Vector3(1.4f, 1.4f, 1f);
+            g.transform.localScale = Vector3.one * (look ? 0.95f : 1.4f);
             g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             p.Glow = g.transform;
         }

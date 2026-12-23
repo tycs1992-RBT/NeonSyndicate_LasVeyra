@@ -10,6 +10,9 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class WeaponController
     {
+        private bool _crReadyShown;
+        private int _crReadyTold;
+
         /// <summary>HUD overlay entry point (registered by CrystalShots.Ensure).</summary>
         public static void CrystalDrawHud(float w, float h)
         {
@@ -36,8 +39,15 @@ namespace NeonSyndicate
                 float s = Mathf.Lerp(46f, 30f, k);
                 UIKit.Tex(new Rect(c.x - s * 0.5f, c.y - s * 0.5f, s, s), UIKit.Ring, col);
                 UIKit.Bar(new Rect(c.x - 26f, c.y + 22f, 52f, 4f), k, col, new Color(0f, 0f, 0f, 0.5f));
-                string label = ready ? (_crBehavior == CrystalBehavior.Shardwake ? "FAN READY" : (_crBehavior == CrystalBehavior.Sunderheart ? "CONCENTRATED" : "PULSE READY")) : "CHARGING";
-                UIKit.Text(new Rect(c.x - 120f, c.y + 28f, 240f, 20f), label, 14, col, TextAnchor.MiddleCenter, FontStyle.Bold);
+                // The closing ring and the full bar say it; the word helps only the first few times.
+                if (ready && !_crReadyShown)
+                {
+                    _crReadyShown = true;
+                    _crReadyTold++;
+                }
+                else if (!ready) _crReadyShown = false;
+                if (ready && _crReadyTold <= 4)
+                    UIKit.Text(new Rect(c.x - 120f, c.y + 28f, 240f, 20f), "LET GO", 14, col, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
             if (_crBeamOn && _crBeam != null)
             {
@@ -45,7 +55,7 @@ namespace NeonSyndicate
                 if (ramp > 0.01f)
                 {
                     UIKit.Bar(new Rect(c.x - 26f, c.y + 22f, 52f, 3f), ramp, new Color(1f, 0.85f, 0.45f), new Color(0f, 0f, 0f, 0.5f));
-                    UIKit.Text(new Rect(c.x - 120f, c.y + 27f, 240f, 18f), ramp >= 0.99f ? "FOCUSED x1.25" : "FOCUSING", 13, new Color(1f, 0.85f, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                    if (ramp >= 0.99f) UIKit.Text(new Rect(c.x - 120f, c.y + 27f, 240f, 18f), "x1.25", 13, new Color(1f, 0.85f, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
                 }
                 if (_crBeamBlocked && cam != null)
                 {

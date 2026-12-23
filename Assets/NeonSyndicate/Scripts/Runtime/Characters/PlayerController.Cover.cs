@@ -126,12 +126,12 @@ namespace NeonSyndicate
         /// </summary>
         private bool CoverFire(WeaponDef d, bool held, bool press)
         {
-            if (CoverDashing) return true;
+            if (CoverDashing) return CoverDashFire(d, held, press);
             if (!InCover || CoverPopped || !d.IsGun) return false;
             _blindHold = 0.55f;
             if (_blindUp < CoverRules.BlindRaise) return true;
             if (d.Fire == FireKind.Spin) Weapons.HoldSpin();
-            float spread = CoverRules.BlindSpread(Weapons.CurrentSpread(false, 0f, false));
+            float spread = CoverAimSpread;
             if (Weapons.TryFire(AimPoint, held, press, spread)) _pressBuffer = 0f;
             return true;
         }
@@ -290,20 +290,23 @@ namespace NeonSyndicate
             // Aim to pop out: stand up over low cover, step out at an edge of high cover.
             bool aimInput = canControl && GInput.Aim && d.Fire != FireKind.Melee;
             int peekSide = 0;
+            float leanOut = CoverRules.PeekStep;
+            if (_cs.Height == CoverHeight.Low && aimInput && (peekSide = CoverLean(lateralIn, ref leanOut)) != 0) _peekSide = peekSide;
             if (_cs.Height == CoverHeight.High && aimInput)
             {
                 peekSide = CoverRules.PeekSide(_cs.OpenLeft, _cs.OpenRight, _coverSide);
+                if (peekSide == 0) peekSide = CoverLean(lateralIn, ref leanOut);
                 if (peekSide != 0) _peekSide = peekSide;
                 else _edgeHint = 1.2f;
             }
             _edgeHint -= dt;
-            float wantOff = _cs.Height == CoverHeight.High && aimInput && peekSide != 0 ? CoverRules.PeekStep : 0f;
+            float wantOff = aimInput && peekSide != 0 ? leanOut : 0f;
             _peekOff = Mathf.MoveTowards(_peekOff, wantOff, dt * 4.5f);
             CoverPopped = aimInput;
             _exposed = aimInput && (_cs.Height == CoverHeight.Low || _peekOff > CoverRules.PeekStep * 0.4f);
             Aiming = CoverPopped;
             AimingDownSights = CoverPopped;
-            Crouched = _cs.Height == CoverHeight.Low && !CoverPopped;
+            Crouched = _cs.Height == CoverHeight.Low && (!CoverPopped || peekSide != 0);
 
             // Slide along the cover (never past its ends), or pull away from it to leave.
             float lateral = CoverPopped || Combat.State == PlayerCombat.Phase.Drinking ? 0f : CoverRules.ClampLateral(lateralIn, _cs.OpenLeft, _cs.OpenRight);
@@ -527,7 +530,7 @@ namespace NeonSyndicate
             _yaw = Mathf.MoveTowardsAngle(_yaw, MathUtil.YawOf(dir), 1400f * dt);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
             Combat.Tick(dt, false, Vector3.zero);
-            Aiming = false;
+            Aiming = CoverDashFiring;
             AimingDownSights = false;
             Sprinting = true;
             Anim.Velocity = _vel;

@@ -448,7 +448,7 @@ namespace NeonSyndicate
         /// <summary>The short label over a HUD slot ("1", or "HOLD D-LEFT" on a controller).</summary>
         public static string HudKeyLabel(int slot)
         {
-            if (PadPrompts) return slot == 0 ? "HOLD D-LEFT" : "HOLD D-RIGHT";
+            if (PadPrompts) return slot == 0 ? "HOLD LEFT" : "RIGHT";
             return slot == 0 ? "1" : "2";
         }
 

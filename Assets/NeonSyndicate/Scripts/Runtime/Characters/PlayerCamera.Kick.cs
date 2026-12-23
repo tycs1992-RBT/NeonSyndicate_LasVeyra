@@ -16,7 +16,9 @@ namespace NeonSyndicate
         /// <summary>A fight at arm's length is seen past Malik's shoulder, so the enemy is never hidden behind his back.</summary>
         private void DuelFraming(PlayerController p, bool aim, float dt, ref float dist, ref float shoulder)
         {
-            CharacterBase t = p.Combat == null || aim || p.Aiming ? null : (p.Combat.LockTarget != null ? p.Combat.LockTarget : p.Combat.SoftTarget);
+            // Only for a fight with blades and fists: with a gun in hand the view belongs to the player.
+            bool gun = p.Weapons != null && p.Weapons.Current != null && p.Weapons.Current.IsGun && (p.Combat == null || !p.Combat.OverridesMovement);
+            CharacterBase t = p.Combat == null || gun || aim || p.Aiming ? null : (p.Combat.LockTarget != null ? p.Combat.LockTarget : p.Combat.SoftTarget);
             bool near = t != null && t.BodyRadius < 1.2f && MathUtil.FlatDistance(t.transform.position, p.transform.position) - t.BodyRadius < (_duel > 0.5f ? 5.4f : 4.2f);
             _duel = Mathf.MoveTowards(_duel, near ? 1f : 0f, dt * (near ? 2.6f : 1.2f));
             float k = _duel * _duel * (3f - 2f * _duel);

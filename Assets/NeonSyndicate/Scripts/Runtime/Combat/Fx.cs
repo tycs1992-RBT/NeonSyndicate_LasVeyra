@@ -243,6 +243,7 @@ namespace NeonSyndicate
             // Phase 4 visual pass: a secondary burst by surface, same frame, preset gated (Fx.Polish.cs).
             ImpactPolish(point, normal, surface);
             ImpactLook(point, normal, surface);
+            if (decal && GunMarks.OnImpact(point, normal, surface, hitTransform)) return;
             if (decal && surface != ImpactSurface.Flesh && surface != ImpactSurface.Water && surface != ImpactSurface.Crystal && surface != ImpactSurface.Shadow && hitTransform != null && hitTransform.gameObject.layer == Layers.World && hitTransform.GetComponentInParent<Rigidbody>() == null)
             {
                 Decal(point, normal, Mats.BulletHole, Random.Range(0.12f, 0.18f));
@@ -315,7 +316,7 @@ namespace NeonSyndicate
             ExplosionLook(pos, radius);
             RaycastHit hit;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out hit, 4f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
-                Decal(hit.point, hit.normal, Mats.Scorch, radius * 0.9f);
+                if (!GunMarks.Blast(hit.point, hit.normal, radius)) Decal(hit.point, hit.normal, Mats.Scorch, radius * 0.9f);
         }
 
         public void Smoke(Vector3 pos, Vector3 vel, float size, float darkness)

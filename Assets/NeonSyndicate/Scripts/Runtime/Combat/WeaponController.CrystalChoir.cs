@@ -61,7 +61,7 @@ namespace NeonSyndicate
                 _cooldown = 0.15f;
                 return false;
             }
-            Vector3 aim = CrystalAimDir(muzzle, target);
+            Vector3 aim = GunShotDir(CrystalBehavior.MirageChoir, muzzle, target);
             if (!CrystalChargeReady(CrystalBehavior.MirageChoir, false, target)) return false;
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.MirageChoir, d);
             if (spec == null) return false;
@@ -84,7 +84,7 @@ namespace NeonSyndicate
                 return false;
             }
             _cooldown = d.Interval;
-            CrystalAfterShot(d, CrystalBehavior.MirageChoir, muzzle, aim, p.Heat, target, 60f);
+            CrystalAfterShot(d, CrystalBehavior.MirageChoir, muzzle, aim, GunHeat(d, p, false), target, 60f);
             return true;
         }
 

@@ -795,6 +795,7 @@ namespace NeonSyndicate
                 Settings.ShowFps = Toggle(new Rect(tx, y, 230f, 40f), "Show FPS", Settings.ShowFps); tx += 240f;
                 Settings.ShowSpeedometer = Toggle(new Rect(tx, y, 230f, 40f), "Speedometer", Settings.ShowSpeedometer); tx += 240f;
                 Settings.DamageNumbers = Toggle(new Rect(tx, y, 230f, 40f), "Damage numbers", Settings.DamageNumbers); tx += 240f;
+                Settings.WeakPointMarks = Toggle(new Rect(tx, y, 230f, 40f), "Weak points", Settings.WeakPointMarks); tx += 240f;
             }
             else if (_settingsPage == 1)
             {
@@ -816,7 +817,7 @@ namespace NeonSyndicate
                 float tx = x;
                 Settings.Vibration = Toggle(new Rect(tx, y, 260f, 40f), "Vibration", Settings.Vibration); tx += 270f;
                 Settings.PadInvertY = Toggle(new Rect(tx, y, 260f, 40f), "Invert stick Y", Settings.PadInvertY); tx += 270f;
-                Settings.AimAssist = Toggle(new Rect(tx, y, 260f, 40f), "Aim assist", Settings.AimAssist); tx += 270f;
+                if (UIKit.Button(new Rect(tx, y, 260f, 40f), "Aim help: " + AimHelpRules.Word(Settings.AimHelp), Settings.AimHelp != AimHelpLevel.Off, 20)) Settings.CycleAimHelp(); tx += 270f;
                 y += 56f;
                 string pad = Pad.Connected ? "Controller: " + Pad.DeviceName + " (" + Pad.Family + ")" : "No controller detected. Plug one in or pair it over Bluetooth; it is picked up instantly.";
                 UIKit.Text(new Rect(x, y, r.width - 80f, 60f), pad, 18, Pad.Connected ? UIKit.Cyan : new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);

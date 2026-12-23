@@ -11,19 +11,8 @@ namespace NeonSyndicate
         {
             if (d == null || !d.IsGun) return CrystalBehavior.None;
             if (d.Loot != null) return LootBehavior(d.Loot);
-            switch (d.Id)
-            {
-                case WeaponId.VectorSidearm:
-                case WeaponId.CoilBurst:
-                case WeaponId.MicroSpray: return CrystalBehavior.Shardwake;
-                case WeaponId.BrassHammer:
-                case WeaponId.LongWatch: return CrystalBehavior.Mirrorwake;
-                case WeaponId.GlassShot: return CrystalBehavior.GyreCrescent;
-                case WeaponId.RiotDrum: return CrystalBehavior.MirageChoir;
-                case WeaponId.PulseLauncher:
-                case WeaponId.Hammerhead: return CrystalBehavior.Sunderheart;
-                default: return CrystalBehavior.PrismThread;
-            }
+            CrystalBehavior b = GunActionRules.Crystal(GunActionRules.Of(d));
+            return b != CrystalBehavior.None ? b : CrystalBehavior.PrismThread;
         }
 
         public static CrystalBehavior LootBehavior(LootGun g)
@@ -31,16 +20,7 @@ namespace NeonSyndicate
             if (g == null || RegionalArsenal04OE.IsWeapon(g)) return CrystalBehavior.None;
             CrystalBehavior signature = CrystalFocusDb.BehaviorOfUnique(g.Unique);
             if (signature != CrystalBehavior.None) return signature;
-            switch (g.Archetype)
-            {
-                case LootArchetype.Pistol:
-                case LootArchetype.Smg: return CrystalBehavior.Shardwake;
-                case LootArchetype.HandCannon:
-                case LootArchetype.Sniper: return CrystalBehavior.Mirrorwake;
-                case LootArchetype.Shotgun: return CrystalBehavior.GyreCrescent;
-                case LootArchetype.Launcher: return CrystalBehavior.Sunderheart;
-                default: return CrystalBehavior.PrismThread;
-            }
+            return GunActionRules.Crystal(GunActionRules.Of(g.Archetype));
         }
 
         /// <summary>Converts only the live definition. A signature keeps its exact 04D tuning and identity.</summary>
@@ -53,6 +33,9 @@ namespace NeonSyndicate
             if (p == null) return d;
             if (!signature)
             {
+                GunAction action = GunActionRules.Of(d);
+                float rolledDamage = d.Damage, rolledInterval = d.Interval;
+                int rolledPellets = d.Pellets, rolledClip = d.ClipSize;
                 float oldDps = d.Damage * Mathf.Max(1, d.Pellets) / Mathf.Max(0.15f, d.Interval);
                 // A beam pays one tenth of its per-second budget per admitted grid tick.
                 if (b == CrystalBehavior.PrismThread) d.Damage = Mathf.Clamp(oldDps * 0.065f, 5f, 22f);
@@ -66,7 +49,12 @@ namespace NeonSyndicate
                 d.Hold = b == CrystalBehavior.Shardwake || b == CrystalBehavior.GyreCrescent ? HoldType.Pistol : (b == CrystalBehavior.Sunderheart ? HoldType.Heavy : HoldType.Rifle);
                 d.Fire = b == CrystalBehavior.PrismThread ? FireKind.Auto : FireKind.Semi;
                 d.Recoil = Mathf.Min(d.Recoil, b == CrystalBehavior.Mirrorwake ? 5f : 2.2f);
-                d.Blurb = p.FireLine + " Uses Resonance Charge. Melee and charging stations restore it. Reload vents heat only.";
+                // Every ordinary gun fires with the damage, rate and magazine it rolled (GunActionRules).
+                GunActionRules.Apply(d, action, rolledDamage, rolledInterval, rolledPellets, rolledClip, p);
+                d.Hold = action == GunAction.Rifle || action == GunAction.Scatter ? HoldType.Rifle : d.Hold;
+                if (action == GunAction.Cannon) d.Hold = HoldType.Pistol;
+                d.Blurb = (action != GunAction.None ? GunActionRules.Line(action) : p.FireLine)
+                    + " Uses Resonance Charge. Melee and charging stations restore it. Reload vents heat only.";
             }
             d.Ammo = AmmoType.None;
             d.ClipSize = 0;
@@ -107,6 +95,12 @@ namespace NeonSyndicate
                     case WeaponId.Buzzsaw: d.Name = "Prism Loom"; break;
                 }
             }
+        }
+
+        /// <summary>Charge the next shot of a weapon costs: an ordinary gun pays by its fire rate, a signature focus by its table.</summary>
+        public static float ShotCost(WeaponDef d, CrystalBehavior b, bool charged)
+        {
+            return GunActionRules.Of(d) != GunAction.None ? GunActionRules.Cost(d.Interval, charged) : ShotCost(b, charged);
         }
 
         public static float ShotCost(CrystalBehavior b, bool charged)

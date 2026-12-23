@@ -32,8 +32,10 @@ namespace NeonSyndicate
         internal float CrystalFocusLeft { get { return _crFocusActive ? Mathf.Max(0f, _crFocusUntil - CrystalNow) : 0f; } }
         internal bool CrystalAimOnFocus { get { return _crAimOnFocus; } }
 
-        private bool MirrorTrigger(WeaponDef d, bool held)
+        private bool MirrorTrigger(WeaponDef d, Vector3 target, bool held, bool pressed)
         {
+            // A hand cannon fires at once; only the sniper's pulse has to gather first.
+            if (GunActionRules.Of(d) == GunAction.Cannon) return (pressed || held) && CanAct && MirrorPulse(d, target);
             if (!held) return false;
             CrystalProfile p = CrystalFocusDb.Get(CrystalBehavior.Mirrorwake);
             if (p == null) return false;
@@ -49,7 +51,7 @@ namespace NeonSyndicate
                 _crCharge = 0f;
                 _crChargeReady = false;
             }
-            AdvanceCrystalCharge(CrystalBehavior.Mirrorwake, p.ChargeSeconds);
+            AdvanceCrystalCharge(CrystalBehavior.Mirrorwake, GunActionRules.Of(d) == GunAction.Pulse ? 0.45f : p.ChargeSeconds);
             return false;
         }
 
@@ -82,7 +84,7 @@ namespace NeonSyndicate
                 return false;
             }
             if (!CrystalChargeReady(CrystalBehavior.Mirrorwake, false, target) || CrystalBeamFor(CrystalBehavior.Mirrorwake) == null) return false;
-            Vector3 dir = CrystalAimDir(muzzle, target);
+            Vector3 dir = _crAimOnFocus ? CrystalAimDir(muzzle, target) : GunShotDir(CrystalBehavior.Mirrorwake, muzzle, target);
             CrystalShotSpec spec = CrystalLocalSpec(d, CrystalBehavior.Mirrorwake, CrystalCritRoll(d));
             spec.Secondary = CrystalSecondary(d, p);
             Vector3 end;
@@ -91,8 +93,7 @@ namespace NeonSyndicate
             else
                 end = DirectPulse(spec, muzzle, dir, p);
             _cooldown = d.Interval;
-            CrystalAfterShot(d, CrystalBehavior.Mirrorwake, muzzle, dir, p.Heat, end, 70f);
-            if (Game.Fx != null && CrystalShots.FxBudget()) Game.Fx.Flash(muzzle, new Color(0.75f, 0.85f, 1f), 2f, 4f, 0.08f);
+            CrystalAfterShot(d, CrystalBehavior.Mirrorwake, muzzle, dir, GunHeat(d, p, false), end, 70f);
             return true;
         }
 
@@ -100,8 +101,9 @@ namespace NeonSyndicate
 
         private Vector3 DirectPulse(CrystalShotSpec spec, Vector3 muzzle, Vector3 dir, CrystalProfile p)
         {
-            Vector3 end = muzzle + dir * p.Range;
-            int n = CrystalShots.Query(muzzle, PulseRadius, dir, p.Range, transform, CrystalOwnVehicleBody, IsPlayer);
+            float reach = GunReach(Current, p);
+            Vector3 end = muzzle + dir * reach;
+            int n = CrystalShots.Query(muzzle, PulseRadius, dir, reach, transform, CrystalOwnVehicleBody, IsPlayer);
             if (n < 0)
             {
                 end = muzzle + dir * 0.3f;
@@ -114,7 +116,7 @@ namespace NeonSyndicate
                 if (c.Blocker)
                 {
                     CrystalBlockerImpact(c.Collider, c.Point, c.Normal);
-                    if (CrystalShotRules.CanPlantFocus(c.StaticWorld, c.Distance, false)) PlantFocus(c.Point, c.Normal);
+                    if (GunActionRules.Of(Current) != GunAction.Cannon && CrystalShotRules.CanPlantFocus(c.StaticWorld, c.Distance, false)) PlantFocus(c.Point, c.Normal);
                 }
                 else
                 {

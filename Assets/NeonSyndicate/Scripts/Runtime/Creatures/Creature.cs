@@ -258,7 +258,7 @@ namespace NeonSyndicate
             if (_serpent && _burrowed && _depth > Radius * 0.8f) return false;
             float mult = CreatureBrainLogic.ElementMultiplier(ElementOf(info), _sp != null ? _sp.Weakness : Element.None, _sp != null ? _sp.Resists : Element.None);
             bool crit = false;
-            if (info.Type == DamageType.Bullet || info.Type == DamageType.Power)
+            if (info.Type == DamageType.Bullet || info.Type == DamageType.Power || LookGunBlast.Counts(info))
             {
                 crit = CRig.OnWeakPoint(info.Point, 0.08f);
                 if (crit) mult *= info.Type == DamageType.Bullet ? 2f : 1.5f;

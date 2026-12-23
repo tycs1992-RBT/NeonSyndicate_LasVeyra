@@ -51,8 +51,6 @@ namespace NeonSyndicate
         private string _progressLabel;
         private float _progress;
         private int _progressFrame = -1;
-        private float _hitTime;
-        private bool _hitKill;
         private float _damageAlpha;
         private Vector3 _damageFrom;
         private float _damageDirTime;
@@ -176,9 +174,7 @@ namespace NeonSyndicate
 
         public void HitMarker(bool kill)
         {
-            _hitTime = 0.25f;
-            _hitKill = kill;
-            if (Game.Audio != null) Game.Audio.Play2D(SfxId.Beep, kill ? 0.35f : 0.18f, kill ? 0.8f : 2.2f);
+            HitMarks.Plain(kill);
         }
 
         public void DamageFlash(DamageInfo info)
@@ -234,7 +230,6 @@ namespace NeonSyndicate
             _subTime -= dt;
             _bannerTime -= dt;
             _bigTime -= dt;
-            _hitTime -= dt;
             _damageDirTime -= dt;
             _vehicleTime -= dt;
             _districtTime -= dt;
@@ -511,12 +506,13 @@ namespace NeonSyndicate
             WeaponDef d = p.Weapons.Current;
             bool gun = d.IsGun || d.Fire == FireKind.Throw;
             if (!gun && !p.Aiming) return;
-            if (!p.Aiming && !p.AimingDownSights) return;
+            if (!p.Aiming && !p.AimingDownSights && !p.ShowsCoverAim) return;
             Vector2 c = new Vector2(W * 0.5f, H * 0.5f);
             bool enemy = p.AimTarget != null && (p.AimTarget.IsHostileTo() || (p.AimTarget.Team != null && p.AimTarget.Team.Team == NeonSyndicate.Team.Police));
             Color col = enemy ? new Color(1f, 0.25f, 0.25f) : (p.AimTarget != null ? new Color(1f, 0.85f, 0.4f) : Color.white);
-            float spread = d.IsGun ? p.Weapons.CurrentSpread(p.AimingDownSights, p.FlatVelocity.magnitude, p.Crouched) : 0f;
-            float gap = 4f + spread * 4.5f;
+            float spread = !d.IsGun ? 0f : p.ShowsCoverAim ? p.CoverAimSpread : p.Weapons.CurrentSpread(p.AimingDownSights, p.FlatVelocity.magnitude, p.Crouched);
+            // The gap is the true edge of the spread at this view angle.
+            float gap = 4f + GunFeelRules.ConePixels(spread, H, Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam.fieldOfView : 60f);
             UIKit.Tex(new Rect(c.x - 3f, c.y - 3f, 6f, 6f), UIKit.Circle, col);
             if (d.IsGun)
             {
@@ -524,17 +520,6 @@ namespace NeonSyndicate
                 UIKit.Rect(new Rect(c.x + gap, c.y - 1f, 10f, 2f), col);
                 UIKit.Rect(new Rect(c.x - 1f, c.y - gap - 10f, 2f, 10f), col);
                 UIKit.Rect(new Rect(c.x - 1f, c.y + gap, 2f, 10f), col);
-            }
-            if (_hitTime > 0f)
-            {
-                Color hc = _hitKill ? new Color(1f, 0.2f, 0.2f, Mathf.Clamp01(_hitTime * 4f)) : new Color(1f, 1f, 1f, Mathf.Clamp01(_hitTime * 4f));
-                Matrix4x4 m = GUI.matrix;
-                GUIUtility.RotateAroundPivot(45f, c * UIKit.Scale);
-                UIKit.Rect(new Rect(c.x - 16f, c.y - 1.5f, 10f, 3f), hc);
-                UIKit.Rect(new Rect(c.x + 6f, c.y - 1.5f, 10f, 3f), hc);
-                UIKit.Rect(new Rect(c.x - 1.5f, c.y - 16f, 3f, 10f), hc);
-                UIKit.Rect(new Rect(c.x - 1.5f, c.y + 6f, 3f, 10f), hc);
-                GUI.matrix = m;
             }
             if (p.AimTarget != null && !p.AimTarget.IsDead && enemy)
             {

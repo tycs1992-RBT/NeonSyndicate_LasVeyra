@@ -10,7 +10,7 @@ namespace NeonSyndicate
     /// after a short quiet delay, a forced vent after an overheat, a shorter manual vent on reload, and a Resonance vent
     /// at most once per cooldown per uid so a beam can never burst, vent and burst again on the same contact.
     /// </summary>
-    public sealed class CrystalHeat
+    public sealed partial class CrystalHeat
     {
         /// <summary>The heat state of one focus.</summary>
         public sealed class Entry

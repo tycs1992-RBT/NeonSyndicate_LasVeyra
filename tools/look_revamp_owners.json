@@ -203,6 +203,44 @@
     "Assets/NeonSyndicate/Scripts/Runtime/UI/HudCombat.cs",
     "Docs/CONTROLS.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: shooting: triggers, recoil, reload, hit marks, shooting from cover",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/CrystalSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/CharacterHealth.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController.Cover.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalBeamVisual.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalCombat04F.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalCombatPolicy04F.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalHeat.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalShots.Sim.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalShots.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/DamageNumbers.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.Charge04F.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.Crystal.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalChoir.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalCuesH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalGyre.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalHit.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalHud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalMirror.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalPrism.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalShardwake.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.CrystalSunder.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponController.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponData.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureAbilities.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreaturePartsRuntime.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/GadgetSystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootArmory.Crystal04F.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootArmory.Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Pickups.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/MenuSystem.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CrystalCombat04FTests.cs"
+   ]
   }
  ],
  "new_in": [
@@ -249,7 +287,6 @@
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/*Mission*",
   "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout*",
   "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsLayout*",
-  "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController*",
   "Assets/NeonSyndicate/Scripts/Runtime/AI/*",
   "Assets/NeonSyndicate/Resources/Quests/*",
   "Assets/NeonSyndicate/Resources/Events/*",

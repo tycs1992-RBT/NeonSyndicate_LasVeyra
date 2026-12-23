@@ -21,7 +21,7 @@ Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most
 | Heavy attack (hold to charge) | Hold left mouse | RT (R2) |
 | Guard (tap at the right moment to parry) | Right mouse with fists or a melee weapon | LB (L1) |
 | Aim a gun | Right mouse | LT (L2) |
-| Fire | Left mouse while aiming | RT (R2) |
+| Fire (hold it for submachine guns, rifles and beams; press for pistols, shotguns and hand cannons; hold and let go for sniper rifles) | Left mouse while aiming | RT (R2) |
 | Riposte a staggered or parried enemy | Light attack when RIPOSTE shows | RB (R1) |
 | End a combo: one, two or three light hits, then a heavy one (each count has its own ending) | Click one to three times, then hold | RB (R1) one to three times, then RT (R2) |
 | Counter hit after a parry | Right mouse just before the blow lands, then left mouse | LB (L1) just before the blow lands, then RB (R1) |
@@ -30,7 +30,8 @@ Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most
 | Every special move with its buttons | Pause > MOVES | Pause > MOVES |
 | Lock on, switch target | Middle mouse or Z (mouse movement switches) | R3, then flick the right stick |
 | Drink a Shard Tonic (heal) | Q | X (Square) |
-| Reload | R | Tap D-pad down |
+| Reload (vents the heat of a crystal gun) | R | Tap D-pad down |
+| Perfect reload: press again while the marker is in the gold part of the ring | R | D-pad down |
 | Quick-throw a grenade or fire bottle | G | Hold D-pad down |
 | Next or previous weapon | Mouse wheel | Tap D-pad right or left |
 | Gadget in slot 1 (hold to see where it lands, let go to deploy) | Hold 1, let go | Hold D-pad left, let go |
@@ -61,6 +62,8 @@ Full guide: `Docs/COVER.md`. Walls, parked cars, crates, barriers and low walls 
 | Fire aimed / blind fire (fire without aiming, wide spread, body stays down) | Left mouse | RT (R2) |
 | Round the corner at an open end of the cover | Push toward the end and tap X | Push toward the end and tap A (Cross) |
 | Dash to another cover spot (look at it, a gold marker shows it) | Hold X | Hold A (Cross) |
+| Shoot on the run between two covers | Left mouse during the dash | RT (R2) during the dash |
+| Lean out at the side near the end of low cover | Hold right mouse and A or D | Hold LT (L2) and left stick |
 | Vault over low cover, climb high cover that is low enough | Space | Tap A (Cross) |
 | Leave cover | Tap X, or pull away from it | B (Circle) (rolls out), or pull away from it |
 | Swap the camera shoulder | C | R3 while aiming |
@@ -204,7 +207,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Hide the HUD | F3 | |
 | Screenshot | F12 | |
 
-Controller settings (Pause > Settings > Combat and controller): look speed, invert Y, aim assist, vibration. On DualSense and DualShock pads the light bar shows your health (violet when healthy, pulsing red when low), turns cyan in Third Eye and flashes red and blue while you are wanted.
+Controller settings (Pause > Settings > Combat and controller): look speed, invert Y, aim help (Off, Light, Strong), vibration. On DualSense and DualShock pads the light bar shows your health (violet when healthy, pulsing red when low), turns cyan in Third Eye and flashes red and blue while you are wanted.
 
 ## Quests, contracts and world events
 

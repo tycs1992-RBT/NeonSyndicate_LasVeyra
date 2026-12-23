@@ -202,6 +202,7 @@ namespace NeonSyndicate
             if (_hp[i] > 0.01f)
             {
                 if (info.Type == DamageType.Bullet) CombatSounds.Play(CombatSounds.Clip.ArmorCrack, info.Point, 0.4f, Random.Range(0.9f, 1.15f), 1f, 35f);
+                PlateShatter.OnHurt(_pieces[i], _hp[i], _max[i], Trim, info);
                 return;
             }
             _hp[i] = 0f;
@@ -213,7 +214,8 @@ namespace NeonSyndicate
             GameObject go = _pieces[(int)piece];
             _pieces[(int)piece] = null;
             Vector3 at = go != null ? go.transform.position : info.Point;
-            if (go != null) Fling(go, info.Direction);
+            if (info.FromPlayer) HitMarks.NoteBroken();
+            if (go != null && !PlateShatter.Break(go, info, Trim)) Fling(go, info.Direction);
             if (Game.Fx != null)
             {
                 Game.Fx.Sparks(at, Vector3.up * 3f + info.Direction * 2f, 18);

@@ -297,6 +297,7 @@ namespace NeonSyndicate
         {
             if (!EnsureReady()) return;
             float now = Time.unscaledTime;
+            pitch *= LookGunSounds.TakePitch();
             int ci = (int)c;
             if (now - _lastPlay[ci] < minGap) return;
             _lastPlay[ci] = now;

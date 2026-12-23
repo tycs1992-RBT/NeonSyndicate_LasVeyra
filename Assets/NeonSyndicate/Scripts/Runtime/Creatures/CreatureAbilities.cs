@@ -94,13 +94,13 @@ namespace NeonSyndicate
             FilterWard04OG(ref info);
             float mult = CreatureBrainLogic.ElementMultiplier(ElementOf(info), Species != null ? Species.Weakness : Element.None, Species != null ? Species.Resists : Element.None);
             if (info.FromPlayer) mult *= Mathf.Max(0f, SkillMods.CreatureDamage);
-            if (IsGolem && (info.Type == DamageType.Bullet || info.Type == DamageType.Power) && Npc.Rig != null)
+            if (IsGolem && (info.Type == DamageType.Bullet || info.Type == DamageType.Power || LookGunBlast.Counts(info)) && Npc.Rig != null)
             {
                 // The glowing chest core is the golem's weak point (the bestiary says so): shots and powers that hit it
                 // are criticals. A bullet's critical is doubled by the health component (HeadshotMultiplier).
                 bool core = CreatureFightRules.OnCore(info.Point, Npc.ChestPosition, Npc.Rig.Scale);
                 info.Headshot = core;
-                if (core && info.Type == DamageType.Power) mult *= 1.5f;
+                if (core && info.Type != DamageType.Bullet) mult *= 1.5f;
             }
             info.Amount *= mult * DamageTakenScale;
             return true;

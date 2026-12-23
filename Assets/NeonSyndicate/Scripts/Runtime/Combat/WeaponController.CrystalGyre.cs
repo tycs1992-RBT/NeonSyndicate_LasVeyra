@@ -57,7 +57,7 @@ namespace NeonSyndicate
                 _cooldown = 0.15f;
                 return false;
             }
-            Vector3 dir = CrystalAimDir(muzzle, target);
+            Vector3 dir = GunShotDir(CrystalBehavior.GyreCrescent, muzzle, target);
             if (!CrystalChargeReady(CrystalBehavior.GyreCrescent, false, target)) return false;
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.GyreCrescent, d);
             if (spec == null) return false;
@@ -72,7 +72,7 @@ namespace NeonSyndicate
             _crDiscWasOut = true;
             _crPreviewCount = 0;
             _cooldown = d.Interval;
-            CrystalAfterShot(d, CrystalBehavior.GyreCrescent, muzzle, dir, p.Heat, target, 50f);
+            CrystalAfterShot(d, CrystalBehavior.GyreCrescent, muzzle, dir, GunHeat(d, p, false), target, 50f);
             return true;
         }
 

@@ -17,6 +17,10 @@ namespace NeonSyndicate
         {
             CrystalProfile p = CrystalFocusDb.Get(CrystalBehavior.Shardwake);
             if (p == null) return false;
+            // Submachine guns, rifles and shotguns have triggers of their own (WeaponController.GunActions).
+            GunAction action = GunActionRules.Of(d);
+            if (action == GunAction.Auto || action == GunAction.Rifle) return (held || pressed) && CanAct && ShardwakeShot(d, p, target, spread);
+            if (action == GunAction.Scatter) return (held || pressed) && CanAct && ScatterShot(d, p, target);
             bool fired = false;
             if (pressed && !_crCharging && !_crArmed && CanAct)
             {
@@ -77,7 +81,7 @@ namespace NeonSyndicate
                 _cooldown = 0.15f;
                 return false;
             }
-            Vector3 dir = Spread(CrystalAimDir(muzzle, target), spread * 0.5f);
+            Vector3 dir = GunShotDir(CrystalBehavior.Shardwake, muzzle, target);
             if (!CrystalChargeReady(CrystalBehavior.Shardwake, false, target)) return false;
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.Shardwake, d);
             if (spec == null)
@@ -87,15 +91,17 @@ namespace NeonSyndicate
             }
             spec.Secondary = CrystalSecondary(d, p);
             spec.Crit = CrystalCritRoll(d);
-            if (!CrystalShots.Launch(spec, CrystalShotKind.Shard, muzzle, dir * p.Speed, ShardRadius, 0f, p.Range, p.Range / p.Speed + 0.25f, null))
+            float reach = GunReach(d, p);
+            if (!CrystalShots.Launch(spec, CrystalShotKind.Shard, muzzle, dir * p.Speed, ShardRadius, 0f, reach, reach / p.Speed + 0.25f, null))
             {
                 CrystalShots.DiscardSpec(spec);
                 CrystalShots.CountRefused();
                 CrystalRefused();
                 return false;
             }
-            _cooldown = d.Interval;
-            CrystalAfterShot(d, CrystalBehavior.Shardwake, muzzle, dir, p.Heat, target, 65f);
+            // The part of a frame the last pause ran over is given back, so the fire rate does not depend on the frame rate.
+            _cooldown = d.Interval + Mathf.Clamp(_cooldown, -Time.deltaTime, 0f);
+            CrystalAfterShot(d, CrystalBehavior.Shardwake, muzzle, dir, GunHeat(d, p, false), target, 65f);
             return true;
         }
 
@@ -123,7 +129,7 @@ namespace NeonSyndicate
                 CrystalRefused();
                 return false;
             }
-            Vector3 aim = CrystalAimDir(muzzle, target);
+            Vector3 aim = GunShotDir(CrystalBehavior.Shardwake, muzzle, target);
             if (!CrystalChargeReady(CrystalBehavior.Shardwake, true, target)) return false;
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.Shardwake, d);
             if (spec == null) return false;
@@ -142,7 +148,7 @@ namespace NeonSyndicate
                 return false;
             }
             _cooldown = Mathf.Max(_cooldown, d.Interval);
-            CrystalAfterShot(d, CrystalBehavior.Shardwake, muzzle, aim, p.ChargedHeat, target, 65f);
+            CrystalAfterShot(d, CrystalBehavior.Shardwake, muzzle, aim, GunHeat(d, p, true), target, 65f);
             if (Game.Cam != null) Game.Cam.Shake(0.06f);
             return true;
         }

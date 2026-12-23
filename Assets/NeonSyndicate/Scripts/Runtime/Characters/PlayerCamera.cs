@@ -209,7 +209,7 @@ namespace NeonSyndicate
 
         private void HandleInput(PlayerController p, float dt)
         {
-            UpdateAimAssist(p, dt);
+            UpdateAimHelp(p, dt);
             Vector2 look = GInput.Look;
             bool blocked = GInput.GameplayBlocked || !Game.IsPlaying;
             if (blocked) look = Vector2.zero;
@@ -225,6 +225,7 @@ namespace NeonSyndicate
             float sens = 1f;
             if (ScopeActive) sens = Mathf.Clamp(_fov / 60f, 0.12f, 1f);
             else if (p.AimingDownSights) sens = 0.7f;
+            look = PullAgainstRecoil(look, sens);
             Yaw += look.x * sens;
             Pitch -= look.y * sens;
             Pitch = Mathf.Clamp(Pitch, -70f, 78f);
@@ -236,85 +237,6 @@ namespace NeonSyndicate
                 else FootView = (ViewMode)(((int)FootView + 1) % 4);
             }
             if (!blocked && !p.InVehicle && Act.Shoulder(p.AimingDownSights)) ShoulderLeft = !ShoulderLeft;
-        }
-
-        /// <summary>
-        /// Controller aim assist (guns only): pulling the aim trigger snaps toward the nearest hostile near the
-        /// crosshair, the stick slows down over targets, and a gentle pull keeps the reticle on a moving enemy.
-        /// </summary>
-        private void UpdateAimAssist(PlayerController p, float dt)
-        {
-            GInput.PadLookScale = 1f;
-            bool ads = p.AimingDownSights && !p.InVehicle && p.Weapons.Current.IsGun;
-            bool pad = Pad.Connected && Pad.LastUsed && Settings.AimAssist;
-            if (!pad || !ads || Cam == null)
-            {
-                _wasAds = ads;
-                _snapTime = 0f;
-                return;
-            }
-            CharacterBase best = null;
-            float bestAngle = 30f;
-            Vector3 eye = transform.position;
-            Vector3 fwd = transform.forward;
-            CharacterBase locked = p.Combat != null ? p.Combat.LockTarget : null;
-            foreach (NpcController n in NpcController.All)
-            {
-                if (n.IsDead || (!n.IsHostileToPlayer && n != locked)) continue;
-                Vector3 to = n.ChestPosition - eye;
-                float dist = to.magnitude;
-                if (dist > 60f || dist < 1f) continue;
-                float ang = Vector3.Angle(fwd, to);
-                if (n == locked) ang *= 0.3f;
-                if (ang < bestAngle && !Physics.Linecast(eye, n.ChestPosition, Layers.WorldMask, QueryTriggerInteraction.Ignore))
-                {
-                    bestAngle = ang;
-                    best = n;
-                }
-            }
-            for (int i = 0; i < Creature.All.Count; i++)
-            {
-                Creature c = Creature.All[i];
-                if (!c.Targetable) continue;
-                Vector3 to = c.ChestPosition - eye;
-                float dist = to.magnitude;
-                if (dist > 70f || dist < 1f) continue;
-                float ang = Vector3.Angle(fwd, to);
-                if (c == locked) ang *= 0.3f;
-                if (ang < bestAngle && !Physics.Linecast(eye, c.ChestPosition, Layers.WorldMask, QueryTriggerInteraction.Ignore))
-                {
-                    bestAngle = ang;
-                    best = c;
-                }
-            }
-            // 04E: an Underheart boss (not a Creature) through its lock point: its open weak point, else its centre.
-            UBossLockProxy04E.ConsiderForAimAssist(eye, fwd, locked, ref best, ref bestAngle);
-            if (best != null)
-            {
-                Vector3 to = best.ChestPosition - eye;
-                float wantYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
-                float wantPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
-                if (!_wasAds && bestAngle < 26f)
-                {
-                    _snapTime = 0.14f;
-                    _snapYaw = wantYaw;
-                    _snapPitch = wantPitch;
-                }
-                if (_snapTime > 0f)
-                {
-                    _snapTime -= dt;
-                    Yaw = Mathf.LerpAngle(Yaw, _snapYaw, MathUtil.Damp(22f, dt));
-                    Pitch = Mathf.Lerp(Pitch, _snapPitch, MathUtil.Damp(22f, dt));
-                }
-                else if (bestAngle < 7f)
-                {
-                    // Magnetism: a soft pull that follows a moving target.
-                    Yaw = Mathf.LerpAngle(Yaw, wantYaw, MathUtil.Damp(2.5f, dt));
-                    Pitch = Mathf.Lerp(Pitch, wantPitch, MathUtil.Damp(2.5f, dt));
-                }
-                if (bestAngle < 5f) GInput.PadLookScale = 0.45f;
-            }
-            _wasAds = ads;
         }
 
         private void UpdateFootCam(PlayerController p, float dt)
@@ -581,8 +503,7 @@ namespace NeonSyndicate
         private void ApplyShakeAndRecoil(float dt)
         {
             ApplyKick();
-            _recoilPitch = Mathf.Lerp(_recoilPitch, 0f, MathUtil.Damp(9f, dt));
-            _recoilYaw = Mathf.Lerp(_recoilYaw, 0f, MathUtil.Damp(9f, dt));
+            RecoverRecoil(dt);
             if (_trauma > 0.001f)
             {
                 float t = Time.unscaledTime * 22f;
@@ -625,7 +546,8 @@ namespace NeonSyndicate
             Vector3 lp = Vector3.Lerp(hip, ads, aim ? 1f : 0f) + new Vector3(0f, 0f, -_viewKick * 0.07f);
             _viewmodel.transform.localPosition = Vector3.Lerp(_viewmodel.transform.localPosition, lp, MathUtil.Damp(18f, dt));
             _viewmodel.transform.localRotation = Quaternion.Euler(-_viewKick * 8f, 0f, 0f);
-            if (p.Weapons.Reloading) _viewmodel.transform.localRotation *= Quaternion.Euler(25f, 0f, -20f);
+            float reload = p.Weapons.ReloadPoseT;
+            if (reload >= 0f) _viewmodel.transform.localRotation *= Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(25f, 0f, -20f), Mathf.Min(1f, Mathf.Min(reload, 1f - reload) * 7f));
         }
 
         // ------------------------------------------------------------------ title flyover and cinematics

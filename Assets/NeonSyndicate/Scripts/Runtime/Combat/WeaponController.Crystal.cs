@@ -101,6 +101,7 @@ namespace NeonSyndicate
             if (_crTriggerFrame == frame) return true;
             _crTriggerFrame = frame;
             _crHeld = held;
+            _gfAsked = spread;
             EnsureCrystal();
             SyncCrystalHand(d, b);
             string block = CrystalBlockReason();
@@ -129,7 +130,7 @@ namespace NeonSyndicate
                     fired = ChoirTrigger(d, target, pressed);
                     break;
                 case CrystalBehavior.Mirrorwake:
-                    fired = MirrorTrigger(d, held);
+                    fired = MirrorTrigger(d, target, held, pressed);
                     break;
             }
             return true;
@@ -170,6 +171,7 @@ namespace NeonSyndicate
                     break;
             }
             UpdatePulseVisual();
+            GunFeelUpdate(d, b, dt);
             FeedCrystalRig(b);
             return true;
         }
@@ -180,6 +182,7 @@ namespace NeonSyndicate
             int key = b != CrystalBehavior.None ? CrystalKey(d) : 0;
             if (key == _crUid && b == _crBehavior) return;
             if (_crBehavior != CrystalBehavior.None) CrystalCancel("swap");
+            GunReloadForget();
             _crUid = key;
             _crBehavior = b;
             _crDiscWasOut = false;
@@ -280,6 +283,8 @@ namespace NeonSyndicate
             CrystalProfile p = CrystalFocusDb.Get(b);
             if (p == null) return true;
             int key = CrystalKey(d);
+            // Pressed again while it vents: the try for the perfect moment (WeaponController.GunReload).
+            if (GunReloadPressed(d, key)) return true;
             // A vent stops the beam and any charge (it is a deliberate action), locks stay.
             _crCharging = false;
             _crArmed = false;
@@ -289,7 +294,7 @@ namespace NeonSyndicate
             if (_crHeat.StartManualVent(key, p.VentSeconds))
             {
                 CrystalSounds.PlayVent(b, MuzzlePosition);
-                CrystalFlash("Venting", new Color(1f, 0.7f, 0.4f));
+                if (!GunReloading) CrystalFlash("Venting", new Color(1f, 0.7f, 0.4f));
                 MirrorCrystalHeat(d);
             }
             return true;
@@ -433,7 +438,7 @@ namespace NeonSyndicate
             s.FocusUid04N=d.Loot!=null && d.Loot.Unique>=17 && d.Loot.Unique<=22?d.Loot.Uid:0;
             s.Uid = d.Loot != null ? d.Loot.Uid : 0;
             s.WeaponId = (int)d.Id;
-            s.Damage = d.Damage;
+            s.Damage = d.ShotDamage;
             s.Element = d.Element;
             s.ElementChance = d.ElementChance;
             s.ElementPower = d.ElementPower;
@@ -452,7 +457,7 @@ namespace NeonSyndicate
         private static float CrystalSecondary(WeaponDef d, CrystalProfile p)
         {
             if (d == null || p == null || p.Primary <= 0f) return 0f;
-            return d.Damage * (p.Secondary / p.Primary);
+            return d.ShotDamage * (p.Secondary / p.Primary);
         }
 
         /// <summary>
@@ -462,21 +467,20 @@ namespace NeonSyndicate
         private void CrystalAfterShot(WeaponDef d, CrystalBehavior b, Vector3 muzzle, Vector3 dir, float heat, Vector3 end, float noiseRadius)
         {
             CrystalProfile p = CrystalFocusDb.Get(b);
-            CrystalProfile paid = CrystalFocusDb.Get(b);
-            CrystalPayShot(b, paid != null && heat > paid.Heat + 0.0001f);
+            bool charged = p != null && heat > GunHeat(d, p, false) + 0.0001f;
+            CrystalPayShot(b, charged);
             LastShotTime = Time.time;
             ShotsFired++;
             if (Game.Stats != null) Game.Stats.Add(StatId.ShotsFired, 1);
-            if (_crHeat != null && p != null && _crHeat.Add(CrystalKey(d), heat, p.VentSeconds))
+            if (_crHeat != null && p != null && _crHeat.Add(CrystalKey(d), heat * GunHeatFeel, p.VentSeconds))
             {
                 CrystalSounds.PlayVent(b, muzzle);
                 CrystalFlash("Overheated", new Color(1f, 0.45f, 0.3f));
             }
+            GunFlash.OnShot(this, d, b, muzzle, dir, end, heat);
             CrystalSounds.PlayShot(b, muzzle);
             CrystalRigPulse();
-            Bloom = Mathf.Min(Bloom + d.Recoil * 0.12f, 5f);
-            if (Anim != null) Anim.Recoil = Mathf.Min(Anim.Recoil + d.Recoil * 1.6f, 22f);
-            if (Game.Cam != null) Game.Cam.AddRecoil(d.Recoil);
+            GunFeelShot(d, GunActionRules.Feel(d), charged);
             CrystalNoise(muzzle, end, noiseRadius);
             MirrorCrystalHeat(d);
         }
@@ -502,7 +506,7 @@ namespace NeonSyndicate
         /// <summary>A refused action: the crosshair says why and the denied blip plays (rate limited).</summary>
         private void CrystalDeny(string why)
         {
-            CrystalFlash(why, new Color(1f, 0.35f, 0.3f));
+            CrystalFlash(why == "Overheated" && GunReloading ? "Reloading" : why, new Color(1f, 0.35f, 0.3f));
             float now = Time.unscaledTime;
             if (now - _crDeniedAt < 0.35f) return;
             _crDeniedAt = now;

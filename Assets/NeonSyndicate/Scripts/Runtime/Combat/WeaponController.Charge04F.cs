@@ -8,10 +8,12 @@ namespace NeonSyndicate
         private bool CrystalChargeReady(CrystalBehavior behavior, bool charged, Vector3 aim)
         {
             if (!IsPlayer) return true;
-            float cost = CrystalCombatPolicy04F.ShotCost(behavior, charged);
-            if (Game.CrystalCombat == null || !Game.CrystalCombat.CanSpend(cost))
+            float cost = CrystalCombatPolicy04F.ShotCost(Current, behavior, charged);
+            // A beam that ran dry waits until the pool has filled itself a little, instead of stuttering.
+            bool waits = _gfRefilling && !_crBeamOn && behavior == CrystalBehavior.PrismThread;
+            if (Game.CrystalCombat == null || waits || !Game.CrystalCombat.CanSpend(cost))
             {
-                CrystalDeny("Resonance depleted: use melee or a charging cradle");
+                CrystalDeny("Recharging: melee is faster");
                 return false;
             }
             CrystalProfile p = CrystalFocusDb.Get(behavior);
@@ -33,7 +35,7 @@ namespace NeonSyndicate
 
         private void CrystalPayShot(CrystalBehavior behavior, bool charged)
         {
-            if (IsPlayer && Game.CrystalCombat != null) Game.CrystalCombat.Spend(CrystalCombatPolicy04F.ShotCost(behavior, charged));
+            if (IsPlayer && Game.CrystalCombat != null) Game.CrystalCombat.Spend(CrystalCombatPolicy04F.ShotCost(Current, behavior, charged));
         }
     }
 }

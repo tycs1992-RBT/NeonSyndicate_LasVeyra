@@ -164,7 +164,7 @@ namespace NeonSyndicate
             {
                 s.Uid = d.Loot != null ? d.Loot.Uid : 0;
                 s.WeaponId = (int)d.Id;
-                s.Damage = d.Damage;
+                s.Damage = d.ShotDamage;
                 s.Element = d.Element;
                 s.ElementChance = d.ElementChance;
                 s.ElementPower = d.ElementPower;
@@ -215,6 +215,7 @@ namespace NeonSyndicate
             s.Disc.Budget = s.MaxTravel;
             s.Visual = inst.TakeVisual(kind);
             inst.PlaceVisual(s, 0f);
+            LookGunTint.Dress(s.Visual, kind, spec);
             inst._active.Add(s);
             _launched++;
             return true;

@@ -159,7 +159,7 @@ namespace NeonSyndicate
         {
             Rect r = new Rect(x, y, width, 82f);
             UIKit.Rect(r, new Color(0.015f, 0.035f, 0.065f, 0.85f));
-            string status = Charge < 4f ? "DEPLETED: USE MELEE" : Mathf.CeilToInt(Charge) + "/100";
+            string status = Charge < 4f ? "LOW: MELEE FILLS IT" : Mathf.CeilToInt(Charge) + "/100";
             UIKit.Text(new Rect(r.x + 8f, r.y + 3f, r.width - 16f, 23f), "RESONANCE  " + status, 15, Charge < 4f ? UIKit.Gold : Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Bar(new Rect(r.x + 8f, r.y + 31f, r.width - 16f, 8f), Charge / MaxCharge, UIKit.Cyan, Color.black);
             string tip = Time.unscaledTime - _messageAt < 4f ? _last : "Blade contact restores charge. Reload vents heat.";

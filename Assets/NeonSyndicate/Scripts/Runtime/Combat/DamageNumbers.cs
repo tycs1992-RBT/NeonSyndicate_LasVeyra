@@ -48,6 +48,7 @@ namespace NeonSyndicate
         /// </summary>
         public static void ReportAt(int target, Vector3 at, DamageInfo info, float health, bool burst)
         {
+            HitMarks.OnTargetHit(info, health, burst);
             if (!Settings.DamageNumbers) return;
             Add(target, at, info, health, 0f, burst, false);
         }

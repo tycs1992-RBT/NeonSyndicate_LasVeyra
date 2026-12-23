@@ -44,7 +44,7 @@ namespace NeonSyndicate
                 Rect r = new Rect(w * 0.5f - bw * 0.5f, y, bw, 8f);
                 Color c = wc.Overheated ? (Mathf.Repeat(Time.unscaledTime * 4f, 1f) > 0.5f ? new Color(1f, 0.25f, 0.2f) : new Color(1f, 0.6f, 0.2f)) : Color.Lerp(new Color(0.4f, 0.9f, 1f), new Color(1f, 0.35f, 0.15f), wc.Heat);
                 UIKit.Bar(r, wc.Heat, c, new Color(0f, 0f, 0f, 0.5f));
-                if (wc.Overheated) UIKit.Text(new Rect(r.x - 40f, r.yMax + 2f, bw + 80f, 20f), "VENTING", 14, c, TextAnchor.UpperCenter, FontStyle.Bold);
+                if (wc.Overheated && !wc.GunReloading) UIKit.Text(new Rect(r.x - 40f, r.yMax + 2f, bw + 80f, 20f), "VENTING", 14, c, TextAnchor.UpperCenter, FontStyle.Bold);
                 y += 26f;
             }
             if (wc.Charge > 0.01f)

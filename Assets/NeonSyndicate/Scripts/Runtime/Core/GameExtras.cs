@@ -15,6 +15,8 @@ namespace NeonSyndicate
         {
             Step("Move book", MoveBook.Init);
             Step("Melee impact", () => Add<MeleeImpact>(systems, "Melee impact").Init());
+            Step("Gun feel", () => Add<GunFeelSystem>(systems, "Gun feel").Init());
+            Step("Gun looks", () => LookGunFx.Init(systems));
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -23,6 +25,8 @@ namespace NeonSyndicate
             MoveBook.ResetStatics();
             MeleeImpact.ResetStatics();
             MeleeHud.ResetStatics();
+            GunFeelSystem.ResetStatics();
+            LookGunFx.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

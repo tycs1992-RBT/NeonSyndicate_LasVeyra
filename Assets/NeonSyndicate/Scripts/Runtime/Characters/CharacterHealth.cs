@@ -88,6 +88,12 @@ namespace NeonSyndicate
             float amount = info.Amount * DamageScale;
             if (info.Type == DamageType.Bullet && !info.Headshot && info.Point.y > transform.position.y + HeadHeight)
                 info.Headshot = true;
+            // A Sunderheart orb that landed on a bare head counts as a head hit.
+            if (LookGunBlast.OnHead(info, this))
+            {
+                info.Headshot = true;
+                amount *= LookGunRules.BlastHeadMultiplier;
+            }
             // Breakable creature parts take their share (and cracked armour or an intact shell scale the hit).
             if (Parts != null) amount = Parts.OnHit(info, amount);
             float burstHit = 0f;

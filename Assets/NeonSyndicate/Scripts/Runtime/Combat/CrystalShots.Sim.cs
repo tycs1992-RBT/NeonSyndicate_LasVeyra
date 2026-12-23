@@ -258,7 +258,8 @@ namespace NeonSyndicate
             s.Direct = direct;
             s.DirectCollider = directCollider;
             s.DirectId = direct != null ? ActorId(direct) : 0;
-            if (Game.Fx != null && FxBudget()) Game.Fx.Flash(center, new Color(0.95f, 0.75f, 0.4f), 2.5f, s.Spec.Radius * 2f, 0.35f);
+            if (direct != null) LookGunBlast.Land(s.Id, directCollider, center);
+            if (Game.Fx != null && FxBudget()) Game.Fx.Flash(center, LookGunRules.ShotColor(s.Spec.Element, s.Spec.Behavior), 2.5f, s.Spec.Radius * 2f, 0.35f);
             try { CrystalSounds.PlayImpact(CrystalImpact.Stone, center); }
             catch (System.Exception e) { Log.Exception("Crystal impact sound", e); }
             Pull(s, owner);
@@ -352,17 +353,22 @@ namespace NeonSyndicate
                 Vector3 at = TargetPoint(t, col);
                 Vector3 dir = at - center;
                 bool centre = i == centreIndex;
+                // The body the orb landed on is hit where it landed, so a weak point there counts.
+                bool struck = centre && s.DirectId != 0 && ActorId(t) == s.DirectId;
+                if (struck) at = LookGunBlast.Begin(s.Id, center);
                 float amount = centre ? spec.Damage : spec.Secondary;
                 bool killed;
                 owner.CrystalStrike(spec, t, col, at, -dir.normalized, dir, amount, DamageType.Explosion, centre ? 5f : 3.5f, centre && spec.TakeProc(), false, out killed);
+                if (struck) LookGunBlast.End();
             }
             if (Game.Fx != null)
             {
-                Color col = new Color(0.95f, 0.72f, 0.38f);
+                Color col = LookGunRules.ShotColor(spec.Element, spec.Behavior);
                 Game.Fx.Flash(center, col, 5f, radius * 3f, 0.3f);
                 Game.Fx.RockBurst(center, col, spec.Concentrated ? 30 : 22, radius * 0.6f);
                 Game.Fx.CrystalBurst(center, col, 18, radius * 0.5f);
                 Game.Fx.GroundDust(center, radius * 0.6f, 10);
+                GunMarks.BlastBelow(center, radius);
             }
             try { CrystalSounds.PlayImpact(CrystalImpact.Crystal, center); }
             catch (System.Exception e) { Log.Exception("Crystal impact sound", e); }

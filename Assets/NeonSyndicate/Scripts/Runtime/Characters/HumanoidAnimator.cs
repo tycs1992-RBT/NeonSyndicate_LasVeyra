@@ -260,7 +260,7 @@ namespace NeonSyndicate
                 _weaponsLooked = true;
                 _weapons = GetComponent<WeaponController>();
             }
-            p.Reload = _weapons != null && _weapons.Reloading ? Mathf.Clamp01(_weapons.ReloadProgress) : -1f;
+            p.Reload = _weapons != null ? _weapons.ReloadPoseT : -1f;
             WeaponGeometry();
             p.HasForegrip = _gunForegrip;
             p.Foregrip = _gunGrip;
