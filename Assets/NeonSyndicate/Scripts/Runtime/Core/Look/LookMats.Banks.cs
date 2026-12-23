@@ -124,8 +124,8 @@ namespace NeonSyndicate
                 case "h2_amethyst": return Crystal("Look amethyst", C(0.30f, 0.16f, 0.52f), C(0.07f, 0.03f, 0.18f), C(0.34f, 0.13f, 0.60f), 0.14f);
                 case "g_teal":
                 case "h2_azure": return Crystal("Look azure crystal", C(0.34f, 0.60f, 0.64f), C(0.05f, 0.16f, 0.20f), C(0.05f, 0.30f, 0.38f), 0.42f);
-                case "innercrystal": return Crystal("Look veil crystal", C(0.55f, 0.18f, 0.66f), C(0.12f, 0.02f, 0.16f), C(0.80f, 0.22f, 1.0f), 0.2f);
-                case "innercrystalcrimson": return Crystal("Look veil crystal crimson", C(0.66f, 0.12f, 0.24f), C(0.16f, 0.01f, 0.04f), C(1.0f, 0.15f, 0.32f), 0.2f);
+                case "innercrystal": return Heart(Crystal("Look veil crystal", C(0.36f, 0.12f, 0.46f), C(0.06f, 0.01f, 0.09f), C(0.80f, 0.22f, 1.0f), 0.1f), new Color(1.0f, 0.14f, 1.25f), new Color(1.6f, 0.5f, 1.8f), new Vector4(0.36f, 0.24f, 0.4f, 0.7f));
+                case "innercrystalcrimson": return Heart(Crystal("Look veil crystal crimson", C(0.50f, 0.06f, 0.07f), C(0.12f, 0.006f, 0.014f), C(1.0f, 0.15f, 0.12f), 0.1f), new Color(1.7f, 0.28f, 0.06f), new Color(2.8f, 1.1f, 0.25f), new Vector4(0.24f, 0.27f, 0.8f, 1f));
                 case "icecrystal": return Crystal("Look ice crystal", C(0.62f, 0.86f, 0.96f), C(0.16f, 0.36f, 0.50f), C(0.10f, 0.34f, 0.52f), 0.45f);
                 case "glacierice": return Crystal("Look glacier ice", C(0.60f, 0.78f, 0.88f), C(0.14f, 0.32f, 0.44f), C(0.02f, 0.08f, 0.13f), 0.7f);
                 case "wilds_quartz": return Crystal("Look wilds quartz", C(0.76f, 0.70f, 0.84f), C(0.30f, 0.23f, 0.40f), C(0.18f, 0.11f, 0.36f), 0.55f);
@@ -158,6 +158,53 @@ namespace NeonSyndicate
             m.SetColor("_EmissionColor", light);
             m.SetFloat("_Height", ripple);
             return Whole(m);
+        }
+
+        /// <summary>
+        /// The four crystal families of the game. Ember is jagged with a molten heart, Storm branches and is milky, Void is heavy
+        /// and dark with a violet heart, Glass is smooth and clear. Older style names of the world map onto them.
+        /// </summary>
+        public static string Family(string style)
+        {
+            switch (style)
+            {
+                case "ember": case "crimson": return "ember";
+                case "storm": case "teal": return "storm";
+                case "glass": case "quartz": case "ice": case "frost": return "glass";
+                default: return "void";
+            }
+        }
+
+        /// <summary>The material of a grown crystal of one family (style also allows "veil", the magenta Void of the Inner World).</summary>
+        public static Material FamilyCrystal(string style)
+        {
+            Material m;
+            switch (Family(style))
+            {
+                case "ember":
+                    m = Crystal("Look ember crystal", C(0.46f, 0.045f, 0.040f), C(0.10f, 0.006f, 0.010f), C(0.75f, 0.10f, 0.03f), 0.10f);
+                    return Heart(m, new Color(2.6f, 0.42f, 0.045f), new Color(5.2f, 2.3f, 0.45f), new Vector4(0.24f, 0.27f, 0.85f, 1f));
+                case "storm":
+                    m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);
+                    return Heart(m, new Color(0.03f, 0.36f, 0.38f), new Color(0.05f, 0.30f, 0.34f), new Vector4(0.42f, 0.36f, 0f, 0.4f));
+                case "glass":
+                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.86f, 0.86f, 0.95f) : C(0.80f, 0.92f, 0.98f), C(0.42f, 0.58f, 0.70f), C(0.10f, 0.24f, 0.36f), 0.12f);
+                    return Heart(m, new Color(0.10f, 0.17f, 0.21f), new Color(0.08f, 0.12f, 0.14f), new Vector4(0.16f, 0.30f, 0.35f, 0f));
+                default:
+                    m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.115f, 0.060f, 0.185f), C(0.018f, 0.009f, 0.036f), C(0.30f, 0.10f, 0.55f), 0.05f);
+                    return Heart(m, style == "veil" ? new Color(1.35f, 0.16f, 1.60f) : new Color(0.72f, 0.14f, 1.75f), style == "veil" ? new Color(2.4f, 0.8f, 2.6f) : new Color(1.5f, 0.75f, 3.0f), new Vector4(0.36f, 0.24f, 0.22f, 0.7f));
+            }
+        }
+
+        /// <summary>Puts light into the heart of a crystal (shape: height, radius, glowing cracks, breathing).</summary>
+        private static Material Heart(Material m, Color light, Color hot, Vector4 shape)
+        {
+            if (m == null) return null;
+            light.a = 1f;
+            m.SetColor("_HeartColor", light);
+            m.SetColor("_HotColor", hot);
+            m.SetVector("_Heart", shape);
+            return m;
         }
 
         /// <summary>A mineral crystal with depth (body, deep colour, inner light, cloudiness).</summary>

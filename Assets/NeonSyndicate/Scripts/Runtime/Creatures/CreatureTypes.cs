@@ -178,6 +178,9 @@ namespace NeonSyndicate
         public Vector2Int Accent;
         /// <summary>Wing membranes or flight feathers.</summary>
         public Vector2Int Membrane;
+        /// <summary>A Shard-Touched elite: the sculpted body shows its extra crystals.</summary>
+        public bool Shard;
+
         /// <summary>Inside of the mouth (a glow cell makes it burn, like the wyrm's ember throat).</summary>
         public Vector2Int Mouth;
 

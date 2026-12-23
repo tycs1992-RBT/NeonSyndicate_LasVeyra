@@ -171,6 +171,9 @@ namespace NeonSyndicate
                 case "dark": r.Desat = 0.85f; r.Tint = C(0.62f, 0.64f, 0.68f); r.Moss = 0.7f; r.Smooth = 0.9f; r.Tint2 = C(0.66f, 0.68f, 0.68f); break;
                 case "frost": r.Desat = 0.8f; r.Tint = C(0.80f, 0.84f, 0.92f); r.Moss = 0.2f; r.Snow = 1.25f; r.Map2 = null; break;
                 case "peak": r.Desat = 0.7f; r.Tint = C(0.86f, 0.88f, 0.94f); r.Moss = 0.3f; r.Map2 = null; break;
+                // The broken dark rock that crystals grow from.
+                case "ember": case "storm": case "void": case "glass": case "teal": case "violet": case "veil": case "quartz": case "ice":
+                    r.Desat = 0.80f; r.Tint = style == "glass" || style == "ice" ? C(0.66f, 0.70f, 0.76f) : C(0.60f, 0.57f, 0.55f); r.Tint2 = C(0.56f, 0.55f, 0.55f); r.Tile = 1.9f; r.Tile2 = 1.7f; r.Moss = 0.35f; r.Dust = 0.45f; r.Strata = 0f; r.Vary = false; break;
                 case "cut": r.Map = "RockDry"; r.Map2 = null; r.Desat = 0.4f; r.Tint = C(0.86f, 0.85f, 0.82f); break;
             }
             return r;
@@ -189,10 +192,7 @@ namespace NeonSyndicate
                     m = LookMats.Make("Look kit rock " + style, RockRow(style));
                     if (m != null && style == "peak") m.SetFloat("_SnowLine", 62f);
                     return m;
-                case "crystal": m = LookMats.For(style == "teal" ? "g_teal" : style == "quartz" ? "wilds_quartz" : style == "ice" ? "icecrystal" : style == "veil" ? "innercrystal" : "g_amethyst");
-                    // A copy of its own: the kit switch must not reach the plain crystals that share the source.
-                    if (m != null) m = new Material(m) { name = "Look kit crystal " + style };
-                    return m;
+                case "crystal": return LookMats.FamilyCrystal(style);
                 case "bark":
                     if (style == "palm") return LookMats.Make("Look kit palm trunk", new LookRow { Map = "BarkPalm", Tile = 1.2f, Tint = C(0.80f, 0.76f, 0.70f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.35f });
                     if (style == "dead") return LookMats.Make("Look kit dead wood", new LookRow { Map = "Bark", Tile = 1.0f, Desat = 0.6f, Tint = C(1.45f, 1.38f, 1.32f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.3f });

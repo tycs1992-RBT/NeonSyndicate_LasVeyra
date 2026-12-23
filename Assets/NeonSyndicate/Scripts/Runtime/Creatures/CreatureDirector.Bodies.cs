@@ -69,6 +69,7 @@ namespace NeonSyndicate
             if (elite)
             {
                 look = look.Clone();
+                look.Shard = true;
                 look.Scale *= 1.12f;
                 look.GlowStrength *= 1.6f;
                 look.ClusterH8S = Mathf.Min(1f, look.ClusterH8S + 0.3f);

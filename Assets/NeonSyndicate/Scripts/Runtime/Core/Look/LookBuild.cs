@@ -11,7 +11,7 @@ namespace NeonSyndicate
         private static readonly string[] Rocks = { "rock_1", "rock_2", "rock_3", "rock_4", "rock_5", "rock_6", "rock_7", "rock_8" };
         private static readonly string[] Big = { "outcrop_1", "rock_3", "outcrop_1", "rock_6", "rock_2" };
         private static readonly string[] Cliffs = { "cliff_1", "cliff_2" }, Hoodoos = { "hoodoo_1", "hoodoo_2", "hoodoo_3" }, Buttes = { "butte_1", "butte_2" };
-        private static readonly string[] Arches = { "rockarch_1", "rockarch_2" }, Solos = { "solo_1", "solo_2", "solo_3" }, Clusters = { "cluster_1", "cluster_2", "cluster_3" };
+        private static readonly string[] Arches = { "rockarch_1", "rockarch_2" }, Solos = { "solo_1", "solo_2", "solo_3", "solo_4", "solo_5", "solo_6", "solo_7", "solo_8", "solo_9" }, Clusters = { "cluster_1", "cluster_2", "cluster_3", "cluster_4", "cluster_5", "cluster_6", "cluster_7", "cluster_8", "cluster_9" };
         private static readonly string[] Trees = { "tree_1", "tree_2", "tree_3" }, Dead = { "dead_1", "dead_2" }, Bushes = { "bush_1", "bush_2" }, Tufts = { "tuft_1", "tuft_2" };
         private static readonly string[] Ferns = { "fern_1", "fern_2" }, Pines = { "pine_1", "pine_2" }, Palms = { "palm_1", "palm_2" };
 
@@ -119,6 +119,21 @@ namespace NeonSyndicate
             return LookField.Add(part, style, m * Local(Vector3.zero, Vector3.one / Mathf.Max(0.05f, p.Bounds.max.y)), owner);
         }
 
+        /// <summary>Which family grows wild in a place: Ember in the red badlands, Storm where the old art was teal, Void elsewhere.</summary>
+        private static string Vein(Vector3 at, string tone)
+        {
+            if (tone == "teal") return "teal";
+            return at.y < 700f && at.y > -30f && !InCity(at) && WildsLayout.BiomeAt(at.x, at.z) == WildBiome.HoodooBadlands ? "ember" : "violet";
+        }
+
+        /// <summary>A grown crystal in the shape of its family (parts 1 to 3 Void, 4 and 5 Storm, 6 and 7 Glass, 8 and 9 Ember).</summary>
+        private static bool Grown(string[] parts, int h, string style, Matrix4x4 m, Transform owner)
+        {
+            string family = LookMats.Family(style);
+            int first = family == "storm" ? 3 : family == "glass" ? 5 : family == "ember" ? 7 : 0;
+            return LookField.Add(parts[first + h % (first == 0 ? 3 : 2)], style, m, owner);
+        }
+
         private static bool Place(string part, string style, Matrix4x4 m, string tone, Transform owner)
         {
             Vector3 at = m.GetColumn(3);
@@ -131,7 +146,7 @@ namespace NeonSyndicate
                     return LookField.Add(part + ((h & 1) == 0 ? "_1" : "_2"), "", m, owner);
                 case "cluster":
                     if (style == null && tone == "stone") return LookField.Add(Pick(Hoodoos, h), Rock(at), m, owner);
-                    return LookField.Add(Pick(Clusters, h), style ?? (tone == "teal" ? "teal" : "violet"), m, owner);
+                    return Grown(Clusters, h, style ?? Vein(at, tone), m, owner);
                 case "rock":
                     if (style == "snow" || (style == null && tone == "snow")) return true;
                     return LookField.Add(((Vector3)m.GetColumn(0)).magnitude > 9f ? Pick(Big, h) : Pick(Rocks, h), style ?? Rock(at), m, owner);
@@ -142,9 +157,9 @@ namespace NeonSyndicate
                 case "rockarch": return LookField.Add(Pick(Arches, h), style ?? Rock(at), m, owner);
                 case "solo":
                     if (style == null && tone == "stone") return LookField.Add("hoodoo_3", Rock(at), m * Local(Vector3.zero, new Vector3(0.9f, 1.19f, 0.9f)), owner);
-                    return LookField.Add(Pick(Solos, h), style ?? (tone == "teal" ? "teal" : "violet"), m, owner);
-                case "mineral_pier": return LookField.Add(Pick(Clusters, h), "violet", m * Local(new Vector3(0.13f, -0.1f, -0.03f), new Vector3(2.3f, 4.95f, 1.9f)), owner);
-                case "crystal_seam": return LookField.Add(Pick(Clusters, h), "teal", m * Local(new Vector3(0f, -0.12f, 1.5f), new Vector3(2.3f, 1.95f, 3.5f)), owner);
+                    return Grown(Solos, h, style ?? Vein(at, tone), m, owner);
+                case "mineral_pier": return LookField.Add(Clusters[h % 3], "violet", m * Local(new Vector3(0.13f, -0.1f, -0.03f), new Vector3(2.3f, 4.95f, 1.9f)), owner);
+                case "crystal_seam": return Grown(Clusters, h, "teal", m * Local(new Vector3(0f, -0.12f, 1.5f), new Vector3(2.3f, 1.95f, 3.5f)), owner);
                 case "basalt_strata": return LookField.Add(Pick(Cliffs, h), "dark", m * Local(new Vector3(0f, -0.8f, 0f), new Vector3(2.6f, 4.25f, 1.95f)), owner);
                 case "fern_colony":
                     for (int i = 0; i < 6; i++)

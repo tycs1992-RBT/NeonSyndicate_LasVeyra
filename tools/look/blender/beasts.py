@@ -13,6 +13,8 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import wardrobe as W
+import math
+TINT = dict(granite=5, sand=4, dust=7)
 from kitlib import noise, fbm, ridge, bake
 
 HIDE, BELLY, CRYSTAL, GLOW, CLAW, ACCENT, MEMBRANE, MOUTH = range(8)
@@ -164,9 +166,25 @@ def pack(r, items, size, path, levels):
     for L in levels:
         nv = len(L['V']); T = L['T']; b += struct.pack('<2i', nv, len(T)); top = np.argsort(-L['W'], axis=1)[:, :4]; w = np.take_along_axis(L['W'], top, 1); w = w / np.maximum(w.sum(1, keepdims=True), 1e-6); q = np.round(w * 255).astype(int); q[:, 0] += 255 - q.sum(1)
         d = np.zeros(nv, dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('uv', '<u2', 2), ('s', 'u1', 4), ('b', 'u1', 4), ('w', 'u1', 4)])
-        d['p'] = np.round(L['V'][:, [0, 2, 1]] * 4096 / size) * size / 4096; d['n'][:, :3] = np.round(np.clip(L['N'][:, [0, 2, 1]], -1, 1) * 127); d['uv'] = np.round(L['uv'] * 65535); s = L['slot']; d['s'] = np.stack([np.where(s < 8, s, 255), L['kind'], np.clip(L['ao'] * 255, 0, 255), np.clip(L['edge'] * 255, 0, 255)], 1); d['b'] = top; d['w'] = np.clip(q, 0, 255)
+        d['p'] = np.round(L['V'][:, [0, 2, 1]] * 4096 / size) * size / 4096; d['n'][:, :3] = np.round(np.clip(L['N'][:, [0, 2, 1]], -1, 1) * 127); d['n'][:, 3] = L.get('tint', 0); d['uv'] = np.round(L['uv'] * 65535); s = L['slot']; d['s'] = np.stack([np.where(s < 8, s, 255), L['kind'], np.clip(L['ao'] * 255, 0, 255), np.clip(L['edge'] * 255, 0, 255)], 1); d['b'] = top; d['w'] = np.clip(q, 0, 255)
         b += d.tobytes() + T.astype('<u4').tobytes()
     z = zlib.compressobj(9, zlib.DEFLATED, -15); b = z.compress(bytes(b)) + z.flush(); open(path, 'wb').write(b); return len(b)
+
+
+TINTS = dict(GlacierTitan='granite', ShardGolem='granite', SandGolem='sand', GolemForeman='dust')
+
+
+def recut(P, near, size, rng):
+    """an old crystal's place, reach and thickness, as a freshly cut crystal with small ones at its foot"""
+    from clay import gem, frame
+    c = P.mean(0); u, s, d = np.linalg.svd(P - c); d = d[0]; t = (P - c) @ d; r = np.linalg.norm(P - c - t[:, None] * d, axis=1); lo, hi = t.min(), t.max(); a = r[t < lo + (hi - lo) * .35].max(); b = r[t > hi - (hi - lo) * .35].max()
+    if b > a * 1.15 or (b > a * .87 and np.linalg.norm(c + d * hi - near) < np.linalg.norm(c + d * lo - near)): d = -d; lo, hi = -hi, -lo
+    h = hi - lo; r = max(min(r.max() * .80, h * .34), h * .07); p = c + d * lo; out = [gem(p, d, r, h, rng, 6, (1.3, 2.2), .12, 1)]; x, y, _ = frame(d)
+    if h > size * .045:
+        for i in range(4 if h > size * .10 else 2): q = rng.uniform(0, 6.3) + i * 2.1; v = x * math.cos(q) + y * math.sin(q); out.append(gem(p + v * r * .8, d + v * rng.uniform(.35, .8), r * rng.uniform(.40, .62), h * rng.uniform(.30, .55), rng, 6, (1.3, 2.2), .12, 0))
+    V = []; F = []; e = []; o = 0
+    for a, f, g in out: V.append(a); F.append(f + o); e.append(g); o += len(a)
+    return np.concatenate(V), np.concatenate(F), np.concatenate(e)
 
 
 def make(key, raw, out):
@@ -186,46 +204,48 @@ def make(key, raw, out):
     r['flesh'] = np.isin(lab, [q['i'] for q in flesh]); src = (V, T[r['flesh']]); hi = []
     if cover == STONE:
         for q in flesh:
-            vs, fs = W.closed(*W.keep(V, q['t'], np.ones(len(q['t']), bool))); vx = max(q['span'] / 34, v * .55); a, f = W.voxel(vs, fs, vx); a = taubin(a, W.edges(f), 1); a = crag(a, f, min(q['span'], size * .45), seed + q['i'] % 7); a = W.smooth(a, W.edges(f), 1, .25); hi.append((a, f, q['area']))
+            q['steel'] = (lambda c: c[0] > .7 and c[1] > .5 and c[2] < .35)(r['col'][q['t'][0, 0]]); vs, fs = W.closed(*W.keep(V, q['t'], np.ones(len(q['t']), bool))); vx = max(q['span'] / 34, v * .55); a, f = W.voxel(vs, fs, vx); a = taubin(a, W.edges(f), 1 if not q['steel'] else 7); a = a if q['steel'] else crag(a, f, min(q['span'], size * .45), seed + q['i'] % 7); a = W.smooth(a, W.edges(f), 1, .25); hi.append((a, f, q['area'], q['steel']))
     else:
         groups = [[q for q in flesh if q['jaw'] <= .5], [q for q in flesh if q['jaw'] > .5]]
         for g in groups:
             if not g: continue
-            parts = [W.closed(*W.keep(V, q['t'], np.ones(len(q['t']), bool))) for q in g]; jaw = g is groups[1]; a, f = fuse(parts, v * (.6 if jaw else 1), 0 if jaw else v * 1.7, 2 if jaw else 5); a, f = W.keep(a, f, np.ones(len(f), bool)); a = sculpt(r, a, f, cover, size, muscle * (.3 if jaw else 1), 0 if jaw else ribs, seed); hi.append((a, f, sum(q['area'] for q in g)))
+            parts = [W.closed(*W.keep(V, q['t'], np.ones(len(q['t']), bool))) for q in g]; jaw = g is groups[1]; a, f = fuse(parts, v * (.6 if jaw else 1), 0 if jaw else v * 1.7, 2 if jaw else 5); a, f = W.keep(a, f, np.ones(len(f), bool)); a = sculpt(r, a, f, cover, size, muscle * (.3 if jaw else 1), 0 if jaw else ribs, seed); hi.append((a, f, sum(q['area'] for q in g), False))
     total = sum(h[2] for h in hi) or 1; levels = []; rng = np.random.default_rng(seed)
     eyes = [V[np.unique(q['t'])] for q in hard if q['slot'] in (GLOW, MOUTH) or q['em'] > .25]; eyes = np.concatenate(eyes) if eyes else np.zeros((0, 3))
     for lv, share in ((0, 1.),):
-        A = dict(V=[], N=[], T=[], uv=[], slot=[], kind=[], ao=[], edge=[], W=[]); o = 0
+        A = dict(V=[], N=[], T=[], uv=[], slot=[], kind=[], ao=[], edge=[], W=[], tint=[]); o = 0
 
-        def add(P, N, T_, uv, sl, kd, ao, ed, wt):
+        def add(P, N, T_, uv, sl, kd, ao, ed, wt, tn=0):
             nonlocal o
-            for n, x in zip(('V', 'N', 'T', 'uv', 'slot', 'kind', 'ao', 'edge', 'W'), (P, N, T_ + o, uv, sl, kd, ao, ed, wt)): A[n].append(np.asarray(x))
+            for n, x in zip(('V', 'N', 'T', 'uv', 'slot', 'kind', 'ao', 'edge', 'W', 'tint'), (P, N, T_ + o, uv, sl, kd, ao, ed, wt, np.full(len(P), tn))): A[n].append(np.asarray(x))
             o += len(P)
         body = []
-        for a, f, ar in hi:
+        for a, f, ar, steel in hi:
             HN = W.normals(a, f); P, D = reduce(a, f, max(60, int(want * share * ar / total))); bv = BVHTree.FromPolygons(a.tolist(), [tuple(int(i) for i in x) for x in f]); f = np.asarray(f); N = np.zeros_like(P)
             for i, p in enumerate(P): N[i] = HN[f[bv.find_nearest(Vector(p))[2]]].mean(0)
             geo = W.normals(P, D); N = W.unit(N); N = W.unit(np.where((N * geo).sum(1, keepdims=True) < .2, geo, N)); tri, w = onto(src, P); wt = (r['W'][tri] * w[:, :, None]).sum(1); E = W.edges(D); wt = W.smooth(wt, E, 0 if cover == STONE else 4, .5)
             if cover == STONE:       # a stone turns as one piece where the old block did
                 pass
-            near = tri[np.arange(len(P)), w.argmax(1)]; body.append((P, D, N, near, wt))
+            near = tri[np.arange(len(P)), w.argmax(1)]; body.append((P, D, N, near, wt, steel))
         if os.environ.get('BEAST_STAT') and lv == 0:
             for q in sorted(hard, key=lambda q: -q['area'])[:26]: print('PART slot %d em %.2f span %.3f thick %.3f area %.4f' % (q['slot'], q['em'], q['span'] / size, q['th'] / size, q['area'] / size ** 2), flush=True)
         keepers = [q for q in hard if not (lv == 1 and q['area'] < (size * .018) ** 2)]
         for q in keepers:
             u, x = np.unique(q['t'], return_inverse=True); x = x.reshape(-1, 3); s = q['slot']; kd = 11 if cover == STONE and .25 < q['em'] < .55 and q['th'] > size * .035 else GLASS if s == CRYSTAL or (people and q['em'] > .25 and q['span'] > size * .05) else EYE if s == GLOW or q['em'] > .25 else HORN if s == CLAW else SKIN if s == MOUTH else WING if (s == MEMBRANE or q['th'] < v * .55) and cover in (SCALES, CHITIN, SKIN) else cover
+            if kd == GLASS and q['span'] > size * .012 and q['th'] > size * .004:
+                near = src[0][np.unique(src[1])]; c0 = V[u].mean(0); near = near[np.argsort(((near - c0) ** 2).sum(1))[:40]].mean(0); P2, F2, e2 = recut(V[u], near, size, rng); q['cut'] = e2; q['mesh'] = (P2, F2[:, ::-1], W.normals(P2, F2), np.full(len(P2), u[0]), np.repeat(r['W'][u].mean(0)[None], len(P2), 0), 12); continue
             q['mesh'] = (V[u], x, r['N'][u], u, r['W'][u], kd)
         allV, allT = W.join(*([(b[0], b[1]) for b in body] + [(q['mesh'][0], q['mesh'][1][:, ::-1]) for q in keepers]))
         nc = np.concatenate([b[2][b[1]] for b in body] + [q['mesh'][2][q['mesh'][1][:, ::-1]] for q in keepers]); ao, wear = bake(allV, allT, nc, size * .22, 14 if lv == 0 else 8, False); sh = np.zeros(len(allV)); ct = np.zeros(len(allV)); ed = np.zeros(len(allV))
         for i in range(3): np.add.at(sh, allT[:, i], ao[:, i]); np.add.at(ed, allT[:, i], wear[:, i]); np.add.at(ct, allT[:, i], 1)
         sh /= np.maximum(ct, 1); ed /= np.maximum(ct, 1); at = 0
-        for P, D, N, near, wt in body:
-            n = len(P); add(P, N, D[:, ::-1], r['uv'][near], slot[near], np.full(n, cover), sh[at:at + n], ed[at:at + n], wt)
+        for P, D, N, near, wt, steel in body:
+            n = len(P); add(P, N, D[:, ::-1], r['uv'][near], slot[near], np.full(n, IRON if steel else cover), sh[at:at + n], ed[at:at + n], wt, 9 if steel else TINT.get(TINTS.get(key), 0))
             if blades and n > 200:
                 pts, nn, TT, s2, own = fur(r, P, D, N, dict(W=wt, slot=slot[near], eyes=eyes), int(blades * (1 if lv == 0 else .28)), long, size, rng, 1. if lv == 0 else 1.9); add(pts, nn, TT, r['uv'][near][own], slot[near][own], np.full(len(pts), cover), s2 * (.45 + .55 * sh[at:at + n][own]), np.full(len(pts), .5), wt[own])
             at += n
         for q in keepers:
-            P, x, N, u, wt, kd = q['mesh']; n = len(P); add(P, N, x, r['uv'][u], slot[u], np.full(n, kd), sh[at:at + n], ed[at:at + n], wt); at += n
+            P, x, N, u, wt, kd = q['mesh']; n = len(P); add(P, N, x, r['uv'][u], slot[u], np.full(n, kd), sh[at:at + n], q['cut'] if 'cut' in q else ed[at:at + n], wt); at += n
         levels.append({n: np.concatenate(x) for n, x in A.items()})
     n = pack(r, None, size, os.path.join(out, key + '.bytes'), levels); print('BEAST', key, 'flesh', len(flesh), 'hard', len(hard), 'tris', [len(L['T']) for L in levels], n // 1024, 'KB', flush=True); return r, levels, size
 

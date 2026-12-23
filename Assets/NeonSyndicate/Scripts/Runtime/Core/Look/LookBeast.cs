@@ -26,6 +26,8 @@ namespace NeonSyndicate
             public Color32[] Shade;
             public BoneWeight[] W;
             public int[] T;
+            /// <summary>The body without the crystals only an elite grows.</summary>
+            public int[] Calm;
         }
 
         private static readonly Dictionary<string, Beast> All = new Dictionary<string, Beast>(StringComparer.Ordinal);
@@ -48,7 +50,7 @@ namespace NeonSyndicate
             for (int i = 0; i < at.Length; i++) at[i] = sk.ModelPosition(i);
             CreatureLook k = body.Look;
             Vector2Int[] cells = { k.Hide, k.Belly, k.Crystal, k.Glow, k.Claw, k.Accent, k.Membrane, k.Mouth };
-            Mesh mesh = Build(k.Species, sk.Names, at, cells);
+            Mesh mesh = Build(k.Species, sk.Names, at, cells, k.Shard);
             if (mesh == null) return null;
             Matrix4x4[] bind = new Matrix4x4[at.Length];
             for (int i = 0; i < bind.Length; i++) bind[i] = Matrix4x4.Translate(-at[i]);
@@ -62,7 +64,7 @@ namespace NeonSyndicate
             if (kind == HumanoidCreature.None) return null;
             Vector3[] at = new Vector3[RigLayout.BodyBoneCount];
             for (int i = 0; i < at.Length; i++) at[i] = layout.Local[i] + (RigLayout.Parent[i] < 0 ? Vector3.zero : at[RigLayout.Parent[i]]);
-            return Build(kind.ToString(), RigLayout.Names, at, null);
+            return Build(kind.ToString(), RigLayout.Names, at, null, false);
         }
 
         /// <summary>The small dragon keeps its pearl and cyan colours but gets the shared creature surface.</summary>
@@ -76,7 +78,7 @@ namespace NeonSyndicate
             return _drake;
         }
 
-        private static Mesh Build(string key, IList<string> names, Vector3[] at, Vector2Int[] cells)
+        private static Mesh Build(string key, IList<string> names, Vector3[] at, Vector2Int[] cells, bool grown)
         {
             if (!LookMats.On) return null;
             Beast b;
@@ -115,7 +117,7 @@ namespace NeonSyndicate
                 p[i] = b.P[i] * grow + move[w.boneIndex0] * w.weight0 + move[w.boneIndex1] * w.weight1 + move[w.boneIndex2] * w.weight2 + move[w.boneIndex3] * w.weight3;
                 int s = b.Slot[i];
                 uv[i] = cells != null && s < cells.Length ? BodyBuilder.Pal(cells[s].y, cells[s].x) : b.Uv[i];
-                rest[i] = new Vector4(b.P[i].x * b.Unit, b.P[i].y * b.Unit, b.P[i].z * b.Unit, b.Kind[i]);
+                rest[i] = new Vector4(b.P[i].x * b.Unit, b.P[i].y * b.Unit, b.P[i].z * b.Unit, b.Kind[i] & 31);
             }
             Mesh mesh = new Mesh { name = "Look " + key };
             if (n > 65000) mesh.indexFormat = IndexFormat.UInt32;
@@ -127,7 +129,7 @@ namespace NeonSyndicate
             mesh.SetUVs(3, b.N);
             mesh.SetColors(b.Shade);
             mesh.boneWeights = b.W;
-            mesh.SetTriangles(b.T, 0);
+            mesh.SetTriangles(grown ? b.T : b.Calm, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
@@ -183,11 +185,11 @@ namespace NeonSyndicate
                 {
                     b.P[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                     b.N[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()).normalized;
-                    r.ReadSByte();
+                    byte tint = (byte)r.ReadSByte();
                     b.Uv[i] = new Vector2(r.ReadUInt16() / 65535f, r.ReadUInt16() / 65535f);
                     b.Slot[i] = r.ReadByte();
                     b.Kind[i] = r.ReadByte();
-                    b.Shade[i] = new Color32(r.ReadByte(), r.ReadByte(), 0, 255);
+                    b.Shade[i] = new Color32(r.ReadByte(), r.ReadByte(), tint, 255);
                     BoneWeight w = new BoneWeight { boneIndex0 = r.ReadByte(), boneIndex1 = r.ReadByte(), boneIndex2 = r.ReadByte(), boneIndex3 = r.ReadByte() };
                     w.weight0 = r.ReadByte() / 255f;
                     w.weight1 = r.ReadByte() / 255f;
@@ -197,6 +199,9 @@ namespace NeonSyndicate
                 }
                 b.T = new int[t * 3];
                 for (int i = 0; i < b.T.Length; i++) b.T[i] = (int)r.ReadUInt32();
+                List<int> calm = new List<int>(b.T.Length);
+                for (int i = 0; i < b.T.Length; i += 3) if (b.Kind[b.T[i]] < 32) { calm.Add(b.T[i]); calm.Add(b.T[i + 1]); calm.Add(b.T[i + 2]); }
+                b.Calm = calm.Count == b.T.Length ? b.T : calm.ToArray();
                 return b;
             }
         }

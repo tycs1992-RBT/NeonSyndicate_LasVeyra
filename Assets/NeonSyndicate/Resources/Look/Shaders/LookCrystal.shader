@@ -12,6 +12,11 @@ Shader "NeonSyndicate/Look Crystal"
         _Scale("Band size in metres", Float) = 1.1
         _Frost("Cloudy surface", Range(0,1)) = 0.35
         _NightGlow("Glow gained at night", Range(0,4)) = 1.4
+        // The four crystal families differ in what glows inside: a molten or violet heart, glowing cracks, lightning between tips.
+        [HDR] _HeartColor("Light in the heart (alpha 0: none)", Color) = (0,0,0,0)
+        [HDR] _HotColor("Hottest light of the heart", Color) = (0,0,0,1)
+        [HDR] _ArcColor("Lightning", Color) = (2.2,5.2,6.4,1)
+        _Heart("Heart: height, radius, glowing cracks, breathing", Vector) = (0.25,0.30,0,0)
         _Kit("Blender part (baked shade, edges, root at 0 and tip at 1)", Float) = 0
         // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
         [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
@@ -24,9 +29,17 @@ Shader "NeonSyndicate/Look Crystal"
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor;
+    float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart;
     float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit;
     CBUFFER_END
+    // Lightning is drawn in three sets (.1 .3 .5 in the spare vertex channel); each flashes up for a moment, the others fold away.
+    #define LOOK_ARC 1
+    float LookArcKeep(float a)
+    {
+        if (_Kit < 0.5 || a > 0.7) return 1.0;
+        float2 q = frac(float2(floor(_Time.y * 13.0) * 0.1731, floor(a * 5.0) * 0.377 + UNITY_MATRIX_M._m03 * 0.13 + UNITY_MATRIX_M._m23 * 0.29));
+        return step(0.80, frac(sin(dot(q, float2(12.9898, 78.233))) * 43758.547));
+    }
     ENDHLSL
     SubShader
     {
@@ -58,6 +71,7 @@ Shader "NeonSyndicate/Look Crystal"
             {
                 V o;
                 UNITY_SETUP_INSTANCE_ID(i);
+                i.p.xyz *= LookArcKeep(i.c.a);
                 UNITY_TRANSFER_INSTANCE_ID(i, o);
                 o.ws = TransformObjectToWorld(i.p.xyz);
                 o.pos = TransformWorldToHClip(o.ws);
@@ -88,6 +102,7 @@ Shader "NeonSyndicate/Look Crystal"
                 float3 ng = normalize(i.nw) * (front ? 1 : -1);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
                 bool kit = _Kit > 0.5, gear = _Scale < 0.3;
+                if (kit && i.c.a < 0.7) return half4(MixFog(_ArcColor.rgb * (0.7 + 0.6 * i.c.b), i.fog), 1);
                 float3 p = i.os / max(_Scale, 0.05);
                 // In the body's own axes but in metres, so a crystal stretched tall is not bent out of shape.
                 float3 size = LookScale();
@@ -97,7 +112,7 @@ Shader "NeonSyndicate/Look Crystal"
                 float3 inner = Bands(p + rd * 0.45 + 5.3, _DeepColor.rgb * 0.7, _BaseColor.rgb * 1.1, c1);
                 float4 a = LookN(p * 0.8), g = LookN(p * 4.7);
                 // Minerals grow milky and dark from the rock and end in a clear bright tip.
-                float tip = kit ? smoothstep(0.10, 0.92, i.up) : 0.45, edge = saturate((i.c.g - 0.56) * 2.6), shade = lerp(0.55, 1.0, i.c.r);
+                float tip = kit ? smoothstep(0.06, 0.95, saturate(i.c.a * 4.0 - 3.0) * 0.72 + saturate(i.up) * 0.28) : 0.45, edge = saturate((i.c.g - 0.56) * 2.6), shade = lerp(0.55, 1.0, i.c.r);
                 float cloudy = saturate(_Frost * (a.g * 0.9 + 0.45) + (kit ? (0.30 - tip * 0.55) + (i.c.b - 0.5) * 0.25 : 0.0));
                 float3 body = lerp(inner, top, saturate(0.45 + cloudy * 0.5));
                 body = lerp(body, dot(body, 0.33).xxx * 1.6 + 0.06, cloudy * 0.38);
@@ -137,6 +152,24 @@ Shader "NeonSyndicate/Look Crystal"
                     behind = lerp(behind, GlossyEnvironmentReflection(half3(away), half(lerp(0.08, 0.5, cloudy)), half(1)) * (0.75 + 0.8 * turn), mirror);
                     depth = saturate(near * 0.9);
                 }
+                // The heart: light held deep in the body, seen through the facets that bend the view, with cracks that carry it outwards.
+                float3 heart = 0;
+                if (_HeartColor.a > 0.01)
+                {
+                    float3 go = rd * (kit ? min(size.y, size.x * 2.0) * 0.060 : _Scale * 0.22);
+                    float breath = 1.0 + _Heart.w * (0.15 * sin(_Time.y * 1.7 + i.ws.x * 0.31) + 0.09 * sin(_Time.y * 4.9 + i.ws.z)), far = saturate(1.7 - length(fwidth(p)) * 3.0), fade = 0.42;
+                    [unroll] for (int k = 0; k < 4; k++)
+                    {
+                        float3 at = i.os + go * (k + 0.35), u = at / size;
+                        float r2 = dot(u.xz, u.xz) / (_Heart.y * _Heart.y), y = (u.y - _Heart.x) / (_Heart.y * 1.7);
+                        float fall = kit ? exp(-(r2 + y * y)) : 0.20, wide = kit ? exp(-(r2 * 0.35 + y * y * 0.30)) : 0.45;
+                        float4 q = LookNLod(at / max(_Scale, 0.05) * 0.85 + 7.1);
+                        float crack = pow(saturate(1.0 - abs(q.r + q.b * 0.35) * 5.0), 3.0) * far, g1 = fall * saturate(0.62 + q.g * 0.7);
+                        heart += (_HeartColor.rgb * (g1 + crack * wide * _Heart.z) + _HotColor.rgb * (g1 * g1 + crack * fall * _Heart.z * 0.8)) * fade;
+                        fade *= 0.78;
+                    }
+                    heart *= breath * (1.0 - rim * 0.75) * (1.0 - cloudy * 0.35) * lerp(0.75, 1.0, shade);
+                }
                 float way = lerp(0.40, 1.10, nv) * lerp(1.35, 0.55, tip) * (gear ? 1.0 : 0.62 + depth * 1.3);
                 float3 stain = pow(saturate(_BaseColor.rgb * glass * 1.25 + 0.10), way);
                 float see = saturate(lerp(0.42, 0.92, tip) * (1.0 - cloudy * 0.62)) * (1.0 - _Metallic);
@@ -151,7 +184,7 @@ Shader "NeonSyndicate/Look Crystal"
                 s.height = 0.8;
                 // Daylight comes through thin edges; a low inner glow wakes up at night.
                 float3 flash = pow(saturate(dot(n, normalize(sun.direction + v))), 48.0) * (0.10 + _BaseColor.rgb * 0.5) * sun.color * sun.shadowAttenuation;
-                s.emission = behind * stain * see * shade * (gear ? 0.85 : 1.55) + (gear ? 0.0 : flash)
+                s.emission = heart + behind * stain * see * shade * (gear ? 0.85 : 1.55) + (gear ? 0.0 : flash)
                     + _EmissionColor.rgb * (gear ? 0.10 + 0.55 * c1 * c1 + 0.45 * rim + 0.35 * saturate(a.r) : (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade)
                     + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
                 s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;

@@ -128,32 +128,117 @@ def lump(k,c,s,g,n=None):
     """a small rough stone"""
     na,nh=[(18,9),(10,5),(6,3)][k.lod]; off=g.random(3)*50; th=np.linspace(-.35,math.pi/2-.05,nh); a=np.arange(na)*2*math.pi/na; A,H=np.meshgrid(a,th); D=np.stack([np.cos(A)*np.cos(H),np.sin(A)*np.cos(H),np.sin(H)],2); r=1+.30*fbm(D.reshape(-1,3)+off,1.3,3).reshape(A.shape)+.08*fbm(D.reshape(-1,3)+off,5,2,3).reshape(A.shape)
     V=(np.array(c)+D*r[...,None]*np.array(s)).reshape(-1,3); F=[(i*na+j,i*na+(j+1)%na,(i+1)*na+(j+1)%na,(i+1)*na+j) for i in range(nh-1) for j in range(na)]; V=np.concatenate([V,[V[-na:].mean(0)+[0,0,s[2]*.03]]]); F+=[((nh-1)*na+j,(nh-1)*na+(j+1)%na,nh*na,nh*na) for j in range(na)]; k.add(V,F,.3,True,'rock')
-def cluster(seed,big=4,small=16,spread=.62):
-    """quartz points growing out of a broken base (unit: x,y within .5, height 1)"""
+def axes(d):
+    d=np.array(d,float);d/=np.linalg.norm(d);u=np.cross(d,[0,1,0] if abs(d[1])<.9 else [1,0,0]);u/=np.linalg.norm(u);return u,np.cross(d,u),d
+def gem(k,p,d,r,h,g,sides=6,tip=(1.2,1.7),jag=.10,chips=3,turn=None,q=None,slot='crystal'):
+    """a cut crystal: flat side planes, flat tip planes and a few broken corners taken off a block.
+    The spare vertex channel tells how far along its own length a corner sits (.75 foot, 1 tip)."""
+    u,w,d=axes(d); b=bmesh.new(); bmesh.ops.create_cube(b,size=1.)
+    for v in b.verts: v.co=(v.co.x*r*3.4,v.co.y*r*3.4,(v.co.z+.5)*h*1.02)
+    def off(n,dist):
+        n=np.array(n,float);n/=np.linalg.norm(n); res=bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(n*dist).tolist(),plane_no=n.tolist(),clear_outer=True)
+        ed=[e for e in res['geom_cut'] if isinstance(e,bmesh.types.BMEdge)]
+        if len(ed)>2: bmesh.ops.contextual_create(b,geom=ed)
+    t0=g.uniform(0,6.3) if turn is None else turn; an=[t0+(i+g.uniform(-.5,.5)*jag*1.6)*2*math.pi/sides for i in range(sides)]; rr=r*g.uniform(1-jag*1.5,1+jag*.5,sides); L=r*g.uniform(*tip); lean=g.uniform(-.25,.25,2)*r
+    for a,q0 in zip(an,rr): off((math.cos(a),math.sin(a),.045),q0)
+    for a,q0 in zip(an,rr):
+        l=min(L*g.uniform(1-jag*2,1+jag*2),h*.5); n=np.array([l*math.cos(a),l*math.sin(a),q0]); n/=np.linalg.norm(n); off(n,float(n@np.array([lean[0],lean[1],h])))
+    for i in range(chips if k.lod==0 else 0):
+        a=g.uniform(0,6.3); n=np.array([math.cos(a),math.sin(a),g.uniform(-.1,1.5)]); n/=np.linalg.norm(n); far=max(float(n@np.array(v.co)) for v in b.verts); off(n,far-g.uniform(.05,.30)*r)
+    base=g.random(); M=np.stack([u,w,d]); q=np.ones(3) if q is None else np.array(q)
+    for f in b.faces:
+        V=np.array([v.co for v in f.verts])
+        if len(V)<3 or V[:,2].max()<h*.02: continue
+        k.add((np.array(p)+V@M)*q,[(0,i,i+1) for i in range(1,len(V)-1)],(base+g.uniform(0,.35))%1,False,slot,free=.75+.25*np.clip(V[:,2]/h,0,1))
+    b.free()
+def needle(k,p,d,r,h,rnd,sides=5,q=None):
+    """a slim point, cheap enough for hundreds"""
+    u,w,d=axes(d); a=np.arange(sides)*2*math.pi/sides+rnd*6; C=np.cos(a)[:,None]*u+np.sin(a)[:,None]*w; p=np.array(p,float); q=np.ones(3) if q is None else np.array(q)
+    A=p+C*r*.72; B=p+C*r+d*h*.74; T=p+d*h; V=[];F=[];W=[]
+    for i in range(sides): j=(i+1)%sides; n=len(V); V+=[A[i],A[j],B[j],B[i],B[i],B[j],T]; F+=[(n,n+1,n+2),(n,n+2,n+3),(n+4,n+5,n+6)]; W+=[.75,.75,.935,.935,.935,.935,1.]
+    k.add(np.array(V)*q,F,rnd,False,'crystal',free=np.array(W))
+def base_rock(k,g,s,q=None,stones=7,seed=0):
+    """the dark broken rock the crystals grow from"""
+    na,nh=[(44,17),(20,9),(9,5)][k.lod]; o=g.random(3)*50; th=np.linspace(-.45,math.pi/2-.04,nh); a=np.arange(na)*2*math.pi/na; A,H=np.meshgrid(a,th); D=np.stack([np.cos(A)*np.cos(H),np.sin(A)*np.cos(H),np.sin(H)],2); X=D.reshape(-1,3)+o
+    # flat broken faces: the nearest of a few dozen random planes in every direction, then a little roughness
+    P=g.normal(0,1,(34,3)); P/=np.linalg.norm(P,axis=1,keepdims=True); far=g.uniform(.74,1.06,34); r=np.min(far[None]/np.maximum(D.reshape(-1,3)@P.T,.12),axis=1).reshape(A.shape)
+    r=np.minimum(r,1.22)*(1+.10*fbm(X,1.25,3).reshape(A.shape)+.045*fbm(X,6.5,2,3).reshape(A.shape)+.03*fbm(X,15,2,4).reshape(A.shape)); s=np.array(s)*(1,1,1.28)
+    if q is not None: s=s*(.72,.72,1.6)
+    q=np.ones(3) if q is None else np.array(q); V=(D*r[...,None]*np.array(s)).reshape(-1,3); F=[(i*na+j,i*na+(j+1)%na,(i+1)*na+(j+1)%na,(i+1)*na+j) for i in range(nh-1) for j in range(na)]; V=np.concatenate([V,[V[-na:].mean(0)]]); F+=[((nh-1)*na+j,(nh-1)*na+(j+1)%na,nh*na,nh*na) for j in range(na)]; k.add(V*q,F,.3,k.lod>0,'rock')
+    class S:
+        lod=k.lod
+        def add(z,V,*a,**w): k.add(np.asarray(V,float)*q,*a,**w)
+    for i in range([stones,4,0][k.lod]): a=i*2.4+g.uniform(0,.6); z=g.uniform(.16,.34)*s[0]; lump(S(),(math.cos(a)*s[0]*.98,math.sin(a)*s[1]*.98,-.02*s[2]),(z,z*g.uniform(.7,1),z*.75),np.random.default_rng(seed*17+i))
+def arcs(k,g,tips,rad,q=None):
+    """lightning between the tips: three sets, the shader lets one at a time flash up"""
+    if k.lod==2 or len(tips)<4: return
+    q=np.ones(3) if q is None else np.array(q); T=np.array(tips)
+    for i in range(12 if k.lod==0 else 6):
+        a=T[g.integers(len(T))]; dist=np.linalg.norm((T-a)*[1,1,.7],axis=1); near=[j for j in np.argsort(dist)[2:9]]; b=T[near[g.integers(len(near))]]; n=9; t=np.linspace(0,1,n)[:,None]; P=a+(b-a)*t; l=np.linalg.norm(b-a); out=(a+b)*[.5,.5,0]; out/=np.linalg.norm(out)+1e-6
+        P+=out*np.sin(t*math.pi)*l*.22+g.normal(0,.075*l,(n,3))*np.sin(t*math.pi)**.5; an=np.arange(3)*2.094; X,Y,_=axes(b-a+1e-6); w=rad*(1-.55*np.abs(t-.35)); V=(P[:,None]+w[:,None]*(np.cos(an)[None,:,None]*X+np.sin(an)[None,:,None]*Y)).reshape(-1,3)
+        k.add(V*q,[(m*3+j,m*3+(j+1)%3,(m+1)*3+(j+1)%3,(m+1)*3+j) for m in range(n-1) for j in range(3)],g.random(),True,'crystal',occ=np.ones(len(V)),free=np.full(len(V),(.1,.3,.5)[i%3]))
+def ember(seed,q=None,tall=1.,wide=1.):
+    """jagged: splintered red points with broken tips around a molten heart"""
     def fn(k):
-        g=np.random.default_rng(seed); items=[]
-        for i in range(big):
-            a=i*2.4+g.uniform(-.4,.4); l=0.05 if i==0 else g.uniform(.25,spread); h=1.02 if i==0 else g.uniform(.45,.86); r=h*g.uniform(.085,.125); R=.04 if i==0 else g.uniform(.10,.20); items.append((np.array([math.cos(a)*R,math.sin(a)*R,-.04]),(math.cos(a)*l,math.sin(a)*l,1),r,h,0))
-        for i in range(small):
-            a=g.uniform(0,6.3); l=g.uniform(.35,1.35); h=g.uniform(.10,.36); R=g.uniform(.12,.36); items.append((np.array([math.cos(a)*R,math.sin(a)*R,-.02]),(math.cos(a)*l,math.sin(a)*l,1),h*g.uniform(.11,.19),h,1 if h>.2 else 0))
-        gs=[int(g.integers(1<<30)) for _ in items]
-        for i,(p,d,r,h,q) in enumerate(items):
-            if i>=big and (k.lod==2 or (k.lod==1 and i%2)): continue
-            prism(k,p,d,r,h,np.random.default_rng(gs[i]))
-        for i in range([9,6,3][k.lod]):
-            a=i*2.4; R=0 if i==0 else .14+.022*i; s=g.uniform(.10,.19); lump(k,(math.cos(a)*R,math.sin(a)*R,-.01),(s*1.2,s*1.2,s*.72),np.random.default_rng(seed*31+i))
+        g=np.random.default_rng(seed); H,W=tall,wide; it=[((0,0,-.02),(.03,.05,1),.155*W,1.0*H,9)]
+        for i in range(5): a=i*1.257+g.uniform(-.3,.3); l=g.uniform(.22,.52)/H**.8; it.append(((math.cos(a)*.10*W,math.sin(a)*.10*W,-.03),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.085,.125)*W,g.uniform(.50,.80)*H,6))
+        for i in range(15): a=i*2.4+g.uniform(-.3,.3); l=g.uniform(.4,1.1)/H**.6; R=(.13,.20,.26)[i%3]*W; it.append(((math.cos(a)*R,math.sin(a)*R,.06),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.035,.065)*W,g.uniform(.20,.40)*(1+(H-1)*.25),4))
+        gs=[int(g.integers(1<<30)) for _ in it]
+        for i,(p,d,r,h,c) in enumerate(it):
+            if i>5 and (k.lod==2 or (k.lod==1 and i%2)): continue
+            gem(k,p,d,r,h,np.random.default_rng(gs[i]),6 if k.lod<2 else 5,(.85,1.5),.22,c,None,q)
+        for i in range([26,9,0][k.lod]): a=g.uniform(0,6.3); R=g.uniform(.10,.32)*W; l=g.uniform(.3,1.3); needle(k,(math.cos(a)*R,math.sin(a)*R,.10),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.008,.022)*W,g.uniform(.10,.34)*(1+(H-1)*.3),g.random(),3,q)
+        base_rock(k,np.random.default_rng(seed+3),(.37*W,.37*W,.21*(1+(H-1)*.2)),q,seed=seed)
     return fn
-def solo(seed):
-    """one great point with a few young ones at its foot (unit: radius about .5, height 1; made for tall narrow sizes)"""
+def storm(seed,q=None,tall=1.,wide=1.):
+    """branching: stems covered in slim young points, lightning between the tips"""
     def fn(k):
-        g=np.random.default_rng(seed); q=np.array([1,1,.18])   # laid out in metres of a 1 x 1 x 5.5 crystal, then squeezed to the unit box
-        class S:   # the same kit, squeezed
-            lod=k.lod
-            def add(s,V,*a,**w): k.add(np.asarray(V,float)*q,*a,**w)
-        s=S(); prism(s,np.array([0,0,-.3]),(.02,.03,1),.46,5.75,g,tip=3.0)
-        for i in range([5,3,1][k.lod]): a=i*1.9+g.uniform(0,.5); prism(s,np.array([math.cos(a)*.36,math.sin(a)*.36,-.2]),(math.cos(a)*.34,math.sin(a)*.34,1),g.uniform(.13,.22),g.uniform(1.1,2.6),np.random.default_rng(seed*7+i))
-        for i in range([5,4,2][k.lod]): a=i*2.4; lump(s,(math.cos(a)*.42,math.sin(a)*.42,-.05),(.34,.34,.26),np.random.default_rng(seed*13+i))
+        g=np.random.default_rng(seed); H,W=tall,wide; keep=[1,3,9][k.lod]; fat=[1.,1.45,2.1][k.lod]; n=[0]; tips=[]
+        def stem(p,d,l,r,whorls,reach,lo=.22):
+            u,w,d=axes(d); p=np.array(p,float); needle(k,p,d,r*(1 if k.lod<2 else 1.4),l,g.random(),6 if k.lod==0 else 4,q); tips.append(p+d*l)
+            for i in range(whorls):
+                t=lo+(.95-lo)*i/max(1,whorls-1); a0=i*.9+g.uniform(0,.5); c=5 if l>.6*H else 4
+                for j in range(c):
+                    n[0]+=1; f=g.uniform(.72,1.2); a=a0+j*2*math.pi/c+g.uniform(-.2,.2)
+                    if n[0]%keep: continue
+                    e=g.uniform(.55,1.05); L=reach*(1.12-t*.72)*f; o=u*math.cos(a)+w*math.sin(a); needle(k,p+d*l*t,o+d*e,L*.145*fat**.6,L,g.random(),[5,4,3][k.lod],q)
+        stem((0,0,-.02),(.02,.03,1),1.0*H,.060*W,[12,12,9][k.lod],.27*W,.24)
+        for i in range(8):
+            a=i*2.4+g.uniform(-.25,.25); l=g.uniform(.42,.95)/H**.7; h=g.uniform(.40,.72)*(1+(H-1)*.45); stem((math.cos(a)*.06*W,math.sin(a)*.06*W,.02),(math.cos(a)*l,math.sin(a)*l,1),h,.040*W,8,.19*W,.30)
+        for i in range(5):   # spiky roses at the foot
+            a=i*1.257+.5; c=np.array([math.cos(a)*.27*W,math.sin(a)*.27*W,.10])
+            for j in range(18):
+                n[0]+=1
+                if n[0]%keep: continue
+                v=g.normal(0,1,3); v+=np.array([math.cos(a),math.sin(a),.9]); needle(k,c,v,g.uniform(.014,.024)*W*fat**.6,g.uniform(.10,.20)*W,g.random(),[5,4,3][k.lod],q)
+        arcs(k,np.random.default_rng(seed+9),tips,.0042*W,q)
+        base_rock(k,np.random.default_rng(seed+3),(.35*W,.35*W,.18*(1+(H-1)*.2)),q,seed=seed)
     return fn
+def void(seed,q=None,tall=1.,wide=1.):
+    """heavy and blocky: broad dark blocks grown side by side, stones that float beside them"""
+    def fn(k):
+        g=np.random.default_rng(seed); H,W=tall,wide; turn=g.uniform(0,6.3); s=6 if k.lod<2 else 5; G=lambda i:np.random.default_rng(seed*101+i)
+        gem(k,(0,0,-.03),(.02,-.03,1),.205*W,1.0*H,G(0),s,(.62,.95),.16,4,turn,q)
+        for i in range(4): a=turn+i*1.571+g.uniform(-.2,.2); r=g.uniform(.095,.140)*W; gem(k,(math.cos(a)*(.215*W-r*.35),math.sin(a)*(.215*W-r*.35),-.03),(.02,-.03,1),r,g.uniform(.52,.88)*H,G(1+i),s,(.55,.9),.16,5,turn,q)
+        for i in range(4): a=turn+.8+i*1.571+g.uniform(-.25,.25); l=g.uniform(.26,.50)/H**.8; gem(k,(math.cos(a)*.17*W,math.sin(a)*.17*W,-.02),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.095,.135)*W,g.uniform(.36,.60)*(1+(H-1)*.6),G(9+i),s,(.6,1.0),.18,5,None,q)
+        for i in range([18,7,0][k.lod]): a=i*2.4; R=g.uniform(.22,.36)*W; l=g.uniform(.4,1.1); gem(k,(math.cos(a)*R,math.sin(a)*R,.06),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.026,.050)*W,g.uniform(.09,.19)*W,G(20+i),5,(.8,1.2),.15,1,None,q)
+        class S:
+            lod=min(2,k.lod+1); 
+            def add(z,V,*a,**w): k.add(np.asarray(V,float)*(np.ones(3) if q is None else np.array(q)),*a,**w)
+        for i in range([9,5,0][k.lod]): a=i*2.4+1; R=g.uniform(.34,.47)*W; z=g.uniform(.016,.052)*W; lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.38,.97)*H),(z,z*.8,z*.8),G(50+i)); lump(S(),(math.cos(a)*R,math.sin(a)*R,g.uniform(.38,.97)*H),(z*.5,z*.4,z*.45),G(70+i))
+        base_rock(k,np.random.default_rng(seed+3),(.40*W,.40*W,.22*(1+(H-1)*.2)),q,seed=seed)
+    return fn
+def glass(seed,q=None,tall=1.,wide=1.):
+    """smooth and clear: long clean six-sided points"""
+    def fn(k):
+        g=np.random.default_rng(seed); H,W=tall,wide; s=6 if k.lod<2 else 5; G=lambda i:np.random.default_rng(seed*103+i)
+        gem(k,(0,0,-.03),(.02,.02,1),.150*W,1.0*H,G(0),s,(1.35,1.75),.05,1,None,q)
+        for i in range(3): a=i*2.09+g.uniform(-.3,.3); l=g.uniform(.16,.32)/H**.8; gem(k,(math.cos(a)*.15*W,math.sin(a)*.15*W,-.03),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.085,.120)*W,g.uniform(.54,.74)*H,G(1+i),s,(1.4,1.9),.05,1,None,q)
+        for i in range([7,5,2][k.lod]): a=i*2.4+.6; l=g.uniform(.35,.8)/H**.6; gem(k,(math.cos(a)*.21*W,math.sin(a)*.21*W,.0),(math.cos(a)*l,math.sin(a)*l,1),g.uniform(.045,.070)*W,g.uniform(.22,.42)*(1+(H-1)*.3),G(9+i),s,(1.2,1.7),.06,1,None,q)
+        for i in range([11,4,0][k.lod]): a=i*2.4; R=g.uniform(.22,.33)*W; gem(k,(math.cos(a)*R,math.sin(a)*R,.05),(math.cos(a)*.5,math.sin(a)*.5,1),g.uniform(.040,.062)*W,g.uniform(.12,.20)*W,G(20+i),6,(.6,.9),.08,1,None,q)
+        base_rock(k,np.random.default_rng(seed+3),(.38*W,.38*W,.20*(1+(H-1)*.2)),q,seed=seed)
+    return fn
+SQ=(1,1,1/5.5)   # solos are laid out in metres of a 1 x 1 x 5.5 crystal, then squeezed to the unit box
 
 # ---------------------------------------------------------------- grass
 def blades(k,g,x,y,h,w,lean,lev,yaw=None,rnd=None,dark=.34,curve=1.,seed_head=0,slot='leaf',tone=None):
@@ -347,7 +432,9 @@ def pebbles(seed):
 P={}
 for i,(m,n) in enumerate((('namaqualand_boulder_05','namaqualand_boulder_05'),('rock_moss_set_02','rock_moss_set_02_rock07'),('rock_moss_set_02','rock_moss_set_02_rock08'),('rock_moss_set_02','rock_moss_set_02_rock10'),('rock_moss_set_02','rock_moss_set_02_rock12'),('rock_moss_set_01','rock_moss_set_01_rock02'),('rock_moss_set_01','rock_moss_set_01_rock05'),('rock_moss_set_01','rock_moss_set_01_rock06'))): P['rock_%d'%(i+1)]=(scan_rock(m,n,sink=(.14,.06,.05,.13,.06,.20,.20,.20)[i]),dict(ao=.45))
 P['outcrop_1']=(scan_rock('coast_rocks_05','coast_rocks_05',(8000,2000,420),.10),dict(ao=.35)); P['cliff_1']=(scan_rock('rock_face_01','rock_face_01',(6000,1600,340),.02),dict(ao=.35)); P['cliff_2']=(scan_rock('rock_face_02','rock_face_02',(6000,1600,340),.04),dict(ao=.35))
-for i in range(3): P['hoodoo_%d'%(i+1)]=(hoodoo(21+i*7,cap=i<2),dict(ao=.35)); P['cluster_%d'%(i+1)]=(cluster(5+i*3,(4,5,3)[i],(16,20,13)[i],(.62,.8,.5)[i]),dict(ao=.30)); P['solo_%d'%(i+1)]=(solo(40+i),dict(ao=.30)); P['grass_%d'%(i+1)]=(lawn(60+i),dict()); P['meadow_%d'%(i+1)]=(lawn(70+i,1.,(170,70,24),(.16,.46),.0062,(1,1.8,3.2),(.25,1.0),.7),dict())
+for i in range(3): P['hoodoo_%d'%(i+1)]=(hoodoo(21+i*7,cap=i<2),dict(ao=.35)); P['cluster_%d'%(i+1)]=(void(5+i*3),dict(ao=.30)); P['solo_%d'%(i+1)]=(void(41+i,SQ,5.5,2.2),dict(ao=.60)); P['grass_%d'%(i+1)]=(lawn(60+i),dict()); P['meadow_%d'%(i+1)]=(lawn(70+i,1.,(170,70,24),(.16,.46),.0062,(1,1.8,3.2),(.25,1.0),.7),dict())
+for i in range(2):   # the other three families: storm 4 and 5, glass 6 and 7, ember 8 and 9
+    for n,(f,w) in enumerate(((storm,2.0),(glass,2.6),(ember,2.4))): P['cluster_%d'%(4+n*2+i)]=(f(31+n*10+i*3),dict(ao=.30)); P['solo_%d'%(4+n*2+i)]=(f(61+n*10+i*3,SQ,5.5,w),dict(ao=.60))
 for i in range(2): P['butte_%d'%(i+1)]=(butte(80+i),dict(ao=.22)); P['rockarch_%d'%(i+1)]=(rock_arch(90+i),dict(ao=.22)); P['dead_%d'%(i+1)]=(dead_tree(100+i*3),dict(ao=.15)); P['pine_%d'%(i+1)]=(pine(110+i,(11.,14.)[i],(2.3,2.5)[i],(21,27)[i]),dict(lods=4)); P['tuft_%d'%(i+1)]=(tuft(120+i,heads=(0,9)[i]),dict()); P['palm_%d'%(i+1)]=(palm(130+i,(8.5,10.5)[i]),dict(lods=4)); P['bush_%d'%(i+1)]=(bush(140+i,(1.3,.9)[i],(1.2,1.4)[i],(('beech',),('broad_b','beech'))[i]),dict()); P['ivywall_%d'%(i+1)]=(ivy(150+i),dict()); P['ivyhang_%d'%(i+1)]=(ivy(160+i,1.6,(1.2,2.0)[i],True),dict()); P['pebbles_%d'%(i+1)]=(pebbles(170+i),dict(ao=.15))
 P['grassfar']=(lawn(65,3.,(330,150,70),(.09,.22),.024,(1,1.5,2.2)),dict()); P['reeds_1']=(reeds(125),dict()); P['tree_1']=(broad(200),dict(lods=4)); P['tree_2']=(broad(207,6.2,2.6,('beech','broad_a'),(3,4),(.85,1.2,2.,3.5)),dict(lods=4)); P['tree_3']=(broad(214,9.,4.,('broad_a','beech'),(3,5),(1.1,1.5,2.5,4.4),(2100,900,280,80),.32,.22),dict(lods=4))
 P['jacaranda']=(scan_tree('jacaranda_tree','jacaranda_tree_LOD0','leaves',['jaca_a','jaca_b'],.62,count=(2600,1100,330,90),size=(1.25,1.8,3.1,5.4)),dict(lods=4)); P['island']=(scan_tree('island_tree_02','island_tree_02_LOD0','leaves',['broad_a','broad_b'],2.1,count=(1500,700,220,70),size=(.95,1.35,2.3,3.9)),dict(lods=4))
