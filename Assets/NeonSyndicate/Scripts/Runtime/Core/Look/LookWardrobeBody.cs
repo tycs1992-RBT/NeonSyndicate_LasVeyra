@@ -22,6 +22,13 @@ namespace NeonSyndicate
         /// <summary>The meshes and skin materials the body came with.</summary>
         internal readonly Dictionary<string, Mesh> First = new Dictionary<string, Mesh>();
         internal readonly Dictionary<string, Material> Flesh = new Dictionary<string, Material>();
+        /// <summary>The player's gear: one renderer and one material for each of the four parts that show (null on everyone else).</summary>
+        internal SkinnedMeshRenderer[] Gear;
+        internal Material[] GearDyes;
+        /// <summary>Which sets are shown now, and what has to step aside for them.</summary>
+        internal string GearKey = "";
+        internal readonly List<SkinnedMeshRenderer> Hair = new List<SkinnedMeshRenderer>();
+        internal readonly Dictionary<string, Mesh> Bare = new Dictionary<string, Mesh>();
         private Mesh[] _heads;
         private int _level, _tick;
 
@@ -53,6 +60,8 @@ namespace NeonSyndicate
         private void OnDestroy()
         {
             if (Dyes != null) Destroy(Dyes);
+            for (int i = 0; GearDyes != null && i < GearDyes.Length; i++) if (GearDyes[i] != null) Destroy(GearDyes[i]);
+            foreach (KeyValuePair<string, Mesh> pair in Bare) if (pair.Value != null) Destroy(pair.Value);
         }
     }
 }

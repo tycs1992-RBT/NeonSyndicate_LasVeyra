@@ -186,7 +186,8 @@
   "tools/check_look_revamp.py",
   "tools/look_revamp_owners.json",
   "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs",
-  "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs.meta"
+  "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs.meta",
+    "Assets/NeonSyndicate/Tests/EditMode/Look*"
  ],
  "must_stay": [
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",

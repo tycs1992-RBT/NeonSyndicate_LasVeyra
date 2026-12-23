@@ -1,6 +1,7 @@
 // Look Revamp clothes: one mesh and one draw for everything a person wears. The slot number in the vertex colour picks the
-// dye and the kind of cloth (scanned leather, denim, linen or metal, hair or crystal). The scans are laid on the rest pose
-// (TEXCOORD1 and 2), so nothing swims when the body moves, and the detail turns with the skinned normal and tangent.
+// dye and the kind of cloth: 0 woven, 1 leather, 2 metal, 3 hair, 4 small crystal, and for gear 5 a lit crack, 6 fur, 7 stone,
+// 8 chain mail, 9 a grown crystal, 10 a crystal that floats beside him, 11 steel under frost. The scans are laid on the rest
+// pose (TEXCOORD1 and 2), so nothing swims when the body moves, and the detail turns with the skinned normal and tangent.
 Shader "NeonSyndicate/Look Cloth"
 {
     Properties
@@ -12,6 +13,7 @@ Shader "NeonSyndicate/Look Cloth"
         _ClothM("Cloth masks", 2DArray) = "" {}
         _Skull("Middle of the skull (w 1 = the mesh stands along z)", Vector) = (0,1.6,0,0)
         _Bump("Bump", Float) = 1
+        _Dust("Road dust near the ground", Float) = 1
         _Dye0("Dye 0 (w layer)", Vector) = (0.5,0.5,0.5,0)
         _Dye1("Dye 1", Vector) = (0.5,0.5,0.5,0)
         _Dye2("Dye 2", Vector) = (0.5,0.5,0.5,0)
@@ -39,7 +41,7 @@ Shader "NeonSyndicate/Look Cloth"
     float4 _BaseColor, _EmissionColor, _Skull;
     float4 _Dye0, _Dye1, _Dye2, _Dye3, _Dye4, _Dye5, _Dye6, _Dye7, _Dye8, _Dye9;
     float4 _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9;
-    float _Bump;
+    float _Bump, _Dust;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -70,10 +72,21 @@ Shader "NeonSyndicate/Look Cloth"
             struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float3 tw:TEXCOORD2; float3 p0:TEXCOORD3; float3 n0:TEXCOORD4; float3 t0:TEXCOORD5; float4 c:COLOR; nointerpolation float slot:TEXCOORD6; float fog:TEXCOORD7; };
             // The same rule LookWardrobe.Side uses for the mesh tangents.
             float3 Side(float3 n) { return normalize(cross(n, abs(n.y) < 0.9 ? float3(0, 1, 0) : float3(1, 0, 0))); }
+            void Pick(int k, out float4 dye, out float4 set)
+            {
+                float4 d[10] = { _Dye0, _Dye1, _Dye2, _Dye3, _Dye4, _Dye5, _Dye6, _Dye7, _Dye8, _Dye9 };
+                float4 s[10] = { _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9 };
+                dye = d[k]; set = s[k];
+            }
             V Vert(A i)
             {
                 V o;
                 o.ws = TransformObjectToWorld(i.p.xyz);
+                // Loose crystals hang in the air and bob, each in its own time.
+                float at = i.c.b * 255.0 + 0.5;
+                int k = clamp((int)floor(at / 25.0), 0, 9);
+                float4 dye, set; Pick(k, dye, set);
+                if (set.w > 9.5 && set.w < 10.5) o.ws.y += sin(_Time.y * 1.5 + (at - k * 25.0) * 1.7) * 0.011;
                 o.pos = TransformWorldToHClip(o.ws);
                 o.nw = TransformObjectToWorldNormal(i.n);
                 o.tw = TransformObjectToWorldDir(i.t.xyz);
@@ -84,12 +97,6 @@ Shader "NeonSyndicate/Look Cloth"
                 o.slot = i.c.b * 255.0;
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
-            }
-            void Pick(int k, out float4 dye, out float4 set)
-            {
-                float4 d[10] = { _Dye0, _Dye1, _Dye2, _Dye3, _Dye4, _Dye5, _Dye6, _Dye7, _Dye8, _Dye9 };
-                float4 s[10] = { _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9 };
-                dye = d[k]; set = s[k];
             }
             float Crease(float3 p) { float c = 1.0 - abs(LookN(p).r); return c * c; }
             float Strand(float turn, float high) { return LookNLod(float3(turn * 3.0, high * 0.45, 0.31)).r * 0.62 + LookNLod(float3(turn * 8.0, high * 0.7, 0.73)).g * 0.5; }
@@ -125,6 +132,53 @@ Shader "NeonSyndicate/Look Cloth"
                 {
                     extra = dye.rgb * (0.22 + 0.9 * pow(1.0 - saturate(abs(dot(normalize(i.nw), v))), 2.0));
                 }
+                else if (kind == 5)
+                {
+                    // Light deep in a crack or a seam: a hot thread in the middle, its own colour beside it, dim at the lips. It breathes
+                    // slowly and is never the same strength along the way. The alpha of a seam runs from 0 at its lips to 1 in the middle.
+                    float hum = 0.88 + 0.12 * sin(_Time.y * 1.6 + own * 6.3 + up * 4.0), mid = smoothstep(0.08, 0.92, i.c.a);
+                    float vary = 0.80 + 0.50 * saturate(0.5 + LookN(i.p0 * 6.0 + own).r);
+                    extra = dye.rgb * lerp(0.30, set.x * vary, mid * mid) + dot(dye.rgb, float3(0.3, 0.59, 0.11)) * 0.16 * set.x * pow(mid, 6.0);
+                    extra *= hum * lerp(1.0, 0.62, _LookWeather.y);
+                    col = dye.rgb * 0.18;
+                    ao = 1.0; edge = 0.0; dent = 0.0;
+                }
+                else if (kind == 6)
+                {
+                    // Fur: every lock dark at the root and pale at the tip, never lit from behind, with fine hairs along it.
+                    float hairs = LookN(float3(i.p0.x * 41.0 + i.p0.z * 9.0, i.p0.y * 41.0, own * 3.0)).r;
+                    col *= lerp(0.50, 1.08, smoothstep(0.0, 0.75, i.c.a)) * (1.0 + 0.16 * hairs + 0.10 * big.g);
+                    side = 1.0; edge = 0.0; dent = 0.0;
+                }
+                else if (kind == 9 || kind == 10)
+                {
+                    // Grown crystal: the room behind it bent and stained, light held at the root, veins and bright thin edges.
+                    float3 nf = normalize(i.nw) * side;
+                    float nv = saturate(dot(nf, v)), rim = pow(1.0 - nv, 3.0);
+                    float4 q = LookN(i.p0 * 10.0 + own * 5.0 - v * 0.05);
+                    float vein = pow(saturate(1.0 - abs(q.r + q.b * 0.4) * 4.5), 2.0);
+                    float3 behind = GlossyEnvironmentReflection(half3(normalize(refract(-v, nf, 0.66) + q.gba * 0.10 + 1e-4)), half(0.22), half(1));
+                    // Every cut face throws the light back in its own strength; without that a stone looks like coloured paper.
+                    float face = 0.50 + 0.85 * (0.5 + 0.5 * sin(dot(n0, float3(9.1, 13.7, 11.3))));
+                    extra = behind * saturate(dye.rgb * 1.25 + 0.07) * 0.65 * lerp(0.6, 1.0, ao) * face
+                        + dye.rgb * set.x * (0.13 + 0.55 * (1.0 - i.c.a) * (1.0 - i.c.a) + 0.65 * rim + 0.50 * vein) * face * lerp(1.0, 0.70, _LookWeather.y)
+                        + (dye.rgb * 0.5 + 0.12) * edge * 0.35;
+                    col = dye.rgb * 0.30;
+                    edge = 0.0; dent = 0.0;
+                }
+                else if (kind == 8)
+                {
+                    // Chain mail: rows of rings, every second row pushed over by half a ring; far away only a dull weave stays.
+                    float3 q = abs(n0);
+                    float2 u = (q.x > q.y && q.x > q.z ? i.p0.zy : q.y > q.z ? i.p0.xz : i.p0.xy) / 0.0092;
+                    float seen = saturate(0.0092 / (max(length(ddx(i.p0)), length(ddy(i.p0))) * 3.2) - 0.55);
+                    float2 r1 = frac(u) - 0.5, r2 = frac(u + 0.5) - 0.5;
+                    float l1 = length(r1) - 0.39, l2 = length(r2) - 0.39, first = step(abs(l1), abs(l2)), ring = 1.0 - smoothstep(0.05, 0.14, min(abs(l1), abs(l2)));
+                    float2 tilt = lerp(normalize(r2 + 1e-4) * l2, normalize(r1 + 1e-4) * l1, first) * 6.0 * ring * seen;
+                    r0 = normalize(n0 + (q.x > q.y && q.x > q.z ? float3(0, tilt.y, tilt.x) : q.y > q.z ? float3(tilt.x, 0, tilt.y) : float3(tilt.x, tilt.y, 0)));
+                    col *= lerp(0.55, lerp(0.10, 1.30, ring), seen) * (1.0 + 0.2 * big.r);
+                    metal *= lerp(0.8, ring, seen);
+                }
                 else
                 {
                     float3 p = i.p0 / set.x + own * 7.3, w = pow(abs(n0), 5.0); w /= w.x + w.y + w.z;
@@ -140,7 +194,31 @@ Shader "NeonSyndicate/Look Cloth"
                     smooth *= 1.35 - 0.7 * m.g;
                     // Edges rub pale, folds keep the dirt, and a stitched seam follows every hem.
                     if (kind == 1) { col = lerp(col, col * 1.7 + 0.035, edge * 0.6 * (0.6 + 0.5 * fine.r)); smooth += edge * 0.10; }
-                    else if (kind == 2) { col = lerp(col, col * 1.3 + 0.05, edge * 0.7); smooth += edge * 0.12 - dent * 0.2; metal *= 1.0 - dent * 0.35; }
+                    else if (kind == 2 || kind == 11)
+                    {
+                        // Forged steel that has seen fights: hammer marks, fine scratches both ways, soot in the corners, rims rubbed bright.
+                        float2 u = (w.x > 0.5 ? i.p0.zy : w.y > 0.5 ? i.p0.xz : i.p0.xy);
+                        float near = saturate(1.6 - max(length(ddx(i.p0)), length(ddy(i.p0))) / 0.0016);
+                        float3 ham = LookN(i.p0 * 5.5 + own * 2.3).gbr;
+                        r0 = normalize(r0 + (ham - n0 * dot(ham, n0)) * 0.10);
+                        float c0 = LookN(float3(u.x * 1.6 + u.y * 0.9, u.y * 17.0 - u.x * 6.0, own * 3.0)).r, c1 = LookN(float3(u.x * 15.0 + u.y * 8.0, u.y * 1.4, 0.5 + own * 3.0)).g;
+                        float cut = (pow(saturate(1.0 - abs(c0) * 3.0), 14.0) + pow(saturate(1.0 - abs(c1) * 3.0), 14.0)) * saturate(0.35 + big.r + 0.6 * fine.b) * near;
+                        float rub = saturate(edge * (0.75 + 0.5 * fine.r) + cut * 0.55);
+                        float soot = saturate(0.55 * dent + saturate(big.b * 1.3 - 0.35) * 0.55 + (1.0 - ao) * 0.35);
+                        col = lerp(col, col * 1.75 + 0.085, rub);
+                        col *= 1.0 - 0.42 * soot;
+                        smooth += rub * 0.10 - soot * 0.24;
+                        metal *= 1.0 - soot * 0.40;
+                        if (kind == 11)
+                        {
+                            // Frost: white and rough on the rims and wherever snow would stay, clear steel between.
+                            float ice = saturate(edge * 0.9 + saturate(fine.r * 0.9 + big.g * 0.8 - 0.05) * (0.45 + 0.55 * saturate((tall ? n0.z : n0.y) + 0.35)) - dent * 0.6);
+                            col = lerp(col, float3(0.66, 0.76, 0.83) * (0.86 + 0.24 * fine.b), ice * 0.72);
+                            metal *= 1.0 - ice * 0.80;
+                            smooth = lerp(smooth, 0.30, ice * 0.85);
+                        }
+                    }
+                    else if (kind == 7) { col = lerp(col, col * 1.45 + 0.035, edge * (0.55 + 0.45 * fine.b)); col *= 1.0 - 0.30 * dent - 0.16 * saturate(big.b * 2.0 - 0.2); }
                     else col *= 1.0 + edge * 0.22;
                     if (kind < 2)
                     {
@@ -176,12 +254,12 @@ Shader "NeonSyndicate/Look Cloth"
                     }
                 }
                 col *= (1.0 - 0.32 * dent) * lerp(0.5, 1.0, ao);
-                if (!front) col *= 0.55;
+                if (!front && kind != 6) col *= 0.55;
                 // Road dust on everything near the ground.
-                float dust = saturate(1.0 - up / 0.52) * saturate(0.42 + 0.55 * big.b + 0.25 * fine.b) * (kind == 3 || kind == 4 ? 0.0 : 1.0);
+                float dust = saturate(1.0 - up / 0.52) * saturate(0.42 + 0.55 * big.b + 0.25 * fine.b) * (kind == 3 || kind == 4 || kind == 5 || kind == 9 || kind == 10 ? 0.0 : _Dust);
                 col = lerp(col, float3(0.150, 0.115, 0.080), dust * 0.5);
                 smooth = lerp(smooth, smooth * 0.55, dust);
-                if (kind != 4) { col *= lerp(1.0, kind == 2 ? 0.9 : 0.58, wet); smooth = lerp(smooth, 0.66, wet * 0.65); }
+                if (kind != 4 && kind != 5 && kind != 9 && kind != 10) { col *= lerp(1.0, kind == 2 || kind == 8 || kind == 11 ? 0.9 : 0.58, wet); smooth = lerp(smooth, 0.66, wet * 0.65); }
                 // From the rest pose to the moving body.
                 float3 n = normalize(i.nw) * side, t = normalize(i.tw - n * dot(n, i.tw)), b = cross(n, t) * side;
                 float3 nn = normalize(t * dot(r0, t0) + b * dot(r0, b0) + n * dot(r0, n0));
@@ -201,7 +279,7 @@ Shader "NeonSyndicate/Look Cloth"
                     extra += (s.col * 1.6 + 0.02) * shine * sun.color * sun.shadowAttenuation * saturate(dot(n, sun.direction) + 0.3) * 0.55 * ao;
                     extra += s.col * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 0.5 * ao;
                 }
-                else if (kind == 0) extra += (s.col + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 1.1 * ao;
+                else if (kind == 0 || kind == 6) extra += (s.col + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 1.1 * ao;
                 s.emission = extra + _EmissionColor.rgb;
                 return LookLight(s, i.ws, i.pos, i.fog);
             }

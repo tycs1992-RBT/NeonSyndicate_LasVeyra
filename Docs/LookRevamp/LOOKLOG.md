@@ -59,3 +59,11 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 01:43 Enemies round 3 finished (r10_crews): crew cloth (soot black, storm grey, boiler brown, knight's blue), a draped Storm hood with narrow eyes, jagged iron on Ember, a taller Glass plume. All four pieces still break off on every crew, 0 errors.
 - 01:55 Whole EditMode suite on df013cc3 after a clean reload: 2897 tests, 2889 passed, 8 failed, the same 8 as before the reference pass. Windows build 01:56 ok.
 - 02:08 Autopilot on that build, 10 minutes, High, 1920x1080, plugged in: average 12.57 ms (80 fps), p95 19.76, p99 22.94, worst 178.3, 0 errors. Slowest: creatures 20.06 ms. All 20 pictures of the run opened: nothing pink, black or missing. Night and rain pictures opened too: rain keeps a blue sky and hardly any drops show.
+
+### Gear and gadgets round (pictures 20 to 25), 2026-12-23
+
+- 10:21 Before pictures of all nine gear sets and all six gadgets, opened. All nine sets looked the same (Malik's coat, brown shoulders, blue scarf), the gadgets were plain boxes and balls, the scanner had no model at all.
+- 10:32 First Blender pass on the nine sets (gearlib.py, armory.py, gear.py, gear_b.py, gear_c.py), each opened beside its picture. Worst: Frostline's back, black fur, blunt shards, glow lines like rulers.
+- 11:12 Sets round 1 in the game (GEAR1): all nine show, front and back. Biggest gaps: a tread plate pattern in the metal, purple rarity crystals over the plates, brown heels, nearly everything too dark, lights like flat stickers.
+- 11:24 Gadgets, second Blender pass beside picture 25: close enough to go into the game.
+- 11:30 Sets round 2 in the game (GEAR2): every set reads as its own armour from both sides. Biggest gaps: Revenant's flat star crystal, Frostline beige in the sun with straw for fur, Rift too blue, round knees and elbows, dashes through the belly plates, skin showing beside three visors, Vanta nearly black.

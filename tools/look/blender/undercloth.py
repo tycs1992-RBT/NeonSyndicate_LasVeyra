@@ -1,5 +1,5 @@
 """Cuts away the parts of a garment that lie fully under another one, so a shirt cannot poke through a coat when an arm hangs down.
-Works on the finished LKW3 files that wardrobe.py writes. blender --background --factory-startup --python undercloth.py -- <file.bytes>..."""
+Works on the finished LKW3 files that wardrobe.py writes. blender --background --factory-startup --python undercloth.py -- [+gear] <file.bytes>..."""
 import os, struct, sys
 import numpy as np
 from mathutils import Vector
@@ -9,7 +9,10 @@ from mathutils.bvhtree import BVHTree
 def _text(b, o): n = struct.unpack_from('<i', b, o)[0]; return b[o + 4:o + 4 + n].decode(), o + 4 + n
 
 
-def strip(path, reach=.045, margin=.042):
+GEAR = ('glow', 'crystal', 'float', 'fur', 'metal', 'trim')  # the parts of a gear set that lie on top or stand out: never cut, never a cover
+
+
+def strip(path, reach=.045, margin=.042, free=('hair', 'crystal', 'metal', 'steel')):
     b = open(path, 'rb').read(); o = 16; names = []
     for _ in range(2):
         n = struct.unpack_from('<i', b, o)[0]; o += 4; row = []
@@ -21,7 +24,7 @@ def strip(path, reach=.045, margin=.042):
         P = raw[:, :12].copy().view('<f4').reshape(nv, 3).astype(float); N = raw[:, 12:15].copy().view(np.int8).astype(float); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); slot = ((raw[:, 18] + .5) / 25).astype(int); ts = slot[T[:, 0]]
         t = BVHTree.FromPolygons(P.tolist(), T.tolist()); FN = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); FN /= np.maximum(np.linalg.norm(FN, axis=1, keepdims=True), 1e-9)
         if (FN * N[T].mean(1)).sum() < 0: FN = -FN
-        loose = {i for i, s in enumerate(slots) if s in ('hair', 'crystal', 'metal', 'steel')}
+        loose = {i for i, s in enumerate(slots) if s.split('#')[0] in free}
 
         def covered(p, n, s):
             if s in loose: return False
@@ -45,4 +48,6 @@ def unit(a): return a / max(np.linalg.norm(a), 1e-9)
 
 
 if __name__ == '__main__' and '--' in sys.argv:
-    for p in sys.argv[sys.argv.index('--') + 1:]: strip(p)
+    a = sys.argv[sys.argv.index('--') + 1:]
+    for p in a:
+        if p != '+gear': strip(p, **(dict(reach=.05, margin=.045, free=GEAR) if '+gear' in a else {}))

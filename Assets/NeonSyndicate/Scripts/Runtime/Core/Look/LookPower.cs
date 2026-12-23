@@ -173,14 +173,15 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Crystals on Malik's shoulders, bracers and back, more with every step of his best gear: none up to Uncommon, a hint
-        /// of blue at Rare, full growth at Mythic.
+        /// of blue at Rare, full growth at Mythic. Shell and hands are the named sets worn there (-1 for none): their plates stay
+        /// free up to Epic and carry small stones in their own light above it.
         /// </summary>
-        public static void Dress(HumanoidRig rig, Rarity best, bool any)
+        public static void Dress(HumanoidRig rig, Rarity best, bool any, int shell, int hands)
         {
             if (rig == null) return;
             int step = LookMats.On && any ? (int)best : 0;
             Transform[] bones = { rig.UpperArmL, rig.UpperArmR, rig.ForearmL, rig.ForearmR, rig.Chest };
-            string tag = GearTag + step;
+            string tag = GearTag + step + "," + shell + "," + hands;
             bool worn = false;
             foreach (Transform bone in bones)
             {
@@ -197,13 +198,19 @@ namespace NeonSyndicate
             float s = Mathf.Max(0.3f, rig.Scale), big = step == 2 ? 0.075f : 0.105f + 0.022f * step;
             string family = step == 2 ? "glass" : step == 3 ? "void" : step == 4 ? "ember" : "storm";
             Material shine = LookMats.GearGlow(GearSystem.RarityColor(best), 0.6f + 0.18f * step);
+            bool plated = LookGearRules.Known(shell), braced = LookGearRules.Known(hands);
+            float high = big * LookGearRules.Growth(shell, step), low = big * LookGearRules.Growth(hands, step);
+            Material top = plated ? LookMats.GearGlow(LookGearRules.Light(shell), 0.5f + 0.15f * step) : shine;
+            Material arm = braced ? LookMats.GearGlow(LookGearRules.Light(hands), 0.5f + 0.15f * step) : shine;
+            // The plates of a set stand further out than his coat, so what grows on them starts further out too.
+            float wide = plated ? 0.055f : 0f, far = braced ? 0.022f : 0f;
             for (int side = 0; side < 2; side++)
             {
                 float x = side == 0 ? -1f : 1f;
-                Crest(bones[side], tag, new Vector3(0.050f * x, 0.045f, -0.025f) * s, new Vector3(0.80f * x, 1f, -0.40f), family, big * s, shine);
-                if (step > 2) Crest(bones[2 + side], tag, new Vector3(0.036f * x, -0.085f, -0.012f) * s, new Vector3(x, 0.85f, -0.35f), family, big * 0.62f * s, shine);
+                if (high > 0f) Crest(bones[side], tag, new Vector3((0.050f + wide) * x, 0.045f + wide, -0.025f - wide * 0.4f) * s, new Vector3(0.80f * x, 1f, -0.40f), family, high * s, top);
+                if (step > 2 && low > 0f) Crest(bones[2 + side], tag, new Vector3((0.036f + far) * x, -0.085f, -0.012f) * s, new Vector3(x, 0.85f, -0.35f), family, low * 0.62f * s, arm);
             }
-            if (step > 3) Crest(bones[4], tag, new Vector3(0f, 0.13f, -0.135f) * s, new Vector3(0f, 0.65f, -1f), family, big * 0.85f * s, shine);
+            if (step > 3) Crest(bones[4], tag, new Vector3(0f, 0.13f, -0.135f - wide * 0.4f) * s, new Vector3(0f, 0.65f, -1f), family, high * 0.85f * s, top);
         }
 
         /// <summary>Crystals break out of the street around a target, throw their light on the wet stone and are gone in half a second.</summary>

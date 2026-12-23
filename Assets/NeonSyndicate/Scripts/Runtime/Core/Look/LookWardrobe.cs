@@ -11,7 +11,7 @@ namespace NeonSyndicate
     /// person wears is one skinned mesh on the body's own bones, so movement, hit areas and ragdolls stay as they were. The
     /// outfit follows the person's role and look, the dyes follow the person, and the skin under the cloth is left out.
     /// </summary>
-    public static class LookWardrobe
+    public static partial class LookWardrobe
     {
         /// <summary>One tailored outfit for one body.</summary>
         internal sealed class Outfit
@@ -31,7 +31,7 @@ namespace NeonSyndicate
             public Cloth(float layer, float tile, float smooth, float metal, float kind) { Layer = layer; Tile = tile; Smooth = smooth; Metal = metal; Kind = kind; }
         }
 
-        private static readonly string[] Scans = { "Leather", "Denim", "Linen", "MetalPlate" };
+        private static readonly string[] Scans = { "Leather", "Denim", "Linen", "MetalPainted", "RockDry" };
         private static readonly Dictionary<string, Cloth> Cloths = new Dictionary<string, Cloth>(StringComparer.Ordinal)
         {
             { "denim", new Cloth(1f, 0.34f, 0.20f, 0f, 0f) }, { "linen", new Cloth(2f, 0.30f, 0.16f, 0f, 0f) }, { "cloth", new Cloth(2f, 0.24f, 0.13f, 0f, 0f) },
@@ -118,20 +118,8 @@ namespace NeonSyndicate
                     if (reference == null && Same(r.bones, outfit.Bones)) reference = r;
                 }
                 if (reference == null) { Log.Warn("Look wardrobe: the bones of " + body + " do not match its clothes; the old look stays."); return false; }
-                GameObject node = new GameObject("Look clothes");
-                node.layer = Layers.IgnoreRaycast;
-                node.transform.SetParent(visual.transform, false);
-                SkinnedMeshRenderer clothes = node.AddComponent<SkinnedMeshRenderer>();
-                clothes.bones = reference.bones;
-                clothes.rootBone = reference.rootBone;
-                Bounds bounds = reference.localBounds;
-                bounds.Expand(0.6f);
-                clothes.localBounds = bounds;
-                Material material = new Material(_shader) { name = "Look clothes " + body, hideFlags = HideFlags.DontSave };
-                material.SetTexture("_Cloth", _colours);
-                material.SetTexture("_ClothN", _normals);
-                material.SetTexture("_ClothM", _masks);
-                clothes.sharedMaterial = material;
+                Material material;
+                SkinnedMeshRenderer clothes = Hang(visual, reference, "Look clothes", out material);
                 LookWardrobeBody worn = visual.AddComponent<LookWardrobeBody>();
                 worn.Body = body;
                 worn.Clothes = clothes;
@@ -142,7 +130,13 @@ namespace NeonSyndicate
                 LookFaces.Prepare(worn, reference);
                 for (int i = 0; i < old.Count; i++) UnityEngine.Object.DestroyImmediate(old[i]);
                 Put(worn, body + "_" + first);
-                if (body == "malik") { Dye(worn, MalikDye); LookHair.Dress(visual); }
+                if (body == "malik")
+                {
+                    Dye(worn, MalikDye);
+                    LookHair.Dress(visual);
+                    AddGear(visual, worn, reference);
+                    DressGear(worn);
+                }
                 return true;
             }
             catch (Exception e)
@@ -150,6 +144,26 @@ namespace NeonSyndicate
                 Log.Exception("Look wardrobe", e);
                 return false;
             }
+        }
+
+        /// <summary>An empty cloth renderer with its own material on the bones of the body.</summary>
+        private static SkinnedMeshRenderer Hang(GameObject visual, SkinnedMeshRenderer reference, string name, out Material material)
+        {
+            GameObject node = new GameObject(name);
+            node.layer = Layers.IgnoreRaycast;
+            node.transform.SetParent(visual.transform, false);
+            SkinnedMeshRenderer cloth = node.AddComponent<SkinnedMeshRenderer>();
+            cloth.bones = reference.bones;
+            cloth.rootBone = reference.rootBone;
+            Bounds bounds = reference.localBounds;
+            bounds.Expand(0.6f);
+            cloth.localBounds = bounds;
+            material = new Material(_shader) { name = name, hideFlags = HideFlags.DontSave };
+            material.SetTexture("_Cloth", _colours);
+            material.SetTexture("_ClothN", _normals);
+            material.SetTexture("_ClothM", _masks);
+            cloth.sharedMaterial = material;
+            return cloth;
         }
 
         /// <summary>A named story person: one fixed outfit and one fixed set of dyes per name.</summary>
@@ -275,7 +289,13 @@ namespace NeonSyndicate
 
         private static void Dye(LookWardrobeBody worn, Func<string, Color> dye)
         {
-            string[] slots = worn.Worn.Slots;
+            Dip(worn.Dyes, worn.Worn.Slots, dye);
+            Vector3 s = worn.Worn.Skull;
+            worn.Dyes.SetVector("_Skull", new Vector4(s.x, s.y, s.z, worn.Body == "men" || worn.Body == "women" ? 0f : 1f));
+        }
+
+        private static void Dip(Material dyes, string[] slots, Func<string, Color> dye)
+        {
             for (int i = 0; i < slots.Length && i < 10; i++)
             {
                 Cloth cloth;
@@ -286,11 +306,9 @@ namespace NeonSyndicate
                 float grey = paint.r * 0.30f + paint.g * 0.59f + paint.b * 0.11f;
                 paint = Color.Lerp(paint, new Color(grey, grey, grey, paint.a), 0.24f);
                 Color c = (paint * (cloth.Kind < 2f ? 1.2f : 1f)).linear;
-                worn.Dyes.SetVector("_Dye" + i, new Vector4(c.r, c.g, c.b, cloth.Layer));
-                worn.Dyes.SetVector("_Set" + i, new Vector4(cloth.Tile, cloth.Smooth, cloth.Metal, cloth.Kind));
+                dyes.SetVector("_Dye" + i, new Vector4(c.r, c.g, c.b, cloth.Layer));
+                dyes.SetVector("_Set" + i, new Vector4(cloth.Tile, cloth.Smooth, cloth.Metal, cloth.Kind));
             }
-            Vector3 s = worn.Worn.Skull;
-            worn.Dyes.SetVector("_Skull", new Vector4(s.x, s.y, s.z, worn.Body == "men" || worn.Body == "women" ? 0f : 1f));
         }
 
         private static void Put(LookWardrobeBody worn, string id)
