@@ -58,7 +58,8 @@ namespace NeonSyndicate
                 _events.Clear();
                 float dt = Time.deltaTime;
                 string present = PresentAt();
-                Book.Tick(dt, NowHours, present, StoryMission, _events);
+                // CW3: while a Shatter Night runs at home the War Clock waits, so there are never two attacks at once.
+                Book.Tick(dt, NowHours, present, StoryMission || HearthSystem.HoldsWarClock, _events);
                 for (int i = 0; i < _events.Count; i++)
                 {
                     if (_events[i].Kind == WarEventKind.WardReturned) ForgetGarrison(_events[i].KeepId);
@@ -108,8 +109,9 @@ namespace NeonSyndicate
                     Banner("KEEP HELD", title + " is still yours. The aftershock ward keeps the next attack away for a day.", UIKit.Cyan, 6f);
                     break;
                 case WarEventKind.AttackLost:
-                    Banner("TRIBUTE RAIDED", "The syndicate took " + Mathf.RoundToInt(e.TributeDaysLost * 24f) + " in-game hours of the tribute stored at " + title +
-                           " (a quarter of it, never more). Your Strains and levels are safe.", UIKit.Gold, 7f);
+                    int hours = Mathf.RoundToInt(e.TributeDaysLost * 24f);
+                    Banner(hours > 0 ? "TRIBUTE RAIDED" : "THE KEEP STANDS", hours > 0 ? "The syndicate took " + hours + (hours == 1 ? " in-game hour" : " in-game hours") + " of the tribute stored at " + title +
+                           " (a quarter of it, never more). Your Strains and levels are safe." : "They broke into " + title + " but found no tribute to take. Your Strains and levels are safe.", UIKit.Gold, 7f);
                     break;
                 case WarEventKind.RebuildStarted:
                     Note(title + ": the syndicate is rebuilding its keep.", 4f);

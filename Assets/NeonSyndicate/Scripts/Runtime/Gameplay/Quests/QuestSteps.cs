@@ -344,9 +344,13 @@ namespace NeonSyndicate
             List<int> shown = HasConditions(s.Options) && r.Book != null ? CampaignRules04E.VisibleOptions(s.Options, r.Book.Facts()) : AllOptions(s.Options.Count);
             string[] labels = new string[shown.Count];
             for (int i = 0; i < labels.Length; i++) labels[i] = s.Options[shown[i]].Label.ToUpperInvariant();
-            if (Game.Menus != null) Game.Menus.ShowChoice(!string.IsNullOrEmpty(s.Name) ? s.Name : r.Quest.Title.ToUpperInvariant(), s.Text, labels, i => choice = i);
-            else choice = 0;
-            while (choice < 0) yield return null;
+            while (choice < 0)
+            {
+                // Closed from outside (a cutscene, a new screen on top): the question comes back, so the quest never waits for ever.
+                if (Game.Menus == null) choice = 0;
+                else if (!Game.Menus.IsOpen) Game.Menus.ShowChoice(!string.IsNullOrEmpty(s.Name) ? s.Name : r.Quest.Title.ToUpperInvariant(), s.Text, labels, i => choice = i);
+                yield return null;
+            }
             r.Jump = s.Options[shown[Mathf.Clamp(choice, 0, shown.Count - 1)]].Phase;
         }
 

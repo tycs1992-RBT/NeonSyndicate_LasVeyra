@@ -175,6 +175,10 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Arm weapon: charge the cannon, keep the shield up | Hold Y while it is out | Hold LB + D-pad right while it is out |
 | Arm wheel (choose the arm weapon) | Hold Y while it is folded, mouse, let go | Hold LB + D-pad right, right stick, let go |
 | Raise the Resonator's core (at Hearthspire's core, with the price in hand) | E | Y |
+| Hearthspire's desk (beside the core): build modules, repair, call the Shatter Night early | E | Y (Triangle) |
+| Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
+| Open the night's chest in the yard | E | Y (Triangle) |
+| Collect the money of your streets: phone, Contacts, The Collector | P | Hold View / Back |
 | Put a Strain in or out, change a socket, raise the core | Pause > WAR, click | Pause > WAR, A |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
@@ -278,7 +282,7 @@ Randomized loot guns drop from enemies in beams of light (see Docs/LOOT.md). The
 | Take a loot gun to the backpack (stand at its beam) | E | Y (Triangle) |
 | Equip a loot gun straight from the ground (into the loot slot in hand, else the first free one) | Hold E | Hold Y (Triangle) |
 | Fire, aim, reload | Left mouse, right mouse, R | RT, LT, D-pad down (tap) |
-| Charge Shot guns: charge, then fire | Hold left mouse, release | Hold RT, release |
+| Rested Shot guns: wait 0.8 s (a glow and a bell), then fire | Left mouse | RT |
 | Crystal caster: vent the heat early | R | D-pad down (tap) |
 | Arsenal (loot slots, backpack, equip, favorite, compare, scrap) | Pause menu > ARSENAL, click a gun, then a button | Pause menu > ARSENAL (LB and RB switch tabs), D-pad or stick, A (Cross) |
 | Sell loot guns, buy the rotating stock | Gun shop > Loot guns | Gun shop > Loot guns (D-pad, A) |
@@ -346,6 +350,8 @@ Pause > **PLACES** uses the existing keyboard/controller menu navigation and con
 | Companion: recall to your side (on foot) | Hold N | Hold LB (L1), hold D-pad down |
 | Companion assist: reveal the nearby route, or leap at the aimed foe (tap) | U | Hold LB (L1), tap D-pad up |
 | Companion: crystal heart wheel (on foot) | Hold U, point with the mouse, let go | Hold LB (L1) and D-pad up, point with the right stick, let go |
+| Tame a wild Neon Jackal or Violet Wyvern (weaken it, or crouch close to a calm one until it kneels) | Hold E, let go inside the ring, three times | Hold Y (Triangle), let go inside the ring, three times |
+| Den at the sanctuary: bring a resting companion along | E | Y (Triangle) |
 | Strike together with the companion (link bar full, enemy near) | U | Hold LB (L1), tap D-pad up |
 | Link Strike | Hit an enemy with a power of another crystal than the pet's heart | The same |
 | Fuse with your companion, or separate (on your own bike) | Hold N | Hold LB (L1), hold D-pad down |

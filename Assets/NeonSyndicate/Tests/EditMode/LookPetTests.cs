@@ -290,7 +290,7 @@ namespace NeonSyndicate.Tests
         {
             Assert.IsTrue(PetHeartRules.CanTame("neon_jackal", 0.19f, true, false, false, false));
             Assert.IsTrue(PetHeartRules.CanTame("violet_wyvern", 0.05f, true, false, false, false));
-            Assert.IsFalse(PetHeartRules.CanTame("neon_jackal", 0.2f, true, false, false, false));
+            Assert.IsFalse(PetHeartRules.CanTame("neon_jackal", 0.35f, true, false, false, false));
             Assert.IsFalse(PetHeartRules.CanTame("neon_jackal", 0f, false, false, false, false));
             Assert.IsFalse(PetHeartRules.CanTame("neon_jackal", 0.1f, true, true, false, false), "no elites");
             Assert.IsFalse(PetHeartRules.CanTame("neon_jackal", 0.1f, true, false, true, false), "no bosses");

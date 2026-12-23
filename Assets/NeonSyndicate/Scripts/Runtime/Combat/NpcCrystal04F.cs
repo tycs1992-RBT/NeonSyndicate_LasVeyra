@@ -83,6 +83,8 @@ namespace NeonSyndicate
             RaycastHit obstruction;
             if (Physics.Linecast(chest, origin, out obstruction, Layers.WorldMask, QueryTriggerInteraction.Ignore)) origin = chest;
             if (Physics.CheckSphere(origin, 0.09f, CrystalShots.BlockerMask, QueryTriggerInteraction.Ignore)) { _readyAt = now + 0.3f; return false; }
+            // Two crews lead each other, or a street fight between walking people never ends (RivalAim.cs).
+            if (Rivals(npc)) _committedAim = RivalAim.Point(origin, npc.Target.ChestPosition, npc.Target.Velocity, heavy ? 34f : 25f, Random.value, Random.Range(-1f, 1f));
             Vector3 direction = _committedAim - origin;
             if (direction.sqrMagnitude < 0.01f || Physics.Linecast(chest, _committedAim, Layers.WorldMask, QueryTriggerInteraction.Ignore))
             { _readyAt = now + 0.3f; return false; }
@@ -99,6 +101,18 @@ namespace NeonSyndicate
             // Noise belongs to the NPC, so witnesses react without charging the player with a crime.
             Threats.Report(origin, 32f, npc.gameObject, ThreatKind.Violence);
             return true;
+        }
+
+        /// <summary>Two armed people of different sides. Malik, companions and bystanders are never led.</summary>
+        private static bool Rivals(NpcController npc)
+        {
+            NpcController other = npc.Target as NpcController;
+            return other != null && !npc.Target.IsPlayer && Fighter(npc.Role) && Fighter(other.Role);
+        }
+
+        private static bool Fighter(NpcRole role)
+        {
+            return role == NpcRole.Gang || role == NpcRole.Enemy || role == NpcRole.Police || role == NpcRole.Swat;
         }
 
         /// <summary>Abandon a telegraph without resetting volley count or recovery budget.</summary>

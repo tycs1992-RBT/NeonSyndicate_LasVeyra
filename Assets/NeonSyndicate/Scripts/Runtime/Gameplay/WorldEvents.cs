@@ -204,7 +204,7 @@ namespace NeonSyndicate
             if (_citySavePending04F)
             {
                 _citySavePending04F = false;
-                if (!SaveSystem.Save(0)) Log.Warn("04F event receipt autosave failed: " + SaveSystem.LastError);
+                if (!LookShots.SavesHeld && !SaveSystem.Save(0)) Log.Warn("04F event receipt autosave failed: " + SaveSystem.LastError);
             }
         }
 

@@ -43,6 +43,8 @@ namespace NeonSyndicate
         /// critical), taken once at the event's first hit and reused by its other bodies; below zero until then.
         /// </summary>
         public float SkillMul = -1f;
+        /// <summary>What the gun's traits made of this shot: already inside Damage and Secondary (1 is nothing).</summary>
+        public float Boost = 1f;
 
         /// <summary>The event's one element proc roll: true the first time only (fans, volleys and discs share it).</summary>
         public bool TakeProc()
@@ -80,6 +82,7 @@ namespace NeonSyndicate
             Refs = 0;
             ProcRolled = false;
             SkillMul = -1f;
+            Boost = 1f;
         }
     }
 
@@ -145,6 +148,10 @@ namespace NeonSyndicate
         public CharacterBase Lock;
         public float LockCheckAt;
         public float TurnRate;
+        /// <summary>Gun traits: bodies this shard went through, whether it broke through cover, and what is left of its damage.</summary>
+        public int Through;
+        public bool Walled;
+        public float Share = 1f;
         /// <summary>Gyre Crescent: banks, victims and the outbound budget.</summary>
         public readonly CrystalShotRules.DiscBook Disc = new CrystalShotRules.DiscBook();
         /// <summary>Actors this body already damaged (a body never strikes the same actor twice).</summary>
@@ -181,6 +188,9 @@ namespace NeonSyndicate
             Lock = null;
             LockCheckAt = 0f;
             TurnRate = 0f;
+            Through = 0;
+            Walled = false;
+            Share = 1f;
             Disc.Reset();
             Victims.Clear();
             Pulsing = false;

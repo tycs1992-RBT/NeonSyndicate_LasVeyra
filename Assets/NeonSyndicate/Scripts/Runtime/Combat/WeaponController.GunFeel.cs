@@ -29,7 +29,7 @@ namespace NeonSyndicate
         private float GunDamageFeel { get { return PerfectLeft > 0f ? GunReloadRules.PerfectDamage : 1f; } }
 
         /// <summary>Times the heat of a shot (the fresh crystal of a perfect reload stays cooler).</summary>
-        private float GunHeatFeel { get { return PerfectLeft > 0f ? GunReloadRules.PerfectHeat : 1f; } }
+        private float GunHeatFeel { get { return (PerfectLeft > 0f ? GunReloadRules.PerfectHeat : 1f) * GunTraitHeat; } }
 
         private static float Steady(WeaponDef d) { return d != null && d.IsLoot ? d.Handling : 1f; }
 
@@ -39,7 +39,7 @@ namespace NeonSyndicate
         private float GunSpread(WeaponDef d, bool aiming, float speed, bool crouched)
         {
             return GunFeelRules.Spread(GunActionRules.Feel(d), GunFeelRules.MakerOf(d), aiming, speed, crouched, Bloom,
-                GunFeelRules.Rest(Time.time - _gfShotAt), Steady(d)) * Mathf.Clamp(AccuracyScale, 0f, 2f);
+                GunFeelRules.Rest(Time.time - _gfShotAt), Steady(d)) * GunPartRules.Spread(d, aiming) * Mathf.Clamp(AccuracyScale, 0f, 2f);
         }
 
         /// <summary>Degrees of spread that close per second.</summary>
@@ -122,7 +122,7 @@ namespace NeonSyndicate
             _gfShotAt = Time.time;
             Bloom = GunFeelRules.AddBloom(b, maker, Bloom, charged);
             if (Anim != null) Anim.Recoil = Mathf.Min(Anim.Recoil + k.Kick * m.Up * 3.4f * GunFeelRules.PatternUp(maker, _gfShot), 24f);
-            if (IsPlayer && Game.Cam != null) Game.Cam.GunKick(b, maker, _gfShot, charged, Steady(d));
+            if (IsPlayer && Game.Cam != null) Game.Cam.GunKick(b, maker, _gfShot, charged, Steady(d), GunPartRules.Kick(d));
             if (IsPlayer && Pad.LastUsed)
             {
                 float r = m.Rumble * (charged ? 1.3f : 1f);
@@ -148,6 +148,7 @@ namespace NeonSyndicate
             GunBeamFeel(b, GunFeelRules.MakerOf(d), dt);
             GunRefill(b, dt);
             GunReloadUpdate(d, b, dt);
+            GunTraitTick(dt);
         }
 
         private void GunBeamFeel(CrystalBehavior b, int maker, float dt)
@@ -164,7 +165,7 @@ namespace NeonSyndicate
             GunMakerFeel m = GunFeelRules.Maker(maker);
             Bloom = Mathf.Max(Bloom, k.BloomMax * 0.5f * grow * m.Bloom);
             if (Anim != null) Anim.Recoil = Mathf.Max(Anim.Recoil, (2f + 4f * grow) * m.Up);
-            if (Game.Cam != null) Game.Cam.GunHold(b, maker, grow, dt);
+            if (Game.Cam != null) Game.Cam.GunHold(b, maker, grow * GunPartRules.Kick(Current), dt);
             if (!Pad.LastUsed || Time.unscaledTime < _gfRumbleAt) return;
             _gfRumbleAt = Time.unscaledTime + 0.09f;
             Pad.Rumble(k.Low * (0.6f + 1.6f * grow) * m.Rumble, k.High * (0.7f + 1.3f * grow) * m.Rumble, k.Seconds);

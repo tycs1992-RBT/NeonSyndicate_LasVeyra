@@ -64,6 +64,7 @@ namespace NeonSyndicate
             }
             float ly = list.y + b.Roster.Count * (rowH + 6f) + 10f;
             UIKit.Text(new Rect(list.x, ly, list.width, 80f), ControlsText(), 15, new Color(0.75f, 0.8f, 0.86f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(list.x, ly + 72f, list.width, 130f), b.TameHint(), 15, new Color(0.62f, 0.95f, 0.98f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             DrawDetail(detail, b, sel, sel == active);
         }
 
@@ -103,14 +104,15 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(r.x + 320f, r.y + 226f, r.width - 320f, 42f), _message, 16, UIKit.Cyan,
                     TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             float y = r.y + 286f;
-            for (int i = 0; i < CompanionArchetypes.All.Length; i++)
+            for (int i = 0; i < CompanionArchetypes.Every.Length; i++)
             {
-                CompanionProfile p = CompanionArchetypes.All[i];
+                CompanionProfile p = CompanionArchetypes.Every[i];
                 UIKit.Rect(new Rect(r.x, y, 6f, 52f), p.Accent);
                 UIKit.Text(new Rect(r.x + 16f, y, 600f, 26f), p.Title, 20, p.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(r.x + 16f, y + 26f, Mathf.Min(r.width - 20f, 1100f), 24f), p.Role, 16, new Color(0.8f, 0.82f, 0.86f), TextAnchor.UpperLeft);
                 y += 64f;
             }
+            UIKit.Text(new Rect(r.x + 16f, y, Mathf.Min(r.width - 20f, 1100f), 48f), b.TameHint(), 16, new Color(0.62f, 0.95f, 0.98f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }
 
         private static void DrawRow(Rect r, CompanionRecord c, bool selected, bool active)
@@ -181,6 +183,8 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(col2, y, cw, 24f), "Health " + Mathf.RoundToInt(c.Health01 * b.MaxHealthOf(c)) + " / " + Mathf.RoundToInt(b.MaxHealthOf(c)), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Bar(new Rect(col2, y + 26f, cw, 7f), c.Health01, c.State == (int)CompanionState.Downed ? new Color(0.5f, 0.5f, 0.55f) : UIKit.Health, new Color(1f, 1f, 1f, 0.12f));
             string state = "State: " + BondSystem.StateWord(c);
+            string held = b.WhyNotFollowing(c);
+            if (held.Length > 0) state += ". " + held;
             if (c.State == (int)CompanionState.Downed) state += ". Back in " + BondRules.Clock(c.RecoverIn) + ", or at once at a care station.";
             UIKit.Text(new Rect(col2, y + 36f, cw, 40f), state, 15, new Color(0.8f, 0.83f, 0.88f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 84f;
@@ -195,7 +199,7 @@ namespace NeonSyndicate
             // Fusion, evolution, specialization.
             string why;
             bool canFuse = b.CanFuse(c.Uid, out why);
-            string form = FusionIds.Title(FusionIds.FormFor(c.Archetype));
+            string form = BondIds.IsWild(c.Archetype) ? "none" : FusionIds.Title(FusionIds.FormFor(c.Archetype));
             UIKit.Text(new Rect(x, y, cw, 24f), "Fusion form: " + form, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 24f, cw, 44f), canFuse ? "Ready on the bond side. Fusion also needs your personal chassis and the fusion license (Jax)." : why, 15, canFuse ? ProgressionUI.Good : new Color(0.85f, 0.8f, 0.7f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             int evo = BondRules.EvolutionStage(c.Rank, c.Evolution);
@@ -228,6 +232,7 @@ namespace NeonSyndicate
         private static string CombatNumbers(CompanionRecord c, CompanionProfile p)
         {
             if (!BondRules.CanCombatAssist(c.Rank)) return "Unlocks at Bonded (its first care). " + p.CombatText;
+            if (BondIds.IsWild(c.Archetype)) return BondSystem.WildNumbers(c);
             switch (p.Combat)
             {
                 case CombatAssistKind.Brace:

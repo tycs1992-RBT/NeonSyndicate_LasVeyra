@@ -88,6 +88,7 @@ namespace NeonSyndicate
                 {
                     s.Pos = c.Point;
                     owner.CrystalBlockerImpact(c.Collider, c.Point, c.Normal);
+                    if (TraitWall(s, owner, c, dir)) return;
                     End(s, "blocked");
                     return;
                 }
@@ -110,7 +111,9 @@ namespace NeonSyndicate
                     proc = s.Spec.TakeProc();
                 }
                 bool killed;
+                amount *= s.Share;
                 owner.CrystalStrike(s.Spec, c.Target, c.Collider, c.Point, c.Normal, dir, amount, DamageType.Bullet, 1.6f, proc, true, out killed);
+                if (TraitThrough(s, owner, c, amount)) return;
                 End(s, "hit");
                 return;
             }
@@ -361,6 +364,7 @@ namespace NeonSyndicate
                 owner.CrystalStrike(spec, t, col, at, -dir.normalized, dir, amount, DamageType.Explosion, centre ? 5f : 3.5f, centre && spec.TakeProc(), false, out killed);
                 if (struck) LookGunBlast.End();
             }
+            if (s.OwnerIsPlayer) owner.GunTraitBlast(spec, center);
             if (Game.Fx != null)
             {
                 Color col = LookGunRules.ShotColor(spec.Element, spec.Behavior);

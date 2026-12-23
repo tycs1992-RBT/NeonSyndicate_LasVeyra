@@ -296,7 +296,8 @@ namespace NeonSyndicate.Tests
             Assert.That(lost.TributeDaysLost / (s.TributeDays + lost.TributeDaysLost), Is.EqualTo(WarClockRules.LossCap).Within(1e-3f));
             Assert.That(s.State, Is.EqualTo(SiegeState.Claimed), "the keep, Strains and levels are never taken");
             Assert.That(s.AftershockUntil, Is.EqualTo(attack + WarClockRules.AftershockHours).Within(1e-3f));
-            Assert.That(s.AttackAt, Is.EqualTo(-1f), "CW1: one counterattack per claim");
+            Assert.That(s.AttackAt, Is.InRange(attack + WarRepeatRules.MinHours, attack + WarRepeatRules.MaxHours + WarRepeatRules.ApartHours), "CW6: the clock plans the next attack");
+            Assert.That(s.Announced, Is.False);
             Assert.That(s.Attacks, Is.EqualTo(1));
         }
 

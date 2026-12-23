@@ -25,6 +25,7 @@ namespace NeonSyndicate
             PetSounds.ResetStatics();
             ResonanceSystem.ResetPlayerMarks();
             PetDebug.ResetStatics();
+            TamingSounds.ResetStatics();
         }
 
         /// <summary>Starts the hearts and the link: sounds, listeners, the overlay, the debug page and the move book.</summary>
@@ -33,6 +34,7 @@ namespace NeonSyndicate
             try { PetSounds.Init(transform); }
             catch (System.Exception e) { Log.Exception("Pet sounds", e); }
             _heartLook = new PetHeartLook();
+            InitTaming();
             ResonanceSystem.PlayerMarked += OnPlayerMarked;
             ResonanceSystem.BurstFired += OnBurstForLink;
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
@@ -49,6 +51,7 @@ namespace NeonSyndicate
             ResonanceSystem.PlayerMarked -= OnPlayerMarked;
             ResonanceSystem.BurstFired -= OnBurstForLink;
             HudOverlays.Unregister("pet_hearts");
+            CloseTaming();
             if (_heartLook != null) _heartLook.Clear();
         }
 
@@ -59,6 +62,7 @@ namespace NeonSyndicate
             TickLink(dt);
             TickHeartEffects(dt);
             TickHeartLook(dt);
+            TickTaming(dt);
             _heartScan -= Time.unscaledDeltaTime;
             if (_heartScan > 0f || Game.State != GameState.Playing) return;
             _heartScan = 1.5f;
@@ -91,6 +95,7 @@ namespace NeonSyndicate
             CloseWheel(false);
             ClearLink();
             ClearHeartEffects();
+            ClearTaming();
             _heartKeeps = -1;
             _heartRoster = -1;
             _heartScan = 2f;
@@ -123,9 +128,9 @@ namespace NeonSyndicate
             if (own == null || r == null) return own;
             WarFamily f = HeartOf(r);
             if (f == PetHeartRules.Natural(own.Archetype)) return own;
-            int kind = System.Array.IndexOf(CompanionArchetypes.All, own);
+            int kind = System.Array.IndexOf(CompanionArchetypes.Every, own);
             if (kind < 0) return own;
-            if (_heartProfiles == null) _heartProfiles = new CompanionProfile[CompanionArchetypes.All.Length * PetHeartRules.Families];
+            if (_heartProfiles == null) _heartProfiles = new CompanionProfile[CompanionArchetypes.Every.Length * PetHeartRules.Families];
             int at = kind * PetHeartRules.Families + (int)f;
             CompanionProfile p = _heartProfiles[at];
             if (p == null) _heartProfiles[at] = p = PetHeartProfile.For(own, f);
@@ -300,8 +305,8 @@ namespace NeonSyndicate
                 BodyHeight = p.BodyHeight,
                 ExploreTitle = p.ExploreTitle,
                 ExploreText = p.ExploreText,
-                CombatTitle = Attack(p.Combat, f),
-                CombatText = Text(p.Combat, f),
+                CombatTitle = WildPets.Attack(p.Archetype, f) ?? Attack(p.Combat, f),
+                CombatText = WildPets.AttackText(p.Archetype, f) ?? Text(p.Combat, f),
                 Accent = PetHeartRules.Ink(f),
                 BaseLook = p.BaseLook
             };

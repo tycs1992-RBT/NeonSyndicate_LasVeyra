@@ -79,7 +79,7 @@ namespace NeonSyndicate
         /// <summary>The Collector (Phase 5 loot world): rewards for hidden satchels found, and the day's bounty board.</summary>
         private void CollectorCall()
         {
-            string line = Game.LootWorld != null ? Game.LootWorld.CallCollector() : "Not now. Call me when the city settles.";
+            string line = TurfSystem.PhoneLine() + (Game.LootWorld != null ? Game.LootWorld.CallCollector() : "Not now. Call me when the city settles.");
             if (Game.Hud != null) Game.Hud.Subtitle("The Collector", line, 9f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.PhoneRing, 0.3f, 1.1f);
             Close();

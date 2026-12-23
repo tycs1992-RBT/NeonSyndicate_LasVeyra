@@ -183,6 +183,7 @@ namespace NeonSyndicate
             if (key == _crUid && b == _crBehavior) return;
             if (_crBehavior != CrystalBehavior.None) CrystalCancel("swap");
             GunReloadForget();
+            GunTraitSync(d);
             _crUid = key;
             _crBehavior = b;
             _crDiscWasOut = false;
@@ -266,6 +267,7 @@ namespace NeonSyndicate
         public void CrystalSessionReset(string reason)
         {
             CrystalCancel("session");
+            GunTraitForget();
             if (_crHeat != null) _crHeat.Clear();
             if (_crBeam != null) _crBeam.ResetAll();
             _crDiscWasOut = false;
@@ -447,12 +449,6 @@ namespace NeonSyndicate
             return s;
         }
 
-        /// <summary>The one critical roll of a shot event.</summary>
-        private static bool CrystalCritRoll(WeaponDef d)
-        {
-            return d != null && d.CritChance > 0f && Random.value < d.CritChance;
-        }
-
         /// <summary>Secondary damage of a focus, scaled from its live primary (so Forge changes carry over).</summary>
         private static float CrystalSecondary(WeaponDef d, CrystalProfile p)
         {
@@ -477,11 +473,12 @@ namespace NeonSyndicate
                 CrystalSounds.PlayVent(b, muzzle);
                 CrystalFlash("Overheated", new Color(1f, 0.45f, 0.3f));
             }
+            GunTraitShot(d, b, muzzle, dir, charged, _crHeat != null && _crHeat.IsVenting(CrystalKey(d)));
             GunFlash.OnShot(this, d, b, muzzle, dir, end, heat);
             CrystalSounds.PlayShot(b, muzzle);
             CrystalRigPulse();
             GunFeelShot(d, GunActionRules.Feel(d), charged);
-            CrystalNoise(muzzle, end, noiseRadius);
+            if (!GunTraitSilent) CrystalNoise(muzzle, end, noiseRadius);
             MirrorCrystalHeat(d);
         }
 

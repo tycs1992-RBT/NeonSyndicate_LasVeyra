@@ -101,7 +101,7 @@ namespace NeonSyndicate
             _rlDodged = true;
             _rlResult = GunReloadPress.Ignored;
             _rlResultAt = -9f;
-            if (fresh) _crHeat.SetVentLength(key, GunReloadRules.Seconds(b, maker, _crHeat.HeatOf(key)));
+            if (fresh) _crHeat.SetVentLength(key, GunPartRules.ReloadSeconds(d, b, _crHeat.HeatOf(key)));
             _rlSeconds = _crHeat.VentTotalOf(key);
             GunReloadRules.Zone(maker, _rlCount, _rlSeconds, out _rlFrom, out _rlTo);
             if (fresh) _rlCount++;

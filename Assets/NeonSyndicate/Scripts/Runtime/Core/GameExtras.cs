@@ -27,6 +27,13 @@ namespace NeonSyndicate
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
             Step("Street life", () => Add<LookStreetLife>(systems, "Street life").Init());
             Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
+            Step("Home base", () => Add<HearthSystem>(systems, "Home base").Init());
+            Step("Gun traits", () => Add<GunTraitSystem>(systems, "Gun traits").Init());
+            Step("Turf", () => Add<TurfSystem>(systems, "Turf").Init());
+            Step("Music on foot", () => Add<FootMusic>(systems, "Music on foot").Init());
+            Step("Step sounds", () => Add<StepSounds>(systems, "Step sounds").Init());
+            Step("Blow sounds", () => Add<BlowSounds>(systems, "Blow sounds").Init());
+            Step("Town sounds", () => Add<TownSounds>(systems, "Town sounds").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -53,6 +60,14 @@ namespace NeonSyndicate
             LookStreetLife.ResetStatics();
             LookStreetMusic.ResetStatics();
             LookVeil.ResetStatics();
+            HearthSystem.ResetStatics();
+            GunTraitSystem.ResetStatics();
+            TurfSystem.ResetStatics();
+            FootMusic.ResetStatics();
+            StepSounds.ResetStatics();
+            BlowSounds.ResetStatics();
+            TownSounds.ResetStatics();
+            QuestWalk.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

@@ -815,6 +815,10 @@ namespace NeonSyndicate
                     }
                     break;
                 }
+                case ExploreAssistKind.SniffOut:
+                    BeginAssist(r, AssistKind.Trail);
+                    StartSniff();
+                    break;
                 case ExploreAssistKind.RelayHop:
                 {
                     Vector3 relay;

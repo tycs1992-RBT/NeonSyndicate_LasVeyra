@@ -115,7 +115,7 @@ namespace NeonSyndicate
             bool broke = p.Combat != null && target != null && p.Combat.FinishTarget == target;
             Vector3 at = target != null ? target.ChestPosition : p.ChestPosition + p.transform.forward;
             // The sound first: a pause that starts before it would play it in slow motion.
-            Sound(weapon, m.Anim, heavy, killed, at);
+            if (!BlowSounds.Hit(target, weapon, m.Anim, heavy, killed, at)) Sound(weapon, m.Anim, heavy, killed, at);
             CombatDirector.HitStop(MeleeComboRules.Pause(m.Kind, killed, broke, reduced));
             if (Game.Cam != null)
             {
@@ -186,7 +186,7 @@ namespace NeonSyndicate
             info.Poise = last ? 200f : 0f;
             info.Flags = DamageFlags.Unblockable | DamageFlags.Riposte | (last ? DamageFlags.Knockdown | DamageFlags.Heavy : DamageFlags.None);
             t.Health.TakeDamage(info);
-            Sound(weapon, b.Anim, last, last, at);
+            if (!BlowSounds.Finish(t, weapon, b.Anim, last, at)) Sound(weapon, b.Anim, last, last, at);
             bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             CombatDirector.HitStop(last ? (reduced ? 0.03f : 0.1f) : (reduced ? 0.015f : 0.045f));
             if (last && !reduced) CombatDirector.Slow(0.42f, 0.38f);

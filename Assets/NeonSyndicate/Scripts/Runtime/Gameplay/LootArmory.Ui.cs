@@ -243,11 +243,7 @@ namespace NeonSyndicate
                 y += size * 2.6f;
             }
             bool originalSignature = CrystalFocusDb.BehaviorOfUnique(g.Unique) != CrystalBehavior.None;
-            if (!originalSignature && profile != null)
-            {
-                UIKit.Text(new Rect(x, y + 2f, w, size * 3.2f), profile.FireLine + " Trigger-changing traits are dormant in this form; damage, element and handling bonuses remain.", size - 2, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
-                return y + size * 3.4f;
-            }
+            if (!originalSignature && profile != null) return GunTraitCard.Draw(x, y, w, g, size);
             for (int i = 0; i < g.Traits.Count; i++)
             {
                 string t = "<color=#" + ProgressionUI.Hex(UIKit.Gold) + ">" + LootGenerator.TraitName(g.Traits[i]) + ":</color> " + LootGenerator.TraitText(g.Traits[i], g.Archetype);

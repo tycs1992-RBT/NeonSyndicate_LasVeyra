@@ -50,7 +50,7 @@ namespace NeonSyndicate
             {
                 state = "Yours. Tribute stored: " + Mathf.RoundToInt(s.TributeDays * 24f) + " of " + Mathf.RoundToInt(WarClockRules.TributeCapDays * 24f) + " in-game hours.";
                 if (s.Announced && s.AttackAt >= 0f) state += " The syndicate attacks in " + Hours(s.AttackAt - NowHours) + ".";
-                else if (s.AttackAt >= 0f) state += " The syndicate will come back once; you will be warned two hours ahead.";
+                else if (s.AttackAt >= 0f) state += " The syndicate comes back every day or two; you will be warned two hours ahead.";
             }
             else if (s.State == SiegeState.Shattered || s.State == SiegeState.Rebuilding)
                 state = "Shattered. Rebuilt in " + Hours(WarClockRules.RebuildEnds(s.ShatteredAt) - NowHours) + ", a level stronger.";

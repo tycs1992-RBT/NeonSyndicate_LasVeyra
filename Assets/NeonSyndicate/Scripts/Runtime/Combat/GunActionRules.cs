@@ -191,7 +191,7 @@ namespace NeonSyndicate
                 case GunAction.Scatter: return "One press, a whole cloud of shards. Best up close.";
                 case GunAction.Beam: return "Hold for a beam that grows stronger on one target.";
                 case GunAction.Cannon: return "One heavy shot per press. Slow, but it breaks armour.";
-                case GunAction.Pulse: return "Hold a moment, let go: one shot that goes through anything.";
+                case GunAction.Pulse: return "Hold a moment, let go: one exact shot that reaches far.";
                 case GunAction.Orb: return "A slow orb that pulls enemies in and bursts.";
                 case GunAction.Choir: return "Shards that find up to three enemies by themselves.";
                 default: return "";
@@ -235,8 +235,8 @@ namespace NeonSyndicate
             else d.GunScale = damage / Mathf.Max(0.01f, d.Damage);
             d.Interval = interval;
             d.Pellets = a == GunAction.Scatter ? Mathf.Clamp(rolledPellets, 5, 9) : 1;
-            d.HeatPerShot = 1f / Magazine(a, rolledClip);
-            d.Range = Reach(a, p.Range);
+            d.HeatPerShot = 1f / GunPartRules.Shots(d.Loot, a, Magazine(a, rolledClip));
+            d.Range = Reach(a, p.Range) * GunPartRules.Range(d.Loot);
             d.Fire = Automatic(a) ? FireKind.Auto : FireKind.Semi;
         }
     }

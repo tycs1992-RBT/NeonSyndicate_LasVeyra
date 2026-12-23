@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-23, 15:37, first hour of the run. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-23, 18:12, about halfway. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -8,18 +8,18 @@ Written 2026-12-23, 15:37, first hour of the run. One row for every system and k
 
 The percent counts Finished as 100, code complete as 80, Half as 50 and Missing as 0, every row the same.
 
-**The whole game at the start of this run: 58 percent. Now: 58 percent.**
+**The whole game at the start of this run: 58 percent. Now: 84 percent.**
 
-Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 7 finished, 19 code complete, 34 half, 8 missing.
+Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finished, 18 code complete, 11 half, 2 missing.
 
 
 ## Story and tasks
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Story missions m00 to m11 | Half | Half | Twelve complete scripts with retries. m10 can stall, m09 says something untrue, nobody has a recorded playthrough. |
-| Ending and credits | Half | Half | A choice, a reward and a banner. No ending scene, no credits. |
-| First lessons for a new player | Half | Half | Driving, map and quests are explained. Fighting is never taught. |
+| Story missions m00 to m11 | Half | Finished | All twelve missions run to their end by themselves in Unity, also after a failed try at every checkpoint. |
+| Ending and credits | Half | Finished | A real ending in ten shots for both choices, a title card and rolling credits. |
+| First lessons for a new player | Half | Finished | Sixteen short cards teach each move when it is first of use. The same moves stand in Pause, MOVES. |
 | Guild quests | Half (code complete, not seen working) | Half (code complete, not seen working) | 86 quests on file, all pass the checker, all places exist. |
 | Contracts | Half (code complete, not seen working) | Half (code complete, not seen working) | 34 kinds on five boards. None in the Badlands or the wilds. |
 | World events | Half (code complete, not seen working) | Half (code complete, not seen working) | 61 kinds. None in the outer wilds. |
@@ -29,15 +29,15 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 7 finish
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| City | Half | Half | Most to do is here, but the avenues are wide and empty, and one giant building hid 17,000 square metres. |
-| Open road and the Strip | Half | Half | No quests, few people, no stops. |
+| City | Half | Half | The giant building is gone and a garden stands there. The avenues are still wide. |
+| Open road and the Strip | Half | Finished | Stands, camps, breakdowns, travellers, clubs and a night life. |
 | Badlands | Half (code complete, not seen working) | Half (code complete, not seen working) | The fullest land outside the city. |
 | Frostline | Half | Half | Quests and a boss, few places. |
-| The Veil | Half | Half | Works, but looks flat and has no places of its own. |
+| The Veil | Half | Finished | Echoes of the past, floating stone, its own places. |
 | Wilds | Half | Half | 17 places to find, nothing to do there. |
 | Underheart | Half (code complete, not seen working) | Half (code complete, not seen working) | A complete campaign below the city. |
 | Rooms and shops inside | Half (code complete, not seen working) | Half (code complete, not seen working) | 28 rooms and 12 venues with people in them. |
-| Weather, rain and night | Half | Half | Rain is thin lines, streets get wet. |
+| Weather, rain and night | Half | Finished | Real rain, drops, puddles and wet stone, storms with lightning. |
 
 ## Creatures and bosses
 
@@ -50,19 +50,19 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 7 finish
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Combos | Half | Half | Fixed light strings. Light and heavy do not mix. |
-| Dodge, block, parry, counter | Half | Half | Work, but a parry can be mashed and creatures give no counter. |
-| Finishers | Half | Half | Only the silent one from behind. |
-| How enemies react to blows | Half | Half | One lean to a random side. |
-| Blades against people | Missing | Missing | Found in this run: blades and the maul almost never touched a person. |
-| Gun handling and makers | Half | Half | Each maker looks different, most differences in the hand are erased. |
-| Aim help on the controller | Half | Half | Only while aiming, no strength setting. |
-| Hit marks and weak points | Half | Half | Numbers are good, marks are plain, weak points are not shown. |
-| Muzzle flash, tracers, marks on walls | Half | Half | No muzzle flash on the player guns. |
-| Reloads | Missing | Missing | Only a heat vent without a move of its own. |
-| Loot guns | Half | Half | Look very different, but traits do almost nothing. |
+| Combos | Half | Finished | Light and heavy mix into chains, each with its own end. |
+| Dodge, block, parry, counter | Half | Finished | A parry has a short right moment and gives a counter hit, against creatures too. |
+| Finishers | Half | Finished | On every staggered enemy, from any side. |
+| How enemies react to blows | Half | Finished | They bend, stumble and fall the way they were hit. |
+| Blades against people | Missing | Finished | Blades and the maul reach what they touch. |
+| Gun handling and makers | Half | Finished | Six makers with their own kick and spread. |
+| Aim help on the controller | Half | Finished | Slows on the target and sticks a little, strength in the settings. |
+| Hit marks and weak points | Half | Finished | Marks for hit, weak point, armour and kill. |
+| Muzzle flash, tracers, marks on walls | Half | Finished | By crystal family, with light, trails and marks that stay. |
+| Reloads | Missing | Finished | A move of its own, and a perfect moment that rewards. |
+| Loot guns | Half | Finished | All 15 traits and 17 named guns do what their card says. |
 | Crystal focus weapons | Half (code complete, not seen working) | Half (code complete, not seen working) | Six kinds with their own behavior. |
-| Cover | Half | Half | Most moves exist. No leaning from low cover, no fire on the move. |
+| Cover | Half | Finished | Leaning, firing over the edge and moving from cover to cover. |
 | Armour plates on enemies | Finished | Finished | Fly off piece by piece, seen in Unity. |
 | Stealth | Half (code complete, not seen working) | Half (code complete, not seen working) | Awareness, view, noise and silent takedowns. |
 | Climbing and free running | Half (code complete, not seen working) | Half (code complete, not seen working) | Walls, ledges, wall runs, rolls. |
@@ -73,14 +73,14 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 7 finish
 |---|---|---|---|
 | Gear sets | Finished | Finished | New look for every set, seen on Malik. |
 | Gadgets | Finished | Finished | New models, seen in Unity. |
-| Powers (spells) | Half | Half | Twelve work, but only Ember has more than two, and there is no wheel. |
+| Powers (spells) | Half | Finished | Seventeen powers, at least three for each family, on a wheel. |
 | Marks and bursts | Finished | Finished | Four marks, four bursts, seen in Unity. |
-| Six Fusions and Overtone | Missing | Missing | No code. |
-| Strains and Resonator | Half | Half | Three of eight Strains, two fixed sockets. |
-| Skill trees | Half (code complete, not seen working) | Half (code complete, not seen working) | 90 nodes. None upgrades a single power. |
-| Arm weapons | Missing | Missing | Four models in Blender, not in the game. |
-| Pets | Half | Half | Three follow, help and rest. |
-| Crystal hearts and Link Strikes | Missing | Missing | No code. |
+| Six Fusions and Overtone | Missing | Finished | All seven, seen in Unity. |
+| Strains and Resonator | Half | Finished | All eight Strains, two to four sockets. |
+| Skill trees | Half (code complete, not seen working) | Finished | Every power has upgrades. |
+| Arm weapons | Missing | Finished | Blade, cannon, fist and shield grow out of the bracer. |
+| Pets | Half | Finished | Three follow, fight, help and rest. |
+| Crystal hearts and Link Strikes | Missing | Finished | Four hearts recolour the pet and change its attack; pet and Malik strike together. |
 | Taming | Missing | Missing | No code. |
 | Pet and bike fusion | Half (code complete, not seen working) | Half (code complete, not seen working) | Three forms with their own abilities. |
 
@@ -88,11 +88,11 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 7 finish
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Keeps and sieges | Half | Half | Three of eight. |
-| Hearthspire home base | Half | Half | You can place four modules. None does anything. |
-| Shatter Nights | Missing | Missing | No code. |
-| War Clock | Half | Half | One counterattack for each claim, then nothing. |
-| Factions and territories | Half | Half | Reputation works. Gangs never take land. |
+| Keeps and sieges | Half | Finished | All eight keeps can be fought for, seen in Unity. |
+| Hearthspire home base | Half | Finished | Four modules in three steps each, a desk, a waygate, turrets and a ward dome. |
+| Shatter Nights | Missing | Finished | Waves and a boss at night. Held with defences, lost without: both seen. |
+| War Clock | Half | Finished | Counterattacks, street fights, Veil surges and a report at dawn. |
+| Factions and territories | Half | Finished | 23 lands change hands, street fights to join, banners, daily pay. |
 
 ## Rides and city life
 

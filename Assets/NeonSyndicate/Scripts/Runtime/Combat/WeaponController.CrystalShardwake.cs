@@ -25,6 +25,7 @@ namespace NeonSyndicate
             if (pressed && !_crCharging && !_crArmed && CanAct)
             {
                 fired = ShardwakeShot(d, p, target, spread);
+                if (fired) GunTraitPress();
                 if (fired && held && !vehicle)
                 {
                     _crArmed = true;
@@ -90,7 +91,7 @@ namespace NeonSyndicate
                 return false;
             }
             spec.Secondary = CrystalSecondary(d, p);
-            spec.Crit = CrystalCritRoll(d);
+            GunTraitPrime(spec, d);
             float reach = GunReach(d, p);
             if (!CrystalShots.Launch(spec, CrystalShotKind.Shard, muzzle, dir * p.Speed, ShardRadius, 0f, reach, reach / p.Speed + 0.25f, null))
             {
@@ -100,7 +101,7 @@ namespace NeonSyndicate
                 return false;
             }
             // The part of a frame the last pause ran over is given back, so the fire rate does not depend on the frame rate.
-            _cooldown = d.Interval + Mathf.Clamp(_cooldown, -Time.deltaTime, 0f);
+            _cooldown = GunTraitPace(d) + Mathf.Clamp(_cooldown, -Time.deltaTime, 0f);
             CrystalAfterShot(d, CrystalBehavior.Shardwake, muzzle, dir, GunHeat(d, p, false), target, 65f);
             return true;
         }
@@ -134,7 +135,7 @@ namespace NeonSyndicate
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.Shardwake, d);
             if (spec == null) return false;
             spec.Secondary = CrystalSecondary(d, p);
-            spec.Crit = CrystalCritRoll(d);
+            GunTraitPrime(spec, d);
             int launched = 0;
             for (int i = 0; i < count; i++)
             {

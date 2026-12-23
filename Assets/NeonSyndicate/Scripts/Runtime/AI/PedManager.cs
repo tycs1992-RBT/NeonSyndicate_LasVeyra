@@ -30,7 +30,7 @@ namespace NeonSyndicate
             // Gang hangouts: parking lots, courts and project plazas on each gang's turf.
             foreach (Block b in layout.Blocks)
             {
-                GangDef g = Gangs.ForDistrict(b.District);
+                GangDef g = Gangs.ForDistrict(b.District) ?? TurfRules.OpenGround(b.District);
                 if (g == null) continue;
                 foreach (Lot lot in b.Lots)
                 {
@@ -233,7 +233,7 @@ namespace NeonSyndicate
                 if (LocalQuiet.Blocks(_gangSpots[i])) continue;
                 if (cam != null && IsVisible(cam, _gangSpots[i]) && d < 90f) continue;
                 if (_rand.NextDouble() > 0.35) { _usedGangSpots.Add(i); continue; }
-                GangDef g = Gangs.Get(_gangSpotGang[i]);
+                GangDef g = Gangs.Get(TurfSystem.CrewAt(_gangSpots[i], _gangSpotGang[i]));
                 if (g == null) continue;
                 int count = 2 + _rand.Next(0, 3);
                 List<NpcController> crew = new List<NpcController>();

@@ -80,6 +80,13 @@ namespace NeonSyndicate
         };
 
         /// <summary>The part variants: [part][variant]. Variant 0 is always the plain part with no effect.</summary>
+        /// <summary>What one variant of a part changes (part and variant outside the table give the standard part).</summary>
+        public static LootMod PartMod(int part, int variant)
+        {
+            LootMod[] row = PartMods[Mathf.Clamp(part, 0, PartCount - 1)];
+            return row[Mathf.Clamp(variant, 0, row.Length - 1)];
+        }
+
         private static readonly LootMod[][] PartMods =
         {
             new[]
@@ -183,49 +190,9 @@ namespace NeonSyndicate
             return PartMods[(int)part][Mathf.Clamp(variant, 0, Variants - 1)].Name;
         }
 
-        public static string TraitName(LootTrait t)
-        {
-            switch (t)
-            {
-                case LootTrait.Ricochet: return "Ricochet";
-                case LootTrait.Piercing: return "Piercing";
-                case LootTrait.ExplosiveRounds: return "Explosive Rounds";
-                case LootTrait.ChainLightning: return "Chain Lightning";
-                case LootTrait.HomingRockets: return "Micro Rockets";
-                case LootTrait.SplitShot: return "Split Shot";
-                case LootTrait.BurstFire: return "Burst Fire";
-                case LootTrait.ChargeShot: return "Charge Shot";
-                case LootTrait.DoubleBarrel: return "Double Barrel";
-                case LootTrait.RefillOnKill: return "Refill on Kill";
-                case LootTrait.LifeSteal: return "Life Steal";
-                case LootTrait.CritCascade: return "Critical Cascade";
-                case LootTrait.EmptyNova: return "Empty Nova";
-                case LootTrait.Penetrator: return "Penetrator";
-                default: return "Spin Up";
-            }
-        }
+        public static string TraitName(LootTrait t) { return GunTraitRules.Name(t); }
 
-        public static string TraitText(LootTrait t, LootArchetype a)
-        {
-            switch (t)
-            {
-                case LootTrait.Ricochet: return "Rounds that hit a wall bounce toward the nearest enemy.";
-                case LootTrait.Piercing: return "Rounds pass through up to two enemies.";
-                case LootTrait.ExplosiveRounds: return "Every hit bursts and splashes enemies standing nearby.";
-                case LootTrait.ChainLightning: return a == LootArchetype.Launcher ? "Each blast arcs lightning to two enemies outside it." : "Hits can arc lightning to two more enemies nearby.";
-                case LootTrait.HomingRockets: return "Every third shot also fires a small homing rocket.";
-                case LootTrait.SplitShot: return "Each shot splits into three.";
-                case LootTrait.BurstFire: return "Each pull of the trigger fires a three-round burst.";
-                case LootTrait.ChargeShot: return "Hold the trigger to charge, release to fire up to 80% harder.";
-                case LootTrait.DoubleBarrel: return "Fires two rounds at once.";
-                case LootTrait.RefillOnKill: return "Kills put a quarter of the magazine back.";
-                case LootTrait.LifeSteal: return "Heals you for part of the damage you deal.";
-                case LootTrait.CritCascade: return "Critical hits raise your critical chance for a few seconds.";
-                case LootTrait.EmptyNova: return a == LootArchetype.CrystalCaster ? "Overheating releases a nova around you." : "Emptying the magazine releases a nova around you.";
-                case LootTrait.Penetrator: return "Rounds punch through thin cover.";
-                default: return "Fire rate keeps climbing while you hold the trigger.";
-            }
-        }
+        public static string TraitText(LootTrait t, LootArchetype a) { return GunTraitRules.Text(t, a); }
 
         // ------------------------------------------------------------------ trait rules
 

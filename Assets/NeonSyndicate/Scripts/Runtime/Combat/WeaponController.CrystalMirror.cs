@@ -85,8 +85,9 @@ namespace NeonSyndicate
             }
             if (!CrystalChargeReady(CrystalBehavior.Mirrorwake, false, target) || CrystalBeamFor(CrystalBehavior.Mirrorwake) == null) return false;
             Vector3 dir = _crAimOnFocus ? CrystalAimDir(muzzle, target) : GunShotDir(CrystalBehavior.Mirrorwake, muzzle, target);
-            CrystalShotSpec spec = CrystalLocalSpec(d, CrystalBehavior.Mirrorwake, CrystalCritRoll(d));
+            CrystalShotSpec spec = CrystalLocalSpec(d, CrystalBehavior.Mirrorwake, false);
             spec.Secondary = CrystalSecondary(d, p);
+            GunTraitPrime(spec, d);
             Vector3 end;
             if (_crFocusActive && CrystalShotRules.AimedAtFocus(muzzle, dir, p.Range, _crFocusPos, CrystalShotRules.FocusAimTolerance))
                 end = RedirectPulse(spec, muzzle, p);
@@ -116,12 +117,15 @@ namespace NeonSyndicate
                 if (c.Blocker)
                 {
                     CrystalBlockerImpact(c.Collider, c.Point, c.Normal);
-                    if (GunActionRules.Of(Current) != GunAction.Cannon && CrystalShotRules.CanPlantFocus(c.StaticWorld, c.Distance, false)) PlantFocus(c.Point, c.Normal);
+                    bool through = GunTraitPulseWall(spec, c, muzzle, dir, reach, ref end);
+                    if (!through && GunActionRules.Of(Current) != GunAction.Cannon && CrystalShotRules.CanPlantFocus(c.StaticWorld, c.Distance, false)) PlantFocus(c.Point, c.Normal);
                 }
                 else
                 {
                     bool killed;
+                    GunTraitRemember(n, muzzle + dir * reach);
                     CrystalStrike(spec, c.Target, c.Collider, c.Point, c.Normal, dir, spec.Damage, DamageType.Bullet, 4f, spec.TakeProc(), true, out killed);
+                    GunTraitPulseThrough(spec, muzzle, ref end);
                 }
             }
             CrystalBeamVisual v = CrystalBeamFor(CrystalBehavior.Mirrorwake);

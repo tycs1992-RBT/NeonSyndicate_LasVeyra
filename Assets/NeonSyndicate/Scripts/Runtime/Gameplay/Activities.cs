@@ -371,8 +371,7 @@ namespace NeonSyndicate
 
         private void AddRampage(CityLayout L, string id, string name, Vector3 near, int gang, WeaponId weapon, int kills, float seconds, int prize)
         {
-            int node = L.NearestWalkNode(near, 160f);
-            Vector3 pos = PedManager.Ground(node >= 0 ? L.WalkNodes[node].Pos : near);
+            Vector3 pos = PedManager.Ground(TurfPlaces.Rampage(L, gang, near));
             RampageInfo r = new RampageInfo { Id = id, Name = name, Pos = pos, Gang = gang, Weapon = weapon, Kills = kills, Seconds = seconds, Prize = prize };
             GameObject token = new GameObject("Rampage " + name);
             token.transform.position = pos;

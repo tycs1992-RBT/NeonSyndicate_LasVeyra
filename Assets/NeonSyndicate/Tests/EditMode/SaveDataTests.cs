@@ -135,6 +135,7 @@ namespace NeonSyndicate.Tests
             if (t == typeof(float)) return n + 0.25f;
             if (t == typeof(bool)) return n % 2 == 0;
             if (t == typeof(string)) return "value " + n;
+            if (t == typeof(int[])) return new[] { n, n + 2, -n, n + 3 };
             if (t == typeof(List<int>)) return new List<int> { n, n + 1, -n };
             if (t == typeof(List<float>)) return new List<float> { n + 0.5f, -n, 0.125f };
             if (t == typeof(List<string>)) return new List<string> { "a" + n, "b" + n };

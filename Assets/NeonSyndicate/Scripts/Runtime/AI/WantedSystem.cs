@@ -297,7 +297,7 @@ namespace NeonSyndicate
         public void ReportCrime(CrimeType type, Vector3 pos, GameObject victim)
         {
             if (Suppressed || Game.Player == null || Game.State != GameState.Playing) return;
-            if (IsCreatureFight(type, pos, victim)) return;
+            if (IsCreatureFight(type, pos, victim) || TurfSystem.GangWar(pos, victim)) return;
             if (Game.Missions != null && Game.Missions.CrimesIgnored) return;
             if (type != CrimeType.AimAtCop) StarterSafety.NotifyPlayerAggression(pos);
             bool againstCop = type == CrimeType.AttackCop || type == CrimeType.KillCop || type == CrimeType.AimAtCop || type == CrimeType.HitCopCar || type == CrimeType.StealCopCar || type == CrimeType.DestroyCopCar;

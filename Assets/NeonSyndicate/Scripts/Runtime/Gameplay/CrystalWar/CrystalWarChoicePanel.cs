@@ -130,7 +130,7 @@ namespace NeonSyndicate
             {
                 "Your banners fly over " + d.title + " and its beacon burns in your colour on the map.",
                 "Tribute: " + MathUtil.Money(d.tributeMoney) + " and " + d.tributeMaterialCount + " " + matName + " for every in-game day, stored for up to three days. Collect it at the Heartshard.",
-                "The syndicate comes back once. You are warned at least two in-game hours ahead, never during a story mission or another fight.",
+                "The syndicate comes back every day or two. You are warned at least two in-game hours ahead, never during a story mission or another fight.",
                 "Hold the keep for two minutes to keep everything. If you are away or fall, you lose at most a quarter of the stored tribute. A day of quiet follows any attack."
             });
             int guns = WarOutcomeRules.ShatterGuns(s.Level);

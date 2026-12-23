@@ -137,6 +137,8 @@ namespace NeonSyndicate
                 into.Add(new SpawnCandidate("dune_wyrm", 0.8f, 1, 1, SpawnSpot.Open));
                 if (c.Canyon) into.Add(new SpawnCandidate("quartz_drake", 1.5f, 1, 1, SpawnSpot.CanyonRim));
                 if (night) into.Add(new SpawnCandidate("neon_jackal", 2f, 3, 5, SpawnSpot.Open));
+                // A lone violet wyvern now and then: the wild one that can be tamed is not only in the Veil.
+                if (night) into.Add(new SpawnCandidate("violet_wyvern", 0.4f, 1, 1, SpawnSpot.Open));
                 if (c.Quarry)
                 {
                     if (night)

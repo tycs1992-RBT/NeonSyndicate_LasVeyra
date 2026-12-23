@@ -21,7 +21,9 @@ namespace NeonSyndicate
         /// <summary>Ashshell Warden: braces the nearby quest mechanism, or senses dangerous heat and rings it on the ground.</summary>
         BraceAndSense = 1,
         /// <summary>Stormskimmer: flies up to bridge the nearby relay or quest point and lights the route from above.</summary>
-        RelayHop = 2
+        RelayHop = 2,
+        /// <summary>Neon Jackal: smells the nearest closed chest (or enemy) and lights the way to it.</summary>
+        SniffOut = 3
     }
 
     /// <summary>The three bounded combat assists (U on a valid aimed or locked hostile).</summary>
@@ -159,6 +161,9 @@ namespace NeonSyndicate
         /// <summary>Every archetype in BondIds.Archetypes order.</summary>
         public static readonly CompanionProfile[] All = { QuartzGuide, AshWarden, StormSkimmer };
 
+        /// <summary>The three rescued ones and the two that can be tamed.</summary>
+        public static readonly CompanionProfile[] Every = { QuartzGuide, AshWarden, StormSkimmer, WildPets.Jackal, WildPets.Wyvern };
+
         /// <summary>The profile for an archetype id, or null for an unknown id.</summary>
         public static CompanionProfile Get(string archetype)
         {
@@ -167,7 +172,7 @@ namespace NeonSyndicate
                 case BondIds.QuartzGuide: return QuartzGuide;
                 case BondIds.AshWarden: return AshWarden;
                 case BondIds.StormSkimmer: return StormSkimmer;
-                default: return null;
+                default: return WildPets.Get(archetype);
             }
         }
 

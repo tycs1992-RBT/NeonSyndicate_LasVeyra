@@ -65,6 +65,7 @@ namespace NeonSyndicate
             {
                 _crBeamOn = true;
                 _beamSerial04N=ResonanceSystem.NextAction04N();
+                GunTraitBeamStart();
                 _crBeamDir = want;
                 CrystalSounds.StartLoop(CrystalLoopKey, CrystalBehavior.PrismThread, muzzle);
                 LastShotTime = Time.time;
@@ -78,14 +79,15 @@ namespace NeonSyndicate
                 _crBeamDir = Vector3.RotateTowards(_crBeamDir, want, rate, 0f).normalized;
             }
             float radius = aimed ? BeamRadiusAimed : BeamRadiusHip;
-            Vector3 end = muzzle + _crBeamDir * p.Range;
+            float reach = GunReach(d, p);
+            Vector3 end = muzzle + _crBeamDir * reach;
             IDamageable tgt = null;
             Collider tgtCol = null;
             Vector3 tgtNormal = -_crBeamDir;
             Collider blockCol = null;
             Vector3 blockNormal = -_crBeamDir;
             bool blocked = false;
-            int n = CrystalShots.Query(muzzle, radius, _crBeamDir, p.Range, transform, IgnoreVehicle != null ? IgnoreVehicle.Body : null, IsPlayer);
+            int n = CrystalShots.Query(muzzle, radius, _crBeamDir, reach, transform, IgnoreVehicle != null ? IgnoreVehicle.Body : null, IsPlayer);
             if (n < 0)
             {
                 // Saturated with no proven nearest blocker: the beam is stopped at the muzzle (fail closed).
@@ -110,6 +112,8 @@ namespace NeonSyndicate
                     tgtNormal = c.Normal;
                 }
             }
+            Vector3 hit = end;
+            if (n > 0) GunTraitBeamPath(d, n, muzzle, radius, reach, ref tgt, ref tgtCol, ref tgtNormal, ref hit, ref end, ref blocked);
             _crBeamEnd = end;
             _crBeamBlocked = blocked;
             CrystalBeamVisual v = CrystalBeamFor(CrystalBehavior.PrismThread);
@@ -130,7 +134,7 @@ namespace NeonSyndicate
                 if (!CrystalChargeReady(CrystalBehavior.PrismThread, false, target)) { StopBeam("charge"); return false; }
                 CrystalPayShot(CrystalBehavior.PrismThread, false);
                 int id = tgt != null && tgt.IsAlive ? CrystalShots.ActorId(tgt) : 0;
-                float mul = _crBeam.TickRamp(id, aimed);
+                float mul = GunTraitBeam(d, _crBeam.TickRamp(id, aimed), id != 0);
                 bool proc = _crBeam.TickProc(id != 0);
                 float dealt = 0f;
                 if (id != 0)
@@ -138,19 +142,22 @@ namespace NeonSyndicate
                     if (spec == null) spec = CrystalLocalSpec(d, CrystalBehavior.PrismThread, false);
                     // The skill critical is rolled once per 0.5 s proc window of contact, never per tick or frame.
                     if (proc) _crBeamSkill = -1f;
+                    GunTraitBeamSpec(spec, d, proc);
                     spec.SkillMul = _crBeamSkill;
                     bool fx = Time.time - _crBeamImpactAt > 0.2f;
                     if (fx) _crBeamImpactAt = Time.time;
                     bool killed;
-                    dealt = CrystalStrike(spec, tgt, tgtCol, end, tgtNormal, _crBeamDir, d.ShotDamage * mul, DamageType.Bullet, 0.3f, proc, fx, out killed);
+                    dealt = CrystalStrike(spec, tgt, tgtCol, hit, tgtNormal, _crBeamDir, d.ShotDamage * mul, DamageType.Bullet, 0.3f, proc, fx, out killed);
                     _crBeamSkill = spec.SkillMul;
                 }
+                if (id == 0 && blocked && n > 0) GunTraitBeamWall(d, end, blockNormal);
                 float heat = d.HeatPerShot * GunHeatFeel;
                 _crBeam.Record(dealt, heat, id != 0);
                 if (_crHeat.Add(key, heat, p.VentSeconds))
                 {
                     CrystalSounds.PlayVent(CrystalBehavior.PrismThread, muzzle);
                     CrystalFlash("Overheated", new Color(1f, 0.45f, 0.3f));
+                    GunTraitOverheat(d);
                     StopBeam("overheated");
                     MirrorCrystalHeat(d);
                     return false;

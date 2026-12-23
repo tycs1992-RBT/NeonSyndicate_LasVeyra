@@ -62,7 +62,7 @@ namespace NeonSyndicate
         /// <summary>The drakeling bites, the skimmer claws, the warden comes down with its weight.</summary>
         private static CreatureAction BiteOf(string archetype)
         {
-            return archetype == BondIds.StormSkimmer ? CreatureAction.Claw : (archetype == BondIds.AshWarden ? CreatureAction.Slam : CreatureAction.Bite);
+            return archetype == BondIds.StormSkimmer || archetype == BondIds.VioletWyvern ? CreatureAction.Claw : (archetype == BondIds.AshWarden ? CreatureAction.Slam : CreatureAction.Bite);
         }
 
         /// <summary>Leaps at the assist's target. False when it is too far, not a character or the way is blocked.</summary>
@@ -107,6 +107,7 @@ namespace NeonSyndicate
             FillLink(PetHeartRules.AssistFill);
             if (!target.IsDead) ResonanceSystem.Prime(target, PetHeartRules.MarkOf(f));
             HeartEffect(f, r, target, damage, at);
+            WildHit(r, target, damage, at);
         }
 
         /// <summary>The same for the body of an Underheart boss: the show and the mark on its stand-in, nothing else.</summary>

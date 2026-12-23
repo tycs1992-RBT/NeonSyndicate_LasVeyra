@@ -68,7 +68,7 @@ namespace NeonSyndicate
             UIKit.Rect(new Rect(x - 4f, y - 4f, 4f, ph + 8f), prof.Accent);
             // Row 1: name, then kind and rank.
             UIKit.Text(new Rect(x + 6f, y, pw - 12f, 26f), NameOf(r), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x + 6f, y + 3f, pw - 12f, 22f), _cardRankH8S, 14, prof.Accent, TextAnchor.UpperRight, FontStyle.Bold);
+            UIKit.Text(new Rect(x + 6f, y + 3f, pw - 12f, 22f), CardRank(r, pw - 12f), 14, prof.Accent, TextAnchor.UpperRight, FontStyle.Bold);
             // Row 2: health bar and points.
             bool downed = r.State == (int)CompanionState.Downed;
             bool low = CompanionCardRulesH8S.LowHealth(r.Health01);
@@ -85,7 +85,7 @@ namespace NeonSyndicate
             if (pulse > 0f) UIKit.Rect(chip, new Color(glow.r, glow.g, glow.b, 0.55f * pulse));
             UIKit.Rect(new Rect(chip.x, chip.y, 3f, chip.height), mc);
             UIKit.Text(new Rect(chip.x + 7f, chip.y + 1f, chip.width - 9f, 18f), CompanionCardRulesH8S.Label(_cardModeH8S), 13, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(chip.xMax + 8f, y + 42f, pw - chip.width - 20f, 20f), _cardDetailH8S, 14,
+            UIKit.Text(new Rect(chip.xMax + 8f, y + 42f, pw - chip.width - 20f, 20f), CardLine(pw - chip.width - 20f), _cardLineFont,
                 _cardDetailWarnH8S ? new Color(1f, 0.75f, 0.45f) : new Color(0.85f, 0.88f, 0.92f), TextAnchor.MiddleLeft, FontStyle.Normal, true, false);
             // Row 4: the two assists, filling as their cooldowns run out.
             float pill = (pw - 18f) * 0.5f;

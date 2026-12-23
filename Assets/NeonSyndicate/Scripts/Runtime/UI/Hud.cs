@@ -99,6 +99,7 @@ namespace NeonSyndicate
 
         public void Subtitle(string speaker, string line, float seconds)
         {
+            FootMusic.Speech(seconds);
             if (!Settings.Subtitles && speaker != "Police Scanner") return;
             _subSpeaker = speaker;
             _subLine = line;
@@ -107,6 +108,7 @@ namespace NeonSyndicate
 
         public void ClearSubtitle()
         {
+            FootMusic.SpeechEnd();
             _subTime = 0f;
         }
 
@@ -259,7 +261,7 @@ namespace NeonSyndicate
                     string name = CityLayout.DistrictName(d);
                     _districtName = name;
                     _districtTime = 4f;
-                    GangDef g = Gangs.ForDistrict(d);
+                    GangDef g = TurfSystem.Open ? null : Gangs.ForDistrict(d);
                     if (g != null) _districtName += "\n<size=20><color=#ffb060>" + g.Name + " turf</color></size>";
                     _districtChipName = "<b>" + name + "</b>";
                     _districtChip = _districtChipName + (g != null ? "   <size=17><color=#ffb060>" + g.Name + " turf</color></size>" : "");

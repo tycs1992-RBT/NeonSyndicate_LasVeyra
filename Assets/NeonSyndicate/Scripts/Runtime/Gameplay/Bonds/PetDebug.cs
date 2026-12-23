@@ -84,6 +84,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(x + w + 10f, y, w, 36f), "Fill the link", false, 18)) _said = FillMeter();
             y += 46f;
             if (UIKit.Button(new Rect(x, y, w, 36f), "Weak wild jackal", false, 18)) _said = SpawnTameable();
+            _said = TamingDebug.Buttons(x + w + 10f, y, w, _said);
             y += 50f;
             UIKit.Text(new Rect(x, y, r.width - 40f, 26f), _said, 17, UIKit.Cyan, TextAnchor.UpperLeft);
         }

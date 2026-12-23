@@ -15,7 +15,7 @@ namespace NeonSyndicate
                 TerritorySiteSave state = Book.Status(site.Id);
                 return state.Owned ? "Press E to survey the next relay in this region" : Book.ActiveId == site.Id ?
                     (Book.Remaining > 0 ? "Defeat " + Book.Remaining + " wardens" : Book.ChannelArmed ? "Attuning... remain beside the core" : "Press E to attune cleared relay (six safe seconds)") :
-                    "Press E to challenge " + site.Title + " (optional PvE)";
+                    "Press E to challenge " + site.Title;
             };
             if (site.Definition.hub)
             {

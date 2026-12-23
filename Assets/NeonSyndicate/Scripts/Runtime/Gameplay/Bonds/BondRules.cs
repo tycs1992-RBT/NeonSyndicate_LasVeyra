@@ -285,7 +285,7 @@ namespace NeonSyndicate
             {
                 case BondIds.AshWarden: b = 140f; break;
                 case BondIds.StormSkimmer: b = 55f; break;
-                default: b = 70f; break;
+                default: b = WildPets.Health(archetype, 70f); break;
             }
             int above = Mathf.Max(0, ClampRank(rank) - BondIds.RankBonded);
             return b * (1f + 0.15f * above) * (1f + 0.1f * Mathf.Clamp(tuning, 0, MaxTuning));
@@ -313,7 +313,7 @@ namespace NeonSyndicate
             {
                 case BondIds.StormSkimmer: b = 9f; break;
                 case BondIds.AshWarden: return 0f;
-                default: b = 20f; break;
+                default: b = WildPets.Damage(archetype, 20f); break;
             }
             float d = b * RankPower(rank) * TuningPower(tuning);
             if (spec == SpecPrism) d *= 1.25f;
@@ -328,7 +328,7 @@ namespace NeonSyndicate
             {
                 case BondIds.AshWarden: b = 18f; break;
                 case BondIds.StormSkimmer: b = 15f; break;
-                default: b = 14f; break;
+                default: b = WildPets.Cooldown(archetype, 14f); break;
             }
             int above = Mathf.Max(0, ClampRank(rank) - BondIds.RankBonded);
             b -= above * 1f;
@@ -340,7 +340,7 @@ namespace NeonSyndicate
         public static float ExploreCooldown(string archetype, string spec)
         {
             float b = archetype == BondIds.StormSkimmer ? 6f : 8f;
-            if (spec == SpecLantern || spec == SpecUpdraft) b -= 2f;
+            if (spec == SpecLantern || spec == SpecUpdraft || WildPets.Keen(spec)) b -= 2f;
             return b;
         }
 
@@ -348,7 +348,7 @@ namespace NeonSyndicate
         public static float RevealLength(string archetype, string spec)
         {
             float b = archetype == BondIds.StormSkimmer ? 60f : 42f;
-            if (spec == SpecLantern || spec == SpecUpdraft) b *= 1.5f;
+            if (spec == SpecLantern || spec == SpecUpdraft || WildPets.Keen(spec)) b *= 1.5f;
             return b;
         }
 
@@ -412,7 +412,7 @@ namespace NeonSyndicate
                 case BondIds.QuartzGuide: return GuideSpecs;
                 case BondIds.AshWarden: return WardenSpecs;
                 case BondIds.StormSkimmer: return SkimmerSpecs;
-                default: return NoSpecs;
+                default: return WildPets.Specs(archetype) ?? NoSpecs;
             }
         }
 
@@ -431,7 +431,7 @@ namespace NeonSyndicate
                 case SpecKilnHeart: return "Kiln Heart";
                 case SpecStaticNet: return "Static Net";
                 case SpecUpdraft: return "Updraft Scout";
-                default: return "None";
+                default: return WildPets.SpecTitle(spec) ?? "None";
             }
         }
 
@@ -445,7 +445,7 @@ namespace NeonSyndicate
                 case SpecKilnHeart: return "While braced, the warden also shades you from half of any hazard heat.";
                 case SpecStaticNet: return "Static Snare jumps to a second foe nearby.";
                 case SpecUpdraft: return "Relay Hop reveals 50% further and recharges 2 s sooner.";
-                default: return "";
+                default: return WildPets.SpecText(spec);
             }
         }
 
@@ -481,7 +481,7 @@ namespace NeonSyndicate
                     }
                     break;
             }
-            return new BondCost[0];
+            return WildPets.TuningCost(archetype, targetLevel);
         }
 
         /// <summary>What a tuning level adds (preview text).</summary>

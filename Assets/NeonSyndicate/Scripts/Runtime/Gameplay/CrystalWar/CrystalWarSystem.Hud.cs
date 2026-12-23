@@ -66,9 +66,9 @@ namespace NeonSyndicate
                         int left = Mathf.CeilToInt(WarClockRules.CounterattackSeconds - s.AttackElapsed);
                         string hold = s.AttackAway > 0f ? "COME BACK: " + Mathf.CeilToInt(WarClockRules.CounterattackGraceSeconds - s.AttackAway) + " s"
                                                         : "HOLD THE KEEP " + left / 60 + ":" + (left % 60).ToString("00");
-                        UIKit.Text(new Rect(row.x, row.y, 180f, row.height), hold, 18, s.AttackAway > 0f ? UIKit.Gold : UIKit.Pink, TextAnchor.MiddleLeft, FontStyle.Bold);
-                        UIKit.Bar(new Rect(row.x + 190f, row.y + 9f, row.width - 340f, 12f), share, KeepLook.Malik, new Color(0f, 0f, 0f, 0.6f));
-                        DrawWave(new Rect(row.xMax - 140f, row.y, 140f, row.height));
+                        UIKit.Text(new Rect(row.x, row.y, 220f, row.height), hold, 18, s.AttackAway > 0f ? UIKit.Gold : UIKit.Pink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                        UIKit.Bar(new Rect(row.x + 230f, row.y + 9f, row.width - 360f, 12f), share, KeepLook.Malik, new Color(0f, 0f, 0f, 0.6f));
+                        DrawWave(new Rect(row.xMax - 120f, row.y, 120f, row.height));
                     }
                     else UIKit.Text(row, "Tribute stored: " + Mathf.RoundToInt(s.TributeDays * 24f) + " of " + Mathf.RoundToInt(WarClockRules.TributeCapDays * 24f) +
                                     " in-game hours. Collect it at the Heartshard.", 18, Color.white, TextAnchor.MiddleLeft);

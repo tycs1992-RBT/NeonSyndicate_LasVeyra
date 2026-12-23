@@ -21,6 +21,20 @@ namespace NeonSyndicate
         public List<string> Sockets = new List<string>();
         /// <summary>Echoes siphoned but not yet infused (Strain ids).</summary>
         public List<string> PendingEchoes = new List<string>();
+        /// <summary>CW3: Hearthspire's modules, levels 0 to 3 (index: HearthModule), and whether they are offline after a lost night.</summary>
+        public int[] HearthLevels = new int[4];
+        public bool HearthOffline;
+        /// <summary>CW3: Shatter Nights held and lost, the in-game day of the last one, and the rarity of the gun in the unopened chest.</summary>
+        public int NightsWon;
+        public int NightsLost;
+        public int LastNightDay = -1;
+        public int NightChest = -1;
+        /// <summary>CW3: the pet that keeps guard at the Conservatory (0: none).</summary>
+        public int HearthGuard;
+        /// <summary>CW6: the in-game days of the last dawn report, street fight and Veil surge.</summary>
+        public int LastReportDay = -1;
+        public int LastSkirmishDay = -1;
+        public int LastSurgeDay = -1;
         /// <summary>Counts the seeded occasions so far (keeps the random streams unique across a playthrough).</summary>
         public int Serial;
         /** <summary>The Resonator's core level, 1 to 5 (ResonatorRules says how many sockets that opens).</summary> */ public int CoreLevel = 1;

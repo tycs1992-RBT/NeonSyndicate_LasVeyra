@@ -91,7 +91,7 @@ namespace NeonSyndicate
 
         public override Vector3 Velocity { get { return _vel; } }
 
-        public bool IsHostileToPlayer { get { return Ready && !_dead && !CalmHabitatResident; } }
+        public bool IsHostileToPlayer { get { return Ready && !_dead && !CalmHabitatResident && !_kneeling; } }
         /// <summary>Can be locked on to and aimed at: alive, above ground and not hidden (a stealthed shade is not).</summary>
         public bool Targetable { get { return Ready && !_dead && !(_serpent && _burrowed) && Visibility > 0.3f; } }
         /// <summary>Fighting, chasing, stalking or warning the player right now.</summary>
@@ -220,6 +220,7 @@ namespace NeonSyndicate
                 return;
             }
             float now = Time.time;
+            if (KneelUpdate(dt)) return;
             if (Poise < MaxPoise && now > _poiseRegenAt) Poise = Mathf.Min(MaxPoise, Poise + MaxPoise * 0.3f * dt);
             _hurt = Mathf.MoveTowards(_hurt, 0f, dt * 3f);
             Vector3 pp = Game.PlayerPosition;
@@ -252,7 +253,7 @@ namespace NeonSyndicate
         public bool FilterDamage(ref DamageInfo info)
         {
             if (_dead || !Ready) return false;
-            if (PracticeDefeated) return false;
+            if (PracticeDefeated || KneelGuard) return false;
             // The optional trial has one opponent. Stray area effects must not turn its spectators into a pack.
             if (CalmHabitatResident && StarterHabitat.SuppressPracticeNoise) return false;
             if (_serpent && _burrowed && _depth > Radius * 0.8f) return false;

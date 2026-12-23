@@ -157,7 +157,7 @@ namespace NeonSyndicate
         {
             int k = (int)kind;
             if (k <= 0 || k > (int)CompanionBarkH8S.Found) return "";
-            string[] table = archetype == BondIds.AshWarden ? Warden : (archetype == BondIds.StormSkimmer ? Skimmer : Drakeling);
+            string[] table = archetype == BondIds.AshWarden ? Warden : (archetype == BondIds.StormSkimmer ? Skimmer : (WildPets.Barks(archetype) ?? Drakeling));
             int v = ((variant % CompanionBarkGateH8S.VariantCount) + CompanionBarkGateH8S.VariantCount) % CompanionBarkGateH8S.VariantCount;
             return table[(k - 1) * CompanionBarkGateH8S.VariantCount + v];
         }

@@ -267,7 +267,7 @@ namespace NeonSyndicate
             else if (Sprinting) speed = TravelMath.SprintSpeed * SkillMods.MoveSpeed; // Quick Feet and Gale Runner (SkillMods)
             else if (lockTarget != null) speed = 2.6f;
             else speed = TravelMath.JogSpeed;
-            speed *= Combat.SpeedScale * TravelGroundSpeedScale();
+            speed *= Combat.SpeedScale * TravelGroundSpeedScale() * GunTraitSystem.MoveFactor;
             if (Game.Gear != null) speed *= Game.Gear.MoveSpeedMultiplier; // 04E: MoveSpeed affixes and the Void Screen window (BuildStatRules04E)
             if (d.Hold == HoldType.Heavy) speed *= 0.82f;
             Vector3 targetVel = wish * speed;

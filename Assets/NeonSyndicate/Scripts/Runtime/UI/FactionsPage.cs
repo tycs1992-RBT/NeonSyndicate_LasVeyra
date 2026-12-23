@@ -31,7 +31,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(r.x + 220f, r.y + 20f, r.width - 240f, 24f), "Reputation runs from -100 (Hunted) to 100 (Family). Gaining with a faction costs half as much with its rival.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
             float listW = Mathf.Min(560f, r.width * 0.36f);
             Rect list = new Rect(r.x + pad, r.y + 60f, listW, r.height - 60f - pad);
-            Rect detail = new Rect(list.xMax + pad, list.y, r.xMax - list.xMax - pad * 2f, list.height);
+            Rect turf, detail = TurfPage.Split(new Rect(list.xMax + pad, list.y, r.xMax - list.xMax - pad * 2f, list.height), out turf);
             float rowH = Mathf.Min(54f, list.height / FactionDb.All.Length);
             FactionDef hot = null;
             for (int i = 0; i < FactionDb.All.Length; i++)
@@ -41,6 +41,7 @@ namespace NeonSyndicate
             }
             FactionDef show = hot ?? FactionDb.Get(_selected) ?? FactionDb.All[0];
             DrawDetail(detail, show, fs);
+            TurfPage.Draw(turf, show);
         }
 
         private static string KindName(FactionKind k)

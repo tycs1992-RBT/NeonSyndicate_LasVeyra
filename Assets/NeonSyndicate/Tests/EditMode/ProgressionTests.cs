@@ -367,7 +367,7 @@ namespace NeonSyndicate.Tests
 
         // ------------------------------------------------------------------ save blocks
 
-        private static readonly string[] FactionSaveFields = { "Ids:List<String>", "Rep:List<Int32>", "Carry:List<Single>", "Perks:List<String>" };
+        private static readonly string[] FactionSaveFields = { "Ids:List<String>", "Rep:List<Int32>", "Carry:List<Single>", "Perks:List<String>", "Turf:TurfSave" };
         private static readonly string[] CraftSaveFields = { "Known:List<String>", "CraftedIds:List<String>", "CraftedCounts:List<Int32>", "BuffIds:List<String>", "BuffTimes:List<Single>" };
         private static readonly string[] SkillSaveFields = { "Learned:List<String>", "Points:Int32", "Ranks:List<Int32>", "Granted:Int32", "Respecs:Int32" };
 

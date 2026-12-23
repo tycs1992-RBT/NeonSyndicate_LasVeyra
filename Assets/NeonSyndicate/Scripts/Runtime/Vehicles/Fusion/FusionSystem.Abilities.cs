@@ -87,6 +87,12 @@ namespace NeonSyndicate
             _vehicle.FusionHandling = h;
         }
 
+        /// <summary>Presses the ability of the fused form from code (the quest walk uses it).</summary>
+        public void UseAbilityNow()
+        {
+            if (IsFused) UseAbility();
+        }
+
         /// <summary>The U ability of the active form (refused with a reason when the meters or the space say no).</summary>
         private void UseAbility()
         {

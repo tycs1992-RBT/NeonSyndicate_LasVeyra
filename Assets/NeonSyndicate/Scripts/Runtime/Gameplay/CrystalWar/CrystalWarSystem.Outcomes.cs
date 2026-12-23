@@ -25,7 +25,7 @@ namespace NeonSyndicate
                     Game.Fx.Flash(heart, KeepLook.Malik, 9f, 24f, 0.6f);
                     Game.Fx.CrystalBurst(heart, KeepLook.Malik, 50, 1.8f);
                 }
-                Banner(view.Definition.title.ToUpperInvariant() + " CLAIMED", "Your colours fly over the keep. Tribute builds up at the Heartshard; the syndicate will come back once, and you will be warned.",
+                Banner(view.Definition.title.ToUpperInvariant() + " CLAIMED", "Your colours fly over the keep. Tribute builds up at the Heartshard; the syndicate comes back every day or two, and you will be warned.",
                        KeepLook.Malik, 7f);
                 return;
             }

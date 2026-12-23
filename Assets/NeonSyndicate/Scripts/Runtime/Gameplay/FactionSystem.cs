@@ -12,6 +12,8 @@ namespace NeonSyndicate
         // Progression work (appended): fractional carry parallel to Ids, and perks a guild has taught.
         public List<float> Carry = new List<float>();
         public List<string> Perks = new List<string>();
+        // Who holds which street (appended): TurfSystem fills it after the factions wrote their part.
+        public TurfSave Turf = new TurfSave();
     }
 
     /// <summary>One HUD toast for a reputation change (several changes to one faction in a row merge into one).</summary>

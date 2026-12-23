@@ -168,7 +168,7 @@ namespace NeonSyndicate
             {
                 _blip.Visible=visible; _blip.Color=state.Owned?UIKit.Cyan:UIKit.Gold;
                 _blip.Letter=Definition.home||state.Owned?"K":"R";
-                _blip.Label=Definition.title+(state.Owned?" (your fort)":(Definition.home?" (claim core)":" (optional PvE raid)"));
+                _blip.Label=Definition.title+(state.Owned?" (your fort)":(Definition.home?" (claim core)":" (raid it)"));
             }
             if(_coreLight!=null)
             {
@@ -187,8 +187,6 @@ namespace NeonSyndicate
                 if(near)
                 {
                     _label.text=Definition.title.ToUpperInvariant()+"\n"+(state.Owned?"YOUR STRONGHOLD":(Definition.home?"CLAIM THE CRYSTAL CORE":"CHALLENGE AT FRONT SIGIL"));
-                    if(_rebirth04AActive)_label.text+="\nVISUAL REBIRTH 04A";
-                    else if(_citadelActive)_label.text+="\nCITADEL RENAISSANCE 03A2";
                     _label.color=state.Owned?UIKit.Cyan:UIKit.Gold;
                     _label.transform.rotation=Quaternion.LookRotation(_label.transform.position-viewer.position);
                 }

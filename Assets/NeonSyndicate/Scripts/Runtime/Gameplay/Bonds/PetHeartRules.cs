@@ -120,7 +120,7 @@ namespace NeonSyndicate
         public const float SlowSeconds = 3f;
 
         /// <summary>A wild animal can be calmed below this share of its health.</summary>
-        public const float TameHealth = 0.2f;
+        public const float TameHealth = 0.34f;
         /// <summary>The prompt shows this close to the animal.</summary>
         public const float TameRange = 3f;
         /// <summary>How long the offer takes.</summary>
@@ -213,6 +213,8 @@ namespace NeonSyndicate
             {
                 case BondIds.AshWarden: return WarFamily.Ember;
                 case BondIds.StormSkimmer: return WarFamily.Storm;
+                case BondIds.NeonJackal: return WarFamily.Storm;
+                case BondIds.VioletWyvern: return WarFamily.Void;
                 default: return WarFamily.Glass;
             }
         }
@@ -364,6 +366,9 @@ namespace NeonSyndicate
             {
                 case BondIds.AshWarden: return f == WarFamily.Void || f == WarFamily.Glass ? 0.6f : 0.35f;
                 case BondIds.StormSkimmer: return 0.6f;
+                // The jackal stays black with every heart; only frost whitens its fur.
+                case BondIds.NeonJackal: return f == WarFamily.Glass ? 0.7f : 0.2f;
+                case BondIds.VioletWyvern: return 0.7f;
                 default: return 0.85f;
             }
         }

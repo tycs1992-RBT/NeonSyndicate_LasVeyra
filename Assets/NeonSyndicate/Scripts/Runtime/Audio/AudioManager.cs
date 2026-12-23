@@ -110,6 +110,8 @@ namespace NeonSyndicate
         public void PlayAt(SfxId id, Vector3 pos, float volume = 1f, float pitch = 1f, float maxDistance = 90f)
         {
             if (!Ready) return;
+            // Steps and landings sound like their ground, swings and blows have several versions (StepSounds, BlowSounds).
+            if (StepSounds.Take(id, pos, volume, pitch, maxDistance) || BlowSounds.Take(id, pos, volume, pitch, maxDistance)) return;
             AudioClip clip = Clip(id);
             // Footsteps in the Frostline snow crunch.
             if (id == SfxId.Footstep && _snowStep != null && SnowStepSound.OnSnow(pos)) clip = _snowStep;

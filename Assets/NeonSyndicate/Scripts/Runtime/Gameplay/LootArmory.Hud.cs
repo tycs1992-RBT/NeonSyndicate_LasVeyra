@@ -24,7 +24,7 @@ namespace NeonSyndicate
             string cmpLabel;
             CardStats cmp = CompareFor(g, out cmpLabel);
             float cw = 430f;
-            Rect r = new Rect(w - cw - 40f, h * 0.5f - 250f, cw, 470f + g.Traits.Count * 26f);
+            Rect r = new Rect(w - cw - 40f, h * 0.5f - 250f, cw, GunTraitCard.Height(g));
             float bottom = DrawCard(r, g, cmp, cmpLabel, 17);
             string prompt = GInput.Prompt("Press E to take, hold to equip") + (BackpackFull ? "  (backpack full)" : "");
             UIKit.Text(new Rect(r.x + 14f, bottom + 6f, r.width - 28f, 26f), prompt, 16, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold, true, true);

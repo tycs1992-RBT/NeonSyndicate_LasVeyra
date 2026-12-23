@@ -314,8 +314,9 @@ namespace NeonSyndicate
                 WeaponDef d = Weapons.Get((WeaponId)info.WeaponId);
                 if (d == null || d.Fire == FireKind.Melee || d.Fire == FireKind.Throw) return;
                 bool loot = d.IsLoot;
-                float shot = ResonanceRules.ShotSeconds(d.Interval, loot && d.HasTrait(LootTrait.SpinUp), loot && d.HasTrait(LootTrait.ChargeShot), LootGenerator.ChargeSeconds);
-                int pellets = Mathf.Max(1, d.Pellets) * (loot && d.HasTrait(LootTrait.DoubleBarrel) ? 2 : 1);
+                // Spin Up pays a little less per hit (it hits more often); the other traits no longer change what one hit gives.
+                float shot = ResonanceRules.ShotSeconds(d.Interval, loot && d.HasTrait(LootTrait.SpinUp), false, 0f);
+                int pellets = Mathf.Max(1, d.Pellets);
                 want = ResonanceRules.GunCharge(shot, pellets, info.Headshot || info.Crit, killed);
             }
             else if (info.Type == DamageType.Melee) want = ResonanceRules.MeleeCharge + (killed ? ResonanceRules.GunKillBonus : 0f);

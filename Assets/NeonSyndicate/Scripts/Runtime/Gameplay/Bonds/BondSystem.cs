@@ -86,7 +86,7 @@ namespace NeonSyndicate
             }
             if (!created) return r;
             Log.Info("Bonds: " + r.Name + " (" + BondIds.Title(r.Archetype) + ") joined the roster from " + (string.IsNullOrEmpty(source) ? "a grant" : source) + ".");
-            if (Active != r && source != "rescue") Say(NameOf(r) + " the " + BondIds.Title(r.Archetype).ToLowerInvariant() + " joined your bonds. Bring it along at a care station or from the BONDS page.", 5f, false);
+            if (Active != r && source != "rescue" && source != "tamed") Say(NameOf(r) + " the " + BondIds.Title(r.Archetype).ToLowerInvariant() + " joined your bonds. Bring it along at a care station or from the BONDS page.", 5f, false);
             RaiseBonded(r);
             ReportStatus();
             return r;
@@ -642,7 +642,7 @@ namespace NeonSyndicate
             string detail;
             if (_data.Companions.Count == 0) detail = "No companion yet. The first bond comes from A Creature Is Not a Battery (rescue the quartz drakeling).";
             else if (a == null) detail = _data.Companions.Count + " bonded, none active.";
-            else detail = NameOf(a) + " (" + BondIds.Title(a.Archetype) + ", " + BondRules.RankName(a.Rank) + ", " + StateWord(a) + "). " + _data.Companions.Count + " of 3 archetypes bonded.";
+            else detail = NameOf(a) + " (" + BondIds.Title(a.Archetype) + ", " + BondRules.RankName(a.Rank) + ", " + StateWord(a) + "). " + _data.Companions.Count + " of 5 kinds bonded.";
             ModuleRecord rec = ModuleStatus.Find("bonds");
             if (rec == null || rec.State != ModuleState.Failed)
                 ModuleStatus.Report("bonds", "Bonded companions", ModuleState.Loaded, detail, "");

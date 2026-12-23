@@ -211,6 +211,22 @@ namespace NeonSyndicate
             Open(MenuScreen.Choice, true);
         }
 
+        /// <summary>How many answers the open question has (0 when none is open).</summary>
+        public int ChoiceCount { get { return ChoiceOpen && _choiceOptions != null ? _choiceOptions.Length : 0; } }
+
+        /// <summary>Answers the open question from code, exactly as a click on that button does (the quest walk uses it).</summary>
+        public void AnswerChoice(int index)
+        {
+            if (!ChoiceOpen || index < 0 || index >= ChoiceCount) return;
+            Action<int> cb = _choiceCallback;
+            _choiceCallback = null;
+            _screen = MenuScreen.None;
+            Close();
+            if (cb == null) return;
+            try { cb(index); }
+            catch (Exception e) { Log.Exception("Choice", e); }
+        }
+
         private void Status(string s)
         {
             _status = s;

@@ -21,7 +21,7 @@ namespace NeonSyndicate
             {
                 case BondIds.AshWarden: return Warden(seed, evo);
                 case BondIds.StormSkimmer: return Skimmer(seed, evo);
-                default: return Drakeling(seed, evo);
+                default: return WildPets.Look(archetype, seed, evo) ?? Drakeling(seed, evo);
             }
         }
 

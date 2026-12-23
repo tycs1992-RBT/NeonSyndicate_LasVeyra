@@ -15,12 +15,14 @@ namespace NeonSyndicate
         private float _gunShake;
 
         /// <summary>One shot of a crystal gun: shot is its number in the burst, steady how well its parts handle.</summary>
-        public void GunKick(CrystalBehavior b, int maker, int shot, bool charged, float steady)
+        public void GunKick(CrystalBehavior b, int maker, int shot, bool charged, float steady, float parts = 1f)
         {
             GunMakerFeel m = GunFeelRules.Maker(maker);
             PlayerController p = Game.Player;
             float up, side;
             GunFeelRules.Kick(b, maker, shot, charged, p != null && p.Crouched, steady, _fov / 60f, out up, out side);
+            up *= parts;
+            side *= parts;
             float calm = GunCalm;
             _gun.Kick(up * Mathf.Lerp(0.6f, 1f, calm), side * Mathf.Lerp(0.6f, 1f, calm), m);
             _viewKick = Mathf.Min(1f, _viewKick + up * 0.3f);

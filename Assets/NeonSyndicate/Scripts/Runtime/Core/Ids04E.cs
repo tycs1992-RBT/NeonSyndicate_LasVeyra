@@ -150,13 +150,19 @@ namespace NeonSyndicate
         public const string StormSkimmer = "storm_skimmer";  // Stormskimmer: glider (bridge a relay, limited disruption)
 
         public static readonly string[] Archetypes = { QuartzGuide, AshWarden, StormSkimmer };
+        /// <summary>The wild kinds that can be tamed (BondSystem.Taming). The ids are those of the wild species.</summary>
+        public const string NeonJackal = "neon_jackal";
+        public const string VioletWyvern = "violet_wyvern";
+        public static readonly string[] Wild = { NeonJackal, VioletWyvern };
+        /// <summary>True for a companion that was tamed, not rescued.</summary>
+        public static bool IsWild(string id) { return Array.IndexOf(Wild, id) >= 0; }
 
         public const int RankStray = 0, RankBonded = 1, RankAttuned = 2, RankHarmonized = 3, RankAwakened = 4;
         public static readonly string[] RankNames = { "Rescued", "Bonded", "Attuned", "Harmonized", "Awakened" };
         /// <summary>The first safe fusion needs this rank.</summary>
         public const int FusionRank = RankAttuned;
 
-        public static bool Has(string id) { return Array.IndexOf(Archetypes, id) >= 0; }
+        public static bool Has(string id) { return Array.IndexOf(Archetypes, id) >= 0 || IsWild(id); }
 
         public static string Title(string id)
         {
@@ -165,6 +171,8 @@ namespace NeonSyndicate
                 case QuartzGuide: return "Quartz Drakeling";
                 case AshWarden: return "Ashshell Warden";
                 case StormSkimmer: return "Stormskimmer";
+                case NeonJackal: return "Neon Jackal";
+                case VioletWyvern: return "Violet Wyvern";
                 default: return "Companion";
             }
         }
@@ -176,6 +184,8 @@ namespace NeonSyndicate
                 case QuartzGuide: return "Glint";
                 case AshWarden: return "Hob";
                 case StormSkimmer: return "Skein";
+                case NeonJackal: return "Crackle";
+                case VioletWyvern: return "Dusk";
                 default: return "Friend";
             }
         }

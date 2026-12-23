@@ -17,6 +17,8 @@ namespace NeonSyndicate.Tests
         private static readonly string[] WarFields =
         {
             "Version:Int32", "Keeps:List<CrystalWarKeepSave>", "StrainsOwned:List<String>", "Sockets:List<String>",
+            "HearthLevels:Int32[]", "HearthOffline:Boolean", "NightsWon:Int32", "NightsLost:Int32", "LastNightDay:Int32", "NightChest:Int32",
+            "HearthGuard:Int32", "LastReportDay:Int32", "LastSkirmishDay:Int32", "LastSurgeDay:Int32",
             "PendingEchoes:List<String>", "Serial:Int32", "CoreLevel:Int32"
         };
 

@@ -114,13 +114,13 @@ namespace NeonSyndicate
         public string CorePrompt(StrongholdView view)
         {
             StrongholdSiteSave s=_snapshots[view.Definition.id];
-            if(view.Definition.home)return !s.Owned?"Claim Hearthspire's crystal core":(Book.PendingEchoes>0?"Infuse captured echoes into your core":"Inspect your core / Pause > STRONGHOLDS to build");
+            if(view.Definition.home)return !s.Owned?"Claim Hearthspire's crystal core":(Book.PendingEchoes>0?"Infuse captured echoes into your core":"Your home. Build it up at the crystal desk beside the core");
             if(s.Owned)return "Your captured fort / Pause > STRONGHOLDS to build";
             return Book.ActiveRaid==view.Definition.id?(Book.RemainingGuards>0?"Defeat the wardens before attuning":"Stay beside this core for five seconds"):"Challenge this fort at its front-gate sigil";
         }
         public string ChallengePrompt(StrongholdView view)
         {
-            return Book.Tier==0?"Claim Hearthspire Keep before challenging rival forts":"Challenge "+view.Definition.title+" (two PvE wardens)";
+            return Book.Tier==0?"Claim Hearthspire Keep before challenging rival forts":"Challenge "+view.Definition.title+" (two wardens guard it)";
         }
         public void UseCore(StrongholdView view)
         {

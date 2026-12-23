@@ -67,11 +67,12 @@ namespace NeonSyndicate
             spec.Concentrated = concentrated;
             spec.Damage = d.ShotDamage * (concentrated ? CrystalShotRules.ConcentratedCentreScale : 1f);
             spec.Secondary = CrystalSecondary(d, p);
-            spec.Radius = CrystalShotRules.RuptureRadius(concentrated, p.Radius);
-            spec.Crit = CrystalCritRoll(d);
+            spec.Radius = CrystalShotRules.RuptureRadius(concentrated, p.Radius) * GunPartRules.OrbRadius(d);
+            GunTraitPrime(spec, d);
+            float reach = GunReach(d, p), speed = p.Speed * GunPartRules.OrbSpeed(d);
             // A small lift so the slow orb's drop lands near the crosshair at mid range.
-            Vector3 vel = dir * p.Speed + Vector3.up * (OrbGravity * 0.35f);
-            if (!CrystalShots.Launch(spec, CrystalShotKind.Orb, muzzle, vel, OrbRadius, OrbGravity, p.Range, p.Range / p.Speed + 0.6f, null))
+            Vector3 vel = dir * speed + Vector3.up * (OrbGravity * 0.35f);
+            if (!CrystalShots.Launch(spec, CrystalShotKind.Orb, muzzle, vel, OrbRadius, OrbGravity, reach, reach / speed + 0.6f, null))
             {
                 CrystalShots.DiscardSpec(spec);
                 CrystalRefused();

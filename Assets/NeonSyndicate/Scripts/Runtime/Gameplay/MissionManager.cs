@@ -394,6 +394,7 @@ namespace NeonSyndicate
             bool used = false;
             Waits(StepKind.Press, pos, 2f, true);
             Interactable it = Interactable.Create("Mission interact", PedManager.Ground(pos), 2.2f, prompt, () => used = true, M.transform);
+            it.Priority = Interactable.QuestPriority;
             Objects.Add(it.gameObject);
             while (!used) { PressHint(pos, objective); yield return null; }
             UnityEngine.Object.Destroy(it.gameObject);

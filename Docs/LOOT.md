@@ -110,11 +110,34 @@ break creature parts. See [COMBAT_LOOP.md](COMBAT_LOOP.md).
 
 ## Traits
 
-Ricochet, Piercing, Explosive Rounds, Chain Lightning, Micro Rockets (every third shot, homing), Split Shot, Burst Fire,
-Charge Shot (hold to charge, release to fire up to 80% harder; tapping fires normally), Double Barrel, Refill on Kill,
-Life Steal, Critical Cascade, Empty Nova (when the magazine empties, or a caster overheats), Penetrator (through thin
-cover) and Spin Up (fire rate climbs while you hold the trigger). Each type only rolls traits that make sense for it.
-Explosive-round splash, lightning arcs, micro rockets and novas only ever hit enemies, never bystanders (a launcher's own blast hurts anyone close, as launchers always have).
+Every gun fires through heat, so the traits speak of heat too. The card shows one sentence per trait with its number for
+that kind of gun (numbers and sentences: `GunTraitRules`; what happens in the world: `WeaponController.GunTraits*.cs`).
+
+| Trait | What it does |
+|---|---|
+| Ricochet | a shot that hits a wall jumps to the nearest enemy (60%) |
+| Piercing | goes on through 2 enemies, each one behind takes 25% less |
+| Bursting Shards | hits burst within 2.2 m (35%); a miss stands in the wall as a crystal and bursts after 0.6 s |
+| Chain Lightning | every so many hits lightning jumps to 2 more enemies; an enemy who is alone takes half of it |
+| Seeking Shards | every so many shots a seeking shard flies along |
+| Split Shot | side shards; the beam splits from its target to 2 more enemies |
+| Burst Fire | three quick shots, the third hits 20% harder |
+| Rested Shot | after 0.8 s without firing the next shot is 35 to 60% stronger (a glow and a bell say when) |
+| Double Barrel | a second, lighter shot 0.09 s later (25%; a shotgun: 5 wider shards, 40% together) |
+| Cooling Kill | a kill takes 35% heat off |
+| Life Steal | 6% of the damage heals, 8 health a second at most |
+| Critical Cascade | 4% critical chance per critical hit, up to 20%, for 3 s |
+| Overheat Nova | overheating bursts in a ring of crystals (5 m) that throws ordinary enemies down |
+| Cover Breaker | shoots through cover up to 0.7 m thick (65%) |
+| Spin Up | up to 25% faster after 1.5 s of firing (the beam: 25% stronger) |
+
+Trait damage only ever hits enemies, never bystanders, allies or the companion. It carries no weapon id, so it cannot
+start another trait or a Resonance Burst. `GunTraitBudget` caps it: on the enemy being shot all traits together add at
+most 40%, on everybody else at most one and a half times the gun's own damage per second. Bosses only take the damage.
+
+**Parts** (`GunPartRules`): sights, grips, barrels, stocks, magazines and accessories change the live spread, kick,
+reload, reach and, for casters, how long the beam lasts. **Named guns** (`GunUniqueRules`): the first seventeen each do
+one thing of their own, printed on the card as "Only this gun".
 
 ## Who drops what
 

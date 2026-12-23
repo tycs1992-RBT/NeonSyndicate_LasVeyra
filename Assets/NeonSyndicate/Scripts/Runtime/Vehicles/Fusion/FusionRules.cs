@@ -565,7 +565,7 @@ namespace NeonSyndicate
         public static bool Compatible(string archetype, string vehicleName, bool isBike, bool isPolice, out string reason)
         {
             string form = FusionIds.FormFor(archetype);
-            if (string.IsNullOrEmpty(form)) { reason = "This companion has no fusion profile."; return false; }
+            if (string.IsNullOrEmpty(form)) { reason = BondIds.IsWild(archetype) ? "This companion does not join the bike. Bring a rescued one along (Pause, BONDS)." : "This companion has no fusion profile."; return false; }
             if (!isBike) { reason = "Cars are not supported: fusion couples with a hover bike chassis."; return false; }
             if (isPolice) { reason = "The police bike is never a personal chassis."; return false; }
             if (string.IsNullOrEmpty(ChassisClassOf(vehicleName))) { reason = "This bike model has no coupler mount."; return false; }

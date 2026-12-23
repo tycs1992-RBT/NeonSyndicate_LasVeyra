@@ -35,6 +35,12 @@ namespace NeonSyndicate
             }
             float a = amount * DamageScale * GunDamageFeel * skill * LootCombat.ElementVsTarget(body, spec.Element);
             if (IsPlayer) a *= GunShare(spec, body);
+            // A shard that carries a gun trait: foes only, and only as much as the traits may still add.
+            if (IsPlayer && spec.WeaponId < 0)
+            {
+                a = GunTraitShare(GtFoe(body, ch), target, a, ref point);
+                if (!(a > 0f)) return 0f;
+            }
             bool crit = spec.Crit && body != null;
             if (crit) a *= spec.CritMultiplier;
             DamageInfo info = DamageInfo.Make(a, point, dir, gameObject, type);
@@ -44,6 +50,8 @@ namespace NeonSyndicate
             info.Crit = crit;
             info.Element = spec.Element;
             bool wasAlive = target.IsAlive;
+            CharacterBase foe = IsPlayer ? GtFoe(body, ch) : null;
+            if (foe != null && !Abilities.CanHurt(foe)) foe = null;
             target.TakeDamage(info);
             float dealt = ch != null ? ch.LastApplied : a;
             killed = wasAlive && !target.IsAlive;
@@ -57,6 +65,7 @@ namespace NeonSyndicate
                 LootCombat.ApplyElement(body, spec.Element, spec.ElementPower, spec.Damage, gameObject);
             // 04E: the Fracture Lattice module splits shards off a fitted focus's direct hits.
             if (IsPlayer && body != null && dealt > 0f) CrystalFracture(spec, body, point, dir, dealt, type, killed);
+            if (foe != null) GunTraitHit(spec, target, foe, point, dir, a / Mathf.Max(0.01f, (crit ? spec.CritMultiplier : 1f) * spec.Boost), dealt, killed);
             if (impactFx && CrystalShots.FxBudget())
             {
                 ImpactSurface surface = CrystalSurface(col, point);

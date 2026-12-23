@@ -814,6 +814,7 @@ namespace NeonSyndicate
             p.GroundHeight = _groundFn;
             p.Time = Time.time;
             ApplyHabitatLook(ref p);
+            KneelPose(ref p);
             CRig.Pose.Solve(ref p, adt);
             CRig.ApplyPose();
             Footfalls(camD);

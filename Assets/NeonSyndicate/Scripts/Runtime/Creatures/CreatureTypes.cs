@@ -312,6 +312,8 @@ namespace NeonSyndicate
         /// <summary>0 relaxed, 1 hackles up and ready to fight.</summary>
         public float Alert;
         public float Forage04M, Rest04M;
+        /// <summary>1 while a wild animal kneels before the player, 1 while a tame one lies at the den (CreaturePose.Kneel).</summary>
+        public float Kneel, Lie;
         public int RegionalArt04OG;
         /// <summary>Flinch from a hit, 1 on impact and decaying.</summary>
         public float Hurt;

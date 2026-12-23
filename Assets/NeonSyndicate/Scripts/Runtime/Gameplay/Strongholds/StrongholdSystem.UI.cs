@@ -63,7 +63,7 @@ namespace NeonSyndicate
             if(this==null || !_ready)return;
             float x=body.x+20f,y=body.y+12f,width=body.width-40f;
             UIKit.Text(new Rect(x,y,width,38f),"CRYSTAL STRONGHOLDS  |  CORE TIER "+Book.Tier+" / 3",29,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Bold);
-            UIKit.Text(new Rect(x,y+42f,width,49f),"Claim K. Challenge R. Defeat the wardens, attune their core, then infuse its echo at home. This is single-player PvE.",20,Color.white,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
+            UIKit.Text(new Rect(x,y+42f,width,49f),"Claim your home (K on the map). Raid the forts marked R: beat the wardens, attune their core, then infuse its echo at home.",20,Color.white,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
             float left=Mathf.Min(340f,width*.3f),gutter=18f;
             for(int i=0;i<_catalog.sites.Length;i++)
             {
@@ -103,6 +103,9 @@ namespace NeonSyndicate
                 if(UIKit.Button(new Rect(px+theme*(cell+8f),py+442f,cell,38f),CrystalCity02DMaterials.StyleName((CrystalCityStyle)theme),current.Theme==theme,17))ChooseTheme(view,theme);
             UIKit.Text(new Rect(x,body.yMax-42f,width,32f),"Save in SAVE / LOAD to keep your fort as it is. A raid that is still running starts again after loading.",18,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Normal,true,true);
         }
+        private StrongholdView _hintSite;
+        private float _hintUntil;
+
         private void DrawHint(float w,float h)
         {
             if(this==null || !CityGameplay)return;
@@ -110,14 +113,17 @@ namespace NeonSyndicate
             if(view==null)
                 foreach(StrongholdView candidate in _views)
                     if(MathUtil.FlatSqrDistance(Game.PlayerPosition,candidate.Origin)<34f*34f){view=candidate;break;}
-            if(view==null)return;
+            if(view==null){_hintSite=null;return;}
+            // The card greets on arrival and then makes room. It stays only while a raid runs, never during a night attack.
+            if(_hintSite!=view){_hintSite=view;_hintUntil=Time.time+14f;}
+            if(HearthSystem.HoldsWarClock || (Book.ActiveRaid!=view.Definition.id && Time.time>_hintUntil))return;
             Rect box=new Rect(w-438f,h-337f,408f,124f);UIKit.Rect(box,UIKit.Panel);
             UIKit.Text(new Rect(box.x+12f,box.y+6f,384f,28f),view.Definition.title.ToUpperInvariant(),21,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Bold);
             string text;
             if(Book.ActiveRaid==view.Definition.id)
-                text=Book.RemainingGuards>0?"PvE raid: "+Book.RemainingGuards+" wardens remain. Stay within the fort area.":
+                text=Book.RemainingGuards>0?"Raid: "+Book.RemainingGuards+" wardens left. Stay inside the fort.":
                     "Attune the core: "+Book.CaptureProgress.ToString("0.0")+" / 5 s. Stand beside it; damage interrupts attunement.";
-            else text=CorePrompt(view)+".\nK/R on the map. Layout and themes: Pause > STRONGHOLDS.";
+            else text=CorePrompt(view)+".\nWalls and banners: Pause > STRONGHOLDS.";
             UIKit.Text(new Rect(box.x+12f,box.y+41f,384f,72f),text,19,Color.white,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
         }
     }

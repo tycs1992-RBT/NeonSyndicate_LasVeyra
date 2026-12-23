@@ -45,6 +45,12 @@ namespace NeonSyndicate
             _done = null;
         }
 
+        /// <summary>Keeps the name the creature answers to, as the Keep button does (the quest walk uses it).</summary>
+        public void Keep()
+        {
+            if (_open) Finish(_default);
+        }
+
         private void Update()
         {
             if (_open)

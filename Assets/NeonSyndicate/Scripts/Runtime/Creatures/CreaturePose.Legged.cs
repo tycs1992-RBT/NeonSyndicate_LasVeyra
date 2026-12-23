@@ -211,6 +211,7 @@ namespace NeonSyndicate
             Gait(ref p, dt);
             ActionsLegged(ref p, ref o, dt);
             Attention04L(ref p, ref o);
+            KneelOverlay(ref p, ref o, dt);
             StormProwlerPose04OF(ref p,ref o);
             RegionalArt04OG(ref p,ref o);
             GothicReadabilityH3(ref p,ref o);

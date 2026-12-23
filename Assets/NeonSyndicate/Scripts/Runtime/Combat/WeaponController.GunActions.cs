@@ -61,7 +61,7 @@ namespace NeonSyndicate
             CrystalShotSpec spec = CrystalShots.NewSpec(this, CrystalBehavior.Shardwake, d);
             if (spec == null) return false;
             spec.Secondary = d.ShotDamage;
-            spec.Crit = CrystalCritRoll(d);
+            GunTraitPrime(spec, d);
             // The cloud opens with the gun's own spread: a maker with a wide hip throws a wider cloud.
             float cone = GunActionRules.ScatterCone * Mathf.Lerp(0.85f, 1.35f, Mathf.InverseLerp(0.4f, 3f, _gfAsked));
             Vector3 right = Vector3.Cross(Vector3.up, aim);

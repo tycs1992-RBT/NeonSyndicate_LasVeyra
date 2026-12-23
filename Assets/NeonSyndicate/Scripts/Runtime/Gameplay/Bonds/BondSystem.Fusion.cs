@@ -56,6 +56,7 @@ namespace NeonSyndicate
             CompanionRecord r = Find(uid);
             if (r == null || !BondIds.Has(r.Archetype)) { reason = "You have no bonded companion for that."; return false; }
             string n = NameOf(r);
+            if (BondIds.IsWild(r.Archetype)) { reason = WildPets.NoFusion(n); return false; }
             if (Active != r) { reason = n + " is not your active companion. Switch on the BONDS page or at a care station."; return false; }
             if (!BondRules.CanFuseRank(r.Rank)) { reason = n + " must be " + BondRules.RankName(BondIds.FusionRank) + " first (now " + BondRules.RankName(r.Rank) + ")."; return false; }
             switch ((CompanionState)r.State)

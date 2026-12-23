@@ -452,9 +452,13 @@ namespace NeonSyndicate
             string[] labels = new string[shown.Count];
             for (int i = 0; i < labels.Length; i++) labels[i] = s.Options[shown[i]].Label.ToUpperInvariant();
             int pick = -1;
-            if (Game.Menus != null) Game.Menus.ShowChoice(!string.IsNullOrEmpty(s.Name) ? s.Name : r.Quest.Title.ToUpperInvariant(), s.Text, labels, i => pick = i);
-            else pick = 0;
-            while (pick < 0) yield return null;
+            while (pick < 0)
+            {
+                // Closed from outside: the question comes back (see Choice).
+                if (Game.Menus == null) pick = 0;
+                else if (!Game.Menus.IsOpen) Game.Menus.ShowChoice(!string.IsNullOrEmpty(s.Name) ? s.Name : r.Quest.Title.ToUpperInvariant(), s.Text, labels, i => pick = i);
+                yield return null;
+            }
             ChoiceOption chosen = s.Options[shown[Mathf.Clamp(pick, 0, shown.Count - 1)]];
             if (book != null) book.SetChoice(s.Key, chosen.Value, s.Reask);
             if (jumps) r.Jump = chosen.Phase;

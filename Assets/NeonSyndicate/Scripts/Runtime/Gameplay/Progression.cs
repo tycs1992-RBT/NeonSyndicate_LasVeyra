@@ -185,7 +185,7 @@ namespace NeonSyndicate
             if (Game.Audio != null) Game.Audio.Play2D(first ? SfxId.MissionPassed : SfxId.Power, first ? 0.6f : 0.5f, first ? 1f : 0.8f);
             if (first && Game.Hud != null) Game.Hud.Banner("SHRINE AWAKENED", s.Name, new Color(0.65f, 0.45f, 1f), 3.5f);
             Pad.Rumble(0.3f, 0.3f, 0.4f);
-            SaveSystem.Save(0);
+            if (!LookShots.SavesHeld) SaveSystem.Save(0);
             if (Game.Menus != null) Game.Menus.OpenShrine(id);
         }
 

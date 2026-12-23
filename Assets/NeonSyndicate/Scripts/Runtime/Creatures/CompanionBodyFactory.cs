@@ -53,7 +53,8 @@ namespace NeonSyndicate
             CreatureBody body = CreatureBuilder.Build(look, detail);
             CompanionSculpt.Apply(body, archetype, evolution, spec, detail);
             // The Look Revamp keeps a sculpted body per companion and stage.
-            if (body != null && body.Look != null) body.Look.Species = "pet_" + archetype + "_" + evolution;
+            // A tamed one keeps the sculpted body of its wild kind.
+            if (body != null && body.Look != null && !BondIds.IsWild(archetype)) body.Look.Species = "pet_" + archetype + "_" + evolution;
             return body;
         }
 

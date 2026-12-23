@@ -45,7 +45,7 @@ namespace NeonSyndicate
                 UIKit.Rect(row, new Color(1f, 1f, 1f, _shopSelUid == -1 - i ? 0.12f : 0.06f));
                 UIKit.Frame(row, new Color(rc.r, rc.g, rc.b, focused ? 1f : 0.5f), focused ? 3f : 1f);
                 UIKit.Text(new Rect(row.x + 10f, row.y + 6f, row.width - 170f, 26f), g.Name, 19, rc, TextAnchor.UpperLeft, FontStyle.Bold, true, true);
-                UIKit.Text(new Rect(row.x + 10f, row.y + 34f, row.width - 170f, 36f), KindLine(g) + "   DPS " + Mathf.RoundToInt(LootGenerator.BurstDps(g, true)) + (g.Traits.Count > 0 ? "   " + LootGenerator.TraitLine(g) : ""), 14, new Color(0.8f, 0.8f, 0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(row.x + 10f, row.y + 34f, row.width - 170f, 36f), KindLine(g) + "   DPS " + Mathf.RoundToInt(StatsOf(g).Dps) + (g.Traits.Count > 0 ? "   " + LootGenerator.TraitLine(g) : ""), 14, new Color(0.8f, 0.8f, 0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 if (UIKit.Button(new Rect(row.xMax - 140f, row.y + 14f, 130f, 46f), available?"Buy " + MathUtil.Money(cost):"SOLD OUT", false, 16) && available)
                 {
                     if (BackpackFull) { if (status != null) status("Your backpack is full."); }

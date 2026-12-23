@@ -52,8 +52,24 @@ namespace NeonSyndicate
         internal static void HoldAutosave(bool hold)
         {
             if (Game.Root == null) return;
-            System.Reflection.FieldInfo last = typeof(GameRoot).GetField("_lastAutosave", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            System.Reflection.FieldInfo last = LastAutosave();
             if (last != null) last.SetValue(Game.Root, hold ? Time.unscaledTime + 1000000f : Time.unscaledTime);
+        }
+
+        /// <summary>True while a picture run, a test walk or the autopilot holds the saves: shrines and event receipts then write nothing either.</summary>
+        public static bool SavesHeld
+        {
+            get
+            {
+                if (Game.Root == null) return false;
+                System.Reflection.FieldInfo last = LastAutosave();
+                return last != null && (float)last.GetValue(Game.Root) > Time.unscaledTime + 1000f;
+            }
+        }
+
+        private static System.Reflection.FieldInfo LastAutosave()
+        {
+            return typeof(GameRoot).GetField("_lastAutosave", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         }
 
         public static void ResetStatics()

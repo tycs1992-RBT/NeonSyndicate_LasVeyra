@@ -52,6 +52,8 @@ namespace NeonSyndicate
                 if (Game.Gadgets != null) Game.Gadgets.OnEnemyKilled(n);
             }
             catch (Exception e) { Log.Exception("Gadget kill hook", e); }
+            try { TurfSystem.OnEnemyKilled(n); }
+            catch (Exception e) { Log.Exception("Turf kill hook", e); }
         }
 
         /// <summary>PlayerCombat: a perfect dodge slipped a hit (Shard Echo, Momentum, Weightless Roll).</summary>

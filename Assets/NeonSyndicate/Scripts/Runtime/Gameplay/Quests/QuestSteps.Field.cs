@@ -136,6 +136,8 @@ namespace NeonSyndicate
             bool pack = QuestLogic.SpawnsAsPack(CreatureSpeciesDb.Get(s.Species));
             Vector3 ahead = Vector3.zero;
             System.Random rand = new System.Random(r.Salt + 43);
+            Vector3 lastAp = stand;
+            float still = 0f;
             while (true)
             {
                 if (ally == null || ally.IsDead)
@@ -173,6 +175,18 @@ namespace NeonSyndicate
                 {
                     if (r.C.ObjectiveText != objective) r.C.Objective(objective);
                     r.C.Target(to);
+                }
+                // Caught on a corner while the player waits further on: after ten seconds he is beside the player again.
+                if (ally.State == NpcState.Follow && !ally.InVehicle && MathUtil.FlatDistance(Game.PlayerPosition, ap) > 9f && MathUtil.FlatDistance(ap, lastAp) < 1.5f) still += Time.deltaTime;
+                else
+                {
+                    still = 0f;
+                    lastAp = ap;
+                }
+                if (still > 10f)
+                {
+                    still = 0f;
+                    r.C.CatchUp(ally, 6f);
                 }
                 yield return null;
             }

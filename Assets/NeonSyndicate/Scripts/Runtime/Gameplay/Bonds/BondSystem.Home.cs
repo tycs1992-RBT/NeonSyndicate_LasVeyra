@@ -52,7 +52,7 @@ namespace NeonSyndicate
             {
                 CompanionRecord r = _data.Companions[i];
                 if (r == active || !BondIds.Has(r.Archetype) || r.State != (int)CompanionState.Resting || HasHome(r.Uid)) continue;
-                string anchor = FreeAnchor(r.Archetype == BondIds.StormSkimmer ? "perch" : "habitat");
+                string anchor = FreeAnchor(r.Archetype == BondIds.StormSkimmer || r.Archetype == BondIds.VioletWyvern ? "perch" : "habitat");
                 if (anchor == null) break;
                 Vector3 p = v.View.WorldPoint(anchor);
                 if ((p - v.View.transform.position).sqrMagnitude < 0.04f) continue;

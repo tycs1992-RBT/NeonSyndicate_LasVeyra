@@ -440,7 +440,7 @@ namespace NeonSyndicate
             if (!_swingCued04G && _t >= m.Windup)
             {
                 _swingCued04G = true;
-                if (Game.Audio != null) Game.Audio.PlayAt(SfxId.Swing, P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.62f : 0.4f,
+                if (!BlowSounds.Swing(P, m, _moveWeapon, _charge / Mathf.Max(0.01f, m.ChargeMax)) && Game.Audio != null) Game.Audio.PlayAt(SfxId.Swing, P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.62f : 0.4f,
                     CombatResponse04G.SwingPitch(MeleeMoves.ClassOf(_moveWeapon)), 22f);
             }
             if (_t >= m.Windup && prevT < m.Windup + m.Active)
@@ -933,13 +933,13 @@ namespace NeonSyndicate
                     info.Amount *= 0.5f;
                     Stagger(1.0f, info.Direction);
                     if (Game.Hud != null) Game.Hud.CombatText("Guard broken", new Color(1f, 0.45f, 0.3f));
-                    if (Game.Audio != null) Game.Audio.PlayAt(SfxId.MetalHit, P.ChestPosition, 0.9f);
+                    if (!BlowSounds.Guard(BlowGuard.Break, P.ChestPosition) && Game.Audio != null) Game.Audio.PlayAt(SfxId.MetalHit, P.ChestPosition, 0.9f);
                     Pad.Rumble(0.8f, 0.6f, 0.3f);
                     return true;
                 }
                 Stamina -= cost;
                 if (Game.Fx != null) Game.Fx.Sparks(P.ChestPosition + P.transform.forward * 0.4f, toAttacker.normalized * 2f, melee ? 8 : 3);
-                if (Game.Audio != null) Game.Audio.PlayVar(melee ? SfxId.MetalHit : SfxId.Ricochet, P.ChestPosition, melee ? 0.7f : 0.4f, 0.1f, 25f);
+                if (!(melee && BlowSounds.Guard(BlowGuard.Block, P.ChestPosition)) && Game.Audio != null) Game.Audio.PlayVar(melee ? SfxId.MetalHit : SfxId.Ricochet, P.ChestPosition, melee ? 0.7f : 0.4f, 0.1f, 25f);
                 if (melee)
                 {
                     CombatDirector.HitStop(0.04f);
@@ -998,7 +998,7 @@ namespace NeonSyndicate
                 Game.Fx.Sparks(P.ChestPosition + P.transform.forward * 0.45f, P.transform.forward * 3f, 18);
                 Game.Fx.Flash(P.ChestPosition + P.transform.forward * 0.5f, new Color(0.5f, 0.9f, 1f), 4f, 6f, 0.25f);
             }
-            if (Game.Audio != null) Game.Audio.PlayVar(SfxId.MetalHit, P.ChestPosition, 1f, 0.05f, 40f);
+            if (!BlowSounds.Guard(BlowGuard.Parry, P.ChestPosition) && Game.Audio != null) Game.Audio.PlayVar(SfxId.MetalHit, P.ChestPosition, 1f, 0.05f, 40f);
             Pad.Rumble(0.3f, 1f, 0.15f);
             NpcController npc = attacker as NpcController;
             Creature creature = attacker as Creature;

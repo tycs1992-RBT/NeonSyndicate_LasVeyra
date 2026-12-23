@@ -273,6 +273,7 @@ namespace NeonSyndicate
             }
             p.GroundHeight = _groundFn;
             p.Time = _clock;
+            DenPose(ref p);
             Rig.Pose.Solve(ref p, adt);
             Rig.ApplyPose();
             float breathe = 0.12f * Mathf.Sin(_clock * 1.7f);

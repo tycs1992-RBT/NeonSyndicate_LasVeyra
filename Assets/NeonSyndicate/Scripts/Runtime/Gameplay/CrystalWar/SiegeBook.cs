@@ -370,7 +370,13 @@ namespace NeonSyndicate
                 if (k.AttackElapsed >= WarClockRules.CounterattackSeconds) Resolve(k, true, now, events);
                 return;
             }
-            if (k.AttackAt < 0f) return;
+            if (k.AttackAt < 0f)
+            {
+                // CW6: a save from before the repeating clock had its one attack; the syndicate plans the next.
+                k.AttackAt = PlanNext(k, now);
+                Changed();
+                return;
+            }
             if (!k.Announced && now >= WarClockRules.AnnounceAt(k.AttackAt))
             {
                 // Every attack is announced at least the lead ahead, even if the clock jumped past the planned hour.
@@ -428,12 +434,36 @@ namespace NeonSyndicate
             k.Attacks++;
             k.Announced = false;
             k.PostponeNoted = false;
-            // CW1 has one counterattack per claim. The full War Clock (CW6) schedules the next ones.
-            k.AttackAt = -1f;
+            // CW6: the War Clock plans the next one, a day or two later (after the aftershock ward).
+            k.AttackAt = PlanNext(k, now);
             k.AftershockUntil = now + WarClockRules.AftershockHours;
             if (k.TributeDays < WarClockRules.TributeCapDays - 0.0001f) k.TributeFullNoted = false;
             Changed();
             Add(events, held ? WarEventKind.AttackHeld : WarEventKind.AttackLost, k.Id, lost);
+        }
+
+        /// <summary>CW6: the hour of the next attack on a claimed keep, seeded, never close to an attack on another keep.</summary>
+        private float PlanNext(Keep k, float now)
+        {
+            _serial++;
+            List<float> others = new List<float>();
+            foreach (Keep o in _keeps) if (o != k && o.State == SiegeState.Claimed && o.AttackAt >= 0f) others.Add(o.AttackAt);
+            return WarRepeatRules.NextAttackAt(now, WarRandom.For(_seed, k.Index, _serial), others);
+        }
+
+        /// <summary>
+        /// CW3: takes a share of the tribute stored at one claimed keep (a lost night at home, or the Flight Dais flying it
+        /// home) and returns the in-game days it was worth.
+        /// </summary>
+        public float TakeTribute(string id, float share)
+        {
+            Keep k = Find(id);
+            if (k == null || k.State != SiegeState.Claimed || k.AttackRunning || float.IsNaN(share) || share <= 0f) return 0f;
+            float days = k.TributeDays * Math.Min(1f, share);
+            k.TributeDays = Math.Max(0f, k.TributeDays - days);
+            if (k.TributeDays < WarClockRules.TributeCapDays - 0.0001f) k.TributeFullNoted = false;
+            Changed();
+            return days;
         }
 
         // ================================================================== tribute and Strains
