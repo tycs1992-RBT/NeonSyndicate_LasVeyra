@@ -187,8 +187,9 @@ Evidence on the final code df013cc3 (2026-12-23):
 - AUTOPILOT 01:58 to 02:08, 10 minutes, High, 1920x1080, plugged in: average 12.57 ms (80 fps), p95 19.76, p99 22.94,
   worst 178.3; slowest place the creatures (20.06 ms), 0 errors. The 21:25 run (14.25 ms) was on battery, so not a fair pair.
 - SAVES: identical to the backup after every run. OLD SAVE COPY: not repeated after the reference pass (last run 21:37).
-- GitHub's LFS budget is full: 149 surface pictures, 16 plant pictures and 14 face pictures are only in the last local commit.
-  A fresh clone without them shows plain faces and surfaces until the budget is raised and that commit is pushed.
+- GitHub's LFS budget is full: 149 surface pictures, 16 plant pictures and 14 face pictures are only on the owner's PC:
+  in this folder (untracked) and in the local branch look-revamp-art-local, one commit on top of this branch. A fresh clone
+  shows plain faces and surfaces until the budget is raised; then add those three folders to this branch and push.
 
 Next: the nine named gear sets and the gadgets (22 to 25), new gun shapes, leg plates and capes for the crews, new faces for
 children and drivers, real rain, the pets' crystal heart colours.
