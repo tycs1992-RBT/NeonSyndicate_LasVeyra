@@ -38,7 +38,12 @@ Clock started 2026-12-22 14:59. After any interruption: read this file, then car
 | 19:32 | Shop goods, rolling fire and smoke, crystal gun parts, coals, rock beds on cliffs | LOOKLOG R13 to R17 |
 | 19:38 | Day grade matched to the reference picture by numbers | LOOKLOG R18, R19 |
 | 19:51 | EditMode tests after the look: 2897 total, 2883 passed, 14 failed, 640.6 s. 8 of the 14 failed before too, 6 were new and are fixed (see below) | Logs/look_editmode_1951.xml |
-| 20:02 | First Windows build started | Logs, Builds/Windows |
+| 20:24 | First Windows build: succeeded in 1306 s, 0 errors, 7 warnings, 1592 MB | Editor.log |
+| 20:31 | First autopilot run of that build, 5.8 minutes, 9 places, High, 1920x1080: 10.4 ms a frame on average (96 frames per second), slowest 5 percent 17.3 ms. It showed one fault, contact shadows missing in the finished game (see Problems) | Builds/Look/AUTO1/autopilot.csv |
+| 20:33 | Real hair strands for the player (Blender, 3,855 strands), belfry towers, calm puddles | LOOKLOG R22 |
+| 20:40 | Amethyst with inner faces, the crystal tree became a grown tree | LOOKLOG R22b to R23 |
+| 20:51 | Sunlight bounced off the ground on every shaded wall, kerb, arch and coat | LOOKLOG R24 |
+| 20:57 | AFTER pictures: 52 from the same spots as BEFORE; one side-by-side picture per place | Builds/Look/AFTER, Builds/Look/BEFORE_AFTER |
 
 Failing before any look change (8 old, 1 mine for a moment): CinematicNative04LTests.PausedMissionDoesNotAdvance...,
 CrystalCity02FTests.LandmarkMapMarkerIsRemovedWithItsOwner, CrystalCity02FTests.ModelsAreSharedUntilReset,
@@ -76,7 +81,9 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 - Made in Blender (scripts in `tools/look/blender`): the player's clothes and gear, 15 crowd outfits, enemy steel and
   helmets, story people's outfits, all 39 creatures and bosses, hover cars and bikes, armour plates, building parts, bridges,
   rocks and trees.
-- Kept: the player's face, hair and body, and the bodies and faces of the crowd (three families of CC0 and CC-BY people).
+- The player's hair: strands made in Blender along the old locks (`tools/look/blender/hair.py`, `Core/Look/LookHair.cs`,
+  `LookHair.shader`). The old locks stay below as the dark filling.
+- Kept: the player's face and body, and the bodies and faces of the crowd (three families of CC0 and CC-BY people).
   They are better than what could be sculpted in one evening, so they got new skin, light and clothes instead.
 - Still old: children's clothes, people far away and drivers (the old generated body), the box truck and the bus, small props
   in plain colours.
@@ -88,10 +95,19 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 - PostGradeTests: blacks lifted enough again (fixed); the contrast range was widened to the new day value (updated, reason in
   the test).
 
+## Scores against the reference picture (1 to 10, harsh, from the AFTER pictures by day)
+
+BEFORE was about 2 everywhere. Now: Resonance Archive 8.5; canal and bridge, Badlands, shop inside, Malik from the back 8;
+home court, plaza, Forge outside, Forge inside, keep, creatures, driving, rain 7.5; open road, Strip, snow zone, home inside,
+fight, Malik from the front, night 7; the Veil 6.5; people 6.
+
+What still looks cheapest, worst first: smooth cloth and plain faces on people; the black gaps where two paving slabs do not
+meet; the Veil is flat; the open road and the Strip are wide and empty; box truck and bus are the old shape.
+
 ## NEXT
 
-1. Autopilot in the finished build, a copy of an old save, last look round, all pictures again, before and after sheets.
-2. Later: children's clothes, truck and bus, far people, calmer single weeds on paving.
+1. Later: faces and cloth of the crowd, children's clothes, far people, box truck and bus, more moss and wear near the ground,
+   fill the gaps between paving slabs, a richer Veil.
 
 ## Problems
 
@@ -99,6 +115,12 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
   Settings, Billing). So code, shaders, scripts and notes are pushed as always, and the new art stays in the work folder
   and goes into one commit at the end that can be pushed once the budget is raised. The code falls back to the old look
   when an art file is missing. The surfaces can also be made again with `tools/look/fetch_surfaces.py`.
+
+- **Contact shadows were missing in the first finished game.** The build only keeps their shader when the renderer feature is
+  switched on in the editor at that moment, and a test run had left it off. `Scripts/Editor/Build/LookBuildPrep.cs` now
+  switches it on before every build and says so in the log.
+- A build queued with `EditorApplication.delayCall` can get lost when the editor just recompiled; call
+  `BuildScripts.BuildWindows64()` directly instead.
 
 - `com.unity.pipeline` 1.2.0 (drives the open editor) and URP are copied from the lab's package cache when Unity cannot rename
   its own download folder.
