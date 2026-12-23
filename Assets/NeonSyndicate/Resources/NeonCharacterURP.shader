@@ -418,6 +418,8 @@ Shader "NeonSyndicate/Character URP"
                 if (kind > 6.5 && kind < 7.5) color.rgb += surface.albedo * float3(1.25, 0.85, 0.65) * light * saturate(-ndl) * 0.85;
 
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                // A sun glint on a wet eye stays inside what the picture format holds (see LookLight).
+                color.rgb = min(max(color.rgb, 0.0), 60.0);
                 color.a = 1.0;
                 return color;
             }

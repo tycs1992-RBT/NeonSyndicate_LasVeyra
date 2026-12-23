@@ -237,6 +237,8 @@ namespace NeonSyndicate
             bool pause;
             bool want = NeonPost.DepthOfFieldRequest(out focus, out range, out pause);
             _depthOfField.active = want;
+            // The blur spreads a single broken pixel into a disc, so broken pixels are cleaned out first while it runs.
+            if (_data != null) _data.stopNaN = want;
             if (!want) return;
             _depthOfField.focusDistance.value = Mathf.Max(focus, 0.1f);
             _depthOfField.aperture.value = pause ? 4f : 2.8f;

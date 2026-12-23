@@ -287,6 +287,8 @@ half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
     half4 c = UniversalFragmentPBR(d, f);
     c.rgb += f.albedo * (1.0 - f.metallic * 0.6) * f.occlusion * LOOK_BOUNCE * LookBounce(ws, s.n);
     c.rgb = LookFog(c.rgb, ws, d.fogCoord);
-    return half4(c.rgb, 1);
+    // The sun on something wet (an eye) can be brighter than the picture format holds; the camera's blur would smear that one
+    // pixel into a black disc.
+    return half4(min(max(c.rgb, 0.0), 60.0), 1);
 }
 #endif
