@@ -1,0 +1,24 @@
+Look Revamp art: where everything came from
+
+1. Scanned surfaces: see CREDITS_surfaces.txt (Poly Haven, all CC0). One more surface, Moss (Moss_C, Moss_N), is
+   Moss002 from ambientCG, CC0.
+
+2. Rocks, bushes and trees in Resources/Look/Kit that started from a scanned or modelled CC0 plant or rock. Source:
+   Poly Haven, license CC0 (public domain). Each was cut down to three levels of detail and packed in Blender:
+   coast_rocks_05, namaqualand_boulder_05, rock_face_01, rock_face_02, rock_moss_set_01, rock_moss_set_02,
+   jacaranda_tree, island_tree_02, fern_02, weed_plant_02, celandine_01, nettle_plant, periwinkle_plant, shrub_03,
+   shrub_04.
+
+3. Leaf pictures in Resources/Look/Plants: made from the plants above and from LeafSet024 and LeafSet029 (ambientCG,
+   CC0) with tools/look/make_plants.py.
+
+4. Made for this game from scripts in this repository, no outside source:
+   - building parts, arches, columns, windows, roofs, ledges, balustrades, bridges, quay walls (tools/look/blender/
+     kit_gothic.py, kit_nature.py, kit_bridge.py, kitlib.py)
+   - armour, guns' fittings, hover cars and hover bikes (kit_metal.py)
+   - clothes, belts, boots, hair cloth and scarves (wardrobe.py), fitted to the bodies the game already had
+   - all 39 creatures (beasts.py), sculpted over the shapes of the game's own CreatureBuilder
+   - every shader in Resources/Look/Shaders, the noise volume, the clouds and the region map
+
+5. Kept from before and still used on the player: hair "Hair 17" by culturalibre and suit parts by TioMegamanX, both
+   CC-BY, credited as their licenses ask; see the CREDITS files next to that art.

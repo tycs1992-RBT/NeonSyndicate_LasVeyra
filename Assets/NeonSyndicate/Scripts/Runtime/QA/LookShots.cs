@@ -48,6 +48,14 @@ namespace NeonSyndicate
         private float _cineFov;
         private bool _cine;
 
+        /// <summary>Keeps the autosave quiet while a picture run or the autopilot plays, so the owner's own save is never written over.</summary>
+        internal static void HoldAutosave(bool hold)
+        {
+            if (Game.Root == null) return;
+            System.Reflection.FieldInfo last = typeof(GameRoot).GetField("_lastAutosave", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (last != null) last.SetValue(Game.Root, hold ? Time.unscaledTime + 1000000f : Time.unscaledTime);
+        }
+
         public static void ResetStatics()
         {
             Busy = false;
@@ -149,6 +157,7 @@ namespace NeonSyndicate
                     try { if (spot.Leave != null) spot.Leave(); }
                     catch (Exception e) { Log.Exception("[Look] leaving " + spot.Id, e); }
                     Clear();
+                    if (!spot.Outdoor && spot.Leave != null) yield return Wait(1.6f); // the door fades before it lets the player out
                 }
             }
             Settings.FilmGrain = grain;
@@ -159,6 +168,7 @@ namespace NeonSyndicate
 
         private void Finish(string message)
         {
+            HoldAutosave(false);
             Message = message;
             Log.Info("[Look] " + message);
             _hold = false;
@@ -177,6 +187,7 @@ namespace NeonSyndicate
 
         private void Update()
         {
+            HoldAutosave(true);
             // Story cards and shop screens must not cover a picture.
             if (Game.State != GameState.Title && Game.Menus != null && Game.Menus.IsOpen) Game.Menus.Close();
         }

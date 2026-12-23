@@ -6,6 +6,10 @@ Shader "NeonSyndicate/Look Foliage"
     {
         [MainTexture] _BaseMap("Leaf picture (alpha cut)", 2D) = "white" {}
         [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
+        [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
+        [HideInInspector] _DetailAlbedoMap("Detail of older materials", 2D) = "grey" {}
+        [HideInInspector] _DetailNormalMap("Detail normal of older materials", 2D) = "bump" {}
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         _ThroughColor("Light through the leaf", Color) = (0.55,0.75,0.2,1)
         _Cutoff("Cutoff", Range(0,1)) = 0.4

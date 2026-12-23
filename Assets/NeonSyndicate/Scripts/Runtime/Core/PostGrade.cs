@@ -24,6 +24,8 @@ namespace NeonSyndicate
         /// little more eye adaptation headroom so a night cellar never crushes to black.
         /// </summary>
         public static float Underground;
+        /// <summary>0 outdoors, 1 under a roof: the eye opens up further in a dim room (Look Revamp).</summary>
+        public static float Indoors;
 
         /// <summary>
         /// Linear scene colour is multiplied by this before the ACES curve. The fitted ACES curve (RRT and ODT) puts
@@ -39,6 +41,7 @@ namespace NeonSyndicate
             Frost = 0f;
             Rift = 0f;
             Underground = 0f;
+            Indoors = 0f;
         }
 
         public struct Values
@@ -87,7 +90,7 @@ namespace NeonSyndicate
             v.Saturation = Mathf.Lerp(1.03f, 0.98f, night);
             v.Contrast = Mathf.Lerp(1.15f, 1.1f, night);
             // Lifted blacks: the darkest tones sit a touch above pure black, in the palette's cool charcoal.
-            v.Lift = Color.Lerp(new Color(0.004f, 0.005f, 0.006f), new Color(0.008f, 0.011f, 0.022f), night);
+            v.Lift = Color.Lerp(new Color(0.0062f, 0.0068f, 0.0078f), new Color(0.008f, 0.011f, 0.022f), night);
             v.Gain = Color.Lerp(new Color(1.01f, 1f, 0.975f), new Color(1f, 0.99f, 1.03f), night);
             // Split tone: cool slate shadows, warm highlights; amber lantern highlights by night. Look Revamp keeps only a
             // hint of it by day: the full split turned dark cloth navy and the haze pink.
@@ -101,7 +104,7 @@ namespace NeonSyndicate
             // adaptation reaches a little further so pale open ground no longer washes out (still about one stop).
             v.AdaptKey = Mathf.Log(Mathf.Lerp(0.15f, 0.075f, night), 2f);
             v.AdaptMinEv = -1.5f;
-            v.AdaptMaxEv = Mathf.Lerp(0.6f, 2.4f, night) + 0.6f * under;
+            v.AdaptMaxEv = Mathf.Max(Mathf.Lerp(0.6f, 2.4f, night), 2.4f * Mathf.Clamp01(Indoors)) + 0.6f * under;
             v.AdaptStrength = 0.75f;
 
             // Frostline: cooler gain, a touch less saturation, softer bloom on the snow.

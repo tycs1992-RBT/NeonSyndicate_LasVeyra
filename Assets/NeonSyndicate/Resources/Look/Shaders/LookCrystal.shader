@@ -13,6 +13,11 @@ Shader "NeonSyndicate/Look Crystal"
         _Frost("Cloudy surface", Range(0,1)) = 0.35
         _NightGlow("Glow gained at night", Range(0,4)) = 1.4
         _Kit("Blender part (baked shade, edges, root at 0 and tip at 1)", Float) = 0
+        // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
+        [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
+        [HideInInspector] _DetailAlbedoMap("Detail of older materials", 2D) = "grey" {}
+        [HideInInspector] _DetailNormalMap("Detail normal of older materials", 2D) = "bump" {}
+        [HideInInspector][Normal] _BumpMap("Normal of older materials", 2D) = "bump" {}
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }

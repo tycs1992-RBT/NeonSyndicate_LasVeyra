@@ -107,6 +107,20 @@ namespace NeonSyndicate
             return _rows.TryGetValue(key, out row) ? row : null;
         }
 
+        /// <summary>Older code asks each material for a colour, a normal and a packed map and refuses its art without them.</summary>
+        internal static Material Whole(Material m)
+        {
+            Fill(m, "_BaseMap", Texture2D.whiteTexture);
+            Fill(m, "_BumpMap", Texture2D.normalTexture);
+            Fill(m, "_MetallicGlossMap", m.HasProperty("_MaskMap") && m.GetTexture("_MaskMap") != null ? m.GetTexture("_MaskMap") : Texture2D.whiteTexture);
+            return m;
+        }
+
+        private static void Fill(Material m, string map, Texture with)
+        {
+            if (m.HasProperty(map) && m.GetTexture(map) == null) m.SetTexture(map, with);
+        }
+
         /// <summary>Builds a material from a row. tint multiplies the row's own tint.</summary>
         public static Material Make(string name, LookRow r, Color? tint = null)
         {
@@ -157,7 +171,7 @@ namespace NeonSyndicate
                 m.SetFloat("_Blend", 1f);
             }
             m.enableInstancing = true;
-            return m;
+            return Whole(m);
         }
 
         private static Color G(float v) { return new Color(v, v, v); }

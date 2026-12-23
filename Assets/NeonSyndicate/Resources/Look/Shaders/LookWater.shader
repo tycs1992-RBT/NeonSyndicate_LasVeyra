@@ -20,6 +20,11 @@ Shader "NeonSyndicate/Look Water"
         _Flow("Flow direction", Vector) = (0.42,-0.10,0,0)
         [HDR] _EmissionColor("Own light", Color) = (0,0,0,1)
         [MainColor] _BaseColor("Unused", Color) = (1,1,1,1)
+        // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
+        [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
+        [HideInInspector] _DetailAlbedoMap("Detail of older materials", 2D) = "grey" {}
+        [HideInInspector] _DetailNormalMap("Detail normal of older materials", 2D) = "bump" {}
+        [HideInInspector][Normal] _BumpMap("Normal of older materials", 2D) = "bump" {}
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
     }
     SubShader

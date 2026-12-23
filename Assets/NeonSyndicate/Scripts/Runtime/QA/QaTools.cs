@@ -54,6 +54,7 @@ namespace NeonSyndicate
             LastSucceeded = false;
             QaRunner.ResetStatics();
             LookShots.ResetStatics();
+            LookAutopilot.ResetStatics();
             LookMats.ResetStatics();
         }
 

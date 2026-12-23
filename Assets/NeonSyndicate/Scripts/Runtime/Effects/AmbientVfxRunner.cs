@@ -212,7 +212,7 @@ namespace NeonSyndicate
             sl.Ps.Play(true);
         }
 
-        private Material Motes { get { return _motes != null ? _motes : (_motes = Mats.Additive("Ambient Motes", Color.white, Tex.SoftDot())); } }
+        private Material Motes { get { return _motes != null ? _motes : (_motes = Mats.Additive("Ambient Motes", LookMats.On ? new Color(0.3f, 0.3f, 0.3f) : Color.white, Tex.SoftDot())); } }
         private Material Puff { get { return _puff != null ? _puff : (_puff = LookMats.On ? Mats.Haze : Mats.Additive("Ambient Haze", Color.white, Tex.SmokePuff())); } }
 
         /// <summary>Sets a pooled system up for one family (sizes, lifetimes, drift, material).</summary>

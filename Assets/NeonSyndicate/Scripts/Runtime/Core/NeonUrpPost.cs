@@ -176,6 +176,7 @@ namespace NeonSyndicate
 
         private void UpdateGrade(GraphicsPreset q, float night)
         {
+            PostGrade.Indoors = LookMats.On && Game.Atmo != null ? Game.Atmo.InteriorShelter : 0f;
             PostGrade.Values g = PostGrade.Compute(night, q);
             bool blur = Settings.Bloom && Settings.MotionBlur && q >= GraphicsPreset.Medium;
             float fpsScale = Mathf.Clamp(Time.unscaledDeltaTime * 60f, 0.5f, 1.5f);

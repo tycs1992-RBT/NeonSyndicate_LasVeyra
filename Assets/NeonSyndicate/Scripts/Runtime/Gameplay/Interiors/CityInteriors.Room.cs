@@ -57,7 +57,7 @@ namespace NeonSyndicate
                 light.type = LightType.Point;
                 light.color = l.Color;
                 light.range = l.Range * (LookMats.On ? 1.3f : 1f);
-                light.intensity = l.Intensity * (LookMats.On ? 2.1f : 1f); // scanned wood and stone drink more light than painted boxes
+                light.intensity = l.Intensity * (LookMats.On ? 1.5f : 1f); // scanned wood and stone drink more light than painted boxes
                 light.shadows = first ? LightShadows.Soft : LightShadows.None;
                 first = false;
             }

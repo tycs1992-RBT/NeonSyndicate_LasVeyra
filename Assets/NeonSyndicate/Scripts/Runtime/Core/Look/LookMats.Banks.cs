@@ -157,7 +157,7 @@ namespace NeonSyndicate
             m.SetVector("_Scatter", glow);
             m.SetColor("_EmissionColor", light);
             m.SetFloat("_Height", ripple);
-            return m;
+            return Whole(m);
         }
 
         /// <summary>A mineral crystal with depth (body, deep colour, inner light, cloudiness).</summary>
@@ -174,7 +174,7 @@ namespace NeonSyndicate
             m.SetColor("_EmissionColor", glow);
             m.SetFloat("_Frost", cloudy);
             m.enableInstancing = true;
-            return m;
+            return Whole(m);
         }
 
         /// <summary>Leaves, needles and grass: two-sided with light shining through. picture may be null for plain leaf shapes.</summary>
@@ -191,9 +191,10 @@ namespace NeonSyndicate
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Cutoff", cutoff);
             if (picture != null) m.SetTexture("_BaseMap", picture);
+            else m.renderQueue = 2000; // plain leaf shapes have nothing to cut out
             if (normal != null) m.SetTexture("_BumpMap", normal);
             m.enableInstancing = true;
-            return m;
+            return Whole(m);
         }
     }
 }

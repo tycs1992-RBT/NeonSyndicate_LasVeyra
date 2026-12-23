@@ -6,6 +6,10 @@ Shader "NeonSyndicate/Look Surface"
     {
         [MainTexture] _BaseMap("Colour", 2D) = "white" {}
         [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
+        [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
+        [HideInInspector] _DetailAlbedoMap("Detail of older materials", 2D) = "grey" {}
+        [HideInInspector] _DetailNormalMap("Detail normal of older materials", 2D) = "bump" {}
         _MaskMap("Mask (AO, roughness, height or metal)", 2D) = "white" {}
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         _Tile("Metres per tile", Float) = 2
