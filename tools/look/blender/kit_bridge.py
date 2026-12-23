@@ -15,8 +15,8 @@ def frame(k,cx,cz,hx,hz,w,y0,y1,**kw):
 
 def bridge_face(k):
     """one side of a bridge: x along the bridge, wall face at y = 0 looking to -y, deck level at z = 0"""
-    k.ring(0,CZ,R,RO,-.18,.60,30,a0=A0,a1=TOP,faces='yzZ',cell=.34,r=.04,amt=.016,chip=.9)
-    k.ring(0,CZ,RO-.02,RD,-.32,.08,24,a0=A0,a1=TOP,faces='yzZ',cell=.4,r=.03,keep=1)
+    k.ring(0,CZ,R,RO,-.18,.60,30,a0=A0,a1=TOP,faces='yzZ',cell=.34,r=.04,amt=.016,chip=.9,gap=.00018)
+    k.ring(0,CZ,RO-.02,RD,-.32,.08,24,a0=A0,a1=TOP,faces='yzZ',cell=.4,r=.03,keep=1,gap=.00018)
     zs=np.linspace(-5.2,-.05,12 if k.lod==0 else 6 if k.lod==1 else 3); far=HALF+.25
     for z0,z1 in zip(zs,zs[1:]):
         x=-far-(k.rng.uniform(0,.8) if k.lod==0 else 0)
@@ -57,7 +57,7 @@ def bridge_face(k):
 def bridge_vault(k):
     """3 m of the barrel under a bridge, y 0 to 3"""
     m=3 if k.lod==0 else 1
-    for i in range(m): k.ring(0,CZ,R+.012,R+.30,3*i/m+.003,3*(i+1)/m-.003,26,a0=A0,a1=TOP,faces='z',cell=.5,r=.025,amt=.016,chip=.6)
+    for i in range(m): k.ring(0,CZ,R+.012,R+.30,3*i/m+.003,3*(i+1)/m-.003,26,a0=A0,a1=TOP,faces='z',cell=.5,r=.025,amt=.016,chip=.6,gap=.00018)
 
 def quay_wall(k):
     """6 m of quay: big worn courses that lean back as they rise, wall face at y = 0, z -5.5 to -.62"""

@@ -29,6 +29,29 @@ namespace NeonSyndicate
             }
         }
 
+        private static Material[] _goods;
+
+        /// <summary>What shop goods are made of: wood, tan, oxblood and green leather, paper, clay, dark glass and brass. Null when the look is off.</summary>
+        public static Material[] Goods()
+        {
+            if (!On) return null;
+            if (_goods == null || _goods[0] == null)
+                _goods = new[]
+                {
+                    Good("wood", "WoodPlanks", 0.9f, C(0.40f, 0.27f, 0.17f), 0.8f, 0f), Good("tan leather", "Leather", 0.5f, C(0.45f, 0.30f, 0.18f), 0.9f, 0f),
+                    Good("red leather", "Leather", 0.5f, C(0.36f, 0.13f, 0.11f), 0.9f, 0f), Good("green leather", "Leather", 0.5f, C(0.14f, 0.24f, 0.20f), 0.9f, 0f),
+                    Good("paper", "Linen", 0.35f, C(0.74f, 0.68f, 0.55f), 0.5f, 0f), Good("clay", "Plaster", 0.6f, C(0.58f, 0.34f, 0.22f), 0.7f, 0f),
+                    Good("glass", "Plaster", 0.8f, C(0.10f, 0.20f, 0.14f), 0.4f, 0f, 0.62f), Good("brass", "MetalPlate2", 0.7f, C(0.72f, 0.55f, 0.30f), 1f, 0.9f, 0.12f)
+                };
+            return _goods;
+        }
+
+        private static Material Good(string name, string map, float tile, Color colour, float smooth, float metal, float add = 0.04f)
+        {
+            LookRow row = new LookRow { Map = map, Tile = tile, Desat = 1f, Bump = 0.8f, Smooth = smooth, SmoothAdd = add, Metal = metal, Grime = 0.35f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            return Make("Look goods " + name, row, TintTo(row, colour));
+        }
+
         /// <summary>
         /// Keeps a building's name inside its arch: a name wider than the opening breaks into two lines, then shrinks until it
         /// fits. Widths come from the font itself, so this works before the first frame is drawn.

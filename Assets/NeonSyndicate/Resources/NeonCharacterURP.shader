@@ -243,7 +243,7 @@ Shader "NeonSyndicate/Character URP"
                 else if (kind < 7.5)
                 {
                     half4 h = TRI(_LookHide, 0.8), f = TRI(_LookHide, 0.20); float vein = pow(h.g, 2.0);
-                    height = vein * 0.0030 + f.b * 0.0014; tone = lerp(1.15, 0.45, vein) * lerp(0.75, 1.25, f.b); smooth = 0.36;
+                    height = vein * 0.0030 + f.b * 0.0014; tone = lerp(1.15, 0.45, vein) * lerp(0.75, 1.25, f.b); smooth = 0.36; glow = 0.05 + 0.20 * f.b * (1.0 - vein);
                     lean = LookTriN(TEXTURE2D_ARGS(_LookLeatherN, sampler_LookHide), p, n, w, 0.4, 0.9);
                 }
                 else if (kind < 8.5) { half4 f = TRI(_LookHide, 0.11), h = TRI(_LookHide, 0.5); height = f.b * 0.0012; tone = lerp(0.62, 1.25, f.b) * lerp(0.75, 1.15, h.b); smooth = clamp(smooth, 0.3, 0.55); }
@@ -284,7 +284,7 @@ Shader "NeonSyndicate/Character URP"
                     // The old palettes are close to black: give the light something to work with.
                     if (kind < 8.5) c.rgb = c.rgb * 1.15 + 0.020;
                     float smooth = mg.a, metal = mg.r, glow; float3 lean, col = c.rgb;
-                    float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean, glow); em *= glow;
+                    float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean, glow); em *= glow; em /= 1.0 + dot(em, float3(0.3, 0.5, 0.2)) * 0.4;
                     if (kind < 8.5 || kind > 10.5) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
                     c.rgb = saturate(col); mg.a = saturate(smooth); mg.r = saturate(metal);
                     // The bump from the height itself, so no tangents are needed; the scan leans the normal in the rest pose.

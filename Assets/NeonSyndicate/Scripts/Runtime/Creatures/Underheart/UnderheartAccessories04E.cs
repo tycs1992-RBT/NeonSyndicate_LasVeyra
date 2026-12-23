@@ -41,6 +41,14 @@ namespace NeonSyndicate
             {
                 MeshRenderer r = Glowing[i];
                 if (r == null) continue;
+                if (LookMats.On && r.sharedMaterials.Length > 1)
+                {
+                    // Only the glowing part: the iron around it stays iron.
+                    r.GetPropertyBlock(_mpb, 1);
+                    _mpb.SetColor(EmissionId, c);
+                    r.SetPropertyBlock(_mpb, 1);
+                    continue;
+                }
                 r.GetPropertyBlock(_mpb);
                 _mpb.SetColor(EmissionId, c);
                 r.SetPropertyBlock(_mpb);
@@ -89,7 +97,7 @@ namespace NeonSyndicate
         {
             if (_metal == null) _metal = Mats.Metal;
             if (_darkMetal == null) _darkMetal = Mats.DarkMetal;
-            if (_ember == null) _ember = Mats.Emissive(new Color(1f, 0.42f, 0.1f), 2.2f);
+            if (_ember == null) _ember = LookMats.Coals(new Color(1f, 0.42f, 0.1f), 2.2f) ?? Mats.Emissive(new Color(1f, 0.42f, 0.1f), 2.2f);
             if (_cyan == null) _cyan = Mats.Emissive(new Color(0.3f, 0.9f, 1f), 2f);
             if (_amber == null) _amber = Mats.Emissive(new Color(1f, 0.72f, 0.2f), 2f);
             if (_fanMat == null) _fanMat = Mats.Additive("Sentinel Scan Fan", new Color(1f, 0.7f, 0.2f, 0.5f), UIKit.Circle);

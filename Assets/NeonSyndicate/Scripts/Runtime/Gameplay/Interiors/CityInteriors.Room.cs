@@ -30,8 +30,10 @@ namespace NeonSyndicate
             _room.transform.SetPositionAndRotation(site.RoomOrigin, Quaternion.Euler(0f, site.Yaw, 0f));
             Transform t = _room.transform;
             Color wall = WallColor(site.Kind, site.Seed);
+            InteriorGoods.Dress(t, _plan.Pieces);
             foreach (InteriorPiece piece in _plan.Pieces)
             {
+                if (InteriorGoods.Takes(piece)) continue;
                 Material m = MaterialFor(piece, wall);
                 GameObject go;
                 if (piece.Cylinder)
@@ -46,6 +48,7 @@ namespace NeonSyndicate
                 }
                 go.layer = Layers.World;
             }
+            bool first = LookMats.On;
             foreach (InteriorLight l in _plan.Lights)
             {
                 Light light = new GameObject("Room light").AddComponent<Light>();
@@ -53,9 +56,10 @@ namespace NeonSyndicate
                 light.transform.localPosition = l.Position;
                 light.type = LightType.Point;
                 light.color = l.Color;
-                light.range = l.Range;
-                light.intensity = l.Intensity;
-                light.shadows = LightShadows.None;
+                light.range = l.Range * (LookMats.On ? 1.3f : 1f);
+                light.intensity = l.Intensity * (LookMats.On ? 2.1f : 1f); // scanned wood and stone drink more light than painted boxes
+                light.shadows = first ? LightShadows.Soft : LightShadows.None;
+                first = false;
             }
             InteriorSite s = site;
             Interactable exit = Interactable.Create("Interior exit", RoomPoint(site, _plan.Exit) + Vector3.up * 0.2f, 1.8f, "Press E to go back out to the street", Leave, t);

@@ -39,13 +39,14 @@ Shader "NeonSyndicate/Look Surface"
         _Kit("Blender part (baked shade, wear and a number per stone)", Float) = 0
         _Night("Window glass, lit at night", Float) = 0
         _SnowLine("Snow above this height in metres (0 is off)", Float) = 0
+        _Strata("Beds and cracks on cliffs", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _BaseColor2, _EmissionColor, _UvScale;
-    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine;
+    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine, _Strata;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -106,7 +107,7 @@ Shader "NeonSyndicate/Look Surface"
                 float k = 0;
                 UNITY_BRANCH if (vary) k = LookN(float3(i.ws.xz / (_Tile * 26.0), 0.31)).r;
                 // A Blender part carries a number per stone: every stone takes its own piece of the scan and its own tone.
-                float stone = 0.5, copy = 0.5;
+                float stone = 0.5, copy = 0.5, big = 1.0;
                 UNITY_BRANCH if (_Kit > 0.5)
                 {
                     float3 at = UNITY_MATRIX_M._m03_m13_m23;
@@ -114,6 +115,7 @@ Shader "NeonSyndicate/Look Surface"
                     stone = frac(i.c.b * 7.13 + copy * 5.7);
                     // Mountains and mesas take the scan larger, so it still reads from afar.
                     float3 size = LookScale();
+                    big = smoothstep(4.0, 11.0, length(i.os)); // only parts that reach this far from their own middle are cliffs
                     i.os /= clamp(max(size.x, size.z) / 16.0, 1.0, 9.0);
                     if (_SnowLine > 0.5) i.region.g = max(i.region.g, smoothstep(_SnowLine, _SnowLine + 45.0, i.ws.y));
                     i.os += float3(stone * 5.3, frac(stone * 3.7) * 4.1, frac(stone * 11.3) * 6.7);
@@ -157,7 +159,15 @@ Shader "NeonSyndicate/Look Surface"
                 s.metal = _Metallic * lerp(1.0, mask.b, _MetalMap);
                 s.height = lerp(mask.b, 0.6, _MetalMap);
                 s.emission = _EmissionColor.rgb;
-                UNITY_BRANCH if (_Night > 0.5)
+                UNITY_BRANCH if (_Night > 1.5)
+                {
+                    // Coals: a dark crust with fire in its cracks, breathing slowly.
+                    float3 op = TransformWorldToObject(i.ws) * LookScale();
+                    float4 k = LookN(op * 2.3), k2 = LookN(op * 6.7 + 0.3);
+                    float crack = pow(saturate(1.0 - abs(k.r * 1.2 + k2.g * 0.5)), 4.0);
+                    s.emission *= (crack * 1.5 + 0.05) * (0.78 + 0.22 * sin(_LookWeather.w * 1.9 + k.b * 7.0));
+                }
+                else if (_Night > 0.5)
                 {
                     // Leaded glass: small diamond panes, each set a little out of true, with lamplight behind some windows.
                     float2 q = float2(i.p2.x + i.p2.y, i.p2.x - i.p2.y) * 3.3, c = floor(q), f = abs(q - c - 0.5);
@@ -167,6 +177,24 @@ Shader "NeonSyndicate/Look Surface"
                     s.n = normalize(s.n + (float3(LookHash(c + 3.3), LookHash(c + 7.1), LookHash(c + 5.7)) - 0.5) * 0.10 * (1.0 - wide));
                     s.smooth = lerp(s.smooth, 0.35, lead);
                     s.emission *= _LookWeather.y * step(0.38, copy) * (1.0 - lead * 0.95) * (0.45 + 0.75 * pane) * (0.55 + 0.6 * copy);
+                }
+                UNITY_BRANCH if (_Strata * big > 0.01)
+                {
+                    // Cliffs and mesas: beds of harder and softer rock worn back by different amounts, long cracks running
+                    // down them, and wide pale and dark fields, so a hill is never one repeated photograph.
+                    float4 m0 = LookN(i.ws * 0.0085 + 0.2), m1 = LookN(float3(i.ws.x, i.ws.y * 0.16, i.ws.z) * 0.060 + 0.7);
+                    float y = i.ws.y * 0.36 + m0.r * 3.4 + m0.g * 1.3 + m1.b * 0.35, id = floor(y), f = y - id;
+                    float steep = saturate(1.50 - abs(ng.y) * 1.35) * _Strata * big;
+                    // Gullies: broad ravines that shape a whole hillside.
+                    float4 m2 = LookN(float3(i.ws.x, i.ws.y * 0.30, i.ws.z) * 0.0165 + 0.35);
+                    float gully = smoothstep(0.26, 0.0, abs(m2.r)) * saturate(1.7 - abs(ng.y) * 1.5) * _Strata * big;
+                    float tone = lerp(LookHash(float2(id, 3.1)), LookHash(float2(id + 1.0, 3.1)), smoothstep(0.80, 1.0, f));
+                    float under = smoothstep(0.80, 0.95, f), lip = 1.0 - smoothstep(0.0, 0.18, f);
+                    float crack = smoothstep(0.10, 0.0, abs(m1.r)) * saturate(0.5 + m0.b * 2.0);
+                    float3 beds = lerp(float3(0.66, 0.61, 0.60), float3(1.28, 1.20, 1.12), tone);
+                    s.col *= lerp(1.0, beds * (1.0 - 0.45 * under) * (1.0 - 0.50 * crack), steep) * (1.0 + 0.45 * m0.a * _Strata * big) * (1.0 - 0.42 * gully);
+                    s.ao *= 1.0 - steep * saturate(0.45 * under + 0.5 * crack);
+                    s.n = normalize(s.n + float3(0, 1, 0) * steep * (lip * 0.55 - under * 0.7) + float3(m1.g, 0, m1.a) * 0.35 * steep + float3(m2.g, 0, m2.a) * 0.75 * _Strata * big * saturate(1.6 - abs(ng.y) * 1.3));
                 }
                 LookWear w;
                 w.macro = _Macro; w.grime = _Grime; w.moss = _Moss; w.dust = _Dust; w.snow = _Snow; w.wet = _Wet; w.puddle = _Puddle;

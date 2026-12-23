@@ -82,7 +82,7 @@ Shader "NeonSyndicate/Look Crystal"
                 UNITY_SETUP_INSTANCE_ID(i);
                 float3 ng = normalize(i.nw) * (front ? 1 : -1);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
-                bool kit = _Kit > 0.5;
+                bool kit = _Kit > 0.5, gear = _Scale < 0.3;
                 float3 p = i.os / max(_Scale, 0.05);
                 float3 rd = TransformWorldToObjectDir(normalize(refract(-v, ng, 0.65) + 1e-4));
                 float c0, c1;
@@ -97,7 +97,7 @@ Shader "NeonSyndicate/Look Crystal"
                 body *= kit ? lerp(0.62, 1.25, tip) * (0.86 + 0.28 * i.c.b) : 1.0;
                 // Flat upright panes are leaded windows: small diamonds of old glass, each a little different, in dark cames.
                 float3 on = normalize(TransformWorldToObjectNormal(ng));
-                float pane = kit ? 0.0 : step(0.985, max(abs(on.x), abs(on.z)));
+                float pane = kit || gear ? 0.0 : step(0.985, max(abs(on.x), abs(on.z)));
                 float2 uv = abs(on.x) > abs(on.z) ? i.os.zy : i.os.xy;
                 float2 q = float2(uv.x + uv.y * 0.62, uv.x - uv.y * 0.62) / 0.36, id = floor(q), dq = abs(frac(q) - 0.5);
                 float aa = max(fwidth(q.x), fwidth(q.y)) + 1e-4;
@@ -125,7 +125,7 @@ Shader "NeonSyndicate/Look Crystal"
                 s.height = 0.8;
                 // Daylight comes through thin edges; a low inner glow wakes up at night.
                 s.emission = behind * stain * see * shade * 0.85
-                    + _EmissionColor.rgb * (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade
+                    + _EmissionColor.rgb * (gear ? 0.10 + 0.55 * c1 * c1 + 0.45 * rim + 0.35 * saturate(a.r) : (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade)
                     + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
                 s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;
                 LookWear w;

@@ -84,9 +84,9 @@ namespace NeonSyndicate
             t["w_cloth"] = new LookRow { Map = "Linen", Tile = 0.6f, Desat = 1f, Smooth = 0.4f, Grime = 0.5f, Moss = 0f };
             t["w_bone"] = new LookRow { Map = "StoneTrim", Tile = 1.6f, Desat = 0.6f, Bump = 0.8f, Smooth = 0.9f, Grime = 0.45f, Moss = 0.2f };
             t["w_salt"] = new LookRow { Map = "Snow", Tile = 2.4f, Desat = 1f, Smooth = 0.7f, Grime = 0f, Moss = 0f, Dust = 0.4f };
-            t["w_redrock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.15f, Dust = 0.9f };
-            t["w_palerock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Desat = 0.3f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.3f, Dust = 0.9f };
-            t["w_darkrock"] = new LookRow { Map = "RockCliff", Tile = 4.4f, Desat = 0.8f, Bump = 1.6f, Smooth = 0.9f, Grime = 0.2f, Moss = 0.3f, Dust = 0.7f };
+            t["w_redrock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.15f, Dust = 0.9f, Vary = true, Strata = 1f };
+            t["w_palerock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Desat = 0.3f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.3f, Dust = 0.9f, Vary = true, Strata = 1f };
+            t["w_darkrock"] = new LookRow { Map = "RockCliff", Tile = 4.4f, Desat = 0.8f, Bump = 1.6f, Smooth = 0.9f, Grime = 0.2f, Moss = 0.3f, Dust = 0.7f, Vary = true, Strata = 1f };
             t["w_redearth"] = new LookRow { Map = "RedEarth", Tile = 2.6f, Vary = true, Bump = 1.3f, Smooth = 0.4f, Grime = 0f, Moss = 0.05f, Dust = 0.3f, Wet = 0.9f, Puddle = 0.3f, Map2 = "RockDry", Tile2 = 3.4f, Tint2 = C(0.62f, 0.42f, 0.32f), BlendSize = 20f, BlendBias = -0.2f };
             t["w_dune"] = new LookRow { Map = "Sand", Tile = 2.2f, Vary = true, Bump = 1.4f, Smooth = 0.4f, Grime = 0f, Moss = 0f, Dust = 0.2f, Wet = 0.6f };
             t["w_glasssand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.7f, Vary = true, Bump = 1.2f, Smooth = 0.8f, SmoothAdd = 0.06f, Grime = 0f, Moss = 0.05f, Dust = 0.2f, Wet = 0.8f, Puddle = 0.3f };
@@ -121,7 +121,7 @@ namespace NeonSyndicate
             switch (key)
             {
                 case "g_amethyst":
-                case "h2_amethyst": return Crystal("Look amethyst", C(0.50f, 0.36f, 0.66f), C(0.13f, 0.07f, 0.24f), C(0.30f, 0.12f, 0.52f), 0.42f);
+                case "h2_amethyst": return Crystal("Look amethyst", C(0.30f, 0.16f, 0.52f), C(0.07f, 0.03f, 0.18f), C(0.34f, 0.13f, 0.60f), 0.14f);
                 case "g_teal":
                 case "h2_azure": return Crystal("Look azure crystal", C(0.34f, 0.60f, 0.64f), C(0.05f, 0.16f, 0.20f), C(0.05f, 0.30f, 0.38f), 0.42f);
                 case "innercrystal": return Crystal("Look veil crystal", C(0.55f, 0.18f, 0.66f), C(0.12f, 0.02f, 0.16f), C(0.80f, 0.22f, 1.0f), 0.2f);
@@ -138,7 +138,7 @@ namespace NeonSyndicate
                 case "cactus": return Leaf("Look cactus", C(0.27f, 0.37f, 0.22f), C(0.10f, 0.14f, 0.05f), 0.3f);
                 case "lakeice": return Crystal("Look lake ice", C(0.66f, 0.80f, 0.88f), C(0.20f, 0.36f, 0.46f), C(0.01f, 0.03f, 0.05f), 0.8f);
                 // Canals, ponds and fountains: clear green river water. The Underheart pools carry a cold light of their own.
-                case "water": return Water("Look water", new Vector4(0.30f, 0.50f, 0.41f, 1f), new Vector4(0.015f, 0.036f, 0.026f, 1f), Color.black, 0.70f);
+                case "water": return Water("Look water", new Vector4(0.30f, 0.43f, 0.33f, 1f), new Vector4(0.017f, 0.031f, 0.020f, 1f), Color.black, 0.70f);
                 case "uh_water": return Water("Look cooled pool", new Vector4(0.42f, 0.74f, 0.80f, 1f), new Vector4(0.020f, 0.080f, 0.105f, 1f), new Color(0.010f, 0.050f, 0.075f), 0.45f);
                 default: return null;
             }

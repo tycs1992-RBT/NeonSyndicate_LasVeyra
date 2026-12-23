@@ -83,11 +83,11 @@ namespace NeonSyndicate
             // Only true emissives bloom (crystals, lanterns, abilities), never sunlit stone.
             v.BloomThreshold = Mathf.Lerp(1.1f, 0.95f, night);
             v.BloomTint = Color.Lerp(new Color(1f, 0.95f, 0.88f), new Color(0.95f, 0.9f, 1.05f), night);
-            v.Exposure = Mathf.Lerp(1.10f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
-            v.Saturation = Mathf.Lerp(1.05f, 0.98f, night);
-            v.Contrast = Mathf.Lerp(1.07f, 1.1f, night);
+            v.Exposure = Mathf.Lerp(0.84f, 1.0f, night) * Mathf.Pow(2f, Settings.Brightness);
+            v.Saturation = Mathf.Lerp(1.03f, 0.98f, night);
+            v.Contrast = Mathf.Lerp(1.15f, 1.1f, night);
             // Lifted blacks: the darkest tones sit a touch above pure black, in the palette's cool charcoal.
-            v.Lift = Color.Lerp(new Color(0.009f, 0.010f, 0.012f), new Color(0.008f, 0.011f, 0.022f), night);
+            v.Lift = Color.Lerp(new Color(0.004f, 0.005f, 0.006f), new Color(0.008f, 0.011f, 0.022f), night);
             v.Gain = Color.Lerp(new Color(1.01f, 1f, 0.975f), new Color(1f, 0.99f, 1.03f), night);
             // Split tone: cool slate shadows, warm highlights; amber lantern highlights by night. Look Revamp keeps only a
             // hint of it by day: the full split turned dark cloth navy and the haze pink.

@@ -16,6 +16,9 @@ namespace NeonSyndicate
         {
             if (!LookMats.On) return;
             _sparks.GetComponent<ParticleSystemRenderer>().sharedMaterial = Mats.Additive("Look spark", new Color(4.2f, 2.9f, 1.6f, 1f), Tex.SoftDot());
+            LookMats.Burn(_fire, true, Color.white, 0.55f);
+            LookMats.Burn(_smoke, false, new Color(0.62f, 0.62f, 0.64f, 0.85f), 0.8f);
+            LookMats.Burn(_dust, false, new Color(1f, 1f, 1f, 0.8f), 0.6f);
             Material tracer = Mats.Additive("Look tracer", new Color(3.4f, 2.3f, 1.1f, 1f), null);
             foreach (LineRenderer lr in _tracers)
             {
@@ -28,8 +31,8 @@ namespace NeonSyndicate
             {
                 m.GetComponent<MeshRenderer>().sharedMaterial = star;
                 Light l = m.GetComponent<Light>();
-                l.range = 11f;
-                l.intensity = 2.2f;
+                l.range = 9f;
+                l.intensity = 1.1f;
                 l.color = new Color(1f, 0.70f, 0.38f);
             }
         }
@@ -38,7 +41,7 @@ namespace NeonSyndicate
         private void MuzzleLook(Vector3 pos, Vector3 dir, float size)
         {
             if (!LookMats.On) return;
-            Emit(_fire, pos + dir * (0.10f * size), dir * 5f, 0.15f * size, 0.05f, new Color(1f, 0.55f, 0.22f, 0.55f), 1, 0.4f);
+            Emit(_fire, pos + dir * (0.10f * size), dir * 5f, 0.30f * size, 0.07f, new Color(1f, 0.58f, 0.24f, 0.9f), 1, 0.4f);
             Emit(_sparks, pos + dir * 0.08f, dir * 11f, 0.020f, 0.14f, new Color(1f, 0.72f, 0.36f), 4, 2.6f);
         }
 
@@ -64,6 +67,8 @@ namespace NeonSyndicate
             if (!LookMats.On) return;
             float s = Mathf.Clamp(radius * 0.4f, 0.8f, 4f);
             Emit(_sparks, pos + Vector3.up * 0.4f, Vector3.up * 5f, 0.045f, 2.2f, new Color(1f, 0.46f, 0.14f), 30, radius * 1.3f);
+            // Smoke stands above and around the fire, so the fire is seen first and the smoke stays after it.
+            Emit(_smoke, pos + Vector3.up * (radius * 0.40f), Vector3.up * 1.5f, s * 1.6f, 3.6f, new Color(0.42f, 0.38f, 0.36f, 0.75f), 9, radius * 0.40f);
             for (int i = 0; i < 14; i++)
             {
                 float a = i * (Mathf.PI * 2f / 14f);

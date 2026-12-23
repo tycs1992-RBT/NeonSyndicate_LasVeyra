@@ -377,13 +377,15 @@ namespace NeonSyndicate
                 case SubCrystal:
                     return CachedMat("crystal_" + p.Key, () =>
                     {
+                        Material cut = LookMats.GearGlow(p.Crystal, 0.55f + p.CrystalGlow);
+                        if (cut != null) return cut;
                         Material m = Mats.Standard("Crystal Glass " + p.Key, p.Crystal, 0.88f, 0.1f);
                         if (p.CrystalTransparent) Mats.MakeTransparent(m, true);
                         Mats.SetEmission(m, new Color(p.Crystal.r, p.Crystal.g, p.Crystal.b) * p.CrystalGlow, null);
                         return m;
                     });
-                case SubActive: return Mats.Emissive(p.Active, p.ActiveGlow);
-                default: return Mats.Emissive(p.Core, p.CoreGlow);
+                case SubActive: return LookMats.GearGlow(p.Active, p.ActiveGlow) ?? Mats.Emissive(p.Active, p.ActiveGlow);
+                default: return LookMats.GearGlow(p.Core, p.CoreGlow) ?? Mats.Emissive(p.Core, p.CoreGlow);
             }
         }
 

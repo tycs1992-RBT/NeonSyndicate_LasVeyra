@@ -308,10 +308,10 @@ namespace NeonSyndicate
             float s = Mathf.Clamp(radius * 0.45f, 1f, 6f);
             Emit(_fire, pos, Vector3.up * 2f, s * 1.6f, 0.7f, new Color(1f, 0.6f, 0.25f, 1f), 18, radius * 0.9f);
             Emit(_fire, pos, Vector3.up * 4f, s, 0.45f, new Color(1f, 0.9f, 0.5f, 1f), 10, radius * 1.4f);
-            Emit(_smoke, pos + Vector3.up * 1f, Vector3.up * 3f, s * 2f, 3.5f, new Color(0.12f, 0.11f, 0.11f, 0.8f), 16, radius * 0.5f);
+            if (!LookMats.On) Emit(_smoke, pos + Vector3.up * 1f, Vector3.up * 3f, s * 2f, 3.5f, new Color(0.12f, 0.11f, 0.11f, 0.8f), 16, radius * 0.5f);
             Emit(_debris, pos, Vector3.up * 8f, 0.15f, 2.2f, Color.white, 20, radius * 1.6f);
             Emit(_sparks, pos, Vector3.up * 6f, 0.08f, 0.9f, new Color(1f, 0.7f, 0.3f), 40, radius * 2f);
-            Flash(pos + Vector3.up, new Color(1f, 0.6f, 0.25f), 8f, radius * 5f, 0.45f);
+            Flash(pos + Vector3.up, new Color(1f, 0.6f, 0.25f), LookMats.On ? 5f : 8f, radius * 5f, 0.45f);
             ExplosionLook(pos, radius);
             RaycastHit hit;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out hit, 4f, Layers.WorldMask, QueryTriggerInteraction.Ignore))

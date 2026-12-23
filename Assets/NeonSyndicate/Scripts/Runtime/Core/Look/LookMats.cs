@@ -12,7 +12,7 @@ namespace NeonSyndicate
         public string Map = "StoneAshlar", Map2;
         public Color Tint = Color.white, Tint2 = Color.white;
         public float Tile = 2f, Tile2 = 2f, Bump = 1f, Desat, Smooth = 0.8f, SmoothAdd, Metal;
-        public float Macro = 1f, Grime = 0.5f, Moss = 0.5f, Dust = 1f, Snow = 1f, Wet = 0.7f, Puddle;
+        public float Macro = 1f, Grime = 0.5f, Moss = 0.5f, Dust = 1f, Snow = 1f, Wet = 0.7f, Puddle; public float Strata;
         public float BlendSize = 18f, BlendBias, BlendGreen;
         public bool MetalMap, Vary, Uv;
         public Vector2 UvScale = Vector2.one;
@@ -34,6 +34,8 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             _surface = null;
+            _goods = null;
+            ResetGlow();
             _tried = false;
             _rows = null;
             Textures.Clear();
@@ -132,7 +134,7 @@ namespace NeonSyndicate
             m.SetFloat("_Dust", r.Dust);
             m.SetFloat("_Snow", r.Snow);
             m.SetFloat("_Wet", r.Wet);
-            m.SetFloat("_Puddle", r.Puddle);
+            m.SetFloat("_Puddle", r.Puddle); m.SetFloat("_Strata", r.Strata);
             if (r.Uv)
             {
                 m.SetFloat("_UseUv", 1f);
@@ -178,10 +180,10 @@ namespace NeonSyndicate
             t["roof"] = new LookRow { Map = "RoofGravel", Tile = 3f, Tint = C(0.95f, 0.95f, 0.95f), Vary = true, Grime = 0.6f, Moss = 0.7f, Wet = 1f, Puddle = 0.6f };
             t["rooftile"] = new LookRow { Map = "RoofSlate", Tile = 3.2f, Tint = C(0.86f, 0.88f, 0.95f), Smooth = 1f, Bump = 1.3f, Grime = 0.6f, Moss = 0.9f, Wet = 1f };
             // Ground.
-            t["grass"] = new LookRow { Map = "Grass", Tile = 2.2f, Tint = C(0.62f, 0.74f, 0.42f), Smooth = 0.4f, Vary = true, Grime = 0.1f, Moss = 0.35f, Wet = 0.6f, Map2 = "ForestFloor", Tile2 = 3.1f, Tint2 = C(0.72f, 0.68f, 0.60f), BlendSize = 9f, BlendBias = -0.16f };
+            t["grass"] = new LookRow { Map = "Grass", Tile = 2.2f, Tint = C(0.52f, 0.70f, 0.36f), Smooth = 0.4f, Vary = true, Grime = 0.1f, Moss = 0.35f, Wet = 0.6f, Map2 = "ForestFloor", Tile2 = 3.1f, Tint2 = C(0.72f, 0.68f, 0.60f), BlendSize = 9f, BlendBias = -0.16f };
             t["dirt"] = new LookRow { Map = "Dirt", Tile = 2.2f, Tint = C(0.95f, 0.92f, 0.88f), Smooth = 0.45f, Vary = true, Grime = 0.2f, Moss = 0.25f, Wet = 1f, Puddle = 0.6f, Map2 = "ForestFloor", Tile2 = 3.1f, BlendSize = 12f, BlendBias = -0.05f };
-            t["sand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Tint = C(0.86f, 0.88f, 0.86f), Desat = 0.25f, Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0.05f, Moss = 0.55f, Dust = 0.2f, Wet = 0.9f, Puddle = 0.45f, Map2 = "Grass", Tile2 = 2.4f, Tint2 = C(0.66f, 0.78f, 0.46f), BlendSize = 14f, BlendBias = 0f, BlendGreen = 1f };
-            t["rock"] = new LookRow { Map = "RockCliff", Tile = 4.2f, Desat = 0.45f, Tint = C(0.98f, 0.98f, 1.02f), Bump = 1.5f, Smooth = 0.6f, Grime = 0.25f, Moss = 0.9f, Dust = 0.8f };
+            t["sand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Tint = C(0.86f, 0.88f, 0.86f), Desat = 0.25f, Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0.05f, Moss = 0.55f, Dust = 0.2f, Wet = 0.9f, Puddle = 0.45f, Map2 = "Grass", Tile2 = 2.4f, Tint2 = C(0.54f, 0.72f, 0.38f), BlendSize = 14f, BlendBias = 0f, BlendGreen = 1f };
+            t["rock"] = new LookRow { Map = "RockCliff", Tile = 4.2f, Vary = true, Strata = 1f, Desat = 0.45f, Tint = C(0.98f, 0.98f, 1.02f), Bump = 1.5f, Smooth = 0.6f, Grime = 0.25f, Moss = 0.9f, Dust = 0.8f };
             // Metal, wood and small things.
             t["metal"] = new LookRow { Map = "MetalPlate2", Tile = 2.2f, Desat = 1f, Tint = G(1.75f), Metal = 0.75f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.5f, Moss = 0.05f };
             t["darkmetal"] = new LookRow { Map = "MetalPlate2", Tile = 1.8f, Desat = 1f, Tint = G(0.62f), Metal = 0.7f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.45f, Moss = 0.05f };

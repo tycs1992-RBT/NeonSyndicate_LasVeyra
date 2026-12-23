@@ -55,8 +55,7 @@ namespace NeonSyndicate
                 _nextLook = Time.unscaledTime + 0.4f;
                 _all = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             }
-            Lifted.Clear();
-            Before.Clear();
+            if (Lifted.Count > 0) Restore(context, cameras); // a frame that was cut short must not leave lamps lifted twice
             for (int i = 0; i < _all.Length; i++)
             {
                 Light l = _all[i];

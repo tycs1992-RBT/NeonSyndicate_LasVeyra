@@ -271,7 +271,11 @@ namespace NeonSyndicate
                 Cloth cloth;
                 if (!Cloths.TryGetValue(slots[i], out cloth)) cloth = Cloths["cloth"];
                 // Cloth in the shade has to stay readable, so the dyes are set a step lighter than the swatches.
-                Color c = (dye(slots[i]) * (cloth.Kind < 2f ? 1.2f : 1f)).linear;
+                // Plant dyes: a fifth calmer than the swatches, so a scarf never shines out of the street.
+                Color paint = dye(slots[i]);
+                float grey = paint.r * 0.30f + paint.g * 0.59f + paint.b * 0.11f;
+                paint = Color.Lerp(paint, new Color(grey, grey, grey, paint.a), 0.24f);
+                Color c = (paint * (cloth.Kind < 2f ? 1.2f : 1f)).linear;
                 worn.Dyes.SetVector("_Dye" + i, new Vector4(c.r, c.g, c.b, cloth.Layer));
                 worn.Dyes.SetVector("_Set" + i, new Vector4(cloth.Tile, cloth.Smooth, cloth.Metal, cloth.Kind));
             }

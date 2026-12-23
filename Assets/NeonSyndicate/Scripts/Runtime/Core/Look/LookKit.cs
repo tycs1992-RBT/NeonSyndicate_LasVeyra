@@ -162,7 +162,9 @@ namespace NeonSyndicate
         private static LookRow RockRow(string style)
         {
             LookRow r = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.55f, Tint = C(0.98f, 0.98f, 1.0f), Bump = 1.4f, Smooth = 0.6f, Grime = 0.25f, Moss = 0.95f, Dust = 0.7f, Map2 = "RockMossy", Tile2 = 2.6f, Tint2 = C(1.05f, 1.05f, 1.0f), BlendSize = 6f, BlendBias = -0.05f };
-            switch (style)
+            r.Strata = style == "cut" ? 0f : 1f;
+                r.Vary = r.Strata > 0f;
+                switch (style)
             {
                 case "red": r.Desat = 0.05f; r.Tint = C(1.05f, 0.80f, 0.66f); r.Moss = 0.1f; r.Dust = 1f; r.Map2 = "RockDry"; r.Tint2 = C(0.86f, 0.62f, 0.50f); r.BlendBias = -0.16f; r.Tile = 4.6f; break;
                 case "pale": r.Desat = 0.4f; r.Tint = C(1.25f, 1.15f, 1.05f); r.Moss = 0.25f; r.Dust = 0.9f; r.Map2 = "RockDry"; r.Tint2 = C(0.95f, 0.88f, 0.80f); break;
@@ -243,7 +245,7 @@ namespace NeonSyndicate
             Material m;
             switch (plant)
             {
-                case "grass": m = LookMats.Leaf("Look lawn", C(0.30f, 0.40f, 0.13f), C(0.62f, 0.80f, 0.22f), 0.22f); Dry(m, C(0.52f, 0.47f, 0.24f), 0.35f, 0.55f); return m;
+                case "grass": m = LookMats.Leaf("Look lawn", C(0.22f, 0.36f, 0.115f), C(0.46f, 0.74f, 0.18f), 0.22f); Dry(m, C(0.50f, 0.46f, 0.24f), 0.20f, 0.50f); return m;
                 case "meadow": m = LookMats.Leaf("Look meadow", C(0.33f, 0.40f, 0.15f), C(0.66f, 0.78f, 0.24f), 0.2f); Dry(m, C(0.60f, 0.52f, 0.29f), 0.45f, 0.8f); return m;
                 case "tuft": m = LookMats.Leaf("Look dry tuft", C(0.50f, 0.46f, 0.25f), C(0.75f, 0.65f, 0.30f), 0.2f); Dry(m, C(0.66f, 0.55f, 0.33f), 0.65f, 0.8f); return m;
                 case "reeds": m = LookMats.Leaf("Look reeds", C(0.34f, 0.40f, 0.18f), C(0.62f, 0.70f, 0.26f), 0.25f); Dry(m, C(0.58f, 0.48f, 0.27f), 0.45f, 0.8f); return m;

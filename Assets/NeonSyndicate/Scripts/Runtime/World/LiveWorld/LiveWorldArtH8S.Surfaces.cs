@@ -109,10 +109,10 @@ namespace NeonSyndicate
             Color target = LiveWorldSurfacesH8S.Target(palette, surface);
             switch (surface)
             {
-                case LiveWorldSurfaceH8S.Stone: return LookMats.BankTo("lw_stone", target * 1.1f);
+                case LiveWorldSurfaceH8S.Stone: return LookMats.BankTo("lw_stone", palette == LiveWorldPaletteH8S.Gothic ? Color.Lerp(target * 1.1f, new Color(0.47f, 0.44f, 0.40f), 0.6f) : target * 1.1f);
                 case LiveWorldSurfaceH8S.Trim: return LookMats.BankTo("lw_trim", target);
                 case LiveWorldSurfaceH8S.Bark: return LookMats.BankTo("lw_bark", target * 1.15f);
-                case LiveWorldSurfaceH8S.Metal: return LookMats.BankTo("lw_metal", target);
+                case LiveWorldSurfaceH8S.Metal: return LookMats.BankTo("lw_metal", new Color(target.r * 0.40f, target.g * 0.34f, target.b * 0.32f)); // old bronze, not polished brass
                 case LiveWorldSurfaceH8S.Leaf: return LookMats.Leaf("Look live leaf", target, new Color(0.5f, 0.7f, 0.25f), 0.3f);
                 case LiveWorldSurfaceH8S.Crystal:
                     Color glow = LiveWorldSurfacesH8S.Glow(palette);

@@ -93,6 +93,9 @@ namespace NeonSyndicate
 
         private static readonly float[] RarityGlow = { 0.5f, 1.3f, 1.9f, 2.5f, 3.2f, 3.8f };
 
+        /// <summary>A lit part: cut crystal with power in it, or the plain glowing paint when the look is off.</summary>
+        private static Material Lit(Color c, float intensity) { return LookMats.GearGlow(c, intensity) ?? Mats.Emissive(c, intensity); }
+
         private static Material[] MaterialsFor(LootGun g)
         {
             int m = (int)g.Maker;
@@ -100,12 +103,12 @@ namespace NeonSyndicate
             Material body = LookGear.Gun(BodyColor[m], g.Maker == LootMaker.Brassjaw) ?? Mats.Solid(BodyColor[m], g.Maker == LootMaker.Brassjaw || g.Maker == LootMaker.Saltglass ? 0.65f : (g.Maker == LootMaker.Cinderline ? 0.55f : 0.35f));
             Material metal = g.Maker == LootMaker.Saltglass || g.Maker == LootMaker.Veyra ? Mats.Chrome : (g.Maker == LootMaker.Oddwire ? Mats.Solid(new Color(0.62f, 0.36f, 0.2f), 0.7f) : Mats.DarkMetal);
             Material accent;
-            if (g.Maker == LootMaker.Veyra) accent = Mats.Emissive(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : AccentColor[m], 1.6f);
-            else if (g.Maker == LootMaker.Cinderline) accent = Mats.Emissive(AccentColor[m], 1.5f);
+            if (g.Maker == LootMaker.Veyra) accent = Lit(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : AccentColor[m], 1.6f);
+            else if (g.Maker == LootMaker.Cinderline) accent = Lit(AccentColor[m], 1.5f);
             else accent = LookGear.Gun(AccentColor[m], false) ?? Mats.Solid(AccentColor[m], 0.45f);
             if (LookMats.On) metal = g.Maker == LootMaker.Oddwire ? LookGear.Gun(new Color(0.62f, 0.36f, 0.2f), true) : LookGear.Gun(Color.gray, true);
-            Material rarity = Mats.Emissive(rc, RarityGlow[(int)g.Rarity]);
-            Material element = Mats.Emissive(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : rc, 2.6f);
+            Material rarity = Lit(rc, RarityGlow[(int)g.Rarity]);
+            Material element = Lit(g.Element != Element.None ? GearSystem.ElementColor(g.Element) : rc, 2.6f);
             return new[] { body, metal, accent, rarity, element };
         }
 
