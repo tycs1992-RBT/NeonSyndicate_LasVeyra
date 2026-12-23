@@ -37,13 +37,15 @@ def teeth(m, line, down, L, r, near='Head', slot=CLAW):
     for p in line: m.put(claw(p, down, (0, -1, 0), L * m.g.uniform(.75, 1.2), r, 6, .18), slot, HORN, near=near, tint='ivory')
 
 
-def cat(m, u, long=1., ear=.10, point=.35, fang=.045, broad=1.):
+def cat(m, u, long=1., ear=.10, point=.35, fang=.045, broad=1., eye=1., ruff=0):
     """a big cat's (or a jackal's) head, sized by its skull"""
     C = m.b['Head']; k = u / .105; H = lambda x, y, z: C + A(x, y * (long if y > .1 else 1), z) * k; S = m.soft
     S.append(ball(H(0, .035, .022), np.array([.104, .115, .094]) * k)); S.append(cap(H(0, .095, -.012), H(0, .195, -.030), .061 * k * broad, .047 * k * broad, 18, 5, (1.08, .84))); S.append(cap(H(0, .06, .054), H(0, .205, .006), .036 * k, .025 * k)); m.jaw.append(cap(H(0, .055, -.072), H(0, .170, -.084), .047 * k, .030 * k, 16, 4, (1.05, .56)))
     m.put(ball(H(0, .238, -.004), np.array([.021, .012, .014]) * k, 12, 8), MOUTH, WETBLACK, near='Head')
     for s, n in SIDES:
-        S.append(ball(H(.058 * s * broad, .065, -.022), .056 * k * broad)); S.append(ball(H(.025 * s * broad, .192, -.036), .033 * k * broad)); S.append(cap(H(.026 * s, .142, .046), H(.078 * s, .068, .056), .015 * k, .022 * k)); e = H(.050 * s, .128, .020); out = A(.55 * s, .82, .12); m.lids(e, out, .0180 * k, .33, 1.26); m.eye(e, out, .0180 * k, pupil=(.34, 1.12))
+        S.append(ball(H(.058 * s * broad, .065, -.022), .056 * k * broad)); S.append(ball(H(.025 * s * broad, .192, -.036), .033 * k * broad)); S.append(cap(H(.026 * s, .142, .046), H(.078 * s, .068, .056), .015 * k, .022 * k)); e = H(.050 * s, .128, .020); out = A(.55 * s, .82, .12); m.lids(e, out, .0180 * k * eye, .33 / eye ** 2, 1.26); m.eye(e, out, .0180 * k * eye, pupil=(.34, 1.12)); S.append(cap(H(.020 * s, .150, .052), H(.082 * s, .100, .050), .013 * k * eye, .015 * k * eye))
+        for i in range(ruff):      # the mane of fur behind the jaw
+            v = i / max(1, ruff - 1.); q = H((.098 - .030 * v) * s * broad, .010 - .02 * (i % 2), .030 - .125 * v); d = unit(A((.75 - .45 * v) * s, -.80, .10 - .75 * v)); t = np.linspace(0, 1, 5)[:, None]; m.put(tube(q + d * .085 * k * t + A(0, 0, -.022) * k * t * t, np.array([.017, .019, .014, .008, .001]) * k, 7, (1, .5)), HIDE if i % 3 else BELLY, FUR, near='Head')
         ep = H(.066 * s, .005, .082); t = np.linspace(0, 1, 7)[:, None]; P = ep + A(.028 * s, -.020, ear) * k * t; v = tube(P, np.array([.040, .042, .038, .031, .022, .012, .003])[:, ] * k * (1 if point < .5 else 1.1), 12, (1, .34), (0, 1, 0)); m.put(v, HIDE, FUR, near='Ear.' + n); v = tube(P + A(0, .006, .004) * k, np.array([.026, .029, .026, .021, .014, .007, .002]) * k, 10, (1, .30), (0, 1, 0)); m.put(v, BELLY, SKIN, near='Ear.' + n, dim=.45)
         teeth(m, [H(.026 * s, .200, -.050)], (0, .08, -1), fang * k, .0088 * k); teeth(m, [H(.021 * s, .182, -.068)], (0, .1, 1), fang * .7 * k, .0070 * k, 'Jaw'); teeth(m, [H((.030 + .008 * i) * s, .175 - .022 * i, -.052) for i in range(4)], (0, 0, -1), .012 * k, .0042 * k)
 
@@ -130,7 +132,7 @@ def neon_jackal(m):
 
 
 def frost_stalker(m):
-    m.tints = {HIDE: 1, BELLY: 3, CLAW: 8, ACCENT: 8}; h = quad(m, 1.12, 1.22, .035, (.92, 1.02), (.082, .034), (.20, .165)); cat(m, .132, .84, .058, .6, .058, 1.22); g = m.g; b = m.b
+    m.tints = {HIDE: 1, BELLY: 3, CLAW: 8, ACCENT: 8}; h = quad(m, 1.40, 1.42, .035, (.92, 1.02), (.092, .040), (.23, .19)); cat(m, .146, 1.0, .072, .6, .066, 1.30, 1.62, 9); g = m.g; b = m.b
     for s, n in SIDES:
         for i in range(17):      # the ice stands up from the shoulders and leans back
             v = i / 16.; a = i * 2.4; m.gems((.125 * s + .045 * math.cos(a) * s, .52 + .13 * math.sin(a) - .10 * v, .905 + .045 * math.cos(a * 1.6)), (.42 * s + .25 * math.cos(a) * s, -.95 - .25 * math.sin(a), .75 + .35 * math.cos(a)), .030 * g.uniform(.7, 1.25), g.uniform(.20, .46) * (1.1 - .35 * abs(v - .5)), jag=.06, tip=(2.2, 3.6), chips=0)
@@ -147,7 +149,10 @@ def frost_stalker(m):
         sl, kd, tn = U(c, n, jaw)
         if jaw: return sl, kd, tn
         w = fbm(c, 3.2, 2, 5) * .55; leg = c[:, 2] < .52; head = c[:, 1] > .88; tail = c[:, 1] < -.72; s = np.where(leg, c[:, 2] * 15, np.where(head, np.abs(c[:, 0]) * 26 + c[:, 2] * 14, np.where(tail, c[:, 1] * 7.5, c[:, 1] * 9.5 + np.abs(c[:, 2] - .8) * 3))) + w * 2.2; band = np.abs(np.modf(np.abs(s))[0] - .5) < np.where(head, .13, .17) * (1.1 - np.clip(.62 - c[:, 2], 0, .3)); dark = band & (sl == HIDE) & ~(head & (c[:, 1] > 1.02)); return np.where(dark, ACCENT, sl), kd, np.where(dark, TINT['slate'], tn)
-    return dict(want=13000, cover=FUR, sculpt=fine(60, .0006, 8, .008), slots=tiger, coat=(1500, .013, .5))
+    def striped(c, n, jaw):
+        """stripes run over the skull and cheeks too, and leave the muzzle pale"""
+        sl, kd, tn = tiger(c, n, jaw); q = c - b['Head']; tn = np.array(tn); on = (q[:, 1] > -.12) & (q[:, 1] < .250) & (np.linalg.norm(q, axis=1) < .36); w = np.abs(np.arctan2(q[:, 0], q[:, 2] + .03)); face = np.clip(q[:, 1] / .25, 0, 1); band = np.sin(q[:, 1] * 62 - w * (3.2 + 5 * face) + 1.1 * np.sin(w * 5)) > .30 + .45 * face; band &= ~((q[:, 2] < -.035) & (q[:, 1] > .10)); tn[on & band & (np.asarray(kd) == FUR)] = 8; return sl, kd, tn
+    return dict(want=13000, cover=FUR, sculpt=fine(60, .0006, 8, .008), slots=striped, coat=(1500, .013, .5))
 
 
 def crystal_basilisk(m):
@@ -335,16 +340,17 @@ def WraithQueen(m):
     def pane(a, bb, w, nrm, t=.010, mid=.42, near=None, kind=GROWN, edge=.92):
         """a long cut pane of crystal: six edges, a ridge down the middle"""
         a, bb = np.array(a, float), np.array(bb, float); d = bb - a; n = unit(np.array(nrm, float) - d * (np.array(nrm) @ d) / (d @ d)); x = unit(np.cross(d, n)); P = [a - x * w * .30, a + x * w * .30, a + d * mid + x * w * .5, a + d * .90 + x * w * .34, bb, a + d * .88 - x * w * .38, a + d * mid - x * w * .5]; R = [a + d * .03 + n * t, a + d * mid + n * t * 2.6 + x * w * .05, a + d * .88 + n * t * 1.2]; V = np.array(P + R + [p - n * t for p in P]); F = [(0, 1, 7), (1, 2, 8), (1, 8, 7), (2, 3, 9), (2, 9, 8), (3, 4, 9), (4, 5, 9), (5, 6, 8), (5, 8, 9), (6, 0, 7), (6, 7, 8)] + [(10, 10 + i + 1, 10 + i) for i in range(1, 6)] + [(i, 10 + i, 10 + (i + 1) % 7) for i in range(7)] + [(i, 10 + (i + 1) % 7, (i + 1) % 7) for i in range(7)]; V, F = flat(V, np.array(F)); m.put((V, F), CRYSTAL, kind, a, edge=edge, near=near)
-    for ring, (z0, z1, r0, r1, cnt, w) in enumerate(((1.26, .02, .13, .60, 12, .34), (1.32, .30, .15, .50, 11, .29), (1.36, .66, .155, .36, 9, .235))):
+    for ring, (z0, z1, r0, r1, cnt, w) in enumerate(((1.26, .015, .13, .70, 14, .34), (1.32, .28, .15, .54, 12, .29), (1.38, .62, .155, .37, 10, .235), (1.50, 1.12, .120, .215, 9, .135))):
         for j in range(cnt): a = (j + .5 * (ring % 2)) * 2 * math.pi / cnt + g.uniform(-.06, .06); n = A(math.cos(a), math.sin(a), 0); k = 1 + .10 * g.random(); back = 1 + .45 * max(0, -n[1]) * (ring == 0); s = 'R' if n[0] > 0 else 'L'; pane(n * r0 * (1, .8, 1) + A(0, 0, z0), n * r1 * k * (1, back, 1) + A(0, 0, z1 * g.uniform(.8, 1.3)), w * g.uniform(.85, 1.1), n + A(0, 0, .3), near='Hips' if ring or abs(n[0]) < .4 else 'Thigh.' + s)
     for s, n in SIDES:
         a = b['UpperArm.' + n]
-        for i in range(10): v = i / 9.; an = -1.0 + 2.3 * v; d = A((.62 + .3 * math.sin(an)) * s, -.55 + .1 * i / 9, 1.0 - .75 * v); pane(C + A((.045 + .10 * v) * s, -.055 - .02 * v, .19 - .05 * v) * u, C + A((.045 + .10 * v) * s, -.055, .19 - .05 * v) * u + unit(d) * (.42 - .16 * v) * u, .075 * u, A(0, 1, .2), near='Chest')
+        for i in range(8):      # the blade collar: one ring of long shards behind the neck, from shoulder to shoulder
+            v = (i + .5 * (n == 'R')) / 7.5; an = v * 1.75; k = 1 + .22 * math.sin(i * 2.9 + (n == 'R')); d = unit(A(math.sin(an) * 1.05 * s, -.62 * math.cos(an) - .12, .95 - .38 * v)); q = C + A((.030 + .150 * v) * s, -.080 + .035 * v, .205 - .060 * v) * u; m.gems(q, d, .034 * u * g.uniform(.8, 1.2), (.40 + .10 * math.sin(v * 3.1)) * k * u, near='Chest', tip=(2.6, 4.2), chips=0, sides=4, jag=.05)
         for i in range(5): v = i / 4.; pane(a * (1 - v) + b['Forearm.' + n] * v + A(.02 * s, -.02, .02) * u, a * (1 - v) + b['Forearm.' + n] * v + A(.10 * s, -.17, -.26) * u, .10 * u, A(s, -.2, .1), near='UpperArm.' + n)
-        for i in range(7): v = i / 6.; p = b['Forearm.' + n] * (1 - v) + b['Hand.' + n] * v; pane(p + A(.02 * s, -.02, .0) * u, p + A((.09 + .10 * v) * s, -.16, -.32 - .12 * v) * u, .095 * u, A(s, -.3, .1), near='Forearm.' + n)
+        for i in range(4): v = i / 3.; p = b['Forearm.' + n] * (1 - v) + b['Hand.' + n] * v; pane(p + A(.02 * s, -.02, .0) * u, p + A((.09 + .10 * v) * s, -.16, -.36 - .20 * v + .05 * (i % 2)) * u, .150 * u, A(s, -.3, .1), near='Forearm.' + n)
     for i in range(11): v = (i - 5) / 5.; p = H + A(.066 * math.sin(v * 1.5), .062 * math.cos(v * 1.5), .165) * u; m.gems(p, (v * .42, .10, 1), .0125 * u, (.30 - .15 * abs(v) + (.05 if i % 2 else 0)) * u, near='Head', tip=(3, 5), chips=0, sides=5)
     m.gems(H + A(0, .070, .175) * u, (0, .12, 1), .018 * u, .40 * u, GLOW, near='Head', tip=(3, 5), chips=0); m.burst(C + A(0, .115, .10) * u, (0, 1, .15), .014 * u, .040 * u, 7, 1., GLOW, near='Chest')
-    return dict(want=1500, cover=GROWN, vox=.0125, fill=.7, soft=3, facet=True)
+    return dict(want=760, cover=GROWN, vox=.0125, fill=.7, soft=3, facet=True)
 
 
 def MirageDjinn(m):
