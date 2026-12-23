@@ -171,6 +171,9 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Fusion: mark an enemy with a power, then shoot it with a gun of another element | B, then left mouse | LB + RT, then RT |
 | Overtone: the same with a gun of the same element | B, then left mouse | LB + RT, then RT |
 | Break a crystal prison | Left mouse | RT |
+| Arm weapon: tap to grow it and strike | Y or front mouse side button | LB + D-pad right (L1 + D-pad right) |
+| Arm weapon: charge the cannon, keep the shield up | Hold Y while it is out | Hold LB + D-pad right while it is out |
+| Arm wheel (choose the arm weapon) | Hold Y while it is folded, mouse, let go | Hold LB + D-pad right, right stick, let go |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.
@@ -332,7 +335,10 @@ Pause > **PLACES** uses the existing keyboard/controller menu navigation and con
 |---|---|---|
 | Companion: follow or wait (on foot) | Tap N | Hold LB (L1), tap D-pad down |
 | Companion: recall to your side (on foot) | Hold N | Hold LB (L1), hold D-pad down |
-| Companion assist: reveal the nearby route, or strike the aimed foe | U | Hold LB (L1), press D-pad up |
+| Companion assist: reveal the nearby route, or leap at the aimed foe (tap) | U | Hold LB (L1), tap D-pad up |
+| Companion: crystal heart wheel (on foot) | Hold U, point with the mouse, let go | Hold LB (L1) and D-pad up, point with the right stick, let go |
+| Strike together with the companion (link bar full, enemy near) | U | Hold LB (L1), tap D-pad up |
+| Link Strike | Hit an enemy with a power of another crystal than the pet's heart | The same |
 | Fuse with your companion, or separate (on your own bike) | Hold N | Hold LB (L1), hold D-pad down |
 | Fused form ability (glide, brace, arc dash) | U | Hold LB (L1), press D-pad up |
 | Build overview: focus, gear, ward, companion, chassis | K | Pause menu > BUILD (LB and RB switch tabs) |

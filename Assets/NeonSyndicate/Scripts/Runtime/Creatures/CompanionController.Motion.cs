@@ -111,7 +111,7 @@ namespace NeonSyndicate
             _recallCooldown = Mathf.Max(0f, _recallCooldown - dt);
             if (Mode != CompanionMode.Follow && _yieldH8S) ClearYieldH8S();
             Vector3 pos = transform.position;
-            switch (Mode)
+            if (!LeapStep(dt, ref pos)) switch (Mode)
             {
                 case CompanionMode.Follow: FollowStep(dt, ref pos); break;
                 case CompanionMode.Wait: HoldStep(dt, ref pos); break;

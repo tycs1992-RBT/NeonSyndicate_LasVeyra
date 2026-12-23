@@ -260,6 +260,22 @@
     "Assets/NeonSyndicate/Tests/EditMode/ResonanceTests.cs",
     "Docs/PROGRESSION.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: arm weapons and pets",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/ResonanceSystem.Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.Motion.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.Parts.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.Assist.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.CardH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.Commands.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/WorldEvents.Ui.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/BondsPage.cs"
+   ]
   }
  ],
  "new_in": [

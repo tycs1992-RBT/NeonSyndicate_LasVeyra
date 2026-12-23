@@ -121,6 +121,7 @@ namespace NeonSyndicate
         public static void PrimeSpell(CharacterBase c, string spellId)
         {
             Prime(c, ResonanceRules.StateForSpell(spellId));
+            NotePlayerMark(c, ResonanceRules.StateForSpell(spellId));
         }
 
         /// <summary>Marks up to max hostiles within radius of center (in front of the camera when frontOnly), nearest first.</summary>
@@ -141,6 +142,7 @@ namespace NeonSyndicate
                 if (frontOnly && Vector3.Dot(MathUtil.Flat(c.transform.position - center).normalized, fwd) < 0.2f) continue;
                 Prime(c, s);
                 if (StateOf(c) == s) n++;
+                NotePlayerMark(c, s);
             }
             _work.Clear();
             return n;

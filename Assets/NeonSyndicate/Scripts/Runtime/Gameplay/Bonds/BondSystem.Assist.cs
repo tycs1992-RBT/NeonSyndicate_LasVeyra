@@ -29,7 +29,8 @@ namespace NeonSyndicate
             BraceMechanism,
             HeatSense,
             RelayHop,
-            Scout
+            Scout,
+            Link
         }
 
         /// <summary>Underheart anchors a guide can reveal: hidden cool routes, side paths and caches.</summary>
@@ -305,6 +306,7 @@ namespace NeonSyndicate
                 _braceDir = to.sqrMagnitude > 0.01f ? to.normalized : pl.transform.forward;
                 _bracePoint = BracePoint(pl.transform.position, _braceDir);
                 _body.SetGoal(_bracePoint, prof.SprintSpeed, false);
+                StartBraceLeap();
             }
             else
             {
@@ -364,6 +366,7 @@ namespace NeonSyndicate
             switch (_ak)
             {
                 case AssistKind.Synergy04N: TickSynergy04N(r,dt);break;
+                case AssistKind.Link: TickLinkStrike(); break;
                 case AssistKind.Lance:
                 case AssistKind.Snare:
                     TickStrike(r);
@@ -473,7 +476,8 @@ namespace NeonSyndicate
                     _stage = 1;
                     _at = 0f;
                     _body.SetGoal(_body.transform.position, 0.5f, _body.Flying);
-                    if (_ak == AssistKind.Lance) _body.PlayAction(CreatureAction.Breath, 0.9f, 0.45f, 0.65f, OnLanceStrike);
+                    if (StartLeapStrike(r)) { }
+                    else if (_ak == AssistKind.Lance) _body.PlayAction(CreatureAction.Breath, 0.9f, 0.45f, 0.65f, OnLanceStrike);
                     else _body.PlayAction(CreatureAction.Spit, 0.7f, 0.4f, 0.6f, OnSnareStrike);
                     _body.Glow(1.6f);
                 }
@@ -510,13 +514,14 @@ namespace NeonSyndicate
                 // A boss body, lure or vent: the lance wounds it. A boss body hit is read by the fight as a Glassbound mark on its lock
                 // stand-in (UnderBossFight.Resonance), never a stun.
                 DealDamage(_bossTarget, to, dmg, from, 12f);
+                HeartHitBoss(r, to);
                 Bark(CompanionBarkH8S.AbilityUsed);
                 ExposureAt(r, to);
                 return;
             }
             CharacterBase primary = _target;
             DealDamage(primary, dmg, from, 12f);
-            if (!primary.IsDead) ResonanceSystem.Prime(primary, ResonanceState.Glassbound);
+            HeartHit(r, primary, dmg);
             Bark(primary.IsDead ? CompanionBarkH8S.AbilityUsed : CompanionBarkH8S.TargetMarked);
             if (r.Specialization == BondRules.SpecPrism)
             {
@@ -531,7 +536,7 @@ namespace NeonSyndicate
             if (!primary.IsDead && Game.Hud != null && _data.HintsShown < 6)
             {
                 _data.HintsShown++;
-                Game.Hud.CombatText("Glassbound: your next gun hit bursts", prof.Accent);
+                Game.Hud.CombatText(HeartMark(r) + ": your next gun hit bursts", prof.Accent);
             }
             Exposure(r, primary);
         }
@@ -560,12 +565,14 @@ namespace NeonSyndicate
             {
                 // A boss body, lure or vent: the snare's arc damages it; a boss is never stunned by it.
                 DealDamage(_bossTarget, to, dmg, from, 25f);
+                HeartHitBoss(r, to);
                 ExposureAt(r, to);
                 return;
             }
             CharacterBase primary = _target;
             DealDamage(primary, dmg, from, 25f);
             Disrupt(primary, r, 1f);
+            HeartHit(r, primary, dmg);
             if (r.Specialization == BondRules.SpecStaticNet)
             {
                 PlayerController pl = Game.Player;
@@ -647,7 +654,8 @@ namespace NeonSyndicate
         private void ExposureAt(CompanionRecord r, Vector3 targetPos)
         {
             if (_body == null || r == null) return;
-            bool close = (targetPos - _body.transform.position).magnitude < 4f;
+            // A leap ends right at the enemy by design: it costs the pet nothing extra.
+            bool close = !_body.Leaping && (targetPos - _body.transform.position).magnitude < 4f;
             float cost = BondRules.AssistExposure(r.Archetype, MaxHealthOf(r), close);
             if (cost > 0f) HurtActive(cost, targetPos - _body.transform.position);
         }
@@ -669,6 +677,7 @@ namespace NeonSyndicate
             _body.HoldAction(CreatureAction.Charge, 0.47f, 0.35f, 0.6f);
             _body.Glow(1.5f);
             Underheart04ESounds.Play(UhSfx.GuardianBrace, _body.ChestPosition, 1f, 1f);
+            OnBraceSlam();
             if (Game.Fx != null) Game.Fx.Sparks(_body.ChestPosition + _braceDir * 0.4f, _braceDir * 2f, 14);
             Say(NameOf(r) + " braces against hits from that side. Stay close to it.", 3f, false);
             Bark(CompanionBarkH8S.AbilityUsed);

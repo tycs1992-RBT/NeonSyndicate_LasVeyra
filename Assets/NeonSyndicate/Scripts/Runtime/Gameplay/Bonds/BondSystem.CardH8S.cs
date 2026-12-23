@@ -162,6 +162,7 @@ namespace NeonSyndicate
                 case AssistKind.Lance:
                 case AssistKind.Snare:
                 case AssistKind.Brace: return prof.CombatTitle;
+                case AssistKind.Link: return _together ? "Strike together" : "Link Strike";
                 case AssistKind.None: return "";
                 default: return prof.ExploreTitle;
             }

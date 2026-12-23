@@ -124,6 +124,8 @@ namespace NeonSyndicate
         {
             if (ps == null) return;
             ParticleSystem.EmitParams p = new ParticleSystem.EmitParams();
+            bool stones = _stones && ps == _debris;
+            if (_thinSparks && ps == _sparks) size = Mathf.Min(size, 0.055f);
             for (int i = 0; i < count; i++)
             {
                 p.position = pos + Random.insideUnitSphere * (size * 0.2f);
@@ -131,7 +133,8 @@ namespace NeonSyndicate
                 p.startSize = size * Random.Range(0.7f, 1.3f);
                 p.startLifetime = life * Random.Range(0.7f, 1.2f);
                 p.startColor = color;
-                p.rotation = Random.Range(0f, 360f);
+                if (stones) Tumble(ref p);
+                else p.rotation = Random.Range(0f, 360f);
                 ps.Emit(p, 1);
             }
         }
@@ -287,6 +290,7 @@ namespace NeonSyndicate
         {
             if(Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects)
             { intensity*=.25f;range*=.7f;duration=Mathf.Min(duration,.12f); }
+            if (LookMats.On) intensity = SoftFlash(intensity);
             int best = 0;
             for (int i = 0; i < _flashes.Count; i++)
             {
@@ -312,7 +316,7 @@ namespace NeonSyndicate
             if (!LookMats.On) Emit(_smoke, pos + Vector3.up * 1f, Vector3.up * 3f, s * 2f, 3.5f, new Color(0.12f, 0.11f, 0.11f, 0.8f), 16, radius * 0.5f);
             Emit(_debris, pos, Vector3.up * 8f, 0.15f, 2.2f, Color.white, 20, radius * 1.6f);
             Emit(_sparks, pos, Vector3.up * 6f, 0.08f, 0.9f, new Color(1f, 0.7f, 0.3f), 40, radius * 2f);
-            Flash(pos + Vector3.up, new Color(1f, 0.6f, 0.25f), LookMats.On ? 5f : 8f, radius * 5f, 0.45f);
+            Flash(pos + Vector3.up, new Color(1f, 0.6f, 0.25f), LookMats.On ? 10f : 8f, radius * 5f, 0.45f);
             ExplosionLook(pos, radius);
             RaycastHit hit;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out hit, 4f, Layers.WorldMask, QueryTriggerInteraction.Ignore))

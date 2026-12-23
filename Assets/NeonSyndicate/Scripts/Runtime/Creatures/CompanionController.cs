@@ -168,7 +168,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>True while a one-shot action is still playing.</summary>
-        public bool ActionPlaying { get { return _action != CreatureAction.None && !_actionHeld && _actionT >= 0f && _actionT < 1f; } }
+        public bool ActionPlaying { get { return Leaping || (_action != CreatureAction.None && !_actionHeld && _actionT >= 0f && _actionT < 1f); } }
 
         public void SetLook(Vector3 target)
         {
@@ -208,6 +208,7 @@ namespace NeonSyndicate
             if (dt <= 0f) return;
             _clock += dt;
             if (!Game.IsPlaying || GameTime.Paused) return;
+            if (StrikePaused(dt)) return;
             TickAction(dt);
             TickMotion(dt);
             TickPersonality04G();

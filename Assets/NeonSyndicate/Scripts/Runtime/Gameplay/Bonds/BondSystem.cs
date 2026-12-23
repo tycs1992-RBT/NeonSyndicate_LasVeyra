@@ -53,6 +53,7 @@ namespace NeonSyndicate
             HudOverlays.Register("synergy_04n",DrawSynergy04N);
             BondsPage.Register();
             DebugPages.Register(new MenuPage { Title = "Bonds", Order = 56, Draw = DrawDebug });
+            InitHearts();
             ReportStatus();
         }
 
@@ -178,7 +179,7 @@ namespace NeonSyndicate
 
         public static CompanionProfile ProfileOf(CompanionRecord r)
         {
-            return CompanionArchetypes.Get(r != null ? r.Archetype : null) ?? CompanionArchetypes.QuartzGuide;
+            return WithHeart(CompanionArchetypes.Get(r != null ? r.Archetype : null) ?? CompanionArchetypes.QuartzGuide, r);
         }
 
         public static string NameOf(CompanionRecord r)
@@ -211,6 +212,7 @@ namespace NeonSyndicate
             TickAssist(dt);
             TickBrace(dt);
             TickBehaviourH8S(dt);
+            TickHearts(dt);
             TickRescue();
             TickCareStations();
             TickHome();
@@ -630,6 +632,7 @@ namespace NeonSyndicate
             CompanionBudget.ResetStatics();
             _call.Reset();
             ClearBehaviourH8S();
+            ClearHearts();
         }
 
         /// <summary>Keeps the STATUS page row honest: what is bonded and active, or how to get the first companion.</summary>
@@ -671,6 +674,7 @@ namespace NeonSyndicate
             if (_questsHooked && Game.Quests != null) Game.Quests.QuestCompleted -= OnQuestCompleted;
             _questsHooked = false;
             PlayerDamageHooks.Unregister(BraceHookKey);
+            CloseHearts();
             HudOverlays.Unregister("bonds_04e");
             CompanionBudget.ResetStatics();
         }
@@ -707,6 +711,7 @@ namespace NeonSyndicate
             CompanionTrailFx.ResetStatics();
             CompanionArt.ResetStatics();
             BondsPage.ResetStatics();
+            BondSystem.ResetHeartStatics();
         }
     }
 }

@@ -18,6 +18,8 @@ namespace NeonSyndicate
             public Transform Shell;
             public MeshRenderer RingRenderer;
             public MeshRenderer ShellRenderer;
+            /// <summary>The new look: small crystals that circle the marked one.</summary>
+            public MeshRenderer[] Shards;
             public ResonanceState State;
             public int Id;
         }
@@ -68,7 +70,13 @@ namespace NeonSyndicate
                 MarkVisual v = new MarkVisual();
                 v.Root = new GameObject("Resonance Mark");
                 v.Root.transform.SetParent(transform, false);
-                GameObject ring = Shapes.MeshObject("Ring", Shapes.CylinderMesh, new[] { Mats.Glow(Color.white) }, v.Root.transform, false);
+                bool look = LookMats.On;
+                GameObject ring = Shapes.MeshObject("Ring", look ? MarkFusionLook.Hoop : Shapes.CylinderMesh, new[] { Mats.Glow(Color.white) }, v.Root.transform, false);
+                if (look)
+                {
+                    v.Shards = new MeshRenderer[4];
+                    for (int k = 0; k < v.Shards.Length; k++) v.Shards[k] = Shapes.MeshObject("Mark crystal", MarkFusionLook.Shard, new[] { LookPower.Shine("ember") }, v.Root.transform, false).GetComponent<MeshRenderer>();
+                }
                 GameObject shell = Shapes.MeshObject("Shell", Shapes.SphereMesh, new[] { Mats.Marker(new Color(1f, 1f, 1f, 0.15f)) }, v.Root.transform, false);
                 v.Ring = ring.transform;
                 v.Shell = shell.transform;
@@ -89,6 +97,12 @@ namespace NeonSyndicate
                 Color col = ResonanceRules.StateColor(s);
                 v.RingRenderer.sharedMaterial = Mats.Glow(new Color(col.r, col.g, col.b, 0.85f));
                 v.ShellRenderer.sharedMaterial = Mats.Marker(new Color(col.r, col.g, col.b, s == ResonanceState.Glassbound ? 0.3f : 0.16f));
+                if (v.Shards != null)
+                {
+                    string family = LookPower.FamilyOf(s);
+                    v.RingRenderer.sharedMaterial = MarkFusionLook.Lit(LookPower.Light(family), 1.5f);
+                    for (int k = 0; k < v.Shards.Length; k++) v.Shards[k].sharedMaterial = LookPower.Shine(family);
+                }
             }
             bool boss = IsUnderBoss(c);
             float r = boss ? ResonanceRules.UnderBossMarkRadius(c.BodyRadius) : Mathf.Max(0.55f, c.BodyRadius * 1.6f + 0.35f);
@@ -98,12 +112,24 @@ namespace NeonSyndicate
             Vector3 feet = c.transform.position;
             v.Root.transform.position = feet;
             v.Ring.localPosition = new Vector3(0f, 0.05f, 0f);
-            v.Ring.localScale = new Vector3(r * 2f * pulse, 0.02f, r * 2f * pulse);
+            v.Ring.localScale = v.Shards != null ? new Vector3(r * pulse, 0.6f, r * pulse) : new Vector3(r * 2f * pulse, 0.02f, r * 2f * pulse);
             v.Shell.position = c.ChestPosition;
             float sw = r * 1.5f * pulse;
             // 04E: on an Underheart boss the shell is a sphere around its lock point (an open weak point or the centre).
             v.Shell.localScale = new Vector3(sw, boss ? sw : Mathf.Max(sw, h * 0.75f), sw);
             v.Shell.localRotation = Quaternion.Euler(0f, now * 40f, 0f);
+            if (v.Shards == null) return;
+            // On a person or an ordinary creature the crystals say it all; a boss keeps the shell that shows the open spot.
+            if (v.Shell.gameObject.activeSelf != boss) v.Shell.gameObject.SetActive(boss);
+            float size = Mathf.Clamp(h * 0.13f, 0.16f, 0.9f), wide = r * 0.95f;
+            for (int k = 0; k < v.Shards.Length; k++)
+            {
+                float a = now * 1.9f + k * (Mathf.PI * 2f / v.Shards.Length);
+                Transform t = v.Shards[k].transform;
+                t.localPosition = new Vector3(Mathf.Cos(a) * wide, h * (0.50f + 0.10f * Mathf.Sin(now * 2.3f + k * 1.7f)), Mathf.Sin(a) * wide);
+                t.localRotation = Quaternion.Euler(14f, -a * Mathf.Rad2Deg, 18f);
+                t.localScale = new Vector3(size, size * pulse, size);
+            }
         }
 
         // ================================================================== HUD

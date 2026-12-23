@@ -203,6 +203,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(col2, y + 24f, cw, 44f), "Evolution changes its body and glow only, never its stats.", 15, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 70f;
             y = DrawSpecialization(new Rect(x, y, w, 100f), b, c, p);
+            y = PetHeartsPanel.Draw(new Rect(x, y, w, PetHeartsPanel.Height), b, c, ref _message);
             y = DrawTuning(new Rect(x, y, w, 90f), b, c, p);
             // Care and roster actions.
             string care = c.CareCooldown > 0f ? "Care gives trust again in " + BondRules.Clock(c.CareCooldown) + "." : "Care is ready: the treatment bench at Bondkeeper's Refuge or the care corner at Lantern Refuge.";
@@ -237,7 +238,7 @@ namespace NeonSyndicate
                 case CombatAssistKind.Disruption:
                     return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a " + BondRules.DisruptSeconds(false, false, c.Rank, c.Specialization).ToString("0.0") + " s stagger that stops shots (elites shorter, bosses only lose balance).";
                 default:
-                    return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a Glassbound mark: your next ranged hit sets off a Resonance Burst.";
+                    return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a " + BondSystem.HeartMark(c) + " mark: your next ranged hit sets off a Resonance Burst.";
             }
         }
 

@@ -31,6 +31,8 @@ Shader "NeonSyndicate/Character URP"
         _LookTone ("Look tone", Color) = (1, 1, 1, 1)
         _LookPearl ("Own hide colour (a: how much)", Color) = (0, 0, 0, 0)
         _LookWing ("Own wing colour", Color) = (0, 0, 0, 0)
+        _LookHeart ("Crystal heart colour (a: how much)", Color) = (0, 0, 0, 0)
+        _LookStain ("Crystal heart hide (a: how much)", Color) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -68,6 +70,8 @@ Shader "NeonSyndicate/Character URP"
             half4 _LookTone;
             half4 _LookPearl;
             half4 _LookWing;
+            half4 _LookHeart;
+            half4 _LookStain;
         CBUFFER_END
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
@@ -308,7 +312,15 @@ Shader "NeonSyndicate/Character URP"
                     // A companion with colours of its own: hide, wing skin and pale clear crystal.
                     bool cut = (kind > 8.5 && kind < 9.5) || (kind > 11.5 && kind < 12.5); float3 own = input.tone.rgb * _LookTone.rgb;
                     if (kind < 9.5 || cut) own = lerp(own, (cut ? lerp(_LookPearl.rgb, float3(0.78, 0.94, 1.0), 0.75) : kind > 6.5 && kind < 7.5 ? _LookWing.rgb : _LookPearl.rgb) * lerp(0.80, 1.12, saturate(dot(input.tone.rgb, 0.6))), _LookPearl.a);
-                    c.rgb = own; mg.r = input.shade.z; mg.a = input.shade.w; em = input.glow; k = 0; normalTS = half3(0, 0, 1);
+                    // The crystal heart a pet carries: its crystals, eyes, wings and seams take the heart's colour, the hide drifts after it.
+                    float lookLit = saturate(dot(input.tone.rgb, float3(0.35, 0.5, 0.15)) * 1.6), lookLamp = max(input.glow.r, max(input.glow.g, input.glow.b));
+                    bool lookWing = kind > 6.5 && kind < 7.5, lookIris = kind > 13.5 && kind < 14.5;
+                    if (cut || lookIris) own = lerp(own, _LookHeart.rgb * lerp(0.70, 1.15, lookLit), _LookHeart.a);
+                    else if (lookWing) own = lerp(own, lerp(_LookStain.rgb, _LookHeart.rgb, 0.55), _LookHeart.a);
+                    else if (kind < 8.5) own = lerp(own, _LookStain.rgb * lerp(0.75, 1.25, lookLit), _LookStain.a);
+                    if (lookWing) lookLamp = max(lookLamp, 0.9);
+                    float3 lookGlow = lerp(input.glow, _LookHeart.rgb * lookLamp, _LookHeart.a);
+                    c.rgb = own; mg.r = input.shade.z; mg.a = input.shade.w; em = lookGlow; k = 0; normalTS = half3(0, 0, 1);
                     float wear = saturate((input.shade.y - 0.5) * 2.0), dent = saturate((0.5 - input.shade.y) * 2.0);
                     // The old palettes are close to black: give the light something to work with.
                     if (kind < 8.5) c.rgb = c.rgb * 1.15 + 0.020;

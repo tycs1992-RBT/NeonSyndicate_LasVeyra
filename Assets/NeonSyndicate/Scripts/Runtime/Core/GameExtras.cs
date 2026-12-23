@@ -20,6 +20,7 @@ namespace NeonSyndicate
             Step("Power sounds", () => PowerSounds.Init(systems));
             Step("Power wheel", () => Add<PowerWheel>(systems, "Power wheel").Init());
             Step("Mark fusions", () => Add<MarkFusionSystem>(systems, "Mark fusions").Init());
+            Step("Arm weapons", () => Add<ArmWeapons>(systems, "Arm weapons").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -33,6 +34,7 @@ namespace NeonSyndicate
             PowerSounds.ResetStatics();
             PowerWheel.ResetStatics();
             MarkFusionSystem.ResetStatics();
+            ArmWeapons.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

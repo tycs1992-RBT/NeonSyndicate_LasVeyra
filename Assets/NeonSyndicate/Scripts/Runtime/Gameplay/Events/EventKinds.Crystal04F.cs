@@ -109,8 +109,8 @@ namespace NeonSyndicate
                 if (e.StatusDue())
                 {
                     string phase = e.Age < CityCombatRules04F.SetupSeconds ? "They are facing off" : "They are fighting";
-                    e.Status = rescue && bonded != null && bonded.RouteOpen ? "The way is open. Keep the handler alive until the young drake reaches her" : work.Recording ? "Stay at the seal: " + Mathf.FloorToInt(work.Channel) + " of 3 s" : phase + ": " + a + " Wardens, " + b + " Riftbound. " + Mathf.CeilToInt(Mathf.Max(0f, fightEnds - e.Age)) + " s left. Help, talk them down or walk on";
-                    if (bonded != null && bonded.Vitality != null) e.Status += ". Young drake " + Mathf.CeilToInt(bonded.Vitality.Health / 0.9f) + "%";
+                    e.Status = rescue && bonded != null && bonded.RouteOpen ? "The way is open. Keep the handler alive until the young drake reaches her" : work.Recording ? "Stay at the seal: " + Mathf.FloorToInt(work.Channel) + " of 3 s" : phase + ": " + a + " Wardens, " + b + " Riftbound. " + Mathf.CeilToInt(Mathf.Max(0f, fightEnds - e.Age)) + " s left";
+                    if (rescue && bonded != null && bonded.Vitality != null) e.Status += ". Young drake " + Mathf.CeilToInt(bonded.Vitality.Health / 0.9f) + "%";
                 }
                 yield return null;
             }

@@ -85,7 +85,8 @@ namespace NeonSyndicate
                 }
                 float w = e.HudWidth;
                 UIKit.Rect(new Rect(W * 0.5f - w * 0.5f, y, w, 32f), new Color(0f, 0f, 0f, 0.5f));
-                UIKit.Text(new Rect(W * 0.5f - w * 0.5f + 16f, y + 5f, w - 32f, 24f), e.HudLine, 18, Color.white, TextAnchor.UpperCenter);
+                // A long line gets smaller letters instead of losing its end.
+                UIKit.Text(new Rect(W * 0.5f - w * 0.5f + 12f, y + 5f, w - 24f, 24f), e.HudLine, w >= 900f ? 15 : 18, Color.white, TextAnchor.UpperCenter);
                 y += 38f;
                 shown++;
             }

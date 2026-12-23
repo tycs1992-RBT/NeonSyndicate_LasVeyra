@@ -23,7 +23,7 @@ namespace NeonSyndicate
         private float PartMelee { get { return _parts != null ? CreaturePartRules.MeleeScale(_parts.BrokenEffects) : 1f; } }
 
         /// <summary>Movement scale from cracked legs or ring plates.</summary>
-        private float PartSpeed { get { return _parts != null ? CreaturePartRules.SpeedScale(_parts.BrokenEffects) : 1f; } }
+        private float PartSpeed { get { return (_parts != null ? CreaturePartRules.SpeedScale(_parts.BrokenEffects) : 1f) * FrostSpeed; } }
 
         /// <summary>True for melee shapes (bites, claws, pounces, dives): the ones broken claws weaken.</summary>
         private static bool IsMeleeShape(CreatureAttack a)
