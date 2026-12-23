@@ -167,7 +167,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>Picks the outfit and the dyes of a crowd person from the role and the look. Works on fresh and reused bodies.</summary>
-        internal static void DressCrowd(GameObject visual, NpcRole role, Appearance look, Color gang, bool hasGang, bool elite)
+        internal static void DressCrowd(GameObject visual, NpcRole role, Appearance look, Color gang, bool hasGang, bool elite, string crew = null)
         {
             LookFlesh.Dress(visual);
             LookWardrobeBody worn = visual != null ? visual.GetComponent<LookWardrobeBody>() : null;
@@ -176,7 +176,12 @@ namespace NeonSyndicate
             string[] list = List(worn.Body, role);
             Put(worn, worn.Body + "_" + list[seed % list.Length]);
             Color hair = LiveHairRules.Naturals[LiveHairRules.NaturalIndex(look)];
-            Dye(worn, slot => Role(slot, role, seed / 3, hair, gang, hasGang, elite));
+            // The four crews wear their own cloth, so a fighter's side shows from head to boots and not only on the plates.
+            Dye(worn, slot =>
+            {
+                Color usual = Role(slot, role, seed / 3, hair, gang, hasGang, elite);
+                return crew != null ? LookPower.CrewCloth(crew, slot, seed, usual) : usual;
+            });
             LookFaces.Put(worn, seed);
         }
 

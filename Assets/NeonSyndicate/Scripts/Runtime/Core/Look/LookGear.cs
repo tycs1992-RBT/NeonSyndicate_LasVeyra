@@ -157,6 +157,7 @@ namespace NeonSyndicate
                 case "leather": return Rgb(0.27f, 0.165f, 0.105f);
                 case "dark": return Rgb(0.105f, 0.105f, 0.112f);
                 case "rubber": return Rgb(0.085f, 0.085f, 0.09f);
+                case "canvas": return Rgb(0.33f, 0.355f, 0.33f);
                 default: return Rgb(0.5f, 0.5f, 0.5f);
             }
         }
@@ -172,6 +173,7 @@ namespace NeonSyndicate
                 case "paint": r.Map = "MetalPainted"; r.Tile = 1.3f; r.Bump = 0.07f; r.Metal = 0.18f; r.Smooth = 0.22f; r.SmoothAdd = 0.64f; break;
                 case "leather": r.Map = "Leather"; r.Desat = 0.6f; r.Tile = 0.45f; r.Bump = 0.9f; r.Smooth = 0.8f; break;
                 case "rubber": r.Map = "Leather"; r.Tile = 0.3f; r.Bump = 0.5f; r.Smooth = 0.45f; break;
+                case "canvas": r.Map = "Linen"; r.Desat = 0.8f; r.Tile = 0.35f; r.Bump = 0.9f; r.Smooth = 0.25f; r.Metal = 0f; break;
                 case "dark": r.Bump = 0.35f; r.Metal = 0.55f; r.Smooth = 0.8f; break;
             }
             return r;

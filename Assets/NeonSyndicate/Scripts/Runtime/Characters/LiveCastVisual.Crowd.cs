@@ -207,7 +207,7 @@ namespace NeonSyndicate
             bool elite = _npc != null && (_npc.Elite || _npc.IsChampion);
             Color gangColor = gang != null ? gang.MapColor : Color.black;
             LiveCrowdTint tint = LiveCrowdRules.Tint(_crowdRole, _rig.Look, gangColor, gang != null, elite);
-            LookWardrobe.DressCrowd(_visual, _crowdRole, _rig.Look, gangColor, gang != null, elite);
+            LookWardrobe.DressCrowd(_visual, _crowdRole, _rig.Look, gangColor, gang != null, elite, LookPower.ClothOf(_npc));
             int total = _puppet.Emission.Length;
             _tints = new Color[total];
             _emission = new Color[total];

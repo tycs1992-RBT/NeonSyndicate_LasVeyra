@@ -65,6 +65,13 @@ namespace NeonSyndicate
             return n.Role == NpcRole.Enemy || n.Role == NpcRole.Gang ? CrewFamily(n.transform.position) : null;
         }
 
+        /// <summary>The crew whose cloth a fighter wears: the one its plates belong to, else its gang or its street.</summary>
+        public static string ClothOf(NpcController n)
+        {
+            ArmorPlates plates = n != null ? n.Plates : null;
+            return plates != null && plates.Loadout.Crystal != null ? plates.Loadout.Crystal : CrewOf(n);
+        }
+
         /// <summary>The metal a crew's plates are made of: burnt iron, pale copper, old brass or polished silver.</summary>
         public static Color CrewSteel(string family)
         {
@@ -76,6 +83,23 @@ namespace NeonSyndicate
                 default: return new Color(0.60f, 0.63f, 0.68f);
             }
         }
+
+        /// <summary>The cloth of a crew: soot black, storm grey, boiler brown or knight's blue, a little different on every fighter.
+        /// Anything that is not cloth keeps its usual dye.</summary>
+        public static Color CrewCloth(string family, string slot, int seed, Color usual)
+        {
+            int k = slot == "linen" ? 0 : slot == "cloth" || slot == "vest" || slot == "coat" ? 1 : slot == "cloth2" ? 2 : slot == "denim" ? 3 : slot == "scarf" ? 4 : -1;
+            if (k < 0) return usual;
+            Color[] own = family == "ember" ? EmberCloth : family == "storm" ? StormCloth : family == "void" ? VoidCloth : GlassCloth;
+            float shade = 0.86f + 0.07f * (Mathf.Abs(seed) % 5);
+            return new Color(own[k].r * shade, own[k].g * shade, own[k].b * shade);
+        }
+
+        // Shirt, coat and vest, second cloth, trousers, scarf.
+        private static readonly Color[] EmberCloth = { new Color(0.165f, 0.125f, 0.105f), new Color(0.20f, 0.15f, 0.13f), new Color(0.30f, 0.13f, 0.09f), new Color(0.17f, 0.15f, 0.145f), new Color(0.40f, 0.125f, 0.07f) };
+        private static readonly Color[] StormCloth = { new Color(0.44f, 0.45f, 0.40f), new Color(0.32f, 0.40f, 0.40f), new Color(0.48f, 0.47f, 0.41f), new Color(0.26f, 0.27f, 0.26f), new Color(0.50f, 0.50f, 0.44f) };
+        private static readonly Color[] VoidCloth = { new Color(0.205f, 0.175f, 0.15f), new Color(0.26f, 0.21f, 0.17f), new Color(0.33f, 0.26f, 0.16f), new Color(0.20f, 0.185f, 0.18f), new Color(0.27f, 0.16f, 0.38f) };
+        private static readonly Color[] GlassCloth = { new Color(0.34f, 0.38f, 0.45f), new Color(0.17f, 0.22f, 0.36f), new Color(0.43f, 0.47f, 0.54f), new Color(0.21f, 0.24f, 0.31f), new Color(0.16f, 0.23f, 0.47f) };
 
         public static Color Light(string family)
         {

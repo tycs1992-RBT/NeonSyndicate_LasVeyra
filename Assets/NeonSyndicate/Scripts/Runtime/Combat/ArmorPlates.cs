@@ -333,10 +333,12 @@ namespace NeonSyndicate
             Material shine = family != null ? LookPower.Shine(family) : null;
             Material glow = shine ?? Mats.Emissive(Trim, 1.6f);
             if (family != null) steel = LookPower.CrewSteel(family);
+            // Every crew has armour of its own shape: horned iron, hood and copper mask, diver's brass, fluted silver.
+            string crew = family != null && LookGear.Has("armor_helm_" + family) ? "_" + family : "";
             if (Loadout.Chest)
             {
                 GameObject root = PieceRoot("Chest Plate", rig.Chest, new Vector3(0f, 0.07f, 0.115f) * s);
-                LookGear.Wear(root, "armor_chest", new Vector3(1.05f, 1f, 1.04f) * s, steel, glow);
+                LookGear.Wear(root, "armor_chest" + crew, new Vector3(1.05f, 1f, 1.04f) * s, steel, glow);
                 if (family != null)
                     for (int side = -1; side <= 1; side += 2)
                         LookPower.Crest(root.transform, "Crew crystals", new Vector3(0.150f * side, 0.135f, -0.200f) * s, new Vector3(0.55f * side, 1f, -0.75f), family, 0.150f * s, shine);
@@ -345,16 +347,16 @@ namespace NeonSyndicate
             if (Loadout.Helmet)
             {
                 GameObject root = PieceRoot("Helmet", rig.Head, new Vector3(0f, 0.13f, -0.005f) * s);
-                LookGear.Wear(root, guard ? "armor_helm_2" : "armor_helm_1", Vector3.one * s, steel, glow);
+                LookGear.Wear(root, guard ? "armor_helm_2" : crew.Length > 0 ? "armor_helm" + crew : "armor_helm_1", Vector3.one * s, steel, glow);
                 _pieces[(int)ArmorPiece.Helmet] = root;
             }
             if (!Loadout.Shoulders) return;
             GameObject l = PieceRoot("Shoulder L", rig.UpperArmL, new Vector3(-0.025f, 0.01f, 0f) * s);
-            LookGear.Wear(l, "armor_pad", new Vector3(-s, s, s), steel, glow);
+            LookGear.Wear(l, "armor_pad" + crew, new Vector3(-s, s, s), steel, glow);
             if (family != null) LookPower.Crest(l.transform, "Crew crystals", new Vector3(-0.035f, 0.040f, 0f) * s, new Vector3(-0.8f, 1f, -0.15f), family, 0.185f * s, shine);
             _pieces[(int)ArmorPiece.ShoulderL] = l;
             GameObject r = PieceRoot("Shoulder R", rig.UpperArmR, new Vector3(0.025f, 0.01f, 0f) * s);
-            LookGear.Wear(r, "armor_pad", new Vector3(s, s, s), steel, glow);
+            LookGear.Wear(r, "armor_pad" + crew, new Vector3(s, s, s), steel, glow);
             if (family != null) LookPower.Crest(r.transform, "Crew crystals", new Vector3(0.035f, 0.040f, 0f) * s, new Vector3(0.8f, 1f, -0.15f), family, 0.185f * s, shine);
             _pieces[(int)ArmorPiece.ShoulderR] = r;
         }
