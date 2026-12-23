@@ -108,9 +108,9 @@ namespace NeonSyndicate
                 }
                 if (e.StatusDue())
                 {
-                    string phase = e.Age < CityCombatRules04F.SetupSeconds ? "Warning, weapons lowered" : "Autonomous clash";
-                    e.Status = rescue && bonded != null && bonded.RouteOpen ? "Safe route open. Keep the handler alive until the drakeling physically reaches her" : work.Recording ? "Remain at the neutral seal   " + Mathf.FloorToInt(work.Channel) + "/3 s" : phase + "   " + a + " vs " + b + "   " + Mathf.CeilToInt(Mathf.Max(0f, fightEnds - e.Age)) + " s   Observe, assist, mediate, or leave";
-                    if (bonded != null && bonded.Vitality != null) e.Status += "   Drake " + Mathf.CeilToInt(bonded.Vitality.Health) + "/90" + (" (" + bonded.Intent04H + ")");
+                    string phase = e.Age < CityCombatRules04F.SetupSeconds ? "They are facing off" : "They are fighting";
+                    e.Status = rescue && bonded != null && bonded.RouteOpen ? "The way is open. Keep the handler alive until the young drake reaches her" : work.Recording ? "Stay at the seal: " + Mathf.FloorToInt(work.Channel) + " of 3 s" : phase + ": " + a + " Wardens, " + b + " Riftbound. " + Mathf.CeilToInt(Mathf.Max(0f, fightEnds - e.Age)) + " s left. Help, talk them down or walk on";
+                    if (bonded != null && bonded.Vitality != null) e.Status += ". Young drake " + Mathf.CeilToInt(bonded.Vitality.Health / 0.9f) + "%";
                 }
                 yield return null;
             }

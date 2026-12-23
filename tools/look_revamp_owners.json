@@ -241,6 +241,25 @@
     "Assets/NeonSyndicate/Scripts/Runtime/UI/MenuSystem.cs",
     "Assets/NeonSyndicate/Tests/EditMode/CrystalCombat04FTests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: powers and fusions: five new powers, power wheel, crystal skill tree, six fusions",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Abilities.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/EventKinds.Crystal04F.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/InhabitedCity/InhabitedCitySystem.UI.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootArmory.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/ResonanceRules.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/SkillBook.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/SkillDb.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/SkillTree.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/TravelPowers.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/SkillsPage.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/HeroPowerTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/ProgressionTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/ResonanceTests.cs",
+    "Docs/PROGRESSION.md"
+   ]
   }
  ],
  "new_in": [
@@ -283,7 +302,6 @@
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Pad.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Save*",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/*",
-  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/*",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/*Mission*",
   "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout*",
   "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsLayout*",

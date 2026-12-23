@@ -74,13 +74,18 @@ namespace NeonSyndicate
                 case "EMBER_CHAIN":
                 case "SUNBOLT":
                 case "SHARD_GAZE":
+                case "CINDERFALL":
                     return ResonanceState.Kindled;
                 case "STATIC_LANCE":
                 case "ROOF_ROC_CALL":
+                case "VOLT_DASH":
                     return ResonanceState.Stormlit;
                 case "BRASS_GRAVITY":
+                case "NULL_DART":
                     return ResonanceState.Unmoored;
                 case "GLASS_SIGHT":
+                case "GLASS_NEEDLES":
+                case "SHARDFALL_GARDEN":
                     return ResonanceState.Glassbound;
                 default:
                     return ResonanceState.None;

@@ -87,7 +87,14 @@ namespace NeonSyndicate.Tests
         [Test]
         public void ShardGazeIsAppendedToTheSpellTable()
         {
-            Assert.That(Abilities.Spells.Length, Is.EqualTo(12));
+            // The first twelve keep their places (saves list unlocks by index); the five newer ones follow.
+            string[] order =
+            {
+                "EMBER_CHAIN", "QUARTZ_WARD", "MIRAGE_STEP", "STATIC_LANCE", "BRASS_GRAVITY", "GLASS_SIGHT", "CANAL_MEND", "ROOF_ROC_CALL", "GHOST_FREQ", "DRIVE_SIGIL",
+                "SUNBOLT", "SHARD_GAZE", "CINDERFALL", "VOLT_DASH", "NULL_DART", "GLASS_NEEDLES", "SHARDFALL_GARDEN"
+            };
+            Assert.That(Abilities.Spells.Length, Is.EqualTo(order.Length));
+            for (int i = 0; i < order.Length; i++) Assert.That(Abilities.Spells[i].Id, Is.EqualTo(order[i]), "place " + i);
             Assert.That(Abilities.ShardGazeIndex, Is.EqualTo(11));
             Assert.That(Abilities.Spells[Abilities.ShardGazeIndex].Id, Is.EqualTo("SHARD_GAZE"));
             Assert.That(Abilities.Spells[Abilities.SunboltIndex].Id, Is.EqualTo("SUNBOLT"), "the old indices are untouched");

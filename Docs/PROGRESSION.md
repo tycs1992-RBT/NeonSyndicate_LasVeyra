@@ -11,7 +11,7 @@ and so on are worked out.
 
 | Where in the game | What |
 |---|---|
-| Pause menu > SKILLS | The three skill trees: learn skills with your points |
+| Pause menu > SKILLS | The four skill trees (Body, Mind, Shard and Crystal): learn skills with your points |
 | Pause menu > FACTIONS | Every faction, your standing, what it gives you now and at the next rank |
 | Resonance Shrine menu > SKILLS | The same trees, plus RESET ALL TREES for Lumen |
 | Dante Rook, Old Silver (orange **A** on the map) | The Forgewrights' full forge, with SALVAGE |
@@ -441,6 +441,18 @@ Body has 6 signature skills, Mind 7 and Shard 8. Their timing details: Second Wi
 Momentum, Weightless Roll and Shard Echo start on a perfect dodge (the "Perfect dodge" slow motion when a hit lands
 early in a roll); "nearly full" energy for Radiant Overload means 95% or more; every body counts once for takedown
 skills even when a humanoid creature is reported both as a person and as a creature.
+
+### Crystal: a lane for each crystal family
+
+Twenty skills in five tiers of four lanes (`CrystalTree`). They carry no stats: the power code reads their ranks (`CrystalPowerRules`). The tiers ask for 0, 1, 3, 5 and 8 points, so one family can be finished alone for 14 points.
+
+| Tier | Ember | Storm | Void | Glass |
+|---|---|---|---|---|
+| 1 (3 ranks) | Ember Heart: +6% damage per rank | Storm Heart: the same | Void Heart: the same | Glass Heart: the same |
+| 2 (2 ranks) | Twin Suns: Sunbolt and Ember Chain recharge 20% faster per rank | Forked Lance: Static Lance jumps to one more foe per rank | Fourth Shard: one more dart per rank | Fine Edge: one more needle per rank |
+| 3 (2 points) | Hot Quartz: Quartz Ward burns foes within 4 m | Live Wire: Volt Dash goes 4 m further, 3 energy back per foe (up to 15) | Short Night: Mirage Step costs a quarter less, 1 s sooner | Clear Water: Canal Mend costs a quarter less, 4 s sooner |
+| 4 (2 ranks, 2 points each) | Long Fire: Cinderfall burns 2 s longer and 15% wider per rank | Long Call: Roc Call 15% cheaper and 20% sooner per rank | Deep Well: the gravity well crushes for 25 per rank, 15% sooner | Tall Garden: 3 m longer and 15% stronger per rank |
+| 5 (signature, 3 points) | Second Sky: a second, smaller crystal falls on the same spot | Double Step: two dashes in a row | Event Edge: the pull is more than twice as far, 2 energy back per shard | Through and Through: needles fly on through foes |
 
 ### Where each bonus is applied (`SkillMods`)
 

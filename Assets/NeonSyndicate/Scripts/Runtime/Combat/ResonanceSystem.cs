@@ -169,10 +169,10 @@ namespace NeonSyndicate
             _bursts++;
             _burstMarkerUntil = Time.unscaledTime + 0.9f;
             _burstMarkerState = s;
-            Vector3 at = target.ChestPosition;
-            GameObject shooter = info.Source;
-            BurstFx(at, s, target);
-            Splash(target, at, s, burstHit, shooter);
+            // A gun of another element turns the burst into a fusion; the same element makes it a quarter bigger.
+            MarkFusionKind fusion = MarkFusionSystem.OnBurst(target, info, s, burstHit);
+            if (fusion != MarkFusionKind.None) _burstMarkerUntil = 0f;
+            if (fusion == MarkFusionKind.None || fusion == MarkFusionKind.Overtone) BurstAt(target, s, burstHit, fusion == MarkFusionKind.None ? 1f : MarkFusionRules.OvertoneBonus, info.Source);
             RefillGun(info);
             CombatDirector.HitStop(0.05f);
             if (Game.Cam != null) Game.Cam.Shake(0.22f);
@@ -187,10 +187,28 @@ namespace NeonSyndicate
             }
         }
 
-        private static void BurstFx(Vector3 at, ResonanceState s, CharacterBase target)
+        /// <summary>Uses up the mark on a character without a burst (a fusion that was not set off by a gun).</summary>
+        public static void ClearMark(CharacterBase c)
+        {
+            if (c == null) return;
+            ResonanceState used;
+            _book.Consume(c.GetInstanceID(), Time.time, out used);
+            _bodies.Remove(c.GetInstanceID());
+        }
+
+        /// <summary>The look and the splash of a burst; wide makes both bigger.</summary>
+        public static void BurstAt(CharacterBase target, ResonanceState s, float burstHit, float wide, GameObject shooter)
+        {
+            if (target == null) return;
+            Vector3 at = target.ChestPosition;
+            BurstFx(at, s, target, wide);
+            Splash(target, at, s, burstHit, shooter, wide);
+        }
+
+        private static void BurstFx(Vector3 at, ResonanceState s, CharacterBase target, float wide)
         {
             Color col = ResonanceRules.StateColor(s);
-            LookPower.Burst(target.transform.position, at, s, target is Creature ? 1.25f : 1f);
+            LookPower.Burst(target.transform.position, at, s, (target is Creature ? 1.25f : 1f) * wide);
             Fx fx = Game.Fx;
             if (fx != null)
             {
@@ -218,10 +236,10 @@ namespace NeonSyndicate
         }
 
         /// <summary>What a burst does to the foes around the target, by mark.</summary>
-        private static void Splash(CharacterBase target, Vector3 at, ResonanceState s, float burstHit, GameObject shooter)
+        private static void Splash(CharacterBase target, Vector3 at, ResonanceState s, float burstHit, GameObject shooter, float wide)
         {
             float dmg = ResonanceRules.SplashDamage(s, burstHit);
-            float radius = ResonanceRules.SplashRadius(s);
+            float radius = ResonanceRules.SplashRadius(s) * wide;
             if (dmg <= 0f || radius <= 0f) return;
             if (s == ResonanceState.Stormlit)
             {

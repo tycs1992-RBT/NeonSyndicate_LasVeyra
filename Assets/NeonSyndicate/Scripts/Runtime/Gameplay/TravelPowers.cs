@@ -183,7 +183,7 @@ namespace NeonSyndicate
             if (_announceFree)
             {
                 _announceFree = false;
-                Game.Hud.Banner("TRAVEL POWERS", "Surge, Super Leap, Glide and Flight are all yours. Sprint, then press " + Key(PadButton.L3, "Ctrl") + " to Surge.", UIKit.Cyan, 6f);
+                Game.Hud.Banner("EVERY POWER IS OPEN", "Sprint and press " + Key(PadButton.L3, "Ctrl") + " to Surge. " + (Pad.Connected && Pad.LastUsed ? "Hold " + Pad.Tag(PadButton.LB) + " and D-pad left" : "Hold O") + " to choose a crystal power.", UIKit.Cyan, 5f);
                 ForceHint(TravelPower.Surge);
                 return;
             }

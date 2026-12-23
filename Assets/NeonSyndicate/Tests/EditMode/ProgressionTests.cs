@@ -250,9 +250,9 @@ namespace NeonSyndicate.Tests
         [Test]
         public void TreesHaveTheRightShape()
         {
-            Assert.That(SkillDb.All.Length, Is.EqualTo(90));
+            Assert.That(SkillDb.All.Length, Is.EqualTo(90 + CrystalTree.Tiers * CrystalTree.Lanes), "three trees of 30 and the Crystal tree");
             HashSet<string> ids = new HashSet<string>();
-            int[] count = new int[3], sigs = new int[3];
+            int[] count = new int[4], sigs = new int[4];
             foreach (SkillNode n in SkillDb.All)
             {
                 Assert.That(ids.Add(n.Id), Is.True, n.Id);
@@ -272,6 +272,8 @@ namespace NeonSyndicate.Tests
                 Assert.That(count[t], Is.EqualTo(30), SkillDb.TreeName((SkillTreeId)t));
                 Assert.That(sigs[t], Is.GreaterThanOrEqualTo(4), SkillDb.TreeName((SkillTreeId)t) + " signatures");
             }
+            Assert.That(count[(int)SkillTreeId.Crystal], Is.EqualTo(20), "Crystal: five nodes for each of the four families");
+            Assert.That(sigs[(int)SkillTreeId.Crystal], Is.EqualTo(4), "one signature for each family");
         }
 
         [Test]

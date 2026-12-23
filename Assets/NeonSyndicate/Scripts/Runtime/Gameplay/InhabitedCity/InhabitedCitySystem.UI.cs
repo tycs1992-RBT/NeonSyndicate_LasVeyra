@@ -124,6 +124,8 @@ namespace NeonSyndicate
             }
         }
 
+        private float _introFor;
+
         private void DrawPlaceHint(float width, float height)
         {
             if (this == null || !Game.IsPlaying || Game.Player == null || Game.Player.IsDead || QaTools.Busy || !EnabledAtBoot) return;
@@ -139,16 +141,24 @@ namespace NeonSyndicate
                 return;
             }
             if (Book == null || Book.IntroSeen || (Game.Missions != null && Game.Missions.Active != null)) return;
+            // Said once, for a few quiet seconds: it used to stay on the screen until the player opened PLACES.
+            if (CombatDirector.InCombat) return;
             VenueBinding04C home = FindVenue("lofts");
             if (home == null || !home.Available || MathUtil.FlatSqrDistance(Game.PlayerPosition, home.Entrance) > 80f * 80f) return;
-            Rect intro = new Rect(width * .5f - 280f, 91f, 560f, 73f);
+            if (Event.current.type == EventType.Repaint) _introFor += Time.unscaledDeltaTime;
+            if (_introFor > 11f)
+            {
+                Book.IntroSeen = true;
+                return;
+            }
+            Rect intro = new Rect(width * .5f - 280f, 91f, 560f, 58f);
             UIKit.Rect(intro, UIKit.Panel);
             VenueBinding04C diner = FindVenue("inn");
-            string arrivals = diner != null && diner.Available ? "Veyra Lofts and Cinder Diner now have open doors." : "Veyra Lofts now has an open door.";
+            string arrivals = diner != null && diner.Available ? "Veyra Lofts and the Cinder Diner have open doors." : "Veyra Lofts has an open door.";
             VenueBinding04C archive = FindVenue("archive");
             if (diner != null && diner.Available && archive != null && archive.Available && MathUtil.FlatSqrDistance(home.Entrance, archive.Entrance) < 200f * 200f)
-                arrivals = "Explore Veyra Lofts, Cinder Diner and the nearby archive.";
-            UIKit.Text(new Rect(intro.x + 14f, intro.y + 7f, intro.width - 28f, 59f), arrivals + "\nPause > PLACES gives entrance directions and dismisses this note.", 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Normal, true, true);
+                arrivals = "Veyra Lofts, the Cinder Diner and the archive have open doors.";
+            UIKit.Text(new Rect(intro.x + 14f, intro.y + 7f, intro.width - 28f, 44f), arrivals + "\nPause > PLACES shows the way.", 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Normal, true, true);
         }
 
         private void DrawPlacesDebug(Rect body)

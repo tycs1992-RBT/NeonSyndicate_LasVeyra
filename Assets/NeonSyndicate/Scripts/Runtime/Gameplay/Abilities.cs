@@ -25,7 +25,7 @@ namespace NeonSyndicate
         /// <summary>Power damage multiplier from Focus, gear affixes and the skill trees (SkillMods.PowerDamage).</summary>
         public static float PowerScale
         {
-            get { return (Game.Progress != null ? Game.Progress.PowerMultiplier : 1f) * (Game.Gear != null ? Game.Gear.PowerMultiplier : 1f) * SkillMods.PowerDamage; }
+            get { return (Game.Progress != null ? Game.Progress.PowerMultiplier : 1f) * (Game.Gear != null ? Game.Gear.PowerMultiplier : 1f) * SkillMods.PowerDamage * CrystalBoost; }
         }
 
         public const int SunboltIndex = 10;
@@ -45,6 +45,12 @@ namespace NeonSyndicate
             new Spell { Id = "SUNBOLT", Name = "Sunbolt", Description = "The Third Eye's first gift: a blazing crystal orb.", Color = new Color(1f, 0.7f, 0.25f), Cost = 18f, Cooldown = 1.2f },
             // H8S hero powers (appended: saves list unlocks by index). Opens with the Super Leap; hold the cast button to keep it burning.
             new Spell { Id = "SHARD_GAZE", Name = "Shard Gaze", Description = "A focused crystal beam from the hands. Hold to keep it burning.", Color = new Color(0.55f, 0.95f, 1f), Cost = 10f, Cooldown = 1.5f },
+            // The five that fill the four families (appended, places 12 to 16: CrystalPowerRules). Cast code in Abilities.CrystalPowers.cs.
+            new Spell { Id = "CINDERFALL", Name = "Cinderfall", Description = "A burning crystal falls where you aim and leaves a field of fire.", Color = new Color(1f, 0.42f, 0.16f), Cost = 40f, Cooldown = 10f },
+            new Spell { Id = "VOLT_DASH", Name = "Volt Dash", Description = "Become a bolt and strike every foe on the way.", Color = new Color(0.35f, 0.95f, 0.92f), Cost = 15f, Cooldown = 2.5f },
+            new Spell { Id = "NULL_DART", Name = "Null Dart", Description = "Three dark shards that seek a foe. The last pulls it closer.", Color = new Color(0.68f, 0.45f, 1f), Cost = 10f, Cooldown = 0.9f },
+            new Spell { Id = "GLASS_NEEDLES", Name = "Glass Needles", Description = "A fan of five splinters, strongest up close.", Color = new Color(0.8f, 0.94f, 1f), Cost = 10f, Cooldown = 0.9f },
+            new Spell { Id = "SHARDFALL_GARDEN", Name = "Shardfall Garden", Description = "Blades of glass break out of the ground in a long line.", Color = new Color(0.72f, 0.88f, 1f), Cost = 35f, Cooldown = 9f },
         };
 
         public static float EnemyAccuracyScale = 1f;
@@ -79,6 +85,7 @@ namespace NeonSyndicate
         {
             EnemyAccuracyScale = 1f;
             GhostActive = false;
+            ResetCrystalStatics();
         }
 
         public bool AnyUnlocked
@@ -138,6 +145,7 @@ namespace NeonSyndicate
             else if (!inVeil) Energy = Mathf.Min(MaxEnergy, Energy + dt * 2.2f * SkillMods.EnergyRegen);
 
             SyncHeroUnlocksH8S();
+            SyncCrystalPowers(dt);
             if (canAct)
             {
                 bool car = p.InVehicle;
@@ -150,6 +158,7 @@ namespace NeonSyndicate
             }
             else ResetEyeGesture();
             UpdateEffects(Time.deltaTime, dt);
+            TickCrystalPowers(Time.deltaTime);
         }
 
         /// <summary>
@@ -215,13 +224,16 @@ namespace NeonSyndicate
             if (p == null || p.IsDead || p.IsRagdolled) return false;
             if (_cooldown[index] > 0f) return false;
             // Skill trees and brews make powers cheaper (SkillMods.PowerCost).
-            float cost = s.Cost * SkillMods.PowerCost;
+            ReadRanks();
+            float cost = CrystalCost(index) * SkillMods.PowerCost;
             if (Energy < cost)
             {
                 if (Game.Hud != null) Game.Hud.Notify("Not enough crystal energy.", 1.5f);
                 return false;
             }
             bool ok;
+            // While a power is cast its family's skill counts (CrystalBoost in PowerScale).
+            _castIndex = index;
             switch (index)
             {
                 case 0: ok = EmberChain(p); break;
@@ -241,13 +253,17 @@ namespace NeonSyndicate
                 case 8: _ghostTimer = 20f; ok = true; break;
                 case 9: ok = DriveSigil(p); break;
                 case ShardGazeIndex: ok = !p.InVehicle && p.BeginBeamH8S(); break;
-                default: ok = Sunbolt(p); break;
+                default: ok = index >= CrystalPowerRules.First ? CastCrystal(index, p) : Sunbolt(p); break;
             }
-            if (!ok) return false;
+            if (!ok)
+            {
+                _castIndex = -1;
+                return false;
+            }
             Energy -= cost;
-            _cooldown[index] = s.Cooldown;
-            if (Game.Audio != null) Game.Audio.Play2D(index == 1 ? SfxId.Shield : SfxId.Power, 0.65f);
-            if (Game.Fx != null) Game.Fx.Flash(p.ChestPosition, s.Color, 3f, 8f, 0.3f);
+            _cooldown[index] = CrystalCooldown(index);
+            CrystalCastFeel(index, p);
+            _castIndex = -1;
             Threats.Report(p.transform.position, 25f, p.gameObject, ThreatKind.Power);
             return true;
         }
@@ -262,7 +278,6 @@ namespace NeonSyndicate
             float dmg = (Power ? 190f : 130f) * PowerScale;
             float radius = Power ? 6f : 4.5f;
             Projectile.Sunbolt(origin + dir * 0.5f, dir, dmg, radius, p.gameObject);
-            if (p.Anim != null) p.Anim.ThrowT = 0.5f;
             return true;
         }
 
@@ -352,6 +367,7 @@ namespace NeonSyndicate
                         info.Force = 6f;
                         c.Health.TakeDamage(info);
                         ResonanceSystem.PrimeSpell(c, Spells[3].Id);
+                        ForkLance(c);
                         c.Knockdown(dir * 4f + Vector3.up * 2f, hit.point, 2.5f);
                     }
                     else

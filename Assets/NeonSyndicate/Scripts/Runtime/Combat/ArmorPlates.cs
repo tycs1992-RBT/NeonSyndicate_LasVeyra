@@ -397,6 +397,14 @@ namespace NeonSyndicate
 
         // ================================================================== debug
 
+        /// <summary>Breaks every plate at once through the ordinary break path (the Shatterburst fusion).</summary>
+        public void StripAll(DamageInfo info)
+        {
+            SyncFromHealth();
+            for (int i = 0; i < ArmorRules.PieceCount; i++) if (Intact((ArmorPiece)i)) Hurt((ArmorPiece)i, _hp[i] + 1f, info);
+            MirrorToHealth();
+        }
+
         /// <summary>F2: breaks every plate on the NPCs around the player.</summary>
         public static void DebugStripNearby(float radius)
         {

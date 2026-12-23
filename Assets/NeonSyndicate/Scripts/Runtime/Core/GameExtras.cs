@@ -17,6 +17,9 @@ namespace NeonSyndicate
             Step("Melee impact", () => Add<MeleeImpact>(systems, "Melee impact").Init());
             Step("Gun feel", () => Add<GunFeelSystem>(systems, "Gun feel").Init());
             Step("Gun looks", () => LookGunFx.Init(systems));
+            Step("Power sounds", () => PowerSounds.Init(systems));
+            Step("Power wheel", () => Add<PowerWheel>(systems, "Power wheel").Init());
+            Step("Mark fusions", () => Add<MarkFusionSystem>(systems, "Mark fusions").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -27,6 +30,9 @@ namespace NeonSyndicate
             MeleeHud.ResetStatics();
             GunFeelSystem.ResetStatics();
             LookGunFx.ResetStatics();
+            PowerSounds.ResetStatics();
+            PowerWheel.ResetStatics();
+            MarkFusionSystem.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

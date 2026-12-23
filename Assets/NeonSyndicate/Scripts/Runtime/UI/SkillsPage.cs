@@ -5,8 +5,9 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The SKILLS page (pause menu tab, and the SKILLS tab of the shrine menu where the trees can be reset): the Body,
-    /// Mind and Shard trees side by side, six tiers of five nodes with their links, ranks and costs, a details panel
-    /// for the node under the mouse or the controller focus, and a LEARN button. Clicking (or pressing A on) a node
+    /// Mind, Shard and Crystal trees side by side, their tiers of nodes with links, ranks and costs, a details panel
+    /// for the node under the mouse or the controller focus, and a LEARN button. On a narrow screen two trees are shown at
+    /// a time and a button changes to the other two. Clicking (or pressing A on) a node
     /// selects it; doing it again on the selected node learns it.
     /// </summary>
     public static partial class SkillsPage
@@ -21,13 +22,15 @@ namespace NeonSyndicate
         private static int[] _nameFont;
         private static float _fitNodeW = -1f;
         private static float _fitColW = -1f;
-        private static readonly int[] _blurbFont = new int[3];
-        private static readonly bool[] _blurbWrap = new bool[3];
+        private static readonly int[] _blurbFont = new int[4];
+        private static readonly bool[] _blurbWrap = new bool[4];
+        /// <summary>The first tree shown while a narrow screen shows two at a time (0 or 2).</summary>
+        private static int _firstTree;
         private static string _titleFor;
         private static float _titleW = -1f;
         private static int _titleFont = 26;
 
-        private static readonly Color[] TreeColors = { new Color(1f, 0.48f, 0.36f), new Color(0.35f, 0.85f, 1f), new Color(0.72f, 0.48f, 1f) };
+        private static readonly Color[] TreeColors = { new Color(1f, 0.48f, 0.36f), new Color(0.35f, 0.85f, 1f), new Color(0.72f, 0.48f, 1f), new Color(0.6f, 1f, 0.82f) };
         private static readonly Color Signature = new Color(1f, 0.35f, 0.75f);
 
         public static void ResetStatics()
@@ -36,6 +39,7 @@ namespace NeonSyndicate
             _status = "";
             _statusUntil = 0f;
             _confirmRespecUntil = 0f;
+            _firstTree = 0;
             _nameFont = null;
             _fitNodeW = -1f;
             _fitColW = -1f;
@@ -69,21 +73,53 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(r.x + pad, r.y + 48f, r.width * 0.6f, 24f), earned, 17, new Color(0.85f, 0.85f, 0.85f), TextAnchor.UpperLeft);
             DrawRespec(new Rect(r.xMax - pad - 420f, r.y + 12f, 420f, 50f), st, atShrine);
 
-            float detailsW = Mathf.Clamp(r.width * 0.24f, narrow ? 280f : 300f, 430f);
+            float detailsW = Mathf.Clamp(r.width * 0.19f, narrow ? 280f : 300f, 380f);
             Rect trees = new Rect(r.x + pad, r.y + 82f, r.width - pad * 3f - detailsW, r.height - 82f - pad);
             Rect details = new Rect(trees.xMax + pad, trees.y, detailsW, trees.height);
-            float colW = trees.width / 3f;
             float colGap = narrow ? 8f : 14f;
             SkillNode hot = null;
-            for (int t = 0; t < 3; t++)
+            // Every lane is equally wide, so the Crystal tree with its four lanes is a little narrower than the others.
+            int first = 0, end = 4;
+            float laneW = (trees.width - colGap * 3f) / LanesBefore(4);
+            if (laneW < 58f)
             {
-                Rect col = new Rect(trees.x + t * colW, trees.y, colW - colGap, trees.height);
-                SkillNode h = DrawTree(col, (SkillTreeId)t, book, st);
+                first = _firstTree;
+                end = first + 2;
+                laneW = Mathf.Min(110f, (trees.width - colGap) / 10f);
+                string other = first == 0 ? "SHOW SHARD AND CRYSTAL" : "SHOW BODY AND MIND";
+                if (ProgressionUI.Button(new Rect(trees.x, trees.y, Mathf.Min(320f, trees.width), 40f), other, false, 17, true)) _firstTree = 2 - _firstTree;
+                trees.y += 48f;
+                trees.height -= 48f;
+            }
+            for (int t = first; t < end; t++)
+            {
+                int lanes = LanesOf((SkillTreeId)t);
+                Rect col = new Rect(trees.x + (LanesBefore(t) - LanesBefore(first)) * laneW + (t - first) * colGap, trees.y, lanes * laneW, trees.height);
+                SkillNode h = DrawTree(col, (SkillTreeId)t, book, st, laneW);
                 if (h != null) hot = h;
             }
             DrawDetails(details, hot ?? SkillDb.Get(_selected), book, st);
             if (Time.unscaledTime < _statusUntil && !string.IsNullOrEmpty(_status))
                 UIKit.Text(new Rect(r.x + pad, r.yMax - 30f, trees.width, 26f), _status, 19, _statusGood ? ProgressionUI.Good : ProgressionUI.Bad, TextAnchor.UpperLeft, FontStyle.Bold);
+        }
+
+        private static int LanesOf(SkillTreeId tree) { return tree == SkillTreeId.Crystal ? CrystalTree.Lanes : SkillDb.Lanes; }
+
+        private static int TiersOf(SkillTreeId tree) { return tree == SkillTreeId.Crystal ? CrystalTree.Tiers : SkillDb.Tiers; }
+
+        /// <summary>How many lanes stand to the left of a tree (4 for all of them together).</summary>
+        private static int LanesBefore(int tree)
+        {
+            int n = 0;
+            for (int t = 0; t < tree; t++) n += LanesOf((SkillTreeId)t);
+            return n;
+        }
+
+        /// <summary>The colour of a node: its tree's, or in the Crystal tree the light of its family.</summary>
+        private static Color ColorOf(SkillNode n)
+        {
+            if (n.Tree != SkillTreeId.Crystal) return TreeColors[(int)n.Tree];
+            return Color.Lerp(PowerFx.LightOf((WarFamily)n.Lane), Color.white, 0.25f);
         }
 
         private static void DrawRespec(Rect r, SkillTree st, bool atShrine)
@@ -112,12 +148,11 @@ namespace NeonSyndicate
         }
 
         /// <summary>Draws one tree column; returns the node under the mouse or the pad focus, if any.</summary>
-        private static SkillNode DrawTree(Rect col, SkillTreeId tree, SkillBook book, SkillTree st)
+        private static SkillNode DrawTree(Rect col, SkillTreeId tree, SkillBook book, SkillTree st, float laneW)
         {
             Color tc = TreeColors[(int)tree];
-            float laneW = col.width / SkillDb.Lanes;
-            float nodeW = Mathf.Min(laneW - (laneW < 70f ? 4f : 8f), 110f);
-            FitTexts(nodeW, col.width);
+            float nodeW = Mathf.Min(laneW - (laneW < 80f ? 4f : 8f), 110f);
+            FitTexts(nodeW, laneW * SkillDb.Lanes);
             int ti = (int)tree;
             UIKit.Rect(new Rect(col.x, col.y, col.width, 3f), tc);
             UIKit.Text(new Rect(col.x, col.y + 6f, col.width, 30f), SkillDb.TreeName(tree).ToUpperInvariant(), 24, tc, TextAnchor.UpperLeft, FontStyle.Bold);
@@ -127,16 +162,17 @@ namespace NeonSyndicate
             float head = _blurbWrap[ti] ? 70f : 62f;
             float top = col.y + head;
             float gridH = col.height - head;
-            float rowH = gridH / SkillDb.Tiers;
+            int tiers = TiersOf(tree);
+            float rowH = gridH / tiers;
             float nodeH = Mathf.Clamp(rowH - 24f, 34f, 62f);
             // Tier bands: tiers that are still locked are dimmed and say what they need.
-            for (int tier = 0; tier < SkillDb.Tiers; tier++)
+            for (int tier = 0; tier < tiers; tier++)
             {
-                int need = SkillBook.TierNeed(tier);
+                int need = SkillBook.TierNeed(tree, tier);
                 bool open = book.SpentBelow(tree, tier) >= need;
                 Rect band = new Rect(col.x, top + tier * rowH + 2f, col.width, rowH - 4f);
                 UIKit.Rect(band, open ? new Color(1f, 1f, 1f, 0.025f) : new Color(0f, 0f, 0f, 0.35f));
-                if (!open) UIKit.Text(new Rect(band.x + 2f, band.y, band.width, 16f), "needs " + need + " points above", 12, new Color(0.7f, 0.7f, 0.7f, 0.9f), TextAnchor.UpperLeft);
+                if (!open) UIKit.Text(new Rect(band.x + 2f, band.y, band.width, 16f), "needs " + need + (need == 1 ? " point above" : " points above"), 12, new Color(0.7f, 0.7f, 0.7f, 0.9f), TextAnchor.UpperLeft);
             }
             // Links (drawn first, under the nodes).
             foreach (SkillNode n in SkillDb.All)
@@ -149,7 +185,8 @@ namespace NeonSyndicate
                     if (p == null || p.Tree != tree) continue;
                     Rect pr = NodeRect(p, col, top, rowH, laneW, nodeW, nodeH);
                     bool lit = book.Has(p.Id);
-                    Color lc = lit && book.Has(n.Id) ? tc : (lit ? new Color(tc.r, tc.g, tc.b, 0.55f) : new Color(1f, 1f, 1f, 0.12f));
+                    Color own = ColorOf(n);
+                    Color lc = lit && book.Has(n.Id) ? own : (lit ? new Color(own.r, own.g, own.b, 0.55f) : new Color(1f, 1f, 1f, 0.12f));
                     ProgressionUI.Line(new Vector2(pr.center.x, pr.yMax), new Vector2(nr.center.x, nr.y), lc, lit ? 3f : 2f);
                 }
             }
@@ -158,7 +195,7 @@ namespace NeonSyndicate
             {
                 SkillNode n = SkillDb.All[i];
                 if (n.Tree != tree) continue;
-                if (DrawNode(n, NodeRect(n, col, top, rowH, laneW, nodeW, nodeH), book, st, tc, _nameFont[i])) hot = n;
+                if (DrawNode(n, NodeRect(n, col, top, rowH, laneW, nodeW, nodeH), book, st, ColorOf(n), _nameFont[i])) hot = n;
             }
             return hot;
         }
@@ -184,8 +221,9 @@ namespace NeonSyndicate
             for (int t = 0; t < _blurbFont.Length; t++)
             {
                 string blurb = SkillDb.TreeBlurb((SkillTreeId)t);
-                int f = UiFit.LargestFont(14, 11, colW, s => UIKit.Measure(blurb, s).x);
-                bool fits = UIKit.Measure(blurb, f).x <= colW;
+                float room2 = colW * LanesOf((SkillTreeId)t) / SkillDb.Lanes;
+                int f = UiFit.LargestFont(14, 11, room2, s => UIKit.Measure(blurb, s).x);
+                bool fits = UIKit.Measure(blurb, f).x <= room2;
                 _blurbWrap[t] = !fits;
                 _blurbFont[t] = fits ? f : 12;
             }
@@ -291,7 +329,7 @@ namespace NeonSyndicate
                 DrawBonuses(new Rect(x, r.yMax - 230f, w, 220f));
                 return;
             }
-            Color tc = TreeColors[(int)n.Tree];
+            Color tc = ColorOf(n);
             int rank = book.Rank(n.Id);
             UIKit.Rect(new Rect(r.x, r.y, r.width, 4f), tc);
             UIKit.Text(new Rect(x, y, w, 34f), n.Name, TitleFont(n, w), tc, TextAnchor.UpperLeft, FontStyle.Bold, true, true);

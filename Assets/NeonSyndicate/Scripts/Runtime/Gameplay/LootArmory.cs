@@ -172,6 +172,7 @@ namespace NeonSyndicate
             int level = GearScore.LootLevel(LootDropRules.LevelBonus(source));
             int seed = UnityEngine.Random.Range(1, int.MaxValue);
             LootGun g = LootGenerator.Generate(seed, level, rarity, archetype, -1, unique);
+            g = MarkFusionSystem.FirstElement(this, g);
             g.Uid = _nextUid++;
             return g;
         }

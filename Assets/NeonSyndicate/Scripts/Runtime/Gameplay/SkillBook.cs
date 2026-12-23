@@ -100,6 +100,13 @@ namespace NeonSyndicate
             return tier >= 0 && tier < SkillDb.TierPoints.Length ? SkillDb.TierPoints[tier] : 0;
         }
 
+        /// <summary>Points a tier needs in the earlier tiers of a certain tree (the Crystal tree asks for less).</summary>
+        public static int TierNeed(SkillTreeId tree, int tier)
+        {
+            if (tree != SkillTreeId.Crystal) return TierNeed(tier);
+            return tier >= 0 && tier < CrystalTree.TierPoints.Length ? CrystalTree.TierPoints[tier] : 0;
+        }
+
         /// <summary>Learned node ids with their ranks (for the save and the UI).</summary>
         public IEnumerable<KeyValuePair<string, int>> Learned { get { return _ranks; } }
 
@@ -118,7 +125,7 @@ namespace NeonSyndicate
                 SkillNode pn = SkillDb.Get(p);
                 return LearnCheck.No(LearnBlock.Prereq, "Needs " + (pn != null ? pn.Name : p) + " first.");
             }
-            int needTier = TierNeed(n.Tier);
+            int needTier = TierNeed(n.Tree, n.Tier);
             int below = SpentBelow(n.Tree, n.Tier);
             if (below < needTier) return LearnCheck.No(LearnBlock.Tier, "Needs " + needTier + " points in the earlier " + SkillDb.TreeName(n.Tree) + " tiers (you have " + below + ").");
             if (Available < n.Cost) return LearnCheck.No(LearnBlock.Points, "Needs " + n.Cost + " skill point" + (n.Cost == 1 ? "" : "s") + " (you have " + Mathf.Max(0, Available) + ").");
@@ -243,7 +250,7 @@ namespace NeonSyndicate
                     bool ok = true;
                     foreach (string p in n.Prereqs) if (!Has(p)) { ok = false; break; }
                     // The tier requirement counts the points spent in the tree on nodes of earlier tiers (as Check does).
-                    if (ok && SpentBelow(n.Tree, n.Tier) < TierNeed(n.Tier)) ok = false;
+                    if (ok && SpentBelow(n.Tree, n.Tier) < TierNeed(n.Tree, n.Tier)) ok = false;
                     if (!ok) drop.Add(kv.Key);
                 }
                 if (drop.Count == 0) return;

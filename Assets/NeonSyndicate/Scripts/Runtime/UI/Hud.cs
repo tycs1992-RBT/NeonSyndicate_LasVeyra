@@ -744,7 +744,7 @@ namespace NeonSyndicate
                 "C  Swap shoulder      V  Camera view\n" +
                 "X  Take cover (in cover: tap to leave, hold aimed at other cover to dash, Space vaults or climbs it)\n" +
                 "Caps Lock / T  Third Eye (tap: slow motion, hold: shift through the Veil)\n" +
-                "B  Cast power      [ ]  Choose power\n" +
+                "B  Cast power      O (hold)  Power wheel      [ ]  Choose power\n" +
                 "Powers mark foes (a glowing ring): shoot a marked foe for a RESONANCE BURST. Gun hits refill crystal energy.\n\n" +
                 "<b>TRAVEL POWERS</b>\n" +
                 "Ctrl while sprinting  Surge (super speed)      Crouch, then hold and release Space  Super leap\n" +

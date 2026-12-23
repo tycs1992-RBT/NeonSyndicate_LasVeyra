@@ -80,6 +80,11 @@ namespace NeonSyndicate.Tests
             Assert.That(ResonanceRules.StateForSpell("ROOF_ROC_CALL"), Is.EqualTo(ResonanceState.Stormlit));
             Assert.That(ResonanceRules.StateForSpell("BRASS_GRAVITY"), Is.EqualTo(ResonanceState.Unmoored));
             Assert.That(ResonanceRules.StateForSpell("GLASS_SIGHT"), Is.EqualTo(ResonanceState.Glassbound));
+            Assert.That(ResonanceRules.StateForSpell("CINDERFALL"), Is.EqualTo(ResonanceState.Kindled));
+            Assert.That(ResonanceRules.StateForSpell("VOLT_DASH"), Is.EqualTo(ResonanceState.Stormlit));
+            Assert.That(ResonanceRules.StateForSpell("NULL_DART"), Is.EqualTo(ResonanceState.Unmoored));
+            Assert.That(ResonanceRules.StateForSpell("GLASS_NEEDLES"), Is.EqualTo(ResonanceState.Glassbound));
+            Assert.That(ResonanceRules.StateForSpell("SHARDFALL_GARDEN"), Is.EqualTo(ResonanceState.Glassbound));
             Assert.That(ResonanceRules.StateForSpell("CANAL_MEND"), Is.EqualTo(ResonanceState.None), "a heal marks nothing");
             Assert.That(ResonanceRules.StateForSpell("QUARTZ_WARD"), Is.EqualTo(ResonanceState.None));
             // Every spell id in the game is known (unknown ids would silently prime nothing).

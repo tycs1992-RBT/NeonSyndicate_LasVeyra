@@ -149,13 +149,28 @@ The beam ramps up the longer it stays on one target and leaves the Kindled mark 
 
 ## Crystal powers
 
+There are 17 powers in four families. Each family has a fast one, a heavy one and one that moves or protects you:
+
+| Family | Fast | Heavy | Movement or defence | Helpers |
+|---|---|---|---|---|
+| Ember | Sunbolt, Ember Chain, Shard Gaze | Cinderfall | Quartz Ward | |
+| Storm | Static Lance | Roc Call | Volt Dash | Drive Sigil |
+| Void | Null Dart | Brass Gravity Well | Mirage Step, Ghost Frequency | |
+| Glass | Glass Needles | Shardfall Garden | Canal Mend | Glass Sight |
+
+The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first mission. The five newer ones open by themselves: Glass Needles after the first mission or with any Glass power, Volt Dash after 2 missions or with a Storm power, Null Dart after 3 missions or with a Void power, Cinderfall after 4 missions or with 2 Spell Stones, Shardfall Garden after 5 missions or with 3 Spell Stones. Older saves get what they have earned as soon as they are loaded, and Free Roam has all of them. The Crystal tree on the SKILLS page makes each family stronger.
+
 | Action | Keyboard | Controller |
 |---|---|---|
 | Third Eye on or off (bullet time) | Tap Caps Lock or T | Tap LB + RB together |
 | Shift through the Veil into the Inner World, or back out | Hold T or Caps Lock for 0.7 s | Hold LB + RB for 0.7 s |
 | Cast the selected power | B | LB + RT together |
 | Keep the Shard Gaze burning (the hero beam) | Hold B after the cast | Hold LB + RT after the cast |
+| Power wheel: every crystal power in a ring, sorted by family, in slow motion | Hold O or the back mouse button, point with the mouse, let go to choose | Hold LB + D-pad left, point with the right stick, let go to choose |
 | Choose a power | [ and ] | Tap D-pad up for the next power |
+| Fusion: mark an enemy with a power, then shoot it with a gun of another element | B, then left mouse | LB + RT, then RT |
+| Overtone: the same with a gun of the same element | B, then left mouse | LB + RT, then RT |
+| Break a crystal prison | Left mouse | RT |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.

@@ -17,7 +17,7 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// The Body, Mind and Shard skill trees (Game.Skills). One skill point per level (Progression.LevelUp calls
+    /// The Body, Mind, Shard and Crystal skill trees (Game.Skills). One skill point per level (Progression.LevelUp calls
     /// OnLevelUp) plus Grant for quest rewards; learn nodes on the SKILLS page, reset them at a Resonance Shrine for
     /// Lumen. Results go into SkillMods together with Forge upgrades, brews and guild perks (RecomputeNow), and the
     /// signature skills that change how you play (Second Wind, Momentum, Ghost Step, Shard Echo and the rest) run here.

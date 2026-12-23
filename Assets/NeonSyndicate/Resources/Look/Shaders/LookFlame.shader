@@ -49,16 +49,19 @@ Shader "NeonSyndicate/Look Flame"
             half4 Frag(V i) : SV_Target
             {
                 float2 q = i.uv.xy * 2.0 - 1.0;
-                float age = saturate(i.uv.z), own = i.uv.w, r2 = dot(q, q);
+                float age = saturate(i.uv.z), own = i.uv.w;
+                // Fire stands upright and narrows to a tongue at the top; smoke and dust stay round.
+                float taper = q.x * (1.0 + _Hot * 0.75 * saturate(q.y * 0.5 + 0.5));
+                float r2 = taper * taper + q.y * q.y;
                 clip(1.0 - r2);
                 float s0, c0;
                 sincos(own * 6.283 + age * (own - 0.5) * 2.0, s0, c0);
-                float2 w = float2(q.x * c0 - q.y * s0, q.x * s0 + q.y * c0);
+                float2 w = lerp(float2(q.x * c0 - q.y * s0, q.x * s0 + q.y * c0), float2(q.x * 1.25, q.y * 0.55 - age * 1.5), _Hot);
                 float4 a = LookN(float3(w * 0.21 + own * 3.7, age * 0.22 + own * 5.1));
                 float4 b = LookN(float3(w * 0.55 + a.rg * 0.10 + own * 9.3, age * 0.45 + own * 2.3));
                 float rough = a.r * 0.62 + b.r * 0.42 + b.b * 0.18;
                 float body = 1.0 - r2;
-                float dens = saturate((body * 1.25 + rough * 0.95 - 0.28 - age * lerp(0.55, 0.85, _Hot)) * lerp(1.7, 2.3, _Hot)) * smoothstep(0.0, 0.25, body);
+                float dens = saturate((body * 1.25 + rough * lerp(0.95, 1.35, _Hot) - lerp(0.28, 0.62, _Hot) - age * lerp(0.55, 0.80, _Hot)) * lerp(1.7, 1.45, _Hot)) * smoothstep(0.0, lerp(0.25, 0.7, _Hot), body);
                 float dist = length(GetCameraPositionWS() - i.ws);
                 float gap = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(i.pos)), _ZBufferParams) - i.pos.w;
                 float alpha = dens * saturate(i.c.a * _BaseColor.a) * saturate(gap / _Soft) * saturate((dist - 0.25) / 1.1);
@@ -78,7 +81,9 @@ Shader "NeonSyndicate/Look Flame"
                 float3 soot = float3(0.045, 0.040, 0.038) * (light + 0.25);
                 float3 col = lerp(smoke, soot + fire, _Hot);
                 col = LookFog(col, i.ws, i.fog);
-                return half4(col * alpha, alpha);
+                // Fire is light, not cloth: only its soot covers what is behind it.
+                float cover = alpha * lerp(1.0, 0.22 + 0.5 * saturate(1.0 - heat * 2.2), _Hot);
+                return half4(col * alpha, cover);
             }
             ENDHLSL
         }

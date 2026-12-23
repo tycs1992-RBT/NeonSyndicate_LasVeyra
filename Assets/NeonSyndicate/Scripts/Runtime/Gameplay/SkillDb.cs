@@ -2,12 +2,14 @@ using System.Collections.Generic;
 
 namespace NeonSyndicate
 {
-    /// <summary>The three skill trees.</summary>
+    /// <summary>The four skill trees.</summary>
     public enum SkillTreeId
     {
         Body = 0,
         Mind = 1,
-        Shard = 2
+        Shard = 2,
+        /// <summary>One lane for each crystal family (CrystalTree).</summary>
+        Crystal = 3
     }
 
     /// <summary>One change a skill makes per rank: add an amount to a stat, or multiply it.</summary>
@@ -48,7 +50,8 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// Every skill node. Ids are stable: saves store them. 30 nodes per tree in six tiers of five lanes.
+    /// Every skill node. Ids are stable: saves store them. 30 nodes per tree in six tiers of five lanes; the fourth tree,
+    /// Crystal, has 20 in five tiers of four lanes and comes from CrystalTree.
     /// Body: melee, stamina, health, dodge and mobility, guard and parry. Mind: guns, crits, stealth against creatures and
     /// loot, economy, driving. Shard: crystal powers, energy, the Veil, elements, damage to creatures.
     /// </summary>
@@ -114,6 +117,7 @@ namespace NeonSyndicate
             {
                 case SkillTreeId.Body: return "Body";
                 case SkillTreeId.Mind: return "Mind";
+                case SkillTreeId.Crystal: return "Crystal";
                 default: return "Shard";
             }
         }
@@ -124,6 +128,7 @@ namespace NeonSyndicate
             {
                 case SkillTreeId.Body: return "Melee, stamina, health, dodging and the guard.";
                 case SkillTreeId.Mind: return "Guns, critical hits, stealth, loot, money and driving.";
+                case SkillTreeId.Crystal: return "Ember, Storm, Void and Glass: a lane for each.";
                 default: return "Crystal powers, energy, the Veil, elements and creature hunting.";
             }
         }
@@ -272,6 +277,7 @@ namespace NeonSyndicate
                 N("shard_elemental_mastery", S, 5, 3, "Elemental Mastery", 1, 3, "+10% chance for your weapon's element to trigger on a hit.", Req(PrismaticInfusion), Add(SkillStat.ElementProc, 0.1f)),
                 N("shard_beastbane", S, 5, 4, "Beastbane", 1, 3, "+8% damage to creatures.", Req("shard_titan_slayer"), Add(SkillStat.CreatureDamage, 0.08f))
             };
+            CrystalTree.AddTo(l);
             return l.ToArray();
         }
     }
