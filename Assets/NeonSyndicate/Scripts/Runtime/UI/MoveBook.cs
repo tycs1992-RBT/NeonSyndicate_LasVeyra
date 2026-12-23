@@ -148,13 +148,14 @@ namespace NeonSyndicate
             }
             if (_card == null)
             {
-                if (_queue.Count == 0 || now < _nextAt || Game.State != GameState.Playing) return;
+                if (_queue.Count == 0 || now < _nextAt || Game.State != GameState.Playing || !CalmHud.CardMay()) return;
                 _card = _queue[0];
                 _queue.RemoveAt(0);
                 _cardAt = now;
             }
+            CalmFade.Set(CalmHud.CardAlpha(ref _cardAt));
             float t = now - _cardAt, a = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((CardSeconds - t) / 0.35f);
-            Rect r = new Rect(w - 40f - 430f + (1f - Mathf.Clamp01(t / 0.25f)) * 40f, h * 0.56f, 430f, 132f);
+            Rect r = new Rect(w - 40f - 430f + (1f - Mathf.Clamp01(t / 0.25f)) * 40f, CalmHud.CardTop(h), 430f, 132f);
             UIKit.Rect(r, new Color(0.02f, 0.03f, 0.05f, 0.82f * a));
             UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(0.62f, 0.36f, 1f, a));
             UIKit.Text(new Rect(r.x + 18f, r.y + 8f, r.width - 28f, 20f), "NEW MOVE", 15, new Color(0.75f, 0.62f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);

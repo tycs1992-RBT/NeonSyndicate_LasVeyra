@@ -1047,7 +1047,8 @@ namespace NeonSyndicate.Tests
         private static readonly string[] GarageSaveFields =
         {
             "Version:Int32", "NextUid:Int32", "PersonalUid:Int32", "Chassis:List<ChassisRecord>", "FusionUnlocked:Boolean", "Forms:List<String>",
-            "Profile:String", "UnlockedTrims:List<String>", "Meters:List<FormMeterSave>", "FusionCooldown:Single"
+            "Profile:String", "UnlockedTrims:List<String>", "Meters:List<FormMeterSave>", "FusionCooldown:Single",
+            "Rides:List<RideRecord>", "NextRide:Int32", "Notes:List<PhoneNote>", "BestTrick:Int32", "BestTrickName:String", "Tricks:List<String>"
         };
 
         private static readonly string[] ChassisRecordFields =

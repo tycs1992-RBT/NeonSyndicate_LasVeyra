@@ -40,7 +40,7 @@ namespace NeonSyndicate
             float x = panel.x + 14f, y = panel.y + 8f, tw = w - 24f;
             string title;
             if (engaged) title = FusionIds.Title(_machine.Form).ToUpperInvariant() + "   " + CompanionName();
-            else if (personal) title = "YOUR CHASSIS #" + v.ChassisUid + (comp != null ? "   " + CompanionName() : "");
+            else if (personal) title = "YOUR RIDE" + (comp != null ? "   " + CompanionName() : "");
             else title = inBay ? "JAX'S BAY" : "FUSION";
             UIKit.Text(new Rect(x, y, tw, 24f), title, 20, accent, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 28f;

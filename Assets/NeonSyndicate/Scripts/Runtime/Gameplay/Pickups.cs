@@ -30,8 +30,9 @@ namespace NeonSyndicate
             _phase += Time.deltaTime;
             if (Visual != null)
             {
-                Visual.localRotation = Quaternion.Euler(0f, _phase * 110f, 0f);
-                Visual.localPosition = new Vector3(0f, 0.55f + Mathf.Sin(_phase * 2.4f) * 0.08f, 0f);
+                bool look = LookMats.On;
+                Visual.localRotation = Quaternion.Euler(0f, _phase * (look ? LookPropsRules.Turning : 110f), 0f);
+                Visual.localPosition = new Vector3(0f, look ? LookPropsRules.PickupHeight(_phase) : 0.55f + Mathf.Sin(_phase * 2.4f) * 0.08f, 0f);
             }
             if (Glow != null && Game.Cam != null)
             {
@@ -134,6 +135,11 @@ namespace NeonSyndicate
         {
             Pickup p = Create(pos, PickupKind.Cash, true);
             p.Amount = amount;
+            if (LookProps.Pick(p))
+            {
+                AddGlow(p, Color.white);
+                return p;
+            }
             Shapes.Box("Cash", p.Visual, Vector3.zero, new Vector3(0.32f, 0.12f, 0.16f), Mats.Solid(new Color(0.2f, 0.6f, 0.25f), 0.3f), false);
             Shapes.Box("Band", p.Visual, Vector3.zero, new Vector3(0.06f, 0.13f, 0.17f), Mats.Solid(new Color(0.9f, 0.9f, 0.85f), 0.3f), false);
             AddGlow(p, new Color(0.3f, 1f, 0.4f, 0.7f));
@@ -144,6 +150,11 @@ namespace NeonSyndicate
         {
             Pickup p = Create(pos, PickupKind.Health, dropped);
             p.Amount = 60;
+            if (LookProps.Pick(p))
+            {
+                AddGlow(p, Color.white);
+                return p;
+            }
             Material red = Mats.Emissive(new Color(0.95f, 0.1f, 0.1f), 0.8f);
             Shapes.Box("Cross A", p.Visual, Vector3.zero, new Vector3(0.42f, 0.14f, 0.14f), red, false);
             Shapes.Box("Cross B", p.Visual, Vector3.zero, new Vector3(0.14f, 0.42f, 0.14f), red, false);
@@ -155,6 +166,11 @@ namespace NeonSyndicate
         {
             Pickup p = Create(pos, PickupKind.Armor, dropped);
             p.Amount = 50;
+            if (LookProps.Pick(p))
+            {
+                AddGlow(p, Color.white);
+                return p;
+            }
             Shapes.Box("Vest", p.Visual, Vector3.zero, new Vector3(0.4f, 0.48f, 0.16f), Mats.Solid(new Color(0.1f, 0.25f, 0.6f), 0.35f), false);
             Shapes.Box("Plate", p.Visual, new Vector3(0f, 0.04f, 0.09f), new Vector3(0.3f, 0.3f, 0.03f), Mats.Metal, false);
             AddGlow(p, new Color(0.3f, 0.55f, 1f, 0.7f));
@@ -178,6 +194,8 @@ namespace NeonSyndicate
 
         private static void AddGlow(Pickup p, Color c)
         {
+            // With the look: a pool of light on the ground and a glint, nothing at eye height that could cover an enemy.
+            if (LookProps.Shimmer(p.transform, LookPropsRules.PickupLight(p.Kind), 0.78f, 1.05f)) return;
             // A soft halo: with the new look's bloom the full strength covered the enemies standing behind it.
             bool look = LookMats.On;
             if (look) c.a *= 0.16f;

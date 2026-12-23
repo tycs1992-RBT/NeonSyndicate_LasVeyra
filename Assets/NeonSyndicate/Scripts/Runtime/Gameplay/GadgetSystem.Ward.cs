@@ -129,7 +129,7 @@ namespace NeonSyndicate
             string how = slot >= 0
                 ? "It is in gadget slot " + (slot + 1) + ": hold " + KeyLabel(slot) + " to raise it, let go to keep it up for its duration."
                 : "Put it in a gadget slot in the pause menu's GADGETS tab, then hold that slot's key to raise it.";
-            Game.Hud.Banner("STARTER WARD", "Lattice Shield (Buckler). " + how + " Watch its capacity bar; it breaks and recovers on its cooldown.", GadgetRules.Get(WardRules04E.BucklerId).Color, 6f);
+            Game.Hud.Banner("YOUR FIRST WARD", "Lattice Shield. " + how + " It breaks when its bar is empty and comes back after a while.", GadgetRules.Get(WardRules04E.BucklerId).Color, 6f);
             GadgetSounds.Play2D(GadgetSounds.Clip.ShieldUp, 0.55f, 1.1f);
         }
 

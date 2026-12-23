@@ -287,6 +287,7 @@ namespace NeonSyndicate
             Shapes.Ball("Bow", spin.transform, new Vector3(0f, 0.18f, 0f), new Vector3(0.22f, 0.22f, 0.06f), m, false);
             Shapes.Box("Blade", spin.transform, new Vector3(0f, -0.08f, 0f), new Vector3(0.05f, 0.34f, 0.05f), m, false);
             Shapes.Box("Bit", spin.transform, new Vector3(0.06f, -0.2f, 0f), new Vector3(0.1f, 0.06f, 0.05f), m, false);
+            LookProps.Key(spin.transform);
             GameObject beam = Shapes.MeshObject("Beam", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(gold.r, gold.g, gold.b, 0.35f)) }, go.transform, false);
             beam.transform.localPosition = new Vector3(0f, 1.2f, 0f);
             beam.transform.localScale = new Vector3(0.12f, 2.4f, 0.12f);
@@ -332,7 +333,7 @@ namespace NeonSyndicate
                 KeyDrop k = _keyDrops[i];
                 k.Life -= dt;
                 if (k.Go == null || k.Life <= 0f) RemoveKeyDrop(k);
-                else if (k.Spin != null) k.Spin.localRotation = Quaternion.Euler(0f, Time.time * 120f, 0f);
+                else if (k.Spin != null) k.Spin.localRotation = Quaternion.Euler(0f, Time.time * (LookMats.On ? LookPropsRules.Turning : 120f), 0f);
             }
         }
 

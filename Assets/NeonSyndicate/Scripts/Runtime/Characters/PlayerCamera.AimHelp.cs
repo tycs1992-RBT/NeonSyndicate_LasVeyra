@@ -68,7 +68,7 @@ namespace NeonSyndicate
             if (_snapTime > 0f && aiming && stick < 0.65f)
             {
                 _snapTime -= dt;
-                float k = MathUtil.Damp(level == AimHelpLevel.Strong ? 22f : 13f, dt);
+                float k = MathUtil.Damp(AimHelpRules.SnapSpeed(level), dt);
                 Yaw = Mathf.LerpAngle(Yaw, yaw, k);
                 Pitch = Mathf.Clamp(Mathf.Lerp(Pitch, pitch, k), -70f, 78f);
             }

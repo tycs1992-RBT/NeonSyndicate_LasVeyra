@@ -54,6 +54,23 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>
+        /// Draws candidates until one has free ground for both crews and the neutral spot between them. False when a dozen
+        /// draws found none: the street is too full, and the caller asks again later.
+        /// </summary>
+        private bool PickRoomy04F(out Vector3 pos)
+        {
+            pos = Vector3.zero;
+            for (int tries = 0; tries < 12 && _cands.Count > 0; tries++)
+            {
+                int i = _rng.Range(0, _cands.Count);
+                pos = QuestWorld.Ground(_cands[i]);
+                if (EventKinds.CityHasRoom04F(pos)) return true;
+                _cands.RemoveAt(i);
+            }
+            return false;
+        }
+
         /// <summary>The observation court never sits on a named quest giver, shop entrance or populated doorstep.</summary>
         private static bool CrystalPlacementSafe04F(Vector3 candidate)
         {

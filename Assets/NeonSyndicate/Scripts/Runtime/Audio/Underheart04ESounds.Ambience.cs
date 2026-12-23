@@ -166,7 +166,7 @@ namespace NeonSyndicate
                 _music[1].PlayScheduled(start);
                 _musicPlaying = true;
             }
-            float mv = Settings.MusicVolume;
+            float mv = Settings.MusicVolume * VoicePlayer.MusicShare;
             if (_music[0] != null) _music[0].volume = _musicLevel * 0.55f * mv;
             if (_music[1] != null) _music[1].volume = _driveLevel * 0.5f * mv;
         }

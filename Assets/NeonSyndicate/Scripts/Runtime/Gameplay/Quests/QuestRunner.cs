@@ -93,7 +93,7 @@ namespace NeonSyndicate
             if (!QuestPlaces.Resolve(L, at, ox, oz, Giver, Last, HasLast, Game.PlayerPosition, Salt + Step * 31 + Phase * 7, out p)) p = HasLast ? Last : Giver;
             Last = p;
             HasLast = true;
-            return QuestWorld.Ground(p);
+            return QuestStand.Near(QuestWorld.Ground(p));
         }
 
         /// <summary>Resolves a second place (To) without changing "Previous" (exact for 04E place tokens).</summary>
@@ -102,7 +102,7 @@ namespace NeonSyndicate
             Vector3 p;
             if (CampaignRules04E.IsPlaceToken(at)) return ExactPoint(at, ox, oz);
             if (!QuestPlaces.Resolve(L, at, ox, oz, Giver, Last, HasLast, Game.PlayerPosition, Salt + Step * 37 + 5, out p)) p = HasLast ? Last : Giver;
-            return QuestWorld.Ground(p);
+            return QuestStand.Near(QuestWorld.Ground(p));
         }
 
         /// <summary>A token's exact point (with an offset, a short probe finds the floor there). A miss falls back to the last place and warns.</summary>

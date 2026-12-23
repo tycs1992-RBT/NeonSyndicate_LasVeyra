@@ -33,13 +33,15 @@ namespace NeonSyndicate
             if(layout==null || !layout.Frontier04OG || WorldBounds.IsUnderground(Game.PlayerPosition))return;
             if(_frontierMapLayout04OG!=layout)
             {_frontierMapLayout04OG=layout;_frontierMapPlaces04OG=FrontierLandmarks04OG.Build(layout);}
-            Rect panel=new Rect(12,54,336,260);UIKit.Rect(panel,new Color(.015f,.025f,.04f,.92f));
-            UIKit.Text(new Rect(24,62,308,26),"CRYSTAL FRONTIER TRAILS",18,UIKit.Gold,TextAnchor.UpperLeft,FontStyle.Bold);
+            // Below the legend of the map (the legend ends at 346).
+            const float top=360;if(context.Local.height<top+262)return;
+            Rect panel=new Rect(12,top,336,260);UIKit.Rect(panel,new Color(.015f,.025f,.04f,.92f));
+            UIKit.Text(new Rect(24,top+8,308,26),"CRYSTAL FRONTIER TRAILS",18,UIKit.Gold,TextAnchor.UpperLeft,FontStyle.Bold);
             for(int index=0;index<_frontierMapPlaces04OG.Length;index++)
             {
                 FrontierLandmark04OG place=_frontierMapPlaces04OG[index];bool amethyst=place.Id.StartsWith("oath-");
                 Color tint=amethyst?new Color(.76f,.56f,1f):new Color(.30f,.90f,.84f);
-                Rect button=new Rect(20,96+index*37,320,33);
+                Rect button=new Rect(20,top+42+index*37,320,33);
                 if(UIKit.Button(button,"      "+place.Name,false,16) && Game.Gps!=null)
                     Game.Gps.SetLead(place.Position,place.Name,"frontier04og/"+place.Id);
                 GuidanceGlyphs04E.Draw(context.Area.position,new Vector2(button.x+16,button.center.y),place.Shape,tint,15);
@@ -47,7 +49,7 @@ namespace NeonSyndicate
                 if(context.Local.Contains(at))
                     GuidanceGlyphs04E.Draw(context.Area.position,at,place.Shape,tint,20);
             }
-            UIKit.Text(new Rect(24,286,308,22),"Active quests and waypoints keep priority.",13,Color.white,TextAnchor.UpperLeft,FontStyle.Normal);
+            UIKit.Text(new Rect(24,top+232,308,22),"Active quests and waypoints keep priority.",13,Color.white,TextAnchor.UpperLeft,FontStyle.Normal);
             if(context.Clicked && panel.Contains(context.Mouse))context.ClickUsed=true;
             if(Event.current.type==EventType.MouseDown && panel.Contains(Event.current.mousePosition))Event.current.Use();
         }

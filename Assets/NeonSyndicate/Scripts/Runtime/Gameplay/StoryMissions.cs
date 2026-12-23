@@ -921,6 +921,7 @@ namespace NeonSyndicate
             yield return StopCourier(c, courier, getaway);
             Vector3 drivePos = DrivePlace(c, courier, market);
             GameObject drive = Shapes.Box("Data Drive", null, PedManager.Ground(drivePos) + Vector3.up * 0.4f, new Vector3(0.3f, 0.08f, 0.2f), Mats.Emissive(new Color(1f, 0.3f, 0.3f), 2f), false);
+            LookProps.Drive(drive.transform, new Color(1f, 0.3f, 0.3f));
             c.Objects.Add(drive);
             yield return c.GoTo(PedManager.Ground(drivePos), 2.2f, "Grab the data drive.", true);
             Object.Destroy(drive);
@@ -1256,6 +1257,7 @@ namespace NeonSyndicate
             Shapes.Cyl("Mast", go.transform, new Vector3(0f, 4.5f, 0f), new Vector3(0.12f, 2.8f, 0.12f), Mats.Metal, false);
             Shapes.Box("Dish", go.transform, new Vector3(0f, 6.6f, 0f), new Vector3(1.2f, 0.1f, 0.1f), Mats.Metal, false);
             Shapes.Box("Light", go.transform, new Vector3(0f, 7.5f, 0f), new Vector3(0.2f, 0.2f, 0.2f), Mats.Emissive(new Color(1f, 0.1f, 0.1f), 3f), false);
+            LookProps.Mast(go.transform);
             BoxCollider col = go.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, 1.8f, 0f);
             col.size = new Vector3(1.4f, 3.6f, 1f);
@@ -1271,6 +1273,7 @@ namespace NeonSyndicate
             if (Health > 0f) return;
             if (Game.Explosions != null) Game.Explosions.Explode(transform.position + Vector3.up, 5f, 80f, info.Source, ExplosionKind.Barrel);
             foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mats.Solid(new Color(0.06f, 0.06f, 0.06f), 0.1f);
+            LookProps.Burnt(gameObject);
             transform.localRotation = Quaternion.Euler(Random.Range(-15f, 15f), 0f, Random.Range(-25f, 25f));
         }
     }

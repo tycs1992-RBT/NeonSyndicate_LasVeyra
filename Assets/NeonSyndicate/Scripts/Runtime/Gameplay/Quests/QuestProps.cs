@@ -33,7 +33,7 @@ namespace NeonSyndicate
                 Vector3 lp = Bob.localPosition;
                 lp.y = _baseY + Mathf.Sin(_t * 2.1f + BobPhase) * 0.12f;
                 Bob.localPosition = lp;
-                Bob.localRotation = Quaternion.Euler(0f, _t * 70f + BobPhase * 40f, 0f);
+                Bob.localRotation = Quaternion.Euler(0f, _t * (LookMats.On ? LookPropsRules.Turning : 70f) + BobPhase * 40f, 0f);
             }
             if (Glow != null && Glow.enabled && Flame != null) Glow.intensity = 2.2f + Mathf.Sin(_t * 13f + BobPhase) * 0.35f + Mathf.Sin(_t * 7.3f) * 0.25f;
         }
@@ -260,6 +260,7 @@ namespace NeonSyndicate
                     Shapes.Box("Stencil", t, new Vector3(0f, 0.55f, -0.41f), new Vector3(0.5f, 0.2f, 0.02f), glow, false);
                     break;
             }
+            LookProps.Dress(p, kind, accent);
             return p;
         }
 

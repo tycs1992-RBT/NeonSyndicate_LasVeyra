@@ -63,7 +63,7 @@ namespace NeonSyndicate
             for (int i = 0; i < n; i++)
             {
                 string id = sockets[i];
-                Rect r = StrainIconRect(w, h, i, n);
+                Rect r = CalmHud.On ? CalmHud.StrainIcon(i) : StrainIconRect(w, h, i, n);
                 if (string.IsNullOrEmpty(id)) { UIKit.Frame(r, new Color(1f, 1f, 1f, 0.25f), 2f); continue; }
                 Color c = KeepLook.Glow(StrainRules.FamilyOf(id));
                 float flare = Mathf.Clamp01((_iconFlare[i] - Time.unscaledTime) / 0.6f);

@@ -107,6 +107,7 @@ namespace NeonSyndicate
             string title = kind == ForgeStation.Shrine ? "SHRINE FORGE" : (kind == ForgeStation.Outpost ? "FROST WARDENS' FORGE" : "DANTE ROOK'S FORGE");
             Interactable it = Interactable.Create("Forge " + name, spot, scale >= 1f ? 2.2f : 1.6f, "Press E to use " + name, () => UseStation(kind, title), _root);
             it.Condition = () => !CombatDirector.InCombat && (Game.Wanted == null || Game.Wanted.Stars == 0);
+            it.Blocked = ClosedBecause.Trouble;
             it.DynamicPrompt = () => PromptFor(kind, name);
             if (indoorPoi != null) BindIndoorForgeUse04C(indoorPoi, it);
             if (!string.IsNullOrEmpty(blipLabel))

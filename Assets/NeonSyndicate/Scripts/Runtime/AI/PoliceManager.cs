@@ -56,7 +56,7 @@ namespace NeonSyndicate
                 _incidentSpent04F = 0;
                 _spawnTimer = Mathf.Max(PoliceResponseRules.InitialDelay(Settings.Difficulty), _quietUntil04F - Time.time);
                 if (!StoryPursuit04F && Game.Hud != null)
-                    Game.Hud.Subtitle("Crystal Wardens", "Local incident. Lower your focus for surrender, or break sight and leave the search area. Reinforcements are finite.", 6f);
+                    Game.Hud.Subtitle("Crystal Wardens", "Put your gun away and stand still to give up, or get out of sight and leave the area.", 6f);
             }
             if (!StoryPursuit04F && Time.time - _incidentStart04F >= CityCombatRules04F.IncidentSeconds)
             {

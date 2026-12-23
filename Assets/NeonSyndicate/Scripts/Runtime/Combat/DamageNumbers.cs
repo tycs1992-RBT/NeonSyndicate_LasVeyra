@@ -104,12 +104,12 @@ namespace NeonSyndicate
                 DamageNumberEntry e = _book[i];
                 Vector3 sp = cam.WorldToScreenPoint(e.World + Vector3.up * DamageNumberBook.Rise(e));
                 if (sp.z <= 0.1f) continue;
-                Vector2 g = new Vector2(sp.x / k + e.Lane * 26f, (Screen.height - sp.y) / k);
+                Vector2 g = new Vector2(sp.x / k + e.Lane * 26f * Settings.HitNumberSize, (Screen.height - sp.y) / k);
                 if (g.x < -80f || g.x > w + 80f || g.y < -40f || g.y > h + 40f) continue;
                 float a = DamageNumberBook.Alpha(e);
                 Color c = ColorOf(e.Kind, e.Element);
                 // H8S: the size carries the burst pop and the killing blow; the text is cached in the book (no string per frame).
-                int size = DamageNumberBook.DrawSize(e);
+                int size = SeeingRules.NumberSize(DamageNumberBook.DrawSize(e), Settings.HitNumberSize);
                 UIKit.Text(new Rect(g.x - 120f, g.y - size, 240f, size * 2f), e.Text ?? "", size, new Color(c.r, c.g, c.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             }
         }

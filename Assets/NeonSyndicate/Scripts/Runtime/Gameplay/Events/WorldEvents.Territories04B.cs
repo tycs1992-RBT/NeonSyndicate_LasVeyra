@@ -25,6 +25,20 @@ namespace NeonSyndicate
         public bool TerritoryEventActive { get { return TerritoryActivityRunning; } }
         public bool AnyEventActive { get { return CountRunning() > 0; } }
 
+        /// <summary>
+        /// True while the player is in the middle of an event: taken on, and close by. An event elsewhere on the map ends by
+        /// itself when a quest begins, so it must not keep anybody from starting one.
+        /// </summary>
+        public bool PlayerInEvent
+        {
+            get
+            {
+                foreach (EventInstance e in _active)
+                    if (!e.Done && e.Engaged && MathUtil.FlatDistance(e.FocusPos, Game.PlayerPosition) < 90f) return true;
+                return false;
+            }
+        }
+
         public float TerritoryCooldown(string eventId, string siteId)
         {
             float seconds;

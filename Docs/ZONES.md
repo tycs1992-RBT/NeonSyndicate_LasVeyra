@@ -24,6 +24,8 @@ Use `MissionManager.SitePos("FrostLake", fallback)` and friends, or `MissionMana
 
 **Pure queries** (no engine calls, safe anywhere): `CityLayout.FrostDepth`, `IsFrostline`, `FrostAmount`, `SnowCover`, `IsSnowGround`, `IsOnFrozenLake`, `FrostLakeShore`, `MountainSnow`. Layout lists: `PineSpots`, `SnowRockSpots`, `IceCrystalSpots`, `SnowDriftSpots`, `FrostFloraSpots`, `IcePillars`, `BrazierSpots`, `Mountains`, `Mesas`, `WardenOutpost`.
 
+**Small places** (`OutlandFrost`, planned by `OutlandPlanner`): the Frozen Caravan (a strongbox), the Lantern Cave (walk in, warm fire, a chest), the Rimewatch (a tower of 12 m with outside stairs, a view and a chest), the Warm Well (standing in it heals), the Fallen Courier (a hold to pry open). Two rest camps, Pinehollow and Lakewatch, stand there too. They keep clear of roads, the lake, the outpost, Titan Hollow and the named wild places.
+
 ## The Inner World (the Veil)
 
 **Shifting.** The Veil opens together with the Third Eye (`Abilities.ThirdEyeUnlocked`, also `InnerWorld.Unlocked`). A tap of the Third Eye input is bullet time exactly as before (it is decided on release); holding it for 0.7 s shifts through the Veil instead and never also starts bullet time. A ring of dots around the screen centre fills while you hold.

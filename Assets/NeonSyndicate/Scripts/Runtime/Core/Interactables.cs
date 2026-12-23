@@ -20,6 +20,8 @@ namespace NeonSyndicate
         public bool AutoTrigger;
         public Func<bool> Condition;
         public Func<string> DynamicPrompt;
+        /// <summary>Why the prompt cannot be used right now, in a few words, or "" when that is nobody's business. Shown while the player stands in reach.</summary>
+        public Func<string> Blocked;
         public Action Use;
         public float HeightTolerance = 2.5f;
         /// <summary>
@@ -48,13 +50,35 @@ namespace NeonSyndicate
             All.Remove(this);
         }
 
-        public bool Available(Vector3 playerPos, bool inVehicle)
+        private bool InReach(Vector3 playerPos, bool inVehicle)
         {
             if (!isActiveAndEnabled) return false;
             if (inVehicle && !InVehicle) return false;
             if (!inVehicle && !OnFoot) return false;
             if (Mathf.Abs(playerPos.y - transform.position.y) > HeightTolerance) return false;
-            if (MathUtil.FlatSqrDistance(playerPos, transform.position) > Radius * Radius) return false;
+            return MathUtil.FlatSqrDistance(playerPos, transform.position) <= Radius * Radius;
+        }
+
+        /// <summary>The reason a place in reach gives for being closed right now, or "" (only places that know one answer).</summary>
+        public static string ReasonNear(Vector3 pos, bool inVehicle)
+        {
+            for (int i = 0; i < All.Count; i++)
+            {
+                Interactable it = All[i];
+                if (it == null || it.Blocked == null || !it.InReach(pos, inVehicle)) continue;
+                try
+                {
+                    string why = it.Blocked();
+                    if (!string.IsNullOrEmpty(why)) return why;
+                }
+                catch (Exception e) { Log.Exception("Interactable reason " + it.name, e); it.Blocked = null; }
+            }
+            return "";
+        }
+
+        public bool Available(Vector3 playerPos, bool inVehicle)
+        {
+            if (!InReach(playerPos, inVehicle)) return false;
             if (Condition != null)
             {
                 try { if (!Condition()) return false; }

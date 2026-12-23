@@ -24,7 +24,7 @@ namespace NeonSyndicate
         private bool _kitClaimed;
         private float _nextPlace;
         private float _refillAt = -999f;
-        private string _last = "Melee restores charge. Heat and travel energy are separate.";
+        private string _last = "";
         private float _messageAt;
         public float Charge { get { return _charge.Value; } }
         public bool ReducedEffects { get; private set; }
@@ -47,7 +47,7 @@ namespace NeonSyndicate
             ResonanceSystem.ResetChains04N();
             _charge.Restore(MaxCharge); _kitClaimed = false; ReducedEffects = false;
             _refillAt = -999f; _messageAt = 0f;
-            _last = "Melee restores charge. Heat and travel energy are separate.";
+            _last = "";
         }
         public void Capture(SaveData d)
         {
@@ -75,7 +75,7 @@ namespace NeonSyndicate
             inv.Give(WeaponId.CrystalMaul, 0); inv.Give(WeaponId.VectorSidearm, 0);
             _kitClaimed = true;
             inv.Select(WeaponId.VoltKatana);
-            Tell("Blade kit calibrated. Mouse wheel / D-pad switches blades and focus. COMBAT equips starters.");
+            Tell("Your blades are ready. Mouse wheel or D-pad changes the weapon.");
         }
         public void EarnChain04N(float amount){_charge.CreditChain04N(amount);}
         public bool CanSpend(float amount) { return _charge.CanSpend(amount); }
@@ -86,7 +86,7 @@ namespace NeonSyndicate
             ResonanceSystem.ChainHit04N(victim,info,damage,hostileBefore);
             float gain = _charge.Earn(victim.GetInstanceID(), Time.time, hostileBefore, WeaponController.CrystalProtected(victim), damage,
                 info.Type == DamageType.Melee, (info.Flags & DamageFlags.Riposte) != 0, killed);
-            if (gain > 0f) Tell("+" + Mathf.RoundToInt(gain) + " RESONANCE  " + (killed ? "Victory" : "Blade contact"));
+            if (gain > 0f) Tell("+" + Mathf.RoundToInt(gain) + " Resonance" + (killed ? "  Victory" : ""));
         }
         private void Tell(string text)
         {
@@ -112,7 +112,7 @@ namespace NeonSyndicate
             _refillAt = Time.unscaledTime;
             _charge.Refill();
             GrantStarterKit();
-            Tell("RESONANCE FULL 100/100. Heat cools independently.");
+            Tell("Resonance is full.");
             CrystalSounds.PlayChargeReady(CrystalBehavior.Shardwake, found.transform.position);
             return true;
         }
@@ -162,7 +162,7 @@ namespace NeonSyndicate
             string status = Charge < 4f ? "LOW: MELEE FILLS IT" : Mathf.CeilToInt(Charge) + "/100";
             UIKit.Text(new Rect(r.x + 8f, r.y + 3f, r.width - 16f, 23f), "RESONANCE  " + status, 15, Charge < 4f ? UIKit.Gold : Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Bar(new Rect(r.x + 8f, r.y + 31f, r.width - 16f, 8f), Charge / MaxCharge, UIKit.Cyan, Color.black);
-            string tip = Time.unscaledTime - _messageAt < 4f ? _last : "Blade contact restores charge. Reload vents heat.";
+            string tip = Time.unscaledTime - _messageAt < 4f ? _last : "Blade hits fill it. Reloading cools a hot gun.";
             UIKit.Text(new Rect(r.x + 8f, r.y + 46f, r.width - 16f, 32f), tip, 13, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             return 90f;
         }

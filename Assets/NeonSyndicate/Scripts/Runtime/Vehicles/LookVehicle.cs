@@ -19,7 +19,11 @@ namespace NeonSyndicate
         private static readonly Dictionary<string, Mesh> Hulls = new Dictionary<string, Mesh>();
         private static readonly int[] CarSubs = { 0, 1, 2, 3, 4, 5, -1 };
 
-        public static void ResetStatics() { Hulls.Clear(); }
+        public static void ResetStatics()
+        {
+            Hulls.Clear();
+            LookFleet.ResetStatics();
+        }
 
         private static Model ModelOf(BodyStyle s)
         {

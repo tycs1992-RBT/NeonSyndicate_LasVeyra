@@ -264,6 +264,7 @@ namespace NeonSyndicate
 
         public static Color KindColor(LootChestKind k)
         {
+            if (MarkColors.On) return MarkColors.Chest(k);
             switch (k)
             {
                 case LootChestKind.Sealed: return new Color(1f, 0.62f, 0.18f);

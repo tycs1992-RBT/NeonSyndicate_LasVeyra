@@ -11,7 +11,7 @@ namespace NeonSyndicate
         private bool _livingSelected,_livingLast;
         private int _livingSourceRefused,_livingNativeRefused,_livingHouses,_livingProps;
         private string _livingReason="Living Streets not prepared.";
-        public bool LivingSelected {get{return FantasyProofRulesV1.Selection(_livingSelected,_fantasyPreviewV1,_previewLivingV1,_proofComparisonV1,_proofLegacyV1);}}
+        public bool LivingSelected {get{return !LookMats.On && FantasyProofRulesV1.Selection(_livingSelected,_fantasyPreviewV1,_previewLivingV1,_proofComparisonV1,_proofLegacyV1);}}
         public bool LivingActive {get{return _livingLast;}}
         /// <summary>Explicit owner action, using the existing two switches and their admission checks. Defaults stay OFF.</summary>
         public bool EnableDeliveredLook(out string reason)

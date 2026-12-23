@@ -1168,6 +1168,7 @@ namespace NeonSyndicate
                 if (door == null) continue;
                 foreach (MeshRenderer mr in door.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = burnt;
             }
+            LookFleet.Burn(transform, Parts, mats);
             if (Parts.Headlights != null) Parts.Headlights.sharedMaterial = burnt;
             Transform crystal = transform.Find("Crystal");
             if (crystal != null) crystal.gameObject.SetActive(false);
@@ -1229,6 +1230,7 @@ namespace NeonSyndicate
             Parts.Paint = Mats.CarPaint(c);
             Material[] mats = Parts.BodyRenderer.sharedMaterials;
             mats[0] = Parts.Paint;
+            LookFleet.Repaint(transform, Parts, mats);
             Parts.BodyRenderer.sharedMaterials = mats;
             if (Parts.FarRenderer != null) Parts.FarRenderer.sharedMaterials = mats;
             foreach (Transform door in new[] { Parts.DoorL, Parts.DoorR })

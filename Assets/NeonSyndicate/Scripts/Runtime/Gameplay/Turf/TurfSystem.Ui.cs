@@ -62,11 +62,11 @@ namespace NeonSyndicate
         {
             if (this == null || Book == null) return;
             if (_fight != null) _fight.Draw(W, H);
-            if (_cardFor <= 0f || _cardLand < 0) return;
+            if (_cardFor <= 0f || _cardLand < 0 || !CalmHud.LandMay) return;
             if (Event.current != null && Event.current.type == EventType.Repaint) _cardFor -= Time.unscaledDeltaTime;
             float a = Mathf.Clamp01(_cardFor * 1.5f);
             // Beside the minimap, where the HUD keeps a free place.
-            Rect r = new Rect(384f, HudLayout04E.MinimapTop(H) - 62f, 266f, 54f);
+            Rect r = CalmHud.Land(new Rect(384f, HudLayout04E.MinimapTop(H) - 62f, 266f, 54f));
             UIKit.Rect(r, new Color(0.02f, 0.03f, 0.05f, 0.7f * a));
             UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), new Color(_cardColor.r, _cardColor.g, _cardColor.b, a));
             UIKit.Text(new Rect(r.x + 14f, r.y + 4f, r.width - 20f, 26f), _cardTitle, _cardTitle.Length > 20 ? 16 : 19, new Color(_cardColor.r, _cardColor.g, _cardColor.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);

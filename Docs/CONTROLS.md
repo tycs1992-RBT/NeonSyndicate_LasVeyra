@@ -37,12 +37,12 @@ Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most
 | Gadget in slot 1 (hold to see where it lands, let go to deploy) | Hold 1, let go | Hold D-pad left, let go |
 | Gadget in slot 2 | Hold 2, let go | Hold D-pad right, let go |
 | Choose gadgets, socket gadget mods | Pause menu > GADGETS | Pause menu > GADGETS (LB and RB switch tabs) |
-| Weapon wheel | Hold Tab | (use the D-pad) |
+| Weapon wheel | Hold Tab, point, let go | Hold LB + View (L1 + Create), right stick points, RB (R1) shows the next gun of the slot |
 | Use: shops, doors, payphones, shrines, prompts | E | Y (Triangle) |
 | Get in a vehicle (pulls the driver out) | F | Y (Triangle) |
 | Swap shoulder | C | R3 while aiming |
 | Camera: standard, far, first person, close | V | Hold D-pad up |
-| Gear and inventory | I | Pause menu > GEAR (LB and RB switch tabs) |
+| Gear and inventory | I | LB + Menu (L1 + Options), or Pause > MALIK > GEAR |
 
 Gadgets (turret, homing mine, hover drone, shield, scanner, vapor launcher) run on cooldowns, not crystal energy. While a gadget sits in slot 1 or 2, the number key 1 or 2 uses it instead of picking the melee weapon or the handgun (the mouse wheel, the weapon wheel and keys 3 to 8 still switch weapons). On a controller a quick tap of D-pad left or right still switches weapons; holding it past 0.3 s starts the gadget. Self-cast gadgets (drone, handheld shield, Ripple scanner) work the moment you let go. Full guide: `Docs/GADGETS.md`.
 
@@ -167,7 +167,7 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Cast the selected power | B | LB + RT together |
 | Keep the Shard Gaze burning (the hero beam) | Hold B after the cast | Hold LB + RT after the cast |
 | Power wheel: every crystal power in a ring, sorted by family, in slow motion | Hold O or the back mouse button, point with the mouse, let go to choose | Hold LB + D-pad left, point with the right stick, let go to choose |
-| Choose a power | [ and ] | Tap D-pad up for the next power |
+| Choose a power: next, the one before | ] and [ | Tap D-pad up for the next power, tap LB + D-pad left for the one before |
 | Fusion: mark an enemy with a power, then shoot it with a gun of another element | B, then left mouse | LB + RT, then RT |
 | Overtone: the same with a gun of the same element | B, then left mouse | LB + RT, then RT |
 | Break a crystal prison | Left mouse | RT |
@@ -214,6 +214,9 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Get off a hover bike (at speed you are thrown off and roll) | F | Y (Triangle) |
 | Lean into turns on a bike | Automatic: just steer | Automatic: just steer |
 | Bring my bike (parked 20 to 40 m away, 30 s cooldown) | P, then Bring my bike | Hold Back/View, then Bring my bike |
+| Put a ride into your garage (blue ring at a garage door) | Tap E in the seat, or E beside it on foot | Tap L3 in the seat |
+| Garage list at the post beside the ring | E | Y (Triangle) |
+| Bike trick: hold in the air, let go to finish the turn | Space + W A S D | RB (R1) or B (Circle) + left stick |
 
 ## Everything else
 
@@ -221,7 +224,16 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 |---|---|---|
 | Map (click to set a GPS waypoint) | M | Back/View (Touchpad) |
 | Phone: contacts, side jobs, camera | P | Hold Back/View |
+| Phone pages (contacts, rides, jobs, messages, camera): choose, open, back | Arrows, Enter, Backspace (or mouse) | D-pad, A (Cross), B (Circle) |
+| Photo mode (phone, Camera): fly, up and down, faster | W A S D, Space and Left Ctrl, Left Shift | Left stick, RT and LT |
+| Photo mode: look, zoom | Mouse, wheel or up and down arrows | Right stick, D-pad up and down |
+| Photo mode: light, picture, hide text, leave | Left and right arrows, Enter or click, Tab, Backspace or Esc | D-pad left and right, A, Y, B |
 | Pause menu: map, brief, gear, skills, factions, stats, settings, controls, save | Esc | Start/Menu (Options) |
+| Pause menu: page of the group | Q and E, or click | LB and RB (L1 and R1) |
+| Pause menu: group (NOW, MALIK, WEAPONS, WORLD, BONDS, SYSTEM) | 1 to 6, or click | LT and RT (L2 and R2) |
+| Map: move, zoom | Arrow keys, Page Up and Page Down (or drag and wheel) | Left stick, right stick |
+| Map: waypoint on or off at the cross | Enter (or click, right click) | A (Cross) |
+| Map: to Malik, next mark, next kind of mark | Home, N, Shift + N | X (Square), Y (Triangle), hold Y |
 | Menu navigation | Mouse | D-pad or left stick, A to confirm, B to go back |
 | Next line of dialogue | Enter | A (Cross) |
 | Skip the rest of a conversation or a whole story scene | Backspace | B (Circle) |
@@ -230,12 +242,14 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Go on from the last part after a failed long mission | Enter | Hold A (Cross) |
 | Go on, start again or leave the running mission | Esc > BRIEF | Menu > BRIEF |
 | Retry a failed mission (within 12 seconds) | Enter | Hold A (Cross) |
-| Quick controls overlay | F1 | |
+| Quick controls overlay: open, next page, close | F1 | LT + View (L2 + Create) |
 | Debug menu | F2 | |
-| Hide the HUD | F3 | |
+| Hide or show the HUD | Tap F3 | |
+| Show the whole HUD for a moment | Hold F3 | Hold View (Create): the phone opens and everything shows |
+| Calm or full screen: only what matters now, or everything all the time | Pause > SETTINGS > General > Screen | The same |
 | Screenshot | F12 | |
 
-Controller settings (Pause > Settings > Combat and controller): look speed, invert Y, aim help (Off, Light, Strong), vibration. On DualSense and DualShock pads the light bar shows your health (violet when healthy, pulsing red when low), turns cyan in Third Eye and flashes red and blue while you are wanted.
+Controller settings (Pause > Settings > Combat and controller): look speed, invert Y, aim help (Off, Light, Normal, Strong), vibration. On DualSense and DualShock pads the light bar shows your health (violet when healthy, pulsing red when low), turns cyan in Third Eye and flashes red and blue while you are wanted.
 
 ## Quests, contracts and world events
 
@@ -245,11 +259,13 @@ No new buttons: guild quests, contract boards and world events use the keys abov
 |---|---|---|
 | Talk to a guild giver (Q on the map), read a contract board (C) | E | Y (Triangle) |
 | Accept or decline a quest (NOT NOW), take a contract, answer a quest choice | Mouse or arrow keys, Enter | D-pad or left stick, A (Cross) |
-| Journal: quests, contracts, recent world events, waypoints | Esc, then the JOURNAL tab | Start, then LB and RB to the JOURNAL tab |
+| Journal: quests, contracts, recent world events, waypoints | Esc, then the JOURNAL page | Start, then the JOURNAL page (LT and RT change the group, LB and RB the page) |
 | Retry a failed quest (within 12 seconds) | Enter | Hold A (Cross) |
 | Talk to people at a road stop, the Strip or the court | E | Y |
 | Push the broken-down truck (stand at its back) | hold E | hold Y |
 | Give the street musician 5 coins | E | Y |
+| At a named wild place: start its task, strike a crystal, dig, give energy, pick up the pack | E | Y (Triangle) |
+| At a camp fire: rest, sleep, travel (Esc or B closes the panel) | E | Y (Triangle) |
 
 World events show a callout at the top of the screen and an E on the map. See Docs/QUESTS_AND_EVENTS.md.
 
@@ -356,7 +372,7 @@ Pause > **PLACES** uses the existing keyboard/controller menu navigation and con
 | Link Strike | Hit an enemy with a power of another crystal than the pet's heart | The same |
 | Fuse with your companion, or separate (on your own bike) | Hold N | Hold LB (L1), hold D-pad down |
 | Fused form ability (glide, brace, arc dash) | U | Hold LB (L1), press D-pad up |
-| Build overview: focus, gear, ward, companion, chassis | K | Pause menu > BUILD (LB and RB switch tabs) |
+| Build overview: focus, gear, ward, companion, chassis | K | LT + Menu (L2 + Options), or Pause > MALIK > BUILD |
 | Talk to a quest giver, use a fitting station, ledger or care station | E | Y (Triangle) |
 | Scroll a long offer or choice card (a scroll bar shows when the text does not fit) | Mouse wheel, or drag the scroll bar | Right stick up or down |
 | Build and loaded-content check | Pause menu > STATUS | Pause menu > STATUS |

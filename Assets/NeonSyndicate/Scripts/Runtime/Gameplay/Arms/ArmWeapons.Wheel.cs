@@ -66,7 +66,7 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.InVehicle || p.IsDead) return;
             if (_wheel) DrawWheel(w, h);
-            else if (Has(ArmKind.Ember)) DrawIcon(h);
+            else if (Has(ArmKind.Ember)) DrawCalmIcon(h);
         }
 
         /// <summary>Right of the map: the sign of the chosen weapon, its cooldown, its button and what it costs.</summary>

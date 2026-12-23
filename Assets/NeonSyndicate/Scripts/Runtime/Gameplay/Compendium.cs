@@ -353,7 +353,7 @@ namespace NeonSyndicate
 
         private void DrawToasts(float W, float H)
         {
-            float y = 210f;
+            float y = CalmHud.OpenToasts(210f, _toasts.Count);
             for (int i = 0; i < _toasts.Count; i++)
             {
                 float a = Mathf.Clamp01(_toastTimes[i] * 1.5f);

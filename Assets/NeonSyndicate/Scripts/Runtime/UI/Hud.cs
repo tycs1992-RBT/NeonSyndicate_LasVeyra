@@ -100,6 +100,7 @@ namespace NeonSyndicate
         public void Subtitle(string speaker, string line, float seconds)
         {
             FootMusic.Speech(seconds);
+            VoicePlayer.Line(speaker, line, seconds);
             if (!Settings.Subtitles && speaker != "Police Scanner") return;
             _subSpeaker = speaker;
             _subLine = line;
@@ -110,15 +111,12 @@ namespace NeonSyndicate
         {
             FootMusic.SpeechEnd();
             _subTime = 0f;
+            VoicePlayer.Quiet();
         }
 
         public void Banner(string title, string sub, Color color, float seconds)
         {
-            _bannerTitle = title;
-            _bannerSub = sub;
-            _bannerColor = color;
-            _bannerTime = seconds;
-            _bannerMax = seconds;
+            CalmBanner(title, sub, color, seconds);
         }
 
         public void BigMessage(string text, string sub, Color color, float seconds)
@@ -232,7 +230,7 @@ namespace NeonSyndicate
                 if (_money[i].Time <= 0f) _money.RemoveAt(i);
             }
             _subTime -= dt;
-            _bannerTime -= dt;
+            if (CalmHud.BannerRuns) _bannerTime -= dt;
             _bigTime -= dt;
             _damageDirTime -= dt;
             _vehicleTime -= dt;
@@ -249,8 +247,8 @@ namespace NeonSyndicate
                 _fpsFrames = 0;
                 _fpsTimer = 0f;
             }
-            if (GInput.Down(Keys.HideHud)) Hidden = !Hidden;
-            if (GInput.Down(Keys.Help) && Game.IsPlaying) _help = !_help;
+            if (CalmHud.HudKeyTapped()) Hidden = !Hidden;
+            if ((GInput.Down(Keys.Help) || Act.HelpChord(_help)) && Game.IsPlaying) TurnHelp();
             if (Game.Player != null && Game.IsPlaying)
             {
                 District d = CityLayout.DistrictAt(Game.PlayerPosition);
@@ -272,12 +270,13 @@ namespace NeonSyndicate
             else _underground = false;
             UpdateWheel();
             UpdateCombatHud(dt);
+            UpdateCalm(dt);
         }
 
         private void UpdateWheel()
         {
             bool canOpen = Game.IsPlaying && Game.Player != null && !Game.Player.IsDead && !GInput.Broken && (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Phone == null || !Game.Phone.IsOpen);
-            bool held = canOpen && GInput.Held(Keys.WeaponWheel);
+            bool held = canOpen && Act.WeaponWheelHeld(WheelOpen);
             if (held && !WheelOpen)
             {
                 WheelOpen = true;
@@ -296,14 +295,14 @@ namespace NeonSyndicate
             if (WheelOpen)
             {
                 Vector2 raw = GInput.RawMouseDelta;
-                _wheelMouse += raw * 8f;
+                _wheelMouse = PadChords.Point(_wheelMouse + raw * 8f, Act.WheelStick, 60f);
                 if (_wheelMouse.magnitude > 60f) _wheelMouse = _wheelMouse.normalized * 60f;
                 if (_wheelMouse.magnitude > 25f)
                 {
                     float ang = Mathf.Atan2(_wheelMouse.x, _wheelMouse.y) * Mathf.Rad2Deg;
                     _wheelSlot = Mathf.RoundToInt(Mathf.Repeat(ang, 360f) / 45f) % 8;
                 }
-                float scroll = GInput.Scroll;
+                float scroll = Act.WheelNext ? 1f : GInput.Scroll;
                 if (Mathf.Abs(scroll) > 0.01f && _wheelSlot >= 0)
                 {
                     // Scroll cycles weapons inside the highlighted slot.
@@ -343,7 +342,7 @@ namespace NeonSyndicate
             UIKit.BeginScaled();
             float W = UIKit.Width, H = UIKit.Height;
             PlayerController p = Game.Player;
-            bool show = !Hidden && p != null && (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Cam == null || !Game.Cam.InCinematic);
+            bool show = !CalmHidden && p != null && (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Cam == null || !Game.Cam.InCinematic);
             if (show && Game.IsPlaying)
             {
                 DrawVignettes(W, H, p);
@@ -357,7 +356,8 @@ namespace NeonSyndicate
                 if (WheelOpen) DrawWheel(W, H, p);
                 if (_help) DrawHelp(W, H);
             }
-            if (!Hidden) DrawMessages(W, H);
+            if (!CalmHidden) DrawMessages(W, H);
+            CalmFade.Set(1f);
             if (Settings.ShowFps) UIKit.Text(new Rect(W - 140f, H - 30f, 130f, 24f), Mathf.RoundToInt(_fps) + " FPS", 18, Color.white, TextAnchor.MiddleRight);
             if (GInput.Broken)
             {
@@ -380,8 +380,8 @@ namespace NeonSyndicate
         {
             float hp = p.Health.Health / Mathf.Max(1f, p.Health.MaxHealth);
             float low = hp < 0.3f ? (0.3f - hp) / 0.3f * (0.6f + Mathf.Sin(Time.unscaledTime * 6f) * 0.25f) : 0f;
-            float a = Mathf.Max(_damageAlpha * 0.8f, low * 0.7f);
-            if (a > 0.01f) UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0.75f, 0f, 0f, a));
+            float a = SeeingRules.RedAlpha(Settings.HitRed, _damageAlpha, low);
+            if (a > 0.01f) DrawRed(new Rect(0f, 0f, W, H), a);
             if (Game.Abilities != null && Game.Abilities.ThirdEyeActive) UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0.2f, 0.9f, 1f, 0.55f));
             DrawVeilVignette(W, H);
             if (WheelOpen) UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.35f));
@@ -392,13 +392,14 @@ namespace NeonSyndicate
                 Vector2 c = new Vector2(W * 0.5f, H * 0.5f);
                 Matrix4x4 m = GUI.matrix;
                 GUIUtility.RotateAroundPivot(ang, c * UIKit.Scale);
-                UIKit.Tex(new Rect(c.x - 40f, c.y - 240f, 80f, 60f), UIKit.Arrow, new Color(1f, 0.1f, 0.1f, Mathf.Clamp01(_damageDirTime)));
+                UIKit.Tex(new Rect(c.x - 40f, c.y - 240f, 80f, 60f), UIKit.Arrow, MarkColors.Enemy(new Color(1f, 0.1f, 0.1f, Mathf.Clamp01(_damageDirTime))));
                 GUI.matrix = m;
             }
         }
 
         private void DrawMinimap(float W, float H, PlayerController p)
         {
+            if (CalmHud.On && DrawCompassCalm(W, H, p)) return;
             float mw = 330f, mh = mw * 336f / 512f;
             float x = 36f, y = H - mh - 70f;
             UIKit.Rect(new Rect(x - 4f, y - 4f, mw + 8f, mh + 8f + 26f), new Color(0f, 0f, 0f, 0.65f));
@@ -443,6 +444,7 @@ namespace NeonSyndicate
 
         private void DrawTopRight(float W, float H, PlayerController p)
         {
+            if (CalmHud.On) { DrawTopRightCalm(W, H, p); return; }
             float x = W - 40f;
             float y = 30f;
             // Wanted level as heat crystals.
@@ -513,7 +515,7 @@ namespace NeonSyndicate
             if (!p.Aiming && !p.AimingDownSights && !p.ShowsCoverAim) return;
             Vector2 c = new Vector2(W * 0.5f, H * 0.5f);
             bool enemy = p.AimTarget != null && (p.AimTarget.IsHostileTo() || (p.AimTarget.Team != null && p.AimTarget.Team.Team == NeonSyndicate.Team.Police));
-            Color col = enemy ? new Color(1f, 0.25f, 0.25f) : (p.AimTarget != null ? new Color(1f, 0.85f, 0.4f) : Color.white);
+            Color col = enemy ? MarkColors.Enemy(new Color(1f, 0.25f, 0.25f)) : (p.AimTarget != null ? MarkColors.Friend(new Color(1f, 0.85f, 0.4f)) : Color.white);
             float spread = !d.IsGun ? 0f : p.ShowsCoverAim ? p.CoverAimSpread : p.Weapons.CurrentSpread(p.AimingDownSights, p.FlatVelocity.magnitude, p.Crouched);
             // The gap is the true edge of the spread at this view angle.
             float gap = 4f + GunFeelRules.ConePixels(spread, H, Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam.fieldOfView : 60f);
@@ -528,7 +530,7 @@ namespace NeonSyndicate
             if (p.AimTarget != null && !p.AimTarget.IsDead && enemy)
             {
                 float hp = p.AimTarget.Health.Health / Mathf.Max(1f, p.AimTarget.Health.MaxHealth);
-                UIKit.Bar(new Rect(c.x - 30f, c.y + 28f, 60f, 5f), hp, new Color(1f, 0.3f, 0.3f), new Color(0f, 0f, 0f, 0.6f));
+                UIKit.Bar(new Rect(c.x - 30f, c.y + 28f, 60f, 5f), hp, MarkColors.Enemy(new Color(1f, 0.3f, 0.3f)), new Color(0f, 0f, 0f, 0.6f));
             }
         }
 
@@ -580,7 +582,7 @@ namespace NeonSyndicate
                     DrawDistrictChip(W, H, a);
             }
             // Radio.
-            if (Game.Radio != null && Game.Radio.ShowTimer > 0f && p.InVehicle && !string.IsNullOrEmpty(Game.Radio.NowPlaying))
+            if (CalmHud.TopFree && Game.Radio != null && Game.Radio.ShowTimer > 0f && p.InVehicle && !string.IsNullOrEmpty(Game.Radio.NowPlaying))
             {
                 float a = Mathf.Clamp01(Game.Radio.ShowTimer);
                 UIKit.Text(new Rect(W * 0.5f - 500f, 30f, 1000f, 70f), Game.Radio.NowPlaying, 24, new Color(1f, 0.85f, 0.4f, a), TextAnchor.UpperCenter, FontStyle.Bold, true, true);
@@ -624,6 +626,7 @@ namespace NeonSyndicate
 
         private void DrawPrompts(float W, float H, PlayerController p)
         {
+            if (CalmHud.On) { DrawPromptsCalm(W, H, p); return; }
             List<string> lines = new List<string>();
             if (p.Focus != null && !p.InVehicle) lines.Add(GInput.Prompt(p.Focus.CurrentPrompt));
             else if (p.EnterCandidate != null && !p.InVehicle && !p.Entering)
@@ -631,6 +634,11 @@ namespace NeonSyndicate
                 Vehicle v = p.EnterCandidate;
                 string verb = v.Driver != null && !v.Driver.IsPlayer ? "carjack the " : "enter the ";
                 lines.Add(GInput.Prompt("Press F to " + verb + v.Def.Name));
+            }
+            else if (!p.InVehicle)
+            {
+                string why = Interactable.ReasonNear(p.transform.position, false);
+                if (why.Length > 0) lines.Add(why);
             }
             int read = 0;
             foreach (Note n in _notes)
@@ -658,7 +666,9 @@ namespace NeonSyndicate
         private void DrawMessages(float W, float H)
         {
             // Big center messages (FLATLINED, CUFFED, MISSION COMPLETE).
-            if (_bigTime > 0f && !string.IsNullOrEmpty(_bigText))
+            CalmFade.Set(CalmHud.BigAlpha);
+            if (CalmHud.On) DrawCalmBig(W, H);
+            else if (_bigTime > 0f && !string.IsNullOrEmpty(_bigText))
             {
                 float a = Mathf.Clamp01(_bigTime * 1.5f);
                 UIKit.Rect(new Rect(0f, H * 0.36f, W, 150f), new Color(0f, 0f, 0f, 0.55f * a));
@@ -666,7 +676,9 @@ namespace NeonSyndicate
                 if (!string.IsNullOrEmpty(_bigSub)) UIKit.Text(new Rect(0f, H * 0.36f + 96f, W, 44f), _bigSub, 30, new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             }
             // Banners (achievements, unique stunts, chapter titles).
-            if (_bannerTime > 0f && !string.IsNullOrEmpty(_bannerTitle))
+            CalmFade.Set(CalmHud.BannerAlpha);
+            if (CalmHud.On) DrawCalmBanner(W, H);
+            else if (_bannerTime > 0f && !string.IsNullOrEmpty(_bannerTitle))
             {
                 float t = _bannerMax - _bannerTime;
                 float a = Mathf.Clamp01(Mathf.Min(t * 3f, _bannerTime * 1.5f));
@@ -674,6 +686,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(0f, y, W, 60f), _bannerTitle, 50, new Color(_bannerColor.r, _bannerColor.g, _bannerColor.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(_bannerSub)) UIKit.Text(new Rect(W * 0.15f, y + 58f, W * 0.7f, 60f), _bannerSub, 26, new Color(1f, 1f, 1f, a), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
             }
+            CalmFade.Set(1f);
             if (!Game.IsPlaying && Game.State != GameState.Wasted && Game.State != GameState.Busted && Game.State != GameState.Cutscene) return;
             // Objective.
             float sy = H - 150f;
@@ -682,19 +695,20 @@ namespace NeonSyndicate
             {
                 string speaker = string.IsNullOrEmpty(_subSpeaker) ? "" : "<color=#ffd24d>" + _subSpeaker + ":</color> ";
                 int font04L = Mathf.RoundToInt(28f * Settings.SubtitleScale04L);
-                float width04L = W * .6f;
+                float width04L = CalmHud.SubtitleWidth(W);
                 float rows04L = Mathf.Ceil((_subLine.Length + (_subSpeaker == null ? 0 : _subSpeaker.Length) + 2f)
                     / Mathf.Max(12f, width04L / (font04L * .56f)));
                 float height04L = Mathf.Clamp((rows04L + .5f) * font04L * 1.3f, 64f, 230f);
-                sy = H - 72f - height04L;
+                sy = H - CalmHud.SaidFloor - height04L;
                 _saidTop = sy - 8f;
-                UIKit.Rect(new Rect(W * .2f - 12f, sy - 8f, width04L + 24f, height04L + 16f), new Color(.015f,.02f,.04f,.88f));
-                UIKit.Text(new Rect(W * .2f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
+                UIKit.Rect(new Rect(W * .5f - width04L * .5f - 12f, sy - 8f, width04L + 24f, height04L + 16f), new Color(.015f,.02f,.04f,.88f));
+                UIKit.Text(new Rect(W * .5f - width04L * .5f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
                 sy -= 48f;
             }
             if (!string.IsNullOrEmpty(_objective))
             {
                 _saidTop = sy - 10f;
+                if (CalmHud.On) { _saidTop = DrawCalmGoal(W, sy); return; }
                 Color oc = Color.Lerp(Color.white, UIKit.Gold, _objectiveFlash);
                 UIKit.Text(new Rect(W * 0.15f, sy - 10f, W * 0.7f, 50f), _objective, 28, oc, TextAnchor.LowerCenter, FontStyle.Bold, true, true);
             }
@@ -731,48 +745,7 @@ namespace NeonSyndicate
             WeaponDef cur = p.Weapons.Current;
             UIKit.Text(new Rect(c.x - 200f, c.y - 40f, 400f, 40f), cur.Name, 30, LootArmory.NameColor(cur, Color.white), TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(c.x - 220f, c.y, 440f, 60f), cur.Blurb, 18, new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
-            UIKit.Text(new Rect(c.x - 300f, c.y + radius + 70f, 600f, 30f), "Move the mouse to pick a slot, scroll to cycle, release Tab to equip", 18, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperCenter);
-        }
-
-        private void DrawHelp(float W, float H)
-        {
-            Rect r = new Rect(W * 0.5f - 560f, H * 0.5f - 500f, 1120f, 1000f);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.86f));
-            UIKit.Text(new Rect(r.x, r.y + 16f, r.width, 40f), "CONTROLS (F1 to close)", 34, UIKit.Gold, TextAnchor.UpperCenter, FontStyle.Bold);
-            string left =
-                "<b>ON FOOT</b>\n" +
-                "WASD  Move      Shift  Sprint      Alt  Walk\n" +
-                "Space  Jump / climb      Ctrl  Crouch\n" +
-                "Mouse  Look      RMB  Aim      LMB  Fire / punch\n" +
-                "R  Reload      G  Quick throw      Tab  Weapon wheel\n" +
-                "Mouse wheel / 1-8  Cycle weapons\n" +
-                "1 / 2  Gadgets (hold to see where it lands, let go to deploy; pad: hold D-pad left / right)\n" +
-                "E  Interact (tap: take a dropped gun, hold: equip it)      F  Enter / carjack vehicle\n" +
-                "C  Swap shoulder      V  Camera view\n" +
-                "X  Take cover (in cover: tap to leave, hold aimed at other cover to dash, Space vaults or climbs it)\n" +
-                "Caps Lock / T  Third Eye (tap: slow motion, hold: shift through the Veil)\n" +
-                "B  Cast power      O (hold)  Power wheel      [ ]  Choose power\n" +
-                "Powers mark foes (a glowing ring): shoot a marked foe for a RESONANCE BURST. Gun hits refill crystal energy.\n\n" +
-                "<b>TRAVEL POWERS</b>\n" +
-                "Ctrl while sprinting  Surge (super speed)      Crouch, then hold and release Space  Super leap\n" +
-                "Hold Space in the air  Glide      Double-tap Space in the air  Fly (Space up, Ctrl down, Shift fast)\n\n" +
-                "<b>DRIVING</b>\n" +
-                "W / S  Throttle / brake / reverse      A / D  Steer\n" +
-                "Space  Handbrake      Shift  Nitro (if fitted)\n" +
-                "E  Horn (tap = siren in emergency vehicles)\n" +
-                "H  Headlights      C  Look behind      V  Camera\n" +
-                ", .  Radio station      /  Radio off\n" +
-                "RMB + LMB  Drive-by with pistols and SMGs\n" +
-                "F  Exit (at speed: bail out)      J  Taxi / vigilante / paramedic jobs\n\n" +
-                "<b>BONDS AND FUSION</b>\n" +
-                "N  Companion: tap follow / wait, hold recall      U  Companion assist      K  Build overview\n" +
-                "On your own bike: hold N to fuse or separate, U for the form ability      Pad: LB + D-pad Down / Up\n\n" +
-                "<b>GENERAL</b>\n" +
-                "M  Map (click to set a waypoint)      P  Phone\n" +
-                "Esc  Pause menu      F2  Debug menu      F3  Hide HUD\n" +
-                "Enter  Next line of dialogue      Backspace  Skip the conversation or scene\n" +
-                "F12  Screenshot      Type cheat codes during play";
-            UIKit.Text(new Rect(r.x + 50f, r.y + 76f, r.width - 100f, r.height - 90f), left, 20, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, false, true);
+            UIKit.Text(new Rect(c.x - 300f, c.y + radius + 70f, 600f, 30f), WheelHint(), 18, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperCenter);
         }
     }
 }

@@ -103,6 +103,7 @@ namespace NeonSyndicate
             if (!taken) GInput.GameplayBlocked = false;
             GameTime.Release(SlowKey);
             Abilities a = Game.Abilities;
+            if (choose && a != null && Act.PowerTap(Time.unscaledTime - _openAt)) _hot = PadChords.PowerBefore(a.Unlocked, a.Selected);
             if (!choose || a == null || _hot < 0 || _hot >= a.Unlocked.Length) return;
             if (!a.Unlocked[_hot])
             {

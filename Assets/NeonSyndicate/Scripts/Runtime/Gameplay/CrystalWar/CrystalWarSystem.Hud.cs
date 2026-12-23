@@ -29,7 +29,9 @@ namespace NeonSyndicate
         {
             if (Book == null) return;
             DrawStrainFlash(W, H);
+            CalmHud.Part(CalmBlock.Strains);
             DrawStrainIcons(W, H);
+            CalmHud.Part(CalmBlock.World);
             string id = Book.ActiveSiege ?? Book.ActiveAttack ?? _presentAt;
             KeepStatus s = id != null ? Book.Status(id) : null;
             KeepView v = id != null ? View(id) : null;
@@ -134,7 +136,7 @@ namespace NeonSyndicate
             UIKit.Rect(r, UIKit.Panel);
             UIKit.Frame(r, new Color(UIKit.Pink.r, UIKit.Pink.g, UIKit.Pink.b, 0.6f), 2f);
             string when = hours >= 1f ? Mathf.FloorToInt(hours) + " h " + Mathf.FloorToInt((hours % 1f) * 60f).ToString("00") + " m" : Mathf.CeilToInt(hours * 60f) + " m";
-            UIKit.Text(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), "COUNTERATTACK ON " + TitleOf(id).ToUpperInvariant() + " IN " + when + " (in-game). Pause > WAR marks it on the GPS.",
+            UIKit.Text(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), "COUNTERATTACK ON " + TitleOf(id).ToUpperInvariant() + " IN " + when + ". Pause > WAR shows the way.",
                        16, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
         }
     }

@@ -66,7 +66,7 @@ namespace NeonSyndicate
             float rally=e.Age,started=Time.time;bool disrupted=false;
             e.AddProp("Totem",e.Pos,e.Yaw,new Color(.5f,.75f,1f));
             CharacterBase leader=pack[0];
-            if(Game.Hud!=null)Game.Hud.Notify("The bulwark calls the formation. Strike it to interrupt the rally; the pack still obeys shared attack limits.",5f);
+            if(Game.Hud!=null)Game.Hud.Notify("The bulwark calls the pack together. Hit it to stop the call.",5f);
             while(!e.Done && e.Age-rally<2.25f)
             {
                 if(LivingEcology04M.RallyInterrupted(leader!=null && !leader.IsDead,leader!=null && leader.Health!=null?leader.Health.LastDamageTime:-1f,started)){disrupted=true;break;}
@@ -76,7 +76,7 @@ namespace NeonSyndicate
             if(e.Done)yield break;
             if(disrupted)
             {
-                if(Game.Hud!=null)Game.Hud.Notify("Rally broken. The followers hesitate for three seconds.",3f);
+                if(Game.Hud!=null)Game.Hud.Notify("The call is broken. The pack is shaken for a moment.",3f);
                 float hesitation=e.Age+3f;
                 while(!e.Done && e.Age<hesitation)yield return null;
             }
@@ -98,7 +98,7 @@ namespace NeonSyndicate
                 if(!supported04N && cantor!=null && !cantor.IsDead && cantor.Ready && cantor.Health.Health<cantor.Health.MaxHealth*.5f && !cantor.IsStaggered)
                 {
                     if(!supportStarted04N && (formation==null || formation.CanBegin(1)) && cantor.RoleCry())
-                    {supportStarted04N=true;if(Game.Hud!=null)Game.Hud.Notify("The Cantor calls a mending chord. Interrupt its tell before it lands.",3);}
+                    {supportStarted04N=true;if(Game.Hud!=null)Game.Hud.Notify("The Cantor begins to heal its pack. Hit it to stop that.",3);}
                     else if(supportStarted04N && cantor.CurrentAttackName=="Cantor: mending chord" && cantor.AttackPhase==1)
                     {
                         supported04N=true;int aided=0;

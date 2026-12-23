@@ -82,6 +82,7 @@ namespace NeonSyndicate
             Shapes.Box("Lid Rim", lid.transform, new Vector3(0f, 0.02f, d * 0.5f), new Vector3(w + 0.02f, 0.05f, d + 0.02f), k == LootChestKind.Sealed ? Mats.Solid(new Color(0.72f, 0.52f, 0.22f), 0.6f) : Mats.Metal, false);
             if (k == LootChestKind.Common) Shapes.Ball("Core", t, new Vector3(0f, h + 0.06f, 0f), new Vector3(0.22f, 0.16f, 0.22f), seam, false);
             c.Lid = lid.transform;
+            LookProps.Chest(t, c.Lid, c.Seal, k, glow);
             // Halo on the ground and a soft column of light: findable from across a park.
             GameObject halo = new GameObject("Halo");
             halo.transform.SetParent(t, false);

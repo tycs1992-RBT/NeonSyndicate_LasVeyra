@@ -62,7 +62,7 @@ namespace NeonSyndicate
         {
             bool hasDriver = Driver != null && !IsDestroyed;
             float throttle = hasDriver && EngineRunning ? Mathf.Clamp(Throttle, -1f, 1f) : 0f;
-            bool handbrake = !hasDriver || Handbrake;
+            bool handbrake = !hasDriver || (Handbrake && !TrickGrace);
             // 04E fusion and tune handling (all 1 on an ordinary bike).
             FusedHandling fh = FusionHandling.Drive > 0f ? FusionHandling : FusedHandling.None;
             if (_fusionImpulseQueued)
@@ -218,7 +218,7 @@ namespace NeonSyndicate
                 AirTime += dt;
                 Body.AddForce(-vel * speed * drag);
                 // In the air the nose drifts back toward level; throttle pitches and steering yaws a little.
-                float control = hasDriver && AirTime > 0.15f ? 1f : 0f;
+                float control = hasDriver && AirTime > 0.15f && !Tricking ? 1f : 0f;
                 float pitchRate = Vector3.Dot(Body.angularVelocity, transform.right);
                 Body.AddTorque(transform.right * (transform.forward.y * 4f - pitchRate * 2.5f + control * Throttle * 2.2f) * Body.inertiaTensor.x);
                 Body.AddTorque(Vector3.up * (control * SteerInput * 1.5f * fh.AirSteer - Vector3.Dot(Body.angularVelocity, Vector3.up) * 0.8f) * Body.inertiaTensor.y);
@@ -294,6 +294,7 @@ namespace NeonSyndicate
             _lean = PlayerDriving ? BikeMath.StepPlayerLean(_lean, IsDestroyed ? 0f : _leanTarget, dt) :
                 BikeMath.StepLean(_lean, IsDestroyed ? 0f : _leanTarget, dt);
             Parts.LeanRoot.localRotation = Quaternion.Euler(0f, 0f, -_lean);
+            TrickVisual(dt);
 
             // Pods ride the suspension; the front one vectors with the steering and both tip with speed.
             if (_podBase == null)
@@ -323,7 +324,7 @@ namespace NeonSyndicate
             // Seats sit on the Seat anchors but stay upright (no roll): the animator leans the body by RideLean.
             if (Parts.Seats != null && Parts.SeatAnchors != null)
                 for (int i = 0; i < Parts.Seats.Length && i < Parts.SeatAnchors.Length; i++)
-                    if (Parts.Seats[i] != null && Parts.SeatAnchors[i] != null) Parts.Seats[i].SetPositionAndRotation(Parts.SeatAnchors[i].position, transform.rotation);
+                    if (Parts.Seats[i] != null && Parts.SeatAnchors[i] != null) Parts.Seats[i].SetPositionAndRotation(Parts.SeatAnchors[i].position, SeatTurn());
 
             for (int i = 0; i < Occupants.Length; i++) if (Occupants[i] != null) ApplyRidePose(Occupants[i], i);
         }
@@ -335,6 +336,7 @@ namespace NeonSyndicate
             c.Anim.Ride = RidePose.Bike;
             c.Anim.RideRoot = Parts.RideRoots != null && seat >= 0 && seat < Parts.RideRoots.Length ? Parts.RideRoots[seat] : Parts.LeanRoot;
             c.Anim.RideLean = _lean;
+            c.Anim.RideTurned = TrickShown;
             c.Anim.SitWeight = 1f;
             // The player's steering pose comes from the controls (PlayerController); AI riders mirror the bars.
             if (!c.IsPlayer) c.Anim.Steer = seat == 0 ? Mathf.Clamp(_steer / Mathf.Max(1f, Def.SteerAngle * 0.5f), -1f, 1f) : 0f;
@@ -346,6 +348,7 @@ namespace NeonSyndicate
             c.Anim.Ride = RidePose.None;
             c.Anim.RideRoot = null;
             c.Anim.RideLean = 0f;
+            c.Anim.RideTurned = false;
         }
 
         private void OnBikeOccupantChanged(int seat, CharacterBase previous, CharacterBase now)

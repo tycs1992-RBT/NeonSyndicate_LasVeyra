@@ -220,6 +220,7 @@ namespace NeonSyndicate
             }
             s.Meters = meters;
             s.FusionCooldown = Mathf.Clamp(float.IsNaN(s.FusionCooldown) ? 0f : s.FusionCooldown, 0f, FusionRules.CooldownAfterRecovery);
+            RideRules.Normalize(s, name => VehicleDb.Find(name) != null);
             return s;
         }
 

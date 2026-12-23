@@ -93,6 +93,7 @@ namespace NeonSyndicate
             Health = 0f;
             if (Game.Explosions != null) Game.Explosions.Explode(transform.position + Vector3.up, 4f, 40f, info.Source, ExplosionKind.Barrel);
             foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mats.Solid(new Color(0.06f, 0.06f, 0.06f), 0.1f);
+            LookProps.Burnt(gameObject);
             foreach (Light l in GetComponentsInChildren<Light>()) l.enabled = false;
         }
     }

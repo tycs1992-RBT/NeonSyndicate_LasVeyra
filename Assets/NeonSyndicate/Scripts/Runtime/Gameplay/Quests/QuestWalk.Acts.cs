@@ -120,7 +120,11 @@ namespace NeonSyndicate
             // Both go on together, twenty meters at a time.
             Vector3 to = run.PlaceTo(s.To, s.ToOffsetX, s.ToOffsetZ);
             Vector3 way = MathUtil.Flat(to - here);
-            Put(way.magnitude <= 21f ? to : here + way.normalized * 20f, false);
+            Vector3 next = way.magnitude <= 21f ? to : here + way.normalized * 20f;
+            // The canal has bridges for people on foot: the walk goes on at the other bank.
+            for (int hop = 0; hop < 8 && Mathf.Abs(next.z - CityLayout.CanalZ) < CityLayout.CanalBandHalf + 3f; hop++) next += way.normalized * 8f;
+            next.y = Mathf.Max(here.y, to.y);
+            Put(next, false);
             ctx.CatchUp(ally, 3.5f);
         }
 
@@ -128,9 +132,9 @@ namespace NeonSyndicate
         {
             if (Press(age, "Mission interact")) return;
             StepInfo now = ctx.Now;
-            if (now.Kind != StepKind.GoTo) return;
-            Stay(now.Pos, false, 20f);
-            Beat(run, now.Pos, 60f, age);
+            // Once the quarry is out, the step has no walking target any more: fight from where he stands.
+            if (now.Kind == StepKind.GoTo) Stay(now.Pos, false, 20f);
+            Beat(run, Game.PlayerPosition, 60f, age);
         }
 
         private void CloseRift(MissionContext ctx, QuestRun run, float age)
@@ -252,7 +256,7 @@ namespace NeonSyndicate
             if (!it.Available(p.transform.position, false) || age > 3f)
             {
                 Vector3 spot;
-                if (!Beside(at, it.Radius, true, out spot))
+                if (!Beside(at, it.Radius, true, out spot, it.transform))
                 {
                     if (Beside(at, it.Radius, false, out spot)) Note("the prompt \"" + it.CurrentPrompt + "\" at " + Place(at) + " is behind or inside stone, it can be pressed only through it");
                     else Note("nobody can stand beside the prompt \"" + it.CurrentPrompt + "\" at " + Place(at));
@@ -273,8 +277,9 @@ namespace NeonSyndicate
         /// A free place to stand within reach of a point, half way out first, then nearer, then at the edge; with openLine only
         /// where nothing stands between. False (and the point itself) when there is none.
         /// </summary>
-        private static bool Beside(Vector3 at, float reach, bool openLine, out Vector3 spot)
+        private static bool Beside(Vector3 at, float reach, bool openLine, out Vector3 spot, Transform prompt = null)
         {
+            RaycastHit wall;
             for (int ring = 0; ring < 3; ring++)
                 for (int i = 0; i < 12; i++)
                 {
@@ -283,7 +288,7 @@ namespace NeonSyndicate
                     RaycastHit hit;
                     if (!Physics.Raycast(c + Vector3.up * (slope + 0.1f), Vector3.down, out hit, slope * 2f + 0.2f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
                     if (Physics.CheckCapsule(hit.point + Vector3.up * 0.45f, hit.point + Vector3.up * 1.5f, 0.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
-                    if (openLine && Physics.Linecast(hit.point + Vector3.up * 1.25f, at + Vector3.up * 0.7f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                    if (openLine && Physics.Linecast(hit.point + Vector3.up * 1.25f, at + Vector3.up * 0.7f, out wall, Layers.WorldMask, QueryTriggerInteraction.Ignore) && !Itself(wall.collider, prompt, at)) continue;
                     // A hollow inside a stone is no place a player can walk to.
                     if (!openLine && Boxed(hit.point)) continue;
                     spot = hit.point + Vector3.up * 0.03f;
@@ -291,6 +296,14 @@ namespace NeonSyndicate
                 }
             spot = at + Vector3.up * 0.05f;
             return false;
+        }
+
+        /// <summary>True when the thing in the way is the object of the prompt itself (a lamp, a chest, an anvil).</summary>
+        private static bool Itself(Collider c, Transform prompt, Vector3 at)
+        {
+            if (prompt != null && (c.transform.IsChildOf(prompt) || prompt.IsChildOf(c.transform))) return true;
+            Vector3 s = c.bounds.size;
+            return Mathf.Max(s.x, s.z) < 3.2f && MathUtil.FlatDistance(c.bounds.center, at) < 1.2f;
         }
 
         /// <summary>
@@ -324,7 +337,8 @@ namespace NeonSyndicate
         private void Beat(QuestRun run, Vector3 at, float radius, float age)
         {
             // Peaceful creatures of the quest fall only in the steps that ask for it (a hunt, a named kill).
-            bool all = _step != null && (_step.Type == "Kill" || _step.Type == "Boss" || _step.Type == "Hunt");
+            // Shades and stalkers hide between their attacks: after a while the walk strikes them all the same.
+            bool all = _step != null && (_step.Type == "Kill" || _step.Type == "Boss" || _step.Type == "Hunt" || age > 14f);
             for (int i = run.Creatures.Count - 1; i >= 0; i--)
                 if (i < run.Creatures.Count && (all || BondSystem.IsHostileTarget(run.Creatures[i]))) Strike(run, run.Creatures[i], age);
             List<CharacterBase> foes = LootCombat.FoesAround(at, radius, Game.Player.gameObject);
@@ -341,7 +355,8 @@ namespace NeonSyndicate
             IDamageFilter guard = c.Health.Filter;
             if (age > 6f) c.Health.Filter = null;
             c.Health.Kill(Game.Player.gameObject, DamageType.Bullet);
-            c.Health.Filter = guard;
+            // The blow may have taken it out of the world at once.
+            if (c != null && c.Health != null) c.Health.Filter = guard;
         }
     }
 }

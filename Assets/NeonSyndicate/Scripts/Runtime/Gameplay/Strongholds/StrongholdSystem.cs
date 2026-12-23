@@ -130,12 +130,12 @@ namespace NeonSyndicate
             if(view.Definition.home)
             {
                 if(Book.ClaimHome())
-                {RefreshSnapshots();Rebuild(view);Note("Hearthspire is yours. Pause > STRONGHOLDS to customize six sockets. R markers are optional rival raids.",8f);}
+                {RefreshSnapshots();Rebuild(view);Note("Hearthspire is yours. Build on it in Pause > STRONGHOLDS. The R marks on the map are rival forts.",8f);}
                 else
                 {
                     int echoes=Book.Infuse();
                     if(echoes>0){RefreshSnapshots();Rebuild(view);Note("Echoes infused. Core tier "+Book.Tier+". Flight +"+(Book.Resonance*4)+"%, climb +"+(Book.Resonance*3)+"%. Save your progress.",7f);}
-                    else Note("Core tier "+Book.Tier+". Open Pause > STRONGHOLDS while near this core to change modules and banners.",6f);
+                    else Note("Core level "+Book.Tier+". Stay near it and open Pause > STRONGHOLDS to build and to change its banners.",6f);
                 }
             }
             else Note(CorePrompt(view),5f);

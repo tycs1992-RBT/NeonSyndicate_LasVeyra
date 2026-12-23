@@ -28,8 +28,9 @@ namespace NeonSyndicate
             { reason = "FANTASY WORLD COULD NOT LOAD: return to Title first. Your current story session was kept."; return FantasyRefusedV1(reason); }
             if (Game.State != GameState.Title && ((Game.Cam != null && Game.Cam.InCinematic) || (Game.Missions != null && Game.Missions.Active != null) || (Game.Quests != null && Game.Quests.Running != null) || CombatDirector.InCombat || (Game.Wanted != null && Game.Wanted.Stars > 0)))
             { reason = "FANTASY WORLD COULD NOT LOAD: finish the current scene, quest, combat or pursuit first. Its original controls were kept."; return FantasyRefusedV1(reason); }
+            // The stamp only matters for a review of the older preview art. The new look needs none and never refuses.
             FantasyBuildStampV1 stamp = FantasyProofV1.BuildStamp;
-            if (!GitRefReader04E.IsSha(stamp.gitCommit) || !string.IsNullOrEmpty(stamp.problem))
+            if (!LookMats.On && (!GitRefReader04E.IsSha(stamp.gitCommit) || !string.IsNullOrEmpty(stamp.problem)))
             { reason = "FANTASY WORLD COULD NOT LOAD: this project has no verified checkout stamp. Stop Play and choose Acceptance > Verify Fantasy World."; return FantasyRefusedV1(reason); }
             EndFantasySessionV1();
             EndComparison();
@@ -98,6 +99,12 @@ namespace NeonSyndicate
                 _fantasyPendingV1 = false;
                 if (Game.Layout == null || Game.Layout.Revision04O != OneGameH8S.World || Game.Root == null || !Game.Root.FreeRoam || HeartFR01 == null)
                 { FantasyRefusedV1("FANTASY WORLD COULD NOT LOAD: the expected revision-10 Free Roam district is unavailable."); return; }
+                if (LookMats.On)
+                {
+                    // The new look is the fantasy world: ordinary Free Roam, nothing of the older preview on top of it.
+                    _fantasyMessageV1 = "";
+                    return;
+                }
                 _fantasyStartedV1 = true;
                 _fantasyHeartV1 = HeartFR01;
                 HeartFR01.BeginFantasyPreviewV1();
@@ -148,7 +155,7 @@ namespace NeonSyndicate
             if (!_fantasyStartedV1 || !_testPage || _fantasyMessageV1.Length == 0) return;
             Rect r = new Rect(w * .15f, 140f, w * .7f, 105f);
             UIKit.Rect(r, UIKit.Panel);
-            UIKit.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, r.height - 20f), _fantasyMessageV1 + "\nF2 > Fantasy proof shows the actual build and refusal details.",
+            UIKit.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, r.height - 20f), _fantasyMessageV1 + "\nF2 > Fantasy proof shows the details.",
                 17, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }
     }

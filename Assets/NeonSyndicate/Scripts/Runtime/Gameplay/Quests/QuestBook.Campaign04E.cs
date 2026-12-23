@@ -487,6 +487,7 @@ namespace NeonSyndicate
                 return rq != null ? "Press E to resume " + rq.Title + " (" + ResumeLabel(rq) + ")" : "";
             };
             _resumeUse.Condition = () => Game.Missions == null || Game.Missions.Active == null;
+            _resumeUse.Blocked = ClosedBecause.Task;
             _resumeBlip = Blip.Add(BlipKind.Activity, null, stand, c, "R", "Resume: " + q.Title, false);
         }
 

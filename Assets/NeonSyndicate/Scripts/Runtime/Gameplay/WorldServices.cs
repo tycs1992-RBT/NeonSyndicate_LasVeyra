@@ -43,6 +43,7 @@ namespace NeonSyndicate
                         Interactable garage = AddDriveIn(poi, "Jax Calder Customs", () => Game.Menus.OpenShop(ShopKind.Garage, poi.Name), new Color(0.95f, 0.85f, 0.25f));
                         // The shop stays shut during missions (deliveries to Jax would otherwise pop it open).
                         garage.Condition = () => Game.Missions == null || Game.Missions.Active == null;
+                        garage.Blocked = ClosedBecause.Task;
                         BindIndoorService04C(poi, garage);
                     }
                         break;

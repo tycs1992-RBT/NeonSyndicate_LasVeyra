@@ -12,6 +12,14 @@ namespace NeonSyndicate
         public List<string> Found = new List<string>();
         /// <summary>True once the reward for finding every place was paid.</summary>
         public bool RewardPaid;
+        /// <summary>Ids of the named places whose task is done, skill point pieces in hand, and whether the big reward was paid (OutlandSystem).</summary>
+        public List<string> Done = new List<string>();
+        public int Pieces;
+        public bool AllDone;
+        /// <summary>Ids of the rest camps and the small Frostline places the player has found, and of those he has emptied.</summary>
+        public List<string> Camps = new List<string>();
+        public List<string> FrostFound = new List<string>();
+        public List<string> FrostTaken = new List<string>();
     }
 
     /// <summary>

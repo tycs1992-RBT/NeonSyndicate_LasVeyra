@@ -85,6 +85,7 @@ namespace NeonSyndicate
             glow.transform.localPosition = new Vector3(-0.75f * s, 0.9f * s, 0.15f * s);
             glow.transform.localScale = Vector3.one * 0.9f * s;
             glow.AddComponent<Billboard>();
+            LookProps.Anvil(t, s);
             BoxCollider bc = root.AddComponent<BoxCollider>();
             bc.center = new Vector3(-0.2f * s, 0.45f * s, 0.05f * s);
             bc.size = new Vector3(1.5f, 0.9f, 0.6f) * s;
@@ -105,6 +106,7 @@ namespace NeonSyndicate
             Spinner spin = root.AddComponent<Spinner>();
             spin.Target = crystal.transform;
             spin.Speed = 35f;
+            LookProps.Listener(t, crystal.transform);
             return t;
         }
 
@@ -120,6 +122,7 @@ namespace NeonSyndicate
             Shapes.Cyl("Post", t, new Vector3(0f, 1.1f, 0f), new Vector3(0.1f, 2.2f, 0.1f), Mats.DarkMetal, true);
             Shapes.Box("Cross H", t, new Vector3(0f, 2.35f, 0f), new Vector3(0.6f, 0.2f, 0.06f), green, false);
             Shapes.Box("Cross V", t, new Vector3(0f, 2.35f, 0f), new Vector3(0.2f, 0.6f, 0.06f), green, false);
+            LookProps.Menders(t);
             return t;
         }
     }

@@ -479,6 +479,7 @@ namespace NeonSyndicate
             }
             Interactable it = Interactable.Create(name + " contact", spot, 1.8f, prompt, use, _root);
             it.Condition = () => !CombatDirector.InCombat && (Game.Wanted == null || Game.Wanted.Stars == 0);
+            it.Blocked = ClosedBecause.Trouble;
         }
 
         private void UseMenders()

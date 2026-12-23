@@ -602,7 +602,7 @@ namespace NeonSyndicate
             if (p == null || p.IsDead || cam == null || Npc == null || Npc.IsDead) return;
             if (MathUtil.FlatDistance(p.transform.position, Npc.transform.position) > 140f) return;
             float now = Time.time;
-            float cx = w * 0.5f, by = h - 214f;
+            float cx = w * 0.5f, by = CalmHud.TellTop(h - 214f);
             bool telling = _beat == Beat04D.Telegraph || (_beat == Beat04D.Active && (_move == BossMove04D.ForemanOrb || _move == BossMove04D.QueenBeams));
             if (telling)
             {

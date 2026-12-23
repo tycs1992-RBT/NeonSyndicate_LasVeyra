@@ -34,6 +34,11 @@ namespace NeonSyndicate
             Step("Step sounds", () => Add<StepSounds>(systems, "Step sounds").Init());
             Step("Blow sounds", () => Add<BlowSounds>(systems, "Blow sounds").Init());
             Step("Town sounds", () => Add<TownSounds>(systems, "Town sounds").Init());
+            Step("Garage doors", () => Add<GarageDoors>(systems, "Garage doors").Init());
+            Step("Bike tricks", () => Add<BikeTricks>(systems, "Bike tricks").Init());
+            Step("Outer lands", () => Add<OutlandSystem>(systems, "Outer lands").Init());
+            Step("Voices", () => Add<VoicePlayer>(systems, "Voices").Init());
+            Step("Avenues", () => Add<Avenues>(systems, "Avenues").Init(layout));
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -68,6 +73,15 @@ namespace NeonSyndicate
             BlowSounds.ResetStatics();
             TownSounds.ResetStatics();
             QuestWalk.ResetStatics();
+            MenuDebug.ResetStatics();
+            GarageDoors.ResetStatics();
+            BikeTricks.ResetStatics();
+            PhoneNews.ResetStatics();
+            OutlandSystem.ResetStatics();
+            CalmHud.ResetStatics();
+            VoicePlayer.ResetStatics();
+            Avenues.ResetStatics();
+            LookProps.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

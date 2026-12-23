@@ -38,6 +38,7 @@ namespace NeonSyndicate
             GameObject ring = Shapes.MeshObject("Ring", GadgetModels.Ring, new[] { Mats.Marker(new Color(Gold.r, Gold.g, Gold.b, 0.6f)) }, spin.transform, false);
             ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             ring.transform.localScale = new Vector3(0.42f, 1f, 0.42f);
+            LookProps.Emblem(spin.transform, WardBlue);
             BuildFixtureAnim a = root.AddComponent<BuildFixtureAnim>();
             a.Spin = spin.transform;
             a.SpinSpeed = 32f;
@@ -73,6 +74,7 @@ namespace NeonSyndicate
             a.Spin = crystal.transform;
             a.SpinSpeed = 45f;
             a.Lamp = lamp.GetComponent<Renderer>();
+            LookProps.Ledger(t, crystal.transform, lamp.transform);
             a.LampMaterial = lampMat;
             return root;
         }
@@ -107,6 +109,7 @@ namespace NeonSyndicate
                 BuildTrophy(i, g.transform);
                 trophies[i] = g;
             }
+            LookProps.Trophies(t, trophies);
             return root;
         }
 

@@ -199,7 +199,7 @@ namespace NeonSyndicate
             if (Game.Wanted != null && Game.Wanted.Stars > 0) return "resolve the pursuit first";
             bool encounter = (Game.Territories != null && Game.Territories.HasActiveEncounter)
                 || (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null)
-                || (Game.Events != null && Game.Events.AnyEventActive);
+                || (Game.Events != null && Game.Events.PlayerInEvent);
             if (encounter) return "finish the active encounter first";
             return "";
         }

@@ -91,12 +91,11 @@ namespace NeonSyndicate
         public static void DrawTitleOffer(float w, float h)
         {
             if (_instance == null || w < 960f) return;
-            Rect r = new Rect(w * 0.5f + 220f, h * 0.43f, Mathf.Min(500f, w * 0.28f), 290f);
+            Rect r = new Rect(w * 0.5f + 220f, h * 0.43f, Mathf.Min(500f, w * 0.28f), 236f);
             UIKit.Rect(r, UIKit.Panel);
-            UIKit.Text(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 32f), "JUST WANT TO PLAY AROUND?", 23, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 32f), "WHERE TO START", 23, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 18f, r.y + 56f, r.width - 36f, 160f),
-                "PLAY FANTASY WORLD puts you straight into the open city with every travel power and no story. Is this your first time? Take New Game: the story shows you everything step by step.", 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
-            if (UIKit.Button(new Rect(r.x + 18f, r.yMax - 56f, r.width - 36f, 40f), "PLAY FANTASY WORLD", false, 16)) { string reason; PlayFantasyWorld(out reason); }
+                "First time here? Take New Game: the story shows you everything step by step.\n\nJust want to play around? Free Roam puts you straight into the open city with every travel power and no story.", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if(_instance._route.Length>0)UIKit.Text(new Rect(r.x,r.yMax+8f,r.width,126f),_instance._route,16,UIKit.Gold,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
         }
 

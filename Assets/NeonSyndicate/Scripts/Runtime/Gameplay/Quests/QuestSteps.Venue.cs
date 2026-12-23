@@ -11,7 +11,8 @@ namespace NeonSyndicate
             if (!QuietSignal04C.ValidAction(s.VenueId, s.ActionId)) throw new System.InvalidOperationException("Unknown venue action.");
             r.CurrentVenue = s.VenueId;
             r.CurrentAction = s.ActionId;
-            r.C.Objective(Obj(s, "Visit " + s.VenueId + " and use the marked station."));
+            string task = Obj(s, "Visit " + s.VenueId + " and use the marked station.");
+            r.C.Objective(task);
             Blip blip = null;
             WorldMarker marker = null;
             bool wasInside = false;
@@ -29,6 +30,10 @@ namespace NeonSyndicate
                         refresh = 0.35f;
                         Vector3 target;
                         bool inside = Game.Inhabited.IsInsideVenue(s.VenueId);
+                        // A station that cannot be used says why instead of showing no prompt at all.
+                        string why = inside ? InhabitedCitySystem.ChapterBlock() : "";
+                        string text = why.Length > 0 ? why : task;
+                        if (r.C.ObjectiveText != text) r.C.Objective(text);
                         if (!Game.Inhabited.TryGetActionTarget(s.VenueId, s.ActionId, out target))
                             throw new System.InvalidOperationException("The required venue could not load. The chapter can be restarted when it is available.");
                         else

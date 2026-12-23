@@ -81,7 +81,7 @@ namespace NeonSyndicate
             }
             AudioClip wanted = _want >= 0 ? _clips[_want] : null;
             bool other = _source.clip != wanted;
-            float goal = wanted != null && !other ? Settings.MusicVolume * 0.75f : 0f;
+            float goal = wanted != null && !other ? Settings.MusicVolume * 0.75f * VoicePlayer.MusicShare : 0f;
             _source.volume = Mathf.MoveTowards(_source.volume, goal, Mathf.Min(Time.unscaledDeltaTime, 0.05f) / _fade);
             if (other && _source.volume <= 0.001f)
             {

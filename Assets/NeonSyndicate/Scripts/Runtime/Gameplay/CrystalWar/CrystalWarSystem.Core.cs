@@ -114,6 +114,13 @@ namespace NeonSyndicate
                 return Book != null && Book.PendingEchoes.Count == 0 && Game.Strongholds != null && Game.Strongholds.CrystalWarHomeFree && CorePriceInHand();
             };
             _corePrompt.DynamicPrompt = delegate { return "Raise the Resonator's core to level " + (CoreLevel + 1) + " (" + CorePriceText() + ")"; };
+            // Money or crystals are missing: say what the next level costs.
+            _corePrompt.Blocked = delegate
+            {
+                if (Book == null || Book.PendingEchoes.Count > 0 || Game.Strongholds == null || !Game.Strongholds.CrystalWarHomeFree || CorePriceInHand()) return "";
+                string price = CorePriceText();
+                return price.Length > 0 ? "The core's next level costs " + price : "";
+            };
         }
 
         /// <summary>The next level's price as one line, for example "$1,500, 4 Ember Crystal, 2 Regulator Cog".</summary>

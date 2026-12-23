@@ -12,6 +12,9 @@ namespace NeonSyndicate
         public bool LookBody;
         /// <summary>The thin far body of a Blender hull (null for the others).</summary>
         public MeshRenderer FarRenderer;
+        /// <summary>The thinnest body of a large vehicle, for the far distance (null for the others), and what it carries.</summary>
+        public MeshRenderer ThinRenderer;
+        public FleetLoad Load;
         public MeshFilter BodyFilter;
         public MeshRenderer BodyRenderer;
         public Transform[] Wheels = new Transform[4];
@@ -128,7 +131,10 @@ namespace NeonSyndicate
 
             if (d.Body == BodyStyle.BoxTruck || d.Body == BodyStyle.Bus)
             {
-                BuildHeavy(b, d, p, root, L, W, H, c, r, zr, zf, arch, archTop);
+                // Look Revamp: with Blender parts the old shapes go to a scratch builder; only their numbers are kept.
+                p.LookBody = LookFleet.Has(d);
+                BuildHeavy(p.LookBody ? new MeshBuilder(6) : b, d, p, root, L, W, H, c, r, zr, zf, arch, archTop);
+                if (p.LookBody) LookFleet.Dress(d, p, root, paint);
             }
             else
             {
@@ -252,16 +258,16 @@ namespace NeonSyndicate
             // Class extras.
             BuildExtras(b, d, p, root);
 
-            Mesh mesh = OwnedMeshes.Track(root.gameObject, p.LookBody ? LookVehicle.Hull(d, b) : b.ToMesh(d.Name));
+            Mesh mesh = OwnedMeshes.Track(root.gameObject, p.LookBody ? LookFleet.Hull(d, p, b) : b.ToMesh(d.Name));
             GameObject bodyGo = Shapes.MeshObject("Body", mesh, p.BodyMaterials, root, true);
             bodyGo.layer = Layers.Vehicles;
             p.Body = bodyGo;
             p.BodyFilter = bodyGo.GetComponent<MeshFilter>();
             p.BodyRenderer = bodyGo.GetComponent<MeshRenderer>();
-            if (p.LookBody) LookVehicle.Far(d, p);
+            if (p.LookBody) LookFleet.Far(d, p, root, paint, HoverColor(d, paint));
 
             // Lights as separate renderers so their materials can switch on and off.
-            p.Headlights = p.LookBody ? LookVehicle.Lamps(root, "Headlights", p.HeadlightLocal, 0.091f, Mats.Headlight)
+            p.Headlights = p.LookBody ? LookVehicle.Lamps(root, "Headlights", p.HeadlightLocal, LookFleet.LampSize(d, 0.091f), Mats.Headlight)
                 : LightCluster(root, "Headlights", p.HeadlightLocal, new Vector3(0.34f, 0.12f, 0.05f), Mats.Headlight);
             p.Taillights = p.LookBody ? LookVehicle.Lamps(root, "Taillights", p.TaillightLocal, 0.053f, Mats.Taillight)
                 : LightCluster(root, "Taillights", p.TaillightLocal, new Vector3(0.3f, 0.12f, 0.05f), Mats.Taillight);
@@ -271,7 +277,7 @@ namespace NeonSyndicate
             float wheelW = d.Body == BodyStyle.BoxTruck || d.Body == BodyStyle.Bus ? 0.34f : (d.Class == VehicleClass.Super || d.Class == VehicleClass.Sports || d.Class == VehicleClass.Muscle ? 0.3f : 0.24f);
             p.Hover = HoverTraffic;
             Color neon = HoverColor(d, paint);
-            Mesh wheelMesh = p.Hover ? PadMesh(r, wheelW) : WheelMesh(r, wheelW);
+            Mesh wheelMesh = p.Hover ? LookFleet.PodMesh(r, wheelW, PadMesh(r, wheelW)) : WheelMesh(r, wheelW);
             Material[] wheelMats = p.Hover ? new[] { Mats.DarkMetal, PadGlow(neon) } : new[] { Mats.Rubber, Mats.Chrome };
             Vector3[] wl =
             {
@@ -552,7 +558,7 @@ namespace NeonSyndicate
             p.EngineLocal = new Vector3(0f, 1.1f, zFront - 0.8f);
             float doorZ1 = zFront - 0.25f;
             float doorZ0 = cabZ0 + 0.2f;
-            p.DoorL = BuildDoor(root, p, -1, halfW, bodyBottom + 0.1f, 1.35f, doorZ0, doorZ1, cabTop, cab);
+            if (!p.LookBody) p.DoorL = BuildDoor(root, p, -1, halfW, bodyBottom + 0.1f, 1.35f, doorZ0, doorZ1, cabTop, cab);
             p.DoorR = null;
         }
 
@@ -650,6 +656,7 @@ namespace NeonSyndicate
         /// <summary>Thruster and underglow colour: emergency colours for services, otherwise a neon picked from the paint.</summary>
         internal static Color HoverColor(VehicleDef d, Color paint)
         {
+            if (d.Class != VehicleClass.Armored && LookFleet.Has(d)) return LookFleetRules.Violet;
             switch (d.Class)
             {
                 case VehicleClass.Police:

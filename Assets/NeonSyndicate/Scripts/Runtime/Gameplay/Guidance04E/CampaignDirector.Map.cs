@@ -59,8 +59,9 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(hp.x + 20f, hp.y - 14f, 560f, 28f), label, 19, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             }
             DrawRouteTransitions(ctx);
-            DrawLeadsPanel(ctx, e);
+            // One of the two at a time: the card of a chosen person covers the list.
             if (_selected != null) DrawGiverCard(ctx, e, _selected);
+            else DrawLeadsPanel(ctx, e);
         }
 
         /// <summary>Labels where the route changes floor: stairs up or down, the descent into the Underheart.</summary>
@@ -95,7 +96,7 @@ namespace NeonSyndicate
             float w = 450f, rowH = 46f;
             Rect panel = new Rect(ctx.Local.width - w - 20f, ctx.Local.height - 60f - n * (rowH + 4f) - 34f, w, n * (rowH + 4f) + 40f);
             UIKit.Rect(panel, new Color(0f, 0f, 0f, 0.7f));
-            UIKit.Text(new Rect(panel.x + 12f, panel.y + 6f, w - 24f, 26f), "LEADS (" + ModuleStatus.Label + ")", 17, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(panel.x + 12f, panel.y + 6f, w - 24f, 26f), "PEOPLE WITH WORK FOR YOU", 17, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             float y = panel.y + 34f;
             int drawn = 0;
             foreach (CastSlot s in _mapList)

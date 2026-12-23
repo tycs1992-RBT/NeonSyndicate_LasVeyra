@@ -382,7 +382,7 @@ namespace NeonSyndicate
                 if (i == Station && PlayerInVehicle) StartCurrent();
             }
             if (_source == null) return;
-            float target = PlayerInVehicle && Station >= 0 ? Settings.MusicVolume * 0.7f : 0f;
+            float target = PlayerInVehicle && Station >= 0 ? Settings.MusicVolume * 0.7f * VoicePlayer.MusicShare : 0f;
             _source.volume = Mathf.MoveTowards(_source.volume, target, Time.unscaledDeltaTime * 1.5f);
             if (PlayerInVehicle && Station >= 0)
             {

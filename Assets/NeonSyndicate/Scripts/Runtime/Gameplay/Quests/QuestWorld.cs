@@ -60,7 +60,7 @@ namespace NeonSyndicate
             // The anchor whose cell the point must stay in: the reference when it is underground, else the point itself.
             if (QuestRuntimeRules04E.UseUnderground(pUnder, p.y, tUnder)) return OpenGroundUnder(p, tUnder ? toward : p, taken);
             Vector3 g = Ground(p);
-            if (Clear(g)) return g;
+            if (Open(g)) return g;
             for (int ring = 1; ring <= 3; ring++)
             {
                 float rr = ring * 1.75f;
@@ -68,7 +68,7 @@ namespace NeonSyndicate
                 {
                     float a = (k + (ring & 1) * 0.5f) / 8f * Mathf.PI * 2f;
                     Vector3 c = Ground(p + new Vector3(Mathf.Cos(a) * rr, 0f, Mathf.Sin(a) * rr));
-                    if (Clear(c)) return c;
+                    if (Open(c)) return c;
                 }
             }
             Vector3 aim = new Vector3(toward.x, p.y, toward.z);
@@ -77,7 +77,7 @@ namespace NeonSyndicate
             {
                 q = Vector3.MoveTowards(q, aim, OpenStep);
                 Vector3 c = Ground(q);
-                if (Clear(c)) return c;
+                if (Open(c)) return c;
             }
             CityLayout L = Game.Layout;
             if (L != null && !CityLayout.IsWilderness(CityLayout.DistrictAt(p)))
@@ -91,6 +91,12 @@ namespace NeonSyndicate
         /// <summary>Metres per step (and in all) OpenGround may walk a blocked point toward its reference.</summary>
         public const float OpenStep = 3f;
         public const float OpenStepMax = 18f;
+
+        /// <summary>Room to stand, and not the hollow inside of a drawn stone (which no push from inside can feel).</summary>
+        private static bool Open(Vector3 g)
+        {
+            return Clear(g) && !QuestStand.Closed(g);
+        }
 
         private static bool Clear(Vector3 g)
         {

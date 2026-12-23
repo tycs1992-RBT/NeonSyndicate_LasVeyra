@@ -314,8 +314,8 @@ namespace NeonSyndicate
             {
                 EventInstance e = Game.Events.Active[k];
                 if (e == null || e.Done || !e.QuestOwned04I) continue;
+                // The crews are here to be talked apart: nobody is beaten, and the seal wants him close for three seconds.
                 Stay(e.Pos, false, 14f);
-                Beat(run, e.Pos, 60f, 0f);
                 if (age < 3f) return;
                 for (int i = 0; i < Interactable.All.Count; i++)
                 {

@@ -44,7 +44,7 @@ namespace NeonSyndicate
             NpcBondedDrake04F bonded = null;
             if (!string.IsNullOrEmpty(t.Prop)) e.AddProp(t.Prop, e.Pos, e.Yaw, Accent(e));
             Vector3 neutral;
-            if (!CitySafeGround04F(e.Pos + Vector3.back * 5f, e.Pos, out neutral))
+            if (!CityNeutral04F(e.Pos, out neutral))
             { e.Miss("The neutral passage is obstructed. The crews moved on."); yield break; }
             work.RecordAt = neutral;
             if (!cache && handler != null)
@@ -199,6 +199,28 @@ namespace NeonSyndicate
             member.Bind(e, actor, side, opponents, faction.Color);
             e.Npcs.Add(actor);
             return actor;
+        }
+
+        /// <summary>The neutral spot five metres from the middle: behind it first, then on the other sides.</summary>
+        private static bool CityNeutral04F(Vector3 center, out Vector3 grounded)
+        {
+            grounded = center;
+            for (int i = 0; i < 8; i++)
+            {
+                float a = -Mathf.PI * 0.5f + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Mathf.PI * 0.25f;
+                if (CitySafeGround04F(center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 5f, center, out grounded)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>True when a street meeting fits here: free ground for both crews and for the neutral spot between them.</summary>
+        internal static bool CityHasRoom04F(Vector3 center)
+        {
+            Vector3 at;
+            for (int side = -1; side <= 1; side += 2)
+                for (int row = -1; row <= 1; row += 2)
+                    if (!CitySafeGround04F(center + new Vector3(side * 6f, 0f, row * 1.6f), center, out at)) return false;
+            return CityNeutral04F(center, out at);
         }
 
         /// <summary>Floor and body clearance on the street. Never uses indoor room floors or an occupied doorway.</summary>

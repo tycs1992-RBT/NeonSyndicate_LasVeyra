@@ -22,20 +22,19 @@ namespace NeonSyndicate
             DrawTargetBracketH8S();
             CompanionRecord r = Active;
             // The layout reserves two message lines at the default HUD scale, fewer (and narrower) at a larger scale.
-            float maxLine = HudLayout04E.BondsMessageMaxWidth(W, H);
+            float maxLine = CalmHud.PetLine(HudLayout04E.BondsMessageMaxWidth(W, H));
             int maxMessages = HudLayout04E.BondsMessageLines(W, H);
             if (r == null)
             {
-                DrawMessages(HudLayout04E.MinimapX, HudLayout04E.BondsIdleMessagesBottom(W, H), HudLayout04E.MinimapW, maxLine, maxMessages);
+                DrawMessages(HudLayout04E.MinimapX, HudLayout04E.BondsIdleMessagesBottom(W, H) + CalmHud.DropNow, HudLayout04E.MinimapW, maxLine, maxMessages);
                 return;
             }
             CompanionProfile prof = ProfileOf(r);
-            Rect panel = HudLayout04E.BondsPanel(W, H);
+            Rect panel = CalmHud.Down(HudLayout04E.BondsPanel(W, H));
             float pw = panel.width, ph = panel.height;
             float x = panel.x, y = panel.y;
             // H8S: the compact card (BondSystem.CardH8S) fills the same box the panel always used.
-            DrawCardH8S(panel, r, prof, pl);
-            DrawLinkHud(panel, r, pl);
+            DrawCalmCard(panel, r, prof, pl);
             float hold = HoldProgress;
             float brace = BraceCapacity01;
             if (hold > 0f)
@@ -58,7 +57,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(x, y - 24f, pw + 200f, 20f), keys, 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.LowerLeft, FontStyle.Bold);
             }
             bool hintLine = (Time.unscaledTime < _hintUntil && brace < 0f) || (hold > 0f && brace >= 0f);
-            DrawMessages(x, y - (brace >= 0f ? 34f : 26f) - (hintLine ? 22f : 0f), pw, maxLine, maxMessages);
+            DrawMessages(x, CalmLineBase(panel) - (brace >= 0f ? 34f : 26f) - (hintLine ? 22f : 0f), pw, maxLine, maxMessages);
         }
 
         /// <summary>

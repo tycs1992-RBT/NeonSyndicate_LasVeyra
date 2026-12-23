@@ -17,7 +17,7 @@ namespace NeonSyndicate
             {
                 if(Game.CrystalCombat!=null)Game.CrystalCombat.EarnChain04N(6f);
                 if(!target.IsDead)Prime(target,ResonanceState.Glassbound);
-                if(Game.Hud!=null)Game.Hud.CombatText(recipe.Title+" • synergy ready",UIKit.Gold);
+                if(Game.Hud!=null)Game.Hud.CombatText(recipe.Title+" ready",UIKit.Gold);
                 Pad.Rumble(.08f,.16f,.08f);
             }
         }
@@ -31,10 +31,10 @@ namespace NeonSyndicate
             if(!Game.IsPlaying || Game.Player==null || Game.Player.IsDead)return;
             if(Game.Bonds!=null && Game.Bonds.SynergyPrompt04N)return;
             if(!Chains04N.Available(Time.time))return;
-            float width=Mathf.Min(440,w-32);Rect r=new Rect((w-width)*.5f,h*.73f,width,58);
+            float width=Mathf.Min(440,w-32);Rect r=new Rect((w-width)*.5f,CalmHud.LowTop(h*.73f,58f),width,58);
             UIKit.Rect(r,new Color(.025f,.035f,.06f,.85f));
             string key=Pad.Connected && Pad.LastUsed?Pad.Tag(PadButton.LB)+"+Up":"U";
-            UIKit.Text(r,Chains04N.Ready.Title+"   "+key+" • earned companion",18,UIKit.Gold,TextAnchor.MiddleCenter,FontStyle.Bold);
+            UIKit.Text(r,Chains04N.Ready.Title+"   "+key+"  with your pet",18,UIKit.Gold,TextAnchor.MiddleCenter,FontStyle.Bold);
         }
         private void DrawChainPage04N(Rect r)
         {

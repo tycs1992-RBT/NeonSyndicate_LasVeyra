@@ -24,7 +24,8 @@ namespace NeonSyndicate
         private int _refused;
         public HeartPresentationFR01(CityLayout layout,Transform parent)
         { _layout=layout;_parent=parent;_catalog=Resources.Load<HeartCatalogFR01>("HeartPreparedFR01/Catalog");_livingCatalog=Resources.Load<HeartCatalogFR01>("HeartPreparedFR02A/Catalog"); }
-        public bool Selected { get { return FantasyProofRulesV1.Selection(_selected,_fantasyPreviewV1,_previewHeartV1,_proofComparisonV1,_proofLegacyV1); } }
+        // This older preview art was made for the older look. With the new look on it stands as blank walls, so it stays away.
+        public bool Selected { get { return !LookMats.On && FantasyProofRulesV1.Selection(_selected,_fantasyPreviewV1,_previewHeartV1,_proofComparisonV1,_proofLegacyV1); } }
         public string Status { get { int usable=0;foreach(Pair p in _buildings.Values)if(!p.Failed)usable++;return "FR01 "+(Selected?"ON":"OFF")+"; staged masses "+usable+", showing "+(_last?usable:0)+"; preserved in-slice emitters "+_preserved.Count+"; families "+_families+"; refused placements "+_refused+"; route modules "+_dressing.Count+". "+_gateReason+" "+_reason; } }
         private static bool Passive(GameObject source)
         {

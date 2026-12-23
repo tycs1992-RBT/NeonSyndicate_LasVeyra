@@ -134,7 +134,7 @@ namespace NeonSyndicate
             QuestDef q = book != null ? book.Find(id) : null;
             if (q == null)
             {
-                Notify(ModuleStatus.Label + ": the opening lead is not available (Pause > STATUS says why).", 6f);
+                Notify("The first lead is not ready yet. Pause > STATUS says why.", 6f);
                 return;
             }
             // A note and a route, never a card: nothing may stop the game in a new player's first minute (a card here could

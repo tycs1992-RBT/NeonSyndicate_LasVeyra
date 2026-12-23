@@ -11,7 +11,7 @@ namespace NeonSyndicate
     /// service vehicles parked outside hospitals, police stations and casinos so those jobs are easy to find.
     /// Everything runs through the MissionManager as side missions, so fail checks, retries and cleanup are shared.
     /// </summary>
-    public sealed class Activities : MonoBehaviour
+    public sealed partial class Activities : MonoBehaviour
     {
         public const int RaceUnlock = 3;
         public const int ContractUnlock = 4;

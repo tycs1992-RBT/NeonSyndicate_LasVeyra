@@ -209,10 +209,12 @@ namespace NeonSyndicate
                 yield return null;
             }
             _line = "";
+            VoicePlayer.Quiet();
         }
 
         private void Say(int i, EndingLine line)
         {
+            VoicePlayer.Line(line.Speaker, line.Text, line.Seconds);
             _speaker = line.Speaker;
             _line = line.Text;
             _lineAge = 0f;

@@ -143,7 +143,7 @@ namespace NeonSyndicate
         {
             for (int i = 0; i < _draws.Count; i++)
             {
-                try { _draws[i].Value(w, h); }
+                try { CalmHud.DrawOverlay(_draws[i].Key, _draws[i].Value, w, h); }
                 catch (Exception e)
                 {
                     Log.Exception("HUD overlay " + _draws[i].Key, e);

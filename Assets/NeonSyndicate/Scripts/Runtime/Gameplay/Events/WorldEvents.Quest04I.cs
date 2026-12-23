@@ -43,8 +43,9 @@ namespace NeonSyndicate
             if(CountRunning()>0 || TerritoryEventActive || Game.Territories!=null && Game.Territories.HasActiveEncounter ||
                 Game.Strongholds!=null && Game.Strongholds.Book!=null && Game.Strongholds.Book.ActiveRaid!=null)
             {reason="Another encounter still holds the district budget.";return false;}
+            // A chapter pays its own reward once, so it never waits for the cooldown of the ordinary street event.
             reason=WhyNot(template);
-            if(reason!=null) return false;
+            if(reason!=null && reason!="cooling down") return false;
             if(!Spawn(template,false)) {reason="No safe street court nearby. Walk farther from doors and try again.";return false;}
             foreach(EventInstance e in _active)
                 if(!e.Done && e.T==template)

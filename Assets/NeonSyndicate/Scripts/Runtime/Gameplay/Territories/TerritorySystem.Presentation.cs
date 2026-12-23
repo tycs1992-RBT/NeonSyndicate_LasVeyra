@@ -32,9 +32,9 @@ namespace NeonSyndicate
         private string UiNearbyHint()
         {
             if (HasActiveEncounter)
-                return Book.Remaining > 0 ? Book.Remaining + " wardens remain. Stay within 72m of this relay. Leaving for five seconds cancels." :
-                    Book.ChannelArmed ? "Attuning: " + Book.Channel.ToString("0.0") + " / 6 seconds. Remain beside the core without taking damage." :
-                    "Wardens cleared. Return to the core. Press E to begin attunement.";
+                return Book.Remaining > 0 ? Book.Remaining + " wardens left. Stay near the relay, or the fight ends." :
+                    Book.ChannelArmed ? "Claiming the core: " + Book.Channel.ToString("0.0") + " / 6 s. Stay beside it. A hit stops it." :
+                    "All wardens are down. Go back to the core and press E.";
             if (Book == null || Game.Player == null || (Game.Events != null && Game.Events.TerritoryEventActive)) return null;
             Site closest = null; float distance = 55f * 55f;
             foreach (Site site in _sites)
@@ -43,7 +43,7 @@ namespace NeonSyndicate
                 float d = MathUtil.FlatSqrDistance(Game.PlayerPosition, site.Origin);
                 if (d < distance) { distance = d; closest = site; }
             }
-            return closest == null ? null : closest.Title + ". Visit its marked interactions. Pause > TERRITORIES shows holdings, tracking and fortification costs.";
+            return closest == null ? null : closest.Title + ". Walk up to its marks to use it. Pause > TERRITORIES shows more.";
         }
         private void TrackSite(string id)
         {

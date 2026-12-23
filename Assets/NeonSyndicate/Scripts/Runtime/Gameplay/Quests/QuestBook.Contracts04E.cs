@@ -125,6 +125,7 @@ namespace NeonSyndicate
             _uhBoardUse = Interactable.Create("Lantern Refuge board", p, 2.2f, "Press E to read the " + CampaignContracts04E.BoardName, ShowCampaignBoard, parent);
             _uhBoardUse.HeightTolerance = 2f;
             _uhBoardUse.Condition = () => CampaignBoardOpen && (Game.Missions == null || Game.Missions.Active == null);
+            _uhBoardUse.Blocked = ClosedBecause.Task;
             _uhBoardBlip = Blip.Add(BlipKind.Activity, null, p, c, "C", CampaignContracts04E.BoardName, false);
             _uhBoardPlaced = true;
             Log.Info("Campaign: the Lantern Refuge board stands at the refuge map board.");

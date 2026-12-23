@@ -110,6 +110,7 @@ namespace NeonSyndicate
                 d.Prompt = Interactable.Create("Den of " + prof.Title, d.At, 2.6f, "", () => BringFromDen(uid), transform);
                 d.Prompt.HeightTolerance = 3f;
                 d.Prompt.Condition = () => !CombatDirector.InCombat && !_wildHeld;
+                d.Prompt.Blocked = ClosedBecause.Trouble;
                 d.Prompt.DynamicPrompt = () => "Press " + UseKey() + " to bring " + NameOf(Find(uid)) + " along";
             }
             catch (System.Exception e) { Log.Exception("Den body", e); }

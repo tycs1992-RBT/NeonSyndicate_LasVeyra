@@ -404,7 +404,7 @@ namespace NeonSyndicate
                 go.transform.rotation = Quaternion.Euler(90f, yaw, 0f);
                 float sz2 = size * b.Size * (string.IsNullOrEmpty(b.Letter) ? 0.7f : 1.15f);
                 go.transform.localScale = new Vector3(sz2, sz2, 1f);
-                Color c = b.Color;
+                Color c = MarkColors.Dot(b.Kind, b.Letter, b.Color);
                 if (b.Kind == BlipKind.Police && b.Flash) c = (Mathf.FloorToInt(Time.unscaledTime * 5f) & 1) == 0 ? new Color(1f, 0.2f, 0.2f) : new Color(0.25f, 0.45f, 1f);
                 _mpb.Clear();
                 _mpb.SetColor("_Color", c);

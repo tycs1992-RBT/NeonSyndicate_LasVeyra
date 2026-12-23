@@ -126,7 +126,7 @@ namespace NeonSyndicate
                 if(_synergyFocus04N==CrystalBehavior.MirageChoir && !boss && !target.IsDead)Disrupt(target,r,.25f);
                 if(_synergyFocus04N==CrystalBehavior.Mirrorwake)p.Combat.Stamina=Mathf.Min(p.Combat.MaxStamina,p.Combat.Stamina+10f);
                 if(_regionalArt04OE>0 && regional==_regionalArt04OE && RegionalResonance04OE.OwnsWeapon(regional) && RegionalResonance04OE.Credit(r,regional,true))
-                {_autosaveWanted=true;Say("Regional art confirmation "+RegionalResonance04OE.Count(r,regional)+"/3",2f,false);}
+                {_autosaveWanted=true;Say("Practised here "+RegionalResonance04OE.Count(r,regional)+"/3",2f,false);}
                 if(ResonanceChains04N.CreditMastery(r,_synergyRecipe04N))_autosaveWanted=true;
                 if(Game.Cam!=null)Game.Cam.Shake(Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects?.06f:.16f);
                 Pad.Rumble(.18f,.30f,.1f);
@@ -144,12 +144,12 @@ namespace NeonSyndicate
         private void DrawSynergy04N(float w,float h)
         {
             if(!SynergyPrompt04N || !Game.IsPlaying || Game.Player==null || Game.Player.IsDead)return;
-            float width=Mathf.Min(470,w-32);Rect r=new Rect((w-width)*.5f,h*.71f,width,85);
+            float width=Mathf.Min(470,w-32);Rect r=new Rect((w-width)*.5f,CalmHud.LowTop(h*.71f,85f),width,85);
             UIKit.Rect(r,new Color(.02f,.035f,.065f,.9f));
             string key=Pad.Connected && Pad.LastUsed?Pad.Tag(PadButton.LB)+"+Up":"U";
-            UIKit.Text(new Rect(r.x,r.y+3,r.width,44),_synergy04N.Confirmed?"RESONANCE LINKED":key+"  •  RESONANCE",24,_synergy04N.Confirmed?UIKit.Gold:Color.white,TextAnchor.MiddleCenter,FontStyle.Bold);
+            UIKit.Text(new Rect(r.x,r.y+3,r.width,44),_synergy04N.Confirmed?"LINKED":key+"  STRIKE TOGETHER",24,_synergy04N.Confirmed?UIKit.Gold:Color.white,TextAnchor.MiddleCenter,FontStyle.Bold);
             UIKit.Bar(new Rect(r.x+14,r.y+52,r.width-28,8),Mathf.Clamp01(1f-_synergy04N.Time/_synergy04N.Close),UIKit.Gold,new Color(.2f,.2f,.25f));
-            UIKit.Text(new Rect(r.x,r.y+63,r.width,20),"Movement / dodge remain available • miss: steady strike",13,Color.white,TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(r.x,r.y+63,r.width,20),"You can keep moving and dodging",13,Color.white,TextAnchor.MiddleCenter);
         }
     }
 }

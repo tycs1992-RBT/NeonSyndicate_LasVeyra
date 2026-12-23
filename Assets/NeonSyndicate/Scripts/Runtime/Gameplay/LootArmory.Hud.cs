@@ -74,7 +74,7 @@ namespace NeonSyndicate
             if (_champions.Count == 0 || Game.Cam == null || Game.Cam.Cam == null) return;
             Camera cam = Game.Cam.Cam;
             Vector3 eye = cam.transform.position;
-            Color c = GearSystem.RarityColor(Rarity.Epic);
+            Color c = MarkColors.Boss(GearSystem.RarityColor(Rarity.Epic));
             for (int i = 0; i < _champions.Count; i++)
             {
                 NpcController n = _champions[i];

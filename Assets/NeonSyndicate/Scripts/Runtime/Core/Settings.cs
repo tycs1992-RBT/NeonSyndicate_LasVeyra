@@ -19,7 +19,7 @@ namespace NeonSyndicate
     }
 
     /// <summary>Player settings persisted with PlayerPrefs.</summary>
-    public static class Settings
+    public static partial class Settings
     {
         public static float MouseSensitivity = 2.0f;
         public static bool InvertY;
@@ -27,6 +27,8 @@ namespace NeonSyndicate
         public static float MasterVolume = 0.85f;
         public static float MusicVolume = 0.55f;
         public static float SfxVolume = 0.9f;
+        /// <summary>Loudness of the murmured voices of spoken lines (0: off).</summary>
+        public static float VoiceVolume = 0.6f;
         public static GraphicsPreset Graphics = GraphicsPreset.High;
         public static float TrafficDensity = 1f;
         public static float PedDensity = 1f;
@@ -43,10 +45,10 @@ namespace NeonSyndicate
         public static float PadLookSpeed = 210f;
         public static bool PadInvertY;
         public static bool AimAssist = true;
-        /// <summary>Aim help for the controller: Off, Light or Strong (an old "aim assist on" becomes Strong, "off" stays Off).</summary>
+        /// <summary>Aim help for the controller: Off, Light, Normal or Strong (an old "aim assist on" becomes Strong, "off" stays Off).</summary>
         public static AimHelpLevel AimHelp = AimHelpLevel.Strong;
 
-        /// <summary>The settings button: Strong, Off, Light, Strong.</summary>
+        /// <summary>The button on the F2 page: Strong, Off, Light, Normal, Strong.</summary>
         public static void CycleAimHelp()
         {
             AimHelp = AimHelpRules.Next(AimHelp);
@@ -107,6 +109,7 @@ namespace NeonSyndicate
             MasterVolume = PlayerPrefs.GetFloat(Prefix + "vol", 0.85f);
             MusicVolume = PlayerPrefs.GetFloat(Prefix + "music", 0.55f);
             SfxVolume = PlayerPrefs.GetFloat(Prefix + "sfx", 0.9f);
+            VoiceVolume = PlayerPrefs.GetFloat(Prefix + "voices", 0.6f);
             Graphics = (GraphicsPreset)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "gfx", (int)GraphicsPreset.High), 0, 3);
             TrafficDensity = PlayerPrefs.GetFloat(Prefix + "traffic", 1f);
             PedDensity = PlayerPrefs.GetFloat(Prefix + "peds", 1f);
@@ -145,6 +148,7 @@ namespace NeonSyndicate
             CompanionBarksH8S = PlayerPrefs.GetInt(Prefix + "companion_barks_h8s", 1) == 1;
             CompanionDoubleTapCallH8S = PlayerPrefs.GetInt(Prefix + "companion_doubletap_h8s", 0) == 1;
             RealisticPeople = PlayerPrefs.GetInt(Prefix + "realistic_people", 1) == 1;
+            LoadSeeing();
             Clamp();
         }
 
@@ -158,6 +162,7 @@ namespace NeonSyndicate
             PlayerPrefs.SetFloat(Prefix + "vol", MasterVolume);
             PlayerPrefs.SetFloat(Prefix + "music", MusicVolume);
             PlayerPrefs.SetFloat(Prefix + "sfx", SfxVolume);
+            PlayerPrefs.SetFloat(Prefix + "voices", VoiceVolume);
             PlayerPrefs.SetInt(Prefix + "gfx", (int)Graphics);
             PlayerPrefs.SetFloat(Prefix + "traffic", TrafficDensity);
             PlayerPrefs.SetFloat(Prefix + "peds", PedDensity);
@@ -195,6 +200,7 @@ namespace NeonSyndicate
             PlayerPrefs.SetInt(Prefix + "companion_barks_h8s", CompanionBarksH8S ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "companion_doubletap_h8s", CompanionDoubleTapCallH8S ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "realistic_people", RealisticPeople ? 1 : 0);
+            SaveSeeing();
             PlayerPrefs.Save();
         }
 
@@ -206,6 +212,7 @@ namespace NeonSyndicate
             Brightness = Mathf.Clamp(Brightness, -1f, 1f);
             MusicVolume = Mathf.Clamp01(MusicVolume);
             SfxVolume = Mathf.Clamp01(SfxVolume);
+            VoiceVolume = Mathf.Clamp01(VoiceVolume);
             TrafficDensity = Mathf.Clamp(TrafficDensity, 0.25f, 1.6f);
             PedDensity = Mathf.Clamp(PedDensity, 0.25f, 1.6f);
             UiScale = Mathf.Clamp(UiScale, 0.75f, 1.5f);

@@ -63,7 +63,7 @@ namespace NeonSyndicate
                 CombatDirector.ReleaseShotToken(officer);
                 officer.GuardAt(officer.transform.position);
             }
-            if (Game.Hud != null) Game.Hud.Subtitle("Crystal Wardens", "Squad withdrawn to containment. No further local wave. Break sight and leave the marked search area.", 6f);
+            if (Game.Hud != null) Game.Hud.Subtitle("Crystal Wardens", "We are pulling back. Stay out of sight and leave the marked area.", 6f);
         }
 
         private CrystalNpcRole04F WardenRole04F(int severity, bool heavy, int ordinal)

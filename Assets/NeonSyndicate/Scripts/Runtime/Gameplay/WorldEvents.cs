@@ -478,6 +478,7 @@ namespace NeonSyndicate
                 pos = QuestWorld.OpenGround(player + f * 30f, player);
                 return true;
             }
+            if (crystalCity && !force) return PickRoomy04F(out pos);
             pos = QuestWorld.Ground(_cands[_rng.Range(0, _cands.Count)]);
             return true;
         }

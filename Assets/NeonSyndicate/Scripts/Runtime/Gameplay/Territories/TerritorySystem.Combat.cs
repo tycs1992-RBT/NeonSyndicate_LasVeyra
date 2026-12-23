@@ -25,7 +25,7 @@ namespace NeonSyndicate
             if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose the pursuit first.";
             if (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null)
                 return "Finish the stronghold raid first.";
-            if (Game.Events != null && Game.Events.AnyEventActive) return "Finish the active world event first.";
+            if (Game.Events != null && Game.Events.PlayerInEvent) return "Finish the event beside you first.";
             if (Game.Player.Health == null || Time.time - Game.Player.Health.LastDamageTime < 5f) return "Reach safety; attunement waits five seconds after damage.";
             return null;
         }

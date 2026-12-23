@@ -80,6 +80,9 @@ namespace NeonSyndicate
         public float RideLean;
         /// <summary>Riding: the vehicle model root carrying the RideAnchors children (Seat, HandleL, HandleR, FootL, FootR).</summary>
         public Transform RideRoot;
+        /// <summary>Riding: the whole rider is turned with the bike (a trick), so the anchors follow the full rotation.</summary>
+        public bool RideTurned;
+        private float _rideYaw;
         /// <summary>Cover 0..1 (facing the surface), head-high cover, the side looked along (-1 left, 1 right) and
         /// blind fire 0..1 (gun over or around the cover toward AimDirection). See HumanoidPose.Cover.</summary>
         public float Cover;
@@ -212,7 +215,9 @@ namespace NeonSyndicate
             PoseInput p = PoseInput.Idle();
             p.RootPosition = transform.position;
             Vector3 fwd = transform.forward;
-            p.RootYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+            // Upside down in a trick the flat heading would jump: keep the last one.
+            if (!RideTurned) _rideYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+            p.RootYaw = _rideYaw;
             p.Velocity = seated ? Vector3.zero : Velocity;
             p.Grounded = Grounded || seated;
             p.VerticalVelocity = VerticalVelocity != 0f ? VerticalVelocity : Velocity.y;
@@ -271,7 +276,7 @@ namespace NeonSyndicate
             p.Steer = Steer;
             p.Ride = Ride;
             p.RideLean = RideLean;
-            RideAnchorsToRoot(ref p, invRoot);
+            RideAnchorsToRoot(ref p, RideTurned ? Quaternion.Inverse(transform.rotation) : invRoot);
             p.Travel = Travel;
             p.TravelBlend = TravelBlend;
             p.TravelLean = TravelLean;

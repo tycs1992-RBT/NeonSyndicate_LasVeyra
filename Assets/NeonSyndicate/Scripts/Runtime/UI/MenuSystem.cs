@@ -16,7 +16,7 @@ namespace NeonSyndicate
     /// settings, controls, save/load), gun shop, Jax Calder Customs, clothing store, safehouse, casino slots, story
     /// choices and the F2 debug menu.
     /// </summary>
-    public sealed class MenuSystem : MonoBehaviour
+    public sealed partial class MenuSystem : MonoBehaviour
     {
         private enum MenuScreen { None, Title, Pause, Shop, Safehouse, Slots, Choice, Debug, Shrine }
         private enum Tab { Map, Brief, Gear, Stats, Settings, Controls, Save }
@@ -25,7 +25,7 @@ namespace NeonSyndicate
         private Tab _tab = Tab.Map;
         /// <summary>The selected extra page (skills, journal, bestiary), or null when a built-in tab is selected.</summary>
         private MenuPage _page;
-        private struct TabEntry { public string Name; public Tab Core; public MenuPage Page; }
+        private struct TabEntry { public string Name; public Tab Core; public MenuPage Page; public int Group; public int Rank; }
         private readonly List<TabEntry> _tabs = new List<TabEntry>();
         /// <summary>The tab list is rebuilt at most once per frame (Update and every OnGUI event ask for it).</summary>
         private int _tabsFrame = -1;
@@ -138,8 +138,7 @@ namespace NeonSyndicate
         public void OpenPause(bool mapOnly)
         {
             Open(MenuScreen.Pause, true);
-            _tab = mapOnly ? Tab.Map : Tab.Map;
-            _page = null;
+            RestoreTab(mapOnly);
             _slotBankRevision04OB = -1; // One game: SAVE / LOAD starts on the bank of the world being played.
             _slotInfo = null;
             _mapOnly = mapOnly;
@@ -257,20 +256,18 @@ namespace NeonSyndicate
                     return;
                 }
                 if (!Game.IsPlaying || (Game.Hud != null && Game.Hud.WheelOpen) || (Game.Phone != null && Game.Phone.IsOpen)) return;
-                if (esc) OpenPause(false);
+                bool gear = Act.GearChord, build = Act.BuildChord;
+                if (esc && !gear && !build) OpenPause(false);
                 else if (map) OpenPause(true);
-                else if (Act.Gear) { OpenPause(false); _tab = Tab.Gear; _page = null; }
-                else if (Act.BuildMenu) OpenRegisteredPage("BUILD");
+                else if (gear || Act.Gear) { OpenPause(false); _tab = Tab.Gear; _page = null; }
+                else if (build || Act.BuildMenu) { if (!OpenRegisteredPage("BUILD") && build) OpenPause(false); }
                 else if (GInput.Down(Keys.Debug)) Open(MenuScreen.Debug, true);
                 return;
             }
-            if (_screen == MenuScreen.Pause && Pad.Connected)
+            if (_screen == MenuScreen.Pause)
             {
-                BuildTabs();
-                int n = _tabs.Count;
-                int cur = CurrentTab();
-                if (Pad.Down(PadButton.LB)) SelectTab((cur + n - 1) % n);
-                if (Pad.Down(PadButton.RB)) SelectTab((cur + 1) % n);
+                TickPauseInput();
+                TickMapCursor();
             }
             bool back = Pad.Down(PadButton.East) && _screen != MenuScreen.Choice;
             if (esc || back || (_screen == MenuScreen.Pause && _mapOnly && map) || (_screen == MenuScreen.Debug && GInput.Down(Keys.Debug)) || (_screen == MenuScreen.Pause && _tab == Tab.Gear && _page == null && Act.Gear))
@@ -348,9 +345,6 @@ namespace NeonSyndicate
             float by = H * 0.39f;
             VisibleRealityV0.DrawTitleOffer(W, H);
             VisibleRealityV0.DrawFantasyTitleStatusV1(W, H);
-            if (UIKit.Button(new Rect(bx, by, 360f, 58f), "PLAY FANTASY WORLD", true, 23))
-            { string reason; VisibleRealityV0.PlayFantasyWorld(out reason); return; }
-            by += 70f;
             // One game: Continue reads the newest world's bank (10) whichever world the title happens to show.
             int continueBank = Game.Root != null ? Game.Root.ContinueBankH8S : SaveSystem.ActiveBankRevision04OB;
             bool hasSave = SaveSystem.AnyExists(continueBank);
@@ -444,20 +438,10 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(60f, 30f, 800f, 60f), "NEON SYNDICATE: LAS VEYRA", 40, UIKit.Pink, TextAnchor.UpperLeft, FontStyle.Bold);
             BuildTabs();
             int current = CurrentTab();
-            // Narrow screens shrink the labels to fit, then wrap the tabs onto two rows (UiFit.Tabs).
-            LayoutTabs(W);
-            TabLayout tl = _tabLayout;
-            const float tabH = 46f, rowGap = 6f;
-            for (int i = 0; i < _tabs.Count; i++)
-            {
-                Rect tr = new Rect(60f + (i % tl.PerRow) * (tl.Width + UiFit.TabGap), 90f + (i / tl.PerRow) * (tabH + rowGap), tl.Width, tabH);
-                if (UIKit.Button(tr, _tabs[i].Name, current == i, tl.Font)) SelectTab(i);
-            }
-            float extra = (tl.Rows - 1) * (tabH + rowGap);
-            if (Pad.Connected && Pad.LastUsed)
-                UIKit.Text(new Rect(60f, 138f + extra, 600f, 22f), Pad.Tag(PadButton.LB) + " / " + Pad.Tag(PadButton.RB) + " switch tabs     " + Pad.Tag(PadButton.East) + " back", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.UpperLeft);
+            float top = DrawTabStrip(W, current);
+            DrawPauseHints(W, H);
             if (UIKit.Button(new Rect(W - 260f, 90f, 200f, 46f), "RESUME", false, 22)) { Close(); return; }
-            Rect body = new Rect(60f, 150f + extra, W - 120f, H - 220f - extra);
+            Rect body = new Rect(60f, top, W - 120f, H - 70f - top);
             if (_page != null)
             {
                 try { _page.Draw(body); }
@@ -493,30 +477,13 @@ namespace NeonSyndicate
             AddCore("SAVE / LOAD", Tab.Save);
             foreach (MenuPage p in MenuPages.Pages) if (p.Order >= 100 && p.IsVisible) _tabs.Add(new TabEntry { Name = p.Title, Page = p });
             if (_page != null && !HasTabFor(_page)) _page = null;
+            ArrangeTabs();
         }
 
         private bool HasTabFor(MenuPage page)
         {
             for (int i = 0; i < _tabs.Count; i++) if (_tabs[i].Page == page) return true;
             return false;
-        }
-
-        /// <summary>Works out the tab rows, width and font (UiFit.Tabs, measuring the labels) when the width or the tabs changed.</summary>
-        private void LayoutTabs(float W)
-        {
-            int key = _tabs.Count;
-            for (int i = 0; i < _tabs.Count; i++) key = key * 31 + (_tabs[i].Name != null ? _tabs[i].Name.GetHashCode() : 0);
-            if (Mathf.Abs(W - _tabLayoutW) < 0.5f && key == _tabLayoutKey && _tabLayout.PerRow > 0) return;
-            _tabLayoutW = W;
-            _tabLayoutKey = key;
-            _tabLayout = UiFit.Tabs(_tabs.Count, W, WidestTabLabel);
-        }
-
-        private float WidestTabLabel(int size)
-        {
-            float w = 0f;
-            for (int i = 0; i < _tabs.Count; i++) w = Mathf.Max(w, UIKit.Measure(_tabs[i].Name, size, FontStyle.Bold).x);
-            return w;
         }
 
         private void AddCore(string name, Tab t)
@@ -538,6 +505,7 @@ namespace NeonSyndicate
             if (i < 0 || i >= _tabs.Count) return;
             _page = _tabs[i].Page;
             if (_page == null) _tab = _tabs[i].Core;
+            RememberTab(i);
             _scroll = Vector2.zero;
         }
 
@@ -561,13 +529,11 @@ namespace NeonSyndicate
             float aspect = area.width / area.height;
             float spanU = span * aspect;
             float spanV = span;
-            // When zoomed out further than the map is wide, keep it centred instead of pinning it to one side.
-            _mapCenter.x = spanU >= 1.2f ? 0.5f : Mathf.Clamp(_mapCenter.x, spanU * 0.5f - 0.1f, 1.1f - spanU * 0.5f);
-            _mapCenter.y = spanV >= 1.2f ? 0.5f : Mathf.Clamp(_mapCenter.y, spanV * 0.5f - 0.1f, 1.1f - spanV * 0.5f);
+            LimitMapCenter(spanU, spanV);
             Rect uvRect = new Rect(_mapCenter.x - spanU * 0.5f, _mapCenter.y - spanV * 0.5f, spanU, spanV);
             GUI.BeginGroup(area);
             Rect local = new Rect(0f, 0f, area.width, area.height);
-            GUI.DrawTextureWithTexCoords(local, tex, uvRect);
+            DrawMapSheet(local, tex, uvRect);
             Func<Vector3, Vector2> toScreen = w =>
             {
                 Vector2 uv = MapTexture.WorldToUV(w);
@@ -596,7 +562,7 @@ namespace NeonSyndicate
                 UIKit.Tex(new Rect(s.x - size * 0.5f, s.y - size * 0.5f, size, size), UIKit.Circle, b.Color);
                 if (!string.IsNullOrEmpty(b.Letter)) UIKit.Text(new Rect(s.x - size * 0.5f, s.y - size * 0.5f - 1f, size, size), b.Letter, 16, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold, false);
                 Rect hit = new Rect(s.x - 14f, s.y - 14f, 28f, 28f);
-                if (hit.Contains(e.mousePosition) && !string.IsNullOrEmpty(b.Label))
+                if (!_mapCross && hit.Contains(e.mousePosition) && !string.IsNullOrEmpty(b.Label))
                     UIKit.Text(new Rect(s.x + 16f, s.y - 14f, 400f, 28f), b.Label, 20, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             }
             // Waypoint.
@@ -611,7 +577,7 @@ namespace NeonSyndicate
             bool mapClickUsed = false;
             if (MapOverlays.Count > 0)
             {
-                MapContext mctx = new MapContext { Local = local, Area = area, ToScreen = toScreen, ToWorld = toWorld, Mouse = e.mousePosition, Clicked = mapClick };
+                MapContext mctx = new MapContext { Local = local, Area = area, ToScreen = toScreen, ToWorld = toWorld, Mouse = MapPoint(e, local), Clicked = mapClick || CrossPressed(e) };
                 MapOverlays.DrawAll(mctx);
                 mapClickUsed = mctx.ClickUsed;
             }
@@ -626,9 +592,9 @@ namespace NeonSyndicate
                 GUI.matrix = m;
             }
             // Hover info.
-            if (local.Contains(e.mousePosition))
+            if (local.Contains(MapPoint(e, local)))
             {
-                Vector3 w = toWorld(e.mousePosition);
+                Vector3 w = toWorld(MapPoint(e, local));
                 District d = CityLayout.DistrictAt(w);
                 string street = "";
                 if (Game.Layout != null)
@@ -677,11 +643,12 @@ namespace NeonSyndicate
                 if ((e.mousePosition - _mapDragStart).magnitude < 5f && Game.Gps != null && !mapClickUsed) Game.Gps.SetWaypoint(toWorld(e.mousePosition));
                 e.Use();
             }
+            DrawMapCross(e, local, toWorld, mapClickUsed);
             GUI.EndGroup();
             // Legend.
             float lx = area.x + 16f, ly = area.y + 16f;
             UIKit.Rect(new Rect(lx - 6f, ly - 6f, 340f, 330f), new Color(0f, 0f, 0f, 0.65f));
-            string[] legend = { "Click: set waypoint", "Right click: clear waypoint", "Drag: pan   Wheel: zoom", "", "<color=#ffd24d>Yellow</color>: mission", "<color=#ff8030>G</color> Gun shop   <color=#ff5050>H</color> Hospital", "<color=#50e0ff>R</color> Respray   <color=#ffe060>J</color> Jax Customs", "<color=#60ff80>S</color> Safehouse   <color=#60ff80>$</color> Property", "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Slots", "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rampage   <color=#ff9a40>A</color> Forge", "<color=#60ff80>P</color> Ringing payphone   <color=#60ffb0>+</color> Clinic", "<color=#ffffff>Letters</color>: story contacts" };
+            string[] legend = { MapLegend(0), MapLegend(1), MapLegend(2), "", "<color=#ffd24d>Yellow</color>: mission", "<color=#ff8030>G</color> Gun shop   <color=#ff5050>H</color> Hospital", "<color=#50e0ff>R</color> Respray   <color=#ffe060>J</color> Jax Customs", "<color=#60ff80>S</color> Safehouse   <color=#60ff80>$</color> Property", "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Slots", "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rampage   <color=#ff9a40>A</color> Forge", "<color=#60ff80>P</color> Ringing payphone   <color=#60ffb0>+</color> Clinic", "<color=#ffffff>Letters</color>: story contacts" };
             foreach (string l in legend)
             {
                 UIKit.Text(new Rect(lx, ly, 330f, 26f), l, 18, Color.white, TextAnchor.UpperLeft);
@@ -787,20 +754,23 @@ namespace NeonSyndicate
         private void DrawSettings(Rect r)
         {
             float x = r.x + 40f, y = r.y + 24f;
-            string[] pages = { "General", "Combat and controller", "Graphics" };
+            string[] pages = { "General", "Combat and controller", "Graphics", "Colours and hits" };
+            float pageW = Mathf.Min(300f, (r.width - 80f) / pages.Length);
             for (int i = 0; i < pages.Length; i++)
             {
-                if (UIKit.Button(new Rect(x + i * 300f, y, 290f, 42f), pages[i], _settingsPage == i, 20)) _settingsPage = i;
+                if (UIKit.Button(new Rect(x + i * pageW, y, pageW - 10f, 42f), pages[i], _settingsPage == i, 20)) _settingsPage = i;
             }
             y += 62f;
             float lw = 300f, sw = Mathf.Min(420f, r.width - lw - 140f);
-            if (_settingsPage == 0)
+            if (_settingsPage == SeeingPage) DrawSeeing(r, x, y);
+            else if (_settingsPage == 0)
             {
                 Settings.MouseSensitivity = SettingSlider(ref y, x, lw, sw, "Mouse sensitivity", Settings.MouseSensitivity, 0.2f, 8f, Settings.MouseSensitivity.ToString("0.0"));
                 Settings.FieldOfView = SettingSlider(ref y, x, lw, sw, "Field of view", Settings.FieldOfView, 45f, 90f, Mathf.RoundToInt(Settings.FieldOfView).ToString());
                 Settings.MasterVolume = SettingSlider(ref y, x, lw, sw, "Master volume", Settings.MasterVolume, 0f, 1f, Mathf.RoundToInt(Settings.MasterVolume * 100f) + "%");
                 Settings.MusicVolume = SettingSlider(ref y, x, lw, sw, "Radio volume", Settings.MusicVolume, 0f, 1f, Mathf.RoundToInt(Settings.MusicVolume * 100f) + "%");
                 Settings.SfxVolume = SettingSlider(ref y, x, lw, sw, "Effects volume", Settings.SfxVolume, 0f, 1f, Mathf.RoundToInt(Settings.SfxVolume * 100f) + "%");
+                Settings.VoiceVolume = SettingSlider(ref y, x, lw, sw, "Voices", Settings.VoiceVolume, 0f, 1f, Settings.VoiceVolume < 0.005f ? "off" : Mathf.RoundToInt(Settings.VoiceVolume * 100f) + "%");
                 Settings.TrafficDensity = SettingSlider(ref y, x, lw, sw, "Traffic density", Settings.TrafficDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.TrafficDensity * 100f) + "%");
                 Settings.PedDensity = SettingSlider(ref y, x, lw, sw, "Pedestrian density", Settings.PedDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.PedDensity * 100f) + "%");
                 Settings.UiScale = SettingSlider(ref y, x, lw, sw, "HUD scale", Settings.UiScale, 0.75f, 1.5f, Mathf.RoundToInt(Settings.UiScale * 100f) + "%");
@@ -809,6 +779,7 @@ namespace NeonSyndicate
                 Settings.InvertY = Toggle(new Rect(tx, y, 230f, 40f), "Invert mouse Y", Settings.InvertY); tx += 240f;
                 Settings.CameraShake = Toggle(new Rect(tx, y, 230f, 40f), "Camera shake", Settings.CameraShake); tx += 240f;
                 Settings.Subtitles = Toggle(new Rect(tx, y, 230f, 40f), "Subtitles", Settings.Subtitles); tx += 240f;
+                CalmHud.SettingButton(new Rect(tx, y, 230f, 40f));
                 y += 50f;
                 tx = x;
                 Settings.ShowFps = Toggle(new Rect(tx, y, 230f, 40f), "Show FPS", Settings.ShowFps); tx += 240f;
@@ -836,7 +807,8 @@ namespace NeonSyndicate
                 float tx = x;
                 Settings.Vibration = Toggle(new Rect(tx, y, 260f, 40f), "Vibration", Settings.Vibration); tx += 270f;
                 Settings.PadInvertY = Toggle(new Rect(tx, y, 260f, 40f), "Invert stick Y", Settings.PadInvertY); tx += 270f;
-                if (UIKit.Button(new Rect(tx, y, 260f, 40f), "Aim help: " + AimHelpRules.Word(Settings.AimHelp), Settings.AimHelp != AimHelpLevel.Off, 20)) Settings.CycleAimHelp(); tx += 270f;
+                y += 50f;
+                DrawAimHelpRow(x, y, lw);
                 y += 56f;
                 string pad = Pad.Connected ? "Controller: " + Pad.DeviceName + " (" + Pad.Family + ")" : "No controller detected. Plug one in or pair it over Bluetooth; it is picked up instantly.";
                 UIKit.Text(new Rect(x, y, r.width - 80f, 60f), pad, 18, Pad.Connected ? UIKit.Cyan : new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
@@ -894,27 +866,7 @@ namespace NeonSyndicate
 
         private void DrawControls(Rect r)
         {
-            string text;
-            if (Pad.Connected && Pad.LastUsed)
-            {
-                string S(PadButton b) => Pad.Glyph(b);
-                text =
-                    "<b>ON FOOT</b>  Left stick move (tilt to walk or run), " + S(PadButton.L3) + " crouch, right stick camera, " + S(PadButton.R3) + " lock on (flick the stick to switch targets). " + S(PadButton.South) + " jump, " + S(PadButton.East) + " tap to dodge roll, hold to sprint. " + S(PadButton.West) + " drink Shard Tonic, " + S(PadButton.North) + " interact or enter vehicles.\n\n" +
-                    "<b>COMBAT</b>  " + S(PadButton.RB) + " light attack (chain combos), " + S(PadButton.RT) + " heavy attack (hold to charge) or fire a gun, " + S(PadButton.LT) + " aim, " + S(PadButton.LB) + " guard (tap right before a hit to parry, then light attack to riposte). " + S(PadButton.LB) + " + " + S(PadButton.RB) + " Third Eye (hold: shift through the Veil), " + S(PadButton.LB) + " + " + S(PadButton.RT) + " cast power, " + S(PadButton.LB) + " + D-pad Left held is the power wheel (right stick points, let go to choose), D-pad Up next power (hold: camera view), D-pad Left/Right weapons, D-pad Down reload (hold: throw).\n\n" +
-                    "<b>DRIVING</b>  " + S(PadButton.RT) + " gas, " + S(PadButton.LT) + " brake and reverse, left stick steer, " + S(PadButton.RB) + " or " + S(PadButton.East) + " handbrake, " + S(PadButton.South) + " nitro, " + S(PadButton.L3) + " horn, " + S(PadButton.R3) + " look behind, " + S(PadButton.LB) + " aim a drive-by and " + S(PadButton.RB) + " fire, " + S(PadButton.LB) + " and " + S(PadButton.RB) + " pressed together Third Eye (hold: shift through the Veil), " + S(PadButton.West) + " power, D-pad Left/Right radio, D-pad Down lights, " + S(PadButton.North) + " exit.\n\n" +
-                    "<b>GENERAL</b>  " + S(PadButton.Start) + " pause, " + S(PadButton.Select) + " map (hold: phone)" + (Pad.Family == PadFamily.PlayStation ? ", touchpad map" : "") + ". In menus: D-pad or stick to move, " + S(PadButton.South) + " select, " + S(PadButton.East) + " back, " + S(PadButton.LB) + "/" + S(PadButton.RB) + " tabs.";
-            }
-            else
-            {
-                text =
-                    "<b>ON FOOT</b>  WASD move, Shift sprint (tap to dodge roll), Alt walk, Space jump/climb, Ctrl crouch, Mouse look, E interact, F enter or carjack, C swap shoulder, V camera view.\n\n" +
-                    "<b>COMBAT</b>  LMB light attack (chain combos; hold for a charged heavy) or fire a gun, RMB guard with fists and melee (tap right before a hit to parry, then attack to riposte) or aim a gun, Middle mouse or Z lock on (swipe the mouse to switch targets), Q drink Shard Tonic, R reload, G quick throw, Tab weapon wheel, mouse wheel or 1-8 weapons.\n\n" +
-                    "<b>POWERS</b>  Caps Lock or T: tap to toggle the Third Eye (bullet time), hold to shift through the Veil into the Inner World and back. B casts the selected power, hold O for the power wheel (point with the mouse, let go to choose), [ and ] go to the next or last power.\n\n" +
-                    "<b>DRIVING</b>  W throttle, S brake and reverse, A/D steer, Space handbrake, Shift nitro, E horn, H headlights, C look behind, V camera, comma and period radio, slash radio off, RMB + LMB drive-by, F exit, J side jobs.\n\n" +
-                    "<b>SHRINES AND GEAR</b>  Defeated enemies drop Lumen. Rest at a Resonance Shrine to heal, refill tonics, level up, upgrade gear and fast travel. Die and your Lumen waits where you fell. I opens the Gear screen.\n\n" +
-                    "<b>GENERAL</b>  M map, P phone, Esc pause, F1 quick controls, F2 debug menu, F3 hide HUD, F12 screenshot. A controller works at any time.";
-            }
-            UIKit.Text(new Rect(r.x + 40f, r.y + 30f, r.width - 80f, r.height - 60f), text, 21, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, false, true);
+            _controlsPage.Draw(r);
         }
 
         // ------------------------------------------------------------------ shrine

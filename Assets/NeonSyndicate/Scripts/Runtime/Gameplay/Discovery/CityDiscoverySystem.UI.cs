@@ -22,7 +22,7 @@ namespace NeonSyndicate
             if (nearest == null) return;
             DiscoveryEntrySave state;
             if (!_snapshots.TryGetValue(nearest.Definition.id, out state)) return;
-            Rect panel = new Rect(w - 450f, h - 320f, 420f, 112f);
+            Rect panel = CalmHud.Site(new Rect(w - 450f, h - 320f, 420f, 112f));
             UIKit.Rect(panel, UIKit.Panel);
             UIKit.Rect(new Rect(panel.x, panel.y, 3f, panel.height), state.Solved ? UIKit.Gold : UIKit.Cyan);
             UIKit.Text(new Rect(panel.x + 14f, panel.y + 7f, panel.width - 28f, 26f), "CRYSTAL DISCOVERY  " + _book.ClaimedCount + "/3", 20, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);

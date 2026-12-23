@@ -63,6 +63,7 @@ namespace NeonSyndicate
         /// <summary>Copies every live body's health, paint and upgrades into its record (a wreck marks the record).</summary>
         public void SyncFromBodies()
         {
+            SyncRides();
             List<int> gone = null;
             foreach (KeyValuePair<int, Vehicle> kv in _bodies)
             {

@@ -155,6 +155,7 @@ namespace NeonSyndicate
 
         public static Color RarityColor(Rarity r)
         {
+            if (MarkColors.On) return MarkColors.Loot(r);
             switch (r)
             {
                 case Rarity.Uncommon: return new Color(0.4f, 0.95f, 0.45f);
@@ -778,6 +779,7 @@ namespace NeonSyndicate
             GameObject icon = Shapes.MeshObject("Item", ShrineMeshes.Crystal, new[] { Mats.Emissive(c, 2.4f) }, go.transform, false);
             icon.transform.localPosition = new Vector3(0f, 0.8f, 0f);
             icon.transform.localScale = Vector3.one * 0.35f;
+            LookProps.GearDrop(icon.transform, c);
             _drops.Add(new LootDrop { Item = it, Weapon = weapon, Go = go, Icon = icon.transform, Pos = g });
             if (Game.Audio != null) Game.Audio.PlayAt(SfxId.CrystalChime, g, it != null && it.Rarity >= Rarity.Legendary ? 0.8f : 0.45f, 1.2f, 60f);
         }
@@ -800,7 +802,7 @@ namespace NeonSyndicate
                 LootDrop d = _drops[i];
                 d.Age += Time.deltaTime;
                 if (d.Go == null) { _drops.RemoveAt(i); continue; }
-                d.Icon.localRotation = Quaternion.Euler(0f, t * 120f, 0f);
+                d.Icon.localRotation = Quaternion.Euler(0f, t * (LookMats.On ? LookPropsRules.Turning : 120f), 0f);
                 d.Icon.localPosition = new Vector3(0f, 0.8f + Mathf.Sin(t * 3f + i) * 0.1f, 0f);
                 if (d.Age > 300f) { Destroy(d.Go); _drops.RemoveAt(i); continue; }
                 if (p == null || p.IsDead || p.InVehicle) continue;

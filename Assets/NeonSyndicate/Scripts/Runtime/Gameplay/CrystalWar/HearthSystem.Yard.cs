@@ -105,6 +105,7 @@ namespace NeonSyndicate
             _deskPrompt = Interactable.Create("Hearthspire / desk", _ground + DeskSpot, 2.1f, "Hearthspire: build and defend", OpenPanel, _root);
             _deskPrompt.HeightTolerance = 2f;
             _deskPrompt.Condition = delegate { return _mine && _book.Stage != NightStage.Running && !_panel.IsOpen; };
+            _deskPrompt.Blocked = delegate { return _mine && _book.Stage == NightStage.Running ? "The desk waits until the night is over" : ""; };
             _deskPrompt.DynamicPrompt = delegate
             {
                 if (_book.Offline) return "Hearthspire: repair the modules";
@@ -191,6 +192,7 @@ namespace NeonSyndicate
             _waygatePrompt = Interactable.Create("Hearthspire / waygate", _ground + GateSpot, 1.9f, "Waygate: travel to a keep", OpenWaygate, _root);
             _waygatePrompt.HeightTolerance = 2f;
             _waygatePrompt.Condition = delegate { return _book.Level(HearthModule.FlightDais) > 0 && _book.Stage != NightStage.Running && !_panel.IsOpen; };
+            _waygatePrompt.Blocked = delegate { return _book.Level(HearthModule.FlightDais) > 0 && _book.Stage == NightStage.Running ? "The waygate sleeps until the night is over" : ""; };
             _waygatePrompt.DynamicPrompt = WaygateLine;
         }
 
@@ -232,6 +234,7 @@ namespace NeonSyndicate
             Shapes.Box("Lid", _chest, new Vector3(0f, 0.7f, 0f), new Vector3(1.22f, 0.16f, 0.78f), Mats.Metal, false);
             Shapes.Box("Seam", _chest, new Vector3(0f, 0.6f, 0f), new Vector3(1.19f, 0.05f, 0.75f), Mats.Emissive(c, 2.4f), false);
             Shapes.Box("Lock", _chest, new Vector3(0f, 0.52f, 0.37f), new Vector3(0.2f, 0.26f, 0.06f), Mats.Emissive(c, 2f), false);
+            LookProps.NightChest(_chest, c);
             HearthLook.Crystal(_chest, "glass", 0, new Vector3(-0.42f, 0.76f, 0f), Quaternion.Euler(0f, 0f, 14f), 0.4f, false);
             HearthLook.Crystal(_chest, "glass", 1, new Vector3(0.4f, 0.76f, 0.05f), Quaternion.Euler(0f, 40f, -12f), 0.32f, false);
             HearthLook.Lamp(_chest, new Vector3(0f, 1.3f, 0f), c, 5.5f, 1.9f);

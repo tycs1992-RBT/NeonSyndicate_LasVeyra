@@ -49,7 +49,7 @@ namespace NeonSyndicate
         private bool KeepsBike(Vehicle v, Vector3 p)
         {
             if (v == null || v.IsDestroyed) return false;
-            bool own = v == PlayerBike || (Game.Garage != null && Game.Garage.IsPersonal(v));
+            bool own = v == PlayerBike || (Game.Garage != null && (Game.Garage.IsPersonal(v) || Game.Garage.IsKept(v)));
             return own && MathUtil.FlatDistance(v.transform.position, p) < KeepBikeRange;
         }
 

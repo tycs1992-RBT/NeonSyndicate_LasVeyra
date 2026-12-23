@@ -110,11 +110,23 @@ namespace NeonSyndicate
                 && (Game.Wanted == null || Game.Wanted.Stars == 0)
                 && (Game.Inner == null || !Game.Inner.IsInner)
                 && (Game.Territories == null || !Game.Territories.HasActiveEncounter)
-                && (Game.Events == null || !Game.Events.AnyEventActive)
                 && (Game.Strongholds == null || Game.Strongholds.Book == null || Game.Strongholds.Book.ActiveRaid == null);
             return run != null && Game.Missions != null && Game.Missions.Active == run.C && venue != null && !ActionCompleted(venueId, actionId)
                 && QuietSignal04C.MayUseAction(run.Quest.Id, run.CurrentVenue, run.CurrentAction, venueId, actionId, IsInsideVenue(venueId), safe)
                 && CanUseAt(venueId, venue.Point(QuietSignal04C.AnchorFor(venueId, actionId)));
+        }
+
+        /// <summary>
+        /// Why the marked station cannot be used right now, in plain words, or nothing when it can. A world event somewhere on
+        /// the map is no reason: the station used to stay dead for as long as one ran, without a word.
+        /// </summary>
+        public static string ChapterBlock()
+        {
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose your wanted level first, then use the station.";
+            if (Game.Inner != null && Game.Inner.IsInner) return "Leave the Inner World first: hold the Third Eye.";
+            if (Game.Territories != null && Game.Territories.HasActiveEncounter) return "Finish the fight at the relay first, or walk away from it.";
+            if (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null) return "Your home is under attack. End that fight first.";
+            return "";
         }
 
         private void CompleteChapterAction(string venueId, string actionId, string message)
@@ -137,7 +149,7 @@ namespace NeonSyndicate
             string key = QuietSignal04C.ActionKey(venueId, actionId);
             bool active = QuietSignal04C.ValidAction(venueId, actionId) && IsInsideVenue(venueId) && !ActionCompleted(venueId, actionId);
             if ((Game.Wanted != null && Game.Wanted.Stars > 0) || (Game.Inner != null && Game.Inner.IsInner)) active = false;
-            if ((Game.Territories != null && Game.Territories.HasActiveEncounter) || (Game.Events != null && Game.Events.AnyEventActive)
+            if ((Game.Territories != null && Game.Territories.HasActiveEncounter)
                 || (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null)
                 || Game.Missions == null || Game.Missions.Active != run.C) active = false;
             if (!active || _chapterKey != key)

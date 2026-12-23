@@ -69,6 +69,17 @@ everything standing on one sits on its surface. Coloured ground patches give eac
 - Size on the default city: about 18,500 pieces, 294 chunks, 3.5 million vertices in total (only the nearby chunks draw).
 - The offline preview renders came from the real code run outside Unity.
 
+### Things to do, rest camps and small places
+
+- Every named place has one thing to do (`OutlandRules.Tasks`, one row per place): chimes to repeat, a sky trail of eight
+  rings, a nest with a named champion, a waystone that wants powers of one family, a traveller's lost pack, a buried song.
+  It starts at the coloured ring with E / Y; a new try is always free. Each one pays money, Lumen, a material or a gun and
+  one piece of a skill point (three make a point). All seventeen: $8,000, 1,500 Lumen and a Legendary gun.
+- Six rest camps (`OutlandCamp`): smoke and a red banner show them from afar. E / Y at the fire rests (full health, tonics,
+  stamina, energy), sleeps until 7:00 or 19:30, and travels to found camps and home. Not in missions, fights or pursuits.
+- `OutlandPlanner` finds the ground (pure, tested), `OutlandSystem` builds and wakes what is within 195 m. Saved with the
+  wilds (`WildsSave`: Done, Pieces, AllDone, Camps, FrostFound, FrostTaken). Pause > EXPLORE lists it, F2 > Outlands goes there.
+
 ## 4. What to check in Unity
 
 1. Start Free Roam and open the map: the lands should show as coloured areas with grey "?" markers. The Console says
@@ -87,7 +98,6 @@ everything standing on one sits on its surface. Coloured ground patches give eac
 - The shapes are low-poly and made from code with the city's materials; they are the stage for later art (an imported
   rock or tree set can replace pieces one kind at a time).
 - The land rises are gentle mounds, not cliffs or valleys; nothing is carved below the old ground.
-- Places are to look at and find; no new quests, enemies or creatures were added there yet (taming and creature dens are
-  the natural next step).
+- Every place has one thing to do and pays once; it does not come back after it was done.
 - Story missions and events that pick spots at run time in the desert may now find a rock or a rise there; tell me where
   if one looks wrong.

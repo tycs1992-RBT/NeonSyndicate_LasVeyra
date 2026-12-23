@@ -6,7 +6,7 @@ namespace NeonSyndicate
     /// Look Revamp: a few early authored props were drawn as plain crystal from root to leaf. They keep their place, their
     /// size and everything the game knows about them, and a grown tree from the kit is drawn there instead.
     /// </summary>
-    internal static class LookProps
+    public static partial class LookProps
     {
         /// <summary>Draws the kit's version of a placed prop and hides the old one. False when the old prop should stay.</summary>
         internal static bool Swap(string piece, GameObject holder, Vector3 at, float yaw, float scale)

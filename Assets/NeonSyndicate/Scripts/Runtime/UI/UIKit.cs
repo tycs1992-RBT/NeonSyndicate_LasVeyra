@@ -53,6 +53,7 @@ namespace NeonSyndicate
         public static void BeginScaled()
         {
             _menuScale = false;
+            CalmFade.Set(1f);
             float s = Scale;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1f));
         }
@@ -61,6 +62,7 @@ namespace NeonSyndicate
         public static void BeginScaledMenu()
         {
             _menuScale = true;
+            CalmFade.Set(1f);
             float s = Scale;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1f));
         }
@@ -238,8 +240,9 @@ namespace NeonSyndicate
 
         public static void Rect(Rect r, Color c)
         {
+            if (CalmFade.Hides()) return;
             Color old = GUI.color;
-            GUI.color = c;
+            GUI.color = CalmFade.Of(c);
             GUI.DrawTexture(r, White);
             GUI.color = old;
         }
@@ -247,8 +250,9 @@ namespace NeonSyndicate
         public static void Tex(Rect r, Texture t, Color c)
         {
             if (t == null) return;
+            if (CalmFade.Hides()) return;
             Color old = GUI.color;
-            GUI.color = c;
+            GUI.color = CalmFade.Of(c);
             GUI.DrawTexture(r, t);
             GUI.color = old;
         }
@@ -264,6 +268,8 @@ namespace NeonSyndicate
         public static void Text(Rect r, string text, int size, Color c, TextAnchor anchor, FontStyle fs = FontStyle.Normal, bool shadow = true, bool wrap = false)
         {
             if (string.IsNullOrEmpty(text)) return;
+            if (CalmFade.Hides()) return;
+            c = CalmFade.Of(c);
             GUIStyle st = Style(size, fs, anchor, wrap);
             Color old = GUI.color;
             if (shadow)
@@ -415,6 +421,7 @@ namespace NeonSyndicate
             _cur.Clear();
             _click = false;
             _sliderStep = 0;
+            if (Game.Menus != null && Game.Menus.MapOwnsInput) { _active = false; return; } // The map cross has the stick and A.
             int dir = GInput.NavDirection();
             bool confirm = GInput.Down(KeyCode.Return) || GInput.Down(KeyCode.KeypadEnter) || Pad.Down(PadButton.South);
             if (dir != 0 || confirm || (Pad.Connected && Pad.LastUsed && Pad.AnyDown())) { _active = true; _activeUntil = Time.unscaledTime + 30f; }

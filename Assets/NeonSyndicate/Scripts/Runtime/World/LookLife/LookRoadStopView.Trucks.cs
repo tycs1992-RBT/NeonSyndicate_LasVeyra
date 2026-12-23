@@ -162,6 +162,7 @@ namespace NeonSyndicate
                 VehicleParts wreck = VehicleModels.Build(def, go.transform, new Color(0.30f, 0.17f, 0.10f));
                 if (wreck.Underglow != null) wreck.Underglow.gameObject.SetActive(false);
                 if (wreck.DoorL != null) wreck.DoorL.gameObject.SetActive(false);
+                LookFleet.Strip(go.transform);
                 Material rust = LookLifeProps.Materials[(int)LifeMat.Rust];
                 foreach (MeshRenderer body in new[] { wreck.BodyRenderer, wreck.FarRenderer })
                 {

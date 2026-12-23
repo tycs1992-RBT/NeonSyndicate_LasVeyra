@@ -24,7 +24,7 @@ namespace NeonSyndicate
             string id = CompanionLeadId04F();
             if (id.Length == 0)
             {
-                Notify("No uncompleted rescue lead is available. BONDS and STATUS show the current state.", 5f);
+                Notify("There is no pet left to rescue right now. Pause > BONDS shows the ones you know.", 5f);
                 return false;
             }
             return TrackQuestLead(id, true);

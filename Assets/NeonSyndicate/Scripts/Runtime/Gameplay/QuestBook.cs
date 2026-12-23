@@ -295,7 +295,7 @@ namespace NeonSyndicate
             }
             bool encounter = (Game.Territories != null && Game.Territories.HasActiveEncounter)
                 || (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null)
-                || (Game.Events != null && Game.Events.AnyEventActive);
+                || (Game.Events != null && Game.Events.PlayerInEvent);
             if (encounter)
             {
                 if (explain && Game.Hud != null) Game.Hud.Notify("Finish the active encounter before accepting a quest.", 3f);

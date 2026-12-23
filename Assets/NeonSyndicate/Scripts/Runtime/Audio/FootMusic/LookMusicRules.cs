@@ -19,7 +19,7 @@ namespace NeonSyndicate
         /// <summary>The same for the fight layer. Gun shots and blows stay well above it.</summary>
         public const float FightLevel = 0.8f;
         /// <summary>Share that stays while somebody speaks.</summary>
-        public const float SpeechShare = 0.32f;
+        public const float SpeechShare = 0.75f;
         /// <summary>Share that stays while a scene has the camera.</summary>
         public const float SceneShare = 0.6f;
         /// <summary>Share that stays inside a building that is not a home.</summary>

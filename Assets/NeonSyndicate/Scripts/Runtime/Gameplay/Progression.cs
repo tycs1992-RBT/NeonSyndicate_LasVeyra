@@ -138,6 +138,7 @@ namespace NeonSyndicate
             int captured = id;
             it.Use = () => RestAt(captured);
             it.Condition = () => !CombatDirector.InCombat && (Game.Wanted == null || Game.Wanted.Stars == 0);
+            it.Blocked = ClosedBecause.Trouble;
             it.DynamicPrompt = () => Shrines[captured].Lit ? "Press E to rest at " + Shrines[captured].Name : "Press E to awaken " + Shrines[captured].Name;
             s.Blip = Blip.Add(BlipKind.Service, null, pos, new Color(0.55f, 0.4f, 1f), "Ω", name, false);
             s.Blip.Size = 0.9f;

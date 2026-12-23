@@ -53,7 +53,7 @@ namespace NeonSyndicate
             if (!Reach(point) || HasActiveEncounter) return;
             string reason = SafetyReason(); if (reason != null) { Note(reason); return; }
             if (Game.Materials == null) { Note("The material service is unavailable."); return; }
-            if (!Book.Claim("resource:" + site.Id)) { Note("This finite regional cache has already been collected in this save."); return; }
+            if (!Book.Claim("resource:" + site.Id)) { Note("You have already emptied this cache."); return; }
             string material = site.Region == "amethyst" ? "shard_chunk" : site.Region == "verdant" ? "mite_dust" : "rift_shard";
             Game.Materials.Add(material, site.Region == "obsidian" ? 2 : 4, true);
             site.Art.SetResourceClaimed(true);

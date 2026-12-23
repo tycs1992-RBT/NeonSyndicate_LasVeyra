@@ -142,7 +142,7 @@ namespace NeonSyndicate
                     Shapes.Box("Chip", model.transform, new Vector3(0f, 0.7f, 0f), new Vector3(0.36f, 0.04f, 0.26f), Mats.Emissive(new Color(0.15f, 0.55f, 1f), 1.4f), false);
                     Shapes.Box("Pins", model.transform, new Vector3(0f, 0.68f, 0.14f), new Vector3(0.3f, 0.02f, 0.04f), Mats.Emissive(new Color(1f, 0.8f, 0.2f), 1f), false);
                     AddGlow(root, new Color(0.2f, 0.6f, 1f, 0.7f), 0.7f);
-                    sp.Speed = 90f;
+                    sp.Speed = LookProps.Collectible(model.transform, kind, new Color(0.2f, 0.58f, 1f)) ? LookPropsRules.Turning : 90f;
                     break;
                 }
                 case CollectibleKind.CrystalShard:
@@ -150,6 +150,7 @@ namespace NeonSyndicate
                     GameObject c = Shapes.MeshObject("Shard", CrystalMesh(), new[] { Mats.Emissive(new Color(0.7f, 0.3f, 1f), 1.6f) }, model.transform, true);
                     c.transform.localPosition = new Vector3(0f, 0.9f, 0f);
                     c.transform.localScale = new Vector3(0.35f, 0.7f, 0.35f);
+                    LookProps.Collectible(model.transform, kind, new Color(0.7f, 0.35f, 1f));
                     AddGlow(root, new Color(0.75f, 0.35f, 1f, 0.75f), 0.9f);
                     Light l = root.AddComponent<Light>();
                     l.type = LightType.Point;
@@ -166,6 +167,7 @@ namespace NeonSyndicate
                     Shapes.Box("Stone", model.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.6f, 1.1f, 0.35f), Mats.Rock, false);
                     Shapes.Box("Rune", model.transform, new Vector3(0f, 0.65f, 0.18f), new Vector3(0.3f, 0.5f, 0.02f), Mats.Emissive(c, 2f), false);
                     Shapes.Box("Rune B", model.transform, new Vector3(0f, 0.65f, -0.18f), new Vector3(0.3f, 0.5f, 0.02f), Mats.Emissive(c, 2f), false);
+                    LookProps.Collectible(model.transform, kind, c);
                     AddGlow(root, new Color(c.r, c.g, c.b, 0.7f), 1.2f);
                     Light l = root.AddComponent<Light>();
                     l.type = LightType.Point;
@@ -208,6 +210,7 @@ namespace NeonSyndicate
                 shard.transform.localScale = new Vector3(0.07f, 0.2f, 0.07f);
                 shard.transform.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 25f);
             }
+            LookProps.Relic(model.transform, ring.transform, glow);
             AddGlow(root, new Color(glow.r, glow.g, glow.b, 0.75f), 1.15f);
             Light l = root.AddComponent<Light>();
             l.type = LightType.Point;
@@ -244,6 +247,7 @@ namespace NeonSyndicate
 
         private static void AddGlow(GameObject root, Color c, float y)
         {
+            if (LookProps.Shimmer(root.transform, c, y + 0.62f, 1.5f)) return;
             GameObject g = Shapes.MeshObject("Glow", Shapes.QuadMesh, new[] { Mats.Glow(c) }, root.transform, false);
             g.transform.localPosition = new Vector3(0f, y, 0f);
             g.transform.localScale = new Vector3(1.6f, 1.6f, 1f);

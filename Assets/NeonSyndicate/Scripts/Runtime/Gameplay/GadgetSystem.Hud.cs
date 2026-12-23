@@ -98,9 +98,13 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.IsDead) return;
             DrawMarks(w, h);
+            CalmHud.Part(CalmBlock.Gadgets);
             DrawSlots(w, h, p);
+            CalmHud.Part(CalmBlock.Ward);
             DrawWardHud(w, h, p);
+            CalmHud.Part(CalmBlock.Score);
             DrawScoreCorner(w, h);
+            CalmHud.Part(CalmBlock.World);
             if (_aimSlot >= 0 && _pvSpec != null)
             {
                 string line = _pvValid ? "Let go to deploy: " + _pvSpec.FullName : "No room to deploy there";
@@ -178,12 +182,12 @@ namespace NeonSyndicate
             if (st == WardState04E.Locked || st == WardState04E.NotSlotted) return;
             string aspect = ActiveAspect;
             Color c = WardColor(aspect);
-            Rect box = HudLayout04E.WardBox(w, h);
+            Rect box = CalmHud.Down(HudLayout04E.WardBox(w, h));
             bool heatExtra = Game.Builds != null && Game.Builds.EmberMantleActive && HeatBufferFraction < 0.999f;
             bool voltExtra = !heatExtra && Game.Builds != null && Game.Builds.VoltLatticeActive && st == WardState04E.Raised;
             UIKit.Rect(new Rect(box.x, box.y, box.width, heatExtra || voltExtra ? box.height : 66f), new Color(0f, 0f, 0f, 0.45f));
             Rect r = new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 58f);
-            string title = "WARD" + (aspect.Length > 0 ? "  <size=13>" + WardRules04E.AspectTitle(aspect).ToUpperInvariant() + "</size>" : "") + (WardIsStarterVariant ? "  <size=12>STARTER</size>" : "");
+            string title = "WARD" + (aspect.Length > 0 ? "  <size=13>" + WardRules04E.AspectTitle(aspect).ToUpperInvariant() + "</size>" : "");
             UIKit.Text(new Rect(r.x, r.y, r.width, 22f), title, 16, c, TextAnchor.UpperLeft, FontStyle.Bold);
             Rect bar = new Rect(r.x, r.y + 24f, r.width, 12f);
             string line;
@@ -195,7 +199,7 @@ namespace NeonSyndicate
                     Color fill = frac < 0.25f && Mathf.Repeat(Time.unscaledTime * 4f, 1f) > 0.5f ? new Color(1f, 0.4f, 0.35f) : c;
                     UIKit.Bar(bar, frac, fill, new Color(0f, 0f, 0f, 0.6f));
                     bool deflect = _ward != null && Time.time < _ward.DeflectUntil;
-                    line = Mathf.CeilToInt(WardCapacityNow) + " / " + Mathf.RoundToInt(WardCapacityMax) + (deflect ? "   DEFLECT WINDOW" : "   front covered");
+                    line = Mathf.CeilToInt(WardCapacityNow) + " / " + Mathf.RoundToInt(WardCapacityMax) + (deflect ? "   DEFLECT NOW" : "   blocks the front");
                     break;
                 }
                 case WardState04E.Ready:

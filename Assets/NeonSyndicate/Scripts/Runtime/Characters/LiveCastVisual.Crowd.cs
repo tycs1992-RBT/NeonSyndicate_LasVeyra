@@ -51,11 +51,13 @@ namespace NeonSyndicate
                 return false;
             }
             Appearance look = rig.Look;
-            LiveCastRow row = registry.FindCrowd(_npc.Role, look.Female, look.Age, creature, !string.IsNullOrEmpty(castId), look.Height, look.Bulk);
+            // An ally without a body of their own wears an ordinary person's (the older look keeps them as they were built).
+            NpcRole role = _npc.Role == NpcRole.Companion && LookMats.On ? NpcRole.Civilian : _npc.Role;
+            LiveCastRow row = registry.FindCrowd(role, look.Female, look.Age, creature, !string.IsNullOrEmpty(castId), look.Height, look.Bulk);
             if (row == null) return false;
             _row = row;
             _crowd = true;
-            _crowdRole = _npc.Role;
+            _crowdRole = role;
             LiveCrowd.Register(this);
             return true;
         }

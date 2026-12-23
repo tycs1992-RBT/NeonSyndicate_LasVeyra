@@ -79,7 +79,7 @@ namespace NeonSyndicate
         {
             for (int i = _callouts.Count - 1; i >= 0; i--) { _callouts[i].Time -= dt; if (_callouts[i].Time <= 0f) _callouts.RemoveAt(i); }
             for (int i = _numbers.Count - 1; i >= 0; i--) { _numbers[i].Time -= dt; if (_numbers[i].Time <= 0f) _numbers.RemoveAt(i); }
-            for (int i = _loot.Count - 1; i >= 0; i--) { _loot[i].Time -= dt; if (_loot[i].Time <= 0f) _loot.RemoveAt(i); }
+            for (int i = _loot.Count - 1; i >= 0; i--) { _loot[i].Time -= dt * CalmHud.GearClock; if (_loot[i].Time <= 0f) _loot.RemoveAt(i); }
             _lumenTime -= dt;
             if (_lumenTime <= 0f) _lumenGain = 0;
             PlayerController p = Game.Player;
@@ -99,6 +99,7 @@ namespace NeonSyndicate
 
         private void DrawCombatHud(float W, float H, PlayerController p)
         {
+            if (CalmHud.On) { DrawCombatCalm(W, H, p); return; }
             DrawVitals(p);
             DrawRecovery04H(W,H,p);
             DrawWorldBars(W, H, p);
@@ -202,7 +203,7 @@ namespace NeonSyndicate
                 float w = n.Elite ? 120f : 80f;
                 float f = Mathf.Clamp01(n.Health.Health / Mathf.Max(1f, n.Health.MaxHealth));
                 UIKit.Rect(new Rect(g.x - w * 0.5f - 1f, g.y - 1f, w + 2f, 7f), new Color(0f, 0f, 0f, 0.65f));
-                UIKit.Rect(new Rect(g.x - w * 0.5f, g.y, w * f, 5f), n.Elite ? new Color(1f, 0.55f, 0.15f) : new Color(0.85f, 0.15f, 0.15f));
+                UIKit.Rect(new Rect(g.x - w * 0.5f, g.y, w * f, 5f), n.Elite ? MarkColors.Boss(new Color(1f, 0.55f, 0.15f)) : MarkColors.Enemy(new Color(0.85f, 0.15f, 0.15f)));
                 ArmorPlates.DrawPlateBar(n, g.x, g.y, w);
                 if (n.IsStaggered)
                 {
@@ -224,7 +225,7 @@ namespace NeonSyndicate
             Matrix4x4 m = GUI.matrix;
             GUIUtility.RotateAroundPivot(45f, g * UIKit.Scale);
             UIKit.Rect(new Rect(g.x - s * 0.5f, g.y - s * 0.5f, s, s), new Color(1f, 1f, 1f, 0.95f));
-            UIKit.Rect(new Rect(g.x - s * 0.3f, g.y - s * 0.3f, s * 0.6f, s * 0.6f), new Color(0.9f, 0.2f, 0.25f, 0.9f));
+            UIKit.Rect(new Rect(g.x - s * 0.3f, g.y - s * 0.3f, s * 0.6f, s * 0.6f), MarkColors.Enemy(new Color(0.9f, 0.2f, 0.25f, 0.9f)));
             GUI.matrix = m;
             NpcController n = t as NpcController;
             Vector2 h;
@@ -233,7 +234,7 @@ namespace NeonSyndicate
                 float w = 110f;
                 float f = Mathf.Clamp01(t.Health.Health / Mathf.Max(1f, t.Health.MaxHealth));
                 UIKit.Rect(new Rect(h.x - w * 0.5f - 1f, h.y - 1f, w + 2f, 8f), new Color(0f, 0f, 0f, 0.7f));
-                UIKit.Rect(new Rect(h.x - w * 0.5f, h.y, w * f, 6f), new Color(0.85f, 0.15f, 0.15f));
+                UIKit.Rect(new Rect(h.x - w * 0.5f, h.y, w * f, 6f), MarkColors.Enemy(new Color(0.85f, 0.15f, 0.15f)));
                 ArmorPlates.DrawPlateBar(t, h.x, h.y, w);
                 if (n != null)
                 {
@@ -283,12 +284,12 @@ namespace NeonSyndicate
             string cLabel;
             if (CreatureHud.BossBar(p, out cb, out cPoise, out cLabel) && cb != null && !cb.IsDead)
             {
-                float bw = Mathf.Min(900f, W * 0.55f);
+                float bw = CalmBossWidth(W);
                 float bx = W * 0.5f - bw * 0.5f, by = BossBarTop(H);
                 UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cb.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(cLabel)) UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cLabel, 18, new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
                 UIKit.Rect(new Rect(bx - 3f, by - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
-                UIKit.Rect(new Rect(bx, by, bw * Mathf.Clamp01(cb.Health.Health / Mathf.Max(1f, cb.Health.MaxHealth)), 14f), new Color(0.7f, 0.08f, 0.1f));
+                UIKit.Rect(new Rect(bx, by, bw * Mathf.Clamp01(cb.Health.Health / Mathf.Max(1f, cb.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
                 // Phase marks at two thirds and one third.
                 UIKit.Rect(new Rect(bx + bw * 0.33f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
                 UIKit.Rect(new Rect(bx + bw * 0.66f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
@@ -309,11 +310,11 @@ namespace NeonSyndicate
                 }
             }
             if (boss == null || boss.IsDead) return;
-            float w = Mathf.Min(900f, W * 0.55f);
+            float w = CalmBossWidth(W);
             float x = W * 0.5f - w * 0.5f, y = BossBarTop(H);
             UIKit.Text(new Rect(x, y - 30f, w, 28f), boss.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
             UIKit.Rect(new Rect(x - 3f, y - 3f, w + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
-            UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth)), 14f), new Color(0.7f, 0.08f, 0.1f));
+            UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
             PoiseHudH8S.Draw(new Rect(x, y + 15f, w, 3f), boss.Poise, boss.MaxPoise);
         }
 
@@ -325,7 +326,7 @@ namespace NeonSyndicate
                 float rise = (0.9f - d.Time) * 0.9f;
                 if (!ToScreen(d.World + Vector3.up * rise, W, H, out g)) continue;
                 float a = Mathf.Clamp01(d.Time * 2.2f);
-                int size = d.Crit ? 30 : 22;
+                int size = SeeingRules.NumberSize(d.Crit ? 30 : 22, Settings.HitNumberSize);
                 UIKit.Text(new Rect(g.x - 80f, g.y - 16f, 160f, 32f), Mathf.RoundToInt(d.Amount).ToString(), size, d.Crit ? new Color(1f, 0.82f, 0.3f, a) : new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             }
         }

@@ -80,8 +80,8 @@ namespace NeonSyndicate
                 Notify("The " + RefugeTrade04E.StallName + " cannot trade right now.", 3f);
                 return;
             }
-            if(Game.Loot==null || Game.Loot.StockAvailable04N("refuge:"+o.Material)<=0){Notify("This bundle is sold out. Stock replenishes after 15 minutes of play.",3f);return;}
-            if(Game.Materials.Count(o.Material)>9999-o.Count){Notify("No space for the complete bundle. No money spent.",3f);return;}
+            if(Game.Loot==null || Game.Loot.StockAvailable04N("refuge:"+o.Material)<=0){Notify("Sold out. New goods come in 15 minutes.",3f);return;}
+            if(Game.Materials.Count(o.Material)>9999-o.Count){Notify("You cannot carry more of this.",3f);return;}
             if (!Game.Economy.Spend(o.Price, RefugeTrade04E.StallName)) return;
             Game.Loot.TakeStock04N("refuge:"+o.Material);
             Game.Materials.Add(o.Material, o.Count, true);

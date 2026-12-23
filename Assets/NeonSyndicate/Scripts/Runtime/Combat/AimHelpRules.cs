@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>How much the game helps to aim on a controller.</summary>
-    public enum AimHelpLevel { Off = 0, Light = 1, Strong = 2 }
+    public enum AimHelpLevel { Off = 0, Light = 1, Strong = 2, Normal = 3 }
 
     /// <summary>
     /// The aim help for the controller as plain maths (engine-free, tested offline): the stick slows down near a target,
@@ -25,18 +25,30 @@ namespace NeonSyndicate
         public const float SmallExtra = 0.2f, SmallMaxBend = 1f;
 
         /// <summary>A saved or broken number as a level.</summary>
-        public static AimHelpLevel Level(int saved) { return (AimHelpLevel)Mathf.Clamp(saved, 0, 2); }
+        public static AimHelpLevel Level(int saved) { return saved == (int)AimHelpLevel.Normal ? AimHelpLevel.Normal : (AimHelpLevel)Mathf.Clamp(saved, 0, 2); }
 
         /// <summary>The level an old on or off setting becomes.</summary>
         public static AimHelpLevel FromOld(bool on) { return on ? AimHelpLevel.Strong : AimHelpLevel.Off; }
 
         /// <summary>The next level when the settings button is pressed.</summary>
-        public static AimHelpLevel Next(AimHelpLevel level) { return (AimHelpLevel)(((int)level + 1) % 3); }
+        public static AimHelpLevel Next(AimHelpLevel level) 
+        {
+            switch (level)
+            {
+                case AimHelpLevel.Off: return AimHelpLevel.Light;
+                case AimHelpLevel.Light: return AimHelpLevel.Normal;
+                case AimHelpLevel.Normal: return AimHelpLevel.Strong;
+                default: return AimHelpLevel.Off;
+            }
+        }
+
+        /// <summary>How fast pressing aim turns to the target.</summary>
+        public static float SnapSpeed(AimHelpLevel level) { return level == AimHelpLevel.Strong ? 22f : level == AimHelpLevel.Normal ? 17f : 13f; }
 
         /// <summary>The word on the settings button.</summary>
-        public static string Word(AimHelpLevel level) { return level == AimHelpLevel.Off ? "OFF" : level == AimHelpLevel.Light ? "LIGHT" : "STRONG"; }
+        public static string Word(AimHelpLevel level) { return level == AimHelpLevel.Off ? "OFF" : level == AimHelpLevel.Light ? "LIGHT" : level == AimHelpLevel.Normal ? "NORMAL" : "STRONG"; }
 
-        private static float Of(AimHelpLevel level) { return level == AimHelpLevel.Strong ? 1f : level == AimHelpLevel.Light ? 0.5f : 0f; }
+        private static float Of(AimHelpLevel level) { return level == AimHelpLevel.Strong ? 1f : level == AimHelpLevel.Normal ? 0.75f : level == AimHelpLevel.Light ? 0.5f : 0f; }
 
         /// <summary>
         /// How much help each kind of gun gets: the fast shards need the most, the beam a little less (it sweeps), the

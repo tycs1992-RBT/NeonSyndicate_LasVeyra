@@ -383,8 +383,8 @@ namespace NeonSyndicate.Tests
             Assert.That(AimHelpRules.Level(-4), Is.EqualTo(AimHelpLevel.Off));
             Assert.That(AimHelpRules.Level(9), Is.EqualTo(AimHelpLevel.Strong));
             AimHelpLevel l = AimHelpLevel.Strong;
-            for (int i = 0; i < 3; i++) l = AimHelpRules.Next(l);
-            Assert.That(l, Is.EqualTo(AimHelpLevel.Strong), "the button runs through all three");
+            for (int i = 0; i < 4; i++) l = AimHelpRules.Next(l);
+            Assert.That(l, Is.EqualTo(AimHelpLevel.Strong), "the button runs through all four");
         }
 
         [Test]

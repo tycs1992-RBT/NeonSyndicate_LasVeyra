@@ -46,8 +46,11 @@ namespace NeonSyndicate
             DrawChip(W, H);
             Gps gps = Game.Gps;
             if (Game.Player == null || gps == null || !gps.HasTarget) return;
+            CalmHud.Part(CalmBlock.Lead);
             if (gps.LeadOwnsRoute && (Game.Missions == null || Game.Missions.Active == null)) DrawLeadLine(W, H, gps);
+            CalmHud.Part(CalmBlock.RouteHint);
             DrawRouteHint(W, H, gps);
+            CalmHud.Part(CalmBlock.World);
             DrawPinAndArrow(W, H, gps);
         }
 

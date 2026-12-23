@@ -318,6 +318,7 @@ namespace NeonSyndicate
         public void ResetAll()
         {
             _save = GarageRules.Normalize(new GarageSave());
+            ForgetRideBodies();
             _bodies.Clear();
             _sessionPending = true;
             _syncTimer = 0f;
@@ -333,6 +334,7 @@ namespace NeonSyndicate
         public void Restore(SaveData d)
         {
             _save = GarageRules.Normalize(Clone(d != null ? d.Garage : null));
+            ForgetRideBodies();
             _bodies.Clear();
             if (Game.Fusion != null) Game.Fusion.RestoreMeters(_save);
             ReportStatus();
@@ -348,6 +350,7 @@ namespace NeonSyndicate
             };
             if (s.Forms != null) c.Forms.AddRange(s.Forms);
             if (s.UnlockedTrims != null) c.UnlockedTrims.AddRange(s.UnlockedTrims);
+            RideRules.CopyAdded(s, c);
             if (s.Chassis != null)
             {
                 foreach (ChassisRecord r in s.Chassis)
@@ -405,5 +408,17 @@ namespace NeonSyndicate
         public List<FormMeterSave> Meters = new List<FormMeterSave>();
         /// <summary>Seconds left before the next fusion.</summary>
         public float FusionCooldown;
+        /// <summary>Cars and bikes the player keeps besides the chassis (My rides on the phone).</summary>
+        public List<RideRecord> Rides = new List<RideRecord>();
+        /// <summary>The number the next kept ride gets.</summary>
+        public int NextRide = 1;
+        /// <summary>The messages on the phone, newest first.</summary>
+        public List<PhoneNote> Notes = new List<PhoneNote>();
+        /// <summary>The points of the best hover bike trick of this playthrough.</summary>
+        public int BestTrick;
+        /// <summary>The name of that trick.</summary>
+        public string BestTrickName = "";
+        /// <summary>The tricks that were landed (and paid for) once.</summary>
+        public List<string> Tricks = new List<string>();
     }
 }
