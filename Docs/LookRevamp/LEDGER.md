@@ -172,11 +172,27 @@ Order: townspeople, crystals, pets, creatures and bosses, guns, gear, powers, en
 | Pets (5 to 10) | Glint, Hob, Skein, each in four growth steps. 3 rounds | before: REF_BEFORE/ZOO; after: REF/r6_pet_* | Glint's scales still coarse, eyes too round; no lightning inside Skein's wings; crystal heart colours (6, 8, 10) not made |
 | Creatures, bosses (14 to 19) | 27 of 28 seen in Unity, new bodies on all. 2 rounds | before: REF_BEFORE/ZOO; after: ZOO | furnace caster, sentinel and repair construct carry old plain machine parts; dune wyrm not photographed above ground |
 | Guns (32 to 38) | Maker surfaces and rarity crystals on the shapes used in play. 2 rounds | before: GRIP; after: REF/r5_play_makers, r5_play_shapes, r5_play_rarity | the six held shapes themselves are unchanged; Veyra has no loose shards in the hand |
-| Gear (20 to 25) | Better gear grows crystals on Malik's shoulders, back and bracers. 2 rounds | after: REF/r3_malik_mythic_* | the nine named sets and the gadgets are not modelled |
-| Powers (2 to 4) | Four bursts break out of the street. 2 rounds | after: REF/r3_bursts | the six fusions (3) do not exist in this branch of the game |
+| Gear (20 to 25) | Better gear grows crystals on Malik's shoulders, back and bracers. 2 rounds | before: AFTER/malik_back_night; after: REF/r6_malik_mythic_a, _b | the nine named sets and the gadgets are not modelled |
+| Powers (2 to 4) | Four bursts break out of the street. 2 rounds | before: REF/r1_bursts; after: REF/r6_bursts | Glass burst is a white glow without a clear sphere; the six fusions (3) do not exist in this branch of the game |
 | Enemies (39) | Own helmet, chest, shoulders, cloth, metal and crystals per crew. 3 rounds | before: AFTER/fight_day; after: REF/r10_crews, r10_crews_near | no leg plates or capes; boots and bracers are the same on all; round sleeves |
 | Arm weapons (26 to 31) | Blender renders only, not in the game | ARM_WEAPONS | some white glare on Void and Glass |
 
+Six sheets "your picture, before, now": Builds/Look/REF_PASS (they contain the reference pictures, never commit them).
+
+Evidence on the final code df013cc3 (2026-12-23):
+- UNITY COMPILED 01:41, no errors. WINDOWS BUILD 01:56 ok, Builds/Windows/NeonSyndicate.exe.
+- TESTS 01:55, whole EditMode suite after a clean reload: 2889 of 2897 passed. The 8 failures are the same 8 as before the pass.
+  Reload Unity's code before a suite that follows a Play session, or 20 more tests fail on materials Play has destroyed.
+- GUARD CHECKS 01:47: the same results as before the pass, 18 pass. check_look_revamp.py 7 of 7.
+- AUTOPILOT 01:58 to 02:08, 10 minutes, High, 1920x1080, plugged in: average 12.57 ms (80 fps), p95 19.76, p99 22.94,
+  worst 178.3; slowest place the creatures (20.06 ms), 0 errors. The 21:25 run (14.25 ms) was on battery, so not a fair pair.
+- SAVES: identical to the backup after every run. OLD SAVE COPY: not repeated after the reference pass (last run 21:37).
+- GitHub's LFS budget is full: 149 surface pictures, 16 plant pictures and 14 face pictures are only in the last local commit.
+  A fresh clone without them shows plain faces and surfaces until the budget is raised and that commit is pushed.
+
+Next: the nine named gear sets and the gadgets (22 to 25), new gun shapes, leg plates and capes for the crews, new faces for
+children and drivers, real rain, the pets' crystal heart colours.
+
 ## Hours worked
 
-6.7 at 21:42, reference pass after that until 01:00 (the PC slept from 23:07 to 23:52)
+6.7 at 21:42, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all

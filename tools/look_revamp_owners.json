@@ -163,6 +163,7 @@
   }
  ],
  "new_in": [
+  "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalFocusModels.Maker.cs*",
   "Assets/NeonSyndicate/Resources/Look/*",
   "Assets/NeonSyndicate/Resources/Look.meta",
   "Assets/NeonSyndicate/Resources/ShaderKeepURP/*",
