@@ -1,0 +1,201 @@
+{
+ "base": "5a0bc74ab854309df50eb3c4c5fcd5a0b4d1d4f6",
+ "order": "Whole game revamp, 2026-12-22, decisions A to E, branch feature/look-revamp only",
+ "may_change": [
+  {
+   "reason": "Decision B: URP, linear colour and the Unity Pipeline package are the default now.",
+   "files": [
+    "Packages/manifest.json",
+    "Packages/packages-lock.json",
+    "ProjectSettings/GraphicsSettings.asset",
+    "ProjectSettings/ProjectSettings.asset",
+    "ProjectSettings/QualitySettings.asset"
+   ]
+  },
+  {
+   "reason": "Decision B: the switch to URP also runs without a dialog.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Editor/NeonSyndicateUrp.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: hides, scales, fur, stone and wings on the sculpted creatures.",
+   "files": [
+    "Assets/NeonSyndicate/Resources/NeonCharacterURP.shader"
+   ]
+  },
+  {
+   "reason": "Decision C: the contrast range follows the deeper day grade.",
+   "files": [
+    "Assets/NeonSyndicate/Tests/EditMode/PostGradeTests.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: detailed people are drawn a little further away (80 m, 32 people).",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCrowdRules.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: draws people and creatures (new clothes, hair cloth, sculpted bodies). Skeletons and hit areas unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidRig.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCastVisual.Bind.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCastVisual.Crowd.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCastVisual.Hair.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: draws creatures (sculpted bodies, hides, inner fire). Behavior unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionBodyFactory.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureLooks.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureRig.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTypes.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/ObsidianLookH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/UnderheartAccessories04E.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: draws guns, armour and blasts (steel, cut crystal, rolling fire). Damage unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/ArmorPlates.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CrystalFocusModels.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/Fx.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/WeaponModels.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: draws hover cars and bikes. Driving unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/BikeModels.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Vehicle.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/VehicleModels.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: motion blur is off unless the player turns it on. No other setting changed.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/Settings.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: shared materials, mesh notes and colour grade.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/Mats.Zones.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/Mats.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/MeshKit.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/NeonUrpPost.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/PostGrade.cs"
+   ]
+  },
+  {
+   "reason": "Picture runs and the self-playing check.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/QA/QaTools.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: air, dust and steam.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Effects/AmbientVfxRunner.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: only the drawing part of this file (walls, shelves, sign letters, room lamps). Rules unchanged.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepGeometry.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepLook.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepView.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Discovery/DiscoverySiteView.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/MessageTerminal04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Interiors/CityInteriors.Room.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Interiors/CityInteriors.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Strongholds/CitadelKit03A2.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Strongholds/StrongholdView.cs"
+   ]
+  },
+  {
+   "reason": "Decision D: draws the world (stone, buildings, ground, water, sky, light). Collision still comes from the original shapes.",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02DMaterials.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02EAssets.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02FAssets.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/DistrictMaterials.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtInhabitedCity04C/ArrivalScene04E.Geometry.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtInhabitedCity04C/ArtInhabitedCity04C.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtInhabitedCity04C/VenueView04C.GothicHeartH3.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtInhabitedCity04C/VenueView04C.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtRebirth04A/VisualRebirth04AAssets.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/AscensionArtH2.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Atmosphere.Bounce.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Atmosphere.RealismH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Atmosphere.Sky.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Atmosphere.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityBuilder.Fractured04OC.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityBuilder.Gothic04OB.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityBuilder.HeartFR01.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityBuilder.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityDressing.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmGeometry04OB.Depth.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmGeometry04OB.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmGeometry04OC.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/GothicRealmMaterials04OB.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/HeartFR01/HeartPresentationFR01.ScienceDistrict.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/LiveWorld/LiveWorldArtH8S.Surfaces.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Props.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsBuilder.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsMaterials.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsShapes.cs"
+   ]
+  }
+ ],
+ "new_in": [
+  "Assets/NeonSyndicate/Resources/Look/*",
+  "Assets/NeonSyndicate/Resources/Look.meta",
+  "Assets/NeonSyndicate/Resources/ShaderKeepURP/*",
+  "Assets/NeonSyndicate/Resources/ShaderKeepURP.meta",
+  "Assets/NeonSyndicate/Resources/ArtDistrict/ShaderKeep/*",
+  "Assets/NeonSyndicate/Rendering/*",
+  "Assets/NeonSyndicate/Rendering.meta",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/Look/*",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/Look.meta",
+  "Assets/NeonSyndicate/Scripts/Runtime/*Look*.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/*Look*.cs.meta",
+  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Interiors/InteriorGoods.cs*",
+  "Assets/NeonSyndicate/Scripts/Editor/*Look*",
+  "Assets/UniversalRenderPipelineGlobalSettings.asset*",
+  "Assets/DefaultVolumeProfile.asset*",
+  "ProjectSettings/URPProjectSettings.asset",
+  "ProjectSettings/ShaderGraphSettings.asset",
+  "Docs/LookRevamp/*",
+  "tools/look/*",
+  "tools/check_look_revamp.py",
+  "tools/look_revamp_owners.json",
+  "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs",
+  "Assets/NeonSyndicate/Scripts/Editor/Build/LookBuildPrep.cs.meta"
+ ],
+ "must_stay": [
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/GameRoot.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/GInput.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/Keys.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/Core/Pad.cs",
+  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Save*",
+  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/*",
+  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/*",
+  "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/*Mission*",
+  "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout*",
+  "Assets/NeonSyndicate/Scripts/Runtime/World/Wilds/WildsLayout*",
+  "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController*",
+  "Assets/NeonSyndicate/Scripts/Runtime/AI/*",
+  "Assets/NeonSyndicate/Resources/Quests/*",
+  "Assets/NeonSyndicate/Resources/Events/*",
+  "Assets/NeonSyndicate/Resources/CrystalWar/*",
+  "*CREDITS*",
+  "*LICENSE*",
+  "*License*",
+  "Archive/*"
+ ]
+}

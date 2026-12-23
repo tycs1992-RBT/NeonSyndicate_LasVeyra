@@ -492,6 +492,28 @@ def spire_bay(k):
             B(-.455,.455,lo,hi,zt,zt+.028,r=.004,faces='xXyYzZ',cell=.11,**q); B(-.437,.437,lo+.012,hi-.012,zt+.028,zt+.088,r=.004,faces='xXyY',cell=.10,**q); B(-.475,.475,lo-.022,hi+.022,zt+.088,1.0,r=.005,faces='xXyYzZ',cell=.11,**q)
             if k.lod==0:
                 for i in range(11): x=-.40+i*.08; B(x-.014,x+.014,lo-.010,hi+.010,zt+.050,zt+.088,r=.003,faces='xXyYz',cell=.2,chip=0,**q)
+            # twin lights on a slim mullion under a pierced web, and a balustrade: a belfry storey, not a frame
+            hw=w*.5-.006; zl=zs-.105; top=.150; L=[(x*hw,zl+(z-zs)/rise*top) for x,z in pts[::-1]]; lx=[a for a,_ in L]; lz=[b for _,b in L]; ax_=[x*w for x,_ in pts[::-1]]; az_=[z for _,z in pts[::-1]]
+            for s in(-1,1): k.tube([P(s*w*.5+x,d*c,z) for x,z in L],.014,6 if k.lod==0 else 4,smooth=k.lod<2)
+            mx,my=(0,d*c) if ax==0 else (d*c,0); k.lathe(mx,my,[(.024,.058),(.024,.074),(.0135,.088),(.0135,zl-.022),(.023,zl-.002),(.023,zl+.008),(.0135,zl+.018),(.0135,zl+.045)] if k.lod<2 else [(.015,.058),(.015,zl+.03)],8 if k.lod==0 else 4,amt=0)
+            def low(x):
+                u=abs(x)-w*.5; z=float(np.interp(u,lx,lz)) if abs(u)<hw else zl
+                if abs(x)<.080: z=max(z,Z+.076*math.sqrt(1-(x/.080)**2))
+                return z
+            xs=np.linspace(-w+.003,w-.003,33 if k.lod==0 else 17 if k.lod==1 else 11)
+            for y,out in((d*(c+.011),True),(d*(c-.011),False)):
+                V=[]
+                for x in xs: h1=float(np.interp(x,ax_,az_)); V+=[P(x,y,min(low(x),h1)),P(x,y,h1)]
+                m=len(xs); want=(d>0)==out; k.add(V,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(m-1)],.5,False,flip=want if ax==0 else not want)
+            ya,yb=min(d*(c-.017),d*(c+.017)),max(d*(c-.017),d*(c+.017)); B(-w,w,ya,yb,.142,.160,r=.004,faces='yYzZ',cell=.13,**q); B(-w,w,ya+.004,yb-.004,.058,.070,r=.003,faces='yYZ',cell=.13,**q)
+            if k.lod<2:
+                for i in range(10):
+                    x=-w+.026+i*(2*w-.052)/9
+                    if abs(x)>.02: B(x-.0075,x+.0075,ya+.008,yb-.008,.068,.144,r=0,faces='xXyY',cell=.2,chip=0,**q)
+    # vault ribs spring from the four legs to a ring under the next floor
+    for a in(-1,1):
+        for b in(-1,1): k.tube([(a*(w*(1-t)**1.0+.062*t),b*(w*(1-t)+.062*t),.60+.272*math.sin(t*math.pi/2)) for t in np.linspace(0,1,9 if k.lod==0 else 5)],.017,6 if k.lod==0 else 4)
+    k.tube([(.085*math.cos(t),.085*math.sin(t),.872) for t in np.linspace(0,2*math.pi,13 if k.lod==0 else 7)],.020,6 if k.lod==0 else 4,cap=False)
 def spire_top(k):
     """the crown of the great tower: the landing slab (top at z 0), a parapet, four corner pinnacles and flying ribs that carry a lantern"""
     q=dict(amt=.0015,jit=0,rot=0); k.block((-.5,-.5,-.036),(.5,.5,0),r=.004,cell=.12,faces='xXyYzZ',**q); k.block((-.475,-.475,-.066),(.475,.475,-.036),r=.004,cell=.14,faces='xXyYz',**q)
@@ -501,6 +523,7 @@ def spire_top(k):
             lo,hi=min(d*.470,d*.496),max(d*.470,d*.496); B(-.42,.42,lo,hi,0,.020,r=.003,faces='yYZ',cell=.12,**q); B(-.42,.42,lo-.003,hi+.003,.056,.070,r=.003,faces='yYzZ',cell=.12,**q)
             for i in range(15 if k.lod==0 else 7 if k.lod==1 else 0): x=(i+.5)/(15 if k.lod==0 else 7)*.84-.42; B(x-.014,x+.014,lo+.004,hi-.004,.018,.058,r=.003,faces='xXyY',cell=.2,chip=0,**q)
             if k.lod==2: B(-.42,.42,lo+.006,hi-.006,.02,.056,r=0,faces='yY',cell=1,**q)
+    first=len(k.V)
     for a in(-1,1):
         for b in(-1,1):
             X0,Y0=a*.450,b*.450; k.block((X0-.048,Y0-.048,0),(X0+.048,Y0+.048,.165),r=.004,cell=.08,faces='xXyYZ',**q); k.block((X0-.056,Y0-.056,.165),(X0+.056,Y0+.056,.182),r=.004,cell=.1,faces='xXyYzZ',**q)
@@ -513,8 +536,9 @@ def spire_top(k):
                 for x,y,z in path[2:-1:2]: k.crocket((x,y,z+.018),(0,0,1),(-a*.7,-b*.7,0),.028)
     k.lathe(0,0,[(.10,.585),(.118,.600),(.118,.622),(.098,.632)],8,smooth=False,amt=0)
     for i in range(8): t=(i+.5)*math.pi/4; k.lathe(.086*math.cos(t),.086*math.sin(t),[(.011,.63),(.011,.775)],6 if k.lod==0 else 4,amt=0,keep=2)
-    k.lathe(0,0,[(.098,.770),(.120,.784),(.120,.800),(.086,.812),(.056,.880),(.030,.955),(.014,1.02)],8,smooth=False,amt=0)
-    k.slot='crystal'; k.lathe(0,0,[(.0,.625),(.040,.650),(.046,.720),(.0,.785)],6,smooth=False,amt=0,keep=2); k.lathe(0,0,[(.0,1.005),(.026,1.045),(.021,1.085),(.0,1.150)],6,smooth=False,amt=0,keep=2); k.slot='stone'
+    k.lathe(0,0,[(.098,.770),(.120,.784),(.120,.800),(.090,.812),(.070,.850),(.052,.935),(.034,1.05),(.018,1.18),(.012,1.26)],8,smooth=False,amt=0)
+    k.slot='crystal'; k.lathe(0,0,[(.0,.625),(.040,.650),(.046,.720),(.0,.785)],6,smooth=False,amt=0,keep=2); k.lathe(0,0,[(.0,1.245),(.026,1.275),(.021,1.310),(.0,1.375)],6,smooth=False,amt=0,keep=2); k.slot='stone'
+    k.stretch(first,.078,1.55)
 def merlon(k):
     """one battlement stone with a sloped cap: x and y -.5 to .5, z 0 to 1"""
     k.block((-.5,-.5,-.02),(.5,.5,.40),r=.035,faces='xXyYZ',cell=.3,amt=.012,chip=1); k.block((-.49,-.49,.405),(.49,.49,.76),r=.035,faces='xXyYZ',cell=.3,amt=.012,chip=1)

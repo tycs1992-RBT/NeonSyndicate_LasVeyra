@@ -207,6 +207,9 @@ class Kit:
                 s.crocket((cx+math.cos(a)*R,cy+math.sin(a)*R,z+h*.33+h*.6*t),(math.cos(a),math.sin(a),0),(0,0,1),w*.30*(1-t*.5))
         s.lathe(cx,cy,[(.02,z+h*.9),(w*.16,z+h*.93),(w*.2,z+h*.96),(.01,z+h)],6,keep=0)
     # ---- result
+    def stretch(s,first,z0,k):
+        """everything added since the piece `first` grows k times taller above the height z0"""
+        for i in range(first,len(s.V)): z=s.V[i][:,2]; s.V[i][:,2]=np.where(z>z0,z0+(z-z0)*k,z)
     def arrays(s):
         return np.concatenate(s.V),np.concatenate(s.T),np.concatenate(s.C),np.concatenate(s.sm),np.concatenate(s.sl),np.concatenate(s.uv),np.concatenate(s.pc)
 

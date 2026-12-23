@@ -89,7 +89,9 @@ Shader "NeonSyndicate/Look Crystal"
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
                 bool kit = _Kit > 0.5, gear = _Scale < 0.3;
                 float3 p = i.os / max(_Scale, 0.05);
-                float3 rd = TransformWorldToObjectDir(normalize(refract(-v, ng, 0.65) + 1e-4));
+                // In the body's own axes but in metres, so a crystal stretched tall is not bent out of shape.
+                float3 size = LookScale();
+                float3 rd = normalize(TransformWorldToObjectDir(normalize(refract(-v, ng, 0.65) + 1e-4), false) * size);
                 float c0, c1;
                 float3 top = Bands(p, _DeepColor.rgb, _BaseColor.rgb, c0);
                 float3 inner = Bands(p + rd * 0.45 + 5.3, _DeepColor.rgb * 0.7, _BaseColor.rgb * 1.1, c1);
@@ -116,20 +118,40 @@ Shader "NeonSyndicate/Look Crystal"
                 // What stands behind shows through, bent by the facet and stained by the length of its way.
                 float3 bent = normalize(refract(-v, n, 0.66) + a.rgb * 0.10 + 1e-4);
                 float3 behind = GlossyEnvironmentReflection(half3(bent), half(lerp(0.16, 0.6, cloudy)), half(1));
-                float way = lerp(0.55, 2.3, nv) * lerp(1.45, 0.6, tip);
+                // Healed cracks and grown-in faces cross the body as flat planes: the view meets the nearest one and is mirrored
+                // there to another piece of the sky, deeper and darker the longer its way.
+                float depth = 0.35;
+                if (!gear && pane < 0.5)
+                {
+                    float near = 1e3, turn = 0.5;
+                    float3 face = float3(0, 1, 0), o = p + (a.rgb - 0.5) * 0.05;
+                    const float3 cut[6] = { float3(0.86, 0.46, 0.22), float3(-0.52, 0.55, 0.65), float3(0.33, -0.42, 0.85), float3(-0.88, 0.34, -0.33), float3(0.17, 0.80, -0.58), float3(0.60, -0.30, -0.74) };
+                    for (int j = 0; j < 6; j++)
+                    {
+                        float gap = 0.42 + 0.13 * j, along = dot(rd, cut[j]), cell = dot(o, cut[j]) / gap + 0.37 * j, low = floor(cell);
+                        float t = (along > 0 ? low + 1.0 - cell : cell - low) * gap / max(abs(along), 0.02);
+                        if (t < near) { near = t; face = cut[j] * (along > 0 ? -1.0 : 1.0); turn = LookHash(float2(low + (along > 0 ? 1.0 : 0.0), j * 3.7 + 1.3)); }
+                    }
+                    float3 away = normalize(TransformObjectToWorldDir(normalize(reflect(rd, normalize(face + (turn - 0.5) * 0.35))) / size, false));
+                    float mirror = saturate(0.35 + 0.75 * turn) * saturate(1.45 - length(fwidth(p)) * 2.4);
+                    behind = lerp(behind, GlossyEnvironmentReflection(half3(away), half(lerp(0.08, 0.5, cloudy)), half(1)) * (0.75 + 0.8 * turn), mirror);
+                    depth = saturate(near * 0.9);
+                }
+                float way = lerp(0.40, 1.10, nv) * lerp(1.35, 0.55, tip) * (gear ? 1.0 : 0.62 + depth * 1.3);
                 float3 stain = pow(saturate(_BaseColor.rgb * glass * 1.25 + 0.10), way);
-                float see = saturate(lerp(0.30, 0.78, tip) * (1.0 - cloudy * 0.75)) * (1.0 - _Metallic);
+                float see = saturate(lerp(0.42, 0.92, tip) * (1.0 - cloudy * 0.62)) * (1.0 - _Metallic);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
                 LookSurfaceData s;
-                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.10 + _BaseColor.rgb * 0.22)) * lerp(0.75, 1.0, shade);
+                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.16 + _BaseColor.rgb * 0.40)) * lerp(0.75, 1.0, shade);
                 s.n = n;
                 s.smooth = _Smoothness - cloudy * 0.30 - saturate(g.a) * 0.05;
                 s.metal = _Metallic;
                 s.ao = lerp(0.8, 1.0, c0) * shade;
                 s.height = 0.8;
                 // Daylight comes through thin edges; a low inner glow wakes up at night.
-                s.emission = behind * stain * see * shade * 0.85
+                float3 flash = pow(saturate(dot(n, normalize(sun.direction + v))), 48.0) * (0.10 + _BaseColor.rgb * 0.5) * sun.color * sun.shadowAttenuation;
+                s.emission = behind * stain * see * shade * (gear ? 0.85 : 1.55) + (gear ? 0.0 : flash)
                     + _EmissionColor.rgb * (gear ? 0.10 + 0.55 * c1 * c1 + 0.45 * rim + 0.35 * saturate(a.r) : (0.02 + 0.07 * c1 + 0.10 * rim + 0.05 * tip) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade)
                     + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
                 s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;

@@ -371,6 +371,7 @@ namespace NeonSyndicate
             if (!indoor) LiveWorldSafetyH8S.AddPlaced(_placed, min, max, piece.Entry.Name);
             if (!indoor) _visits.Add(new Visit { At = at, Label = piece.Entry.Name + " " + how });
             Placed(piece, holder, how, at);
+            if (!indoor) LookProps.Swap(piece.Entry.Name, holder, at, yaw, scale);
         }
 
         private void Placed(Piece piece, GameObject holder, string how, Vector3 at)

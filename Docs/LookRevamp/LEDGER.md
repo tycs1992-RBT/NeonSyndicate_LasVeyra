@@ -31,6 +31,14 @@ Clock started 2026-12-22 14:59. After any interruption: read this file, then car
 | 15:30 | 49 scanned CC0 surfaces packed (`tools/look/fetch_surfaces.py`), look shaders, material table and hooks in ten art banks | compiled, not yet drawn: they switch on with URP |
 
 | 17:08 | Blender building parts, rocks, trees and grass drawn all over the world (about 38,000 placed parts), round R4 pictures opened | LOOKLOG R3, R4 |
+| 17:46 to 18:23 | People: clothes, armour, belts, boots and hair cloth made in Blender on the bodies the game already had, skin with pores, gun hands | LOOKLOG WARD1, R6, R7 |
+| 18:45 | All 39 creatures and bosses sculpted in Blender over the CreatureBuilder shapes, fitted bone by bone when they spawn | LOOKLOG R8, R9 |
+| 18:57 | Night, rain, snow and Veil light | LOOKLOG N1, N2 |
+| 19:10 | Canal bridges, quay walls, balustrades, leaded windows | LOOKLOG R12 |
+| 19:32 | Shop goods, rolling fire and smoke, crystal gun parts, coals, rock beds on cliffs | LOOKLOG R13 to R17 |
+| 19:38 | Day grade matched to the reference picture by numbers | LOOKLOG R18, R19 |
+| 19:51 | EditMode tests after the look: 2897 total, 2883 passed, 14 failed, 640.6 s. 8 of the 14 failed before too, 6 were new and are fixed (see below) | Logs/look_editmode_1951.xml |
+| 20:02 | First Windows build started | Logs, Builds/Windows |
 
 Failing before any look change (8 old, 1 mine for a moment): CinematicNative04LTests.PausedMissionDoesNotAdvance...,
 CrystalCity02FTests.LandmarkMapMarkerIsRemovedWithItsOwner, CrystalCity02FTests.ModelsAreSharedUntilReset,
@@ -63,10 +71,27 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 - Leaf pictures: `tools/look/make_plants.py`. Markers, sign letters and the canal: `LookMats.Signs.cs`.
 - Instancing variants are kept in builds (GraphicsSettings, instancing stripping "keep all"), or the parts vanish in the exe.
 
+## People, creatures and things: what is made in Blender now, what is still old
+
+- Made in Blender (scripts in `tools/look/blender`): the player's clothes and gear, 15 crowd outfits, enemy steel and
+  helmets, story people's outfits, all 39 creatures and bosses, hover cars and bikes, armour plates, building parts, bridges,
+  rocks and trees.
+- Kept: the player's face, hair and body, and the bodies and faces of the crowd (three families of CC0 and CC-BY people).
+  They are better than what could be sculpted in one evening, so they got new skin, light and clothes instead.
+- Still old: children's clothes, people far away and drivers (the old generated body), the box truck and the bus, small props
+  in plain colours.
+
+## Tests that failed because of the new look, and the fix
+
+- Four tests (ArtDistrict, VisualRebirth04A, LiveGroundL3 twice) and ScienceCircuit: the new materials lacked the packed and
+  detail maps older code asks for, and the sculpted science district refused to show. Fixed in `LookMats.Whole` and the shaders.
+- PostGradeTests: blacks lifted enough again (fixed); the contrast range was widened to the new day value (updated, reason in
+  the test).
+
 ## NEXT
 
-1. People: the player first, then enemies, civilians, story people; then creatures, weapons, vehicles, effects.
-2. Far mountains, sky colour, night, rain, snow, Veil and rooms; then tests, old save copy, build and autopilot.
+1. Autopilot in the finished build, a copy of an old save, last look round, all pictures again, before and after sheets.
+2. Later: children's clothes, truck and bus, far people, calmer single weeds on paving.
 
 ## Problems
 
@@ -80,8 +105,30 @@ forge), UnityMetadata04CTests.ProjectMetadataIsValidUniqueAndComplete (files wer
 
 ## Checks updated or retired
 
-(none yet)
+New: `python tools/check_look_revamp.py` (7 checks, all pass). It lists every older file this branch changed with its reason
+(`tools/look_revamp_owners.json`), allows new files only in the places of the new look, and proves that saves, quests, events,
+story missions, input, city layout, AI, player controls, licenses, Game.cs and GameRoot.cs kept their exact bytes.
+
+Updated: `PostGradeTests` (day contrast 1.15, old top 1.1; decision C).
+
+Retired on this branch only (they freeze whole folders, the packages or the renderer settings byte by byte, so any drawing
+change fails them; every difference they report is on the list of the new check; decisions B, C and D). All of them passed at
+the starting commit in a clean copy and are untouched in the repository, so they still guard the other branches:
+check_ascension_04oh, check_crystal_war_cw1, check_fantasy_proof_v1, check_foundry_wr02a, check_gothic_heart_h3,
+check_heart_fr02a, check_kingdom_wr02b, check_live_wild_l1, check_live_wild_l2, check_living_frontier_04og,
+check_living_hero_h8, check_living_malik_h7, check_production_malik_h6, check_real_malik_h5, check_surface_wr02,
+check_world_rewrite_wr01, test_composition_lineage_wr02b, test_crystal_war_lineage, test_forge_court_wr02i,
+test_forge_wr02c3, test_preservation_lineage_04oh, test_science_district_contracts, test_supported_district_wr02j,
+validate_ground_l3, validate_heart_fr01.
+
+Still passing with the new look (18): check_art_revolution_h2, the three foundry tests, test_fbx_skin_h5,
+test_foundry_lineage_wr02a, test_kingdom_street_wr02g, test_offline04f_result_isolation, test_safety_wr02d,
+test_saved_schema_lineage_l2 (save fields), test_street_wr02d, test_surface_lineage_wr02, test_wr02c2_preparation,
+test_wr02c_route_integrity, test_wr02d_exteriors, test_wr02d_prepare_failure, test_wr02e_grotto, test_wr02g_contracts.
+
+Cannot run fully on this PC, before or after (they need the .NET 8 SDK or the right to make file links):
+check_visual_rebirth_04a_syntax, check_unity_metadata_04c, test_art_drop_04oh, test_check_world_rewrite_wr01.
 
 ## Hours worked
 
-2.2
+5.1 at 20:06

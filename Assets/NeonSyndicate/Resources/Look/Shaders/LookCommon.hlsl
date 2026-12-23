@@ -199,14 +199,17 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
     // Rain darkens pores, fills joints and pools on flat ground.
     float open = step(ws.y, 700.0) * step(-30.0, ws.y) * (1.0 - sheltered);
     float wet = saturate(_LookWeather.x * w.wet) * open * (1.0 - region.g);
-    float pool = 0;
+    float pool = 0, rim = 0;
     if (w.puddle > 0.001)
     {
         float hollow = b.a * 0.45 + a.r * 0.55 + (0.5 - s.height) * 0.55;
-        float level = lerp(0.80 - 0.10 * w.puddle * region.a, 0.18, wet);
-        pool = smoothstep(level, level + 0.16, hollow + 0.18) * smoothstep(0.965, 0.992, ng.y) * w.puddle * open * (1.0 - region.g) * (1.0 - region.b * 0.9 * (1.0 - wet));
+        // On a dry day only the deepest hollows still hold water, each inside a dark damp ring.
+        float level = lerp(0.98 - 0.05 * w.puddle * region.a, 0.18, saturate(wet * 1.25));
+        float held = smoothstep(0.965, 0.992, ng.y) * w.puddle * open * (1.0 - region.g) * (1.0 - region.b * 0.9 * (1.0 - wet));
+        pool = smoothstep(level, level + 0.16, hollow + 0.18) * held;
+        rim = smoothstep(level - 0.20, level + 0.03, hollow + 0.18) * held;
     }
-    float damp = saturate(wet * lerp(0.55, 1.0, up) + pool);
+    float damp = saturate(wet * lerp(0.55, 1.0, up) + max(pool, rim * 0.6));
     s.col *= lerp(1.0, 0.52, damp * (1.0 - s.metal));
     s.smooth = lerp(s.smooth, lerp(max(s.smooth, 0.62), 0.93, pool), damp);
     if (pool > 0.01)
@@ -233,6 +236,34 @@ float3 LookFog(float3 c, float3 ws, float fogFactor)
     return c;
 }
 
+// How much of the light thrown back by the ground a surface takes (hair and skin ask for less).
+#ifndef LOOK_BOUNCE
+#define LOOK_BOUNCE 1.0
+#endif
+
+// Is the sun shining at this point? One tap of the shadow map, cheap enough to ask about the ground in front of a wall.
+float LookSunAt(float3 p)
+{
+#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+    float4 c = TransformWorldToShadowCoord(p);
+    return BEYOND_SHADOW_FAR(c) ? 1.0 : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, c.xyz).r;
+#else
+    return 1.0;
+#endif
+}
+
+// Sunlight thrown back by the ground. The shaded side of a wall, a kerb or a coat sees a bright warm floor before it, and
+// the underside of an arch sees almost nothing else.
+float3 LookBounce(float3 ws, float3 n)
+{
+    float down = saturate(0.5 - 0.5 * n.y);
+    float3 sun = _MainLightColor.rgb * saturate(_MainLightPosition.y) * (1.0 - _LookInside);
+    if (down < 0.12 || dot(sun, 1.0) < 0.02) return 0.0;
+    float2 out2 = n.xz / max(length(n.xz), 0.25);
+    float lit = LookSunAt(ws + float3(out2.x * 1.5, 0.35, out2.y * 1.5));
+    return sun * float3(0.36, 0.31, 0.24) * down * lerp(0.22, 1.0, lit);
+}
+
 half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
 {
     InputData d = (InputData)0;
@@ -254,6 +285,7 @@ half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
     f.alpha = 1;
     f.normalTS = half3(0, 0, 1);
     half4 c = UniversalFragmentPBR(d, f);
+    c.rgb += f.albedo * (1.0 - f.metallic * 0.6) * f.occlusion * LOOK_BOUNCE * LookBounce(ws, s.n);
     c.rgb = LookFog(c.rgb, ws, d.fogCoord);
     return half4(c.rgb, 1);
 }

@@ -140,7 +140,7 @@ namespace NeonSyndicate
                 worn.Bind = reference.sharedMesh.bindposes;
                 for (int i = 0; i < old.Count; i++) UnityEngine.Object.DestroyImmediate(old[i]);
                 Put(worn, body + "_" + first);
-                if (body == "malik") Dye(worn, MalikDye);
+                if (body == "malik") { Dye(worn, MalikDye); LookHair.Dress(visual); }
                 return true;
             }
             catch (Exception e)

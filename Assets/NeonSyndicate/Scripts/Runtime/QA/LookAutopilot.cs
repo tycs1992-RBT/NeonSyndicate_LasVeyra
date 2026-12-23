@@ -224,7 +224,15 @@ namespace NeonSyndicate
                 if (!shot && t > (leg.Do == Kind.Drive ? 6f : 3.5f))
                 {
                     shot = true;
-                    ScreenCapture.CaptureScreenshot(Path.Combine(_folder, number.ToString("00") + "_" + leg.Name + ".png"));
+                    // Saving a picture stalls the game for a moment: those frames are left out of the speed numbers.
+                    _measure = false;
+                    yield return new WaitForEndOfFrame();
+                    int width, height;
+                    string error = GoldenShots.SaveScreen(Path.Combine(_folder, number.ToString("00") + "_" + leg.Name + ".png"), out width, out height);
+                    if (!string.IsNullOrEmpty(error)) Log.Warn("Look autopilot picture: " + error);
+                    yield return null;
+                    yield return null;
+                    _measure = true;
                 }
                 yield return null;
             }

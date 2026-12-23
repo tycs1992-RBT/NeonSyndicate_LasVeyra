@@ -22,6 +22,7 @@ namespace NeonSyndicate
             _hide = null;
             _tried = false;
             LookBeast.ResetStatics();
+            LookHair.ResetStatics();
         }
 
         // ------------------------------------------------------------------ people
