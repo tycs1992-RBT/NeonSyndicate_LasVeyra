@@ -125,6 +125,8 @@ namespace NeonSyndicate
         {
             LookShots.HoldAutosave(true);
             if (_measure) _frames.Add(Time.unscaledDeltaTime * 1000f);
+            // The game's own story cards wait for a key that nobody presses here, and the world stands still behind them.
+            if (Game.State != GameState.Title && Game.Menus != null && Game.Menus.IsOpen) Game.Menus.Close();
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
             if (_pad == null) return;
             GamepadState s = new GamepadState { leftStick = _move, rightStick = _turn, leftTrigger = _aim ? 1f : 0f, rightTrigger = _fire };

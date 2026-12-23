@@ -151,6 +151,20 @@ test_wr02c_route_integrity, test_wr02d_exteriors, test_wr02d_prepare_failure, te
 Cannot run fully on this PC, before or after (they need the .NET 8 SDK or the right to make file links):
 check_visual_rebirth_04a_syntax, check_unity_metadata_04c, test_art_drop_04oh, test_check_world_rewrite_wr01.
 
+## Final build and play tests of the 7 hour run (2026-12-22 evening)
+
+- WINDOWS BUILD 21:25 (code c5c26547): succeeded in 1557 s, 0 errors, 7 warnings, 1598 MB. Contact shadows are in it.
+- AUTOPILOT 21:25 to 21:37, 10 minutes, High, 1920x1080, laptop on battery: average 14.25 ms (70 fps), p95 23.99, p99 29.32,
+  worst 120.0; slowest place the creatures (28.5 ms), then the archive (18.6 to 24.6 ms); 0 errors. Until 21:29 a story card
+  ("Your first lead") held the game still behind it: the first 6 places measure a still picture. The autopilot now closes cards.
+- OLD SAVE COPY 21:37 to 21:42, 4 minutes, Medium: the copy of slot 0 loaded in slot 3 ("Day 1 16:02"), average 13.29 ms
+  (75 fps), p99 25.23, worst 161.0, 0 errors. The copy was deleted, all real saves are identical to the backup.
+- The whole EditMode suite on this code: runs with the first group of the reference pass.
+
+## Reference pass (owner order 2026-12-22 21:40, pictures in C:\games\LookRefs\Pack1, never committed)
+
+Order: townspeople, crystals, pets, creatures and bosses, guns, gear, powers, enemies, arm weapons (renders only).
+
 ## Hours worked
 
-5.1 at 20:06
+6.7 at 21:42

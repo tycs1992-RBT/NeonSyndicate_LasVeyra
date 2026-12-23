@@ -89,7 +89,8 @@ Shader "NeonSyndicate/Look Hair"
                 float3 h = normalize(sun.direction + v);
                 float face = saturate(dot(n, sun.direction) * 0.7 + 0.35);
                 float3 light = sun.color * sun.shadowAttenuation * face * ao;
-                float3 extra = light * (Band(d1, h, 110.0) * 0.10 * (0.4 + r2) + Band(d2, h, 26.0) * s.col * 0.55) * _Shine * (under ? 0.25 : 1.0);
+                // Both highlights carry the colour of the hair (a white one turned it silver in the moonlight), and the moon asks for less.
+                float3 extra = light * (Band(d1, h, 110.0) * (0.018 + s.col * 0.40) * (0.4 + r2) + Band(d2, h, 26.0) * s.col * 0.50) * _Shine * (under ? 0.25 : 1.0) * lerp(1.0, 0.45, _LookWeather.y);
                 // Light through the loose outer strands, and the sky along the rim.
                 float ndv = saturate(dot(n, v)), back = pow(saturate(dot(-v, sun.direction)), 5.0);
                 extra += s.col * sun.color * sun.shadowAttenuation * back * 0.5 * (under ? 0.0 : 1.0);
