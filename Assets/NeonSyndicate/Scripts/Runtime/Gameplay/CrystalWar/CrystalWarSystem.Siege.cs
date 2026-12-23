@@ -93,6 +93,7 @@ namespace NeonSyndicate
             Log.Info(LogPrefix + view.Definition.title + (resumed ? ": siege resumed." : ": siege begun (alerted)."));
             RefreshViews(true);
             RaiseGarrison(view);
+            SayTaunt(view, resumed);
             return true;
         }
 

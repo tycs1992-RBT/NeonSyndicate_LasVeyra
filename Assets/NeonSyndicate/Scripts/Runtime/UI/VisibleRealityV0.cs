@@ -49,7 +49,7 @@ namespace NeonSyndicate
             if (!_welcomed)
             {
                 _welcomed = true;
-                if (_offer && Game.Hud != null) Game.Hud.Notify("Explore what changed: Pause > EXPLORE. Follow routes to the Forge, live art, a wild place and calm creatures.", 7f);
+                if (_offer && Game.Hud != null) Game.Hud.Notify("Places to see: Pause > EXPLORE marks the way to the Forge, a wild place and calm creatures.", 7f);
                 DismissOffer();
                 if (!Settings.RealisticPeople)
                     LiveCastNotice.AssetProblem("Crowd setting", "Realistic people is OFF in your saved preferences.", "Pause > ACCESS > Realistic people turns it on when you choose. Your off-switch has been kept.");
@@ -93,9 +93,9 @@ namespace NeonSyndicate
             if (_instance == null || w < 960f) return;
             Rect r = new Rect(w * 0.5f + 220f, h * 0.43f, Mathf.Min(500f, w * 0.28f), 290f);
             UIKit.Rect(r, UIKit.Panel);
-            UIKit.Text(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 32f), "EXPLORE WHAT CHANGED", 23, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 32f), "JUST WANT TO PLAY AROUND?", 23, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 18f, r.y + 56f, r.width - 36f, 160f),
-                "PLAY FANTASY WORLD starts a temporary preview in the existing Free Roam world. The game faces admitted architecture and marks the west street. F2 > Fantasy proof shows the actual checkout, activation and refusal details. Native review is pending.", 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                "PLAY FANTASY WORLD puts you straight into the open city with every travel power and no story. Is this your first time? Take New Game: the story shows you everything step by step.", 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (UIKit.Button(new Rect(r.x + 18f, r.yMax - 56f, r.width - 36f, 40f), "PLAY FANTASY WORLD", false, 16)) { string reason; PlayFantasyWorld(out reason); }
             if(_instance._route.Length>0)UIKit.Text(new Rect(r.x,r.yMax+8f,r.width,126f),_instance._route,16,UIKit.Gold,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
         }
@@ -116,6 +116,7 @@ namespace NeonSyndicate
 
         private void DrawExploreContent(Rect r)
         {
+            if (DrawPlain(r)) return;
             float y = r.y;
             Line(r, ref y, "EXPLORE WHAT CHANGED  (scroll wheel / right stick)", UIKit.Gold, 30f);
             if(UIKit.Button(new Rect(r.x,y,350f,42f),"PLAY FANTASY WORLD",false,17)){string reason;PlayFantasyWorld(out reason);}

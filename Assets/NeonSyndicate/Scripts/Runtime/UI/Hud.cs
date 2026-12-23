@@ -32,6 +32,8 @@ namespace NeonSyndicate
         private string _subSpeaker;
         private string _subLine;
         private float _subTime;
+        /// <summary>Where the text at the bottom centre begins this frame (0 when nothing is said or asked).</summary>
+        private float _saidTop;
         private string _bannerTitle;
         private string _bannerSub;
         private Color _bannerColor;
@@ -673,21 +675,24 @@ namespace NeonSyndicate
             if (!Game.IsPlaying && Game.State != GameState.Wasted && Game.State != GameState.Busted && Game.State != GameState.Cutscene) return;
             // Objective.
             float sy = H - 150f;
+            _saidTop = 0f;
             if (_subTime > 0f && !string.IsNullOrEmpty(_subLine))
             {
                 string speaker = string.IsNullOrEmpty(_subSpeaker) ? "" : "<color=#ffd24d>" + _subSpeaker + ":</color> ";
                 int font04L = Mathf.RoundToInt(28f * Settings.SubtitleScale04L);
-                float width04L = W * .72f;
+                float width04L = W * .6f;
                 float rows04L = Mathf.Ceil((_subLine.Length + (_subSpeaker == null ? 0 : _subSpeaker.Length) + 2f)
                     / Mathf.Max(12f, width04L / (font04L * .56f)));
                 float height04L = Mathf.Clamp((rows04L + .5f) * font04L * 1.3f, 64f, 230f);
                 sy = H - 72f - height04L;
-                UIKit.Rect(new Rect(W * .14f - 12f, sy - 8f, width04L + 24f, height04L + 16f), new Color(.015f,.02f,.04f,.88f));
-                UIKit.Text(new Rect(W * .14f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
+                _saidTop = sy - 8f;
+                UIKit.Rect(new Rect(W * .2f - 12f, sy - 8f, width04L + 24f, height04L + 16f), new Color(.015f,.02f,.04f,.88f));
+                UIKit.Text(new Rect(W * .2f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
                 sy -= 48f;
             }
             if (!string.IsNullOrEmpty(_objective))
             {
+                _saidTop = sy - 10f;
                 Color oc = Color.Lerp(Color.white, UIKit.Gold, _objectiveFlash);
                 UIKit.Text(new Rect(W * 0.15f, sy - 10f, W * 0.7f, 50f), _objective, 28, oc, TextAnchor.LowerCenter, FontStyle.Bold, true, true);
             }

@@ -55,6 +55,7 @@ namespace NeonSyndicate
                 return Book != null && Book.PendingEchoes.Count > 0 && Game.Strongholds != null && Game.Strongholds.CrystalWarHomeFree;
             };
             _homePrompt.DynamicPrompt = delegate { return "Infuse the Crystal War echo: " + EchoNames(); };
+            AddCorePrompt(core);
             Log.Info(LogPrefix + "Hearthspire core found: carried echoes are infused there.");
         }
 

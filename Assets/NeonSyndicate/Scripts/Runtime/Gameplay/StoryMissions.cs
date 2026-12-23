@@ -73,6 +73,7 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.Notify("Rampages unlocked. The Ember Court now attacks you on sight in the Ash Underpass.", 6f);
             };
             m.Story[9].OnPass = () => { Gangs.Heat[2] = 1f; Gangs.SetFloor(2, 0.85f); };
+            m.Story[11].OnPass = StoryEnding.AfterTheChoice;
         }
 
         /// <summary>A point a few meters out from a building's door (keeps mission markers off safehouse doorsteps).</summary>
@@ -251,6 +252,7 @@ namespace NeonSyndicate
         {
             if (!c.Player.InVehicle) yield break;
             c.Objective(objective);
+            c.Waits(StepKind.Exit);
             while (c.Player.InVehicle) yield return null;
         }
 
@@ -615,6 +617,7 @@ namespace NeonSyndicate
                     marker = c.Marker(checkpoints[cp], cp == checkpoints.Count - 1 ? new Color(1f, 1f, 1f) : new Color(1f, 0.85f, 0.2f), 5f);
                     blip = c.BlipAt(checkpoints[cp], new Color(1f, 0.85f, 0.2f), "Checkpoint");
                     c.Target(checkpoints[cp]);
+                    c.Waits(StepKind.Race, checkpoints[cp], 14f);
                 }
                 for (int i = 0; i < racers.Count; i++)
                 {
@@ -671,7 +674,7 @@ namespace NeonSyndicate
             if (!c.Player.InVehicle)
             {
                 Vehicle loaner = c.Car(VehicleDb.Find("Northline Arrow"), startRoad, yaw, new Color(0.95f, 0.75f, 0.05f));
-                yield return c.EnterVehicle(loaner, "Get in Nico's Northline Arrow.");
+                yield return c.EnterAny(loaner, "Get in Nico's Northline Arrow, or any other vehicle.");
             }
             Vector3[] way =
             {
@@ -714,12 +717,14 @@ namespace NeonSyndicate
             {
                 Vehicle ride = c.Car(VehicleDb.Find("Orion Comet"), MissionManager.RoadNear(dante + new Vector3(-8f, 0f, 8f)), MissionManager.RoadYawNear(dante), null);
                 ai.Mode = DriveMode.Stopped;
-                yield return c.EnterVehicle(ride, "Get in a car.");
+                yield return c.EnterAny(ride, "Get in a car (blue marker).");
                 ai.Mode = DriveMode.GoTo;
             }
             bool spooked = false;
             king.OnKilled = n => spooked = true;
-            yield return c.Tail(kingCar, 150f, 14f, () => spooked || kingCar.IsDestroyed || MathUtil.FlatDistance(kingCar.transform.position, ai.Destination) < 18f, "Tail the False King. Keep your distance.");
+            ChaseWatch watch = new ChaseWatch { ArriveWithin = 18f, StillFor = 15f, WedgedFor = 40f };
+            yield return c.Tail(kingCar, 150f, 14f, () => spooked || kingCar.IsDestroyed || watch.Tick(See(kingCar, king, ai.Destination), Time.deltaTime) != ChaseEnd.None, "Tail the False King to his meeting. Stay within 150 m, but not too close.");
+            if (watch.End != ChaseEnd.Arrived) meet = Beside(c, kingCar, meet, 24f);
             List<NpcController> crew = Squad(c, meet, 5, 6f, new[] { WeaponId.VectorSidearm, WeaponId.GlassShot, WeaponId.TireIron, WeaponId.CoilBurst }, 100f, r => Gangs.Look(Gangs.Get(3), r), 31);
             // The car rolls the last few meters to the meet; once it has stopped (or after a few seconds) the king steps out.
             float settle = 0f;
@@ -734,7 +739,7 @@ namespace NeonSyndicate
                 king.ExitVehicleImmediate(false);
                 king.Attack(c.Player);
             }
-            yield return c.Talk("The False King", "The bearer came to my coronation? Kill him and bring the stone to the Warden.");
+            if (!king.IsDead) yield return c.Talk("The False King", "The bearer came to my coronation? Kill him and bring the stone to the Warden.");
             crew.Add(king);
             yield return c.KillAll(crew, "Kill the False King and his guards.", "Targets");
             // The False King's quarry wakes a stronger pack in the early main story.
@@ -779,7 +784,7 @@ namespace NeonSyndicate
                 NpcController n = c.Civilian(site + new Vector3(-2f + i * 2.5f, 0f, -1.5f), 0f, Appearance.Random(new System.Random(300 + i)));
                 n.DisplayName = "Courier";
                 injured.Add(n);
-                c.FailIfDead(n, "One of Mara's couriers died.");
+                n.Health.Invulnerable = true;
             }
             yield return c.DriveTo(site, 14f, "Drive into the canal and reach the crash site.", amb);
             foreach (NpcController n in injured) if (n != null) n.Knockdown(Vector3.zero, n.ChestPosition, 0.1f);
@@ -797,8 +802,12 @@ namespace NeonSyndicate
             WorldMarker loadMarker = c.Marker(site, new Color(1f, 0.85f, 0.2f), 4f);
             c.Target(site);
             bool loaded = false;
+            c.Waits(StepKind.DriveTo, site, 12f, false, amb);
             while (!loaded)
             {
+                bool drives = c.Player.InVehicle && c.Player.CurrentVehicle == amb;
+                c.Objective(drives ? "Stop next to the couriers so they can climb in." : "Get back in the ambulance.");
+                c.Target(drives ? site : amb.transform.position);
                 if (c.Player.InVehicle && c.Player.CurrentVehicle == amb && amb.Speed < 2f && MathUtil.FlatDistance(amb.transform.position, site) < 12f)
                 {
                     int seat = 1;
@@ -814,8 +823,8 @@ namespace NeonSyndicate
             }
             if (loadMarker != null) Object.Destroy(loadMarker.gameObject);
             c.ClearTarget();
-            c.Timer(210f, "BLEEDING OUT", "The couriers didn't make it.");
-            yield return c.DriveTo(clinic, 10f, "Get the couriers to Mara's clinic.", amb);
+            StartAmbulanceClock(c, amb, choir, site, clinic);
+            yield return c.DriveTo(clinic, 10f, "Get the couriers to Mara's clinic. The canal ramps are at both ends.", amb);
             c.ClearTimer();
             foreach (NpcController n in injured)
             {
@@ -836,7 +845,7 @@ namespace NeonSyndicate
             june.Arm(WeaponId.VectorSidearm);
             june.SetState(NpcState.Follow);
             c.FailIfDead(june, "June Pyre was killed.");
-            yield return c.Talk("June Pyre", "The Ember Court and the Brass Tower Union agreed to talk. Neutral ground under the Ashline overpass.",
+            if (c.From.Number < 1) yield return c.Talk("June Pyre", "The Ember Court and the Brass Tower Union agreed to talk. Neutral ground under the Ashline overpass.",
                 "June Pyre", "Creatures are coming out of the tears. This city can't afford a gang war too. I need someone both sides fear.",
                 "Malik", "Why me?",
                 "June Pyre", "Because you glow when you're angry.");
@@ -844,23 +853,30 @@ namespace NeonSyndicate
             StoryStage04L.Place(c, PedManager.Ground(meet + Vector3.right * 13f), SagaSet04L.Ashline);
             yield return c.DriveTo(meet, 16f, "Take June to the treaty meeting in the Ash Underpass.", null);
             yield return ExitVehicleStep(c, "Get out of the car.");
+            c.CatchUp(june);
+            c.PartDone(1, Game.PlayerPosition);
             GangDef ember = Gangs.Get(0);
             System.Func<System.Random, Appearance> look = r => Gangs.Look(ember, r);
-            NpcController envoy = c.Enemy(meet + new Vector3(8f, 0f, 6f), WeaponId.BrassHammer, look(new System.Random(9)), 160f);
-            envoy.DisplayName = "Ember Court Envoy";
-            envoy.SetState(NpcState.Scripted);
-            june.Pacifist = true;
-            yield return c.Talk("Ember Court Envoy", "The Court doesn't sign treaties, June. It signs ashes. And the Warden pays for every bearer we burn.",
-                "June Pyre", "Malik, it's a setup!");
-            june.Pacifist = false;
-            envoy.Attack(c.Player);
-            List<NpcController> wave1 = Squad(c, meet, 5, 20f, new[] { WeaponId.MicroSpray, WeaponId.VectorSidearm, WeaponId.FireBottle, WeaponId.SluggerBat }, 90f, look, 51);
-            wave1.Add(envoy);
-            yield return c.KillAll(wave1, "Survive the ambush. Protect June.", "Ember Court");
+            if (c.From.Number < 2)
+            {
+                NpcController envoy = c.Enemy(meet + new Vector3(8f, 0f, 6f), WeaponId.BrassHammer, look(new System.Random(9)), 160f);
+                envoy.DisplayName = "Ember Court Envoy";
+                envoy.SetState(NpcState.Scripted);
+                june.Pacifist = true;
+                yield return c.Talk("Ember Court Envoy", "The Court doesn't sign treaties, June. It signs ashes. And the Warden pays for every bearer we burn.",
+                    "June Pyre", "Malik, it's a setup!");
+                june.Pacifist = false;
+                envoy.Attack(c.Player);
+                List<NpcController> wave1 = Squad(c, meet, 5, 20f, new[] { WeaponId.MicroSpray, WeaponId.VectorSidearm, WeaponId.FireBottle, WeaponId.SluggerBat }, 90f, look, 51);
+                wave1.Add(envoy);
+                yield return c.KillAll(wave1, "Survive the ambush. Protect June.", "Ember Court");
+                c.PartDone(2, meet);
+            }
             Line("June Pyre", "More of them! Coming down the overpass!", 3f);
             List<NpcController> wave2 = Squad(c, meet + new Vector3(0f, 0f, 30f), 5, 10f, new[] { WeaponId.CoilBurst, WeaponId.GlassShot, WeaponId.FireBottle }, 100f, look, 52);
             yield return c.KillAll(wave2, "Hold the line. Protect June.", "Ember Court");
             yield return c.DriveTo(junePos, 12f, "Take June back to Brass Projects.", null);
+            c.CatchUp(june);
             yield return c.Talk("June Pyre", "So that's what peace costs. Remember the price, Malik. Someone always pays it.",
                 "June Pyre", "The Union owes you now. The Court will hunt you on sight in the Ash Underpass.");
         }
@@ -887,12 +903,13 @@ namespace NeonSyndicate
             Vehicle getaway = c.Car(VehicleDb.Find("Torque Falcon"), carPos, MissionManager.RoadYawNear(carPos), new Color(0.6f, 0.05f, 0.1f));
             Blip cb = c.BlipOn(courier.transform, new Color(1f, 0.85f, 0.2f), "Red Moth courier");
             c.Objective("Find the Red Moth courier in the red jacket.");
+            c.Waits(StepKind.GoTo, courier.transform.position, 12f);
             while (MathUtil.FlatDistance(Game.PlayerPosition, courier.transform.position) > 14f && !courier.IsDead) { c.Target(courier.transform.position); yield return null; }
             Line("Red Moth courier", "The bearer?! Not tonight!", 2.5f);
             courier.IgnoreThreats = true;
             courier.MoveTo(getaway.DoorPoint(0), true, n =>
             {
-                if (n.IsDead || getaway.IsDestroyed) return;
+                if (!CourierDrivesOff(n, getaway)) return;
                 n.EnterVehicleImmediate(getaway, 0);
                 TrafficDriver ai = getaway.GetComponent<TrafficDriver>();
                 if (ai == null) ai = getaway.gameObject.AddComponent<TrafficDriver>();
@@ -901,9 +918,8 @@ namespace NeonSyndicate
                 ai.SpeedScale = 0.85f;
             });
             c.RemoveBlip(cb);
-            yield return c.KillAll(new List<NpcController> { courier }, "Stop the courier!", null);
-            Vector3 drivePos = courier != null ? (courier.IsRagdolled ? courier.Ragdoll.HipsPosition : courier.transform.position) : market;
-            if (courier != null && courier.InVehicle) drivePos = courier.CurrentVehicle.transform.position + courier.CurrentVehicle.transform.right * 2.5f;
+            yield return StopCourier(c, courier, getaway);
+            Vector3 drivePos = DrivePlace(c, courier, market);
             GameObject drive = Shapes.Box("Data Drive", null, PedManager.Ground(drivePos) + Vector3.up * 0.4f, new Vector3(0.3f, 0.08f, 0.2f), Mats.Emissive(new Color(1f, 0.3f, 0.3f), 2f), false);
             c.Objects.Add(drive);
             yield return c.GoTo(PedManager.Ground(drivePos), 2.2f, "Grab the data drive.", true);
@@ -995,7 +1011,8 @@ namespace NeonSyndicate
             // The chapter originally mentioned torn-open Veil creatures but showed only human guards.
             // Three actual Hollows and one stronger signal shade now inhabit the middle tower court.
             SpawnSignalHollows04I(c, spots[1] + new Vector3(18f, 0f, -12f));
-            c.Objective("Destroy the three Static Saints transmitters in Grave Frequency.");
+            c.Objective("Destroy the three Static Saints transmitters in Grave Frequency. Explosions work best.");
+            c.WaitsBreak(txs);
             while (true)
             {
                 int alive = 0;
@@ -1019,66 +1036,15 @@ namespace NeonSyndicate
 
         private static IEnumerator M09(MissionContext c)
         {
-            yield return c.Talk("Sable Knox", "Every night at closing, the Lotus sends an armored truck to Palm Terminal. Two million in chips and cash.",
+            if (c.From.Number < 1) yield return c.Talk("Sable Knox", "Every night at closing, the Lotus sends an armored truck to Palm Terminal. Two million in chips and cash.",
                 "Sable Knox", "That truck is the Warden's payroll. Every hunter who came for your girl got paid out of it.",
                 "Malik", "Then it stops running tonight. And after?",
                 "Sable Knox", "Plans are for people who expect to live long. Stop the truck, bring it to Jax's garage. We split it there.");
             Vector3 sable = MissionManager.PoiPos("Sable Knox", new Vector3(380f, 0f, 0f));
-            Vector3 truckPos = MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f));
-            Vehicle truck = c.Car(VehicleDb.Find("Anvil Sentinel Armored Truck"), truckPos, MissionManager.RoadYawNear(truckPos), null);
-            c.Protected.Add(truck);
-            c.FailIfDestroyed(truck, "The armored truck was destroyed. The money burned with it.");
             GangDef lotus = Gangs.Get(2);
-            NpcController driver = c.Enemy(truckPos, WeaponId.VectorSidearm, Gangs.Look(lotus, new System.Random(3)), 120f);
-            c.PutInDriverSeat(driver, truck);
-            TrafficDriver tai = truck.GetComponent<TrafficDriver>();
-            tai.Mode = DriveMode.GoTo;
-            tai.Destination = MissionManager.SitePos("Airstrip", new Vector3(1340f, 0f, 750f));
-            tai.SpeedScale = 0.6f;
-            Vector3 escortPos = truckPos - Quaternion.Euler(0f, MissionManager.RoadYawNear(truckPos), 0f) * Vector3.forward * 12f;
-            Vehicle escort = c.Car(VehicleDb.Find("Anvil Ridge"), escortPos, MissionManager.RoadYawNear(truckPos), new Color(0.9f, 0.3f, 0.6f));
-            List<NpcController> guards = new List<NpcController>();
-            for (int i = 0; i < 3; i++)
-            {
-                NpcController g = c.Enemy(escortPos, WeaponId.CoilBurst, Gangs.Look(lotus, new System.Random(10 + i)), 100f);
-                if (i == 0) c.PutInDriverSeat(g, escort); else g.EnterVehicleImmediate(escort, i);
-                guards.Add(g);
-            }
-            TrafficDriver eai = escort.GetComponent<TrafficDriver>();
-            eai.Mode = DriveMode.Pursuit;
-            eai.PursuitTarget = driver;
-            c.FailIf(() => MathUtil.FlatDistance(truck.transform.position, tai.Destination) < 60f && truck.Driver == driver && !driver.IsDead, "The truck reached Palm Terminal.");
-            Blip tb = c.BlipOn(truck.transform, new Color(1f, 0.85f, 0.2f), "Armored truck", BlipKind.VehicleTarget);
-            c.Objective("Stop the armored truck. Shoot out the tires or ram it to a halt.");
-            float slowTime = 0f;
-            while (true)
-            {
-                int popped = 0;
-                for (int i = 0; i < 4; i++) if (truck.TirePopped[i]) popped++;
-                bool crippled = popped >= 2 || truck.Health < truck.Def.Health * 0.5f || driver.IsDead;
-                if (truck.Speed < 2f && (crippled || slowTime > 4f)) slowTime += Time.deltaTime; else if (truck.Speed >= 2f) slowTime = 0f;
-                if (crippled && tai.Mode != DriveMode.Stopped)
-                {
-                    // A crippled truck grinds to a halt.
-                    tai.SpeedScale = 0.25f;
-                    tai.Mode = DriveMode.Stopped;
-                }
-                if (driver.IsDead || (crippled && slowTime > 1.5f)) break;
-                yield return null;
-            }
-            if (!driver.IsDead && driver.InVehicle)
-            {
-                driver.ExitVehicleImmediate(false);
-                driver.Attack(c.Player);
-            }
-            foreach (NpcController g in guards) if (g != null && !g.IsDead && g.InVehicle) { g.ExitVehicleImmediate(false); g.Attack(c.Player); }
-            c.RemoveBlip(tb);
-            yield return c.EnterVehicle(truck, "Take the armored truck.");
-            if (Game.Wanted != null && Game.Wanted.Stars < 3) Game.Wanted.SetStars(3);
-            if (Game.Hud != null) Game.Hud.Notify("The truck's silent alarm called LVPD. Get it to Jax Calder Customs.", 5f);
             Vector3 garage = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
-            yield return c.DriveTo(garage, 10f, "Drive the truck to Jax Calder Customs.", truck);
-            yield return ExitVehicleStep(c, "Get out of the truck.");
+            if (c.From.Number < 2) yield return TruckJob(c, sable, lotus, garage);
+            c.PartDone(2, Game.PlayerPosition);
             c.ReleaseStagedContact04L("Sable Knox");
             NpcController sableNpc = c.Enemy(garage + new Vector3(10f, 0f, 6f), WeaponId.CoilBurst, NamedLook(901, 4, 0, true), 260f);
             sableNpc.DisplayName = "Sable Knox";
@@ -1097,10 +1063,11 @@ namespace NeonSyndicate
 
         private static IEnumerator M10(MissionContext c)
         {
-            yield return c.Talk("Mara Solane (phone)", "Malik! They took Luma! Shard Wolves in a white delivery van! The Warden wants her before dawn!",
+            bool chase = c.From.Number < 1;
+            if (chase) yield return c.Talk("Mara Solane (phone)", "Malik! They took Luma! Shard Wolves in a white delivery van! The Warden wants her before dawn!",
                 "Mara Solane (phone)", "Ion put a tracker in her shoe. They're heading east, toward the Badlands Beltway!");
-            Vector3 start = MissionManager.RoadNear(Game.PlayerPosition + new Vector3(180f, 0f, 60f));
-            Vehicle van = c.Car(VehicleDb.Find("Mistral Solace"), start, MissionManager.RoadYawNear(start), new Color(0.95f, 0.95f, 0.95f));
+            Vector3 start = chase ? MissionManager.RoadNear(Game.PlayerPosition + new Vector3(180f, 0f, 60f)) : c.From.Car;
+            Vehicle van = c.Car(VehicleDb.Find("Mistral Solace"), start, chase ? MissionManager.RoadYawNear(start) : c.From.CarYaw, new Color(0.95f, 0.95f, 0.95f));
             van.ArmorUpgrade = 3;
             van.BulletproofTires = true;
             c.Protected.Add(van);
@@ -1110,7 +1077,7 @@ namespace NeonSyndicate
             luma.Pacifist = true;
             luma.EnterVehicleImmediate(van, 1);
             luma.SetState(NpcState.Seated);
-            c.FailIfDestroyed(van, "Luma was in that van!");
+            c.FailIf(() => luma != null && luma.InVehicle && (van == null || van.IsDestroyed), "Luma was in that van!");
             c.FailIfDead(luma, "Luma was hurt.");
             TrafficDriver ai = van.GetComponent<TrafficDriver>();
             Vector3 air = MissionManager.SitePos("Airstrip", new Vector3(1340f, 0f, 750f));
@@ -1126,19 +1093,13 @@ namespace NeonSyndicate
                 c.BlipOn(ride.transform, new Color(0.3f, 0.7f, 1f), "Car", BlipKind.VehicleTarget);
             }
             Blip vb = c.BlipOn(van.transform, new Color(1f, 0.85f, 0.2f), "Shard Wolves van", BlipKind.VehicleTarget);
-            c.Objective("Chase the van. Don't destroy it, Luma is inside!");
-            float lost = 0f;
-            while (MathUtil.FlatDistance(van.transform.position, ai.Destination) > 25f)
-            {
-                float d = MathUtil.FlatDistance(Game.PlayerPosition, van.transform.position);
-                lost = d > 330f ? lost + Time.deltaTime : 0f;
-                if (Game.Hud != null && lost > 0f) Game.Hud.SetProgress("You're losing the van!", 1f - lost / 15f);
-                if (lost > 15f) { c.M.Fail("The Shard Wolves got away with Luma."); yield break; }
-                c.Target(van.transform.position);
-                yield return null;
-            }
+            ChaseWatch watch = new ChaseWatch();
+            if (chase) yield return ChaseVan(c, van, wolfDriver, ai, watch);
             c.RemoveBlip(vb);
             ai.Mode = DriveMode.Stopped;
+            if (!chase) hangar = c.From.Spot;
+            else if (watch.End != ChaseEnd.Arrived) hangar = Beside(c, van, hangar, 30f);
+            c.PartDone(1, Beside(c, van, start, -16f), van, hangar);
             luma.ExitVehicleImmediate(false);
             luma.MoveTo(hangar, true, null);
             if (!wolfDriver.IsDead) { wolfDriver.ExitVehicleImmediate(false); wolfDriver.Attack(c.Player); }
@@ -1148,6 +1109,7 @@ namespace NeonSyndicate
             seeker.Health.AddArmor(100f);
             wolves.Add(seeker);
             if (!wolfDriver.IsDead) wolves.Add(wolfDriver);
+            yield return c.Reach(hangar, 60f, wolves, "The van has stopped. Get to Luma!");
             yield return c.Talk("Wolf Seeker", "Every chosen person says destiny picked them first. I brought receipts.",
                 "Malik", "I brought a Third Eye.");
             yield return c.KillAll(wolves, "Kill the Shard Wolves and save Luma.", "Shard Wolves");
@@ -1162,6 +1124,7 @@ namespace NeonSyndicate
             Vector3 motel = MissionManager.PoiPos("Starlite Motel Room 7", MissionManager.SitePos("StarliteMotel", new Vector3(1290f, 0f, -350f)));
             yield return c.DriveTo(motel, 10f, "Take Luma to the Starlite Motel.", null);
             yield return ExitVehicleStep(c, "Get out of the car.");
+            c.CatchUp(luma);
             yield return c.Talk("Luma", "Room 7. Mara says nobody looks for anybody at the Starlite.",
                 "Malik", "Rest. At sunrise we finish this.");
             luma.MoveTo(motel + new Vector3(2f, 0f, 0f), false, null);
@@ -1177,7 +1140,7 @@ namespace NeonSyndicate
             luma.Pacifist = true;
             luma.SetState(NpcState.Follow);
             c.FailIfDead(luma, "Luma was hurt.");
-            yield return c.Talk("Luma", "The Manor is awake, Dad. Both sides of it. It wants its heart back.",
+            if (c.From.Number < 1) yield return c.Talk("Luma", "The Manor is awake, Dad. Both sides of it. It wants its heart back.",
                 "Mara Solane (phone)", "Ion and I will meet you at the ruins. Whatever you choose up there... choose us.",
                 "Malik", "I always do.");
             Vector3 manor = MissionManager.SitePos("CrystalManor", new Vector3(470f, 0f, 1470f));
@@ -1188,6 +1151,9 @@ namespace NeonSyndicate
             }
             yield return c.DriveTo(manor + new Vector3(0f, 0f, -55f), 30f, "Drive to the Crystal Manor ruins.", null);
             yield return ExitVehicleStep(c, "Get out and approach the Manor.");
+            c.CatchUp(luma);
+            c.PartDone(1, Game.PlayerPosition);
+            bool shielded = c.From.Number < 2;
             NpcController mara = c.Ally(manor + new Vector3(-12f, 0f, -40f), MaraLook(), "Mara Solane", 600f);
             mara.Arm(WeaponId.ArcCarbine);
             NpcController ion = c.Ally(manor + new Vector3(-14f, 0f, -42f), IonLook(), "Ion Solane", 500f);
@@ -1200,7 +1166,7 @@ namespace NeonSyndicate
             warden.GuardAt(warden.transform.position);
             StoryStage04L.Place(c, PedManager.Ground(manor + new Vector3(0f, 0f, 10f)), SagaSet04L.Heart);
             List<CrystalAnchor> anchors = new List<CrystalAnchor>();
-            for (int i = 0; i < 3; i++)
+            for (int i = shielded ? 0 : 3; i < 3; i++)
             {
                 Vector3[] anchorSpots = { new Vector3(12f, 0f, -6f), new Vector3(-12f, 0f, -6f), new Vector3(0f, 0f, -20f) };
                 CrystalAnchor a = CrystalAnchor.Create(OpenGround(c, manor + anchorSpots[i], manor + new Vector3(0f, 0f, -10f)));
@@ -1208,12 +1174,13 @@ namespace NeonSyndicate
                 anchors.Add(a);
                 c.BlipOn(a.transform, new Color(1f, 0.85f, 0.2f), "Crystal anchor");
             }
-            List<NpcController> hunters = Squad(c, manor + new Vector3(0f, 0f, -10f), 6, 18f, new[] { WeaponId.ArcCarbine, WeaponId.CoilBurst, WeaponId.GlassShot }, 110f, HunterLook, 121);
-            yield return c.Talk("Shard Warden", "I kept this Manor before your city had a name. No family restores it. Families make rulers weak.",
+            List<NpcController> hunters = Squad(c, manor + new Vector3(0f, 0f, -10f), shielded ? 6 : 3, 18f, new[] { WeaponId.ArcCarbine, WeaponId.CoilBurst, WeaponId.GlassShot }, 110f, HunterLook, 121);
+            if (shielded) yield return c.Talk("Shard Warden", "I kept this Manor before your city had a name. No family restores it. Families make rulers weak.",
                 "Shard Warden", "Give me the girl's voice and the Veil closes under one law. Mine.",
                 "Malik", "Then you never had one worth protecting.",
                 "Ion Solane", "The Warden is drawing power from those crystal anchors! Break them!");
             c.Objective("Destroy the three crystal anchors shielding the Shard Warden.");
+            c.WaitsBreak(anchors);
             while (true)
             {
                 int alive = 0;
@@ -1223,6 +1190,7 @@ namespace NeonSyndicate
                 yield return null;
             }
             warden.Health.Invulnerable = false;
+            c.PartDone(2, manor + new Vector3(0f, 0f, -48f));
             if (Game.Fx != null) Game.Fx.Flash(warden.ChestPosition, new Color(0.3f, 0.9f, 1f), 8f, 30f, 1f);
             Line("Shard Warden", "You broke my anchors... the Manor will judge the law you write!", 4f);
             List<NpcController> finalWave = new List<NpcController>(hunters) { warden };
@@ -1232,15 +1200,17 @@ namespace NeonSyndicate
             yield return c.PressE(manor + new Vector3(0f, 0f, -2f), "Press E to claim the Manor Heart", "Claim the Manor Heart.");
             if (Game.Fx != null) Game.Fx.Flash(manor + Vector3.up * 2f, new Color(1f, 0.85f, 0.3f), 10f, 60f, 2f);
             yield return c.Talk("Third Eye", "FATHER-BOND COMPLETE. FIRST MANOR HEART ACQUIRED. LAW REQUIRED.");
-            int choice = -1;
-            if (Game.Menus != null)
+            int choice = Game.Menus != null ? -1 : 0;
+            c.Waits(StepKind.Choice);
+            // The card comes back whenever something else closed it.
+            while (choice < 0)
             {
-                Game.Menus.ShowChoice("THE FIRST LAW",
+                if (c.Answer >= 0) choice = c.Answer;
+                else if (!Game.Menus.IsOpen) Game.Menus.ShowChoice("THE FIRST LAW",
                     "The Manor Heart can hold the wall between Las Veyra and the Veil again, but it demands a law.\n\nMERCY: a shelter and an open door. Quartz Ward and Canal Mend grow stronger.\nPOWER: a throne and a sealed Veil. Sunbolt and the Third Eye grow stronger.",
                     new[] { "MERCY", "POWER" }, i => choice = i);
+                if (choice < 0) yield return null;
             }
-            else choice = 0;
-            while (choice < 0) yield return null;
             Abilities ab = Game.Abilities;
             bool mercy = choice == 0;
             if (ab != null)

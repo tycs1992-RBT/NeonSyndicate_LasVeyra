@@ -42,7 +42,7 @@ namespace NeonSyndicate.Tests
             string[] strains = { StrainRules.Chainflare, StrainRules.Overclock, StrainRules.EventHorizon };
             WarFamily[] families = { WarFamily.Ember, WarFamily.Storm, WarFamily.Void };
             string[] powers = { "Ember Chain", "Static Lance", "Gravity Well" };
-            Assert.That(c.keeps.Count, Is.EqualTo(3));
+            Assert.That(c.keeps.Count, Is.EqualTo(8), "the first three, then the five of LookKeepsTests");
             for (int i = 0; i < 3; i++)
             {
                 KeepDefinition k = c.keeps[i];

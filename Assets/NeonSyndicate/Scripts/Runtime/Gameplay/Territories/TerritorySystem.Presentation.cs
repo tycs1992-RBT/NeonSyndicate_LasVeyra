@@ -25,9 +25,9 @@ namespace NeonSyndicate
         private string UiSummary()
         {
             int placed = 0; foreach (Site site in _sites) if (site.Definition != null && site.Placed) placed++;
-            return (Book == null ? 0 : Book.OwnedCount) + "/9 relays owned. " + placed + "/9 placed in this seed. " +
-                (_ecology == null ? "" : _ecology.CreatureCount + " resident creatures / " + _ecology.StaffCount + " staff currently loaded. ") +
-                "Explicit local PvE challenges; finite material rewards. " + _homeNote;
+            return (Book == null ? 0 : Book.OwnedCount) + "/9 relays are yours, " + placed + " stand in this world. " +
+                (_ecology == null ? "" : _ecology.CreatureCount + " creatures and " + _ecology.StaffCount + " keepers are near you. ") +
+                "Challenge a relay to win it and its materials. " + _homeNote;
         }
         private string UiNearbyHint()
         {

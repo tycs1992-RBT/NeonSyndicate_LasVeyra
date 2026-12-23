@@ -31,7 +31,7 @@ namespace NeonSyndicate
         {
             if (target == null || _markers.Count >= 3) return;
             Blip marker = Blip.Add(BlipKind.Service, target, target.position,
-                CrystalCity02DMaterials.Glow(style), "*", title + " (02F visual landmark)", false);
+                CrystalCity02DMaterials.Glow(style), "*", title + " (landmark)", false);
             marker.ShowOnMap = true; marker.ShowOnMinimap = false; marker.Size = 1.1f;
             _markers.Add(marker);
         }

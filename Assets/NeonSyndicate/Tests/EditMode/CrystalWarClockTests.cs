@@ -6,7 +6,7 @@ namespace NeonSyndicate.Tests
     /// <summary>
     /// The War Clock (WarClockRules), the Strains (StrainRules), the families and the seeded random source: attack timing
     /// and its two hour announcement, the start gates, the 25 percent loss cap, tribute per day with a cap, the ruins and
-    /// the seven day rebuild, all eight Strain ids reserved with three implemented, and the Strain numbers.
+    /// the seven day rebuild, all eight Strain ids reserved and at work, and the Strain numbers.
     /// Engine-free; Unity NOT RUN here.
     /// </summary>
     public sealed class CrystalWarClockTests
@@ -76,7 +76,7 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void AllEightStrainIdsAreReservedAndThreeAreImplemented()
+        public void AllEightStrainIdsAreReservedAndAllAct()
         {
             Assert.That(StrainRules.All.Length, Is.EqualTo(8));
             Assert.That(new HashSet<string>(StrainRules.All).Count, Is.EqualTo(8));
@@ -94,7 +94,7 @@ namespace NeonSyndicate.Tests
                 Assert.That(text, Is.Not.Empty);
                 Assert.That(name.IndexOf('\u2014') < 0 && name.IndexOf('\u2013') < 0 && text.IndexOf('\u2014') < 0 && text.IndexOf('\u2013') < 0, Is.True);
             }
-            Assert.That(implemented, Is.EqualTo(3));
+            Assert.That(implemented, Is.EqualTo(8));
             Assert.That(perFamily, Is.EqualTo(new[] { 2, 2, 2, 2 }), "two Strains per family");
             Assert.That(StrainRules.Implemented(StrainRules.Chainflare) && StrainRules.Implemented(StrainRules.Overclock) && StrainRules.Implemented(StrainRules.EventHorizon), Is.True);
             Assert.That(StrainRules.IsKnown("chainflare_two"), Is.False);
@@ -108,7 +108,7 @@ namespace NeonSyndicate.Tests
             Assert.That(StrainRules.Triggers(StrainRules.Chainflare, WarFamily.Storm), Is.False);
             Assert.That(StrainRules.Triggers(StrainRules.Overclock, WarFamily.Storm), Is.True);
             Assert.That(StrainRules.Triggers(StrainRules.EventHorizon, WarFamily.Void), Is.True);
-            Assert.That(StrainRules.Triggers(StrainRules.Mirrorskin, WarFamily.Glass), Is.False, "reserved, not built yet");
+            Assert.That(StrainRules.Triggers(StrainRules.Mirrorskin, WarFamily.Glass), Is.False, "its power calls it, a burst does not");
         }
 
         [Test]

@@ -174,6 +174,8 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Arm weapon: tap to grow it and strike | Y or front mouse side button | LB + D-pad right (L1 + D-pad right) |
 | Arm weapon: charge the cannon, keep the shield up | Hold Y while it is out | Hold LB + D-pad right while it is out |
 | Arm wheel (choose the arm weapon) | Hold Y while it is folded, mouse, let go | Hold LB + D-pad right, right stick, let go |
+| Raise the Resonator's core (at Hearthspire's core, with the price in hand) | E | Y |
+| Put a Strain in or out, change a socket, raise the core | Pause > WAR, click | Pause > WAR, A |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.
@@ -219,6 +221,10 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Menu navigation | Mouse | D-pad or left stick, A to confirm, B to go back |
 | Next line of dialogue | Enter | A (Cross) |
 | Skip the rest of a conversation or a whole story scene | Backspace | B (Circle) |
+| Skip the ending | Hold Backspace | Hold B (Circle) |
+| Credits: faster / leave | Hold Space or left mouse / Backspace or Esc | Hold RT (R2) / B (Circle) or Start |
+| Go on from the last part after a failed long mission | Enter | Hold A (Cross) |
+| Go on, start again or leave the running mission | Esc > BRIEF | Menu > BRIEF |
 | Retry a failed mission (within 12 seconds) | Enter | Hold A (Cross) |
 | Quick controls overlay | F1 | |
 | Debug menu | F2 | |

@@ -246,6 +246,7 @@ namespace NeonSyndicate
         /// <summary>Plays dialogue given as speaker, line, speaker, line ... (Backspace or B skips the rest).</summary>
         public IEnumerator Talk(params string[] pairs)
         {
+            Waits(StepKind.Talk);
             BeginPerformance04L(pairs);
             try
             {
@@ -269,6 +270,7 @@ namespace NeonSyndicate
             Objective(objective);
             Target(pos);
             WorldMarker m = Marker(pos, new Color(1f, 0.85f, 0.2f), Mathf.Min(radius, 4f));
+            Waits(StepKind.GoTo, pos, radius, onFoot);
             Blip b = BlipAt(pos, new Color(1f, 0.85f, 0.2f), objective);
             while (true)
             {
@@ -289,6 +291,7 @@ namespace NeonSyndicate
             WorldMarker m = Marker(pos, new Color(1f, 0.85f, 0.2f), Mathf.Min(radius, 5f));
             Blip b = BlipAt(pos, new Color(1f, 0.85f, 0.2f), objective);
             Blip vb = null;
+            Waits(StepKind.DriveTo, pos, radius, false, required);
             while (true)
             {
                 bool inRight = Player.InVehicle && (required == null || Player.CurrentVehicle == required);
@@ -328,6 +331,7 @@ namespace NeonSyndicate
             ClearTarget();
             WorldMarker m = Marker(pos, new Color(1f, 0.85f, 0.2f), Mathf.Min(radius, 5f));
             Blip b = BlipAt(pos, new Color(1f, 0.85f, 0.2f), objective);
+            Waits(StepKind.DriveTo, pos, radius);
             while (MathUtil.FlatDistance(Game.PlayerPosition, pos) >= radius) yield return null;
             RemoveBlip(b);
             if (m != null) UnityEngine.Object.Destroy(m.gameObject);
@@ -337,6 +341,7 @@ namespace NeonSyndicate
         {
             Objective(objective);
             Blip b = BlipOn(v.transform, new Color(0.3f, 0.7f, 1f), objective, BlipKind.VehicleTarget);
+            Waits(StepKind.Enter, default, 3f, false, v);
             while (!(Player.InVehicle && Player.CurrentVehicle == v))
             {
                 if (v == null || v.IsDestroyed)
@@ -355,6 +360,7 @@ namespace NeonSyndicate
         {
             Objective(objective);
             List<Blip> blips = new List<Blip>();
+            WaitsKill(targets);
             foreach (NpcController n in targets) if (n != null && !n.IsDead) blips.Add(BlipOn(n.transform, new Color(1f, 0.2f, 0.2f), "Target", BlipKind.Enemy));
             int total = targets.Count;
             while (true)
@@ -363,9 +369,11 @@ namespace NeonSyndicate
                 foreach (NpcController n in targets) if (n != null && !n.IsDead) alive++;
                 if (Game.Hud != null && !string.IsNullOrEmpty(counter)) Game.Hud.SetCounter(counter, total - alive, total);
                 if (alive == 0) break;
+                HelpKill(targets);
                 yield return null;
             }
             foreach (Blip b in blips) RemoveBlip(b);
+            EndHelp();
             if (Game.Hud != null) Game.Hud.ClearCounter();
         }
 
@@ -373,6 +381,7 @@ namespace NeonSyndicate
         {
             if (Game.Wanted == null || Game.Wanted.Stars == 0) yield break;
             Objective(objective);
+            Waits(StepKind.LoseWanted);
             while (Game.Wanted.Stars > 0) yield return null;
         }
 
@@ -383,9 +392,10 @@ namespace NeonSyndicate
             WorldMarker m = Marker(pos, new Color(1f, 0.85f, 0.2f), 1.2f);
             Blip b = BlipAt(pos, new Color(1f, 0.85f, 0.2f), objective);
             bool used = false;
+            Waits(StepKind.Press, pos, 2f, true);
             Interactable it = Interactable.Create("Mission interact", PedManager.Ground(pos), 2.2f, prompt, () => used = true, M.transform);
             Objects.Add(it.gameObject);
-            while (!used) yield return null;
+            while (!used) { PressHint(pos, objective); yield return null; }
             UnityEngine.Object.Destroy(it.gameObject);
             if (m != null) UnityEngine.Object.Destroy(m.gameObject);
             RemoveBlip(b);
@@ -446,6 +456,8 @@ namespace NeonSyndicate
             Objective(objective);
             Blip b = BlipOn(target.transform, new Color(1f, 0.85f, 0.2f), "Target", BlipKind.VehicleTarget);
             float lostTimer = 0f, closeTimer = 0f;
+            TrafficDriver road = target.GetComponent<TrafficDriver>();
+            Waits(StepKind.Tail, road != null ? road.Destination : target.transform.position, minDist, false, target);
             while (!arrived())
             {
                 float d = MathUtil.FlatDistance(Game.PlayerPosition, target.transform.position);
@@ -469,7 +481,7 @@ namespace NeonSyndicate
     /// fail conditions (death, arrest, timers, protected characters and vehicles), pass rewards, retries,
     /// autosaves and story progression.
     /// </summary>
-    public sealed class MissionManager : MonoBehaviour
+    public sealed partial class MissionManager : MonoBehaviour
     {
         public readonly List<MissionDef> Story = new List<MissionDef>();
         public int StoryProgress;
@@ -596,6 +608,7 @@ namespace NeonSyndicate
             if (Active != null) Cleanup(false);
             if (Game.Phone != null) Game.Phone.Close();
             Active = new MissionContext { M = this, Def = def, StartTime = Time.time };
+            TakePart(Active);
             _retryDef = def;
             _retryPos = Game.Player != null ? Game.PlayerPosition : Vector3.zero;
             _retryUntil = 0f;
@@ -686,6 +699,7 @@ namespace NeonSyndicate
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.MissionFailed, 0.9f);
             _retryDef = def;
             _retryUntil = Time.time + 12f;
+            KeepPart(ctx, reason);
             // Phase 3: quests remember a failed run so the journal and the giver can offer a restart.
             if (def.OnFail != null)
             {
@@ -794,7 +808,7 @@ namespace NeonSyndicate
                 RefreshStartMarker();
                 if (_retryDef != null && Time.time < _retryUntil && Game.IsPlaying && !Game.Player.IsDead)
                 {
-                    Game.Hud.SetProgress(GInput.Prompt("Press Enter to retry ") + _retryDef.Title, (_retryUntil - Time.time) / 12f);
+                    Game.Hud.SetProgress(GInput.Prompt("Press Enter to retry ") + StoryRules.RetryText(_retryDef.Title, FailedPart), (_retryUntil - Time.time) / 12f);
                     if (!GInput.GameplayBlocked && (GInput.Down(KeyCode.Return) || GInput.Down(KeyCode.KeypadEnter) || Pad.HeldTime(PadButton.South) > 0.8f)) Retry();
                 }
                 return;
@@ -825,7 +839,7 @@ namespace NeonSyndicate
             MissionDef def = _retryDef;
             _retryDef = null;
             if (def == null) return;
-            Vector3 start = def.StartPosition != null ? def.StartPosition() : _retryPos;
+            Vector3 start = RetryPlace(def, def.StartPosition != null ? def.StartPosition() : _retryPos);
             if (Game.Root != null) Game.Root.TeleportPlayer(start);
             if (Game.Wanted != null) Game.Wanted.ClearAll();
             if (Game.Police != null) Game.Police.ClearAll();
@@ -875,6 +889,7 @@ namespace NeonSyndicate
             if (Active != null) Cleanup(false);
             StoryProgress = 0;
             Flags.Clear();
+            DropPart();
             _retryDef = null;
             _pendingCall = null;
             _passDelay = 0f;

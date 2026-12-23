@@ -13,7 +13,7 @@ namespace NeonSyndicate.Tests
     /// </summary>
     public sealed class CrystalWarSiegeBookTests
     {
-        public const string CatalogPath = "Assets/NeonSyndicate/Resources/CrystalWar/keeps_catalog.json";
+        public static string CatalogPath { get { return LookKeepsWorld.CatalogFile; } }
         private const string Ember = "keep_ember_court";
         private const string Storm = "keep_static_saints";
         private const string Void = "keep_brass_union";
@@ -55,7 +55,7 @@ namespace NeonSyndicate.Tests
         public void FreshWarIsDormantWithEmptySockets()
         {
             SiegeBook b = Book();
-            Assert.That(b.Count, Is.EqualTo(3));
+            Assert.That(b.Count, Is.EqualTo(8), "eight keeps since the war grew");
             foreach (string id in new[] { Ember, Storm, Void })
             {
                 KeepStatus s = b.Status(id);

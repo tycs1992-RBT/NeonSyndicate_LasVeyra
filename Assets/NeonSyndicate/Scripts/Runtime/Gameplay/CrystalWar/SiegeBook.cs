@@ -101,6 +101,7 @@ namespace NeonSyndicate
         private readonly List<string> _sockets = new List<string>();
         private readonly List<string> _pending = new List<string>();
         private int _serial;
+        private int _coreLevel = 1;
         private float _lastNow = -1f;
 
         /// <summary>Counts accepted changes, so a view can tell when to refresh what it shows.</summary>
@@ -146,6 +147,7 @@ namespace NeonSyndicate
             _pending.Clear();
             _sockets.Clear();
             for (int i = 0; i < StrainRules.SocketCount; i++) _sockets.Add("");
+            _coreLevel = 1;
             _serial = 0;
             _lastNow = -1f;
             Changed();
@@ -498,6 +500,36 @@ namespace NeonSyndicate
             return id != null;
         }
 
+        /// <summary>The Resonator's core level, 1 to ResonatorRules.MaxCore.</summary>
+        public int CoreLevel { get { return _coreLevel; } }
+
+        /// <summary>Raises the core by one level (the caller has taken the price). New sockets take owned Strains that rest.</summary>
+        public bool RaiseCore()
+        {
+            if (_coreLevel >= ResonatorRules.MaxCore) return false;
+            DebugSetCore(_coreLevel + 1);
+            return true;
+        }
+
+        /// <summary>Sets the core level at once: opens or closes sockets and fills new free ones with owned Strains.</summary>
+        public void DebugSetCore(int level)
+        {
+            int before = _sockets.Count;
+            _coreLevel = ResonatorRules.Clamp(level);
+            FitSockets();
+            for (int i = before; i < _sockets.Count; i++)
+                foreach (string s in _owned) if (!_sockets.Contains(s)) { _sockets[i] = s; break; }
+            Changed();
+        }
+
+        /// <summary>As many sockets as the core level opens; a Strain in a socket that closes stays owned.</summary>
+        private void FitSockets()
+        {
+            int n = ResonatorRules.SocketsFor(_coreLevel);
+            while (_sockets.Count < n) _sockets.Add("");
+            while (_sockets.Count > n) _sockets.RemoveAt(_sockets.Count - 1);
+        }
+
         // ================================================================== debug requests (F2 > War)
 
         /// <summary>Debug: breaks every pylon of a keep (beginning its siege if it was dormant).</summary>
@@ -582,6 +614,7 @@ namespace NeonSyndicate
                 }
                 s.Keeps.Add(ks);
             }
+            s.CoreLevel = _coreLevel;
             s.StrainsOwned.AddRange(_owned);
             s.Sockets.AddRange(_sockets);
             s.PendingEchoes.AddRange(_pending);
@@ -624,6 +657,9 @@ namespace NeonSyndicate
                         if (k.ShatteredAt < 0f) k.ShatteredAt = 0f;
                     }
                 }
+            // The sockets must stand before the saved Strains go into them.
+            _coreLevel = ResonatorRules.Clamp(save.CoreLevel);
+            FitSockets();
             if (save.StrainsOwned != null)
                 foreach (string id in save.StrainsOwned) if (StrainRules.IsKnown(id) && !_owned.Contains(id)) _owned.Add(id);
             if (save.PendingEchoes != null)

@@ -4,13 +4,14 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The Strains: lasting variations of one power, infused at the Hearthspire core from a Heartshard echo. All eight
-    /// ids are reserved now (saves remember them, never rename one); sprint CW1 implements three of them. A Strain acts
-    /// only while it sits in one of the Resonator's two sockets, and only on a Resonance Burst on its own family's mark.
+    /// ids are reserved (saves remember them, never rename one) and all eight act. A Strain acts only while it sits in one
+    /// of the Resonator's sockets: Chainflare, Overclock and Event Horizon on a Resonance Burst on their own family's mark,
+    /// the other five when their power is used (StrainMoreRules holds their numbers).
     /// Every number here is engine-free and tested offline.
     /// </summary>
     public static class StrainRules
     {
-        /// <summary>Resonator sockets: at most this many Strains act at once.</summary>
+        /// <summary>Resonator sockets at core level 1 (ResonatorRules.SocketsFor gives more at a higher level).</summary>
         public const int SocketCount = 2;
 
         public const string Chainflare = "chainflare";
@@ -58,10 +59,10 @@ namespace NeonSyndicate
             return Array.IndexOf(All, id) >= 0;
         }
 
-        /// <summary>True for the Strains sprint CW1 implements (the rest are reserved and listed as coming).</summary>
+        /// <summary>True for every Strain that acts in the game: all eight.</summary>
         public static bool Implemented(string id)
         {
-            return id == Chainflare || id == Overclock || id == EventHorizon;
+            return IsKnown(id);
         }
 
         public static WarFamily FamilyOf(string id)
@@ -108,10 +109,10 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>A socketed Strain fires on a burst whose mark belongs to its own family.</summary>
+        /// <summary>A socketed burst Strain fires on a burst whose mark belongs to its own family (the others wait for their power).</summary>
         public static bool Triggers(string id, WarFamily markFamily)
         {
-            return Implemented(id) && FamilyOf(id) == markFamily;
+            return StrainMoreRules.OnBurst(id) && FamilyOf(id) == markFamily;
         }
 
         /// <summary>Crystal energy Overclock gives back for a bar of this size.</summary>

@@ -35,6 +35,7 @@ namespace NeonSyndicate
         private void InitStrains()
         {
             ResonanceSystem.BurstFired += OnBurst;
+            InitMoreStrains();
             _burstHooked = true;
         }
 
@@ -92,6 +93,7 @@ namespace NeonSyndicate
             _flashText = "STRAIN: " + StrainRules.NameOf(strain).ToUpperInvariant();
             _flashColor = KeepLook.Glow(StrainRules.FamilyOf(strain));
             _flashUntil = Time.unscaledTime + 1.3f;
+            NoteStrain(strain);
         }
 
         /// <summary>Kindled leaps along arcs of flame onto the two nearest enemies within 12 m.</summary>

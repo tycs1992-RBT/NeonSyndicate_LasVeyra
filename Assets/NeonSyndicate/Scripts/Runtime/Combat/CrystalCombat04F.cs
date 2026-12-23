@@ -169,8 +169,8 @@ namespace NeonSyndicate
         private void DrawPage(Rect r)
         {
             float x = r.x + 24f, y = r.y + 16f, width = r.width - 48f;
-            UIKit.Text(new Rect(x, y, width, 40f), "CRYSTAL COMBAT 04F", 26, UIKit.Gold, TextAnchor.UpperLeft); y += 48f;
-            UIKit.Text(new Rect(x, y, width, 70f), "Resonance " + Mathf.CeilToInt(Charge) + "/100. Melee earns 8 per meaningful hostile hit, up to 32 per life. A counter earns 14; a qualified victory earns 12 once. A safe physical charging cradle refills to 100. Travel energy, heat and stamina have separate owners.", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true); y += 88f;
+            UIKit.Text(new Rect(x, y, width, 40f), "BLADES AND RESONANCE", 26, UIKit.Gold, TextAnchor.UpperLeft); y += 48f;
+            UIKit.Text(new Rect(x, y, width, 70f), "Resonance " + Mathf.CeilToInt(Charge) + "/100. Your crystal guns fire with it and your pet's bond moves use it. Blade hits fill it (8 each, up to 32 from one enemy), a counter after a parry gives 14, a won fight 12. A charging cradle fills it up.", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true); y += 88f;
             WeaponId[] ids = { WeaponId.VoltKatana, WeaponId.Switchblade, WeaponId.CrystalMaul, WeaponId.VectorSidearm };
             for (int i = 0; i < ids.Length; i++)
             {
@@ -183,7 +183,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(x, y, width * 0.46f, 42f), "Track Cinder Dispatch charging cradle", false, 16) && Game.Gps != null) Game.Gps.SetWaypoint(FirstStationPosition);
             if (UIKit.Button(new Rect(x + width * 0.5f, y, width * 0.46f, 42f), "Reduced impact effects: " + (ReducedEffects ? "ON" : "OFF"), ReducedEffects, 16)) ReducedEffects = !ReducedEffects;
             y += 60f;
-            UIKit.Text(new Rect(x, y, width, 78f), GInput.Prompt("Light: tap and release left mouse / pad RB. Heavy: hold left mouse / pad RT. Guard and parry: right mouse / pad LB. Dodge: existing roll. Wheel / Tab / D-pad switches weapons. Reload vents heat; it does not refill Resonance. Builds and gear remain in BUILD and GEAR."), 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(x, y, width, 78f), GInput.Prompt("Light: tap and release left mouse / pad RB. Heavy: hold left mouse / pad RT. Guard and parry: right mouse / pad LB. Dodge: roll. Wheel / Tab / D-pad changes the weapon. Reload cools a hot gun; it does not fill Resonance. More in Pause > MOVES, BUILD and GEAR."), 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }
     }
 }

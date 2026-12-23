@@ -119,6 +119,12 @@ namespace NeonSyndicate
             return LookField.Add(part, style, m * Local(Vector3.zero, Vector3.one / Mathf.Max(0.05f, p.Bounds.max.y)), owner);
         }
 
+        /// <summary>One crystal as tall as asked, growing out of the ground at a place (false: the parts are not here, build the old shape).</summary>
+        public static bool Crystal(string part, string style, Vector3 at, float height, float yaw)
+        {
+            return Grow(part, style, LookStandIn.Frame(at - Vector3.up * (height * 0.04f), yaw, Vector3.one * height), null);
+        }
+
         /// <summary>Which family grows wild in a place: Ember in the red badlands, Storm where the old art was teal, Void elsewhere.</summary>
         private static string Vein(Vector3 at, string tone)
         {

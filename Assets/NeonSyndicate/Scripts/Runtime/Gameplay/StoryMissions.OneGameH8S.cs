@@ -38,7 +38,7 @@ namespace NeonSyndicate
             if (!c.Player.InVehicle)
             {
                 Vehicle loaner = c.Car(VehicleDb.Find("Northline Arrow"), startRoad, yaw, new Color(0.95f, 0.75f, 0.05f));
-                yield return c.EnterVehicle(loaner, "Get in Nico's Northline Arrow.");
+                yield return c.EnterAny(loaner, "Get in Nico's Northline Arrow, or any other vehicle.");
             }
             List<Vector3> cps = RaceCheckpoints(c.Player.CurrentVehicle.transform.position, way, 170f);
             yield return RunRace(c, cps, new[] { VehicleDb.Find("Mistral Comet"), VehicleDb.Find("Torque Falcon") }, "GHOST LANES");

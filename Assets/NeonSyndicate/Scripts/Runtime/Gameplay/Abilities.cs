@@ -248,7 +248,7 @@ namespace NeonSyndicate
                     // Resonance: Glass Sight grows a crystal shell over the nearest hostiles in front of you.
                     ResonanceSystem.PrimeAround(p.transform.position, ResonanceRules.GlassSightRange, ResonanceRules.GlassSightMarks, ResonanceState.Glassbound, true);
                     break;
-                case 6: _mendTimer = 3f; p.Health.Burning = 0f; ok = true; break;
+                case 6: StrainHooks.MendCast(p); _mendTimer = 3f; p.Health.Burning = 0f; ok = true; break;
                 case 7: ok = RocCall(p); break;
                 case 8: _ghostTimer = 20f; ok = true; break;
                 case 9: ok = DriveSigil(p); break;
@@ -313,6 +313,7 @@ namespace NeonSyndicate
                 _wardFx.transform.localScale = Vector3.one * 2.4f;
             }
             _wardFx.SetActive(true);
+            StrainHooks.WardRaised(p, _wardTimer);
             return true;
         }
 
@@ -337,6 +338,7 @@ namespace NeonSyndicate
             p.Teleport(dest, p.transform.eulerAngles.y);
             if (Game.Wanted != null) Game.Wanted.SuppressSightings(2.5f);
             if (Game.Audio != null) Game.Audio.PlayAt(SfxId.Whoosh, dest, 0.7f);
+            StrainHooks.MirageStepped(p, start);
             return true;
         }
 
@@ -426,6 +428,7 @@ namespace NeonSyndicate
             }
             RevealTimer = 12f;
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.WindLoop, 0.8f, 1.4f);
+            StrainHooks.RocCalled(p);
             if (Game.Cam != null) Game.Cam.Shake(0.35f);
             if (Game.Hud != null) Game.Hud.Notify(targets.Count > 0 ? "The Roc strikes " + targets.Count + " hostiles." : "The Roc circles the block. No hostiles nearby.", 2f);
             return true;

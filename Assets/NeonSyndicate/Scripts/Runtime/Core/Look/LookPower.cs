@@ -39,10 +39,10 @@ namespace NeonSyndicate
         {
             switch (faction)
             {
-                case "ember_court": case "mirage_lotus": return "ember";
-                case "static_saints": case "canal_choir": return "storm";
-                case "brass_union": case "roof_oni": case "hollow_cult": return "void";
-                case "glass_jury": case "quartz_kings": return "glass";
+                case "ember_court": case "quartz_kings": return "ember";
+                case "static_saints": case "roof_oni": return "storm";
+                case "brass_union": case "mirage_lotus": case "hollow_cult": return "void";
+                case "glass_jury": case "canal_choir": return "glass";
                 default: return null;
             }
         }

@@ -88,8 +88,25 @@ namespace NeonSyndicate
         /// <summary>Glowing crystal (opaque, emissive), shared by colour.</summary>
         public static Material Crystal(WarFamily f, float strength)
         {
-            return Mats.Emissive(Glow(f), strength);
+            // Look Revamp: Heartshards and pylons are the family's own crystal (glowing cracks, clouds, depth); small gems and signs stay plain light.
+            if (strength > 1.5f || !LookKit.On) return Mats.Emissive(Glow(f), strength);
+            Material look;
+            if (!Crystals.TryGetValue(f, out look) || look == null)
+            {
+                // Its own copy: these shapes are made by code and carry none of the baked shades the Blender parts have.
+                look = LookMats.FamilyCrystal(f.ToString().ToLowerInvariant());
+                if (look == null) return Mats.Emissive(Glow(f), strength);
+                look.SetFloat("_Scale", 1.4f);
+                look.enableInstancing = true;
+                Crystals[f] = look;
+            }
+            return look;
         }
+
+        private static readonly Dictionary<WarFamily, Material> Crystals = new Dictionary<WarFamily, Material>();
+
+        /// <summary>Clean start for Enter Play Mode without a domain reload.</summary>
+        public static void ResetStatics() { Crystals.Clear(); }
 
         /// <summary>A see-through glowing surface (the ward dome, the ring, beams, the beacon), shared by colour.</summary>
         public static Material Veil(Color c, float alpha)

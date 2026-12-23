@@ -17,7 +17,7 @@ namespace NeonSyndicate.Tests
         private static readonly string[] WarFields =
         {
             "Version:Int32", "Keeps:List<CrystalWarKeepSave>", "StrainsOwned:List<String>", "Sockets:List<String>",
-            "PendingEchoes:List<String>", "Serial:Int32"
+            "PendingEchoes:List<String>", "Serial:Int32", "CoreLevel:Int32"
         };
 
         private static readonly string[] KeepFields =

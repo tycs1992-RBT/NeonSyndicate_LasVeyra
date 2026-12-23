@@ -137,19 +137,12 @@ namespace NeonSyndicate
                 Notify(ModuleStatus.Label + ": the opening lead is not available (Pause > STATUS says why).", 6f);
                 return;
             }
-            if (Game.Menus == null) return;
-            string intro = id == QuestIds04E.Main[0]
-                ? "Speak to Nessa to begin Underheart and Bonds. She waits beside the Veyra Lofts door."
-                : "Your next story lead is " + QuestGiverName(q) + ": " + q.Title + ".";
-            _cardOpen = true;
-            Game.Menus.ShowChoice("YOUR FIRST LEAD", intro
-                + "\n\nThis is optional. Tracking gives directions; you still choose when to speak and accept."
-                + "\nYou can return through JOURNAL or BONDS at any time. Dismiss with Esc or the pad back button.",
-                new[] { "TRACK STORY", "DISMISS" }, i =>
-                {
-                    _cardOpen = false;
-                    if (i == 0) TrackQuestLead(id, true);
-                });
+            // A note and a route, never a card: nothing may stop the game in a new player's first minute (a card here could
+            // even open in the very moment a mission began).
+            TrackQuestLead(id, false);
+            Notify(id == QuestIds04E.Main[0]
+                ? "Nessa Vale waits beside the door of Veyra Lofts. Follow the route when you like; the city is open."
+                : QuestGiverName(q) + " has work for you: " + q.Title + ". Follow the route when you like.", 8f);
         }
 
         /// <summary>Tracks a quest's giver as the lead. announce: the player asked (a notice, and a manual waypoint gives way).</summary>
@@ -338,7 +331,7 @@ namespace NeonSyndicate
             string text = GuidanceRules04E.UpdateCardText(pick, 3, note);
             _cardOpen = true;
             string leadId = canTrack ? q.Id : "";
-            Game.Menus.ShowChoice(ModuleStatus.Label.ToUpperInvariant() + " IS INSTALLED", text,
+            Game.Menus.ShowChoice("NEW IN LAS VEYRA", text,
                 canTrack ? new[] { "TRACK OPENING LEAD", "DISMISS" } : new[] { "DISMISS" }, i =>
                 {
                     _cardOpen = false;

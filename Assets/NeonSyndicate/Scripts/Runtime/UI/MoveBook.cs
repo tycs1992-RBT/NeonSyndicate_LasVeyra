@@ -28,6 +28,9 @@ namespace NeonSyndicate
 
         public static IList<Move> All { get { return _all; } }
 
+        /// <summary>True while a card is open or waiting.</summary>
+        public static bool Busy { get { return _card != null || _queue.Count > 0; } }
+
         public static void ResetStatics()
         {
             _all.Clear();

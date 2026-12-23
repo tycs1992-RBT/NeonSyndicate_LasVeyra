@@ -54,7 +54,7 @@ namespace NeonSyndicate
             List<TerritoryUiSite04B> sites = BuildUiSites();
             if (sites == null || sites.Count == 0)
             {
-                UIKit.Text(new Rect(x, y + 110f, width, 120f), "No 04B sites are available in this world. Check the feature switch and placement report, then restart Play Mode.", 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(x, y + 110f, width, 120f), "There are no crystal relays in this world.", 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 return;
             }
             float left = Mathf.Min(390f, width * .34f), gutter = 18f;

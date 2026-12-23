@@ -62,6 +62,7 @@ namespace NeonSyndicate
                 Text(e, at + ".title", k.title, 60);
                 Text(e, at + ".power", k.power, 40);
                 Text(e, at + ".captain", k.captain, 40);
+                if (!string.IsNullOrEmpty(k.taunt)) Text(e, at + ".taunt", k.taunt, 90);
                 if (!SafeId(k.faction)) e.Add(at + ".faction must be a faction id");
                 else
                 {
@@ -151,6 +152,8 @@ namespace NeonSyndicate
         public List<GarrisonEntry> garrison = new List<GarrisonEntry>();
         /// <summary>The champion captain's title (a name is rolled under it).</summary>
         public string captain = "";
+        /// <summary>What the captain says once when a siege begins (may be empty).</summary>
+        public string taunt = "";
         /// <summary>Turrets on the walls.</summary>
         public int turrets;
         /// <summary>An optional crystal creature species that joins the peaks of the waves.</summary>

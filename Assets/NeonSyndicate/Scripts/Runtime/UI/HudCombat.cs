@@ -272,6 +272,9 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(h.x - 70f, h.y - 26f, 140f, 22f), CombatTellsH8S.MarkOf(s), 22, CombatTellsH8S.ColorOf(s), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
+        /// <summary>The boss bar stands above whatever is said or asked at the bottom centre, never behind it.</summary>
+        private float BossBarTop(float H) { return _saidTop > 0f ? Mathf.Min(H - 150f, _saidTop - 30f) : H - 150f; }
+
         private void DrawBossBar(float W, float H, PlayerController p)
         {
             // Creature bosses and great beasts first (with their phase), then the elite people.
@@ -281,7 +284,7 @@ namespace NeonSyndicate
             if (CreatureHud.BossBar(p, out cb, out cPoise, out cLabel) && cb != null && !cb.IsDead)
             {
                 float bw = Mathf.Min(900f, W * 0.55f);
-                float bx = W * 0.5f - bw * 0.5f, by = H - 150f;
+                float bx = W * 0.5f - bw * 0.5f, by = BossBarTop(H);
                 UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cb.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(cLabel)) UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cLabel, 18, new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
                 UIKit.Rect(new Rect(bx - 3f, by - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
@@ -307,7 +310,7 @@ namespace NeonSyndicate
             }
             if (boss == null || boss.IsDead) return;
             float w = Mathf.Min(900f, W * 0.55f);
-            float x = W * 0.5f - w * 0.5f, y = H - 150f;
+            float x = W * 0.5f - w * 0.5f, y = BossBarTop(H);
             UIKit.Text(new Rect(x, y - 30f, w, 28f), boss.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
             UIKit.Rect(new Rect(x - 3f, y - 3f, w + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
             UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth)), 14f), new Color(0.7f, 0.08f, 0.1f));

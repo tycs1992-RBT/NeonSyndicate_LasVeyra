@@ -867,6 +867,8 @@ namespace NeonSyndicate
                 {
                     float a = i / 6f * Mathf.PI * 2f;
                     Vector3 p = manor.Position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 18f;
+                    // The look: real crystal growing out of the ground, solid to the touch, in place of the plain glowing cone.
+                    if (LookBuild.Crystal(i % 2 == 0 ? "solo_6" : "solo_7", "glass", p, 4f + (i % 3), i * 40f)) { AddBoxCollider(p + Vector3.up * 1.5f, new Vector3(0.8f, 3f, 0.8f), Quaternion.Euler(0f, i * 40f, 0f)); continue; }
                     Get(p, crystal, 1f).Cylinder(0, p, 0.6f, 0.05f, 4f + (i % 3), 5, Quaternion.Euler(8f * (i % 2), i * 40f, 0f), false);
                 }
                 MakeText("CRYSTAL MANOR", manor.Position + new Vector3(0f, 7f, -26f), Quaternion.identity, 0.22f, new Color(0.4f, 1f, 1f), signRoot);

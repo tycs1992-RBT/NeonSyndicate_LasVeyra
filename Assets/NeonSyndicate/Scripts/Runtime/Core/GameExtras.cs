@@ -14,6 +14,7 @@ namespace NeonSyndicate
         public static void Boot(Transform systems, CityLayout layout)
         {
             Step("Move book", MoveBook.Init);
+            Step("First steps", () => Add<FirstSteps>(systems, "First steps").Init());
             Step("Melee impact", () => Add<MeleeImpact>(systems, "Melee impact").Init());
             Step("Gun feel", () => Add<GunFeelSystem>(systems, "Gun feel").Init());
             Step("Gun looks", () => LookGunFx.Init(systems));
@@ -35,6 +36,11 @@ namespace NeonSyndicate
             PowerWheel.ResetStatics();
             MarkFusionSystem.ResetStatics();
             ArmWeapons.ResetStatics();
+            StoryWalk.ResetStatics();
+            StoryEnding.ResetStatics();
+            StoryTune.ResetStatics();
+            CreditsRoll.ResetStatics();
+            FirstSteps.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

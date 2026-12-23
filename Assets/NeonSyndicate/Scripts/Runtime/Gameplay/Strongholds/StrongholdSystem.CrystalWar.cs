@@ -40,6 +40,9 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>The same rule for a button on the WAR page, where the game is paused (fromPage true).</summary>
+        public string CrystalWarHomeBlocked(bool fromPage) { return SafetyReason(fromPage); }
+
         /// <summary>CW1: why the core cannot be used right now (the stronghold's own safety rule), or null when it can.</summary>
         public string CrystalWarHomeBlocked()
         {

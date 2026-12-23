@@ -164,8 +164,8 @@ namespace NeonSyndicate
             // Lintel over the gate.
             m.Box(Stone, new Vector3(0f, wh + 0.6f, -h), new Vector3(2f * GateHalfWidth, 1.2f, t), id, UVMode.World);
             m.Box(Trim, new Vector3(0f, wh + 1.25f, -h), new Vector3(2f * GateHalfWidth + 0.3f, 0.12f, t + 0.3f), id, UVMode.World);
-            // Flagstones: a grid of slightly uneven slabs, with dark joints between them.
-            m.Box(Dark, new Vector3(0f, 0.05f, 0f), new Vector3(2f * h - t, 0.1f, 2f * h - t), id, UVMode.World, 4);
+            // Flagstones: a grid of slightly uneven slabs with narrow joints; the same stone lies under them, so a joint is shade and not a black line.
+            m.Box(Floor, new Vector3(0f, 0.05f, 0f), new Vector3(2f * h - t, 0.1f, 2f * h - t), id, UVMode.World, 4);
             const int slabs = 12;
             float cell = (2f * h - t) / slabs;
             for (int i = 0; i < slabs; i++)
@@ -173,7 +173,7 @@ namespace NeonSyndicate
                 {
                     float x = -h + t * 0.5f + cell * (i + 0.5f), z = -h + t * 0.5f + cell * (j + 0.5f);
                     float lift = 0.01f * ((i * 7 + j * 13) % 5);
-                    m.Box(Floor, new Vector3(x, 0.11f + lift * 0.5f, z), new Vector3(cell - 0.08f, 0.1f + lift, cell - 0.08f), id, UVMode.World, 4 | 1 | 2 | 16 | 32);
+                    m.Box(Floor, new Vector3(x, 0.11f + lift * 0.5f, z), new Vector3(cell - 0.03f, 0.1f + lift, cell - 0.03f), id, UVMode.World, 4 | 1 | 2 | 16 | 32);
                 }
             // The Heartshard plinth (stone drum with a trim lip) under the kit plinth.
             m.Cylinder(Stone, new Vector3(0f, 0f, 0f), 2.1f, 1.9f, 0.9f, 16, id, true, UVMode.World);

@@ -208,7 +208,7 @@ namespace NeonSyndicate
                     bool safe = alive == 0 && Vector3.Distance(Game.PlayerPosition, e.Pos) < 8f && nowHealth >= health;
                     held = TerritoryEventRules.Observe(held, Time.deltaTime, safe, false);
                     if (held >= holdRequired) break;
-                    if (e.StatusDue()) e.Status = alive > 0 ? "Repel the bounded incursion   " + alive + " threats remain" : "Hold near the relay court   " + Mathf.FloorToInt(held) + "/" + holdRequired + " s";
+                    if (e.StatusDue()) e.Status = alive > 0 ? "Drive off the attackers   " + alive + " left" : "Hold near the relay court   " + Mathf.FloorToInt(held) + "/" + holdRequired + " s";
                 }
                 else
                 {

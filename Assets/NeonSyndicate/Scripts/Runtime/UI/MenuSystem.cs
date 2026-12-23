@@ -229,6 +229,7 @@ namespace NeonSyndicate
                 if (_spinTime <= 0f) ResolveSpin();
             }
             if (Game.State == GameState.Title || Game.State == GameState.Loading) return;
+            if (CreditsRoll.Open) return;
             bool esc = Act.Pause;
             bool map = Act.Map;
             if (_screen == MenuScreen.None)
@@ -268,7 +269,7 @@ namespace NeonSyndicate
 
         private void OnGUI()
         {
-            if (_screen == MenuScreen.None) return;
+            if (_screen == MenuScreen.None || CreditsRoll.Open) return;
             GUI.depth = 0;
             UIKit.BeginScaledMenu();
             float W = UIKit.Width, H = UIKit.Height;
@@ -412,7 +413,8 @@ namespace NeonSyndicate
             if (!_confirmNewGame) by += 70f;
             if (UIKit.Button(new Rect(bx, by, 360f, 58f), "Settings", false, 28)) _titleSettings = true;
             by += 70f;
-            if (UIKit.Button(new Rect(bx, by, 360f, 58f), "Quit", false, 28)) Game.Root.Quit();
+            if (UIKit.Button(new Rect(bx, by, 172f, 58f), "Credits", false, 24)) CreditsRoll.Show();
+            if (UIKit.Button(new Rect(bx + 188f, by, 172f, 58f), "Quit", false, 24)) Game.Root.Quit();
             UIKit.Text(new Rect(20f, H - 40f, W - 40f, 30f), Game.Title + "  |  F1 in game for controls", 18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleLeft);
             if (GInput.Broken)
                 UIKit.Text(new Rect(W * 0.1f, H * 0.32f, W * 0.8f, 90f), GInput.Problem, 22, new Color(1f, 0.4f, 0.4f), TextAnchor.MiddleCenter, FontStyle.Bold, true, true);
@@ -696,6 +698,7 @@ namespace NeonSyndicate
             y += 50f;
             if (mm != null)
             {
+                if (mm.DrawBriefButtons(new Rect(r.x + 330f, r.y + 20f, r.width - 360f, 36f))) return;
                 string current = mm.Active != null ? "Current mission: " + mm.Active.Def.Title + "\n" + mm.Active.ObjectiveText : (mm.NextStory != null ? "Next: " + mm.NextStory.Title + " (" + mm.NextStory.Contact + ")\n" + mm.NextStory.Summary : "Story complete. Las Veyra is yours.");
                 UIKit.Text(new Rect(r.x + 30f, y, r.width - 60f, 90f), current, 24, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 y += 110f;
@@ -855,6 +858,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(x, y, r.width - 80f, 80f), "High and Ultra add temporal anti-aliasing, horizon-based ambient occlusion and motion blur on moving objects; Ultra adds 8x MSAA, long-range soft shadows and the widest bloom. Depth of field only runs on cutscenes, the title and the pause menu. Drop to Medium for more frames per second.", 18, new Color(0.8f, 0.85f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
             }
             if (UIKit.Button(new Rect(r.xMax - 270f, r.yMax - 60f, 230f, 44f), "Save settings", false, 20)) { Settings.Save(); Status("Settings saved."); }
+            if (Game.State != GameState.Title && UIKit.Button(new Rect(r.xMax - 520f, r.yMax - 60f, 230f, 44f), "CREDITS", false, 20)) CreditsRoll.Show();
         }
 
         private float SettingSlider(ref float y, float x, float lw, float sw, string label, float value, float min, float max, string shown)

@@ -29,7 +29,8 @@ namespace NeonSyndicate
         private void DrawDebugPage(Rect r)
         {
             if (this == null) return;
-            float x = r.x, y = r.y, bw = 214f, bh = 40f, gap = 10f;
+            // Eight keeps have to fit: rows get lower when the page is short.
+            float x = r.x, y = r.y, bw = 214f, gap = 10f, line = Mathf.Clamp((r.height - 230f) / Mathf.Max(1, Book != null ? Book.Count : 1), 64f, 102f), bh = Mathf.Min(40f, line - 42f);
             UIKit.Text(new Rect(x, y, r.width, 28f), "CRYSTAL WAR CW1 (Console prefix [CW1])", 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 30f;
             if (Book == null)
@@ -55,9 +56,9 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(x, y, r.width, 22f), d.title + " (" + d.id + ", " + d.faction + ", " + d.family + ", level " + s.Level + "): " + s.State +
                            (s.Suspended ? " paused" : "") + ", pylons down " + s.PylonsDown + " of " + s.Pylons + ", siphon " + Mathf.RoundToInt(s.SiphonShare * 100f) + "%" + crew,
                            17, KeepLook.Glow(d.Family), TextAnchor.UpperLeft, FontStyle.Bold);
-                UIKit.Text(new Rect(x, y + 22f, r.width, 22f), where + (s.State == SiegeState.Claimed ? "   tribute " + (s.TributeDays * 24f).ToString("0") + " h, attack " +
+                UIKit.Text(new Rect(x, y + 20f, r.width, 20f), where + (s.State == SiegeState.Claimed ? "   tribute " + (s.TributeDays * 24f).ToString("0") + " h, attack " +
                            (s.AttackAt >= 0f ? "at hour " + s.AttackAt.ToString("0.0") + (s.Announced ? " (announced)" : "") : "none") : ""), 15, Color.white, TextAnchor.UpperLeft);
-                float by = y + 48f, bx = x;
+                float by = y + 40f, bx = x;
                 if (UIKit.Button(new Rect(bx, by, bw, bh), "Travel there", false, 16)) DebugTravel(id, true);
                 bx += bw + gap;
                 if (UIKit.Button(new Rect(bx, by, bw, bh), "Drop the ward", false, 16)) DebugDropWard(id);
@@ -70,15 +71,23 @@ namespace NeonSyndicate
                 {
                     if (!DebugStartCounterattack(id)) Note("Only a claimed keep, with no other fight running, can be attacked.", 3f);
                 }
-                y += 48f + bh + 14f;
+                y += line;
             }
             float gx = x;
-            foreach (string strain in new[] { StrainRules.Chainflare, StrainRules.Overclock, StrainRules.EventHorizon })
+            bh = 32f;
+            y += 4f;
+            foreach (string strain in StrainRules.All)
             {
+                if (gx + bw + 40f > r.xMax) { gx = x; y += bh + 6f; }
                 string label = (Book.Owns(strain) ? "Owned: " : "Grant ") + StrainRules.NameOf(strain) + " (fired " + StrainFiredCount(strain) + ")";
                 if (UIKit.Button(new Rect(gx, y, bw + 40f, bh), label, Book.IsSocketed(strain), 16)) DebugGrantStrain(strain);
                 gx += bw + 40f + gap;
             }
+            if (gx + bw * 3f + gap * 2f > r.xMax) { gx = x; y += bh + 6f; }
+            if (UIKit.Button(new Rect(gx, y, bw, bh), "Core level " + CoreLevel + " (press: next)", false, 16)) Book.DebugSetCore(CoreLevel % ResonatorRules.MaxCore + 1);
+            gx += bw + gap;
+            if (UIKit.Button(new Rect(gx, y, bw, bh), "Own all Strains", false, 16)) foreach (string strain in StrainRules.All) DebugGrantStrain(strain);
+            gx += bw + gap;
             if (UIKit.Button(new Rect(gx, y, bw, bh), "Reset the war", false, 16)) DebugResetWar();
             y += bh + gap;
             UIKit.Text(new Rect(x, y, r.width, 40f), "Sockets: " + SocketLine() + ". Pending echoes: " + Book.PendingEchoes.Count + ". Hearthspire: " +

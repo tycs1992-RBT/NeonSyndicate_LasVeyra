@@ -305,7 +305,7 @@ namespace NeonSyndicate
         {
             StringBuilder sb = new StringBuilder();
             sb.Append(QuestMeta04E.DifficultyName(difficulty)).Append(" (").Append(Mathf.Clamp(difficulty, 1, 5)).Append(" of 5)");
-            sb.Append(combat ? ", a bounded fight" : ", no fighting expected");
+            sb.Append(combat ? ", with a fight" : ", no fighting expected");
             if (underground) sb.Append(", heat hazards underground (the starter ward covers the required route)");
             return sb.ToString();
         }

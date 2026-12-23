@@ -16,6 +16,7 @@
         { "role": "Heavy", "count": 1 }
       ],
       "captain": "Ash Marshal",
+      "taunt": "This hall has burned three crews this week. You are next.",
       "turrets": 2,
       "waveCreature": "neon_jackal",
       "tributeMoney": 450,
@@ -43,6 +44,7 @@
         { "role": "Rusher", "count": 1 }
       ],
       "captain": "Dead Air Deacon",
+      "taunt": "Hush now. The static wants to hear you break.",
       "turrets": 3,
       "waveCreature": "shard_golem",
       "tributeMoney": 500,
@@ -70,6 +72,7 @@
         { "role": "Engineer", "count": 1 }
       ],
       "captain": "Tower Steward",
+      "taunt": "No lift goes down from here, little man. Only you do.",
       "turrets": 2,
       "waveCreature": "hollow",
       "tributeMoney": 550,
@@ -79,6 +82,143 @@
         { "x": 1220, "z": -160 },
         { "x": 1300, "z": 80 },
         { "x": 1180, "z": -420 }
+      ]
+    },
+    {
+      "id": "keep_glass_jury",
+      "title": "Glassmoot",
+      "faction": "glass_jury",
+      "family": "Glass",
+      "power": "Glass Sight",
+      "strain": "mirrorskin",
+      "pylons": 3,
+      "level": 3,
+      "garrison": [
+        { "role": "Rifleman", "count": 2 },
+        { "role": "Marksman", "count": 3 },
+        { "role": "Heavy", "count": 1 }
+      ],
+      "captain": "Cold Magistrate",
+      "taunt": "Court is in session. We have already seen how you lose.",
+      "turrets": 3,
+      "waveCreature": "mirror_wraith",
+      "tributeMoney": 600,
+      "tributeMaterial": "mirror_glass",
+      "tributeMaterialCount": 1,
+      "anchors": [
+        { "x": 208, "z": 1120 },
+        { "x": 240, "z": 1312 },
+        { "x": 448, "z": 1312 }
+      ]
+    },
+    {
+      "id": "keep_quartz_kings",
+      "title": "Kilnthrone",
+      "faction": "quartz_kings",
+      "family": "Ember",
+      "power": "Quartz Ward",
+      "strain": "flarequartz",
+      "pylons": 4,
+      "level": 3,
+      "garrison": [
+        { "role": "Rifleman", "count": 1 },
+        { "role": "Heavy", "count": 3 },
+        { "role": "Rusher", "count": 2 }
+      ],
+      "captain": "Dustcrown Baron",
+      "taunt": "Every king here dug his own crown. Come and dig your grave.",
+      "turrets": 3,
+      "waveCreature": "kiln_crab",
+      "tributeMoney": 650,
+      "tributeMaterial": "sand_core",
+      "tributeMaterialCount": 1,
+      "anchors": [
+        { "x": 608, "z": -1120 },
+        { "x": 1216, "z": -1312 },
+        { "x": 1104, "z": -1248 }
+      ]
+    },
+    {
+      "id": "keep_roof_oni",
+      "title": "Thunderroost",
+      "faction": "roof_oni",
+      "family": "Storm",
+      "power": "Roc Call",
+      "strain": "twin_roc",
+      "pylons": 4,
+      "level": 4,
+      "garrison": [
+        { "role": "Rusher", "count": 2 },
+        { "role": "Marksman", "count": 2 },
+        { "role": "Heavy", "count": 1 },
+        { "role": "Engineer", "count": 1 }
+      ],
+      "captain": "Eave Warlord",
+      "taunt": "You walk. We fall on you like weather.",
+      "turrets": 4,
+      "waveCreature": "glasswing_ambusher",
+      "tributeMoney": 700,
+      "tributeMaterial": "neon_hide",
+      "tributeMaterialCount": 2,
+      "anchors": [
+        { "x": 1120, "z": 864 },
+        { "x": 1104, "z": 1056 },
+        { "x": 1472, "z": 352 }
+      ]
+    },
+    {
+      "id": "keep_mirage_lotus",
+      "title": "Hazebower",
+      "faction": "mirage_lotus",
+      "family": "Void",
+      "power": "Mirage Step",
+      "strain": "afterimage",
+      "pylons": 4,
+      "level": 4,
+      "garrison": [
+        { "role": "Rusher", "count": 1 },
+        { "role": "Heavy", "count": 2 },
+        { "role": "Marksman", "count": 2 },
+        { "role": "Engineer", "count": 1 }
+      ],
+      "captain": "Thousandfold Hostess",
+      "taunt": "Welcome, darling. Which of us will you shoot first?",
+      "turrets": 4,
+      "waveCreature": "hollow_shade",
+      "tributeMoney": 750,
+      "tributeMaterial": "shade_essence",
+      "tributeMaterialCount": 2,
+      "anchors": [
+        { "x": 1280, "z": 32 },
+        { "x": 1376, "z": -160 },
+        { "x": 1440, "z": 32 }
+      ]
+    },
+    {
+      "id": "keep_canal_choir",
+      "title": "Tidechantry",
+      "faction": "canal_choir",
+      "family": "Glass",
+      "power": "Canal Mend",
+      "strain": "tidemend",
+      "pylons": 4,
+      "level": 5,
+      "garrison": [
+        { "role": "Rifleman", "count": 1 },
+        { "role": "Heavy", "count": 3 },
+        { "role": "Marksman", "count": 2 }
+      ],
+      "captain": "Drowned Cantor",
+      "taunt": "Listen. The water already sings your name.",
+      "turrets": 4,
+      "waveCreature": "crystal_basilisk",
+      "tributeMoney": 850,
+      "tributeMaterial": "basilisk_scale",
+      "tributeMaterialCount": 2,
+      "anchors": [
+        { "x": -64, "z": -1120 },
+        { "x": 192, "z": -1120 },
+        { "x": -496, "z": -1120 }
       ]
     }
   ]

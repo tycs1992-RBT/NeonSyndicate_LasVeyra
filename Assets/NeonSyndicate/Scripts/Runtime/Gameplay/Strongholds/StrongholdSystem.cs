@@ -173,7 +173,7 @@ namespace NeonSyndicate
             Transform viewer=Game.Cam!=null?Game.Cam.transform:null;
             foreach(StrongholdView v in _views)v.Tick(_snapshots[v.Definition.id],viewer,visible,Game.IsPlaying?Time.deltaTime:0f,Book.Tier);
             if(_built && CityGameplay && !_welcomed && _views.Count>0 && Game.Hud!=null)
-            {_welcomed=true;Note("Crystal Strongholds 02I: K marks your claimable keep. Open Pause > STRONGHOLDS to track it. R marks opt-in PvE raids.",9f);}
+            {_welcomed=true;Note("Crystal strongholds: K on the map is a keep you can claim. Pause > STRONGHOLDS marks the way. R is a rival fort you can raid.",9f);}
             if(Book.ActiveRaid==null)return;
             // Pause freezes the raid; it never resolves a win, failure or timer in the background.
             if(Game.State==GameState.Paused)return;

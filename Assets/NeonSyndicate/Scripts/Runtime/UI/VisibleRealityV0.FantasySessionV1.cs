@@ -138,13 +138,14 @@ namespace NeonSyndicate
         public static void DrawFantasyTitleStatusV1(float w, float h)
         {
             if (_instance == null || _instance._fantasyMessageV1.Length == 0) return;
-            UIKit.Text(new Rect(w * .12f, h * .29f, w * .76f, h * .09f), _instance._fantasyMessageV1,
+            UIKit.Text(new Rect(w * .12f, h * .29f, w * .76f, h * .09f), PlainWords.Start(_instance._fantasyMessageV1),
                 19, UIKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold, true, true);
         }
 
         private void DrawFantasySessionNoticeV1(float w, float h)
         {
-            if (!_fantasyStartedV1 || _fantasyMessageV1.Length == 0) return;
+            // The long notice is for testing: it shows while the look switches of Pause > EXPLORE are open.
+            if (!_fantasyStartedV1 || !_testPage || _fantasyMessageV1.Length == 0) return;
             Rect r = new Rect(w * .15f, 140f, w * .7f, 105f);
             UIKit.Rect(r, UIKit.Panel);
             UIKit.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, r.height - 20f), _fantasyMessageV1 + "\nF2 > Fantasy proof shows the actual build and refusal details.",

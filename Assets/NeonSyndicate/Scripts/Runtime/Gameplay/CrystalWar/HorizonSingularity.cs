@@ -20,7 +20,7 @@ namespace NeonSyndicate
         private float _t;
         private float _tick;
         private bool _done;
-        private Transform _ball, _ring, _halo;
+        private Transform _ball, _ring, _halo, _haze, _rim;
         private Light _light;
         private AudioSource _hum;
         private readonly List<CharacterBase> _caught = new List<CharacterBase>();
@@ -50,6 +50,16 @@ namespace NeonSyndicate
             _ring = Shapes.MeshObject("Accretion ring", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(violet.r, violet.g, violet.b, 0.85f)) }, transform, false).transform;
             _ring.localScale = new Vector3(0.4f, 0.015f, 0.4f);
             _ring.localRotation = QMath.AX(14f);
+            if (LookMats.On)
+            {
+                // The look: winding streaks of light around the core and a thin bright rim, in place of the plain disc.
+                _ring.GetComponent<MeshFilter>().sharedMesh = HorizonLook.Flat;
+                _ring.GetComponent<MeshRenderer>().sharedMaterial = HorizonLook.Disc;
+                _haze = Shapes.MeshObject("Haze", HorizonLook.Flat, new[] { HorizonLook.Haze }, transform, false).transform;
+                _haze.localScale = Vector3.one * 0.4f;
+                _rim = Shapes.MeshObject("Rim", MarkFusionLook.Ring, new[] { MarkFusionLook.Lit(new Color(0.80f, 0.55f, 1f), 1.8f) }, transform, false).transform;
+                _rim.localScale = Vector3.one * 0.1f;
+            }
             GameObject lg = new GameObject("Light");
             lg.transform.SetParent(transform, false);
             _light = lg.AddComponent<Light>();
@@ -85,6 +95,14 @@ namespace NeonSyndicate
             _halo.localScale = Vector3.one * Mathf.Max(0.3f, r * 3.2f);
             _ring.localScale = new Vector3(r * 4.2f, 0.015f, r * 4.2f);
             _ring.localRotation = QMath.AX(14f) * QMath.AY(_t * 220f);
+            if (_haze != null)
+            {
+                _ring.localScale = new Vector3(r * 5.6f, 1f, r * 5.6f);
+                _haze.localScale = new Vector3(r * 7.4f, 1f, r * 7.4f);
+                _haze.localRotation = QMath.AX(11f) * QMath.AY(_t * 120f);
+                _rim.localScale = Vector3.one * Mathf.Max(0.1f, r * 0.76f);
+                if (Game.Cam != null) _rim.rotation = Quaternion.FromToRotation(Vector3.up, Game.Cam.transform.position - _core);
+            }
             _light.intensity = 3.5f * open;
             if (_hum != null) _hum.pitch = 0.8f + 0.35f * (_t / StrainRules.HorizonSeconds);
             _tick -= dt;

@@ -276,6 +276,46 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/WorldEvents.Ui.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/UI/BondsPage.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Tyler's order 2026-12-23: all eight Strains, the full Resonator, the other five keeps, the whole story with an ending and credits",
+   "files": [
+    "Assets/NeonSyndicate/Resources/CrystalWar/keeps_catalog.json",
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02FMotion.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/GameRoot.Rebirth04O.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Builds/RewardCatalog04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSave.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarStatics.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.DebugPage.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Home.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Page.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Siege.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSystem.Strains.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/HorizonSingularity.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/KeepCatalog.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/SiegeBook.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/StrainRules.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/EventKinds.Territories04B.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.Hud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.Session.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.Status.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/GuidanceRules04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/MissionManager.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/StoryMissions.OneGameH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/StoryMissions.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Strongholds/StrongholdSystem.CrystalWar.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Strongholds/StrongholdSystem.UI.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Strongholds/StrongholdSystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Territories/TerritorySystem.Presentation.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Territories/TerritorySystem.UI.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/VisibleRealityV0.FantasySessionV1.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/VisibleRealityV0.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CrystalWarCatalogTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CrystalWarClockTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CrystalWarSaveTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CrystalWarSiegeBookTests.cs"
+   ]
   }
  ],
  "new_in": [

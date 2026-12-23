@@ -106,8 +106,8 @@ namespace NeonSyndicate
 
         private void BuildShell()
         {
-            Material stone = _look.Stone(Family, Definition.title), trim = _look.Trim(Family, Definition.title);
-            Material floor = _look.Floor(Family, Definition.title), dark = Mats.DarkMetal;
+            Material stone = KeepStone(""), trim = KeepTrim("");
+            Material floor = KeepFloor(), dark = Mats.DarkMetal;
             _cloth = _look.Cloth(Family, SyndicateColour, Definition.title);
             _clothMalik = _look.Cloth(Family, KeepLook.Malik, Definition.title + " claimed");
             MeshBuilder shell = new MeshBuilder(KeepGeometry.ShellMats);
@@ -147,6 +147,7 @@ namespace NeonSyndicate
                 r.sharedMaterial = _cloth;
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 _banners.Add(r);
+                BannerSigil(b.transform);
                 Triangles += _look.Kit.Model("banner", false).triangles.Length / 3;
             }
             foreach (KeepSolid s in Plan.Solids) Solid(Root.transform, s.Center, s.Size, s.Label);
@@ -157,7 +158,7 @@ namespace NeonSyndicate
             _heart = new GameObject("Heartshard");
             _heart.transform.SetParent(Root.transform, false);
             MeshBuilder crystal = new MeshBuilder(1);
-            KeepGeometry.BuildHeartshard(crystal, Family, Definition.id.GetHashCode() & 0x7fffffff);
+            KeepGeometry.BuildHeartshard(crystal, Style.Cut, Family, Definition.id.GetHashCode() & 0x7fffffff);
             Material glow = KeepLook.Crystal(Family, 1.5f);
             Renderer(_heart.transform, "Shards", Track(crystal.ToMesh("Heartshard " + Definition.id)), glow, Vector3.zero, false);
             GameObject coreGo = new GameObject("Core");
@@ -171,7 +172,7 @@ namespace NeonSyndicate
             orbit.transform.SetParent(_heart.transform, false);
             orbit.transform.localPosition = Vector3.up * KeepGeometry.CoreHeight;
             orbit.transform.localScale = Vector3.one * 1.6f;
-            Renderer(orbit.transform, "Ring", _look.Kit.Model("ring", false), _look.Trim(Family, Definition.title + " orbit"), Vector3.zero, false);
+            Renderer(orbit.transform, "Ring", _look.Kit.Model("ring", false), KeepTrim(" orbit"), Vector3.zero, false);
             _orbit = orbit.transform;
             GameObject lightGo = new GameObject("Heartshard light");
             lightGo.transform.SetParent(_heart.transform, false);
@@ -219,13 +220,14 @@ namespace NeonSyndicate
             _domeCollider = _dome.AddComponent<SphereCollider>();
             _domeCollider.radius = KeepGeometry.DomeRadius;
             Colliders++;
-            MeshBuilder obelisk = new MeshBuilder(2);
-            KeepGeometry.BuildPylon(obelisk);
+            MeshBuilder obelisk = new MeshBuilder(3);
+            KeepGeometry.BuildPylon(obelisk, Style.Pylon);
+            Mesh pylonFrame = Style.Pylon == PylonShape.Obelisk ? null : Track(Sub(obelisk, 2, "pylon frame"));
             Mesh pylonStone = Track(Sub(obelisk, 0, "pylon stone")), pylonCrystal = Track(Sub(obelisk, 1, "pylon crystal"));
             MeshBuilder weak = new MeshBuilder(1);
             KeepGeometry.BuildWeakPoint(weak);
             Mesh weakMesh = Track(weak.ToMesh("Pylon weak point"));
-            Material stone = _look.Stone(Family, Definition.title + " pylon");
+            Material stone = KeepStone(" pylon"), frame = KeepTrim(" pylon");
             Material beam = KeepLook.Veil(glow, 0.45f);
             for (int i = 0; i < Plan.Pylons.Count; i++)
             {
@@ -238,10 +240,11 @@ namespace NeonSyndicate
                 p.layer = Layers.World;
                 Renderer(p.transform, "Base", pylonStone, stone, Vector3.zero, true);
                 Renderer(p.transform, "Obelisk", pylonCrystal, KeepLook.Crystal(Family, 1.2f), Vector3.zero, false);
+                Renderer(p.transform, "Frame", pylonFrame, frame, Vector3.zero, true);
                 GameObject weakGo = new GameObject("Weak point");
                 weakGo.transform.SetParent(p.transform, false);
                 weakGo.transform.localPosition = new Vector3(0f, KeepGeometry.WeakPointHeight, 0.34f);
-                Renderer(weakGo.transform, "Glow", weakMesh, Mats.Emissive(Color.Lerp(glow, Color.white, 0.55f), 3.2f), Vector3.zero, false);
+                Renderer(weakGo.transform, "Glow", weakMesh, LookMats.On ? Mats.Emissive(Color.Lerp(glow, Color.white, 0.25f), 1.8f) : Mats.Emissive(Color.Lerp(glow, Color.white, 0.55f), 3.2f), Vector3.zero, false);
                 Light l = weakGo.AddComponent<Light>();
                 l.type = LightType.Point;
                 l.color = glow;
@@ -311,6 +314,7 @@ namespace NeonSyndicate
             MeshRenderer lr = label.GetComponent<MeshRenderer>();
             if (_label.font != null) lr.sharedMaterial = LookMats.Text(_label.font);
             _blip = Blip.Add(BlipKind.Activity, Root.transform, Origin, SyndicateColour, "H", Definition.title, false);
+            BuildGateSigil();
         }
 
         // ================================================================== state
@@ -348,6 +352,7 @@ namespace NeonSyndicate
             if (_beacon != null) _beacon.SetActive(claimed);
             if (_ring != null) _ring.SetActive(whole && !claimed);
             foreach (MeshRenderer b in _banners) if (b != null) b.sharedMaterial = claimed ? _clothMalik : _cloth;
+            ShowSigils(claimed);
             if (_blip != null)
             {
                 _blip.Color = claimed ? KeepLook.Malik : SyndicateColour;

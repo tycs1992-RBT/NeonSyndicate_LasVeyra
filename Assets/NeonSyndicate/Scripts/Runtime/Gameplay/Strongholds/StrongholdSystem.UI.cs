@@ -101,7 +101,7 @@ namespace NeonSyndicate
             if(UIKit.Button(new Rect(px,py+386f,pw,42f),reason==null?"Build selected module":"Build (requires owned core nearby)",false,20))Configure(view);
             for(int theme=0;theme<3;theme++)
                 if(UIKit.Button(new Rect(px+theme*(cell+8f),py+442f,cell,38f),CrystalCity02DMaterials.StyleName((CrystalCityStyle)theme),current.Theme==theme,17))ChooseTheme(view,theme);
-            UIKit.Text(new Rect(x,body.yMax-42f,width,32f),"Save with SAVE / LOAD before stopping Play Mode. Ownership, echoes, themes and sockets are saved. Active raids restart after loading.",18,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Normal,true,true);
+            UIKit.Text(new Rect(x,body.yMax-42f,width,32f),"Save in SAVE / LOAD to keep your fort as it is. A raid that is still running starts again after loading.",18,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Normal,true,true);
         }
         private void DrawHint(float w,float h)
         {

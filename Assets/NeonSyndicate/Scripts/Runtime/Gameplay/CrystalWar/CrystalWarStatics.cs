@@ -11,6 +11,9 @@ namespace NeonSyndicate
             CrystalWarSystem.ResetStatics();
             CrystalWarSounds.ResetStatics();
             CrystalWarProof.ResetStatics();
+            StrainSounds.ResetStatics();
+            HorizonLook.ResetStatics();
+            KeepLook.ResetStatics();
         }
     }
 }

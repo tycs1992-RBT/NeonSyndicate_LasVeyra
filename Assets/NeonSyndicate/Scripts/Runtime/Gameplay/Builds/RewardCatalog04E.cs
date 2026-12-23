@@ -97,7 +97,7 @@ namespace NeonSyndicate
                 "Teaches the Forge brew Coolant Draught: 8 minutes of 30% less heat damage and 6% less damage overall. Brewable anywhere.",
                 "Glass Under Pressure (Dante)", "Brew it again with Coolant Salt and Ash Resin.");
             D(m, "uh_matron_aspect", "Ember Mantle", RewardKind04E.Aspect, 1, "Signature ward aspect",
-                "A ward aspect that absorbs a bounded share of heat from a refilling buffer and smothers burning. Changes the ward's look.",
+                "A ward aspect that soaks up part of the heat, fills up again by itself and puts out burning. Changes the ward's look.",
                 "The Cinder Matron first win", "Switch aspects for free out of combat.", true);
             D(m, "uh_matron_gear_choice", "Matron's gear choice", RewardKind04E.GearChoice, 2, "Mid: Epic gear (item power +2) or a Legendary crystal caster (loot level +2)",
                 "Choose a heat-hardened Epic Shell (health, armor, blast resistance, Ember) or a Legendary crystal caster. Either comes with 1 Matron Ember.",

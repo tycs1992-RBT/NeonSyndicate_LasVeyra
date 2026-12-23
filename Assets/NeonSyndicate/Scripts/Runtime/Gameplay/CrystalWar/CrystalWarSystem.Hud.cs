@@ -29,6 +29,7 @@ namespace NeonSyndicate
         {
             if (Book == null) return;
             DrawStrainFlash(W, H);
+            DrawStrainIcons(W, H);
             string id = Book.ActiveSiege ?? Book.ActiveAttack ?? _presentAt;
             KeepStatus s = id != null ? Book.Status(id) : null;
             KeepView v = id != null ? View(id) : null;

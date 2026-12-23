@@ -95,16 +95,16 @@ namespace NeonSyndicate
             {
                 if (m == null) continue;
                 StringBuilder row = new StringBuilder();
-                row.Append("<b>").Append(m.Title).Append("</b>  ").Append(StateWord(m.State));
+                row.Append("<b>").Append(PlainWords.Clean(m.Title)).Append("</b>  ").Append(StateWord(m.State));
                 if (m.Count >= 0) row.Append("   <color=#ffd24d>").Append(m.Count).Append(' ').Append(m.CountLabel).Append("</color>");
-                if (!string.IsNullOrEmpty(m.Detail)) row.Append("\n<size=15>").Append(m.Detail).Append("</size>");
-                if (!string.IsNullOrEmpty(m.NextAction)) row.Append("\n<size=15><color=#9fe7ff>Next: ").Append(m.NextAction).Append("</color></size>");
+                if (!string.IsNullOrEmpty(m.Detail)) row.Append("\n<size=15>").Append(PlainWords.Clean(m.Detail)).Append("</size>");
+                if (!string.IsNullOrEmpty(m.NextAction)) row.Append("\n<size=15><color=#9fe7ff>Next: ").Append(PlainWords.Clean(m.NextAction)).Append("</color></size>");
                 _statusRows.Add(row.ToString());
                 _statusColors.Add(StateColor(m.State));
             }
             if (_statusRows.Count == 0)
             {
-                _statusRows.Add("No module reported in this session. The boot did not reach the 04E steps; see the Console.");
+                _statusRows.Add("Nothing has reported yet in this session.");
                 _statusColors.Add(StateColor(ModuleState.Failed));
             }
         }
