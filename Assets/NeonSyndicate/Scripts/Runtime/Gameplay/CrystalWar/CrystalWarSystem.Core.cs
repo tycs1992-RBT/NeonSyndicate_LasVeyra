@@ -6,7 +6,7 @@ namespace NeonSyndicate
     /// <summary>
     /// The Resonator's core at Hearthspire. The player raises it there with money and crafting materials (ResonatorRules);
     /// a higher core opens more Strain sockets or makes the Strains stronger. The prompt shows only when the price is in
-    /// hand and no echo waits, so it never takes the button from anything else; Pause > WAR shows the price at any time.
+    /// hand and no echo waits, so it never takes the button from anything else; Pause > CRYSTALS shows the price at any time.
     /// </summary>
     public sealed partial class CrystalWarSystem
     {
@@ -23,7 +23,7 @@ namespace NeonSyndicate
         private string _corePriceText;
         private int _corePriceLevel;
 
-        /// <summary>The Resonator's core level, 1 to 5.</summary>
+        /// <summary>The Resonator's core level, 1 to 10.</summary>
         public int CoreLevel { get { return Book != null ? Book.CoreLevel : 1; } }
 
         /// <summary>
@@ -34,15 +34,8 @@ namespace NeonSyndicate
         {
             why = CorePlaceProblem() ?? CorePriceProblem();
             if (why != null) return false;
-            CoreCost cost = ResonatorRules.CostFrom(CoreLevel);
             string gives = ResonatorRules.NextGives(CoreLevel);
-            if (cost.Materials.Count > 0 && !Game.Materials.Spend(cost.Materials)) { why = "Some materials are missing."; return false; }
-            if (!Game.Economy.Spend(cost.Money, "Hearthspire core"))
-            {
-                foreach (KeyValuePair<string, int> m in cost.Materials) Game.Materials.Add(m.Key, m.Value, false);
-                why = "Not enough money.";
-                return false;
-            }
+            if (!TakePrice(ResonatorRules.CostFrom(CoreLevel), "Hearthspire core", out why)) return false;
             if (!Book.RaiseCore()) { why = "The core is complete."; return false; }
             ShowCoreRise(gives);
             return true;
@@ -64,21 +57,13 @@ namespace NeonSyndicate
         private string CorePriceProblem()
         {
             CoreCost cost = ResonatorRules.CostFrom(CoreLevel);
-            if (cost == null) return "The core is complete.";
-            if (Game.Economy == null || Game.Materials == null) return "The Resonator is not ready.";
-            if (!Game.Economy.CanAfford(cost.Money)) return "Not enough money.";
-            foreach (KeyValuePair<string, int> m in cost.Materials)
-                if (!Game.Materials.Has(m.Key, m.Value)) return "You need " + m.Value + " " + MaterialDb.NameOf(m.Key) + ".";
-            return null;
+            return cost == null ? "The core is complete." : PriceProblem(cost);
         }
 
         /// <summary>The same check without words, for the prompt that asks every frame.</summary>
         private bool CorePriceInHand()
         {
-            CoreCost cost = ResonatorRules.CostFrom(CoreLevel);
-            if (cost == null || Game.Economy == null || Game.Materials == null || !Game.Economy.CanAfford(cost.Money)) return false;
-            for (int i = 0; i < cost.Materials.Count; i++) if (!Game.Materials.Has(cost.Materials[i].Key, cost.Materials[i].Value)) return false;
-            return true;
+            return PriceInHand(ResonatorRules.CostFrom(CoreLevel));
         }
 
         private void ShowCoreRise(string gives)
@@ -123,7 +108,7 @@ namespace NeonSyndicate
             };
         }
 
-        /// <summary>The next level's price as one line, for example "$1,500, 4 Ember Crystal, 2 Regulator Cog".</summary>
+        /// <summary>The next level's price as one line, for example "1,500 vey, 4 Ember Crystal, 2 Regulator Cog".</summary>
         public string CorePriceText()
         {
             if (_corePriceText != null && _corePriceLevel == CoreLevel) return _corePriceText;
@@ -131,7 +116,7 @@ namespace NeonSyndicate
             string line = "";
             if (cost != null)
             {
-                line = "$" + cost.Money.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line = cost.Money.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " " + LookWords.Coin;
                 foreach (KeyValuePair<string, int> m in cost.Materials) line += ", " + m.Value + " " + MaterialDb.NameOf(m.Key);
             }
             _corePriceLevel = CoreLevel;

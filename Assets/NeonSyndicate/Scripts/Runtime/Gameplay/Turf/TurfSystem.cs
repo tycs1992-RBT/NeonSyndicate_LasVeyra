@@ -49,7 +49,7 @@ namespace NeonSyndicate
             MapOverlays.Register(OverlayKey, 5, DrawMap);
             _debugPage = new MenuPage { Title = "Streets", Order = 63, Draw = DrawDebugPage };
             DebugPages.Register(_debugPage);
-            MoveBook.Add("turf.take", "Streets", "Take land", "Beat its gang", "Beat its gang",
+            MoveBook.Add("turf.take", "Streets", "Take land", "Beat its crew", "Beat its crew",
                 "Every beaten gang member costs his gang strength on that street. At zero the land is yours. Winning a turf fight there is faster.");
             MoveBook.Add("turf.money", "Streets", "Street money", "P, Contacts, The Collector", "Hold View, Contacts, The Collector",
                 "Your land pays every day. The Collector keeps the money until you call him.");

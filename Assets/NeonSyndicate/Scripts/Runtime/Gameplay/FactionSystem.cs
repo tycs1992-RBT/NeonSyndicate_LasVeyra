@@ -491,8 +491,8 @@ namespace NeonSyndicate
             int price = free ? 0 : FactionRules.MendersHealPrice;
             string text = "The Menders accept restitution even when treatment is refused. Standing: " + r + " (" + Rep("menders") + ").\n" +
                           (free ? "As a friend you are healed for free, tonics refilled." : "Healing costs " + MathUtil.Money(price) + ". Friends of the Menders are treated for free.") +
-                          "\nA donation of $500 earns their trust.";
-            Game.Menus.ShowChoice("THE MENDERS", text, new[] { free ? "Heal (free)" : "Heal (" + MathUtil.Money(price) + ")", "Donate $500", "Leave" }, i =>
+                          "\nA donation of 500 vey earns their trust.";
+            Game.Menus.ShowChoice("THE MENDERS", text, new[] { free ? "Heal (free)" : "Heal (" + MathUtil.Money(price) + ")", "Donate 500 vey", "Leave" }, i =>
             {
                 PlayerController p = Game.Player;
                 if (p == null) return;

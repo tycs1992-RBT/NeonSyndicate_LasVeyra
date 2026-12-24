@@ -38,7 +38,7 @@ namespace NeonSyndicate
             NoteStrain(strain);
         }
 
-        /// <summary>The icon flares and the move book ticks the move off (called by all eight).</summary>
+        /// <summary>The icon flares and the move book ticks the move off (called by every Strain).</summary>
         private void NoteStrain(string strain)
         {
             int slot = Book != null ? Book.Sockets.IndexOf(strain) : -1;

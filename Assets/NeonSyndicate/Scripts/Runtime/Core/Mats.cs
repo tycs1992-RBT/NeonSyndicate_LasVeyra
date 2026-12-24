@@ -57,6 +57,7 @@ namespace NeonSyndicate
         {
             _cache.Clear();
             _nightEmissive.Clear();
+            LookWardens.ResetStatics();
             _nightEmissiveColors.Clear();
             _standard = null;
             _unlitColor = null;
@@ -297,8 +298,8 @@ namespace NeonSyndicate
         // Medium up (Mats.Pbr.cs): the second argument of RegisterWet is the nominal smoothness the rain sheen scales.
         public static Material Asphalt { get { return Cached("asphalt", () => { Material m = PbrEnabled ? Pbr("Asphalt", SurfaceKind.Asphalt, 0, Color.white, 0.18f, 0f, true, 0.7f, SurfaceKind.Grain, 6f, 0.5f) : Textured("Asphalt", Tex.Asphalt(), Color.white, 0.18f, 0f, Tex.NormalFrom(Tex.Asphalt(), 2.2f), 0.6f); RegisterWet(m, 0.18f); return m; }); } }
         public static Material Highway { get { return Cached("highway", () => { Material m = PbrEnabled ? Pbr("Highway", SurfaceKind.Asphalt, 0, new Color(0.82f, 0.82f, 0.86f), 0.2f, 0f, true, 0.5f, SurfaceKind.Grain, 6f, 0.4f) : Textured("Highway", Tex.Asphalt(), new Color(0.82f, 0.82f, 0.86f), 0.2f, 0f, null, 0f); RegisterWet(m, 0.2f); return m; }); } }
-        public static Material LaneWhite { get { return Cached("lanewhite", () => { Material m = PbrEnabled ? Pbr("Lane White", SurfaceKind.Grain, 0, new Color(0.85f, 0.85f, 0.82f), 0.3f, 0f, true, 0.6f) : Standard("Lane White", new Color(0.85f, 0.85f, 0.82f), 0.3f, 0f); RegisterWet(m, 0.3f); return m; }); } }
-        public static Material LaneYellow { get { return Cached("laneyellow", () => { Material m = PbrEnabled ? Pbr("Lane Yellow", SurfaceKind.Grain, 0, new Color(0.95f, 0.72f, 0.12f), 0.3f, 0f, true, 0.6f) : Standard("Lane Yellow", new Color(0.95f, 0.72f, 0.12f), 0.3f, 0f); RegisterWet(m, 0.3f); return m; }); } }
+        public static Material LaneWhite { get { return Cached("lanewhite", () => { Material m = PbrEnabled ? Pbr("Lane White", SurfaceKind.Grain, 0, new Color(0.66f, 0.63f, 0.57f), 0.3f, 0f, true, 0.6f) : Standard("Lane White", new Color(0.66f, 0.63f, 0.57f), 0.3f, 0f); RegisterWet(m, 0.3f); return m; }); } }
+        public static Material LaneYellow { get { return Cached("laneyellow", () => { /* Run 3: the centre line is a thin lit crystal seam (pale glass blue), no longer yellow paint. */ Material m = Standard("Crystal Seam", new Color(0.58f, 0.84f, 1f), 0.85f, 0f); SetEmission(m, new Color(0.42f, 0.74f, 1f) * 0.9f, null); RegisterWet(m, 0.3f); return m; }); } }
         public static Material Sidewalk { get { return Cached("sidewalk", () => { Material m = PbrEnabled ? Pbr("Sidewalk", SurfaceKind.Pavers, 0, Color.white, 0.12f, 0f, true, 0.7f, SurfaceKind.Grain, 4f, 0.5f) : Textured("Sidewalk", Tex.Pavers(), Color.white, 0.12f, 0f, Tex.NormalFrom(Tex.Pavers(), 2.5f), 0.5f); RegisterWet(m, 0.12f); return m; }); } }
         public static Material Curb { get { return Cached("curb", () => PbrEnabled ? Pbr("Curb", SurfaceKind.Concrete, 2, Color.white, 0.1f, 0f, false, 0.5f) : Standard("Curb", new Color(0.62f, 0.61f, 0.58f), 0.1f, 0f)); } }
         public static Material Concrete { get { return Cached("concrete", () => PbrEnabled ? Pbr("Concrete", SurfaceKind.Concrete, 0, Color.white, 0.1f, 0f, false, 0.6f, SurfaceKind.Pores, 3f, 0.5f) : Textured("Concrete", Tex.Concrete(), Color.white, 0.1f, 0f, Tex.NormalFrom(Tex.Concrete(), 1.5f), 0.4f)); } }
@@ -330,7 +331,7 @@ namespace NeonSyndicate
         public static Material Metal { get { return Cached("metal", () => PbrEnabled ? Micro("Metal", new Color(0.42f, 0.43f, 0.46f), 0.45f, 0.6f, SurfaceKind.Brushed, 0.5f) : Standard("Metal", new Color(0.42f, 0.43f, 0.46f), 0.45f, 0.6f)); } }
         public static Material DarkMetal { get { return Cached("darkmetal", () => PbrEnabled ? Micro("Dark Metal", new Color(0.12f, 0.12f, 0.13f), 0.4f, 0.5f, SurfaceKind.Brushed, 0.5f) : Standard("Dark Metal", new Color(0.12f, 0.12f, 0.13f), 0.4f, 0.5f)); } }
         public static Material Corrugated { get { return Cached("corrugated", () => PbrEnabled ? Pbr("Corrugated Metal", SurfaceKind.Corrugated, 0, Color.white, 0.35f, 0.4f, false, 0.9f) : Textured("Corrugated Metal", Tex.Corrugated(), Color.white, 0.35f, 0.4f, Tex.NormalFrom(Tex.Corrugated(), 3f), 0.8f)); } }
-        public static Material Chrome { get { return Cached("chrome", () => PbrEnabled ? Micro("Chrome", new Color(0.8f, 0.8f, 0.82f), 0.92f, 1f, SurfaceKind.Brushed, 0.2f) : Standard("Chrome", new Color(0.8f, 0.8f, 0.82f), 0.92f, 1f)); } }
+        public static Material Chrome { get { return Cached("chrome", () => PbrEnabled ? Micro("Chrome", new Color(0.80f, 0.62f, 0.30f), 0.86f, 1f, SurfaceKind.Brushed, 0.2f) : Standard("Chrome", new Color(0.80f, 0.62f, 0.30f), 0.86f, 1f)); } }
         public static Material Rubber { get { return Cached("rubber", () => PbrEnabled ? Micro("Rubber", new Color(0.03f, 0.03f, 0.035f), 0.15f, 0f, SurfaceKind.Pores, 0.8f) : Standard("Rubber", new Color(0.03f, 0.03f, 0.035f), 0.15f, 0f)); } }
         public static Material Wood { get { return Cached("wood", () => PbrEnabled ? Pbr("Wood", SurfaceKind.Wood, 0, Color.white, 0.15f, 0f, false, 0.6f) : Textured("Wood", Tex.Wood(), Color.white, 0.15f, 0f, null, 0f)); } }
         public static Material PalmTrunk { get { return Cached("palmtrunk", () => PbrEnabled ? Pbr("Palm Trunk", SurfaceKind.Bark, 0, Color.white, 0.05f, 0f, false, 0.9f) : Textured("Palm Trunk", Tex.Bark(), Color.white, 0.05f, 0f, null, 0f)); } }
@@ -443,9 +444,10 @@ namespace NeonSyndicate
         {
             return Cached("signal_" + colorIndex + "_" + on, () =>
             {
-                Color c = colorIndex == 0 ? new Color(1f, 0.08f, 0.05f) : colorIndex == 1 ? new Color(1f, 0.7f, 0.05f) : new Color(0.1f, 1f, 0.35f);
-                Material m = Standard("Signal " + colorIndex + (on ? " On" : " Off"), on ? c : c * 0.12f, 0.6f, 0f);
-                if (on) SetEmission(m, c * 2.4f, null);
+                // Run 3: three crystals, not three lamps: ember (stop), pale gold (wait), storm (go). A resting crystal keeps a faint heart.
+                Color c = colorIndex == 0 ? new Color(1f, 0.26f, 0.10f) : colorIndex == 1 ? new Color(1f, 0.80f, 0.44f) : new Color(0.22f, 0.95f, 0.88f);
+                Material m = Standard("Signal " + colorIndex + (on ? " On" : " Off"), on ? c : c * 0.22f, 0.85f, 0f);
+                SetEmission(m, on ? c * 2.4f : c * 0.06f, null);
                 return m;
             });
         }
@@ -488,10 +490,13 @@ namespace NeonSyndicate
         public static Material CarInterior { get { return Cached("carinterior", () => PbrEnabled ? Micro("Car Interior", new Color(0.08f, 0.08f, 0.09f), 0.1f, 0f, SurfaceKind.Pores, 0.7f) : Standard("Car Interior", new Color(0.08f, 0.08f, 0.09f), 0.1f, 0f)); } }
         public static Material Headlight { get { return Cached("headlight", () => { Material m = Standard("Headlight", new Color(1f, 0.97f, 0.88f), 0.9f, 0f); SetEmission(m, new Color(0.5f, 0.48f, 0.42f), null); return m; }); } }
         public static Material HeadlightOn { get { return Cached("headlighton", () => { Material m = Standard("Headlight On", new Color(1f, 0.97f, 0.88f), 0.9f, 0f); SetEmission(m, new Color(1f, 0.95f, 0.8f) * 3f, null); return m; }); } }
-        public static Material Taillight { get { return Cached("taillight", () => { Material m = Standard("Taillight", new Color(0.6f, 0.02f, 0.02f), 0.8f, 0f); SetEmission(m, new Color(0.5f, 0.0f, 0.0f), null); return m; }); } }
-        public static Material BrakeLight { get { return Cached("brakelight", () => { Material m = Standard("Brake Light", new Color(1f, 0.05f, 0.03f), 0.8f, 0f); SetEmission(m, new Color(1f, 0.05f, 0.02f) * 3.5f, null); return m; }); } }
-        public static Material PoliceRed { get { return Cached("policered", () => { Material m = Standard("Lightbar Red", new Color(1f, 0.05f, 0.05f), 0.8f, 0f); SetEmission(m, new Color(1f, 0.02f, 0.02f) * 4f, null); return m; }); } }
-        public static Material PoliceBlue { get { return Cached("policeblue", () => { Material m = Standard("Lightbar Blue", new Color(0.05f, 0.15f, 1f), 0.8f, 0f); SetEmission(m, new Color(0.05f, 0.2f, 1f) * 4f, null); return m; }); } }
+        public static Material Taillight { get { return Cached("taillight", () => { Material m = Standard("Taillight", new Color(0.75f, 0.20f, 0.08f), 0.9f, 0f); SetEmission(m, new Color(0.7f, 0.16f, 0.04f), null); return m; }); } }
+        public static Material BrakeLight { get { return Cached("brakelight", () => { Material m = Standard("Brake Light", new Color(1f, 0.30f, 0.12f), 0.9f, 0f); SetEmission(m, new Color(1f, 0.26f, 0.08f) * 3.2f, null); return m; }); } }
+        public static Material PoliceRed { get { return Cached("policered", () => { Material m = Standard("Warden Lantern Gold", new Color(1f, 0.84f, 0.52f), 0.9f, 0f); SetEmission(m, new Color(1f, 0.78f, 0.42f) * 2.6f, null); return m; }); } }
+        public static Material PoliceBlue { get { return Cached("policeblue", () => { Material m = Standard("Warden Lantern Blue", new Color(0.55f, 0.82f, 1f), 0.9f, 0f); SetEmission(m, new Color(0.42f, 0.74f, 1f) * 2.6f, null); return m; }); } }
+        /// <summary>A warden lantern crystal at rest: the gold one and the blue one, each with a faint inner light.</summary>
+        public static Material LanternGoldDim { get { return Cached("lanterngolddim", () => { Material m = Standard("Warden Lantern Gold Dim", new Color(0.62f, 0.52f, 0.34f), 0.9f, 0f); SetEmission(m, new Color(1f, 0.78f, 0.42f) * 0.35f, null); return m; }); } }
+        public static Material LanternBlueDim { get { return Cached("lanternbluedim", () => { Material m = Standard("Warden Lantern Blue Dim", new Color(0.34f, 0.50f, 0.64f), 0.9f, 0f); SetEmission(m, new Color(0.42f, 0.74f, 1f) * 0.35f, null); return m; }); } }
         public static Material LightOff { get { return Cached("lightoff", () => Standard("Light Off", new Color(0.2f, 0.2f, 0.22f), 0.8f, 0f)); } }
 
         // ------------------------------------------------------------------ characters

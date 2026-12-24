@@ -80,8 +80,7 @@ namespace NeonSyndicate
             int columns = Mathf.Clamp(Mathf.FloorToInt(view.width / (470f * text)), 1, 3);
             Layout(view.width, view.height, columns, text, pad, driving);
             _page = Mathf.Clamp(_page, 0, _pages - 1);
-            UIKit.Rect(p, new Color(0.02f, 0.03f, 0.05f, 0.9f));
-            UIKit.Frame(p, new Color(1f, 0.82f, 0.3f, 0.6f), 2f);
+            CrystalUi.Plate(p, new Color(0.02f, 0.03f, 0.05f, 0.9f), new Color(1f, 0.82f, 0.3f, 0.6f));
             UIKit.Text(new Rect(p.x + 24f, p.y + 14f, 500f, 36f), pad ? "CONTROLLER" : "CONTROLS", 26, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             string turn = next + (_page + 1 < _pages ? ": next page (" + (_page + 1) + " of " + _pages + ")" : ": close");
             UIKit.Text(new Rect(p.x + 300f, p.y + 18f, p.width - 324f, 28f), turn, 19, Color.white, TextAnchor.UpperRight, FontStyle.Bold);

@@ -175,11 +175,16 @@ namespace NeonSyndicate
                     {
                         if (!StreetLamp02E(p, rot))
                         {
-                            Get(p.Pos, Mats.DarkMetal, 1f).Cylinder(0, p.Pos, 0.12f, 0.08f, 7.4f, 6, Quaternion.identity, false);
+                            // Run 3: a carved stone post with a foot and a collar, a dark arm, and a lantern crystal hanging
+                            // where the lamp head was (same place, same lit material, same collision, no new light).
+                            Get(p.Pos, Mats.Concrete, 1f).Cylinder(0, p.Pos, 0.26f, 0.15f, 0.7f, 6, Quaternion.identity, false);
+                            Get(p.Pos, Mats.Concrete, 1f).Cylinder(0, p.Pos + Vector3.up * 0.7f, 0.13f, 0.09f, 6.7f, 6, Quaternion.identity, false);
+                            Get(p.Pos, Mats.Concrete, 1f).Cylinder(0, p.Pos + Vector3.up * 7.05f, 0.17f, 0.17f, 0.22f, 6, Quaternion.identity, true);
                             Vector3 arm = p.Pos + Vector3.up * 7.3f + fwd * 1.1f;
-                            Get(arm, Mats.DarkMetal, 1f).Box(0, arm, new Vector3(0.1f, 0.1f, 2.3f), rot, UVMode.Unit);
+                            Get(arm, Mats.DarkMetal, 1f).Box(0, arm, new Vector3(0.07f, 0.09f, 2.3f), rot, UVMode.Unit);
                             Vector3 head = p.Pos + Vector3.up * 7.18f + fwd * 2.15f;
-                            Get(head, Mats.LampHead, 1f).Box(0, head, new Vector3(0.38f, 0.14f, 0.75f), rot, UVMode.Unit);
+                            Get(head, Mats.DarkMetal, 1f).Cylinder(0, head + Vector3.up * 0.02f, 0.2f, 0.13f, 0.1f, 6, Quaternion.identity, true);
+                            LookWardens.Crystal(Get(head, Mats.LampHead, 1f), 0, head + Vector3.up * 0.02f, 0.17f, 0.62f, Quaternion.Euler(180f, 0f, 0f));
                         }
                         AddCapsule(p.Pos, 0.16f, 7.2f);
                     }
@@ -645,27 +650,22 @@ namespace NeonSyndicate
         private void SignalHead(RoadNode n, MeshBuilder lamps, Vector3 pole, Vector3 armDir, Vector3 face, float armLen, float poleH, int group)
         {
             pole.y = CityLayout.CurbHeight;
-            Get(pole, Mats.DarkMetal, 1f).Cylinder(0, pole, 0.14f, 0.11f, poleH, 6, Quaternion.identity, false);
+            // Run 3: a carved stone post with a foot; the head is a stone tablet that holds three crystals.
+            Get(pole, Mats.Concrete, 1f).Cylinder(0, pole, 0.28f, 0.17f, 0.6f, 6, Quaternion.identity, false);
+            Get(pole, Mats.Concrete, 1f).Cylinder(0, pole + Vector3.up * 0.6f, 0.15f, 0.11f, poleH - 0.6f, 6, Quaternion.identity, true);
             Vector3 armCenter = pole + Vector3.up * (poleH - 0.2f) + armDir * (armLen * 0.5f);
             Quaternion armRot = Quaternion.LookRotation(armDir, Vector3.up);
             Get(pole, Mats.DarkMetal, 1f).Box(0, armCenter, new Vector3(0.12f, 0.12f, armLen), armRot, UVMode.Unit);
             Vector3 head = pole + Vector3.up * (poleH - 0.9f) + armDir * armLen;
             Quaternion headRot = Quaternion.LookRotation(-face, Vector3.up);
-            Get(pole, Mats.DarkMetal, 1f).Box(0, head, new Vector3(0.42f, 1.15f, 0.32f), headRot, UVMode.Unit);
+            Get(pole, Mats.Concrete, 1f).Box(0, head - face * 0.06f, new Vector3(0.5f, 1.3f, 0.14f), headRot, UVMode.Unit);
+            Get(pole, Mats.DarkMetal, 1f).Box(0, head + Vector3.up * 0.69f - face * 0.03f, new Vector3(0.58f, 0.08f, 0.24f), headRot, UVMode.Unit);
             // Lamp discs (quads) on the face side.
-            Vector3 right = Vector3.Cross(Vector3.up, face).normalized;
             for (int k = 0; k < 3; k++)
             {
-                float yOff = 0.34f - k * 0.34f;
-                Vector3 c = head + face * 0.17f + Vector3.up * yOff;
-                float s = 0.13f;
-                // Quad facing 'face': clockwise when viewed from the face side.
-                Vector3 a = c - right * s - Vector3.up * s;
-                Vector3 b = c - right * s + Vector3.up * s;
-                Vector3 cc = c + right * s + Vector3.up * s;
-                Vector3 d = c + right * s - Vector3.up * s;
-                Vector2 uv = new Vector2(0.5f, 0.5f);
-                lamps.Quad(group + k, d, cc, b, a, face, uv, uv, uv, uv);
+                float yOff = 0.4f - k * 0.4f;
+                // One standing crystal per light, in front of the tablet (ember: stop, gold: wait, storm: go).
+                LookWardens.Shard(lamps, group + k, head + face * 0.12f + Vector3.up * yOff, 0.115f, 0.36f, Quaternion.identity);
             }
             AddCapsule(pole, 0.16f, poleH);
         }
@@ -728,9 +728,9 @@ namespace NeonSyndicate
                 Color col = Color.white;
                 switch (p.Type)
                 {
-                    case PoiType.Hospital: label = "HOSPITAL"; col = new Color(1f, 0.2f, 0.2f); break;
+                    case PoiType.Hospital: label = "HEALERS"; col = new Color(1f, 0.2f, 0.2f); break;
                     case PoiType.Clinic: label = "STREET CLINIC"; col = new Color(1f, 0.3f, 0.3f); break;
-                    case PoiType.Police: label = "POLICE"; col = new Color(0.3f, 0.55f, 1f); break;
+                    case PoiType.Police: label = "WARDENS"; col = new Color(0.3f, 0.55f, 1f); break;
                     case PoiType.GunShop: label = "GUN VAULT"; col = new Color(1f, 0.55f, 0.1f); break;
                     case PoiType.Respray: label = "NEON RESPRAY"; col = new Color(1f, 0.2f, 0.75f); break;
                     case PoiType.Garage: label = "JAX CALDER CUSTOMS"; col = new Color(0.2f, 1f, 0.9f); break;

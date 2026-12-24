@@ -48,7 +48,7 @@ namespace NeonSyndicate
             return ChoiceEcology04E.Normalize(ChoiceEcology04E.RegentKey, regentEnd).Length > 0;
         }
 
-        /// <summary>The cash price of count pieces at markup over the Forgewright value, rounded up to the next $10.</summary>
+        /// <summary>The cash price of count pieces at markup over the Forgewright value, rounded up to the next 10 vey.</summary>
         public static int Price(string material, int count, float markup)
         {
             MaterialDef d = MaterialDb.Get(material);
@@ -71,7 +71,7 @@ namespace NeonSyndicate
                 : "Ilse Varro: \"Your custodian keeps the heat steady, so the old kilns grow crystal again and the gardens seed. Fair prices, refuge rates.\"";
         }
 
-        /// <summary>The button label for a bundle ("BUY 3 EMBER CRYSTAL ($320)").</summary>
+        /// <summary>The button label for a bundle ("BUY 3 EMBER CRYSTAL (320 vey)").</summary>
         public static string Label(RefugeOffer04E o)
         {
             return "BUY " + o.Count + " " + MaterialDb.NameOf(o.Material).ToUpperInvariant() + " (" + MathUtil.Money(o.Price) + ")";

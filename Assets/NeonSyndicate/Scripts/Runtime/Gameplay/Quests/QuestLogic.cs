@@ -306,7 +306,7 @@ namespace NeonSyndicate
             r.Materials.Add(new MaterialAmount { Id = id, Count = n });
         }
 
-        /// <summary>A one-line summary of a reward ("$1,200, 180 Lumen, 2 Rime Feather, +4 Frost Wardens").</summary>
+        /// <summary>A one-line summary of a reward ("1,200 vey, 180 Lumen, 2 Rime Feather, +4 Frost Wardens").</summary>
         public static string RewardText(QuestReward r)
         {
             if (r == null) return "";

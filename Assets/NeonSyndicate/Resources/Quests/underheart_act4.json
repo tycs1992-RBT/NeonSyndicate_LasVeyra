@@ -434,7 +434,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -748,7 +748,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -1005,7 +1005,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -1353,7 +1353,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {

@@ -188,7 +188,7 @@
       "Order": 9,
       "Giver": "Gun Vault Ash Underpass",
       "Summary": "Oren has bought a Chest Key mould from a courier named Pell Varga, and half the Ash Underpass knows it. Walk Pell and the mould to Jax Calder Customs, where the key can be cast in secret.",
-      "Done": "Pell and the mould reached Jax's garage in one piece. Oren casts Chest Keys there now, two a week, and nobody asks where they come from.",
+      "Done": "Pell and the mould reached Jax's workshop in one piece. Oren casts Chest Keys there now, two a week, and nobody asks where they come from.",
       "Requires": { "Quests": [ "loot_gs_champion_steel" ] },
       "Phases": [
         {
@@ -203,7 +203,7 @@
               "Prompt": "Press E to talk to Oren Vasque",
               "Lines": [
                 { "Speaker": "Oren Vasque", "Text": "Sealed chests open for one thing: a Chest Key. Gun shops sell them at robbery prices. I bought the mould instead." },
-                { "Speaker": "Oren Vasque", "Text": "The courier, Pell, is waiting outside. Walk her to Jax Calder's garage. Things that smell crystal follow her around." }
+                { "Speaker": "Oren Vasque", "Text": "The courier, Pell, is waiting outside. Walk her to Jax Calder's workshop. Things that smell crystal follow her around." }
               ]
             }
           ]

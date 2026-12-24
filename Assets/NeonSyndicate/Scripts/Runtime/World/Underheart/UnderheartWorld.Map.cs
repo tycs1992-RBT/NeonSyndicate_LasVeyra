@@ -262,14 +262,14 @@ namespace NeonSyndicate
                 Dots(a, b, UIKit.Gold, 3f);
             }
             // Header: region and depth, the clock; footer: the route target's floor.
-            UIKit.Rect(new Rect(0f, 0f, mw, 26f), new Color(0f, 0f, 0f, 0.55f));
+            CrystalUi.Plate(new Rect(0f, 0f, mw, 26f), new Color(0f, 0f, 0f, 0.55f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f));
             int depth = Mathf.RoundToInt(CityLayout.CurbHeight - me.y);
             UIKit.Text(new Rect(6f, 3f, mw - 80f, 22f), UnderheartIds.RegionTitle(PlayerRegion) + "  -" + depth + " m", 16, TintOf(PlayerRegion), TextAnchor.UpperLeft, FontStyle.Bold);
             if (Game.Atmo != null) UIKit.Text(new Rect(mw - 80f, 3f, 74f, 22f), Game.Atmo.ClockText, 16, Color.white, TextAnchor.UpperRight, FontStyle.Bold);
             UIKit.Text(new Rect(mw * 0.5f - 11f, 26f, 22f, 20f), "N", 14, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperCenter, FontStyle.Bold);
             if (_routeLabel.Length > 0 && Game.Gps != null && Game.Gps.HasTarget)
             {
-                UIKit.Rect(new Rect(0f, mh - 22f, mw, 22f), new Color(0f, 0f, 0f, 0.55f));
+                CrystalUi.Plate(new Rect(0f, mh - 22f, mw, 22f), new Color(0f, 0f, 0f, 0.55f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f));
                 UIKit.Text(new Rect(6f, mh - 21f, mw - 12f, 20f), "Target: " + _routeLabel, 14, Game.Gps.HasMissionTarget ? UIKit.Gold : new Color(0.8f, 0.6f, 1f), TextAnchor.UpperLeft, FontStyle.Bold);
             }
             GUI.EndGroup();

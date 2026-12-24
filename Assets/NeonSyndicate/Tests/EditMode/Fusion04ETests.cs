@@ -169,7 +169,7 @@ namespace NeonSyndicate.Tests
         {
             FusionFacts f = OkFacts();
             f.IsPersonal = false;
-            f.PersonalReason = "This bike isn't yours. Phone > Bring my bike delivers your Vanta Stilettra.";
+            f.PersonalReason = "This bike isn't yours. Slate > Bring my bike delivers your Vanta Stilettra.";
             FusionVerdict v = FusionRules.Validate(f);
             Assert.That(v.Code, Is.EqualTo(FusionDenial.NotPersonal));
             Assert.That(v.Message, Does.Contain("Bring my bike"));

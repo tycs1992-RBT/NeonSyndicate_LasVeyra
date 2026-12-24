@@ -95,7 +95,7 @@ namespace NeonSyndicate
             n = Mathf.Min(n, 6);
             float w = 450f, rowH = 46f;
             Rect panel = new Rect(ctx.Local.width - w - 20f, ctx.Local.height - 60f - n * (rowH + 4f) - 34f, w, n * (rowH + 4f) + 40f);
-            UIKit.Rect(panel, new Color(0f, 0f, 0f, 0.7f));
+            CrystalUi.Plate(panel, new Color(0f, 0f, 0f, 0.7f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.4f));
             UIKit.Text(new Rect(panel.x + 12f, panel.y + 6f, w - 24f, 26f), "PEOPLE WITH WORK FOR YOU", 17, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             float y = panel.y + 34f;
             int drawn = 0;
@@ -117,9 +117,8 @@ namespace NeonSyndicate
         {
             QuestDef q = CardQuest(s);
             Rect r = new Rect(ctx.Local.width - 490f, 64f, 470f, 440f);
-            UIKit.Rect(r, UIKit.Panel);
             Color c = GuidanceRules04E.ColorOf(s.State);
-            UIKit.Frame(r, c, 2f);
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.86f), new Color(c.r, c.g, c.b, 0.9f));
             float x = r.x + 18f, y = r.y + 14f, w = r.width - 36f;
             UIKit.Text(new Rect(x, y, w, 32f), s.Def.Name, 28, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 32f;

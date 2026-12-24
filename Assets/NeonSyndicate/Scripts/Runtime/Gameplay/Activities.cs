@@ -154,7 +154,7 @@ namespace NeonSyndicate
             if (Game.Missions.Active != null) return false;
             if (Game.Wanted != null && Game.Wanted.Stars > 0)
             {
-                if (explain && Game.Hud != null) Game.Hud.Notify("Lose the police first.", 2.5f);
+                if (explain && Game.Hud != null) Game.Hud.Notify("Lose the wardens first.", 2.5f);
                 return false;
             }
             return true;
@@ -364,8 +364,8 @@ namespace NeonSyndicate
 
         private void BuildRampages(CityLayout L)
         {
-            AddRampage(L, "rampage_ember", "Ember Court Rampage", new Vector3(-520f, 0f, -430f), 0, WeaponId.MicroSpray, 25, 120f, 6000);
-            AddRampage(L, "rampage_brass", "Brass Tower Rampage", new Vector3(700f, 0f, -260f), 3, WeaponId.GlassShot, 20, 120f, 7000);
+            AddRampage(L, "rampage_ember", "Ember Court Rout", new Vector3(-520f, 0f, -430f), 0, WeaponId.MicroSpray, 25, 120f, 6000);
+            AddRampage(L, "rampage_brass", "Brass Tower Rout", new Vector3(700f, 0f, -260f), 3, WeaponId.GlassShot, 20, 120f, 7000);
             AddRampage(L, "rampage_static", "Static Saints Rampage", new Vector3(-560f, 0f, 600f), 4, WeaponId.ArcCarbine, 30, 150f, 8000);
         }
 
@@ -373,7 +373,7 @@ namespace NeonSyndicate
         {
             Vector3 pos = PedManager.Ground(TurfPlaces.Rampage(L, gang, near));
             RampageInfo r = new RampageInfo { Id = id, Name = name, Pos = pos, Gang = gang, Weapon = weapon, Kills = kills, Seconds = seconds, Prize = prize };
-            GameObject token = new GameObject("Rampage " + name);
+            GameObject token = new GameObject("Rout " + name);
             token.transform.position = pos;
             token.transform.SetParent(transform, true);
             GameObject model = new GameObject("Model");
@@ -406,7 +406,7 @@ namespace NeonSyndicate
             {
                 Id = r.Id,
                 Title = r.Name,
-                Chapter = "Rampage",
+                Chapter = "Rout",
                 Contact = "",
                 Summary = "Kill " + r.Kills + " " + (g != null ? g.Name : "gang") + " members in " + Mathf.RoundToInt(r.Seconds) + " seconds.",
                 Reward = r.Prize,
@@ -431,9 +431,9 @@ namespace NeonSyndicate
             p.Weapons.Inventory.Give(r.Weapon, Mathf.Max(60, wd.ClipSize * 8));
             p.Weapons.Inventory.Select(r.Weapon);
             p.Weapons.RefreshModel();
-            if (Game.Hud != null) Game.Hud.BigMessage("RAMPAGE", "Kill " + r.Kills + " " + g.Name + " in " + Mathf.RoundToInt(r.Seconds) + " seconds", RampageColor, 3.5f);
+            if (Game.Hud != null) Game.Hud.BigMessage("ROUT", "Kill " + r.Kills + " " + g.Name + " in " + Mathf.RoundToInt(r.Seconds) + " seconds", RampageColor, 3.5f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.Heartbeat, 0.8f);
-            c.Timer(r.Seconds, "RAMPAGE", "Out of time.");
+            c.Timer(r.Seconds, "ROUT", "Out of time.");
             c.Objective("Kill " + g.Name + " members with the " + wd.Name + ".");
             int killed = 0;
             int spawned = 0;
@@ -474,7 +474,7 @@ namespace NeonSyndicate
                         spawned++;
                     }
                 }
-                if (Game.Hud != null) Game.Hud.SetCounter("RAMPAGE KILLS", Mathf.Min(killed, r.Kills), r.Kills);
+                if (Game.Hud != null) Game.Hud.SetCounter("ROUT COUNT", Mathf.Min(killed, r.Kills), r.Kills);
                 yield return null;
             }
             c.ClearTimer();
@@ -689,7 +689,7 @@ namespace NeonSyndicate
         private IEnumerator AfterHit(MissionContext c, string line)
         {
             c.ClearTarget();
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the police.");
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the wardens.");
             yield return c.Say("Iris Moon", line);
         }
 
@@ -806,7 +806,7 @@ namespace NeonSyndicate
             if (auditor != null) lastPos = auditor.Ragdoll != null && auditor.IsRagdolled ? auditor.Ragdoll.HipsPosition : auditor.transform.position;
             yield return c.PressE(lastPos, "Press E to take the ledger", "Grab the ledger from the auditor's body.");
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.ItemPickup, 0.7f);
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the police before the drop.");
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the wardens before the drop.");
             Vector3 dropFacing;
             Vector3 drop = PoiNear(new Vector3(0f, 0f, 500f), PoiType.Payphone, out dropFacing);
             yield return c.GoTo(drop + dropFacing * 1.5f, 3f, "Leave the ledger at Iris Moon's dead drop (the payphone).", false);
@@ -991,7 +991,7 @@ namespace NeonSyndicate
                 Game.Wanted.SetStars(Mathf.Max(Game.Wanted.Stars, 4));
                 if (Game.Hud != null) Game.Hud.Notify("Every patrol car in the grid just woke up.", 4f);
             }
-            yield return c.LoseWanted("Lose the police. All of them.");
+            yield return c.LoseWanted("Lose the wardens. All of them.");
             yield return c.Say("Iris Moon", "The precinct's already fighting over his chair. That's the thing about kings, Malik. There's always a line.");
         }
 
@@ -1041,7 +1041,7 @@ namespace NeonSyndicate
             }
             if (Game.Wanted != null && Game.Wanted.Stars > 0)
             {
-                if (Game.Hud != null) Game.Hud.Notify(kind == "Vigilante" ? "Lose your own wanted level before playing cop." : "Lose the police first.", 3f);
+                if (Game.Hud != null) Game.Hud.Notify(kind == "Vigilante" ? "Lose the wardens yourself before you ride for them." : "Lose the wardens first.", 3f);
                 return;
             }
             _jobQuit = false;
@@ -1217,7 +1217,7 @@ namespace NeonSyndicate
                 NpcController fare = c.Civilian(pick, 0f, Appearance.Random(rand));
                 fare.DisplayName = "Fare";
                 fare.Anim.Phone = rand.NextDouble() < 0.3;
-                Blip fb = c.BlipOn(fare.transform, new Color(0.3f, 0.7f, 1f), "Taxi fare", BlipKind.Objective);
+                Blip fb = c.BlipOn(fare.transform, new Color(0.3f, 0.7f, 1f), "Wayfarer ride", BlipKind.Objective);
                 c.Objective("Pick up the fare (blue). Stop right next to them.");
                 bool boarded = false;
                 float targetTimer = 0f;
@@ -1254,19 +1254,19 @@ namespace NeonSyndicate
                 string destName = dest != null ? dest.Name : CityLayout.DistrictName(CityLayout.DistrictAt(dpos));
                 float dist = MathUtil.FlatDistance(cab.transform.position, dpos);
                 float allowed = Mathf.Clamp(dist * 1.35f / 13f + 18f, 35f, 170f);
-                c.Timer(allowed, "FARE", "The fare got out and walked.");
+                c.Timer(allowed, "WAYFARER", "The fare got out and walked.");
                 yield return c.Say("Fare", string.Format(FareLines[rand.Next(FareLines.Length)], destName));
                 Blip db = c.BlipAt(dpos, UIKit.Gold, destName);
                 WorldMarker mk = c.Marker(dpos, UIKit.Gold, 4f);
                 float hp0 = cab.Health;
-                c.Objective("Drive the fare to " + destName + ".");
+                c.Objective("Carry the wayfarer to " + destName + ".");
                 bool arrived = false;
                 while (!arrived)
                 {
                     if (!JobTick(c, cab, st, "taxi")) yield break;
                     if (fare == null || fare.IsDead || fare.CurrentVehicle != cab)
                     {
-                        if (Game.Hud != null) Game.Hud.Notify("You lost your fare.", 3f);
+                        if (Game.Hud != null) Game.Hud.Notify("You lost your wayfarer.", 3f);
                         break;
                     }
                     c.Target(dpos);
@@ -1301,21 +1301,21 @@ namespace NeonSyndicate
                 fare.SetState(NpcState.Wander);
                 st.Count++;
                 st.Earned += pay + tip;
-                if (Game.Economy != null) Game.Economy.Earn(pay + tip, "Taxi fare");
+                if (Game.Economy != null) Game.Economy.Earn(pay + tip, "Wayfarer ride");
                 if (Game.Stats != null) Game.Stats.Add(StatId.TaxiFares, 1);
                 if (Game.Hud != null)
-                    Game.Hud.Notify(rough ? "Fare: " + MathUtil.Money(pay) + ". \"You drive like a lunatic. No tip.\"" : "Fare: " + MathUtil.Money(pay) + "  Tip: " + MathUtil.Money(tip), 3.5f);
+                    Game.Hud.Notify(rough ? "Ride: " + MathUtil.Money(pay) + ". \"You drive like a lunatic. No tip.\"" : "Ride: " + MathUtil.Money(pay) + "  Tip: " + MathUtil.Money(tip), 3.5f);
                 if (st.Count % 5 == 0)
                 {
                     int bonus = st.Count * 100;
                     st.Earned += bonus;
                     if (Game.Economy != null) Game.Economy.Earn(bonus, "Taxi streak");
-                    if (Game.Hud != null) Game.Hud.Banner("FARE STREAK", st.Count + " fares in a row. Bonus " + MathUtil.Money(bonus), UIKit.Gold, 3.5f);
+                    if (Game.Hud != null) Game.Hud.Banner("RIDE STREAK", st.Count + " fares in a row. Bonus " + MathUtil.Money(bonus), UIKit.Gold, 3.5f);
                 }
                 if (st.Count >= 20 && Completed.Add("job_taxi_20"))
                 {
                     if (Game.Economy != null) Game.Economy.Earn(5000, "Taxi milestone");
-                    if (Game.Hud != null) Game.Hud.Banner("TAXI LEGEND", "20 fares in one shift. Bonus $5,000.", UIKit.Gold, 5f);
+                    if (Game.Hud != null) Game.Hud.Banner("WAYFARERS' FRIEND", "20 wayfarers in one shift. Bonus 5,000 vey.", UIKit.Gold, 5f);
                 }
                 Summarize(c, st, "fares");
                 yield return c.Wait(1.5f);
@@ -1329,7 +1329,7 @@ namespace NeonSyndicate
         private IEnumerator VigilanteJob(MissionContext c, Vehicle cop, JobState st)
         {
             System.Random rand = new System.Random(cop.GetInstanceID() + 7);
-            Summarize(c, st, "suspects");
+            Summarize(c, st, "raiders");
             while (true)
             {
                 Vector3 spawn;
@@ -1353,7 +1353,7 @@ namespace NeonSyndicate
                     WeaponId w = level >= 6 && i == 0 ? WeaponId.ArcCarbine : g.Arsenal[rand.Next(g.Arsenal.Length)];
                     NpcController n = c.Enemy(spawn + Vector3.up, w, Gangs.Look(g, rand), 70f + level * 6f);
                     n.Target = null;
-                    n.DisplayName = "Suspect";
+                    n.DisplayName = "Raider";
                     n.CashDrop = 40 + level * 10;
                     if (i == 0) c.PutInDriverSeat(n, car);
                     else n.EnterVehicleImmediate(car, i);
@@ -1367,17 +1367,17 @@ namespace NeonSyndicate
                     ai.SpeedScale = Mathf.Clamp(0.8f + level * 0.03f, 0.8f, 1.05f);
                 }
                 List<Blip> blips = new List<Blip>();
-                foreach (NpcController n in crooks) blips.Add(c.BlipOn(n.transform, new Color(1f, 0.2f, 0.2f), "Suspect", BlipKind.Objective));
-                c.Timer(100f + level * 8f, "VIGILANTE", "The suspects got away.");
-                if (Game.Hud != null) Game.Hud.Banner("VIGILANTE LEVEL " + level, count + (count == 1 ? " suspect" : " suspects") + " in a " + def.Name, new Color(0.4f, 0.6f, 1f), 3f);
-                c.Objective("Take out the suspects (red).");
+                foreach (NpcController n in crooks) blips.Add(c.BlipOn(n.transform, new Color(1f, 0.2f, 0.2f), "Raider", BlipKind.Objective));
+                c.Timer(100f + level * 8f, "WARD WATCH", "The raiders got away.");
+                if (Game.Hud != null) Game.Hud.Banner("WARD WATCH LEVEL " + level, count + (count == 1 ? " raider" : " raiders") + " in a " + def.Name, new Color(0.4f, 0.6f, 1f), 3f);
+                c.Objective("Stop the raiders (red).");
                 Escape esc = new Escape();
                 float stopped = 0f;
                 float targetTimer = 0f;
                 bool bailed = false;
                 while (true)
                 {
-                    if (!JobTick(c, cop, st, "police vehicle")) yield break;
+                    if (!JobTick(c, cop, st, "warden ride")) yield break;
                     int alive = 0;
                     Vector3 nearest = Vector3.zero;
                     float nd = float.MaxValue;
@@ -1392,7 +1392,7 @@ namespace NeonSyndicate
                     if (alive == 0) break;
                     targetTimer -= Time.deltaTime;
                     if (targetTimer <= 0f) { targetTimer = 1f; c.Target(nearest); }
-                    if (EscapeCheck(c, nearest, 420f, ref esc.Timer, 7f, "The suspects got away.")) yield break;
+                    if (EscapeCheck(c, nearest, 420f, ref esc.Timer, 7f, "The raiders got away.")) yield break;
                     // A stalled getaway car means everyone piles out shooting.
                     if (!bailed && car != null)
                     {
@@ -1425,9 +1425,9 @@ namespace NeonSyndicate
                 {
                     if (Game.Economy != null) Game.Economy.Earn(5000, "Vigilante milestone");
                     if (Game.Player != null) Game.Player.Health.MaxArmor = Mathf.Max(Game.Player.Health.MaxArmor, 150f);
-                    if (Game.Hud != null) Game.Hud.Banner("TEN LEVELS CLEAN", "Bonus $5,000 and max armor raised to 150.", UIKit.Gold, 5f);
+                    if (Game.Hud != null) Game.Hud.Banner("TEN LEVELS CLEAN", "Bonus 5,000 vey and max armor raised to 150.", UIKit.Gold, 5f);
                 }
-                Summarize(c, st, "suspects");
+                Summarize(c, st, "raiders");
                 yield return c.Wait(2.5f);
             }
         }
@@ -1475,8 +1475,8 @@ namespace NeonSyndicate
                 Poi hospital = NearestHospital(from);
                 Vector3 hpos = hospital != null ? MissionManager.RoadNear(hospital.Position) : MissionManager.RoadNear(Vector3.zero);
                 total += MathUtil.FlatDistance(from, hpos) * 1.3f / 10f;
-                c.Timer(Mathf.Clamp(total, 45f, 300f), "PARAMEDIC", "The patients didn't make it in time.");
-                if (Game.Hud != null) Game.Hud.Banner("PARAMEDIC LEVEL " + level, patients.Count + (patients.Count == 1 ? " patient" : " patients") + " waiting", new Color(1f, 0.35f, 0.35f), 3f);
+                c.Timer(Mathf.Clamp(total, 45f, 300f), "HEALER RUN", "The patients didn't make it in time.");
+                if (Game.Hud != null) Game.Hud.Banner("HEALER RUN LEVEL " + level, patients.Count + (patients.Count == 1 ? " patient" : " patients") + " waiting", new Color(1f, 0.35f, 0.35f), 3f);
                 int aboard = 0;
                 int lost = 0;
                 float targetTimer = 0f;
@@ -1521,7 +1521,7 @@ namespace NeonSyndicate
                 }
                 Blip hb = c.BlipAt(hpos, new Color(1f, 0.3f, 0.3f), hospital != null ? hospital.Name : "Hospital");
                 WorldMarker hm = c.Marker(hpos, new Color(1f, 0.3f, 0.3f), 4f);
-                c.Objective("Rush the patients to " + (hospital != null ? hospital.Name : "the hospital") + ".");
+                c.Objective("Rush the patients to " + (hospital != null ? hospital.Name : "the healers' house") + ".");
                 bool arrived = false;
                 while (!arrived)
                 {
@@ -1564,7 +1564,7 @@ namespace NeonSyndicate
                         else Game.Player.Health.MaxHealth += Progression.ParamedicHealthBonus;
                         Game.Player.Health.Heal(Game.Player.Health.MaxHealth);
                     }
-                    if (Game.Hud != null) Game.Hud.Banner("SAINT LUMEN'S FINEST", "Bonus $5,000 and +" + Mathf.RoundToInt(Progression.ParamedicHealthBonus) + " max health for good.", UIKit.Gold, 5f);
+                    if (Game.Hud != null) Game.Hud.Banner("SAINT LUMEN'S FINEST", "Bonus 5,000 vey and +" + Mathf.RoundToInt(Progression.ParamedicHealthBonus) + " max health for good.", UIKit.Gold, 5f);
                 }
                 Summarize(c, st, "patients saved");
                 yield return c.Wait(2f);
@@ -1653,7 +1653,7 @@ namespace NeonSyndicate
             sb.Append('\n');
             int ramp = 0;
             foreach (RampageInfo r in _rampages) if (Completed.Contains(r.Id)) ramp++;
-            sb.Append("<b>RAMPAGES</b>  ").Append(ramp).Append("/").Append(_rampages.Count);
+            sb.Append("<b>ROUTS</b>  ").Append(ramp).Append("/").Append(_rampages.Count);
             if (!IsUnlocked(RampageUnlock)) sb.Append("  (unlocks after Ashline Treaty)");
             else sb.Append("  (red ! on the map)");
             sb.Append('\n');
@@ -1666,8 +1666,8 @@ namespace NeonSyndicate
             Stats s = Game.Stats;
             if (s != null)
             {
-                sb.Append("<b>VEHICLE JOBS</b> (press J)  Taxi fares ").Append(Mathf.RoundToInt(s.Get(StatId.TaxiFares)))
-                  .Append("   Suspects stopped ").Append(Mathf.RoundToInt(s.Get(StatId.VigilanteKills)))
+                sb.Append("<b>RIDE WORK</b> (press J)  Wayfarers ").Append(Mathf.RoundToInt(s.Get(StatId.TaxiFares)))
+                  .Append("   Raiders stopped ").Append(Mathf.RoundToInt(s.Get(StatId.VigilanteKills)))
                   .Append("   Patients saved ").Append(Mathf.RoundToInt(s.Get(StatId.PatientsSaved))).Append('\n');
                 sb.Append("<b>STORES ROBBED</b>  ").Append(Mathf.RoundToInt(s.Get(StatId.StoresRobbed)))
                   .Append("   <b>STUNT JUMPS</b>  ").Append(Mathf.RoundToInt(s.Get(StatId.StuntJumps)))

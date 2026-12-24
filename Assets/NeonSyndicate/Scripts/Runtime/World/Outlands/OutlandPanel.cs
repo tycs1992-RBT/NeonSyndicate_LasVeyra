@@ -116,8 +116,7 @@ namespace NeonSyndicate
             const float row = 82f;
             float pw = Mathf.Min(940f, W - 60f), ph = Mathf.Min(196f + row * _choices.Count, H - 40f);
             Rect p = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
-            UIKit.Rect(p, UIKit.Panel);
-            UIKit.Frame(p, new Color(_tone.r, _tone.g, _tone.b, 0.7f), 2f);
+            CrystalUi.Plate(p, UIKit.Panel, new Color(_tone.r, _tone.g, _tone.b, 0.7f));
             float x = p.x + 32f, y = p.y + 22f, w = p.width - 64f;
             UIKit.Text(new Rect(x, y, w, 42f), _title, 32, _tone, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 46f;

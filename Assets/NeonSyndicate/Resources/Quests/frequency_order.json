@@ -100,7 +100,7 @@
             {
               "Type": "Talk",
               "Lines": [
-                { "Speaker": "Iris Moon", "Text": "Three tears. One by the Static Saints Tavern, one at the radio shack on Signal Hill, one in the cemetery. The city thinks it's bad reception." },
+                { "Speaker": "Iris Moon", "Text": "Three tears. One by the Static Saints Tavern, one at the crystal hut on Signal Hill, one in the cemetery. The city thinks it's bad reception." },
                 { "Speaker": "Iris Moon", "Text": "Each rift has a crystal heart. Break the heart and the tear sews itself shut. Try not to fall in." },
                 { "Speaker": "Malik", "Text": "What happens if I fall in?" },
                 { "Speaker": "Iris Moon", "Text": "Then I get a very interesting letter." }
@@ -119,7 +119,7 @@
           "Id": "radio",
           "Title": "Rift two",
           "Steps": [
-            { "Type": "CloseRift", "At": "Signal Hill Radio Shack", "Species": "hollow_shade", "AddSpecies": "hollow", "MaxAlive": 4, "Objective": "Close the rift at the Signal Hill Radio Shack." }
+            { "Type": "CloseRift", "At": "Signal Hill Radio Shack", "Species": "hollow_shade", "AddSpecies": "hollow", "MaxAlive": 4, "Objective": "Close the rift at the Signal Hill Crystal Hut." }
           ]
         },
         {
@@ -185,7 +185,7 @@
           "Id": "tune",
           "Title": "The transmitter",
           "Steps": [
-            { "Type": "GoTo", "At": "Signal Hill Radio Shack", "Radius": 8, "Objective": "Go to the Signal Hill Radio Shack." },
+            { "Type": "GoTo", "At": "Signal Hill Radio Shack", "Radius": 8, "Objective": "Go to the Signal Hill Crystal Hut." },
             { "Type": "Interact", "Prop": "Jammer", "Prompt": "Press E to tune the transmitter", "Objective": "Tune the old transmitter to the dead frequency.", "Text": "The speakers crackle. Somewhere in the cemetery, something answers." }
           ]
         },

@@ -123,8 +123,7 @@ namespace NeonSyndicate
             float W = UIKit.Width, H = UIKit.Height;
             UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.55f));
             Rect r = new Rect(W * 0.5f - 460f, H * 0.5f - 210f, 920f, 420f);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Rect(new Rect(r.x, r.y, r.width, 4f), UIKit.Cyan);
+            CrystalUi.Plate(r, UIKit.Panel, UIKit.Cyan);
             UIKit.Text(new Rect(r.x + 36f, r.y + 24f, r.width - 72f, 44f), _title, 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 36f, r.y + 74f, r.width - 72f, 60f), _body, 20, new Color(0.88f, 0.9f, 0.94f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             Rect field = new Rect(r.x + 36f, r.y + 150f, r.width - 72f, 58f);

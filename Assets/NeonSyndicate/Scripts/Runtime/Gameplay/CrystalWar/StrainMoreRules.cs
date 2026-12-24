@@ -4,7 +4,8 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The numbers and words of the five later Strains (Mirrorskin, Flarequartz, Twin Roc, Afterimage, Tidemend), which
-    /// answer a power instead of a burst, and the short hints of all eight. Engine-free and tested offline.
+    /// answer a power instead of a burst, and the short hints of the keeps' eight (StrainBattleRules has the words of the
+    /// other eight; Letters, Hint and PowerOf answer for all sixteen). Engine-free and tested offline.
     /// </summary>
     public static class StrainMoreRules
     {
@@ -59,7 +60,7 @@ namespace NeonSyndicate
         /// <summary>The pet heals over this many seconds.</summary>
         public const float TideSeconds = 3f;
 
-        /// <summary>True for the three Strains that fire on a Resonance Burst (the other five answer a power).</summary>
+        /// <summary>True for the three Strains that fire when a mark is set off (the others answer a power or a move).</summary>
         public static bool OnBurst(string id)
         {
             return id == StrainRules.Chainflare || id == StrainRules.Overclock || id == StrainRules.EventHorizon;
@@ -91,7 +92,7 @@ namespace NeonSyndicate
                 case StrainRules.TwinRoc: return "Tw";
                 case StrainRules.Afterimage: return "Af";
                 case StrainRules.Tidemend: return "Ti";
-                default: return "";
+                default: return StrainBattleRules.Answers(id) ? StrainBattleRules.Of(id).Letters : "";
             }
         }
 
@@ -100,19 +101,19 @@ namespace NeonSyndicate
         {
             switch (id)
             {
-                case StrainRules.Chainflare: return "Set an enemy alight with an Ember power, then shoot it near others.";
-                case StrainRules.Overclock: return "Charge an enemy with a Storm power, then shoot it: your crystal bar refills.";
-                case StrainRules.EventHorizon: return "Lift an enemy with a Void power, then shoot it: a hole opens and drags the rest in.";
+                case StrainRules.Chainflare: return "Leave an Ember mark, then set it off with your other hand, a power or your pet near others.";
+                case StrainRules.Overclock: return "Leave a Storm mark, then set it off with your other hand, a power or your pet.";
+                case StrainRules.EventHorizon: return "Leave a Void mark, then set it off with your other hand, a power or your pet.";
                 case StrainRules.Mirrorskin: return "Cast Glass Sight, then hit one marked enemy: the ones beside it are hurt too.";
-                case StrainRules.Flarequartz: return "Cast Quartz Ward and let them shoot you: every hit throws a burning shard back.";
+                case StrainRules.Flarequartz: return "Cast Quartz Ward and let them hit you: every hit throws a burning shard back.";
                 case StrainRules.TwinRoc: return "Cast Roc Call: the Roc strikes twice.";
-                case StrainRules.Afterimage: return "Cast Mirage Step in a fight: they shoot the image you leave, and it bursts.";
+                case StrainRules.Afterimage: return "Cast Mirage Step in a fight: they strike the image you leave, and it bursts.";
                 case StrainRules.Tidemend: return "Cast Canal Mend close to enemies: your pet heals and they turn to glass.";
-                default: return "";
+                default: return StrainBattleRules.Answers(id) ? StrainBattleRules.Of(id).Hint : "";
             }
         }
 
-        /// <summary>The power each Strain changes, as players know it.</summary>
+        /// <summary>What each Strain answers, as players know it: the power it changes, or the move of the battle.</summary>
         public static string PowerOf(string id)
         {
             switch (id)
@@ -125,7 +126,7 @@ namespace NeonSyndicate
                 case StrainRules.TwinRoc: return "Roc Call";
                 case StrainRules.Afterimage: return "Mirage Step";
                 case StrainRules.Tidemend: return "Canal Mend";
-                default: return "";
+                default: return StrainBattleRules.Answers(id) ? StrainBattleRules.Of(id).Trigger : "";
             }
         }
     }

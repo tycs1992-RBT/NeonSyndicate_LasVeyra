@@ -42,8 +42,7 @@ namespace NeonSyndicate
             }
             Rect r = HudRect(W, H, 84f);
             Color glow = KeepLook.Glow(v.Family);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Frame(r, new Color(glow.r, glow.g, glow.b, 0.6f), 2f);
+            CrystalUi.Plate(r, UIKit.Panel, new Color(glow.r, glow.g, glow.b, 0.6f));
             UIKit.Text(new Rect(r.x + 14f, r.y + 6f, r.width - 28f, 28f), v.Definition.title.ToUpperInvariant() + "   " + KeepView.StateWords(s).ToUpperInvariant(), 20,
                        s.State == SiegeState.Claimed ? KeepLook.Malik : Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             Rect row = new Rect(r.x + 14f, r.y + 42f, r.width - 28f, 30f);
@@ -93,9 +92,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(row.x, row.y, 300f, row.height), "WARD: " + standing + " OF " + s.Pylons + " PYLONS STAND", 18, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             for (int i = 0; i < s.Pylons; i++)
             {
-                Rect pip = new Rect(row.x + 310f + i * 30f, row.y + 5f, 20f, 20f);
-                UIKit.Rect(pip, s.PylonDown(i) ? new Color(0.15f, 0.15f, 0.18f, 0.9f) : glow);
-                UIKit.Frame(pip, new Color(1f, 1f, 1f, 0.5f), 1f);
+                CrystalUi.Gem(new Rect(row.x + 310f + i * 30f, row.y + 2f, 18f, 26f), glow, s.PylonDown(i) ? 0f : 1f);
             }
             UIKit.Text(new Rect(row.x + 310f + s.Pylons * 30f + 10f, row.y, row.width - 330f - s.Pylons * 30f, row.height), "aim for the weak points", 16,
                        new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleLeft);
@@ -133,8 +130,7 @@ namespace NeonSyndicate
             if (!Book.NextAttack(out id, out at)) return;
             float hours = Mathf.Max(0f, at - NowHours);
             Rect r = HudRect(W, H, 40f);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Frame(r, new Color(UIKit.Pink.r, UIKit.Pink.g, UIKit.Pink.b, 0.6f), 2f);
+            CrystalUi.Plate(r, UIKit.Panel, new Color(UIKit.Pink.r, UIKit.Pink.g, UIKit.Pink.b, 0.6f));
             string when = hours >= 1f ? Mathf.FloorToInt(hours) + " h " + Mathf.FloorToInt((hours % 1f) * 60f).ToString("00") + " m" : Mathf.CeilToInt(hours * 60f) + " m";
             UIKit.Text(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), "COUNTERATTACK ON " + TitleOf(id).ToUpperInvariant() + " IN " + when + ". Pause > WAR shows the way.",
                        16, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);

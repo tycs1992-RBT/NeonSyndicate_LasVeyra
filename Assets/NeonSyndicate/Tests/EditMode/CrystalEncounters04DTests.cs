@@ -240,7 +240,7 @@ namespace NeonSyndicate.Tests
             Assert.That(EncounterRules04D.Refusal(Clear()), Is.Null);
             EncounterRules04D.AdmissionFacts f;
             f = Clear(); f.MissionActive = true; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("mission"));
-            f = Clear(); f.WantedStars = 2; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("wanted"));
+            f = Clear(); f.WantedStars = 2; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("wardens"));
             f = Clear(); f.BossFight = true; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("boss"));
             f = Clear(); f.RaidActive = true; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("raid"));
             f = Clear(); f.CaptureActive = true; Assert.That(EncounterRules04D.Refusal(f), Does.Contain("capture"));

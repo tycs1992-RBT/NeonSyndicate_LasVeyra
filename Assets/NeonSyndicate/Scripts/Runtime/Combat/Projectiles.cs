@@ -360,6 +360,8 @@ namespace NeonSyndicate
                 Destroy(gameObject);
                 return;
             }
+            // The Hanging Sun facet: the bolt stays where it lands and bursts later (Abilities.Facets.Ember).
+            if (Type == Kind.Sunbolt && Game.IsPlayer(_owner) && Game.Abilities != null && Game.Abilities.SunboltLands(pos, normal, _def.Damage, _def.BlastRadius)) { Destroy(gameObject); return; }
             CharacterBase directBody = null;
             bool directAlive = false;
             if (directHit != null)
@@ -377,7 +379,7 @@ namespace NeonSyndicate
             if (Game.Explosions != null)
                 Game.Explosions.Explode(pos, _def.BlastRadius, _def.Damage, _owner, Type == Kind.Rocket ? ExplosionKind.Rocket : (Type == Kind.Sunbolt ? ExplosionKind.Power : ExplosionKind.Grenade));
             // Resonance: the player's Sunbolt leaves the Kindled mark on the hostiles it caught.
-            if (Type == Kind.Sunbolt && Game.IsPlayer(_owner)) ResonanceSystem.PrimeAround(pos, _def.BlastRadius, 8, ResonanceState.Kindled, false);
+            if (Type == Kind.Sunbolt && Game.IsPlayer(_owner) && (ResonanceSystem.PrimeAround(pos, _def.BlastRadius, 8, ResonanceState.Kindled, false) > 0 || directAlive && directBody != null) && Game.Abilities != null) Game.Abilities.Landed(CrystalPowerRules.Sunbolt);
             if (_def.IsLoot)
             {
                 try { LootCombat.OnBlast(pos, _def, _owner, directBody, directAlive); }

@@ -31,6 +31,29 @@ def match(path, patterns):
     return any(fnmatch.fnmatchcase(path, p) for p in patterns)
 
 
+# What the player reads in a quest or event file. Ids, places, numbers, order and keys of an older file stay as they were
+# (owner order 2026-12-23, Run 3, part 6: change what the player sees and hears only).
+SHOWN = {"Message", "Text", "Objective", "Done", "Floor"}
+
+
+def only_words(path, head):
+    """True when an older quest or event file differs from the base in shown words alone."""
+    if not path.endswith(".json") or ("/Resources/Quests/" not in path and "/Resources/Events/" not in path):
+        return False
+
+    def same(a, b, key):
+        if type(a) is not type(b):
+            return False
+        if isinstance(a, dict):
+            return list(a) == list(b) and all(same(a[k], b[k], k) for k in a)
+        if isinstance(a, list):
+            return len(a) == len(b) and all(same(x, y, key) for x, y in zip(a, b))
+        return a == b or (isinstance(a, str) and key in SHOWN)
+
+    old, new = (json.loads(git("show", at + ":" + path).lstrip("\ufeff")) for at in (BASE, head))
+    return same(old, new, "")
+
+
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--report")
@@ -51,8 +74,8 @@ def main():
     check("Every changed older file is on the owner's list", [p for p in changed if p not in allowed])
     check("The list names no file that is unchanged", [p for p in allowed if p not in changed])
     check("New files only in the places of the new look", [p for p in added if not match(p, DATA["new_in"])])
-    check("Saves, quests, story, input, layout, licenses, Game.cs and GameRoot.cs kept their bytes",
-          [p for p in changed + deleted if match(p, DATA["must_stay"])])
+    check("Saves, quests, story, input, layout, licenses, Game.cs and GameRoot.cs kept their bytes (older quests: only shown words)",
+          [p for p in changed + deleted if match(p, DATA["must_stay"]) and not (p in changed and only_words(p, args.head))])
 
     text = [p for p in changed + added if p.endswith((".cs", ".py", ".md", ".txt", ".shader", ".hlsl", ".json"))]
     dashes, writes = [], []

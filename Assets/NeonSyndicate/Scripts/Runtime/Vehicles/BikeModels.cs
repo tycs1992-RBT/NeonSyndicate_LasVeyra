@@ -143,8 +143,8 @@ namespace NeonSyndicate
             p.Taillights = VehicleModels.LightCluster(lean, "Taillights", p.TaillightLocal, new Vector3(0.085f, 0.04f, 0.03f), Mats.Taillight);
             if (s.Police)
             {
-                p.LightbarRed = VehicleModels.LightCluster(lean, "Lightbar Red", new[] { new Vector3(-s.HalfW - 0.01f, 0.72f, s.TankZ1 + 0.18f), new Vector3(-0.06f, s.TailTop + 0.2f, s.TailZ + 0.1f) }, new Vector3(0.05f, 0.05f, 0.09f), Mats.LightOff);
-                p.LightbarBlue = VehicleModels.LightCluster(lean, "Lightbar Blue", new[] { new Vector3(s.HalfW + 0.01f, 0.72f, s.TankZ1 + 0.18f), new Vector3(0.06f, s.TailTop + 0.2f, s.TailZ + 0.1f) }, new Vector3(0.05f, 0.05f, 0.09f), Mats.LightOff);
+                p.LightbarRed = LookWardens.Lanterns(lean, "Lightbar Red", new[] { new Vector3(-s.HalfW - 0.01f, 0.69f, s.TankZ1 + 0.18f), new Vector3(-0.06f, s.TailTop + 0.17f, s.TailZ + 0.1f) }, 0.028f, 0.11f, Mats.LanternGoldDim);
+                p.LightbarBlue = LookWardens.Lanterns(lean, "Lightbar Blue", new[] { new Vector3(s.HalfW + 0.01f, 0.69f, s.TankZ1 + 0.18f), new Vector3(0.06f, s.TailTop + 0.17f, s.TailZ + 0.1f) }, 0.028f, 0.11f, Mats.LanternBlueDim);
             }
 
             // Thruster pods stand in for wheels 0 (front) and 2 (rear); slots 1 and 3 stay empty.

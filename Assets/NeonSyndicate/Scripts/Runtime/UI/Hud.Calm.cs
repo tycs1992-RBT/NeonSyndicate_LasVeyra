@@ -52,18 +52,15 @@ namespace NeonSyndicate
             CalmHud.Part(CalmBlock.Health);
             float w = Mathf.Lerp(250f, Mathf.Clamp(300f + maxHp * 0.4f, 340f, 540f), big), tall = Mathf.Lerp(6f, 13f, big);
             float health = Mathf.Clamp01(p.Health.Health / maxHp);
-            UIKit.Rect(new Rect(x - 2f, y - 2f, w + 4f, tall + 4f), CalmDark);
-            UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(_ghostHp / maxHp), tall), new Color(1f, 0.85f, 0.55f, 0.85f));
-            Color low = Color.Lerp(new Color(0.7f, 0.06f, 0.06f), new Color(1f, 0.2f, 0.15f), Mathf.PingPong(Time.unscaledTime * 3f, 1f));
-            UIKit.Rect(new Rect(x, y, w * health, tall), health < 0.25f ? low : new Color(0.86f, 0.16f, 0.17f));
-            if (p.Health.Armor > 0.5f) UIKit.Rect(new Rect(x, y + tall + 1f, w * Mathf.Clamp01(p.Health.Armor / Mathf.Max(1f, p.Health.MaxArmor)), 3f), UIKit.Armor);
+            LifeStone(new Rect(x - 1f, y - 1f, w + 2f, tall + 2f), health, _ghostHp / maxHp);
+            if (p.Health.Armor > 0.5f) CrystalUi.Fill(new Rect(x - 1f, y + tall + 1f, w + 2f, 5f), p.Health.Armor / Mathf.Max(1f, p.Health.MaxArmor), CrystalUi.Ward);
             y += tall + 9f;
             PlayerCombat c = p.Combat;
             float a = c != null ? CalmHud.Alpha(CalmBlock.Stamina) : 0f;
             if (a > 0f)
             {
                 CalmHud.Part(CalmBlock.Stamina);
-                CalmBar(x, y, Mathf.Clamp(180f + c.MaxStamina, 260f, 440f), 6f, c.Stamina / Mathf.Max(1f, c.MaxStamina), c.Exhausted ? new Color(0.62f, 0.66f, 0.24f) : new Color(0.28f, 0.8f, 0.4f));
+                CalmBar(x, y, Mathf.Clamp(180f + c.MaxStamina, 260f, 440f), 6f, c.Stamina / Mathf.Max(1f, c.MaxStamina), c.Exhausted ? SpentStone : StaminaStone);
                 y += 14f * a;
             }
             Abilities ab = Game.Abilities;
@@ -73,7 +70,7 @@ namespace NeonSyndicate
                 CalmHud.Part(CalmBlock.Energy);
                 bool veil = Game.Inner != null && Game.Inner.IsInner;
                 float ew = Mathf.Clamp(180f + ab.MaxEnergy, 260f, 440f);
-                CalmBar(x, y, ew, 6f, ab.Energy / Mathf.Max(1f, ab.MaxEnergy), ab.ThirdEyeActive ? UIKit.Cyan : veil ? VeilViolet : new Color(0.35f, 0.68f, 1f));
+                CalmBar(x, y, ew, 6f, ab.Energy / Mathf.Max(1f, ab.MaxEnergy), ab.ThirdEyeActive ? UIKit.Cyan : veil ? VeilViolet : EnergyStone);
                 ResonanceSystem.DrawEnergyPulse(new Rect(x, y, ew, 6f));
                 if (veil) DrawVeilTag(x + ew + 14f, y - 2f, ab);
                 y += 14f * a;
@@ -83,8 +80,7 @@ namespace NeonSyndicate
             if (a > 0f)
             {
                 CalmHud.Part(CalmBlock.Tonics);
-                for (int i = 0; i < c.MaxTonics; i++)
-                    UIKit.Tex(new Rect(x + i * 18f, y + 3f, 14f, 20f), UIKit.Circle, i < c.Tonics ? new Color(0.35f, 1f, 0.85f, 0.95f) : new Color(0.3f, 0.35f, 0.35f, 0.6f));
+                for (int i = 0; i < c.MaxTonics; i++) CrystalUi.Gem(new Rect(x + i * 18f, y + 2f, 16f, 22f), TonicStone, i < c.Tonics ? 1f : 0f);
                 if (_wordHeal.New(CalmPad)) _wordHeal.Text = "Heal " + (CalmPad > 0 ? Pad.Tag(PadButton.West) : "[Q]");
                 UIKit.Text(new Rect(x + c.MaxTonics * 18f + 8f, y + 2f, 130f, 22f), c.Tonics > 0 ? _wordHeal.Text : "No tonics", 16, new Color(0.75f, 1f, 0.95f), TextAnchor.MiddleLeft);
                 CalmHud.StrainLeft = x + c.MaxTonics * 18f + 100f;
@@ -95,8 +91,7 @@ namespace NeonSyndicate
 
         private static void CalmBar(float x, float y, float w, float h, float share, Color c)
         {
-            UIKit.Rect(new Rect(x - 2f, y - 2f, w + 4f, h + 4f), CalmDark);
-            UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(share), h), c);
+            CrystalUi.Bar(new Rect(x - 1f, y - 1f, w + 2f, h + 2f), share, c, BarGround);
         }
 
         // ------------------------------------------------------------------ top right: wanted, money, weapon, clocks
@@ -119,15 +114,15 @@ namespace NeonSyndicate
                 if (_wordMoney.New(owned))
                 {
                     _wordMoney.Text = MathUtil.Money(owned);
-                    _calmMoneyWide = UIKit.Measure(_wordMoney.Text, 28, FontStyle.Bold).x;
+                    _calmMoneyWide = UIKit.Measure(_wordMoney.Text, 28, FontStyle.Bold).x + 34f; // the coin stands left of the amount
                 }
-                UIKit.Text(new Rect(x - 400f, y, 400f, 34f), _wordMoney.Text, 28, new Color(0.55f, 0.95f, 0.6f), TextAnchor.UpperRight, FontStyle.Bold);
+                UIKit.Text(new Rect(x - 400f, y, 400f, 34f), _wordMoney.Text, 28, CrystalUi.Gold, TextAnchor.UpperRight, FontStyle.Bold);
                 if (_money.Count > 0)
                 {
                     Popup pop = _money[_money.Count - 1];
                     if (_wordPop.New(pop.Amount)) _wordPop.Text = (pop.Amount >= 0 ? "+" : "-") + MathUtil.Money(Mathf.Abs(pop.Amount));
                     float used = _calmMoneyWide + 16f, f = Mathf.Clamp01(pop.Time);
-                    UIKit.Text(new Rect(x - 400f, y + 5f, 400f - used, 28f), _wordPop.Text, 21, pop.Amount >= 0 ? new Color(0.6f, 1f, 0.65f, f) : new Color(1f, 0.45f, 0.45f, f), TextAnchor.UpperRight, FontStyle.Bold);
+                    UIKit.Text(new Rect(x - 400f, y + 5f, 400f - used, 28f), _wordPop.Text, 21, pop.Amount >= 0 ? new Color(1f, 0.90f, 0.62f, f) : new Color(1f, 0.45f, 0.45f, f), TextAnchor.UpperRight, FontStyle.Bold);
                 }
                 y += CalmLayout.MoneyStep * a;
             }
@@ -153,9 +148,9 @@ namespace NeonSyndicate
         private static void CalmClock(float right, float y, string label, string value, Color c)
         {
             Rect r = new Rect(right - CalmLayout.RightWidth, y, CalmLayout.RightWidth, CalmLayout.ClockHeight);
-            UIKit.Rect(r, CalmDark);
-            UIKit.Text(new Rect(r.x + 10f, r.y, 180f, r.height), label, 17, CalmInk, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x + 100f, r.y, r.width - 110f, r.height), value, 25, c, TextAnchor.MiddleRight, FontStyle.Bold);
+            CrystalUi.Panel(r, CrystalUi.Gold, 0.9f, 0.5f);
+            UIKit.Text(new Rect(r.x + 14f, r.y, 180f, r.height), label, 17, CalmInk, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 100f, r.y, r.width - 112f, r.height), value, 25, c, TextAnchor.MiddleRight, FontStyle.Bold);
         }
 
         /// <summary>The weapon: a card while it matters, one quiet line when nobody uses it. The Resonance bar hangs below it.</summary>
@@ -216,10 +211,10 @@ namespace NeonSyndicate
             if (CalmHud.Alpha(CalmBlock.Compass) <= 0f) return true;
             CalmHud.Part(CalmBlock.Compass);
             Rect r = CalmLayout.Compass(W, H);
-            UIKit.Rect(r, CalmDark);
             string title;
             Vector3 target;
             bool goal, found = CalmTarget(out title, out target, out goal);
+            CrystalUi.Panel(r, goal ? CrystalUi.Gold : CrystalUi.Pale, 0.9f, 0.52f);
             float yaw = Game.Cam != null ? Game.Cam.Yaw : 0f;
             string far = "";
             if (found)
@@ -268,8 +263,8 @@ namespace NeonSyndicate
         private static void CalmMark(Rect r, float angle, Color c)
         {
             float x = CalmBand(r, angle);
-            UIKit.Rect(new Rect(x - 1.5f, r.y + 50f, 3f, 7f), c);
-            UIKit.Rect(new Rect(r.x + 14f, r.y + 56f, r.width - 28f, 1f), new Color(1f, 1f, 1f, 0.25f));
+            UIKit.Rect(new Rect(r.x + 14f, r.y + 56f, r.width - 28f, 1f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f));
+            CrystalUi.Gem(new Rect(x - 5f, r.y + 48f, 10f, 15f), c, 1f);
         }
 
         /// <summary>The line under the band: up or down with the floor, else the chosen power while it matters, else where the player is.</summary>

@@ -247,10 +247,12 @@ namespace NeonSyndicate
             _search.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             float r = w.SearchRadius * 2f;
             _search.transform.localScale = new Vector3(r, r, 1f);
-            bool red = (Mathf.FloorToInt(Time.unscaledTime * 2f) & 1) == 0;
+            // The wardens' search is lantern light on the map: a slow breath between pale gold and blue, never a flash.
+            float breath = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 1.1f);
+            Color light = Color.Lerp(CrystalUi.WardenGold, CrystalUi.WardenBlue, breath);
             MeshRenderer mr = _search.GetComponent<MeshRenderer>();
             _mpb.Clear();
-            _mpb.SetColor("_Color", red ? new Color(1f, 0.15f, 0.15f, 0.28f) : new Color(0.2f, 0.35f, 1f, 0.28f));
+            _mpb.SetColor("_Color", new Color(light.r, light.g, light.b, 0.15f + 0.03f * breath));
             mr.SetPropertyBlock(_mpb);
         }
 
@@ -316,13 +318,13 @@ namespace NeonSyndicate
                 {
                     if (v == null || !v.IsPolice || v.IsDestroyed || v.HasPlayer) continue;
                     if (MathUtil.FlatDistance(v.transform.position, p) > 220f) continue;
-                    Blip b = Dyn(BlipKind.Police, v.transform, Vector3.zero, new Color(1f, 0.25f, 0.25f), "", "", false);
+                    Blip b = Dyn(BlipKind.Police, v.transform, Vector3.zero, CrystalUi.WardenGold, "", "", false);
                     b.Flash = true;
                     b.Size = 1.2f;
                 }
                 if (Game.Police != null && Game.Police.Heli != null && !Game.Police.Heli.IsDestroyed)
                 {
-                    Blip h = Dyn(BlipKind.Police, Game.Police.Heli.transform, Vector3.zero, new Color(0.3f, 0.5f, 1f), "H", "Air unit", false);
+                    Blip h = Dyn(BlipKind.Police, Game.Police.Heli.transform, Vector3.zero, CrystalUi.WardenBlue, "L", "Lantern construct", false);
                     h.Flash = true;
                     h.Size = 1.4f;
                 }
@@ -409,7 +411,8 @@ namespace NeonSyndicate
                 float sz2 = size * b.Size * (string.IsNullOrEmpty(b.Letter) ? 0.7f : 1.15f);
                 go.transform.localScale = new Vector3(sz2, sz2, 1f);
                 Color c = MarkColors.Dot(b.Kind, b.Letter, b.Color);
-                if (b.Kind == BlipKind.Police && b.Flash) c = (Mathf.FloorToInt(Time.unscaledTime * 5f) & 1) == 0 ? new Color(1f, 0.2f, 0.2f) : new Color(0.25f, 0.45f, 1f);
+                // Warden rides and the lantern construct glow between gold and blue, slowly.
+                if (b.Kind == BlipKind.Police && b.Flash) c = Color.Lerp(CrystalUi.WardenGold, CrystalUi.WardenBlue, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f));
                 _mpb.Clear();
                 _mpb.SetColor("_Color", c);
                 _renderers[_used].SetPropertyBlock(_mpb);

@@ -102,7 +102,7 @@ namespace NeonSyndicate
             if (v.IsPolice) return "A police bike can never be your chassis.";
             if (v.MissionCritical) return "This bike belongs to the job.";
             if (Personal == null) return "You don't have a personal chassis yet.";
-            return "This bike isn't yours. Phone > Bring my bike delivers your " + FusionRules.VehicleNameOf(Personal.Class) + ", or register this one at Jax's bay.";
+            return "This bike isn't yours. Slate > Bring my bike delivers your " + FusionRules.VehicleNameOf(Personal.Class) + ", or register this one at Jax's bay.";
         }
 
         /// <summary>The live body of a record (null when none exists right now).</summary>
@@ -381,7 +381,7 @@ namespace NeonSyndicate
         {
             ChassisRecord r = Personal;
             string detail = r == null ? "No personal chassis yet (the prologue gives the story bike; Free Roam starts with one)."
-                : "Personal chassis: " + FusionRules.VehicleNameOf(r.Class) + " #" + r.Uid + (BodyOf(r.Uid) != null ? " (in the world)" : " (stored; Phone > Bring my bike)") +
+                : "Personal chassis: " + FusionRules.VehicleNameOf(r.Class) + " #" + r.Uid + (BodyOf(r.Uid) != null ? " (in the world)" : " (stored; Slate > Bring my bike)") +
                   ". Fusion " + (_save.FusionUnlocked ? "unlocked" : "locked") + ", forms " + _save.Forms.Count + "/" + FusionIds.Forms.Length + ".";
             ModuleStatus.Report("garage", "Personal garage", r == null ? ModuleState.Partial : ModuleState.Loaded, detail,
                 r == null ? "Finish the prologue or start Free Roam." : "");

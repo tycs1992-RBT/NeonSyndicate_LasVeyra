@@ -288,7 +288,7 @@ namespace NeonSyndicate
             if (pg != null)
             {
                 ChassisRecord rec = pg.Personal;
-                ch = rec != null ? "Personal chassis: " + rec.Class + " (uid " + rec.Uid + ")" + (string.IsNullOrEmpty(rec.Trim) ? "" : ", trim " + rec.Trim) : "No personal chassis registered yet (Jax's bay, or Phone > Bring my bike).";
+                ch = rec != null ? "Personal chassis: " + rec.Class + " (uid " + rec.Uid + ")" + (string.IsNullOrEmpty(rec.Trim) ? "" : ", trim " + rec.Trim) : "No personal chassis registered yet (Jax's bay, or Slate > Bring my bike).";
                 ch += "\nFusion: " + (pg.FusionUnlocked ? "unlocked" : "locked (Two Hearts, One Chassis)");
                 List<string> forms = new List<string>();
                 foreach (string f in FusionIds.Forms) if (pg.FormUnlocked(f)) forms.Add(FusionIds.Title(f));
@@ -663,7 +663,7 @@ namespace NeonSyndicate
                 if (o.SalvageLumen > 0 || o.SellCash > 0)
                 {
                     string worth = o.SalvageLumen > 0 ? "salvage " + o.SalvageLumen.ToString("N0") + " Lumen" : "";
-                    if (o.SellCash > 0) worth += (worth.Length > 0 ? ", " : "") + "sells for $" + o.SellCash.ToString("N0");
+                    if (o.SellCash > 0) worth += (worth.Length > 0 ? ", " : "") + "sells for " + o.SellCash.ToString("N0") + " " + LookWords.Coin;
                     detail += "\n<color=#8aa4ad>Worth: " + worth + "</color>";
                 }
                 UIKit.Text(new Rect(c.x + 10f, c.y + 54f, c.width - 20f, c.height - 100f), "<size=12>" + detail + "</size>", 12, Dim, TextAnchor.UpperLeft, FontStyle.Normal, true, true);

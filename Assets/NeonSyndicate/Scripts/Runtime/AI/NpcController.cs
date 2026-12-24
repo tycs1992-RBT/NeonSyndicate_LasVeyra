@@ -263,7 +263,7 @@ namespace NeonSyndicate
                     CashDrop = 60 + r.Next(0, 120);
                     State = NpcState.Idle;
                     GangDef g = Gangs.Get(gangId);
-                    DisplayName = g != null ? g.Name : "Gang member";
+                    DisplayName = g != null ? g.Name : "Crew fighter";
                     break;
                 case NpcRole.Enemy:
                     Health.MaxHealth = Health.Health = 120f;

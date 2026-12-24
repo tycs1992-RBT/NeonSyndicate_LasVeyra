@@ -37,7 +37,7 @@ namespace NeonSyndicate
                 {
                     _calmRide = v;
                     _calmRideDriven = driven;
-                    _calmRideText = "Press F to " + (driven ? "carjack the " : v.Def.IsBike ? "ride the " : "enter the ") + v.Def.Name;
+                    _calmRideText = "Press F to " + (driven ? "take the " : v.Def.IsBike ? "ride the " : "enter the ") + v.Def.Name;
                 }
                 CalmAsk(_calmRideText);
             }
@@ -47,8 +47,7 @@ namespace NeonSyndicate
                 CalmFade.Set(CalmHud.PromptAlpha);
                 float w = Mathf.Min(700f, _calmPromptWide + 40f), h = Mathf.Max(42f, Mathf.Ceil(_calmPromptWide / 660f) * 27f + 15f);
                 Rect r = new Rect(W * 0.5f - w * 0.5f, CalmLowTop(h), w, h);
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.58f));
-                UIKit.Rect(new Rect(r.x, r.y, 3f, r.height), new Color(0.6f, 0.45f, 1f, 0.9f));
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.58f), new Color(0.6f, 0.45f, 1f, 0.9f));
                 UIKit.Text(new Rect(r.x + 20f, r.y + 7f, w - 40f, h - 14f), _calmPrompt, 21, Color.white, TextAnchor.UpperCenter, FontStyle.Normal, false, true);
             }
             DrawNotesCalm();
@@ -171,8 +170,7 @@ namespace NeonSyndicate
                 _calmNoteTop[s] = _calmNoteTop[s] < 0f ? top : Mathf.MoveTowards(_calmNoteTop[s], top, step);
                 CalmFade.Set(_calmNoteAlpha[s]);
                 Rect r = new Rect(HudLayout04E.MinimapX, _calmNoteTop[s], CalmLayout.NoteWidth(W), tall);
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.5f));
-                UIKit.Rect(new Rect(r.x, r.y, 3f, r.height), new Color(0.6f, 0.45f, 1f, 0.9f));
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.5f), new Color(0.6f, 0.45f, 1f, 0.9f));
                 UIKit.Text(new Rect(r.x + 16f, r.y + 7f, r.width - 28f, r.height - 12f), text, 17, new Color(0.95f, 0.96f, 1f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
                 top = Mathf.Max(top, _calmNoteTop[s]) + tall + CalmLayout.NoteGap;
             }
@@ -204,8 +202,7 @@ namespace NeonSyndicate
             }
             r = CalmLayout.Banner(W, H, _calmBannerRows);
             float t = _bannerMax - _bannerTime, a = Mathf.Clamp01(Mathf.Min(t * 4f, _bannerTime * 4f));
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.42f * a));
-            UIKit.Rect(new Rect(r.x, r.y, r.width, 2f), new Color(_bannerColor.r, _bannerColor.g, _bannerColor.b, 0.7f * a));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.42f * a), new Color(_bannerColor.r, _bannerColor.g, _bannerColor.b, 0.7f * a));
             UIKit.Text(new Rect(r.x + 20f, r.y + 4f, r.width - 40f, 48f), _bannerTitle, _calmBannerSize, new Color(_bannerColor.r, _bannerColor.g, _bannerColor.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             if (sub.Length > 0) UIKit.Text(new Rect(r.x + 20f, r.y + 52f, r.width - 40f, r.height - 54f), sub, 21, new Color(1f, 1f, 1f, 0.94f * a), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
         }
@@ -222,7 +219,7 @@ namespace NeonSyndicate
                 _calmBigFitWidth = r.width;
                 _calmBigSize = HudLayout04E.FitFontSize(UIKit.Measure(_bigText, 74, FontStyle.Bold).x, r.width - 40f, 74, 34);
             }
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.5f * a));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.55f * a), new Color(_bigColor.r, _bigColor.g, _bigColor.b, a));
             UIKit.Text(new Rect(r.x, r.y + 8f, r.width, 86f), _bigText, _calmBigSize, new Color(_bigColor.r, _bigColor.g, _bigColor.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             if (!string.IsNullOrEmpty(_bigSub)) UIKit.Text(new Rect(r.x + 16f, r.y + 92f, r.width - 32f, 48f), _bigSub, 23, new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, FontStyle.Bold, true, true);
         }

@@ -78,7 +78,7 @@ namespace NeonSyndicate
             if (IsPersonal(v))
             {
                 SyncFromBodies();
-                line = "Your " + name + " is in the garage. Phone, Bring my bike.";
+                line = "Your " + name + "is in the ride hall. Slate, Bring my bike.";
             }
             else
             {
@@ -90,7 +90,7 @@ namespace NeonSyndicate
                 }
                 WriteDown(r, v);
                 _rideBodies.Remove(r.Uid);
-                line = "Your " + name + " is in the garage: " + _save.Rides.Count + " of " + RideRules.Places + " places. Phone, My rides brings it to you.";
+                line = "Your " + name + "is in the ride hall: " + _save.Rides.Count + " of " + RideRules.Places + " places. Slate, My rides brings it to you.";
             }
             Vector3 at = v.transform.position;
             if (Game.Traffic != null) Game.Traffic.TakeAway(v);
@@ -226,7 +226,7 @@ namespace NeonSyndicate
                     r.Wrecked = true;
                     r.Health01 = 0f;
                     _rideGone.Add(kv.Key);
-                    if (Game.Hud != null) Game.Hud.Notify("Your " + r.Model + " burnt out. Phone, My rides: have it repaired.", 5f);
+                    if (Game.Hud != null) Game.Hud.Notify("Your " + r.Model + " burnt out. Slate, My rides: have it repaired.", 5f);
                     continue;
                 }
                 WriteDown(r, kv.Value);

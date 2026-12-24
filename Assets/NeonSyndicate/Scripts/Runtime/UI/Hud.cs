@@ -85,7 +85,7 @@ namespace NeonSyndicate
         public void Notify(string text, float seconds)
         {
             if (string.IsNullOrEmpty(text)) return;
-            text = PadWords.Now(text);
+            text = LookWords.Shown(PadWords.Now(text));
             foreach (Note n in _notes) if (n.Text == text) { n.Time = Mathf.Max(n.Time, seconds); return; }
             _notes.Add(new Note { Text = text, Time = seconds });
             if (_notes.Count > 7) _notes.RemoveAt(0);
@@ -102,8 +102,8 @@ namespace NeonSyndicate
         {
             FootMusic.Speech(seconds);
             VoicePlayer.Line(speaker, line, seconds);
-            if (!Settings.Subtitles && speaker != "Police Scanner") return;
-            _subSpeaker = speaker;
+            if (!Settings.Subtitles && speaker != "Police Scanner" && speaker != "Warden Horn") return;
+            _subSpeaker = LookWords.Shown(speaker);
             _subLine = line;
             _subTime = seconds;
         }
@@ -122,7 +122,7 @@ namespace NeonSyndicate
 
         public void BigMessage(string text, string sub, Color color, float seconds)
         {
-            _bigText = text;
+            _bigText = LookWords.Shown(text);
             _bigSub = sub;
             _bigColor = color;
             _bigTime = seconds;
@@ -420,9 +420,13 @@ namespace NeonSyndicate
             if (CalmHud.On && DrawCompassCalm(W, H, p)) return;
             float mw = 330f, mh = mw * 336f / 512f;
             float x = 36f, y = H - mh - 70f;
-            UIKit.Rect(new Rect(x - 4f, y - 4f, mw + 8f, mh + 8f + 26f), new Color(0f, 0f, 0f, 0.65f));
-            if (UseCrystalCompass04O(p)) { DrawCrystalCompass04O(x, y, mw, mh); return; }
-            if (Game.Minimap != null && Game.Minimap.Texture != null) GUI.DrawTexture(new Rect(x, y, mw, mh), Game.Minimap.Texture);
+            if (UseCrystalCompass04O(p))
+            {
+                CrystalUi.Panel(new Rect(x - 4f, y - 4f, mw + 8f, mh + 8f + 26f), CrystalUi.Gold, 1f, 0.6f);
+                DrawCrystalCompass04O(x, y, mw, mh);
+                return;
+            }
+            DrawMapStone(x, y, mw, mh);
             // North marker.
             if (Game.Cam != null)
             {
@@ -431,8 +435,8 @@ namespace NeonSyndicate
                 Vector2 n = c + new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang)) * (mh * 0.5f - 12f);
                 n.x = Mathf.Clamp(n.x, x + 10f, x + mw - 10f);
                 n.y = Mathf.Clamp(n.y, y + 10f, y + mh - 10f);
-                UIKit.Tex(new Rect(n.x - 11f, n.y - 11f, 22f, 22f), UIKit.Circle, new Color(0f, 0f, 0f, 0.7f));
-                UIKit.Text(new Rect(n.x - 11f, n.y - 12f, 22f, 22f), "N", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, false);
+                CrystalUi.Socket(new Rect(n.x - 12f, n.y - 12f, 24f, 24f), CrystalUi.Gold, 1f);
+                UIKit.Text(new Rect(n.x - 12f, n.y - 13f, 24f, 24f), "N", 15, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, false);
             }
             // Health, stamina and energy live in the top-left vitals; the selected power sits under the map.
             float by = y + mh + 6f;
@@ -453,11 +457,12 @@ namespace NeonSyndicate
             if (Game.Gps != null && Game.Gps.HasTarget)
             {
                 float d = Game.Gps.DistanceToTarget;
-                string ds = d > 1609f ? (d / 1609.34f).ToString("0.0") + " mi" : Mathf.RoundToInt(d * 3.28084f) + " ft";
-                UIKit.Text(new Rect(x + 6f, y + 4f, mw - 12f, 22f), ds, 17, Game.Gps.HasMissionTarget ? UIKit.Gold : new Color(0.8f, 0.6f, 1f), TextAnchor.UpperRight, FontStyle.Bold);
+                string ds = d >= 1000f ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m";
+                // Inside the cut corners of the frame.
+                UIKit.Text(new Rect(x + 40f, y + 6f, mw - 80f, 22f), ds, 17, Game.Gps.HasMissionTarget ? UIKit.Gold : new Color(0.8f, 0.6f, 1f), TextAnchor.UpperRight, FontStyle.Bold);
             }
             // Time of day and weather.
-            if (Game.Atmo != null) UIKit.Text(new Rect(x + 6f, y + 4f, 200f, 22f), Game.Atmo.ClockText, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            if (Game.Atmo != null) UIKit.Text(new Rect(x + 40f, y + 6f, 200f, 22f), Game.Atmo.ClockText, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
         }
 
         private void DrawTopRight(float W, float H, PlayerController p)
@@ -465,7 +470,7 @@ namespace NeonSyndicate
             if (CalmHud.On) { DrawTopRightCalm(W, H, p); return; }
             float x = W - 40f;
             float y = 30f;
-            // Wanted level as heat crystals.
+            // The Wardens' hunt as five lanterns.
             if (Game.Wanted != null)
             {
                 int stars = Game.Wanted.Stars;
@@ -476,14 +481,14 @@ namespace NeonSyndicate
             if (Game.Economy != null)
             {
                 string money = MathUtil.Money(Mathf.RoundToInt(Game.Economy.DisplayMoney));
-                UIKit.Text(new Rect(x - 400f, y, 400f, 44f), money, 38, new Color(0.45f, 0.95f, 0.5f), TextAnchor.UpperRight, FontStyle.Bold);
+                UIKit.Text(new Rect(x - 400f, y, 400f, 44f), money, 38, CrystalUi.Gold, TextAnchor.UpperRight, FontStyle.Bold);
                 y += 46f;
                 float py = y;
                 foreach (Popup pop in _money)
                 {
                     float a = Mathf.Clamp01(pop.Time);
                     string s = (pop.Amount >= 0 ? "+" : "-") + MathUtil.Money(Mathf.Abs(pop.Amount)).Replace("-", "");
-                    UIKit.Text(new Rect(x - 400f, py, 400f, 30f), s, 26, pop.Amount >= 0 ? new Color(0.5f, 1f, 0.55f, a) : new Color(1f, 0.4f, 0.4f, a), TextAnchor.UpperRight, FontStyle.Bold);
+                    UIKit.Text(new Rect(x - 400f, py, 400f, 30f), s, 26, pop.Amount >= 0 ? new Color(1f, 0.90f, 0.62f, a) : new Color(1f, 0.4f, 0.4f, a), TextAnchor.UpperRight, FontStyle.Bold);
                     py += 28f;
                 }
                 y = Mathf.Max(y, py);
@@ -506,15 +511,15 @@ namespace NeonSyndicate
             {
                 int t = Mathf.CeilToInt(_timer);
                 string ts = (t / 60) + ":" + (t % 60).ToString("00");
-                UIKit.Rect(new Rect(x - 300f, y, 300f, 42f), new Color(0f, 0f, 0f, 0.55f));
-                UIKit.Text(new Rect(x - 290f, y + 6f, 140f, 30f), string.IsNullOrEmpty(_timerLabel) ? "TIME" : _timerLabel, 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+                CrystalUi.Panel(new Rect(x - 300f, y, 300f, 42f), CrystalUi.Gold, 0.9f, 0.55f);
+                UIKit.Text(new Rect(x - 286f, y + 6f, 140f, 30f), string.IsNullOrEmpty(_timerLabel) ? "TIME" : _timerLabel, 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(x - 150f, y + 2f, 140f, 36f), ts, 32, _timer < 15f && (Mathf.FloorToInt(Time.unscaledTime * 2f) & 1) == 0 ? new Color(1f, 0.3f, 0.3f) : Color.white, TextAnchor.UpperRight, FontStyle.Bold);
                 y += 48f;
             }
             if (!string.IsNullOrEmpty(_counterLabel))
             {
-                UIKit.Rect(new Rect(x - 300f, y, 300f, 42f), new Color(0f, 0f, 0f, 0.55f));
-                UIKit.Text(new Rect(x - 290f, y + 6f, 190f, 30f), _counterLabel, 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+                CrystalUi.Panel(new Rect(x - 300f, y, 300f, 42f), CrystalUi.Gold, 0.9f, 0.55f);
+                UIKit.Text(new Rect(x - 286f, y + 6f, 190f, 30f), _counterLabel, 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(x - 150f, y + 2f, 140f, 36f), _counterA + " / " + _counterB, 30, UIKit.Gold, TextAnchor.UpperRight, FontStyle.Bold);
             }
         }
@@ -582,7 +587,7 @@ namespace NeonSyndicate
                 int mph = Mathf.RoundToInt(Mathf.Abs(v.ForwardSpeed) * 2.23694f);
                 UIKit.Text(new Rect(x - 300f, y - 70f, 300f, 64f), mph.ToString(), 60, Color.white, TextAnchor.LowerRight, FontStyle.Bold);
                 string gear = v.Gear < 0 ? "R" : (v.Speed < 0.5f ? "N" : v.Gear.ToString());
-                UIKit.Text(new Rect(x - 300f, y - 8f, 300f, 26f), "MPH   " + gear + (v.NitroCharges > 0 ? "   NITRO x" + v.NitroCharges : ""), 20, new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperRight, FontStyle.Bold);
+                UIKit.Text(new Rect(x - 300f, y - 8f, 300f, 26f), "SPEED   " + gear + (v.NitroCharges > 0 ? "   FLARE x" + v.NitroCharges : ""), 20, new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperRight, FontStyle.Bold);
                 float h = v.Health / v.Def.Health;
                 UIKit.Bar(new Rect(x - 180f, y + 18f, 180f, 6f), h, h < 0.3f ? new Color(1f, 0.3f, 0.2f) : new Color(0.9f, 0.9f, 0.9f), new Color(0f, 0f, 0f, 0.5f));
                 y -= 110f;
@@ -613,8 +618,8 @@ namespace NeonSyndicate
             // Arrest bar.
             if (Game.Police != null && Game.Police.ArrestProgress > 0.01f)
             {
-                UIKit.Text(new Rect(W * 0.5f - 200f, H * 0.62f - 34f, 400f, 30f), "BEING ARRESTED - MOVE!", 24, new Color(0.5f, 0.7f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Bar(new Rect(W * 0.5f - 150f, H * 0.62f, 300f, 10f), Game.Police.ArrestProgress, new Color(0.4f, 0.6f, 1f), new Color(0f, 0f, 0f, 0.6f));
+                UIKit.Text(new Rect(W * 0.5f - 200f, H * 0.62f - 34f, 400f, 30f), "THE WARDENS ARE BINDING YOU. MOVE!", 24, CrystalUi.WardenBlue, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UIKit.Bar(new Rect(W * 0.5f - 150f, H * 0.62f, 300f, 10f), Game.Police.ArrestProgress, CrystalUi.WardenBlue, new Color(0f, 0f, 0f, 0.6f));
             }
             if (_progressFrame >= Time.frameCount - 1 && !string.IsNullOrEmpty(_progressLabel))
             {
@@ -643,7 +648,7 @@ namespace NeonSyndicate
                     _districtChipSize = HudLayout04E.FitFontSize(UIKit.Measure(_districtChipName, 24, FontStyle.Bold).x, avail, 24, 16);
                 }
             }
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.4f * a));
+            CrystalUi.Panel(r, CrystalUi.Pale, 0.8f * a, 0.45f);
             UIKit.Text(new Rect(r.x + 8f, r.y, r.width - 16f, r.height), _districtChipText, _districtChipSize, new Color(1f, 1f, 1f, a), TextAnchor.MiddleRight, FontStyle.Bold, true, false);
         }
 
@@ -655,7 +660,7 @@ namespace NeonSyndicate
             else if (p.EnterCandidate != null && !p.InVehicle && !p.Entering)
             {
                 Vehicle v = p.EnterCandidate;
-                string verb = v.Driver != null && !v.Driver.IsPlayer ? "carjack the " : v.Def.IsBike ? "ride the " : "enter the ";
+                string verb = v.Driver != null && !v.Driver.IsPlayer ? "take the " : v.Def.IsBike ? "ride the " : "enter the ";
                 lines.Add(GInput.Prompt("Press F to " + verb + v.Def.Name));
             }
             else if (!p.InVehicle)
@@ -679,8 +684,7 @@ namespace NeonSyndicate
                 float w = Mathf.Min(760f, size.x + 40f);
                 float h = Mathf.Max(44f, Mathf.Ceil(size.x / 720f) * 28f + 16f);
                 Rect r = new Rect(W * 0.5f - w * 0.5f, y, w, h);
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.62f));
-                UIKit.Rect(new Rect(r.x, r.y, 3f, r.height), new Color(0.6f, 0.45f, 1f, 0.9f));
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.62f), new Color(0.6f, 0.45f, 1f, 0.9f));
                 UIKit.Text(new Rect(r.x + 20f, r.y + 8f, w - 40f, h - 16f), line, 22, Color.white, TextAnchor.UpperCenter, FontStyle.Normal, false, true);
                 y += h + 6f;
             }
@@ -694,7 +698,7 @@ namespace NeonSyndicate
             else if (_bigTime > 0f && !string.IsNullOrEmpty(_bigText))
             {
                 float a = Mathf.Clamp01(_bigTime * 1.5f);
-                UIKit.Rect(new Rect(0f, H * 0.36f, W, 150f), new Color(0f, 0f, 0f, 0.55f * a));
+                CrystalUi.Plate(new Rect(W * 0.14f, H * 0.36f, W * 0.72f, 150f), new Color(0f, 0f, 0f, 0.6f * a), new Color(_bigColor.r, _bigColor.g, _bigColor.b, a));
                 UIKit.Text(new Rect(0f, H * 0.36f + 10f, W, 90f), _bigText, 84, new Color(_bigColor.r, _bigColor.g, _bigColor.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(_bigSub)) UIKit.Text(new Rect(0f, H * 0.36f + 96f, W, 44f), _bigSub, 30, new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             }
@@ -724,7 +728,7 @@ namespace NeonSyndicate
                 float height04L = Mathf.Clamp((rows04L + .5f) * font04L * 1.3f, 64f, 230f);
                 sy = H - CalmHud.SaidFloor - height04L;
                 _saidTop = sy - 8f;
-                UIKit.Rect(new Rect(W * .5f - width04L * .5f - 12f, sy - 8f, width04L + 24f, height04L + 16f), new Color(.015f,.02f,.04f,.88f));
+                CrystalUi.Panel(new Rect(W * .5f - width04L * .5f - 12f, sy - 8f, width04L + 24f, height04L + 16f), CrystalUi.Gold, .85f, .78f);
                 UIKit.Text(new Rect(W * .5f - width04L * .5f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
                 sy -= 48f;
             }

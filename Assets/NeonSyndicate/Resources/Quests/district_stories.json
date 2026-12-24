@@ -24,7 +24,7 @@
               "Type": "Talk", "At": "Giver", "Look": "Civilian", "Name": "Delphine Roux", "Prompt": "Press E to talk to Delphine Roux",
               "Objective": "Talk to Delphine Roux in front of the Golden Orbit.",
               "Lines": [
-                { "Speaker": "Delphine Roux", "Text": "Seat nineteen paid out again. The winner walks out smiling, and nobody sees them after the taxi rank. That's three." },
+                { "Speaker": "Delphine Roux", "Text": "Seat nineteen paid out again. The winner walks out smiling, and nobody sees them after the wayfarer stand. That's three." },
                 { "Speaker": "Malik", "Text": "You want your money back?" },
                 { "Speaker": "Delphine Roux", "Text": "Sweetheart, money is weather. I want my customers back. Missing people don't play." },
                 { "Speaker": "Delphine Roux", "Text": "They always drop a few chips on the way. Winners do. Follow those." }
@@ -66,7 +66,7 @@
             {
               "Type": "Talk",
               "Lines": [
-                { "Speaker": "Delphine Roux", "Text": "Three winners, back from the dead, and all they want is a refund on the taxi." },
+                { "Speaker": "Delphine Roux", "Text": "Three winners, back from the dead, and all they want is their ride fare back." },
                 { "Speaker": "Malik", "Text": "And seat nineteen?" },
                 { "Speaker": "Delphine Roux", "Text": "I've had it painted pink. Nobody trusts a mirror, but people will sit in anything if it's pink." }
               ]
@@ -226,7 +226,7 @@
           "Title": "Three levers",
           "Steps": [
             { "Type": "Interact", "At": "Neon Mesa Car Wash", "OffsetX": 6, "OffsetZ": -7, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the first signal to stop, by the Neon Mesa Car Wash.", "Text": "Clack. Somewhere overhead, a brake begins to sing." },
-            { "Type": "Interact", "At": "Neon Respray Skyrail", "OffsetX": 8, "OffsetZ": -2, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the second signal, by Neon Respray Skyrail.", "Text": "Clack. Now you can hear people talking, very quietly, in rows." },
+            { "Type": "Interact", "At": "Neon Respray Skyrail", "OffsetX": 8, "OffsetZ": -2, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the second signal, by Colour Glaze Skyrail.", "Text": "Clack. Now you can hear people talking, very quietly, in rows." },
             { "Type": "Interact", "At": "Palm Terminal Hangar 3", "OffsetX": -8, "OffsetZ": 2, "Prop": "Jammer", "Prompt": "Press E to set the signal to stop", "Objective": "Set the last signal, outside Palm Terminal Hangar 3.", "Text": "Clack. The rails go still." }
           ]
         },
@@ -313,9 +313,9 @@
           "Id": "run",
           "Title": "The Captain's lap",
           "Steps": [
-            { "Type": "GoTo", "At": "LVPD Strip Division", "OffsetX": 12, "OffsetZ": 0, "Radius": 26, "Objective": "North first, past the police station. Wave." },
+            { "Type": "GoTo", "At": "LVPD Strip Division", "OffsetX": 12, "OffsetZ": 0, "Radius": 26, "Objective": "North first, past the Ward house. Wave." },
             { "Type": "GoTo", "At": "Orbit Diner", "OffsetX": 0, "OffsetZ": 12, "Radius": 26, "Objective": "Back south, past the Orbit Diner." },
-            { "Type": "GoTo", "At": "Neon Respray Skyrail", "OffsetX": 0, "OffsetZ": 12, "Radius": 26, "Objective": "On to Neon Respray Skyrail." },
+            { "Type": "GoTo", "At": "Neon Respray Skyrail", "OffsetX": 0, "OffsetZ": 12, "Radius": 26, "Objective": "On to Colour Glaze Skyrail." },
             { "Type": "GoTo", "At": "Palm Terminal Hangar 3", "OffsetX": 0, "OffsetZ": -10, "Radius": 22, "Objective": "Palm Terminal Hangar 3. Don't brake." }
           ]
         },
@@ -369,7 +369,7 @@
                 { "Speaker": "Bernadette Okoro", "Text": "Four towers. Nine hundred flats. No hot water since the weekend. The Union has sent a strongly worded letter to the pipes." },
                 { "Speaker": "Malik", "Text": "What did the pipes say?" },
                 { "Speaker": "Bernadette Okoro", "Text": "They ticked." },
-                { "Speaker": "Bernadette Okoro", "Text": "There are two valve boxes, by the gun shop and by the hospital. Open them both, and stand well back from the second one." }
+                { "Speaker": "Bernadette Okoro", "Text": "There are two valve boxes, by the focus smith and by the healers' house. Open them both, and stand well back from the second one." }
               ]
             }
           ]
@@ -379,7 +379,7 @@
           "Title": "Two valve boxes",
           "Steps": [
             { "Type": "Interact", "At": "Gun Vault Brass Projects", "OffsetX": 7, "OffsetZ": 6, "Prop": "Jammer", "Prompt": "Press E to open the valve", "Objective": "Open the first valve box, by the Gun Vault in Brass Projects.", "Text": "Hiss. Then, from somewhere below: tick tick tick tick." },
-            { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": 1, "OffsetZ": 10, "Prop": "Jammer", "Prompt": "Press E to open the valve", "Objective": "Open the second valve box, by Brass Projects Hospital.", "Text": "The ticking stops. That's worse." },
+            { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": 1, "OffsetZ": 10, "Prop": "Jammer", "Prompt": "Press E to open the valve", "Objective": "Open the second valve box, by the Brass Projects Healers' House.", "Text": "The ticking stops. That's worse." },
             { "Type": "Kill", "At": "Brass Projects Hospital", "OffsetX": 0, "OffsetZ": 16, "Radius": 12, "Species": "glass_mite", "Count": 9, "Objective": "Glass Mites are pouring out of the valve. Clear nine of them." },
             {
               "Type": "Talk",
@@ -454,7 +454,7 @@
       "GiverOffsetX": -2,
       "GiverOffsetZ": 6,
       "Presenter": "Philippa Dunn",
-      "Summary": "The nurses of Brass Projects Hospital are on strike for gloves without holes. Somebody has answered with stone strikebreakers, three metres tall. Hold the line with them and find out who signed the order.",
+      "Summary": "The healers of the Brass Projects Healers' House are on strike for gloves without holes. Somebody has answered with stone strikebreakers, three metres tall. Hold the line with them and find out who signed the order.",
       "Done": "The order for the golems was signed by the Union's own treasurer. He bought them cheap, to help. He carries the big sign now.",
       "Requires": { "Quests": [ "ds_boiler" ] },
       "IgnoreCrimes": true,
@@ -466,11 +466,11 @@
           "Steps": [
             {
               "Type": "Talk", "At": "Giver", "Look": "Mender", "Name": "Philippa Dunn", "Prompt": "Press E to talk to Philippa Dunn",
-              "Objective": "Talk to Philippa Dunn in front of Brass Projects Hospital.",
+              "Objective": "Talk to Philippa Dunn in front of the Brass Projects Healers' House.",
               "Lines": [
                 { "Speaker": "Philippa Dunn", "Text": "We're on strike. Nurses, kitchen, laundry, lift. We want gloves that don't have holes in them." },
-                { "Speaker": "Malik", "Text": "And the hospital said no?" },
-                { "Speaker": "Philippa Dunn", "Text": "The hospital hasn't said a word. Something else came. It's three metres tall and made of rock, and it pointed at the road." },
+                { "Speaker": "Malik", "Text": "And the house said no?" },
+                { "Speaker": "Philippa Dunn", "Text": "The house hasn't said a word. Something else came. It's three metres tall and made of rock, and it pointed at the road." },
                 { "Speaker": "Philippa Dunn", "Text": "There are more on the way. We're not going to move. I'd be grateful if they didn't move us." }
               ]
             }
@@ -480,14 +480,14 @@
           "Id": "line",
           "Title": "The picket line",
           "Steps": [
-            { "Type": "Defend", "At": "Brass Projects Hospital", "OffsetX": -6, "OffsetZ": 18, "Radius": 16, "Species": "shard_golem", "Count": 2, "Waves": 2, "Seconds": 6, "Allies": 3, "Look": "Mender", "Name": "Nurse", "Objective": "Hold the picket line beside the hospital. Keep the nurses on their feet." },
+            { "Type": "Defend", "At": "Brass Projects Hospital", "OffsetX": -6, "OffsetZ": 18, "Radius": 16, "Species": "shard_golem", "Count": 2, "Waves": 2, "Seconds": 6, "Allies": 3, "Look": "Mender", "Name": "Nurse", "Objective": "Hold the line beside the healers' house. Keep the healers on their feet." },
             { "Type": "Interact", "At": "Brass Projects Hospital", "OffsetX": -9, "OffsetZ": 17, "Prop": "Crate", "Prompt": "Press E to read the order plate", "Objective": "There's an order plate in the rubble. Read it.", "Text": "Ordered by: Brass Tower Union, treasurer's office. Paid in full." },
             {
               "Type": "Talk",
               "Lines": [
                 { "Speaker": "Philippa Dunn", "Text": "That can't be right. That's us. That's our own union." },
                 { "Speaker": "Malik", "Text": "Where do I find your treasurer?" },
-                { "Speaker": "Philippa Dunn", "Text": "By the gun shop. Gil always stands by the gun shop. He says it makes him feel decisive." }
+                { "Speaker": "Philippa Dunn", "Text": "By the focus smith. Gil always stands by the focus smith. He says it makes him feel decisive." }
               ]
             }
           ]
@@ -513,7 +513,7 @@
           "Id": "report",
           "Title": "The small print",
           "Steps": [
-            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Philippa in front of the hospital." },
+            { "Type": "GoTo", "At": "Giver", "Radius": 8, "Objective": "Tell Philippa in front of the healers' house." },
             {
               "Type": "Talk",
               "Lines": [

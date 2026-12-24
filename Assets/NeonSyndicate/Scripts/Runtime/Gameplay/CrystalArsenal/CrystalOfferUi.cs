@@ -195,8 +195,7 @@ namespace NeonSyndicate
             UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.6f));
             float pw = Mathf.Min(1560f, W - 60f);
             Rect panel = new Rect((W - pw) * 0.5f, 46f, pw, H - 92f);
-            UIKit.Rect(panel, UIKit.Panel);
-            UIKit.Frame(panel, new Color(0.35f, 0.85f, 1f, 0.55f), 2f);
+            CrystalUi.Plate(panel, UIKit.Panel, new Color(0.35f, 0.85f, 1f, 0.55f));
             UIKit.Text(new Rect(panel.x + 30f, panel.y + 14f, panel.width - 60f, 50f), _mode == Mode.Case ? "RESONANCE CASE" : "CRYSTAL REWARD", 38, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(panel.x + 30f, panel.y + 62f, panel.width - 60f, 26f),
                 _mode == Mode.Case ? "Veyra Crystalworks loan case: two compartments, a contract board, and any reward still waiting for room." : "Choose where it goes. Nothing in your armory is replaced unless you pick it.",

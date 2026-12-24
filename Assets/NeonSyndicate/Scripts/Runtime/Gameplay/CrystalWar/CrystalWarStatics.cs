@@ -14,6 +14,7 @@ namespace NeonSyndicate
             StrainSounds.ResetStatics();
             HorizonLook.ResetStatics();
             KeepLook.ResetStatics();
+            CrystalPage.ResetStatics();
         }
     }
 }

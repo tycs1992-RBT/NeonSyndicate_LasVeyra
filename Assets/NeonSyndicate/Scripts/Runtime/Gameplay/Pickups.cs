@@ -140,9 +140,10 @@ namespace NeonSyndicate
                 AddGlow(p, Color.white);
                 return p;
             }
-            Shapes.Box("Cash", p.Visual, Vector3.zero, new Vector3(0.32f, 0.12f, 0.16f), Mats.Solid(new Color(0.2f, 0.6f, 0.25f), 0.3f), false);
-            Shapes.Box("Band", p.Visual, Vector3.zero, new Vector3(0.06f, 0.13f, 0.17f), Mats.Solid(new Color(0.9f, 0.9f, 0.85f), 0.3f), false);
-            AddGlow(p, new Color(0.3f, 1f, 0.4f, 0.7f));
+            // Run 3: a short stack of vey, the city's coin (brass rim, pale crystal heart), in place of a wad of notes.
+            Shapes.Cyl("Cash", p.Visual, Vector3.zero, new Vector3(0.24f, 0.045f, 0.24f), Mats.Solid(new Color(0.78f, 0.58f, 0.24f), 0.75f), false);
+            Shapes.Cyl("Band", p.Visual, new Vector3(0f, 0.012f, 0f), new Vector3(0.12f, 0.05f, 0.12f), Mats.Emissive(new Color(1f, 0.86f, 0.56f), 1.2f), false);
+            AddGlow(p, new Color(1f, 0.85f, 0.5f, 0.7f));
             return p;
         }
 

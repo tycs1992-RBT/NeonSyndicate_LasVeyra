@@ -10,13 +10,13 @@ namespace NeonSyndicate
 
         public static readonly string[] Heads =
         {
-            "MARK, THEN SHOOT", "TWO MARKS MAKE A FUSION", "GLINT FIGHTS WITH YOU", "THE WEAPON IN YOUR ARM", "COVER SAVES LIVES",
+            "MARK, THEN SET IT OFF", "TWO MARKS MAKE A FUSION", "GLINT FIGHTS WITH YOU", "THE WEAPON IN YOUR ARM", "COVER SAVES LIVES",
             "PARRY AND STRIKE BACK", "THE EIGHT KEEPS", "WHAT NEXT?", "CLIMB AND FLY", "EVERY GUN IS DIFFERENT", "NIGHT IS COMING", "YOUR OWN HOME"
         };
 
         public static readonly string[] Texts =
         {
-            "A crystal power leaves a mark on an enemy. Your next shot sets it off in a great burst.",
+            "Your hits leave a crystal mark. Your other hand, a swap, a power or your pet sets it off in a great burst.",
             "Put a second crystal family on a marked enemy. Six pairs, six different effects. The FUSIONS page shows them all.",
             "Give your companion another crystal heart: it changes colour, and its attack changes with it.",
             "Malik's bracer grows a blade, a cannon, a fist or a shield. Hold the button to choose, tap it to strike.",

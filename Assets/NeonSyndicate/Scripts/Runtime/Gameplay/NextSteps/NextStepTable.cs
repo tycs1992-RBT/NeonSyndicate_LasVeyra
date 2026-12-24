@@ -113,7 +113,7 @@ namespace NeonSyndicate
             Fetch(to, f, NextArea.Home, "nightchest", 36f, f.NightChest, false, "Open the night chest",
                 "It stands in your yard since the last night you won.", Or(f.NightChest.Name, "Good") + " loot");
             Fetch(to, f, NextArea.Home, "echo", 34f, f.Echo, false, "Bring the echo home",
-                "You carry the echo of " + Or(f.Echo.Name, "a crystal") + ", and your home core turns it into a power for your guns.", Or(f.Echo.Name, "A new Strain"));
+                "You carry the echo of " + Or(f.Echo.Name, "a crystal") + ", and your home core turns it into a lasting power.", Or(f.Echo.Name, "A new Strain"));
             Fetch(to, f, NextArea.Home, "core", 34f, f.Core, false, "Raise your home core",
                 "You can pay for level " + f.Core.Level + " now, and it makes your whole home stronger.", Or(f.Core.Gives, "A stronger home"));
             Fetch(to, f, NextArea.Home, "module", 26f, f.Module, false, "Build at your home",
@@ -140,7 +140,7 @@ namespace NeonSyndicate
             bool first = f.Done[(int)NextArea.Keeps] == 0;
             if (KeepFits(f.Keep.Level, f.PlayerLevel))
                 Add(to, f, NextArea.Keeps, "keep", first ? 54f : 48f, f.Keep, true, Short("Win " + f.Keep.Name, "Win a crystal keep"),
-                    Or(f.Keep.By, "A syndicate") + " holds it, and the crystal inside changes how your guns hit.", Or(f.Keep.Gives, "A new Strain") + " and daily tribute");
+                    Or(f.Keep.By, "A syndicate") + " holds it, and the crystal inside changes what your marks do.", Or(f.Keep.Gives, "A new Strain") + " and daily tribute");
             Add(to, f, NextArea.Streets, "land", f.Done[(int)NextArea.Streets] == 0 ? 44f : 37f, f.Land, true, Short("Take over " + f.Land.Name, "Take over a street"),
                 "Beat the people of " + Or(f.Land.By, "the gang") + " there, and the street pays you from then on.", f.Land.Gives);
             Add(to, f, NextArea.Relays, "relay", 36f, f.Relay, true, "Win a crystal relay",
@@ -159,10 +159,10 @@ namespace NeonSyndicate
             Add(to, f, NextArea.Contracts, "contract", 33f, f.Contract, true, "Take a short contract",
                 "The board of " + Or(f.Contract.By, "the guild") + " has quick jobs for you.", "Money and reputation");
             Add(to, f, NextArea.Games, "payphone", 62f, f.Payphone, true, "Answer the ringing payphone",
-                "Iris Moon has a job, and the phone does not ring for long.", Or(f.Payphone.Gives, "Good money for one job"));
+                "Iris Moon has a job, and the stone does not sing for long.", Or(f.Payphone.Gives, "Good money for one job"));
             Add(to, f, NextArea.Games, "race", 36f, f.Race, true, "Win a street race",
                 "Nobody has seen you win " + Or(f.Race.Name, "this one") + " yet, and the first win pays the full prize.", f.Race.Gives);
-            Add(to, f, NextArea.Games, "rampage", 28f, f.Rampage, true, "Start a rampage",
+            Add(to, f, NextArea.Games, "rampage", 28f, f.Rampage, true, "Start a rout",
                 "You get one weapon and two minutes against a whole gang.", Or(f.Rampage.Gives, "Good money"));
         }
 
@@ -190,7 +190,7 @@ namespace NeonSyndicate
             Add(to, f, NextArea.Rooms, "room", 26f, f.Room, false, "Look behind a door",
                 "The light is on in " + Or(f.Room.Name, "this house") + ", and you have never been inside.", "Another place you know");
             Add(to, f, NextArea.Garage, "ride", 26f, f.Ride, false, "Keep a ride you like",
-                "Drive any car or bike onto the blue ring there, and your phone brings it back.", "A ride of your own");
+                "Drive any car or bike onto the blue ring there, and your slate brings it back.", "A ride of your own");
             if (f.BeastLeft && f.Allowed[(int)NextArea.Beasts])
                 to.Add(new NextStep
                 {

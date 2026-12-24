@@ -5,8 +5,8 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// A ward turret on the home walls (the Spindle Turret gadget's model and firing, larger and permanent). It turns, looks
-    /// for enemies, shoots them, and every few seconds leaves a storm mark on its target, so the player's next bullet on
-    /// that enemy is a Resonance Burst. It never shoots police, protected people or anyone who is not an enemy.
+    /// for enemies, shoots them, and every few seconds leaves a storm mark on its target, so the player's off hand,
+    /// swap, power, pet or gun can set off a Resonance Burst on it. It never shoots police, protected people or anyone who is not an enemy.
     /// </summary>
     public sealed class HearthTurret : MonoBehaviour
     {

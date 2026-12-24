@@ -52,6 +52,7 @@ namespace NeonSyndicate
             BattleHooks.ResetStatics();
             Gauntlets.ResetStatics();
             GauntletMarks.ResetStatics();
+            BattleFx.ResetStatics();
             ResonanceSystem.ResetBattle();
         }
 
@@ -61,6 +62,7 @@ namespace NeonSyndicate
             Instance = this;
             ArmSounds.Init(transform);
             AddLessons();
+            WirePages();
             Gauntlets.LevelUp += OnLevelUp;
             Gauntlets.Granted += OnGranted;
             HudOverlays.Register("arm weapons", DrawHud);

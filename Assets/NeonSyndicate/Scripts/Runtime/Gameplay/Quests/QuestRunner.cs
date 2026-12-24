@@ -447,7 +447,7 @@ namespace NeonSyndicate
                 case "TimeLimit": return "You ran out of time.";
                 case "LeaveArea": return "You left the area.";
                 case "LeaveVeil": return "The Veil closed behind you.";
-                case "Wanted": return "The police got involved.";
+                case "Wanted": return "The wardens got involved.";
                 case "Hour": return "The hour has passed.";
                 case "Vehicle": return "This had to be done on foot.";
                 default: return "The quest failed.";

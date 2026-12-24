@@ -112,7 +112,7 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.Notify("The truck's tires seal themselves. It drives again.", 4f);
             }
             if (Game.Wanted != null && Game.Wanted.Stars < 3) Game.Wanted.SetStars(3);
-            if (Game.Hud != null) Game.Hud.Notify("The truck's silent alarm called LVPD. Get it to Jax Calder Customs.", 5f);
+            if (Game.Hud != null) Game.Hud.Notify("The wagon's ward stone called the wardens. Get it to Jax Calder Customs.", 5f);
             yield return c.DriveTo(garage, 10f, "Drive the truck to Jax Calder Customs.", truck);
             yield return ExitVehicleStep(c, "Get out of the truck.");
             // Delivered: what happens to it in the gunfight no longer fails the job.

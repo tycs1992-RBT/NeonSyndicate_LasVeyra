@@ -188,8 +188,8 @@ namespace NeonSyndicate
             // Roads and pavements.
             t["asphalt"] = new LookRow { Map = "Asphalt", Tile = 3.6f, Tint = C(0.74f, 0.75f, 0.78f), Smooth = 0.75f, Vary = true, Grime = 0.35f, Moss = 0.05f, Wet = 1f, Puddle = 0.9f, Macro = 0.9f };
             t["highway"] = new LookRow { Map = "Asphalt", Tile = 4.2f, Tint = C(0.86f, 0.86f, 0.9f), Smooth = 0.75f, Vary = true, Grime = 0.3f, Moss = 0f, Wet = 1f, Puddle = 0.7f, Macro = 0.8f };
-            t["lanewhite"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = G(2.05f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
-            t["laneyellow"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = C(2.1f, 1.45f, 0.3f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
+            t["lanewhite"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = C(1.62f, 1.54f, 1.40f), Smooth = 0.6f, Grime = 0.45f, Moss = 0.1f, Wet = 1f, Puddle = 0.5f }; // Run 3: inlaid pale stone
+            t["laneyellow_paint"] = new LookRow { Map = "Asphalt", Tile = 2.6f, Desat = 1f, Tint = C(2.1f, 1.45f, 0.3f), Smooth = 0.8f, Grime = 0.55f, Moss = 0f, Wet = 1f, Puddle = 0.5f };
             t["sidewalk"] = new LookRow { Map = "PavingLarge", Tile = 3.4f, Tint = C(0.80f, 0.80f, 0.82f), Smooth = 0.85f, Bump = 1.2f, Grime = 0.22f, Moss = 0.45f, Wet = 1f, Puddle = 0.75f };
             t["curb"] = new LookRow { Map = "StoneTrim", Tile = 1.6f, Desat = 0.55f, Tint = C(0.80f, 0.80f, 0.84f), Grime = 0.7f, Moss = 0.6f, Wet = 1f };
             // Walls and roofs.

@@ -306,7 +306,7 @@ namespace NeonSyndicate
             c.Near = Mathf.Clamp(room - 2.3f, 0f, PrisonLift);
             c.Tick = person.transform.eulerAngles.y;
             person.BeginCarryH8S();
-            // Carrying switches the body's collider off; here it must stay solid, because the next shot has to hit it.
+            // Carrying switches the body's collider off; here it must stay solid, because the next blow has to hit it.
             CapsuleCollider body = person.GetComponent<CapsuleCollider>();
             if (body != null) body.enabled = true;
             c.Held = person;
@@ -332,7 +332,7 @@ namespace NeonSyndicate
             else if (!c.Boss) c.Centre = c.Target.transform.position;
             bool over = c.Age >= c.Far;
             if (!c.Struck && !over) return;
-            // Time ran out on a real prisoner: it only drops. A shot, a boss or an empty crystal shatters.
+            // Time ran out on a real prisoner: it only drops. A hit, a boss or an empty crystal shatters.
             bool shatter = c.Struck || c.Boss || c.Target == null || c.Target.IsDead;
             Next(c, shatter ? 2 : 3);
             c.Life = c.Age + 0.75f;

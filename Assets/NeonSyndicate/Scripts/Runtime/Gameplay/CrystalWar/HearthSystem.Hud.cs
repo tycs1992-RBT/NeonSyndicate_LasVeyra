@@ -45,8 +45,7 @@ namespace NeonSyndicate
         private void DrawCall(float W, float H)
         {
             Rect r = Strip(W, H, 42f);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Frame(r, new Color(Violet.r, Violet.g, Violet.b, 0.6f), 2f);
+            CrystalUi.Plate(r, UIKit.Panel, new Color(Violet.r, Violet.g, Violet.b, 0.6f));
             string line = AtHome ? (Hour < ShatterNightRules.StartHour ? "The ward is tested at 21:00. Be ready." : "The night begins.")
                                  : "SHATTER NIGHT: be at Hearthspire before 23:30  (" + Mathf.RoundToInt(Distance) + " m)";
             UIKit.Text(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), line, 19, AtHome ? Color.white : UIKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -58,8 +57,7 @@ namespace NeonSyndicate
             bool extras = _fight.GateMax > 0f || _fight.TurretMax > 0f;
             float h = 84f + (extras ? 24f : 0f) + (boss ? 30f : 0f) + 28f;
             Rect r = Strip(W, H, h);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Frame(r, new Color(Violet.r, Violet.g, Violet.b, 0.65f), 2f);
+            CrystalUi.Plate(r, UIKit.Panel, new Color(Violet.r, Violet.g, Violet.b, 0.65f));
             float x = r.x + 14f, w = r.width - 28f, y = r.y + 6f;
             UIKit.Text(new Rect(x, y, w, 28f), "SHATTER NIGHT", 20, Violet, TextAnchor.MiddleLeft, FontStyle.Bold);
             string right = boss ? "BOSS" : _part == Part.Break ? (_wave < _fight.Waves ? "WAVE " + (_wave + 1) + " OF " + _fight.Waves + " IN " : _boss.Name.ToUpperInvariant() + " IN ") +

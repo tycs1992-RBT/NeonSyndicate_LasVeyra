@@ -50,8 +50,7 @@ namespace NeonSyndicate
                 else if (L.ReinforcementsOutstanding > 0) sub = L.ReinforcementsOutstanding + " reinforcement" + (L.ReinforcementsOutstanding == 1 ? "" : "s") + " possible";
                 else sub = L.Alive > 0 ? L.Alive + " still standing" : "Clearing";
                 Rect box = HudLayout04E.EcologyBox(W, H, shown);
-                UIKit.Rect(box, PanelColor);
-                UIKit.Rect(new Rect(box.x, box.y, 4f, box.height), EncounterColor);
+                CrystalUi.Plate(box, PanelColor, EncounterColor);
                 UIKit.Text(new Rect(box.x + 14f, box.y + 4f, box.width - 20f, 26f), line, 19, EncounterColor, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(box.x + 14f, box.y + 28f, box.width - 20f, 22f), sub, 15, DimText, TextAnchor.UpperLeft);
                 shown++;

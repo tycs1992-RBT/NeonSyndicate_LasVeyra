@@ -127,8 +127,7 @@ namespace NeonSyndicate
             string hint = UiNearbyHint();
             if (string.IsNullOrEmpty(hint)) return;
             Rect panel = CalmHud.Site(new Rect(width - 440f, height - 348f, 410f, 132f));
-            UIKit.Rect(panel, UIKit.Panel);
-            UIKit.Rect(new Rect(panel.x, panel.y, 3f, panel.height), UIKit.Cyan);
+            CrystalUi.Plate(panel, UIKit.Panel, UIKit.Cyan);
             UIKit.Text(new Rect(panel.x + 13f, panel.y + 6f, panel.width - 26f, 27f), HasActiveEncounter ? "FIGHT FOR THE RELAY" : "TERRITORY", 20, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(panel.x + 13f, panel.y + 38f, panel.width - 26f, 85f), GInput.Prompt(hint), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }

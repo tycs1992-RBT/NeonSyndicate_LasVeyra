@@ -253,7 +253,7 @@ namespace NeonSyndicate.Tests
             }
             Assert.That(warm.Overlaps(cold), Is.False, "containment and shutdown stock different goods");
             Assert.That(RefugeTrade04E.Title(ChoiceEcology04E.Contain), Is.Not.EqualTo(RefugeTrade04E.Title(ChoiceEcology04E.Shutdown)));
-            Assert.That(RefugeTrade04E.Price(MaterialIds04E.CoolantSalt, 5, 1.25f), Is.EqualTo(180), "5 x 28 x 1.25 = 175, rounded up to $180");
+            Assert.That(RefugeTrade04E.Price(MaterialIds04E.CoolantSalt, 5, 1.25f), Is.EqualTo(180), "5 x 28 x 1.25 = 175, rounded up to 180 vey");
         }
 
         // ================================================================== the board

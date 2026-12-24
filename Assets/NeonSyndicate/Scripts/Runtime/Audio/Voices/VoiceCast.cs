@@ -127,7 +127,7 @@ namespace NeonSyndicate
         {
             way = VoiceWay.Plain;
             string s = (speaker ?? "").Trim();
-            if (s == "Police Scanner" || s == "Crystal Wardens" || s == "Receiver A") { way = VoiceWay.Radio; return s; }
+            if (s == "Police Scanner" || s == "Warden Horn" || s == "Crystal Wardens" || s == "Receiver A") { way = VoiceWay.Radio; return s; }
             if (s.EndsWith(", receiver", StringComparison.OrdinalIgnoreCase)) { way = VoiceWay.Radio; return s.Substring(0, s.Length - 10).Trim(); }
             int open = s.LastIndexOf('(');
             if (open <= 0 || !s.EndsWith(")", StringComparison.Ordinal)) return s;

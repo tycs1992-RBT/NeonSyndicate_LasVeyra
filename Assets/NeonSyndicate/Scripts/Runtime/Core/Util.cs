@@ -162,7 +162,8 @@ namespace NeonSyndicate
 
         public static string Money(int amount)
         {
-            return (amount < 0 ? "-$" : "$") + Mathf.Abs(amount).ToString("N0");
+            // Run 3: the city's own coin is the vey ("5,000 vey"). UIKit.Text draws the coin picture beside a lone amount.
+            return LookWords.Coins(amount);
         }
 
         public static string Clock(float hours)

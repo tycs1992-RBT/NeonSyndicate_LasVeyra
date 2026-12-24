@@ -391,8 +391,7 @@ namespace NeonSyndicate
             float max = a.MaxTotal;
             if (max <= 0.5f) return;
             float f = Mathf.Clamp01(a.Total / max);
-            UIKit.Rect(new Rect(cx - w * 0.5f - 1f, y - 7f, w + 2f, 6f), new Color(0f, 0f, 0f, 0.6f));
-            UIKit.Rect(new Rect(cx - w * 0.5f, y - 6f, w * f, 4f), DamageNumbers.ArmorColor);
+            CrystalUi.Bar(new Rect(cx - w * 0.5f - 1f, y - 7f, w + 2f, 6f), f, DamageNumbers.ArmorColor, 0.65f);
         }
 
         // ================================================================== debug

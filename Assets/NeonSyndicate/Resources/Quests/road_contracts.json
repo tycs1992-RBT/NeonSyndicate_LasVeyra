@@ -38,7 +38,7 @@
       "Guild": "menders",
       "Kind": "Courier",
       "Title": "Night bag to {dest}",
-      "Brief": "A driver at {dest} needs what's in this bag, and he needs it cold. Five and a half minutes. Mara says the road is empty and that this is not a reason to look at your phone.",
+      "Brief": "A driver at {dest} needs what's in this bag, and he needs it cold. Five and a half minutes. Mara says the road is empty and that this is not a reason to look at your slate.",
       "Destinations": [ "Airstrip", "Starlite Motel", "TrailerPark", "Fuel+ Beltway East Mart" ],
       "Seconds": 330,
       "Cash": 650,

@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// Hearthspire's core the war adds its own prompt, "Infuse the Crystal War echo", which turns every carried echo into
     /// an owned Strain (InfuseEcho; a free socket takes it at once). The prompt shows only when Hearthspire is claimed and
     /// the stronghold has no echo of its own waiting, and it obeys the stronghold core's safety rule (on foot, no
-    /// pursuit, no fresh damage). If this world has no Hearthspire at all, Pause > WAR offers the infusion instead, so
+    /// pursuit, no fresh damage). If this world has no Hearthspire at all, Pause > CRYSTALS offers the infusion instead, so
     /// an echo can never be stranded.
     /// </summary>
     public sealed partial class CrystalWarSystem
@@ -18,7 +18,7 @@ namespace NeonSyndicate
         private bool _homeSearched;
         private bool _homeMissing;
 
-        /// <summary>True once the world was checked and has no Hearthspire (Pause > WAR then infuses).</summary>
+        /// <summary>True once the world was checked and has no Hearthspire (Pause > CRYSTALS then infuses).</summary>
         public bool HomeMissing { get { return _homeMissing; } }
         /// <summary>True once the search for Hearthspire's core has finished (found or not).</summary>
         public bool HomeSearched { get { return _homeSearched; } }
@@ -43,7 +43,7 @@ namespace NeonSyndicate
             if (Game.Strongholds == null || !Game.Strongholds.CrystalWarHomeCore(out core))
             {
                 _homeMissing = true;
-                Log.Info(LogPrefix + "Hearthspire is not in this world; Pause > WAR infuses carried echoes instead.");
+                Log.Info(LogPrefix + "Hearthspire is not in this world; Pause > CRYSTALS infuses carried echoes instead.");
                 yield break;
             }
             _homePrompt = Interactable.Create("CW1 / Hearthspire / infuse", core, 2.6f, "Infuse the Crystal War echo", InfuseAtHome, transform);
@@ -89,16 +89,7 @@ namespace NeonSyndicate
             {
                 if (!Book.InfuseEcho(strain, true)) continue;
                 done++;
-                Color glow = KeepLook.Glow(StrainRules.FamilyOf(strain));
-                if (Game.Fx != null)
-                {
-                    Game.Fx.CrystalBurst(at + Vector3.up * 1.2f, glow, 50, 1.6f);
-                    Game.Fx.Flash(at + Vector3.up * 1.5f, glow, 7f, 10f, 0.5f);
-                }
-                CrystalWarSounds.Play(CrystalWarSounds.Clip.Chime, at + Vector3.up, 1f, 1f, 60f);
-                Banner("STRAIN INFUSED: " + StrainRules.NameOf(strain).ToUpperInvariant(),
-                       StrainRules.Describe(strain) + (Book.IsSocketed(strain) ? " It sits in a socket now." : " Socket it in Pause > WAR."), glow, 7f);
-                Log.Info(LogPrefix + "Strain infused: " + strain + (Book.IsSocketed(strain) ? " (socketed)." : "."));
+                ShowStrainBorn(strain, at, "STRAIN INFUSED: ");
             }
             return done;
         }

@@ -3,14 +3,22 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The sounds of the five later Strains, synthesized like every sound in the game: a glass ping that passes a hit on,
+    /// The sounds of the later Strains, synthesized like every sound in the game: a glass ping that passes a hit on,
     /// a shard that leaves the ward and one that lands, the Roc's second strike, a decoy that stands up and bursts, and the
     /// tide. Each has a sharp start, a body, a tail and a crystal ring. One-shots play from a small pool of 3D sources.
+    /// The clips of the battle Strains (StrainSounds.Battle.cs) are made when their Strain first sits in a socket.
     /// </summary>
-    public static class StrainSounds
+    public static partial class StrainSounds
     {
         /// <summary>Every sound of the later Strains.</summary>
-        public enum Clip { Mirror, FlareThrow, FlareHit, TwinRoc, DecoyRise, DecoyBurst, Tide, CoreRise, Count }
+        public enum Clip
+        {
+            Mirror, FlareThrow, FlareHit, TwinRoc, DecoyRise, DecoyBurst, Tide, CoreRise,
+            RingRise, KilnBurst, Current, SplitThrow, SplitHit, StoneFall, Toll, GlassBurst, Kin, Count
+        }
+
+        /// <summary>The first clip that belongs to a Strain of the battle.</summary>
+        public const Clip FirstOfBattle = Clip.RingRise;
 
         private static AudioClip[] _clips;
         private static AudioSource[] _pool;
@@ -32,13 +40,7 @@ namespace NeonSyndicate
         {
             if (Ready) return;
             AudioClip[] clips = new AudioClip[(int)Clip.Count];
-            for (int i = 0; i < clips.Length; i++)
-            {
-                float[] data = Make((Clip)i);
-                AudioClip c = AudioClip.Create("Strain " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                c.SetData(data, 0);
-                clips[i] = c;
-            }
+            for (int i = 0; i < (int)FirstOfBattle; i++) clips[i] = Build((Clip)i);
             AudioSource[] pool = new AudioSource[5];
             for (int i = 0; i < pool.Length; i++)
             {
@@ -54,6 +56,20 @@ namespace NeonSyndicate
             _pool = pool;
         }
 
+        private static AudioClip Build(Clip c)
+        {
+            float[] data = Make(c);
+            AudioClip clip = AudioClip.Create("Strain " + c, data.Length, 1, AudioSynth.Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Makes a clip before it is needed, so nothing is built in the middle of a fight.</summary>
+        public static void Warm(Clip c)
+        {
+            if (Ready && _clips[(int)c] == null) _clips[(int)c] = Build(c);
+        }
+
         /// <summary>A one-shot at a point in the world.</summary>
         public static void Play(Clip c, Vector3 at, float volume, float pitch, float maxDistance)
         {
@@ -66,6 +82,7 @@ namespace NeonSyndicate
             }
             if (s == null) { s = _pool[_next]; _next = (_next + 1) % _pool.Length; }
             if (s == null) return;
+            Warm(c);
             s.transform.position = at;
             s.clip = _clips[(int)c];
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
@@ -148,7 +165,7 @@ namespace NeonSyndicate
                     AudioSynth.Echo(b, 0.17f, 0.32f, 4);
                     break;
                 default:
-                    b = AudioSynth.Buf(0.1f);
+                    b = MakeBattle(c);
                     break;
             }
             AudioSynth.Normalize(b, 0.9f);

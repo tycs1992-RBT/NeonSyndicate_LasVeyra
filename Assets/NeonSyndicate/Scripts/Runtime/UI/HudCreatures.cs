@@ -81,8 +81,7 @@ namespace NeonSyndicate
             if (!ToGui(cam, c.HeadPosition + Vector3.up * (0.35f + c.Size * 0.08f), W, H, out g)) return;
             float w = Mathf.Clamp(50f + c.Size * 28f, 54f, 150f);
             float f = Mathf.Clamp01(c.Health.Health / Mathf.Max(1f, c.Health.MaxHealth));
-            UIKit.Rect(new Rect(g.x - w * 0.5f - 1f, g.y - 1f, w + 2f, 8f), new Color(0f, 0f, 0f, 0.65f));
-            UIKit.Rect(new Rect(g.x - w * 0.5f, g.y, w * f, 5f), c.Elite ? MarkColors.Boss(new Color(1f, 0.55f, 0.15f)) : MarkColors.Enemy(new Color(0.85f, 0.15f, 0.2f)));
+            CrystalUi.Bar(new Rect(g.x - w * 0.5f - 1f, g.y - 1f, w + 2f, 7f), f, c.Elite ? MarkColors.Boss(new Color(1f, 0.58f, 0.18f)) : MarkColors.Enemy(new Color(0.98f, 0.24f, 0.26f)), 0.7f);
             // H8S: the poise strip pulses when one more solid hit staggers; a stagger shows its shrinking punish window.
             PoiseHudH8S.Draw(new Rect(g.x - w * 0.5f, g.y + 5f, w, 2f), c.Poise, c.MaxPoise);
             if (c.IsStaggered)

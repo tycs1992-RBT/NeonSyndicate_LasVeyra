@@ -153,7 +153,7 @@ namespace NeonSyndicate
             {
                 case "steel": return Rgb(0.44f, 0.45f, 0.47f);
                 case "brass": return Rgb(0.60f, 0.45f, 0.22f);
-                case "chrome": return Rgb(0.74f, 0.75f, 0.77f);
+                case "chrome": return Rgb(0.70f, 0.53f, 0.26f); // Run 3: bright trim is polished brass, not chrome
                 case "leather": return Rgb(0.27f, 0.165f, 0.105f);
                 case "dark": return Rgb(0.105f, 0.105f, 0.112f);
                 case "rubber": return Rgb(0.085f, 0.085f, 0.09f);

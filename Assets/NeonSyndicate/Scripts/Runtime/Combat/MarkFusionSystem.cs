@@ -47,7 +47,7 @@ namespace NeonSyndicate
         public MarkFusionShape Look;
         /// <summary>Counts pull steps.</summary>
         public float Tick;
-        /// <summary>The next shot (or a blade) of the player arrived (prison).</summary>
+        /// <summary>The next hit of the player or his pet arrived (prison).</summary>
         public bool Struck;
         /// <summary>The listener on the prisoner's health, made once per pooled object.</summary>
         public readonly Action<DamageInfo> OnStruck;
@@ -57,8 +57,12 @@ namespace NeonSyndicate
         {
             OnStruck = info =>
             {
+                // Anything he does breaks it: a gauntlet, the off hand, a power, a gun, the pet. Not the fusions' own hits and not the small ticks of fire.
+                if (Phase != 1 || Age <= MarkFusionSystem.PrisonDeaf || MarkFusionSystem.Striking) return;
+                if (!info.FromPlayer && info.Origin != DamageOrigin.Companion) return;
                 bool shot = info.Type == DamageType.Bullet && info.WeaponId >= 0;
-                if ((shot || info.Type == DamageType.Melee) && info.FromPlayer && Phase == 1 && Age > MarkFusionSystem.PrisonDeaf) Struck = true;
+                bool power = (info.Type == DamageType.Power || info.Type == DamageType.Explosion) && !LookGunRules.StatusTick(true, info.Amount, info.WeaponId, false);
+                if (shot || power || info.Type == DamageType.Melee) Struck = true;
             };
         }
 
@@ -115,6 +119,8 @@ namespace NeonSyndicate
         {
             _instance = null;
             _frozenCount = 0;
+            Striking = false;
+            OffHand = null;
             _sortFrom = Vector3.zero;
             DebugSpeed = 1f;
             MarkFusionLook.ResetStatics();
@@ -360,6 +366,9 @@ namespace NeonSyndicate
             Strike(c, who, MarkFusionRules.Damage(c.Hit, share, boss), type, from, boss ? 0f : force, boss ? 0f : poise);
         }
 
+        /// <summary>True while a fusion deals its own damage: these hits never break a prison.</summary>
+        internal static bool Striking { get; private set; }
+
         private static void Strike(MarkFusionCast c, CharacterBase who, float amount, DamageType type, Vector3 from, float force, float poise)
         {
             Vector3 at = who.ChestPosition, way = at - from;
@@ -368,7 +377,10 @@ namespace NeonSyndicate
             d.Poise = poise;
             d.Element = MarkFusionRules.ElementOf(who == c.Target ? c.Mark : c.Gun);
             if (c.Pet) d.Origin = DamageOrigin.Companion;
-            who.Health.TakeDamage(d);
+            bool before = Striking;
+            Striking = true;
+            try { who.Health.TakeDamage(d); }
+            finally { Striking = before; }
             c.Total += who.Health.LastApplied + who.Health.LastArmorApplied;
         }
 

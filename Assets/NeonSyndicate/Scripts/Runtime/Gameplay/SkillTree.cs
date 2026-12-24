@@ -245,7 +245,7 @@ namespace NeonSyndicate
             if (_nitroTimer < 90f) return;
             _nitroTimer = 0f;
             v.NitroCharges++;
-            if (Game.Hud != null) Game.Hud.Notify("Getaway Driver: +1 nitro (" + v.NitroCharges + ").", 2f);
+            if (Game.Hud != null) Game.Hud.Notify("Getaway Driver: +1 flare charge (" + v.NitroCharges + ").", 2f);
         }
 
         /// <summary>PlayerCombat perfect dodge: Shard Echo refunds energy; Momentum and Weightless Roll start their windows.</summary>

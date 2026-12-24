@@ -144,7 +144,7 @@ namespace NeonSyndicate
         private string CounterPrompt(InteriorSite site)
         {
             string what; int price; float heal;
-            if (InteriorRules.Service(site.Kind, out what, out price, out heal)) return "Press E to buy " + what + " ($" + price + ")";
+            if (InteriorRules.Service(site.Kind, out what, out price, out heal)) return "Press E to buy " + what + " (" + price + " " + LookWords.Coin + ")";
             return "Press E to talk to the keeper";
         }
 

@@ -89,6 +89,10 @@ namespace NeonSyndicate
             M("core_apex", "Apex Core", 3, Element.None, 1800, "The rarest weapon core, dropped by bosses and now and then by champions. Raises guns to Legendary and beyond."),
             // 04E: the Underheart. Spending materials from underground creatures, salvage and the three new bosses.
             M("ember_crystal", "Ember Crystal", 1, Element.Ember, 70, "Fire-crystal cooled to a dull glow. The Forge melts it into ward plates and couplers."),
+            // The other three family crystals (FamilyCrystals): crystal fighters drop them, the Resonator's core drinks them.
+            M("storm_crystal", "Storm Crystal", 1, Element.Volt, 70, "Lightning that stayed behind when the storm moved on. The hair on your arm stands up near it."),
+            M("void_crystal", "Void Crystal", 1, Element.Void, 70, "A splinter of night with a pull of its own. Dust and small coins lean toward it."),
+            M("glass_crystal", "Glass Crystal", 1, Element.Frost, 70, "Clear as a held breath. Light goes in plain and comes out sharp."),
             M("ash_resin", "Ash Resin", 1, Element.None, 60, "Sticky resin from burrower shells. Binds mineral armour to a chassis."),
             M("coolant_salt", "Coolant Salt", 0, Element.Frost, 28, "Blue salt that drinks heat. Refuge kitchens and canal valves both run on it."),
             M("regulator_cog", "Regulator Cog", 1, Element.Volt, 90, "A cog from the old foundry regulators, still trying to keep time."),

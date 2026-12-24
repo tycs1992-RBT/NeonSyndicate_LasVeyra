@@ -27,8 +27,8 @@ namespace NeonSyndicate
         public int FocusUid {get;private set;}
         public CrystalBehavior Focus {get;private set;}
         public float Expires {get;private set;}
-        public string Last {get;private set;}="Land gun and melee hits to discover a chain.";
-        public void Reset(){_history.Clear();_seen.Clear();_lifeChains.Clear();Clear();Last="Land gun and melee hits to discover a chain.";}
+        public string Last {get;private set;}="Land different kinds of hits to discover a chain.";
+        public void Reset(){_history.Clear();_seen.Clear();_lifeChains.Clear();Clear();Last="Land different kinds of hits to discover a chain.";}
         public void Clear(){Ready=null;Target=0;FocusUid=0;Focus=CrystalBehavior.None;Expires=0;_history.Clear();}
         public bool Available(float now){if(Ready!=null && now>Expires)Clear();return Ready!=null;}
         public ChainRecipe04N Hit(ChainAction04N action,long serial,int target,float now,float damage,bool hostile,bool protectedTarget,CrystalBehavior focus=CrystalBehavior.None,int focusUid=0)

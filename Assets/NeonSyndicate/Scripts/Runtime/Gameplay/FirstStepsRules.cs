@@ -145,7 +145,7 @@ namespace NeonSyndicate
             new FirstLesson
             {
                 Id = "first.cast", Title = "Cast a power", Keys = "B", Pad = "LB + RT",
-                Text = "It costs crystal energy and leaves a mark. Shoot the marked foe for a burst.",
+                Text = "It costs crystal energy and leaves a mark. Set the mark off with your other hand.",
                 Fits = s => Close(s, 25f) && s.Power
             },
             new FirstLesson

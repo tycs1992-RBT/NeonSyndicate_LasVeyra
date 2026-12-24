@@ -4,7 +4,7 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// What the player reads about a fusion: its name for a moment just above the crosshair, the damage it did beside the
-    /// enemy, and, while aiming at a marked enemy, what the next shot will do. Also the discoveries, the move cards that
+    /// enemy, and, while aiming at a marked enemy, what setting it off will do. Also the discoveries, the move cards that
     /// explain the idea once, and the first elemental gun of a new player.
     /// </summary>
     public sealed partial class MarkFusionSystem
@@ -26,12 +26,12 @@ namespace NeonSyndicate
         private WarFamily _callMark, _callGun, _hintMark, _hintGun;
         private float _callAt = -99f, _teachAt;
         private bool _callNew;
-        private static readonly string[] NextShot = MakeHints();
+        private static readonly string[] SetOffNames = MakeHints();
 
         private static string[] MakeHints()
         {
             string[] s = new string[8];
-            for (int i = 1; i < s.Length; i++) s[i] = "Next shot: " + MarkFusionRules.NameOf((MarkFusionKind)i).ToUpperInvariant();
+            for (int i = 1; i < s.Length; i++) s[i] = "Set it off: " + MarkFusionRules.NameOf((MarkFusionKind)i).ToUpperInvariant();
             return s;
         }
 
@@ -40,12 +40,12 @@ namespace NeonSyndicate
             HudOverlays.Register("mark fusions", DrawHud);
             MenuPages.Register(new MenuPage { Title = "FUSIONS", Order = 6, Draw = MarkFusionPage.Draw, Visible = () => Game.Player != null });
             DebugPages.Register(new MenuPage { Title = "Fusions", Order = 62, Draw = DrawDebug });
-            MoveBook.Add("fusion.mark", "Fusions", "Fusion", "B, then left mouse", "LB + RT, then RT",
-                "Mark an enemy with a power, then shoot it with a gun of another element. The two crystals fuse.");
-            MoveBook.Add("fusion.overtone", "Fusions", "Overtone", "B, then left mouse", "LB + RT, then RT",
-                "Power and gun of the same element: the burst comes with its own echo, a quarter stronger and wider.");
-            MoveBook.Add("fusion.prison", "Fusions", "Break the crystal", "Left mouse", "RT",
-                "The next shot at a floating enemy shatters its crystal. The splinters hit everyone near.");
+            MoveBook.Add("fusion.mark", "Fusions", "Fusion", "Hits, then R or X", "Hits, then X or LB + RT",
+                "Your hits leave a mark. Set it off with another element: swap hands, use the off hand, cast a power or call your pet. The two crystals fuse.");
+            MoveBook.Add("fusion.overtone", "Fusions", "Overtone", "R, X or B", "X, LB + RT or a power",
+                "Set a mark off with its own element: the burst comes with its own echo, a quarter stronger and wider.");
+            MoveBook.Add("fusion.prison", "Fusions", "Break the crystal", "Left mouse", "RB",
+                "Any hit on a floating enemy shatters its crystal. The splinters hit everyone near.");
         }
 
         /// <summary>The name on the screen, the discovery and the cards.</summary>
@@ -106,21 +106,38 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             _hint = MarkFusionKind.None;
             if (p == null || p.IsDead || p.Weapons == null || !Game.IsPlaying) return;
-            WeaponDef gun = p.Weapons.Current;
-            if (gun == null || !gun.IsGun || gun.Element == Element.None) return;
+            WarFamily by;
+            if (!InHand(p.Weapons.Current, out by)) return;
             CharacterBase t = p.AimTarget;
             ResonanceState s = t != null && !t.IsDead ? ResonanceSystem.StateOf(t) : ResonanceState.None;
-            if (MarkFusionRules.FamilyOf(s, out _hintMark) && MarkFusionRules.FamilyOf(gun.Element, out _hintGun)) _hint = MarkFusionRules.Of(_hintMark, _hintGun);
+            if (MarkFusionRules.FamilyOf(s, out _hintMark))
+            {
+                _hintGun = by;
+                _hint = MarkFusionRules.Of(_hintMark, by);
+            }
             if (Time.unscaledTime < _teachAt) return;
             _teachAt = Time.unscaledTime + 0.7f;
-            // The card comes up when it can be tried: an elemental gun in hand and a power ready.
+            // The card comes up when it can be tried: an element in hand and a power ready.
             Abilities ab = Game.Abilities;
             if (ab == null || !ab.AnyUnlocked || ab.Energy < 20f) return;
             int marks = Marks();
-            WarFamily g;
-            if (!MarkFusionRules.FamilyOf(gun.Element, out g)) return;
-            if ((marks & ~(1 << (int)g)) != 0) MoveBook.Teach("fusion.mark");
-            if ((marks & (1 << (int)g)) != 0 && (MoveBook.Known("fusion.mark") || _hint == MarkFusionKind.Overtone)) MoveBook.Teach("fusion.overtone");
+            if ((marks & ~(1 << (int)by)) != 0) MoveBook.Teach("fusion.mark");
+            if ((marks & (1 << (int)by)) != 0 && (MoveBook.Known("fusion.mark") || _hint == MarkFusionKind.Overtone)) MoveBook.Teach("fusion.overtone");
+        }
+
+        /// <summary>
+        /// The family of the off hand while the gauntlets are out, null with one form only. The gauntlets fill this in, so the
+        /// line under the crosshair and the move cards also work without a gun.
+        /// </summary>
+        public static System.Func<WarFamily?> OffHand;
+
+        /// <summary>The element that would set a mark off now: the gun's, or the off hand's when no gun is out.</summary>
+        private static bool InHand(WeaponDef held, out WarFamily family)
+        {
+            if (held != null && held.IsGun) return MarkFusionRules.FamilyOf(held.Element, out family);
+            WarFamily? hand = OffHand != null ? OffHand() : null;
+            family = hand ?? WarFamily.Ember;
+            return hand != null;
         }
 
         /// <summary>The families the player's powers can mark now, one bit each.</summary>
@@ -169,12 +186,12 @@ namespace NeonSyndicate
             float t = Time.unscaledTime - _callAt, cx = w * 0.5f, cy = h * 0.5f;
             if (_call != MarkFusionKind.None && t < MarkFusionRules.CalloutSeconds) DrawCall(cx, cy, t);
             if (_hint == MarkFusionKind.None || t < MarkFusionRules.CalloutSeconds) return;
-            // What the next shot does, under the crosshair. An unknown fusion stays a surprise.
+            // What setting the mark off does, under the crosshair. An unknown fusion stays a surprise.
             bool known = MarkFusionPage.Has(_hintMark, _hintGun);
             float beat = 0.72f + 0.2f * Mathf.Sin(Time.unscaledTime * 6f);
             Color c = Color.Lerp(MarkFusionRules.FamilyColor(_hintGun), Color.white, 0.45f);
             c.a = beat;
-            UIKit.Text(new Rect(cx - 200f, cy + 38f, 400f, 22f), known ? NextShot[(int)_hint] : "Next shot: a new fusion", 16, c, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(cx - 200f, cy + 38f, 400f, 22f), known ? SetOffNames[(int)_hint] : "Set it off: a new fusion", 16, c, TextAnchor.MiddleCenter, FontStyle.Bold);
             Two(cx, cy + 61f, 44f, 2f, _hintMark, _hintGun, beat * 0.9f);
         }
 

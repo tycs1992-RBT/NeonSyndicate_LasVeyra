@@ -97,7 +97,7 @@ namespace NeonSyndicate
         {
             switch (_app)
             {
-                case App.Home: return "VEYRA OS";
+                case App.Home: return "SPEAKING SLATE";
                 case App.Rides: return "MY RIDES  " + (Game.Garage != null ? Game.Garage.Rides.Count : 0) + "/" + RideRules.Places;
                 case App.Ride:
                 {
@@ -182,7 +182,7 @@ namespace NeonSyndicate
             Vector3 door;
             string name;
             if (GarageDoors.Nearest(Game.PlayerPosition, out door, out name))
-                AddRow("Garage: " + name, "Keep rides here, " + Meters(door) + ". Show on map.", () => ShowOnMap(door, name));
+                AddRow("Ride hall: " + name, "Keep rides here, " + Meters(door) + ". Show on map.", () => ShowOnMap(door, name));
             if (_rows.Count == 0) AddRow("Nothing open", "New jobs come with the story.", null);
         }
 
@@ -204,13 +204,13 @@ namespace NeonSyndicate
 
         private void CameraRows()
         {
-            AddRow("Photo mode", "Time stops. Fly the camera, pick a light, take the picture.", () =>
+            AddRow("Picture mode", "Time stops. Fly the camera, pick a light, take the picture.", () =>
             {
                 PhotoMode m = GetComponent<PhotoMode>();
                 Close();
-                if ((m == null || !m.Open()) && Game.Hud != null) Game.Hud.Notify("No photo mode right now.", 3f);
+                if ((m == null || !m.Open()) && Game.Hud != null) Game.Hud.Notify("No picture mode right now.", 3f);
             });
-            AddRow("Quick photo", "Takes the picture as it is now. F12 works any time.", TakePhoto);
+            AddRow("Quick picture", "Takes the picture as it is now. F12 works any time.", TakePhoto);
         }
 
         // ------------------------------------------------------------------ messages
@@ -226,7 +226,7 @@ namespace NeonSyndicate
                     if (note.HasSpot) what = () => ShowOnMap(new Vector3(note.X, 0f, note.Z), note.Who);
                     AddRow((note.Read ? "" : "* ") + note.Who + "   " + MathUtil.Clock(note.Hour), note.Text + (note.HasSpot ? " (Show on map)" : ""), what);
                 }
-            if (_rows.Count == 0) AddRow("No messages yet", "People write when something new is waiting for you.", null);
+            if (_rows.Count == 0) AddRow("No letters yet", "People write when something new is waiting for you.", null);
         }
 
         private static void MarkRead()
@@ -277,10 +277,10 @@ namespace NeonSyndicate
         private static bool RowItem(Rect r, Row row, bool selected, Event e)
         {
             bool hover = r.Contains(e.mousePosition);
-            UIKit.Rect(r, selected ? new Color(0.3f, 0.95f, 1f, 0.9f) : (hover ? new Color(1f, 1f, 1f, 0.15f) : new Color(1f, 1f, 1f, 0.06f)));
-            Color main = selected ? Color.black : (row.Do != null ? Color.white : Grey);
-            UIKit.Text(new Rect(r.x + 12f, r.y + 4f, r.width - 20f, 24f), row.Label, 19, main, TextAnchor.UpperLeft, FontStyle.Bold, false);
-            UIKit.Text(new Rect(r.x + 12f, r.y + 27f, r.width - 20f, r.height - 29f), row.Small, 14, selected ? new Color(0.05f, 0.1f, 0.14f) : Grey, TextAnchor.UpperLeft, FontStyle.Normal, false, true);
+            RowGlass(r, selected, hover);
+            Color main = selected ? Color.white : (row.Do != null ? CrystalUi.Soft : Grey);
+            UIKit.Text(new Rect(r.x + 12f, r.y + 4f, r.width - 20f, 24f), LookWords.Shown(row.Label), 19, main, TextAnchor.UpperLeft, FontStyle.Bold, false);
+            UIKit.Text(new Rect(r.x + 12f, r.y + 27f, r.width - 20f, r.height - 29f), row.Small, 14, selected ? new Color(1f, 0.92f, 0.74f) : Grey, TextAnchor.UpperLeft, FontStyle.Normal, false, true);
             if (e.type != EventType.MouseDown || e.button != 0 || !hover) return false;
             e.Use();
             return true;

@@ -427,7 +427,7 @@ namespace NeonSyndicate
         public static string DebugService(string job)
         {
             Phone p = Game.Phone;
-            if (p == null) return "No phone.";
+            if (p == null) return "No slate.";
             if (!p.IsOpen) p.Open();
             foreach (PhoneService s in PhoneRules.Services)
             {

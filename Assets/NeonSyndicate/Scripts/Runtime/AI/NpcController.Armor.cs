@@ -28,6 +28,8 @@ namespace NeonSyndicate
             float roll = (float)new System.Random(GetInstanceID() * 7919 + 17).NextDouble();
             ArmorLoadout l = ArmorRules.LoadoutFor(Role, Elite, IsChampion, IsChampion && HasAffix(ChampionAffix.Armored), (int)Settings.Difficulty, roll);
             EquipArmor(l);
+            // Run 3: every warden carries a small lit lantern on the belt (a shape, not a light).
+            if (Role == NpcRole.Police || Role == NpcRole.Swat) LookWardens.BeltLantern(Rig);
         }
 
         /// <summary>Wears a given loadout (an empty one removes the plates). Enemy roles and missions may call this.</summary>

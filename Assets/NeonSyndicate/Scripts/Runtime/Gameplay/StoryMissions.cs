@@ -493,8 +493,8 @@ namespace NeonSyndicate
             arrow.TriggerAlarm(10f);
             foreach (NpcController g in guards) if (g != null && !g.IsDead) g.Attack(c.Player);
             if (Game.Wanted != null) Game.Wanted.SetStars(2);
-            if (Game.Hud != null) Game.Hud.Notify("The car's tracker pinged LVPD. Lose the cops before you go to Jax.", 5f);
-            yield return c.LoseWanted("Lose the cops.");
+            if (Game.Hud != null) Game.Hud.Notify("The ride's ward stone called the wardens. Lose them before you go to Jax.", 5f);
+            yield return c.LoseWanted("Lose the wardens.");
             Vector3 garage = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
             yield return c.DriveTo(garage, 9f, "Deliver the Vanta Arrow to Jax Calder Customs.", arrow);
             yield return ExitVehicleStep(c, "Get out of the car.");
@@ -765,7 +765,7 @@ namespace NeonSyndicate
                     MathUtil.FlatDistance(Game.PlayerPosition, meet) < 75f)
                     yield return null;
             }
-            yield return c.LoseWanted("Lose the cops.");
+            yield return c.LoseWanted("Lose the wardens.");
             yield return c.Talk("Dante Rook (phone)", "Long live nobody. The money's in your account. And Malik, the Warden is real. The old smiths say it walked out of the Manor before the Manor fell.");
         }
 
@@ -780,7 +780,7 @@ namespace NeonSyndicate
             Vector3 ambPos = MissionManager.RoadNear(clinic + new Vector3(0f, 0f, 8f));
             Vehicle amb = c.Car(VehicleDb.Find("Harbor Lifeline Ambulance"), ambPos, MissionManager.RoadYawNear(ambPos), null);
             c.Protected.Add(amb);
-            c.FailIfDestroyed(amb, "The ambulance was destroyed.");
+            c.FailIfDestroyed(amb, "The healers' wagon was destroyed.");
             yield return c.EnterVehicle(amb, "Get in the ambulance.");
             amb.SirenOn = true;
             float sx = Mathf.Clamp(clinic.x + 220f, -780f, 780f);
@@ -935,7 +935,7 @@ namespace NeonSyndicate
             yield return c.GoTo(PedManager.Ground(drivePos), 2.2f, "Grab the data drive.", true);
             Object.Destroy(drive);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.ItemPickup, 0.8f);
-            yield return c.LoseWanted("Lose the cops.");
+            yield return c.LoseWanted("Lose the wardens.");
             yield return c.GoTo(MissionManager.PoiPos("Iris Moon", new Vector3(0f, 0f, 500f)), 4f, "Bring the drive to Iris Moon in Glass Heights.", false);
             yield return c.Talk("Iris Moon", "Names. Routes. A map of the Crystal Manor... and a buyer called the Shard Warden.",
                 "Iris Moon", "Four great beasts sleep on pieces of the old Manor Heart: ice in the Frostline, glass in the quarry, sand in the desert, a queen of mirrors in the Veil.",
@@ -947,9 +947,9 @@ namespace NeonSyndicate
         private static IEnumerator M07(MissionContext c)
         {
             yield return c.Talk("Officer Valez", "I'm an investigator. I investigate. And what I found is that the Glass Jury owns half the judges in this city.",
-                "Officer Valez", "Three of their lawyers, the Glass Saints, keep the Warden's hunters out of every cell. Make them disappear and LVPD looks away for six minutes.",
+                "Officer Valez", "Three of their lawyers, the Glass Saints, keep the Warden's hunters out of every cell. Make them disappear and the Ward house looks away for six minutes.",
                 "Malik", "And if I'm late?",
-                "Officer Valez", "Then I'm the one who arrests you.");
+                "Officer Valez", "Then I'm the one who brings you in.");
             c.M.CrimesIgnored = true;
             if (Game.Wanted != null) Game.Wanted.ClearAll();
             List<NpcController> saints = new List<NpcController>();
@@ -1038,7 +1038,7 @@ namespace NeonSyndicate
             if (Game.Hud != null) Game.Hud.ClearCounter();
             c.ClearTarget();
             if (Game.Wanted != null && Game.Wanted.Stars < 3) Game.Wanted.SetStars(3);
-            yield return c.LoseWanted("LVPD heard the explosions. Lose the cops.");
+            yield return c.LoseWanted("The wardens heard the blasts. Lose them.");
             yield return c.Talk("Ion Solane (phone)", "Signal's dead. Luma's quiet again, and the tears over Grave Frequency are closing. For a guy with a glowing eye, you're pretty subtle.");
         }
 
@@ -1064,7 +1064,7 @@ namespace NeonSyndicate
             yield return c.Talk("Sable Knox", "Thanks for the delivery, bearer. The Warden pays better than you. My loyalty mutates.",
                 "Malik", "I was counting on it.");
             yield return c.KillAll(betray, "Survive Sable's double-cross.", "Mirage Lotus");
-            yield return c.LoseWanted("Lose the cops.");
+            yield return c.LoseWanted("Lose the wardens.");
             c.KeepVehiclesOnPass = false;
             yield return c.Talk("Jax Calder", "Two million and a dead fixer on my driveway. The Warden's hunters just missed payday. I'll wash the money.");
         }

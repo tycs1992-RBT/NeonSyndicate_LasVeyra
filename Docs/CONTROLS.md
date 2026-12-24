@@ -71,7 +71,7 @@ meaning, and only then the cover prompts show.
 | Gadget in slot 1 (hold to see where it lands, let go to deploy) | Hold 1, let go | Hold D-pad left, let go |
 | Gadget in slot 2 | Hold 2, let go | Hold D-pad right, let go |
 | Choose gadgets, socket gadget mods | Pause menu > GADGETS | Pause menu > GADGETS (LB and RB switch tabs) |
-| Use: shops, doors, payphones, shrines, prompts | E | Y (Triangle) |
+| Use: shops, doors, calling stones, shrines, prompts | E | Y (Triangle) |
 | Get in a vehicle (pulls the driver out) | F | Y (Triangle) |
 | Camera: standard, far, first person, close | V | Hold D-pad up |
 | Gear and inventory | I | LB + Menu (L1 + Options), or Pause > MALIK > GEAR |
@@ -120,7 +120,7 @@ Full guide: `Docs/TRAVEL.md`. Surge works from the start; the Super Leap and Gli
 | Stop flying (fall, glide or land safely) | Double-tap Space | Double-tap A (Cross) |
 | Land | Sink onto the ground, or dive into it for a heavy landing | The same |
 
-Travel powers are free to use and work inside the Veil. They work while you are wanted (police cars and helicopters still chase you). They cannot be used in vehicles, in cutscenes or while knocked down. Leaps, glides and flights never cause fall damage. A Surge knocks pedestrians aside without a wanted level, but plowing into police counts as attacking an officer.
+Travel powers are free to use and work inside the Veil. They work while the wardens hunt you (warden rides and the lantern construct still chase you). They cannot be used in vehicles, in cutscenes or while knocked down. Leaps, glides and flights never cause fall damage. A Surge knocks pedestrians aside without a wanted level, but plowing into police counts as attacking an officer.
 
 ## Free-running
 
@@ -208,8 +208,8 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Hearthspire's desk (beside the core): build modules, repair, call the Shatter Night early | E | Y (Triangle) |
 | Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
 | Open the night's chest in the yard | E | Y (Triangle) |
-| Collect the money of your streets: phone, Contacts, The Collector | P | Hold View / Back |
-| Put a Strain in or out, change a socket, raise the core | Pause > WAR, click | Pause > WAR, A |
+| Collect the vey of your streets: speaking slate, Voices, The Collector | P | Hold View / Back |
+| Put a Strain in or out, change a socket, raise the core, choose hands and facets | Pause > CRYSTALS, click | Pause > CRYSTALS, A |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.
@@ -228,17 +228,17 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Brake, then reverse | S | LT (L2), analog |
 | Steer | A D | Left stick, analog |
 | Handbrake (drifts) | Space | RB (R1) or B (Circle) |
-| Boost (nitro, if installed) | Left Shift | A (Cross) |
-| Siren on or off / horn | Tap E / hold E | L3 |
+| Boost (flare charge, if fitted) | Left Shift | A (Cross) |
+| Warden lanterns and call on or off / horn | Tap E / hold E | L3 |
 | Headlights | H | Tap D-pad down |
 | Look behind | C | R3 |
-| Radio station | , and . | D-pad left and right |
-| Radio off | / | Hold D-pad down |
+| Song crystal | , and . | D-pad left and right |
+| Song crystal quiet | / | Hold D-pad down |
 | Drive-by with a handgun or SMG | Right mouse + left mouse | Hold LB to aim, then RB to fire |
 | Power from the driver's seat | B | X (Square) |
 | Third Eye | Tap Caps Lock or T | Tap D-pad up, or tap LB + RB pressed together |
 | Shift through the Veil | Hold T or Caps Lock | Press LB + RB together and hold |
-| Taxi, vigilante or paramedic work | J | Hold D-pad up |
+| Wayfarer rides, ward watch or healer runs | J | Hold D-pad up |
 | Get out (at speed you bail and roll) | F | Y (Triangle) |
 | Hop on a hover bike from either side (shoves a rider off) | F | Y (Triangle) |
 | Get off a hover bike (at speed you are thrown off and roll) | F | Y (Triangle) |
@@ -253,9 +253,9 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Action | Keyboard | Controller |
 |---|---|---|
 | Map (click to set a GPS waypoint) | M | Back/View (Touchpad) |
-| Phone: contacts, side jobs, camera | P | Hold Back/View |
-| Phone pages (contacts, rides, jobs, messages, camera): choose, open, back | Arrows, Enter, Backspace (or mouse) | D-pad, A (Cross), B (Circle) |
-| Photo mode (phone, Camera): fly, up and down, faster | W A S D, Space and Left Ctrl, Left Shift | Left stick, RT and LT |
+| Speaking slate: voices, work, picture glass | P | Hold Back/View |
+| Slate pages (voices, rides, work, letters, picture glass): choose, open, back | Arrows, Enter, Backspace (or mouse) | D-pad, A (Cross), B (Circle) |
+| Picture mode (slate, Picture glass): fly, up and down, faster | W A S D, Space and Left Ctrl, Left Shift | Left stick, RT and LT |
 | Photo mode: look, zoom | Mouse, wheel or up and down arrows | Right stick, D-pad up and down |
 | Photo mode: light, picture, hide text, leave | Left and right arrows, Enter or click, Tab, Backspace or Esc | D-pad left and right, A, Y, B |
 | Pause menu: map, brief, gear, skills, factions, stats, settings, controls, save | Esc | Start/Menu (Options) |
@@ -278,7 +278,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Quick controls overlay: open, next page, close | F1 | LT + View (L2 + Create) |
 | Debug menu | F2 | |
 | Hide or show the HUD | Tap F3 | |
-| Show the whole HUD for a moment | Hold F3 | Hold View (Create): the phone opens and everything shows |
+| Show the whole HUD for a moment | Hold F3 | Hold View (Create): the slate opens and everything shows |
 | Calm or full screen: only what matters now, or everything all the time | Pause > SETTINGS > General > Screen | The same |
 | Screenshot | F12 | |
 
@@ -320,7 +320,7 @@ Glowing monoliths (the omega symbol on the map) at hospitals, clinics and safeho
 | Forge screen: close | Esc or Backspace | B (Circle) or Start/Menu (Options) |
 | Progress debug tab (skill points, materials, reputation) | F2 > Progress | |
 
-The Forge pauses the game like a shop. Forges and guild contacts cannot be used in a fight or while you are wanted. Full rules and tables are in Docs/PROGRESSION.md.
+The Forge pauses the game like a shop. Forges and guild contacts cannot be used in a fight or while the wardens hunt you. Full rules and tables are in Docs/PROGRESSION.md.
 
 ## Loot and weapons
 
@@ -362,13 +362,13 @@ The six crystal foci use the existing fire, aim and reload actions; no new butto
 | Crystal arsenal debug tab (grant each focus, fill slots and backpack, entitlements, reset offers, retro claim) | F2 > Crystal arsenal | |
 | Encounters debug tab (start, force victory or abort, owned actors, quiet zones) | F2 > Encounters | |
 
-## Wanted level
+## The warden hunt
 
-- Crimes police see raise your heat (shown as crystals). Civilians who see a crime phone it in; stop them and the call never happens.
-- Break line of sight and leave the flashing search area on the minimap until the heat clears.
-- A respray clears your heat if no officer is watching.
-- At one crystal, an unarmed suspect standing still can be arrested.
-- Officer Valez (phone, later in the story) makes warrants disappear for $1,000 a crystal.
+- Crimes the wardens see light their lanterns against you (five lanterns at the top right). People who see a crime call it in; stop them and the call never happens.
+- Break line of sight and leave the lit search ground on the small map until the lanterns go out.
+- A colour glaze ends the hunt if no warden is watching.
+- At one lantern, if you stand still with lowered gauntlets, the wardens bind you and take you to the Ward house.
+- Warden Valez (speaking slate, later in the story) makes the hunt go away for 1,000 vey a lantern.
 
 ## Crystal Discovery (02G)
 

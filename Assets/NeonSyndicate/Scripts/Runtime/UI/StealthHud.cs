@@ -85,8 +85,7 @@ namespace NeonSyndicate
             }
             float w = 34f;
             Color c = AwarenessColor(awareness);
-            UIKit.Rect(new Rect(g.x - w * 0.5f - 1f, g.y - 9f, w + 2f, 8f), new Color(0f, 0f, 0f, 0.6f * fade));
-            UIKit.Rect(new Rect(g.x - w * 0.5f, g.y - 8f, w * Mathf.Clamp01(awareness), 6f), new Color(c.r, c.g, c.b, 0.95f * fade));
+            CrystalUi.Bar(new Rect(g.x - w * 0.5f - 1f, g.y - 9f, w + 2f, 8f), awareness, new Color(c.r, c.g, c.b, 0.95f * fade), 0.65f);
             // The eye: a ring over the bar that opens as the awareness climbs.
             float eye = 10f + 6f * awareness;
             UIKit.Tex(new Rect(g.x - eye * 0.5f, g.y - 11f - eye, eye, eye), UIKit.Ring, new Color(c.r, c.g, c.b, 0.85f * fade));
@@ -100,7 +99,7 @@ namespace NeonSyndicate
             string key = Pad.LastUsed && Pad.Connected ? Pad.Tag(PadButton.North) : "E";
             string what = kind == TakedownKind.Drop ? "DROP TAKEDOWN" : (kind == TakedownKind.Air ? "AIR TAKEDOWN" : "TAKEDOWN");
             float pulse = 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f);
-            UIKit.Rect(new Rect(g.x - 86f, g.y + 14f, 172f, 26f), new Color(0f, 0f, 0f, 0.55f));
+            CrystalUi.Panel(new Rect(g.x - 92f, g.y + 13f, 184f, 28f), CrystalUi.Gold, 0.9f, 0.55f);
             UIKit.Text(new Rect(g.x - 86f, g.y + 14f, 172f, 26f), what + "   " + key, 16, new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, pulse), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 

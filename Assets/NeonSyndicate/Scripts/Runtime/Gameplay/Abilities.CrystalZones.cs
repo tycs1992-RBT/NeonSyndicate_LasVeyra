@@ -108,14 +108,14 @@ namespace NeonSyndicate
             }
             fx.Glow(WarFamily.Ember, heart, c.Radius * 0.7f, c.Radius * 1.9f, 0.25f);
             PowerSounds.At(PowerSounds.Clip.CinderHit, c.At, 1f, c.FireLeft > 0f ? 1f : 1.18f);
-            float near = 1f - Mathf.Clamp01(Vector3.Distance(p.transform.position, c.At) / 45f);
+            float near = (c.Radius < 3.5f ? 0.4f : 1f) * (1f - Mathf.Clamp01(Vector3.Distance(p.transform.position, c.At) / 45f));
             if (Game.Cam != null) Game.Cam.Shake(0.5f * near);
             Pad.Rumble(0.9f * near, 0.5f * near, 0.3f);
             Threats.Report(c.At, 45f, p.gameObject, ThreatKind.Power);
             // The standing crystals: one in the middle, the others around it, leaning out.
             float stand = c.FireLeft > 0f ? c.FireLeft : 0.35f, turn = Random.value * 360f;
             fx.Grow(WarFamily.Ember, true, c.At - Vector3.up * 0.08f, Quaternion.Euler(0f, turn, 0f), c.Radius * 0.34f, 0.08f, stand, 0.5f);
-            int around = calm ? 5 : 8;
+            int around = c.Radius < 3.5f ? (calm ? 2 : 3) : calm ? 5 : 8;
             for (int i = 0; i < around; i++)
             {
                 float a = turn + i * 360f / around + Random.Range(-12f, 12f);
@@ -231,12 +231,14 @@ namespace NeonSyndicate
             _gardenTime += dt;
             while (_bladeNext < _bladeAt.Count && _gardenTime >= CrystalPowerRules.BladeTime(_bladeNext))
             {
+                AimBlade(_bladeAt[_bladeNext]);
                 Blade(p, _bladeAt[_bladeNext], _bladeNext, _bladeAt.Count);
                 _bladeNext++;
             }
             if (_bladeNext < _bladeAt.Count) return;
             _cut.Clear();
             _cutThings.Clear();
+            StandGarden();
         }
 
         private void Blade(PlayerController p, Vector3 at, int i, int count)
@@ -245,8 +247,8 @@ namespace NeonSyndicate
             bool calm = PowerFx.Calm;
             float yaw = MathUtil.YawOf(_gardenDir), high = 1.7f + 0.9f * Mathf.Sin((i + 1f) / count * Mathf.PI) + Random.Range(-0.15f, 0.25f);
             Vector3 side = MathUtil.RightOf(_gardenDir);
-            fx.Grow(WarFamily.Glass, false, at - Vector3.up * 0.08f, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(14f, 0f, (i % 2 == 0 ? -1f : 1f) * 7f), high, 0.07f, 0.55f, 0.3f);
-            if (!calm)
+            fx.Grow(WarFamily.Glass, false, at - Vector3.up * 0.08f, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(14f, 0f, (i % 2 == 0 ? -1f : 1f) * 7f), high, 0.07f, BladeHold(i, count), 0.3f);
+            if (!calm && !_gardenStands)
             {
                 float s = i % 2 == 0 ? 1f : -1f;
                 fx.Grow(WarFamily.Glass, false, at + side * (0.55f * s) - Vector3.up * 0.08f, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(18f, 0f, -32f * s), high * 0.62f, 0.09f, 0.5f, 0.3f);
@@ -259,7 +261,7 @@ namespace NeonSyndicate
             }
             PowerSounds.At(PowerSounds.Clip.Blade, at, 0.6f, 0.9f + 0.035f * i);
             if (Game.Cam != null && i % 3 == 0) Game.Cam.Shake(0.07f);
-            List<CharacterBase> foes = FoesIn(at + Vector3.up * 0.9f, CrystalPowerRules.GardenHalfWidth);
+            List<CharacterBase> foes = OnBlade(at);
             for (int k = foes.Count - 1; k >= 0; k--)
             {
                 CharacterBase f = foes[k];

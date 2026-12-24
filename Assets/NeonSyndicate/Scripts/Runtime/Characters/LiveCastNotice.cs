@@ -120,8 +120,7 @@ namespace NeonSyndicate
             float alpha = Mathf.Clamp01(_remaining / 1.5f);
             float width = Mathf.Min(1180f, w - 80f);
             Rect panel = new Rect((w - width) * 0.5f, h * 0.11f, width, 150f);
-            UIKit.Rect(panel, new Color(0.06f, 0.05f, 0.08f, 0.86f * alpha));
-            UIKit.Frame(panel, new Color(0.68f, 0.53f, 0.31f, 0.9f * alpha), 2f);
+            CrystalUi.Plate(panel, new Color(0.06f, 0.05f, 0.08f, 0.86f * alpha), new Color(0.68f, 0.53f, 0.31f, 0.9f * alpha));
             UIKit.Text(new Rect(panel.x + 20f, panel.y + 10f, panel.width - 40f, panel.height - 20f), _text, 19, new Color(0.95f, 0.91f, 0.82f, alpha), TextAnchor.MiddleCenter, FontStyle.Normal, true, true);
         }
     }

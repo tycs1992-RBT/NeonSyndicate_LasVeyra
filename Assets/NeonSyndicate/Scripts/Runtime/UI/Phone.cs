@@ -20,7 +20,7 @@ namespace NeonSyndicate
         private float _messageTime;
         private float _callCooldown;
         /// <summary>The home screen, in order (Activate maps the index: 2 is Bring my bike).</summary>
-        private static readonly string[] HomeApps = { "Contacts", "Jobs", "Bring my bike", "Camera", "My rides", "Messages" };
+        private static readonly string[] HomeApps = { "Voices", "Work", "Bring my bike", "Picture glass", "My rides", "Letters" };
 
         private void Say(string who, string line)
         {
@@ -32,8 +32,8 @@ namespace NeonSyndicate
         /// <summary>Bring my bike: the courier drops your personal chassis (04E garage; before the prologue your last bike or a courier bike) 20 to 40 m away (TrafficManager.BringPlayerBike).</summary>
         private void BringBike()
         {
-            string line = Game.Traffic != null ? Game.Traffic.BringPlayerBike() : "No courier in this city.";
-            Say("Bike courier", line);
+            string line = Game.Traffic != null ? Game.Traffic.BringPlayerBike() : "No runner in this city.";
+            Say("Bike runner", line);
         }
 
         // ------------------------------------------------------------------ input
@@ -124,7 +124,7 @@ namespace NeonSyndicate
                 System.IO.Directory.CreateDirectory(dir);
                 string file = System.IO.Path.Combine(dir, "LasVeyra_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
                 ScreenCapture.CaptureScreenshot(file);
-                if (Game.Hud != null) Game.Hud.Notify("Photo saved to " + file, 4f);
+                if (Game.Hud != null) Game.Hud.Notify("Picture saved to " + file, 4f);
                 if (Game.Audio != null) Game.Audio.Play2D(SfxId.UIClick, 0.8f, 0.6f);
             }
             catch (System.Exception e)
@@ -145,12 +145,15 @@ namespace NeonSyndicate
             float x = W - pw - 60f;
             float y = H - ph * _anim - 20f;
             Rect body = new Rect(x, y, pw, ph);
-            UIKit.Rect(new Rect(x - 10f, y - 10f, pw + 20f, ph + 20f), new Color(0.05f, 0.05f, 0.06f, 0.98f));
-            UIKit.Rect(body, new Color(0.08f, 0.1f, 0.16f, 1f));
-            UIKit.Text(new Rect(x + 16f, y + 10f, pw - 32f, 24f), Game.Atmo != null ? Game.Atmo.ClockText : "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold, false);
-            UIKit.Text(new Rect(x + 16f, y + 10f, pw - 32f, 24f), "LVNet  ||||", 18, Color.white, TextAnchor.UpperRight, FontStyle.Bold, false);
+            // Run 3: the speaking slate. A slab of dark stone holds a pane of dark glass with a lit crystal edge; three
+            // small gold crystals at the top show that it hears the city (in place of signal bars).
+            CrystalUi.Slab(new Rect(x - 10f, y - 10f, pw + 20f, ph + 20f), new Color(0.10f, 0.10f, 0.13f), 0.98f);
+            CrystalUi.Panel(body, CrystalUi.Pale, 1f, 0.94f);
+            UIKit.Text(new Rect(x + 20f, y + 12f, pw - 40f, 24f), Game.Atmo != null ? Game.Atmo.ClockText : "", 18, CrystalUi.Soft, TextAnchor.UpperLeft, FontStyle.Bold, false);
+            for (int g = 0; g < 3; g++) CrystalUi.Gem(new Rect(x + pw - 34f - g * 17f, y + 12f, 12f, 19f), CrystalUi.Gold, 1f);
             string title = PageTitle();
-            UIKit.Text(new Rect(x, y + 44f, pw, 40f), title, title.Length > 16 ? 22 : 30, UIKit.Cyan, TextAnchor.UpperCenter, FontStyle.Bold, false);
+            UIKit.Text(new Rect(x, y + 44f, pw, 40f), title, title.Length > 16 ? 22 : 30, CrystalUi.Gold, TextAnchor.UpperCenter, FontStyle.Bold, false);
+            CrystalUi.Edge(new Rect(x + 40f, y + 88f, pw - 80f, 2f), CrystalUi.Gold, 0.5f);
             float iy = y + 100f;
             Event e = Event.current;
             switch (_app)
@@ -172,11 +175,18 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>One line of the slate: a pane of glass, lit gold when it is chosen and pale under the pointer.</summary>
+        private static void RowGlass(Rect r, bool selected, bool hover)
+        {
+            if (selected) CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.5f), new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, 1f));
+            else CrystalUi.Plate(r, new Color(0f, 0f, 0f, hover ? 0.4f : 0.3f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, hover ? 0.6f : 0.22f));
+        }
+
         private static bool Item(Rect r, string label, bool selected, Event e)
         {
             bool hover = r.Contains(e.mousePosition);
-            UIKit.Rect(r, selected ? new Color(0.3f, 0.95f, 1f, 0.9f) : (hover ? new Color(1f, 1f, 1f, 0.15f) : new Color(1f, 1f, 1f, 0.06f)));
-            UIKit.Text(new Rect(r.x + 16f, r.y, r.width - 32f, r.height), label, 22, selected ? Color.black : Color.white, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            RowGlass(r, selected, hover);
+            UIKit.Text(new Rect(r.x + 16f, r.y, r.width - 32f, r.height), label, 22, selected ? Color.white : CrystalUi.Soft, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             if (e.type == EventType.MouseDown && e.button == 0 && hover)
             {
                 e.Use();

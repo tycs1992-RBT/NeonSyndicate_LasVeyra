@@ -64,8 +64,7 @@ namespace NeonSyndicate
             float x = panel.x, y = panel.y, pw = panel.width, ph = panel.height;
             bool reduced = ReducedEffectsH8S;
             RefreshCardH8S(r, prof, pl);
-            UIKit.Rect(new Rect(x - 4f, y - 4f, pw + 8f, ph + 8f), new Color(0f, 0f, 0f, 0.62f));
-            UIKit.Rect(new Rect(x - 4f, y - 4f, 4f, ph + 8f), prof.Accent);
+            CrystalUi.Plate(new Rect(x - 4f, y - 4f, pw + 8f, ph + 8f), new Color(0f, 0f, 0f, 0.62f), prof.Accent);
             // Row 1: name, then kind and rank.
             UIKit.Text(new Rect(x + 6f, y, pw - 12f, 26f), NameOf(r), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x + 6f, y + 3f, pw - 12f, 22f), CardRank(r, pw - 12f), 14, prof.Accent, TextAnchor.UpperRight, FontStyle.Bold);
@@ -81,7 +80,7 @@ namespace NeonSyndicate
             float pulse = CompanionCardRulesH8S.PulseAlpha(Time.unscaledTime - _cmdAtH8S, reduced);
             Color glow = _cmdRefusedH8S ? new Color(1f, 0.55f, 0.25f) : mc;
             Rect chip = new Rect(x + 6f, y + 42f, 112f, 20f);
-            UIKit.Rect(chip, new Color(mc.r, mc.g, mc.b, 0.22f));
+            CrystalUi.Plate(chip, new Color(0f, 0f, 0f, 0.4f), new Color(mc.r, mc.g, mc.b, 0.7f));
             if (pulse > 0f) UIKit.Rect(chip, new Color(glow.r, glow.g, glow.b, 0.55f * pulse));
             UIKit.Rect(new Rect(chip.x, chip.y, 3f, chip.height), mc);
             UIKit.Text(new Rect(chip.x + 7f, chip.y + 1f, chip.width - 9f, 18f), CompanionCardRulesH8S.Label(_cardModeH8S), 13, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -95,7 +94,7 @@ namespace NeonSyndicate
 
         private static void DrawPillH8S(Rect r, string name, string state, float fill, Color accent, bool locked)
         {
-            UIKit.Rect(r, new Color(1f, 1f, 1f, 0.08f));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.3f), new Color(accent.r, accent.g, accent.b, locked ? 0.18f : 0.5f));
             if (!locked && fill > 0f) UIKit.Rect(new Rect(r.x, r.y, r.width * Mathf.Clamp01(fill), r.height), new Color(accent.r, accent.g, accent.b, fill >= 1f ? 0.38f : 0.2f));
             Color tc = locked ? new Color(0.62f, 0.64f, 0.7f) : Color.white;
             UIKit.Text(new Rect(r.x + 5f, r.y + 1f, r.width - 54f, 18f), name, 13, tc, TextAnchor.MiddleLeft, FontStyle.Normal, true, false);

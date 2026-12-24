@@ -39,7 +39,7 @@ namespace NeonSyndicate
             Sample(x, y, step, "Enemy", MarkColors.Dot(BlipKind.Enemy, "", new Color(1f, 0.2f, 0.2f)));
             Sample(x + step, y, step, "Boss", MarkColors.Dot(BlipKind.Enemy, "B", new Color(1f, 0.5f, 0.1f)));
             Sample(x + step * 2f, y, step, "Friend", MarkColors.Dot(BlipKind.Ally, "", new Color(0.35f, 0.75f, 1f)));
-            Sample(x + step * 3f, y, step, "Police", MarkColors.Dot(BlipKind.Police, "", new Color(0.3f, 0.5f, 1f)));
+            Sample(x + step * 3f, y, step, "Wardens", MarkColors.Dot(BlipKind.Police, "", new Color(0.3f, 0.5f, 1f)));
             for (int i = 0; i < 6; i++) Sample(x + step * (4f + i), y, step, GearSystem.RarityName((Rarity)i), GearSystem.RarityColor((Rarity)i));
             y += 48f;
             UIKit.Text(new Rect(x, y, r.width - 80f, 26f), "High contrast: orange enemies, yellow bosses, blue friends. Made for eyes that mix up red and green.", 18, new Color(0.8f, 0.85f, 0.9f), TextAnchor.UpperLeft);

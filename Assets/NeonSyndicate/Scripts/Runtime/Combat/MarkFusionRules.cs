@@ -305,9 +305,9 @@ namespace NeonSyndicate
                 case MarkFusionKind.PlasmaArc: return "Burning lightning jumps to three more enemies.";
                 case MarkFusionKind.Shatterburst: return "Breaks every armor plate and throws glowing splinters.";
                 case MarkFusionKind.CinderVortex: return "Drags burning enemies to one spot, then bursts in fire.";
-                case MarkFusionKind.Railpull: return "Pulls up to five enemies into line and shoots a bolt through them.";
+                case MarkFusionKind.Railpull: return "Pulls up to five enemies into line and sends a bolt through them.";
                 case MarkFusionKind.FlashFreeze: return "Freezes four enemies. Critical hits on them hurt more for 4 seconds.";
-                case MarkFusionKind.CrystalPrison: return "Locks the enemy in a floating crystal. Shoot it once more to shatter it.";
+                case MarkFusionKind.CrystalPrison: return "Locks the enemy in a floating crystal. Hit it once more to shatter it.";
                 case MarkFusionKind.Overtone: return "The same element twice: a quarter more damage and reach.";
                 default: return "";
             }
@@ -321,7 +321,7 @@ namespace NeonSyndicate
                 case MarkFusionKind.PlasmaArc: return "Lightning that burns jumps far.";
                 case MarkFusionKind.Shatterburst: return "Hot glass and thick armor do not get along.";
                 case MarkFusionKind.CinderVortex: return "Fire falls into a dark place.";
-                case MarkFusionKind.Railpull: return "Get them in line, then shoot.";
+                case MarkFusionKind.Railpull: return "Get them in line, then strike.";
                 case MarkFusionKind.FlashFreeze: return "Frost runs along a spark.";
                 case MarkFusionKind.CrystalPrison: return "Nothing falls, nothing moves.";
                 case MarkFusionKind.Overtone: return "What if both are the same?";

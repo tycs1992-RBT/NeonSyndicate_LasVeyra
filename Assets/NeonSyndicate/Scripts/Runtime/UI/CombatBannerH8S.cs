@@ -61,10 +61,7 @@ namespace NeonSyndicate
             float y = h * 0.27f;
             float half = Mathf.Min(380f, w * 0.4f);
             float tall = _hint.Length > 0 ? 100f : 78f;
-            UIKit.Rect(new Rect(w * 0.5f - half, y - 10f, half * 2f, tall), new Color(0f, 0f, 0f, 0.58f * a));
-            Color rule = new Color(Gold.r, Gold.g, Gold.b, 0.9f * a);
-            UIKit.Rect(new Rect(w * 0.5f - half * 0.8f, y - 10f, half * 1.6f, 2f), rule);
-            UIKit.Rect(new Rect(w * 0.5f - half * 0.8f, y + tall - 12f, half * 1.6f, 2f), rule);
+            CrystalUi.Panel(new Rect(w * 0.5f - half, y - 10f, half * 2f, tall), Gold, a, 0.6f);
             UIKit.Text(new Rect(w * 0.5f - half, y - 4f, half * 2f, 40f), _title, 34, new Color(Gold.r, Gold.g, Gold.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(w * 0.5f - half, y + 34f, half * 2f, 24f), _name, 18, new Color(1f, 0.93f, 0.86f, 0.92f * a), TextAnchor.MiddleCenter, FontStyle.Bold);
             if (_hint.Length > 0)

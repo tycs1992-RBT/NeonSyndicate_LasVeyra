@@ -143,7 +143,7 @@ namespace NeonSyndicate
                 _rewardPaid = true;
                 if (Game.Economy != null) Game.Economy.Earn(AllFoundCash, "Every place in the wilds found");
                 if (Game.Skills != null) Game.Skills.Grant(1);
-                if (Game.Hud != null) Game.Hud.Notify("You have walked every corner of the wilds: $" + AllFoundCash + " and a skill point", 6f);
+                if (Game.Hud != null) Game.Hud.Notify("You have walked every corner of the wilds: " + MathUtil.Money(AllFoundCash) + " and a skill point", 6f);
             }
         }
 

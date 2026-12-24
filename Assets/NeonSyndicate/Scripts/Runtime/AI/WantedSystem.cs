@@ -376,11 +376,11 @@ namespace NeonSyndicate
             {
                 "Warden dispatch: investigate a witnessed disturbance in " + where + ".",
                 "Warden dispatch: focus discharge reported in " + where + ". Intervene with care. Keep bystanders clear.",
-                "Warden dispatch: bounded squad, suspect in " + where + " requires a crystal response. Keep the passage open.",
+                "Warden dispatch: bounded squad, the hunted in " + where + " requires a crystal response. Keep the passage open.",
                 "Warden dispatch: ward sentinel authorized around " + where + ".",
                 "Warden dispatch: serious incident. Contain the last known area in " + where + "."
             };
-            Game.Hud.Subtitle("Police Scanner", lines[Mathf.Clamp(stars - 1, 0, 4)], 4.5f);
+            Game.Hud.Subtitle("Warden Horn", lines[Mathf.Clamp(stars - 1, 0, 4)], 4.5f);
         }
 
         private bool PoliceWitness(Vector3 pos, CrimeType type)
@@ -473,7 +473,7 @@ namespace NeonSyndicate
                 }
                 // A call that was queued before a creature encounter must respect the same noise exemption.
                 if (IsCreatureFight(c.Crime, c.Where, null)) continue;
-                if (Game.Hud != null) Game.Hud.Notify(c.Anonymous ? "Someone reported the noise to the wardens." : "A witness called the police.", 3f);
+                if (Game.Hud != null) Game.Hud.Notify(c.Anonymous ? "Someone reported the noise to the wardens." : "A witness rang the warden bell.", 3f);
                 Commit(c.Crime, c.Where);
             }
             _shownStars = Logic.Stars;

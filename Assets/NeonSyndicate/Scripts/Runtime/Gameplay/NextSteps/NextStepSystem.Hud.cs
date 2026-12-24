@@ -98,8 +98,7 @@ namespace NeonSyndicate
             float a = Ease(_cardAge, NewPlayerGateRules.CardSeconds) * seen;
             Rect r = new Rect(w - 40f - CardWide + (1f - Mathf.Clamp01(_cardAge / 0.25f)) * 40f, CalmHud.CardTop(h), CardWide, CardTall);
             float x = r.x + 18f, wide = r.width - 28f;
-            UIKit.Rect(r, See(Night, 0.84f * a));
-            UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), See(Violet, a));
+            CrystalUi.Plate(r, See(Night, 0.76f * a), See(Violet, a));
             UIKit.Text(new Rect(x, r.y + 8f, wide, 20f), _card.Head, 15, See(Pale, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, r.y + 26f, wide, 30f), _card.Title, 23, See(Color.white, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, r.y + 58f, wide, 40f), _card.Text, 16, See(Soft, a), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
@@ -121,8 +120,7 @@ namespace NeonSyndicate
             float a = Ease(_cityAge, CitySeconds) * seen;
             Rect r = new Rect(w - 40f - CardWide + (1f - Mathf.Clamp01(_cityAge / 0.25f)) * 40f, h * 0.29f, CardWide, 106f + Mathf.Max(1, rows) * CityRow);
             float x = r.x + 20f, wide = r.width - 32f, y = r.y + 72f;
-            UIKit.Rect(r, See(Night, 0.86f * a));
-            UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), See(UIKit.Gold, a));
+            CrystalUi.Plate(r, See(Night, 0.8f * a), See(UIKit.Gold, a));
             UIKit.Text(new Rect(x, r.y + 10f, wide, 32f), "THE CITY IS YOURS", 25, See(UIKit.Gold, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, r.y + 42f, wide, 24f), "The story is told, and all of it stays open:", 16, See(Soft, 0.85f * a), TextAnchor.UpperLeft);
             for (int i = 0; i < rows; i++, y += CityRow)

@@ -267,6 +267,7 @@ namespace NeonSyndicate
             {
                 if (UnityEngine.Random.value < 0.5f) DropRolled(LootSource.Elite, at + n.transform.right * 1.2f, -1);
                 if (Game.Hud != null) Game.Hud.Banner("CHAMPION DEFEATED", n.DisplayName, GearSystem.RarityColor(Rarity.Epic), 3.5f);
+                PowerFacets.RollStone(FacetRules.ChampionStone, at);
             }
             GiveCores(src, Element.None);
         }
@@ -299,6 +300,7 @@ namespace NeonSyndicate
                 SpawnDrop(g, at, true);
             }
             GiveCores(LootSource.Boss, sp.Resists);
+            PowerFacets.RollStone(FacetRules.BossStone, at);
         }
 
         // ------------------------------------------------------------------ champions

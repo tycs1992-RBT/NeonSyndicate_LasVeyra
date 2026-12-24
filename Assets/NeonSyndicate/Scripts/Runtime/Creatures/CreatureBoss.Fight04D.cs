@@ -609,8 +609,7 @@ namespace NeonSyndicate
                 float end = _move == BossMove04D.ForemanOrb && _beat == Beat04D.Active ? OrbRuptureAt04D : _beatUntil;
                 float k = Mathf.Clamp01((now - _beatStart) / Mathf.Max(0.05f, end - _beatStart));
                 UIKit.Text(new Rect(cx - 520f, by - 30f, 1040f, 28f), BossProfiles04D.MoveLabel(_move), 20, TellColor04D, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Rect(new Rect(cx - 200f, by, 400f, 6f), new Color(0f, 0f, 0f, 0.6f));
-                UIKit.Rect(new Rect(cx - 200f, by, 400f * k, 6f), TellColor04D);
+                CrystalUi.Bar(new Rect(cx - 200f, by - 1f, 400f, 8f), k, TellColor04D, 0.65f);
                 Vector2 g;
                 // The "!!" is for danger only (a lane shift is not an attack).
                 if (_move != BossMove04D.DjinnRelocate && ToGui04D(cam, Npc.HeadPosition + Vector3.up * 0.8f, w, h, out g))
@@ -623,8 +622,8 @@ namespace NeonSyndicate
             {
                 float k = Mathf.Clamp01((_recUntil - now) / Mathf.Max(0.05f, _recUntil - _recStart));
                 UIKit.Text(new Rect(cx - 520f, by - 30f, 1040f, 28f), _profile.WindowLabel, 20, WindowColor04D, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Rect(new Rect(cx - 200f, by, 400f, 6f), new Color(0f, 0f, 0f, 0.6f));
-                UIKit.Rect(new Rect(cx - 200f * k, by, 400f * k, 6f), WindowColor04D);
+                CrystalUi.Bar(new Rect(cx - 200f, by - 1f, 400f, 8f), 0f, WindowColor04D, 0.65f);
+                CrystalUi.Fill(new Rect(cx - 200f * k, by - 1f, 400f * k, 8f), 1f, WindowColor04D);
                 Vector2 g;
                 if (ToGui04D(cam, Npc.ChestPosition, w, h, out g))
                 {

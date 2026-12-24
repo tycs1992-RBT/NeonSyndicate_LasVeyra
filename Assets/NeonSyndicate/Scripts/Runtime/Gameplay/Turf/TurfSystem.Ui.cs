@@ -67,8 +67,7 @@ namespace NeonSyndicate
             float a = Mathf.Clamp01(_cardFor * 1.5f);
             // Beside the minimap, where the HUD keeps a free place.
             Rect r = CalmHud.Land(new Rect(384f, HudLayout04E.MinimapTop(H) - 62f, 266f, 54f));
-            UIKit.Rect(r, new Color(0.02f, 0.03f, 0.05f, 0.7f * a));
-            UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), new Color(_cardColor.r, _cardColor.g, _cardColor.b, a));
+            CrystalUi.Plate(r, new Color(0.02f, 0.03f, 0.05f, 0.7f * a), new Color(_cardColor.r, _cardColor.g, _cardColor.b, a));
             UIKit.Text(new Rect(r.x + 14f, r.y + 4f, r.width - 20f, 26f), _cardTitle, _cardTitle.Length > 20 ? 16 : 19, new Color(_cardColor.r, _cardColor.g, _cardColor.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 14f, r.y + 28f, r.width - 20f, 20f), _cardLine, _cardLine.Length > 36 ? 13 : 15, new Color(1f, 1f, 1f, a), TextAnchor.MiddleLeft);
             if (_cardBar) UIKit.Bar(new Rect(r.x + 5f, r.yMax - 4f, r.width - 5f, 4f), Book.State(_cardLand).Strength / 100f, new Color(_cardColor.r, _cardColor.g, _cardColor.b, a), new Color(0f, 0f, 0f, 0.6f * a));

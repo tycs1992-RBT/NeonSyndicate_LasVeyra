@@ -73,7 +73,7 @@ namespace NeonSyndicate
             if (Running || Done) return "";
             string task = ClosedBecause.Task();
             if (task.Length > 0) return task;
-            return Game.Wanted != null && Game.Wanted.Stars > 0 ? "Lose your wanted level first" : "";
+            return Game.Wanted != null && Game.Wanted.Stars > 0 ? "Lose the wardens first" : "";
         }
 
         /// <summary>Shows or hides the mark of the start.</summary>

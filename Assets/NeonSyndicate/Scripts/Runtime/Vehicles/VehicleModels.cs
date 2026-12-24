@@ -586,9 +586,9 @@ namespace NeonSyndicate
                     // Look Revamp: a carved bar and lenses; the two blinking renderers stay the same.
                     bool carved = LookService.Bar(root, barY, barZ);
                     if (!carved) b.Box(SubDark, new Vector3(0f, barY + 0.04f, barZ), new Vector3(1.1f, 0.08f, 0.24f), UVMode.Fixed);
-                    p.LightbarRed = LightCluster(root, "Lightbar Red", new[] { new Vector3(-0.3f, barY + 0.12f, barZ) }, new Vector3(0.46f, 0.1f, 0.2f), Mats.LightOff);
-                    p.LightbarBlue = LightCluster(root, "Lightbar Blue", new[] { new Vector3(0.3f, barY + 0.12f, barZ) }, new Vector3(0.46f, 0.1f, 0.2f), Mats.LightOff);
-                    if (carved) LookService.Lenses(p, barY, barZ);
+                    // Run 3: two lantern crystals stand where the red and the blue light were (the same two renderers, by their old names).
+                    p.LightbarRed = LookWardens.Lanterns(root, "Lightbar Red", new[] { new Vector3(-0.3f, barY + 0.07f, barZ) }, 0.085f, 0.34f, Mats.LanternGoldDim);
+                    p.LightbarBlue = LookWardens.Lanterns(root, "Lightbar Blue", new[] { new Vector3(0.3f, barY + 0.07f, barZ) }, 0.085f, 0.34f, Mats.LanternBlueDim);
                     // Push bar for police.
                     if (d.IsPolice && !LookService.Push(root, d))
                         b.Box(SubDark, new Vector3(0f, d.Clearance + 0.4f, d.Length * 0.5f + 0.12f), new Vector3(d.Width * 0.6f, 0.4f, 0.08f), UVMode.Fixed);

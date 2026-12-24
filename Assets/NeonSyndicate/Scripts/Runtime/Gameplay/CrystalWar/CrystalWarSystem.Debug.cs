@@ -71,6 +71,7 @@ namespace NeonSyndicate
             {
                 EndWaves();
                 if (first) GrantFirstSiphon(v);
+                else BringEcho(v.Family);
                 RefreshViews(true);
                 Log.Info(LogPrefix + "Debug: " + v.Definition.title + " siphon filled" + (first ? " (first)." : "."));
             }

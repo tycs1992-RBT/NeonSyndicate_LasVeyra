@@ -662,7 +662,7 @@ namespace NeonSyndicate
             // Legend.
             float lx = area.x + 16f, ly = area.y + 16f;
             UIKit.Rect(new Rect(lx - 6f, ly - 6f, 340f, 330f), new Color(0f, 0f, 0f, 0.65f));
-            string[] legend = { MapLegend(0), MapLegend(1), MapLegend(2), "", "<color=#ffd24d>Yellow</color>: mission", "<color=#ff8030>G</color> Gun shop   <color=#ff5050>H</color> Hospital", "<color=#50e0ff>R</color> Respray   <color=#ffe060>J</color> Jax Customs", "<color=#60ff80>S</color> Safehouse   <color=#60ff80>$</color> Property", "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Slots", "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rampage   <color=#ff9a40>A</color> Forge", "<color=#60ff80>P</color> Ringing payphone   <color=#60ffb0>+</color> Clinic", "<color=#ffffff>Letters</color>: story contacts" };
+            string[] legend = { MapLegend(0), MapLegend(1), MapLegend(2), "", "<color=#ffd24d>Yellow</color>: mission", "<color=#ff8030>G</color> Focus smith   <color=#ff5050>H</color> Healers", "<color=#50e0ff>R</color> Colour glaze   <color=#ffe060>J</color> Jax Customs", "<color=#60ff80>S</color> Safehouse   <color=#60ff80>V</color> Property", "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Slots", "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rout   <color=#ff9a40>A</color> Forge", "<color=#60ff80>P</color> Ringing payphone   <color=#60ffb0>+</color> Clinic", "<color=#ffffff>Letters</color>: story contacts" };
             foreach (string l in legend)
             {
                 UIKit.Text(new Rect(lx, ly, 330f, 26f), l, 18, Color.white, TextAnchor.UpperLeft);
@@ -892,9 +892,10 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(60f, 30f, W - 120f, 60f), "RESONANCE SHRINE", 44, new Color(0.75f, 0.55f, 1f), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(60f, 82f, W - 120f, 30f), sh != null ? sh.Name : "", 22, Color.white, TextAnchor.UpperLeft);
             if (pr == null) return;
-            string[] tabs = { "LEVEL UP", "GEAR", "TRAVEL", "SKILLS" };
+            string[] tabs = { "LEVEL UP", "GEAR", "TRAVEL", "SKILLS", "FACETS" };
+            float tab = Mathf.Min(210f, (W - 340f) / tabs.Length);
             for (int i = 0; i < tabs.Length; i++)
-                if (UIKit.Button(new Rect(60f + i * 210f, 124f, 200f, 46f), tabs[i], _shrineTab == i, 22)) _shrineTab = i;
+                if (UIKit.Button(new Rect(60f + i * tab, 124f, tab - 10f, 46f), tabs[i], _shrineTab == i, 22)) _shrineTab = i;
             if (UIKit.Button(new Rect(W - 260f, 124f, 200f, 46f), "LEAVE", false, 22)) { Close(); return; }
             UIKit.Text(new Rect(W - 700f, 40f, 640f, 40f), "Lumen  " + pr.Lumen.ToString("N0") + "      Level " + pr.Level, 30, new Color(0.85f, 0.7f, 1f), TextAnchor.UpperRight, FontStyle.Bold);
             Rect body = new Rect(60f, 186f, W - 120f, H - 250f);
@@ -903,6 +904,7 @@ namespace NeonSyndicate
             if (_shrineTab == 1) { GearMenu.Draw(body); return; }
             if (_shrineTab == 2) { DrawTravel(body, pr); return; }
             if (_shrineTab == 3) { SkillsPage.Draw(body, true); return; }
+            if (_shrineTab == 4) { FacetsPage.Draw(body); return; }
             float x = body.x + 40f, y = body.y + 30f;
             UIKit.Text(new Rect(x, y, body.width - 80f, 30f), "Next level costs " + pr.NextLevelCost.ToString("N0") + " Lumen. Each level raises one attribute.", 22, Color.white, TextAnchor.UpperLeft);
             y += 50f;
@@ -986,7 +988,7 @@ namespace NeonSyndicate
                     if (UIKit.Button(new Rect(r.xMax - 220f, y + 10f, 180f, 44f), canSave ? "Save" : "Save (n/a)", false, 20))
                     {
                         if (!matchingBank) Status("Change to this world's save bank before saving. Older saves stay in their own bank.");
-                        else if (!canSave) Status("You can save when you're not on a mission and not wanted.");
+                        else if (!canSave) Status("You can save when you're not on a mission and not hunted.");
                         else
                         {
                             Status(SaveSystem.Save(slot) ? "Game saved to slot " + slot + "." : (SaveSystem.LastError ?? "Saving failed."));
@@ -1099,7 +1101,7 @@ namespace NeonSyndicate
             if (p == null || !p.InVehicle) { Close(); return; }
             Vehicle v = p.CurrentVehicle;
             float x = r.x + 40f, y = r.y + 90f;
-            UIKit.Text(new Rect(x, y, 900f, 34f), v.Def.Name + "   Health " + Mathf.RoundToInt(v.Health / v.Def.Health * 100f) + "%   Top speed " + Mathf.RoundToInt(v.Def.TopSpeedMph * (1f + v.EngineUpgrade * 0.06f)) + " mph", 26, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x, y, 900f, 34f), v.Def.Name + "   Health " + Mathf.RoundToInt(v.Health / v.Def.Health * 100f) + "%   Top speed " + Mathf.RoundToInt(v.Def.TopSpeedMph * (1f + v.EngineUpgrade * 0.06f)), 26, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 36f, 1200f, 30f), "Jax: \"Bring it in clean or bring it in on fire. I fix both.\"", 20, new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperLeft);
             y += 90f;
             if (GarageRow(ref y, x, "Repair and wash", v.Health >= v.Def.Health - 1f && !v.TirePopped[0] && !v.TirePopped[1] && !v.TirePopped[2] && !v.TirePopped[3] ? "Like new" : "", 300)) { v.Repair(); Status("Repaired."); }
@@ -1116,7 +1118,7 @@ namespace NeonSyndicate
             }
             else GarageRow(ref y, x, "Armor plating", "Maxed", 0);
             if (GarageRow(ref y, x, "Bulletproof tires", v.BulletproofTires ? "Fitted" : "", 15000)) { v.BulletproofTires = true; Status("Bulletproof tires fitted."); }
-            if (GarageRow(ref y, x, "Nitro (3 charges, Shift while driving)", v.NitroCharges >= 9 ? "Full" : "", 3000)) { v.NitroCharges += 3; Status("Nitro loaded."); }
+            if (GarageRow(ref y, x, "Nitro (3 charges, Shift while driving)", v.NitroCharges >= 9 ? "Full" : "", 3000)) { v.NitroCharges += 3; Status("Flare charge loaded."); }
             UIKit.Text(new Rect(x, y + 10f, 600f, 30f), "Paint (" + MathUtil.Money(Price(400)) + ")", 24, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 50f;
             for (int i = 0; i < Mats.CarPaints.Length; i++)
@@ -1238,11 +1240,11 @@ namespace NeonSyndicate
                 UIKit.Text(reel, sym, sym.Length > 2 ? 52 : 120, c, TextAnchor.MiddleCenter, FontStyle.Bold, false);
             }
             UIKit.Text(new Rect(r.x, r.y + 420f, r.width, 50f), _slotResult, 36, UIKit.Gold, TextAnchor.UpperCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x, r.y + 480f, r.width, 40f), "Cash " + MathUtil.Money(Game.Economy.Money) + "     Bet " + MathUtil.Money(_slotBet), 26, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x, r.y + 480f, r.width, 40f), "Coin " + MathUtil.Money(Game.Economy.Money) + "     Bet " + MathUtil.Money(_slotBet), 26, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
             if (_spinTime <= 0f)
             {
-                if (UIKit.Button(new Rect(r.x + 120f, r.y + 540f, 180f, 60f), "Bet $100", _slotBet == 100, 22)) _slotBet = 100;
-                if (UIKit.Button(new Rect(r.x + 320f, r.y + 540f, 180f, 60f), "Bet $500", _slotBet == 500, 22)) _slotBet = 500;
+                if (UIKit.Button(new Rect(r.x + 120f, r.y + 540f, 180f, 60f), "Bet 100 vey", _slotBet == 100, 22)) _slotBet = 100;
+                if (UIKit.Button(new Rect(r.x + 320f, r.y + 540f, 180f, 60f), "Bet 500 vey", _slotBet == 500, 22)) _slotBet = 500;
                 if (UIKit.Button(new Rect(r.x + 520f, r.y + 540f, 200f, 60f), "SPIN", true, 28))
                 {
                     if (Game.Economy.Spend(_slotBet, "Slots"))
@@ -1299,8 +1301,7 @@ namespace NeonSyndicate
             }
             float cardH = _choiceFit.CardHeight;
             Rect r = new Rect(W * 0.5f - ChoiceCardLayout04E.Width * 0.5f, (H - cardH) * 0.5f, ChoiceCardLayout04E.Width, cardH);
-            UIKit.Rect(r, UIKit.Panel);
-            UIKit.Frame(r, UIKit.Cyan, 3f);
+            CrystalUi.Plate(r, UIKit.Panel, UIKit.Cyan);
             UIKit.Text(new Rect(r.x, r.y + 30f, r.width, 60f), _choiceTitle, 48, UIKit.Cyan, TextAnchor.UpperCenter, FontStyle.Bold);
             Rect area = new Rect(r.x + ChoiceCardLayout04E.SidePad, r.y + ChoiceCardLayout04E.TitleBlock, ChoiceCardLayout04E.TextWidth, _choiceFit.AreaHeight);
             if (_choiceFit.Scroll)
@@ -1372,17 +1373,17 @@ namespace NeonSyndicate
                 {
                     if (UIKit.Button(new Rect(x, y, 300f, 50f), "Full health + armor", false, 20)) ch.Run("TOUGHSKIN");
                     if (UIKit.Button(new Rect(x + 320f, y, 300f, 50f), "All weapons + ammo", false, 20)) ch.Run("ARSENAL");
-                    if (UIKit.Button(new Rect(x + 640f, y, 300f, 50f), "+$250,000", false, 20)) ch.Run("CASHFLOW");
+                    if (UIKit.Button(new Rect(x + 640f, y, 300f, 50f), "+250,000 vey", false, 20)) ch.Run("CASHFLOW");
                     y += 64f;
                     if (UIKit.Button(new Rect(x, y, 300f, 50f), "God mode: " + (Game.Root.GodMode ? "ON" : "OFF"), Game.Root.GodMode, 20)) ch.Run("UNDYING");
                     if (UIKit.Button(new Rect(x + 320f, y, 300f, 50f), "Unlock all powers", false, 20)) ch.Run("THIRDEYE");
                     if (UIKit.Button(new Rect(x + 640f, y, 300f, 50f), "Moon jump: " + (PlayerController.MoonJump ? "ON" : "OFF"), PlayerController.MoonJump, 20)) ch.Run("LOWGRAVITY");
                     y += 80f;
-                    UIKit.Text(new Rect(x, y, 300f, 40f), "Wanted level", 24, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+                    UIKit.Text(new Rect(x, y, 300f, 40f), "Warden lanterns", 24, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
                     for (int s = 0; s <= 5; s++)
                         if (UIKit.Button(new Rect(x + 200f + s * 90f, y, 80f, 46f), s.ToString(), Game.Wanted != null && Game.Wanted.Stars == s, 22) && Game.Wanted != null) Game.Wanted.SetStars(s);
                     y += 64f;
-                    if (UIKit.Button(new Rect(x, y, 300f, 50f), "Police ignore me: " + (Game.Wanted != null && Game.Wanted.Suppressed ? "ON" : "OFF"), Game.Wanted != null && Game.Wanted.Suppressed, 20)) ch.Run("LAWLESS");
+                    if (UIKit.Button(new Rect(x, y, 300f, 50f), "Wardens ignore me: " + (Game.Wanted != null && Game.Wanted.Suppressed ? "ON" : "OFF"), Game.Wanted != null && Game.Wanted.Suppressed, 20)) ch.Run("LAWLESS");
                     break;
                 }
                 case 1:

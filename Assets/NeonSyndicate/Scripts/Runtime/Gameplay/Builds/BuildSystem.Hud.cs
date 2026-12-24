@@ -61,8 +61,7 @@ namespace NeonSyndicate
             Vector2 size = UIKit.Measure(text, 16, FontStyle.Bold);
             // In the left column just above the ward panel (HudLayout04E), clear of the companion messages below it.
             Rect r = CalmHud.Down(HudLayout04E.RewardsChip(w, h, size.x));
-            UIKit.Rect(r, new Color(0.03f, 0.03f, 0.05f, 0.65f));
-            UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(1f, 0.8f, 0.35f));
+            CrystalUi.Plate(r, new Color(0.03f, 0.03f, 0.05f, 0.65f), new Color(1f, 0.8f, 0.35f));
             UIKit.Text(new Rect(r.x + 14f, r.y, r.width - 14f, r.height), text, 16, new Color(1f, 0.86f, 0.5f), TextAnchor.MiddleLeft, FontStyle.Bold);
         }
     }

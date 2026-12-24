@@ -3,11 +3,12 @@ using System;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The Strains: lasting variations of one power, infused at the Hearthspire core from a Heartshard echo. All eight
-    /// ids are reserved (saves remember them, never rename one) and all eight act. A Strain acts only while it sits in one
-    /// of the Resonator's sockets: Chainflare, Overclock and Event Horizon on a Resonance Burst on their own family's mark,
-    /// the other five when their power is used (StrainMoreRules holds their numbers).
-    /// Every number here is engine-free and tested offline.
+    /// The Strains: lasting crystals of one family that change how a power or a move works. Sixteen of them, four for each
+    /// family (saves remember the ids, never rename one), and all of them act. A Strain acts only while it sits in one of
+    /// the Resonator's sockets. The first eight are the echoes of the eight keeps: Chainflare, Overclock and Event Horizon
+    /// answer a mark of their own family that is set off (by whatever set it off), the other five their power
+    /// (StrainMoreRules). The second eight answer the battle itself: a parry, a swap, a launcher and so on
+    /// (StrainBattleRules). Every number here is engine-free and tested offline.
     /// </summary>
     public static class StrainRules
     {
@@ -22,9 +23,27 @@ namespace NeonSyndicate
         public const string TwinRoc = "twin_roc";
         public const string Afterimage = "afterimage";
         public const string Tidemend = "tidemend";
+        public const string CinderRing = "cinder_ring";
+        public const string Crosscurrent = "crosscurrent";
+        public const string Fallstone = "fallstone";
+        public const string GlassTwin = "glass_twin";
+        public const string Kilnburst = "kilnburst";
+        public const string Splitbolt = "splitbolt";
+        public const string ThirdToll = "third_toll";
+        public const string Kinlight = "kinlight";
 
-        /// <summary>Every reserved Strain id, in keep order. Never reorder or remove one: saves store these ids.</summary>
-        public static readonly string[] All = { Chainflare, Overclock, EventHorizon, Mirrorskin, Flarequartz, TwinRoc, Afterimage, Tidemend };
+        /// <summary>How many Strains are the echoes of the eight keeps; the ones behind them answer the battle.</summary>
+        public const int KeepStrains = 8;
+
+        /// <summary>
+        /// Every Strain id: the keeps' eight in keep order, then the eight of the battle. Never reorder or remove one
+        /// (saves store these ids), only add at the end.
+        /// </summary>
+        public static readonly string[] All =
+        {
+            Chainflare, Overclock, EventHorizon, Mirrorskin, Flarequartz, TwinRoc, Afterimage, Tidemend,
+            CinderRing, Crosscurrent, Fallstone, GlassTwin, Kilnburst, Splitbolt, ThirdToll, Kinlight
+        };
 
         // ------------------------------------------------------------------ Chainflare (Ember)
 
@@ -53,13 +72,22 @@ namespace NeonSyndicate
         public const float HorizonThrowUp = 6f;
         /// <summary>The closing throw hurts each caught enemy by this share of the burst hit.</summary>
         public const float HorizonThrowShare = 0.35f;
+        /// <summary>The burst hit it counts with when no gun is in hand (a gauntlet, a power or the pet set the mark off).</summary>
+        public const float HorizonHandHit = 150f;
+
+        /// <summary>The hit Event Horizon counts with: that of the hands, or of the gun in hand when that one is bigger.</summary>
+        public static float HorizonHit(float gunBurst, float powerScale)
+        {
+            float hands = HorizonHandHit * Math.Max(1f, float.IsNaN(powerScale) ? 1f : powerScale);
+            return float.IsNaN(gunBurst) ? hands : Math.Max(hands, gunBurst);
+        }
 
         public static bool IsKnown(string id)
         {
             return Array.IndexOf(All, id) >= 0;
         }
 
-        /// <summary>True for every Strain that acts in the game: all eight.</summary>
+        /// <summary>True for every Strain that acts in the game: all of them.</summary>
         public static bool Implemented(string id)
         {
             return IsKnown(id);
@@ -69,9 +97,9 @@ namespace NeonSyndicate
         {
             switch (id)
             {
-                case Chainflare: case Flarequartz: return WarFamily.Ember;
-                case Overclock: case TwinRoc: return WarFamily.Storm;
-                case EventHorizon: case Afterimage: return WarFamily.Void;
+                case Chainflare: case Flarequartz: case CinderRing: case Kilnburst: return WarFamily.Ember;
+                case Overclock: case TwinRoc: case Crosscurrent: case Splitbolt: return WarFamily.Storm;
+                case EventHorizon: case Afterimage: case Fallstone: case ThirdToll: return WarFamily.Void;
                 default: return WarFamily.Glass;
             }
         }
@@ -88,7 +116,7 @@ namespace NeonSyndicate
                 case TwinRoc: return "Twin Roc";
                 case Afterimage: return "Afterimage";
                 case Tidemend: return "Tidemend";
-                default: return "Unknown Strain";
+                default: return StrainBattleRules.Answers(id) ? StrainBattleRules.Of(id).Name : "Unknown Strain";
             }
         }
 
@@ -97,19 +125,22 @@ namespace NeonSyndicate
         {
             switch (id)
             {
-                case Chainflare: return "A burst on a Kindled target throws Kindled onto the two nearest enemies.";
-                case Overclock: return "A burst on a Stormlit target refunds 30 percent of the crystal bar.";
-                case EventHorizon: return "A burst on an Unmoored target becomes a three second singularity that drags enemies in, then throws them.";
+                case Chainflare: return "Set off a Kindled mark and the fire leaps to the two nearest enemies.";
+                case Overclock: return "Set off a Stormlit mark and 30 percent of your crystal bar comes back.";
+                case EventHorizon: return "Set off an Unmoored mark and a hole opens for three seconds. It drags enemies in, then throws them.";
                 case Mirrorskin: return "Glassbound enemies pass 20 percent of the damage they take to allies within 6 m.";
                 case Flarequartz: return "Hits the ward absorbs answer with a burning shard that leaves Kindled.";
                 case TwinRoc: return "A second strike on the nearest marked target.";
                 case Afterimage: return "A decoy that draws fire, then bursts and leaves Unmoored.";
                 case Tidemend: return "Also heals the active Bond and leaves Glassbound within 8 m.";
-                default: return "";
+                default: return StrainBattleRules.Answers(id) ? StrainBattleRules.Of(id).Says : "";
             }
         }
 
-        /// <summary>A socketed burst Strain fires on a burst whose mark belongs to its own family (the others wait for their power).</summary>
+        /// <summary>
+        /// A socketed burst Strain fires when a mark of its own family is set off, whatever set it off: a gauntlet hit, the
+        /// off hand, a swap, a power or the pet (the other Strains wait for their power or their move).
+        /// </summary>
         public static bool Triggers(string id, WarFamily markFamily)
         {
             return StrainMoreRules.OnBurst(id) && FamilyOf(id) == markFamily;

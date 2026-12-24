@@ -165,8 +165,7 @@ namespace NeonSyndicate
             UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.6f));
             float pw = Mathf.Min(1640f, W - 60f);
             Rect panel = new Rect((W - pw) * 0.5f, 46f, pw, H - 92f);
-            UIKit.Rect(panel, UIKit.Panel);
-            UIKit.Frame(panel, new Color(1f, 0.6f, 0.2f, 0.55f), 2f);
+            CrystalUi.Plate(panel, UIKit.Panel, new Color(1f, 0.6f, 0.2f, 0.55f));
             if (c == null)
             {
                 UIKit.Text(new Rect(panel.x + 30f, panel.y + 30f, panel.width - 60f, 40f), "The Forge is not available.", 26, Color.white, TextAnchor.UpperLeft);
@@ -486,7 +485,7 @@ namespace NeonSyndicate
             ry += 76f;
             int price = c.SalvagePrice(sel.Id);
             float bonus = SkillMods.SalvageBonus + FactionRules.SalvageRankBonus(c.ForgeRank);
-            UIKit.Text(new Rect(rx, ry, rw, 50f), "Dante pays " + MathUtil.Money(price) + " each" + (bonus > 0.001f ? " (" + ProgressionUI.Pct(bonus) + " over the base " + MathUtil.Money(sel.Value) + ")" : "") + ". Every $500 sold earns a little Forgewrights reputation.", 17, new Color(0.85f, 0.95f, 0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(rx, ry, rw, 50f), "Dante pays " + MathUtil.Money(price) + " each" + (bonus > 0.001f ? " (" + ProgressionUI.Pct(bonus) + " over the base " + MathUtil.Money(sel.Value) + ")" : "") + ". Every 500 vey sold earns a little Forgewrights reputation.", 17, new Color(0.85f, 0.95f, 0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             float by2 = right.yMax - 70f;
             float bw = Mathf.Min(220f, (rw - 20f) / 3f);
             if (UIKit.Button(new Rect(rx, by2, bw, 56f), "Sell 1", false, 20)) Sell(c, sel.Id, 1);

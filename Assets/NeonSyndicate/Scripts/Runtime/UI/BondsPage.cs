@@ -243,7 +243,7 @@ namespace NeonSyndicate
                 case CombatAssistKind.Disruption:
                     return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a " + BondRules.DisruptSeconds(false, false, c.Rank, c.Specialization).ToString("0.0") + " s stagger that stops shots (elites shorter, bosses only lose balance).";
                 default:
-                    return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a " + BondSystem.HeartMark(c) + " mark: your next ranged hit sets off a Resonance Burst.";
+                    return Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization)) + " damage and a " + BondSystem.HeartMark(c) + " mark: set it off with your off hand, a swap or a power.";
             }
         }
 

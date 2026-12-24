@@ -56,7 +56,7 @@ namespace NeonSyndicate
                 _incidentSpent04F = 0;
                 _spawnTimer = Mathf.Max(PoliceResponseRules.InitialDelay(Settings.Difficulty), _quietUntil04F - Time.time);
                 if (!StoryPursuit04F && Game.Hud != null)
-                    Game.Hud.Subtitle("Crystal Wardens", "Put your gun away and stand still to give up, or get out of sight and leave the area.", 6f);
+                    Game.Hud.Subtitle("Crystal Wardens", "Lower your hands and stand still to give up, or get out of sight and leave the area.", 6f);
             }
             if (!StoryPursuit04F && Time.time - _incidentStart04F >= CityCombatRules04F.IncidentSeconds)
             {
@@ -481,7 +481,7 @@ namespace NeonSyndicate
                     Officers.Add(o);
                 }
             }
-            if (Game.Hud != null) Game.Hud.Subtitle("Police Scanner", "Roadblock in position on " + (string.IsNullOrEmpty(edge.Name) ? "the road ahead" : edge.Name) + ".", 3f);
+            if (Game.Hud != null) Game.Hud.Subtitle("Warden Horn", "The road is barred on " + (string.IsNullOrEmpty(edge.Name) ? "the road ahead" : edge.Name) + ".", 3f);
         }
 
         // ------------------------------------------------------------------ sightings and arrests

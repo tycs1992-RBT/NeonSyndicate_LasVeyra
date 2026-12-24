@@ -68,7 +68,7 @@ namespace NeonSyndicate
             if (stars > 0) return "Lose the wardens first. They would follow you in.";
             if (othersInside) return "Somebody is still sitting in it.";
             if (speed > 2.5f) return "Stop first.";
-            if (!alreadyKept && kept >= Places) return "Your garage is full (" + Places + " rides). Sell one on the phone: My rides.";
+            if (!alreadyKept && kept >= Places) return "Your ride hall is full (" + Places + " rides). Sell one on the slate: My rides.";
             return "";
         }
 

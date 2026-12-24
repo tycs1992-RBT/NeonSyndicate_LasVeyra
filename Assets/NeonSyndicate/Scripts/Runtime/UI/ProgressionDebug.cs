@@ -36,7 +36,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(x, y, bw, bh), "+20 of every material", false, 18) && Game.Materials != null)
                 foreach (MaterialDef m in MaterialDb.All) Game.Materials.Add(m.Id, 20, false);
             if (UIKit.Button(new Rect(x + bw + gap, y, bw, bh), "Know every recipe", false, 18) && forge != null) forge.GrantAll();
-            if (UIKit.Button(new Rect(x + (bw + gap) * 2f, y, bw, bh), "+$20,000", false, 18) && Game.Economy != null) Game.Economy.Earn(20000, "Cheat");
+            if (UIKit.Button(new Rect(x + (bw + gap) * 2f, y, bw, bh), "+20,000 vey", false, 18) && Game.Economy != null) Game.Economy.Earn(20000, "Cheat");
             y += bh + 12f;
             if (UIKit.Button(new Rect(x, y, bw, bh), "Open Dante's forge", false, 18)) OpenForge(ForgeStation.Forgewright, "DANTE ROOK'S FORGE");
             if (UIKit.Button(new Rect(x + bw + gap, y, bw, bh), "Open the outpost forge", false, 18)) OpenForge(ForgeStation.Outpost, "FROST WARDENS' FORGE");

@@ -127,7 +127,7 @@ namespace NeonSyndicate
         /// <summary>Play mode check: sends the next real message now, or a test message when nothing is new.</summary>
         public static string DebugMessage()
         {
-            if (_it == null || Game.Garage == null || Game.Atmo == null) return "No phone.";
+            if (_it == null || Game.Garage == null || Game.Atmo == null) return "No slate.";
             _it._hello = 0f;
             _it._stepAt = -999f;
             PhoneNote n = _it.Next(Game.Garage.Data.Notes) ?? Note("Luma", "Test message, Dad.");

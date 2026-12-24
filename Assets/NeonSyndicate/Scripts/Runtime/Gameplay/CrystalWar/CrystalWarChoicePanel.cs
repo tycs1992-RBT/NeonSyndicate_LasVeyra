@@ -111,8 +111,7 @@ namespace NeonSyndicate
             Color glow = KeepLook.Glow(_view.Family);
             float pw = Mathf.Min(1240f, W - 60f), ph = Mathf.Min(660f, H - 60f);
             Rect panel = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
-            UIKit.Rect(panel, UIKit.Panel);
-            UIKit.Frame(panel, new Color(glow.r, glow.g, glow.b, 0.7f), 2f);
+            CrystalUi.Plate(panel, UIKit.Panel, new Color(glow.r, glow.g, glow.b, 0.7f));
             FactionDef owner = FactionDb.Get(d.faction);
             FactionDef rival = owner != null && !string.IsNullOrEmpty(owner.Rival) ? FactionDb.Get(owner.Rival) : null;
             string ownerName = owner != null ? owner.Name : d.faction;

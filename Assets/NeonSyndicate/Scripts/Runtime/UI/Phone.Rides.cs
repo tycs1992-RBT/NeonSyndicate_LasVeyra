@@ -10,20 +10,20 @@ namespace NeonSyndicate
         private void RideRows()
         {
             PersonalGarage g = Game.Garage;
-            if (g == null) { AddRow("No garage", "It is not ready yet.", null); return; }
+            if (g == null) { AddRow("No ride hall", "It is not ready yet.", null); return; }
             Vehicle on = GarageDoors.RideOnPad();
             if (on != null) AddRow("Put the " + on.Def.Name + " away", "It stands on the blue ring.", () => StoreFromPad(on));
             ChassisRecord bike = g.Personal;
             if (bike != null)
             {
                 Vehicle body = g.PersonalBody;
-                AddRow("My own bike", (bike.Wrecked ? "burnt out, " : "") + (body != null ? "stands " + Meters(body.transform.position) + " away" : "in the garage") + ". Bring it here.", BringBike);
+                AddRow("My own bike", (bike.Wrecked ? "burnt out, " : "") + (body != null ? "stands " + Meters(body.transform.position) + " away" : "in the ride hall") + ". Bring it here.", BringBike);
             }
             foreach (RideRecord r in g.Rides)
             {
                 RideRecord ride = r;
                 Vehicle body = g.RideBody(ride.Uid);
-                AddRow(ride.Model, RideRules.StateWord(ride) + ", " + (body != null ? "stands " + Meters(body.transform.position) + " away" : "in the garage"), () =>
+                AddRow(ride.Model, RideRules.StateWord(ride) + ", " + (body != null ? "stands " + Meters(body.transform.position) + " away" : "in the ride hall"), () =>
                 {
                     _rideUid = ride.Uid;
                     GoPage(App.Ride);
@@ -32,8 +32,8 @@ namespace NeonSyndicate
             Vector3 door;
             string name;
             if (GarageDoors.Nearest(Game.PlayerPosition, out door, out name))
-                AddRow("Show the nearest garage", name + ", " + Meters(door) + ". Drive onto the blue ring to keep a ride.", () => ShowOnMap(door, name));
-            else if (g.Rides.Count == 0) AddRow("No rides yet", "Drive a car or bike onto the blue ring of a garage.", null);
+                AddRow("Show the nearest ride hall", name + ", " + Meters(door) + ". Drive onto the blue ring to keep a ride.", () => ShowOnMap(door, name));
+            else if (g.Rides.Count == 0) AddRow("No rides yet", "Bring a ride onto the blue ring of a ride hall.", null);
             if (g.Data.BestTrick > 0) AddRow("Best bike jump: " + g.Data.BestTrick, g.Data.BestTrickName, null);
         }
 
@@ -51,11 +51,11 @@ namespace NeonSyndicate
             VehicleDef def = PersonalGarage.ModelOf(r);
             if (def == null) { AddRow("It is gone", "Go back to the list.", PageBack); return; }
             Vehicle body = g.RideBody(r.Uid);
-            AddRow("Bring it here", "A courier parks it 20 to 40 m away.", () =>
+            AddRow("Bring it here", "A runner leaves it 20 to 40 m away.", () =>
             {
                 string line;
                 g.BringRide(_rideUid, out line);
-                Say("Courier", line);
+                Say("Runner", line);
             });
             int repair = RideRules.RepairPrice(r, def.Price);
             if (repair > 0)

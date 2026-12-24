@@ -8,7 +8,7 @@ namespace NeonSyndicate
     /// Look Revamp: the body of one arm weapon, hung on the bones it belongs to. It only knows how to look at a given growth;
     /// LookArms decides when. Without the new look the same shapes wear plain materials, so the weapon can still be seen.
     /// </summary>
-    public sealed class LookArmShape
+    public sealed partial class LookArmShape
     {
         private static readonly Dictionary<string, Material> Skins = new Dictionary<string, Material>(StringComparer.Ordinal);
 
@@ -28,20 +28,28 @@ namespace NeonSyndicate
 
         /// <summary>Builds the weapon on a forearm, a hand and a stand. Scale is the scale of the body.</summary>
         public LookArmShape(ArmKind kind, Transform forearm, Transform hand, Transform stand, float scale, bool mirror)
+            : this(kind, LookArmRules.Pieces(kind), forearm, hand, stand, null, scale, mirror) { }
+
+        /// <summary>
+        /// Builds any list of pieces (mastery clusters, a core) on an arm, to be worn on top of a form. The upper arm may be
+        /// null: its pieces are left out then.
+        /// </summary>
+        public LookArmShape(ArmKind kind, ArmPiece[] pieces, Transform forearm, Transform hand, Transform stand, Transform upperArm, float scale, bool mirror)
         {
             Kind = kind;
-            _pieces = LookArmRules.Pieces(kind);
+            _pieces = pieces ?? new ArmPiece[0];
             _parts = new Transform[_pieces.Length];
             _scale = scale / LookArmRules.MadeFor;
             _mirror = mirror;
             for (int i = 0; i < _pieces.Length; i++)
             {
                 ArmPiece p = _pieces[i];
-                Transform on = p.Bone == ArmBone.Forearm ? forearm : p.Bone == ArmBone.Hand ? hand : stand;
+                Transform on = p.Bone == ArmBone.Forearm ? forearm : p.Bone == ArmBone.Hand ? hand : p.Bone == ArmBone.UpperArm ? upperArm : stand;
                 if (on == null) continue;
-                GameObject go = Hang(p.Part, on, kind != ArmKind.Glass);
+                GameObject go = Hang(p.Part, on, (int)kind % 4 != (int)ArmKind.Glass);
                 if (go == null) continue;
                 go.transform.localPosition = new Vector3(mirror && p.Bone != ArmBone.Stand ? -p.At.x : p.At.x, p.At.y, p.At.z) * _scale;
+                if (p.Aim != Vector3.zero) go.transform.localRotation = Aimed(p.Aim, mirror);
                 if (p.Part == "arm_glass_cracks") _cracks = go.GetComponentsInChildren<MeshRenderer>(true);
                 _parts[i] = go.transform;
                 go.SetActive(false);
@@ -134,7 +142,7 @@ namespace NeonSyndicate
                 case "crack": return Mats.Emissive(new Color(0.70f, 0.93f, 1f), 1.5f);
                 case "glass": return Clear(slot, new Color(0.62f, 0.87f, 1f, 0.36f));
                 case "ice": return Clear(slot, new Color(0.66f, 0.89f, 1f, 0.58f));
-                default: return null;
+                default: return LitMore(slot);
             }
         }
 
@@ -150,7 +158,7 @@ namespace NeonSyndicate
                 case "voidlit": return Mats.Emissive(new Color(0.48f, 0.18f, 1f), 1.8f);
                 case "glass":
                 case "ice": return Mats.Glow(new Color(0.40f, 0.70f, 0.90f, 0.30f));
-                default: return Mats.Emissive(new Color(0.80f, 0.93f, 1f), 2.4f);
+                default: return PlainMore(slot) ?? Mats.Emissive(new Color(0.80f, 0.93f, 1f), 2.4f);
             }
         }
 

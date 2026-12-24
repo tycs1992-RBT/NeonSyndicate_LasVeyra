@@ -4,26 +4,29 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The WAR pause tab (Order 36, beside STRONGHOLDS): its registration and the chosen keep's details with a button that
-    /// marks it on the GPS. The page itself (the list of keeps, the Resonator, the Strains) is drawn in
-    /// CrystalWarSystem.WarPage.cs. It only reads the book and sends requests (Socket, Unsocket, InfuseEcho, RaiseCore).
+    /// marks it on the GPS. The page itself (the list of keeps, the Resonator in short) is drawn in
+    /// CrystalWarSystem.WarPage.cs. The core, the sockets and the Strains stand on CRYSTALS (Order 8, CrystalPage).
     /// </summary>
     public sealed partial class CrystalWarSystem
     {
         public const int PageOrder = 36;
 
-        private MenuPage _page;
+        private MenuPage _page, _crystals;
         private string _pageKeep;
 
         private void InitPage()
         {
             _page = new MenuPage { Title = "WAR", Order = PageOrder, Draw = DrawWarPage, Visible = delegate { return Book != null; } };
             MenuPages.Register(_page);
+            _crystals = CrystalPage.Make();
+            MenuPages.Register(_crystals);
         }
 
         private void DisposePage()
         {
             if (_page != null) MenuPages.Pages.Remove(_page);
-            _page = null;
+            if (_crystals != null) MenuPages.Pages.Remove(_crystals);
+            _page = _crystals = null;
         }
 
         private static string FactionName(string id)

@@ -571,8 +571,18 @@ namespace NeonSyndicate
 
         private void SolidLine(Material mat, Vector3 a, Vector3 b, Vector3 right, float offset, float width)
         {
-            AddFlatStrip(mat, a, b, right, offset - width * 0.5f, offset + width * 0.5f, MarkY, 1f);
+            // Run 3: road lines are inlaid stone bands (twice the old paint width). A centre line also carries a thin lit crystal seam.
+            if (mat == Mats.LaneYellow)
+            {
+                AddFlatStrip(Mats.LaneWhite, a, b, right, offset - width * 1.1f, offset + width * 1.1f, MarkY, 1f);
+                AddFlatStrip(mat, a, b, right, offset - width * 0.22f, offset + width * 0.22f, MarkY + SeamLift, 1f);
+                return;
+            }
+            AddFlatStrip(mat, a, b, right, offset - width, offset + width, MarkY, 1f);
         }
+
+        /// <summary>How far a crystal seam stands above its stone band (enough that the two never flicker into each other).</summary>
+        private const float SeamLift = 0.012f;
 
         private void DashedLine(Material mat, Vector3 a, Vector3 b, Vector3 right, float offset, float width, float dash, float gap)
         {
@@ -580,7 +590,13 @@ namespace NeonSyndicate
             Vector3 dir = (b - a) / Mathf.Max(0.001f, len);
             for (float s = gap * 0.5f; s + dash < len; s += dash + gap)
             {
-                AddFlatStrip(mat, a + dir * s, a + dir * (s + dash), right, offset - width * 0.5f, offset + width * 0.5f, MarkY, 1f);
+                // Run 3: set stones in place of painted dashes; the centre line's stones carry a crystal seam.
+                if (mat == Mats.LaneYellow)
+                {
+                    AddFlatStrip(Mats.LaneWhite, a + dir * s, a + dir * (s + dash), right, offset - width * 1.1f, offset + width * 1.1f, MarkY, 1f);
+                    AddFlatStrip(mat, a + dir * (s + 0.25f), a + dir * (s + dash - 0.25f), right, offset - width * 0.22f, offset + width * 0.22f, MarkY + SeamLift, 1f);
+                }
+                else AddFlatStrip(mat, a + dir * s, a + dir * (s + dash), right, offset - width, offset + width, MarkY, 1f);
             }
         }
 

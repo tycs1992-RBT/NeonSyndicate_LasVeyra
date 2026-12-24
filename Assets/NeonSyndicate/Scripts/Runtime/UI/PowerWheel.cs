@@ -40,6 +40,7 @@ namespace NeonSyndicate
         {
             HudOverlays.Register("powerwheel", Draw);
             Abilities.AddMoves();
+            PowerFacets.AddMove();
         }
 
         private static bool CanOpen

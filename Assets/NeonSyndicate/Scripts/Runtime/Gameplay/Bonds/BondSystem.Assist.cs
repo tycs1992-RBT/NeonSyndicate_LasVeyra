@@ -536,7 +536,7 @@ namespace NeonSyndicate
             if (!primary.IsDead && Game.Hud != null && _data.HintsShown < 6)
             {
                 _data.HintsShown++;
-                Game.Hud.CombatText(HeartMark(r) + ": your next gun hit bursts", prof.Accent);
+                Game.Hud.CombatText(HeartMark(r) + ": set it off", prof.Accent);
             }
             Exposure(r, primary);
         }

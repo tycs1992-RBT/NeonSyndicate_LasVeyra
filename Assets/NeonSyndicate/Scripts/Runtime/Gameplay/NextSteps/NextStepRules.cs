@@ -178,7 +178,7 @@ namespace NeonSyndicate
             return t.Length > 0 && t.Length <= MaxTitleLength && Words(t) <= MaxTitleWords ? t : instead;
         }
 
-        /// <summary>The first two parts of a long reward ("$1,500, 200 Lumen, 1 skill point" gives "$1,500, 200 Lumen").</summary>
+        /// <summary>The first two parts of a long reward ("1,500 vey, 200 Lumen, 1 skill point" gives "1,500 vey, 200 Lumen").</summary>
         public static string Cut(string reward)
         {
             string r = (reward ?? "").Trim().TrimEnd('.');
@@ -195,9 +195,9 @@ namespace NeonSyndicate
                 case 0: return "Super Leap and Glide";
                 case 1: return "Flight";
                 case 2: return "street races";
-                case 3: return "payphone jobs";
+                case 3: return "calling stone work";
                 case 4: return "a new crystal power";
-                case 5: return "rampages";
+                case 5: return "routs";
                 default: return "";
             }
         }

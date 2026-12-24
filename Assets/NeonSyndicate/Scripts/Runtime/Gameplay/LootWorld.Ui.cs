@@ -32,9 +32,8 @@ namespace NeonSyndicate
             float bw = 420f;
             float bh = satchel && chest ? 70f : 44f;
             Rect r = new Rect(w * 0.5f - bw * 0.5f, Mathf.Max(118f, Game.Events != null ? Game.Events.HudBottom + 4f : 0f), bw, bh);
-            UIKit.Rect(r, new Color(0.02f, 0.03f, 0.06f, 0.62f));
             Color c = chest ? KindColor(kind) : new Color(1f, 0.82f, 0.35f);
-            UIKit.Frame(r, new Color(c.r, c.g, c.b, 0.7f), 1.5f);
+            CrystalUi.Panel(r, new Color(c.r, c.g, c.b), 0.85f, 0.58f);
             float y = r.y + 8f;
             if (chest)
             {
@@ -130,7 +129,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(x + 680f, y, 330f, 44f), "Mark 10 satchels found", false, 17))
             {
                 MarkCachesFound(10);
-                _debugStatus = CachesFound + " satchels found. Call the Collector on the phone.";
+                _debugStatus = CachesFound + " satchels found. Call the Collector on the slate.";
             }
             y += 54f;
             if (UIKit.Button(new Rect(x, y, 330f, 44f), "Post a new bounty board", false, 17))

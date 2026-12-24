@@ -125,7 +125,7 @@ namespace NeonSyndicate
                 if (UIKit.Button(new Rect(x + i * (bw + gap), y, bw, bh), "Give a " + MarkFusionRules.FamilyName(Order[i]) + " gun", false, 17)) DebugGive(Order[i]);
             y += bh + 18f;
             UIKit.Text(new Rect(x, y, r.width - 20f, 90f),
-                "In play: mark with a power (B, or LB + RT), then shoot with a gun of another element. Shares of the burst hit: "
+                "In play: leave a mark, then set it off with another element (off hand, swap, power, pet or gun). Shares of the burst hit: "
                 + "Plasma Arc 25 + 60 percent on three, Shatterburst 60 + 45, Cinder Vortex 55 + 55, Railpull 65 + 65, Flash Freeze 25 + 35, Crystal Prison 200 + 55. Bosses take 60 percent of a share and nothing else.",
                 16, new Color(0.78f, 0.78f, 0.8f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }

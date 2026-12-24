@@ -117,7 +117,7 @@ namespace NeonSyndicate
             // The card greets on arrival and then makes room. It stays only while a raid runs, never during a night attack.
             if(_hintSite!=view){_hintSite=view;_hintUntil=Time.time+14f;}
             if(HearthSystem.HoldsWarClock || (Book.ActiveRaid!=view.Definition.id && Time.time>_hintUntil))return;
-            Rect box=CalmHud.Site(new Rect(w-438f,h-337f,408f,124f));UIKit.Rect(box,UIKit.Panel);
+            Rect box=CalmHud.Site(new Rect(w-438f,h-337f,408f,124f));CrystalUi.Panel(box,CrystalUi.Pale,1f,0.8f);
             UIKit.Text(new Rect(box.x+12f,box.y+6f,384f,28f),view.Definition.title.ToUpperInvariant(),21,UIKit.Gold,TextAnchor.MiddleLeft,FontStyle.Bold);
             string text;
             if(Book.ActiveRaid==view.Definition.id)

@@ -28,14 +28,14 @@ namespace NeonSyndicate.Tests
             f.Echo = NextThing.There("Chainflare", at);
             f.Core = NextThing.There("Core", at, "", "Two sockets", 3);
             f.Choice = NextThing.There("Cinderhall", at);
-            f.Tribute = NextThing.There("Thunderroost", at, "", "$1,800 and 6 Emberglass");
+            f.Tribute = NextThing.There("Thunderroost", at, "", "1,800 vey and 6 Emberglass");
             f.Attack = NextThing.There("Staticfane", at, "Static Saints");
             f.Heart = NextThing.Of("Glint", "", "Storm heart");
             f.LevelUp = NextThing.There("Market Shrine", at, "", "", 8);
-            f.WildTask = NextThing.There("The Temple Chimes", at, "The Sunken Temple", "$800, 200 Lumen");
+            f.WildTask = NextThing.There("The Temple Chimes", at, "The Sunken Temple", "800 vey, 200 Lumen");
             f.Ground = NextThing.There("The First Memory", at);
-            f.Payphone = NextThing.There("Payphone", at);
-            f.Rampage = NextThing.There("Ember Court Rampage", at, "", "$6,000");
+            f.Payphone = NextThing.There("Calling stone", at);
+            f.Rampage = NextThing.There("Ember Court Rout", at, "", "6,000 vey");
             f.Event = NextThing.There("Rift over the canal road tonight at last", at);
             f.GunsWaiting = 1;
             f.RewardsWaiting = 2;
@@ -309,8 +309,8 @@ namespace NeonSyndicate.Tests
         [Test]
         public void RewardsAreCutToAFewWords()
         {
-            Assert.AreEqual("$1,500, 200 Lumen", NextStepRules.Cut("$1,500, 200 Lumen, 1 skill point, 3 Emberglass."));
-            Assert.AreEqual("$1,500", NextStepRules.Cut("$1,500"));
+            Assert.AreEqual("1,500 vey, 200 Lumen", NextStepRules.Cut("1,500 vey, 200 Lumen, 1 skill point, 3 Emberglass."));
+            Assert.AreEqual("1,500 vey", NextStepRules.Cut("1,500 vey"));
             Assert.AreEqual("", NextStepRules.Cut(null));
         }
 

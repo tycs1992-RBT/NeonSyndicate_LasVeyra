@@ -168,8 +168,7 @@ namespace NeonSyndicate
             }
             else if (Time.time > _showUntil) return;
             Rect r = new Rect(w - 750f, h * 0.42f, 290f, 74f);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.55f));
-            UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), good ? UIKit.Cyan : UIKit.Pink);
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.55f), good ? UIKit.Cyan : UIKit.Pink);
             UIKit.Text(new Rect(r.x + 14f, r.y + 7f, r.width - 20f, 30f), name, name.Length > 24 ? 17 : 22, good ? Color.white : new Color(1f, 0.8f, 0.7f), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 14f, r.y + 41f, r.width - 20f, 28f), small, 15, good ? UIKit.Gold : Color.white, TextAnchor.UpperLeft, FontStyle.Normal);
         }

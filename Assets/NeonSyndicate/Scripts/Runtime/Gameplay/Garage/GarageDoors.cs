@@ -7,7 +7,7 @@ namespace NeonSyndicate
     /// The doors of the player's garage: Jax's bay, the curb by the Veyra Lofts, the lot of the motel safehouse and the
     /// ground before Hearthspire, the home base. Each has
     /// a blue ring for the ride and a small post for the player. In the driver's seat the use key (E, or L3 on a controller)
-    /// puts the ride away; on foot the post opens the list (Phone, My rides), and beside a ride of your own on the ring the
+    /// puts the ride away; on foot the post opens the list (Slate, My rides), and beside a ride of your own on the ring the
     /// use key works too. Doors are placed by checking the real ground when the player first comes near.
     /// </summary>
     public sealed class GarageDoors : MonoBehaviour
@@ -43,7 +43,7 @@ namespace NeonSyndicate
         {
             _it = this;
             MoveBook.Add("keep_ride", "Driving", "Keep a ride", "E on the blue ring", "L3 on the blue ring",
-                "Drive a car or a bike onto the blue ring of a garage (a blue U on the map). It is yours then: Phone, My rides brings it back.");
+                "Drive a car or a bike onto the blue ring of a ride hall (a blue U on the map). It is yours then: Slate, My rides brings it back.");
             HudOverlays.Register("garage door", Draw);
         }
 
@@ -235,7 +235,7 @@ namespace NeonSyndicate
 
         private void AddDoor(Door d)
         {
-            d.Blip = Blip.Add(BlipKind.Service, null, d.Pad, Blue, "U", "Your garage: " + d.Name, false);
+            d.Blip = Blip.Add(BlipKind.Service, null, d.Pad, Blue, "U", "Your ride hall: " + d.Name, false);
             d.Blip.Size = 0.9f;
             _doors.Add(d);
         }
@@ -273,7 +273,7 @@ namespace NeonSyndicate
             Interactable use = Interactable.Create("Garage post " + d.Name, post, 1.5f, "", OpenList, d.Root);
             use.HeightTolerance = 1.6f;
             use.Priority = 1;
-            use.DynamicPrompt = () => "Press E for your garage (" + (Game.Garage != null ? Game.Garage.Rides.Count : 0) + " of " + RideRules.Places + " rides)";
+            use.DynamicPrompt = () => "Press E for your ride hall (" + (Game.Garage != null ? Game.Garage.Rides.Count : 0) + " of " + RideRules.Places + " rides)";
             Log.Info("Garage door " + d.Name + " at " + d.Pad.ToString("F1"));
         }
 
@@ -392,15 +392,14 @@ namespace NeonSyndicate
             if (_seatRide == null || !Game.IsPlaying || Game.Garage == null) return;
             bool can = _why.Length == 0;
             Rect r = new Rect(w - 750f, h * 0.5f, 272f, can ? 72f : 88f);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.62f));
-            UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), Blue);
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.62f), Blue);
             string key = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.L3) : "E";
-            UIKit.Text(new Rect(r.x + 14f, r.y + 8f, r.width - 22f, 24f), "GARAGE   " + Game.Garage.Rides.Count + "/" + RideRules.Places, 17, Blue, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 14f, r.y + 8f, r.width - 22f, 24f), "RIDE HALL   " + Game.Garage.Rides.Count + "/" + RideRules.Places, 17, Blue, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 14f, r.y + 34f, r.width - 22f, r.height - 38f), can ? key + ": put this ride away" : _why, can ? 19 : 16,
                 can ? Color.white : new Color(1f, 0.8f, 0.55f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }
 
-        /// <summary>Play mode check: puts a new vehicle of this model straight into the garage (then Phone, My rides).</summary>
+        /// <summary>Play mode check: puts a new vehicle of this model straight into the garage (then Slate, My rides).</summary>
         public static string DebugKeep(string model)
         {
             VehicleDef def = VehicleDb.Find(model);

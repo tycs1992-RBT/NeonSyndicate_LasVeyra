@@ -202,8 +202,7 @@ namespace NeonSyndicate
         public static float DrawCard(Rect r, LootGun g, CardStats cmp, string cmpLabel, int size)
         {
             Color rc = GearSystem.RarityColor(g.Rarity);
-            UIKit.Rect(r, new Color(0.03f, 0.04f, 0.06f, 0.92f));
-            UIKit.Rect(new Rect(r.x, r.y, r.width, 4f), rc);
+            CrystalUi.Plate(r, new Color(0.03f, 0.04f, 0.06f, 0.92f), rc);
             UIKit.Frame(r, new Color(rc.r, rc.g, rc.b, 0.6f), 2f);
             float x = r.x + 14f, w = r.width - 28f, y = r.y + 10f;
             UIKit.Text(new Rect(x, y, w, size + 14f), (g.Favorite ? "* " : "") + g.Name, size + 6, rc, TextAnchor.UpperLeft, FontStyle.Bold, true, true);
@@ -483,8 +482,7 @@ namespace NeonSyndicate
             int rows = Mathf.Min(3, shown);
             float h = 34f + rows * 40f;
             Rect box = new Rect(right.x, right.y, right.width, h);
-            UIKit.Rect(box, new Color(0.08f, 0.06f, 0.02f, 0.85f));
-            UIKit.Frame(box, new Color(1f, 0.82f, 0.3f, 0.7f), 2f);
+            CrystalUi.Plate(box, new Color(0.08f, 0.06f, 0.02f, 0.85f), new Color(1f, 0.82f, 0.3f, 0.7f));
             int pending = a.PendingCount;
             UIKit.Text(new Rect(box.x + 12f, box.y + 6f, box.width - 24f, 24f), "CRYSTAL CLAIMS" + (pending > 0 ? "   Reward waiting: free a slot or collect at the case or the Forge." : ""), 15, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold, true, true);
             float y = box.y + 34f;

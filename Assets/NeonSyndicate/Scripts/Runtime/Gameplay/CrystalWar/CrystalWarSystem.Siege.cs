@@ -124,8 +124,10 @@ namespace NeonSyndicate
             EndWaves();
             string strain = StrainRules.NameOf(view.Definition.strain);
             if (first) GrantFirstSiphon(view);
-            Banner("SIPHON COMPLETE", first ? "You carry the echo of " + strain + ". Infuse it at the Hearthspire core. Now decide the Heartshard's fate."
-                                            : "Decide the Heartshard's fate: Claim or Shatter.", glow, 7f);
+            // A keep that was built up again holds the echo of a Strain of the battle, as long as its family has one left.
+            else strain = BringEcho(view.Family);
+            Banner("SIPHON COMPLETE", strain != null ? "You carry the echo of " + strain + ". Infuse it at the Hearthspire core. Now decide the Heartshard's fate."
+                                                     : "Decide the Heartshard's fate: Claim or Shatter.", glow, 7f);
             Log.Info(LogPrefix + view.Definition.title + ": siphon complete" + (first ? " (first: " + strain + " echo and a guaranteed gun)." : "."));
             RefreshViews(true);
             OpenChoice(view);

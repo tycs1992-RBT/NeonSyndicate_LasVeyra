@@ -414,13 +414,13 @@ namespace NeonSyndicate
             Game.Activities.Spots(Game.PlayerPosition, _spots);
             foreach (Activities.Spot s in _spots)
             {
-                if (s.Title == "Payphone") f.Payphone = NextThing.There(s.Title, s.At);
+                if (s.Title == "Calling stone") f.Payphone = NextThing.There(s.Title, s.At);
                 else if (s.Small == "Street race" && !f.Race.Open) f.Race = NextThing.There(s.Title, s.At, "", Prize(s.Title));
-                else if (s.Small == "Rampage" && !f.Rampage.Open) f.Rampage = NextThing.There(s.Title, s.At);
+                else if (s.Small == "Rout" && !f.Rampage.Open) f.Rampage = NextThing.There(s.Title, s.At);
             }
         }
 
-        /// <summary>The prize of a race, from its mark: "Street race: Strip Sprint ($4,000)".</summary>
+        /// <summary>The prize of a race, from its mark: "Street race: Strip Sprint (4,000 vey)".</summary>
         private static string Prize(string race)
         {
             foreach (Blip b in Blip.All)

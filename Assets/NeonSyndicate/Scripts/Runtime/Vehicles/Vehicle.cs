@@ -933,12 +933,13 @@ namespace NeonSyndicate
                 if (!siren && _siren.isPlaying) _siren.Stop();
                 _siren.volume = 0.85f * Settings.SfxVolume;
             }
-            int phase = siren ? (Mathf.FloorToInt(Time.time * 4f) & 1) : -1;
+            // Warden lanterns: gold, then blue, each for most of a second. A slow turn of light, not a flashing bar.
+            int phase = siren ? (Mathf.FloorToInt(Time.time * 1.25f) & 1) : -1;
             if (phase != _beaconPhase)
             {
                 _beaconPhase = phase;
-                if (Parts.LightbarRed != null) Parts.LightbarRed.sharedMaterial = phase == 0 ? Mats.PoliceRed : (phase < 0 ? Mats.LightOff : Mats.Solid(new Color(0.4f, 0.05f, 0.05f), 0.8f));
-                if (Parts.LightbarBlue != null) Parts.LightbarBlue.sharedMaterial = phase == 1 ? Mats.PoliceBlue : (phase < 0 ? Mats.LightOff : Mats.Solid(new Color(0.05f, 0.08f, 0.4f), 0.8f));
+                if (Parts.LightbarRed != null) Parts.LightbarRed.sharedMaterial = phase == 0 ? Mats.PoliceRed : Mats.LanternGoldDim;
+                if (Parts.LightbarBlue != null) Parts.LightbarBlue.sharedMaterial = phase == 1 ? Mats.PoliceBlue : Mats.LanternBlueDim;
             }
             if (_beacon != null)
             {
@@ -952,8 +953,8 @@ namespace NeonSyndicate
                 {
                     _beaconsThisFrame++;
                     _beacon.enabled = true;
-                    _beacon.color = phase == 0 ? new Color(1f, 0.1f, 0.1f) : new Color(0.15f, 0.3f, 1f);
-                    _beacon.intensity = 3.5f;
+                    _beacon.color = phase == 0 ? new Color(1f, 0.82f, 0.5f) : new Color(0.5f, 0.78f, 1f);
+                    _beacon.intensity = 2.6f;
                 }
                 else if (_beacon.enabled) _beacon.enabled = false;
             }

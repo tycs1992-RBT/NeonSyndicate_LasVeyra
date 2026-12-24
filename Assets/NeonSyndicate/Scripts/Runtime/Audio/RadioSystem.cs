@@ -276,12 +276,12 @@ namespace NeonSyndicate
     {
         public static readonly StationStyle[] Stations =
         {
-            new StationStyle { Name = "Pulse 88", Bpm = 104f, Minor = true, Genre = 0, Titles = new[] { "Rain on Chrome", "Glasshouse Loop", "Signal Fever" }, Hosts = new[] { "This city never sleeps; it idles loudly.", "Pulse 88. Neon after dark, all night long." } },
-            new StationStyle { Name = "Midnight Torque", Bpm = 132f, Minor = true, Genre = 1, Titles = new[] { "Tire Smoke Hymn", "No Plate No Problem", "Overpass Saints" }, Hosts = new[] { "Traffic is a suggestion tonight.", "Midnight Torque. Turn it up, put it down." } },
-            new StationStyle { Name = "Circuit Break", Bpm = 128f, Minor = true, Genre = 2, Titles = new[] { "Battery Acid Bass", "Signal Fever", "Blue Siren Dub" }, Hosts = new[] { "Reports of stunt driving are unconfirmed and frankly stylish.", "Circuit Break. Breaks, bass, bad decisions." } },
-            new StationStyle { Name = "Harbor Static", Bpm = 78f, Minor = true, Genre = 3, Titles = new[] { "Blue Siren Dub", "Market After Dark", "Cinder Waltz" }, Hosts = new[] { "Keep both hands on the wheel and one eye on the mirror.", "Harbor Static. Low and slow from Sunken Row." } },
-            new StationStyle { Name = "Glass FM", Bpm = 122f, Minor = false, Genre = 4, Titles = new[] { "Glasshouse Loop", "Market After Dark", "Rain on Chrome" }, Hosts = new[] { "If you see a spotlight, wave with your accelerator.", "Glass FM. Glass Heights, glass hearts, good times." } },
-            new StationStyle { Name = "Old Mile AM", Bpm = 86f, Minor = false, Genre = 5, Titles = new[] { "Cinder Waltz", "Overpass Saints", "Tire Smoke Hymn" }, Hosts = new[] { "Old Mile AM. Late jazz for long drives.", "This is Old Mile AM, keeping Old Silver company since forever." } },
+            new StationStyle { Name = "Pulse Shard", Bpm = 104f, Minor = true, Genre = 0, Titles = new[] { "Rain on Brass", "Glasshouse Loop", "Signal Fever" }, Hosts = new[] { "This city never sleeps; it hums.", "Pulse Shard. Crystal light after dark, all night long." } },
+            new StationStyle { Name = "Midnight Ember", Bpm = 132f, Minor = true, Genre = 1, Titles = new[] { "Ember Smoke Hymn", "No Name No Trouble", "Bridge Saints" }, Hosts = new[] { "The road is only a suggestion tonight.", "Midnight Ember. Turn it up, ride it down." } },
+            new StationStyle { Name = "Storm Break", Bpm = 128f, Minor = true, Genre = 2, Titles = new[] { "Stormglass Bass", "Signal Fever", "Blue Lantern Dub" }, Hosts = new[] { "Word of wild riding is unproven and frankly stylish.", "Storm Break. Breaks, bass, bad choices." } },
+            new StationStyle { Name = "Harbor Hum", Bpm = 78f, Minor = true, Genre = 3, Titles = new[] { "Blue Lantern Dub", "Market After Dark", "Cinder Waltz" }, Hosts = new[] { "Keep both hands on the bars and one eye behind you.", "Harbor Hum. Low and slow from Sunken Row." } },
+            new StationStyle { Name = "Glass Chime", Bpm = 122f, Minor = false, Genre = 4, Titles = new[] { "Glasshouse Loop", "Market After Dark", "Rain on Brass" }, Hosts = new[] { "If a lantern finds you, wave as you ride on.", "Glass Chime. Glass Heights, glass hearts, good times." } },
+            new StationStyle { Name = "Old Mile Echo", Bpm = 86f, Minor = false, Genre = 5, Titles = new[] { "Cinder Waltz", "Bridge Saints", "Ember Smoke Hymn" }, Hosts = new[] { "Old Mile Echo. Late songs for long rides.", "This is Old Mile Echo, keeping Old Silver company since forever." } },
         };
 
         public int Station = -1;
@@ -338,7 +338,7 @@ namespace NeonSyndicate
             Station = Mathf.Clamp(station, -1, Stations.Length - 1);
             if (Station < 0)
             {
-                NowPlaying = "Radio Off";
+                NowPlaying = "Song crystal quiet";
                 ShowTimer = 2.5f;
                 if (_source != null) _source.Stop();
                 return;

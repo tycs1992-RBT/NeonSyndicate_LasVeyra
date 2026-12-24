@@ -177,8 +177,7 @@ namespace NeonSyndicate
             Rect slot = HudLayout04E.EncounterSlot(W, H);
             float w = Mathf.Min(620f, W - 80f), h = 46f + 26f * _report.Count;
             Rect r = new Rect(slot.x + (slot.width - w) * 0.5f, slot.y, w, h);
-            UIKit.Rect(r, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, UIKit.Panel.a * a));
-            UIKit.Frame(r, new Color(UIKit.Cyan.r, UIKit.Cyan.g, UIKit.Cyan.b, 0.55f * a), 2f);
+            CrystalUi.Plate(r, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, UIKit.Panel.a * a), new Color(UIKit.Cyan.r, UIKit.Cyan.g, UIKit.Cyan.b, 0.55f * a));
             UIKit.Text(new Rect(r.x + 16f, r.y + 7f, w - 32f, 26f), "WAR REPORT, DAY " + _reportDay, 19, new Color(UIKit.Cyan.r, UIKit.Cyan.g, UIKit.Cyan.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
             for (int i = 0; i < _report.Count; i++)
                 UIKit.Text(new Rect(r.x + 16f, r.y + 36f + 26f * i, w - 32f, 24f), _report[i], 17, new Color(1f, 1f, 1f, a), TextAnchor.MiddleLeft);

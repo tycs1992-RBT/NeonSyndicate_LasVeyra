@@ -45,7 +45,7 @@ namespace NeonSyndicate
             }
             if (brace >= 0f)
             {
-                UIKit.Rect(new Rect(x - 4f, y - 30f, pw + 8f, 24f), new Color(0f, 0f, 0f, 0.55f));
+                CrystalUi.Plate(new Rect(x - 4f, y - 30f, pw + 8f, 24f), new Color(0f, 0f, 0f, 0.55f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f));
                 UIKit.Text(new Rect(x + 4f, y - 29f, 90f, 22f), "BRACE", 15, prof.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Bar(new Rect(x + 74f, y - 22f, pw - 84f, 8f), brace, prof.Accent, new Color(1f, 1f, 1f, 0.12f));
             }
@@ -88,7 +88,7 @@ namespace NeonSyndicate
                 float lw = Mathf.Min(Mathf.Max(w, width + 16f), maxWidth);
                 float lh = width + 16f > maxWidth ? 42f : (big ? font + 10f : 24f);
                 yy -= lh + 2f;
-                UIKit.Rect(new Rect(x - 4f, yy, lw + 8f, lh), new Color(0f, 0f, 0f, (m.Bark ? 0.62f : 0.55f) * a));
+                CrystalUi.Plate(new Rect(x - 4f, yy, lw + 8f, lh), new Color(0f, 0f, 0f, (m.Bark ? 0.62f : 0.55f) * a), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f * a));
                 UIKit.Text(new Rect(x + 4f, yy + 2f, lw - 8f, lh - 2f), m.Text, font, m.Warn ? new Color(1f, 0.78f, 0.5f, a) : new Color(0.9f, 0.95f, 1f, a), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             }
         }

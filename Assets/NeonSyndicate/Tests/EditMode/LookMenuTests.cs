@@ -12,7 +12,7 @@ namespace NeonSyndicate.Tests
         /// <summary>Every page the game registers today, with its order (core pages have none).</summary>
         private static readonly string[] Pages =
         {
-            "MAP", "BRIEF", "GEAR", "STATS", "SETTINGS", "CONTROLS", "SAVE / LOAD", "MOVES", "BUILD", "ARSENAL", "FUSIONS", "GADGETS", "COMBAT",
+            "MAP", "BRIEF", "GEAR", "STATS", "SETTINGS", "CONTROLS", "SAVE / LOAD", "MOVES", "BUILD", "ARSENAL", "CRYSTALS", "FUSIONS", "GADGETS", "COMBAT",
             "RESONANCE", "SKILLS", "BONDS", "JOURNAL", "FACTIONS", "FIELDWORK", "BESTIARY", "DISCOVERY", "WAR", "STRONGHOLDS", "TERRITORIES",
             "PLACES", "STATUS", "ACCESS", "EXPLORE", "WORLD"
         };

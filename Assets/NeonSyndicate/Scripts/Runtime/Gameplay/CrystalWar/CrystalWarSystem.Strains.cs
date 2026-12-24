@@ -5,8 +5,9 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The Strains at runtime, driven by ResonanceSystem.BurstFired (the target and its mark). A Strain in one of the two
-    /// sockets fires when a burst consumes a mark of its own family: Chainflare (Ember, Kindled) throws Kindled onto the
+    /// The Strains at runtime, driven by ResonanceSystem.BurstFired (the target and its mark), whatever set the mark off: a
+    /// gauntlet hit, the off hand, a swap, a power, the pet or a gun. A Strain in a socket fires when a mark of its own
+    /// family is consumed: Chainflare (Ember, Kindled) throws Kindled onto the
     /// two nearest enemies within 12 m along arcs of flame; Overclock (Storm, Stormlit) gives back 30 percent of the
     /// crystal bar with a blue electric surge into the player; Event Horizon (Void, Unmoored) opens a three second
     /// singularity (HorizonSingularity). Each has its own colour, shape and sound, and its name flashes under the
@@ -35,13 +36,18 @@ namespace NeonSyndicate
         private void InitStrains()
         {
             ResonanceSystem.BurstFired += OnBurst;
+            BattleHooks.SetOff += OnSetOff;
             InitMoreStrains();
             _burstHooked = true;
         }
 
         private void DisposeStrains()
         {
-            if (_burstHooked) ResonanceSystem.BurstFired -= OnBurst;
+            if (_burstHooked)
+            {
+                ResonanceSystem.BurstFired -= OnBurst;
+                BattleHooks.SetOff -= OnSetOff;
+            }
             _burstHooked = false;
             foreach (HorizonSingularity h in _horizons) if (h != null) Destroy(h.gameObject);
             _horizons.Clear();
@@ -60,11 +66,26 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>Whose marks went off in this frame.</summary>
+        private readonly HashSet<CharacterBase> _offNow = new HashSet<CharacterBase>();
+        private int _offFrame = -1;
+
+        /// <summary>The battle's own news of a mark that went off (gauntlets, powers, the pet).</summary>
+        private void OnSetOff(CharacterBase target, WarFamily mark, WarFamily by, BattleSource source)
+        {
+            OnBurst(target, (ResonanceState)((int)mark + 1));
+        }
+
+        /// <summary>A mark went off. The same one may be told twice in one frame, by the burst and by the battle: it counts once.</summary>
         private void OnBurst(CharacterBase target, ResonanceState mark)
         {
             if (Book == null || target == null) return;
             WarFamily family;
             if (!FamilyOfMark(mark, out family)) return;
+            if (_offFrame != Time.frameCount) _offNow.Clear();
+            _offFrame = Time.frameCount;
+            if (!_offNow.Add(target)) return;
+            if (Strains != null) Strains.CountSetOff();
             IList<string> sockets = Book.Sockets;
             for (int i = 0; i < sockets.Count; i++)
             {
@@ -153,12 +174,14 @@ namespace NeonSyndicate
         {
             _horizons.RemoveAll(h => h == null);
             if (_horizons.Count >= MaxHorizons) return;
-            float burstHit = 0f;
-            if (Game.Player != null && Game.Player.Weapons != null)
+            float gun = 0f;
+            if (Game.Player != null && Game.Player.Weapons != null && Game.Player.Weapons.Current != null)
             {
                 WeaponDef d = NeonSyndicate.Weapons.Get(Game.Player.Weapons.Current.Id);
-                if (d != null) burstHit = d.Damage * ResonanceRules.BurstMultiplier;
+                if (d != null && d.IsGun) gun = d.Damage * ResonanceRules.BurstMultiplier;
             }
+            // Gauntlets, powers and the pet set marks off too, so the hole never hangs on the gun in hand.
+            float burstHit = StrainRules.HorizonHit(gun, Abilities.PowerScale) * StrainStrength * ResonatorRules.MarkPower(CoreLevel);
             _horizons.Add(HorizonSingularity.Open(at, Game.Player != null ? Game.Player.gameObject : null, burstHit, transform));
         }
 

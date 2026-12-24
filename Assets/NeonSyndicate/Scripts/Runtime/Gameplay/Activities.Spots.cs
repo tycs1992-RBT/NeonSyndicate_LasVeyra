@@ -21,14 +21,14 @@ namespace NeonSyndicate
         public void Spots(Vector3 from, List<Spot> into)
         {
             if (into == null) return;
-            if (_ringing != null) into.Add(new Spot { Title = "Payphone", Small = "It rings now, a contract", At = _ringing.Position });
+            if (_ringing != null) into.Add(new Spot { Title = "Calling stone", Small = "It rings now, a contract", At = _ringing.Position });
             List<Spot> all = new List<Spot>();
             if (IsUnlocked(RaceUnlock))
                 foreach (RaceInfo r in _races) all.Add(new Spot { Title = r.Name, Small = Completed.Contains(r.Id) ? "Race, won" : "Street race", At = r.TriggerPos });
             Nearest(from, all, into);
             all.Clear();
             if (IsUnlocked(RampageUnlock))
-                foreach (RampageInfo r in _rampages) if (!Completed.Contains(r.Id)) all.Add(new Spot { Title = r.Name, Small = "Rampage", At = r.Pos });
+                foreach (RampageInfo r in _rampages) if (!Completed.Contains(r.Id)) all.Add(new Spot { Title = r.Name, Small = "Rout", At = r.Pos });
             Nearest(from, all, into);
         }
 

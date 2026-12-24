@@ -439,15 +439,20 @@ namespace NeonSyndicate
         {
             return Make("billboard", 256, 128, true, (x, y, u, v) =>
             {
-                int panel = Mathf.FloorToInt(u * 4f);
-                Color bg = Mats.NeonColors[(panel * 3 + 1) % Mats.NeonColors.Length] * 0.55f;
+                // Run 3: a slate tablet with the four crystal families set into it (ember, storm, void, glass), a gold
+                // rule under each, in place of four painted adverts.
+                int panel = Mathf.Clamp(Mathf.FloorToInt(u * 4f), 0, 3);
                 float lu = Mathf.Repeat(u * 4f, 1f);
-                float circle = new Vector2(lu - 0.35f, v - 0.55f).magnitude;
-                Color c = bg;
-                if (circle < 0.22f) c = Color.Lerp(Color.white, Mats.NeonColors[(panel * 5 + 2) % Mats.NeonColors.Length], 0.4f);
-                if (v < 0.25f && lu > 0.1f && lu < 0.9f) c = new Color(0.95f, 0.95f, 0.95f);
-                if (v < 0.25f && Mathf.Repeat(lu * 18f, 1f) < 0.35f && v > 0.08f && v < 0.18f) c = new Color(0.1f, 0.1f, 0.12f);
-                if (lu < 0.02f || lu > 0.98f || v < 0.02f || v > 0.98f) c = new Color(0.08f, 0.08f, 0.08f);
+                float grain = MathUtil.Hash01(x / 3, y / 3) * 0.03f;
+                Color c = new Color(0.085f + grain, 0.09f + grain, 0.115f + grain);
+                Color family = panel == 0 ? new Color(1f, 0.34f, 0.14f) : panel == 1 ? new Color(0.25f, 0.92f, 0.88f) : panel == 2 ? new Color(0.62f, 0.36f, 1f) : new Color(0.72f, 0.88f, 1f);
+                // A tall cut crystal: a diamond that is wider below its middle.
+                float dx = Mathf.Abs(lu - 0.5f) * 2.1f, dy = (v - 0.6f) / (v > 0.6f ? 0.3f : 0.2f);
+                float gem = dx + Mathf.Abs(dy);
+                if (gem < 1f) c = Color.Lerp(family * 0.55f, Color.Lerp(family, Color.white, 0.55f), Mathf.Clamp01(1f - gem * 1.25f + (lu < 0.5f ? 0.18f : 0f)));
+                else if (gem < 1.12f) c = new Color(0.80f, 0.62f, 0.30f);
+                if (v > 0.14f && v < 0.19f && lu > 0.2f && lu < 0.8f) c = new Color(0.80f, 0.62f, 0.30f);
+                if (lu < 0.03f || lu > 0.97f || v < 0.04f || v > 0.96f) c = new Color(0.30f, 0.23f, 0.12f);
                 c.a = 1f;
                 return c;
             });

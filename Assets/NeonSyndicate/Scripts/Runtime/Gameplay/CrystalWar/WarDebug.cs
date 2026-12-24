@@ -48,7 +48,7 @@ namespace NeonSyndicate
             return War.DebugChoose(id, SiegeChoice.Claim) ? War.Book.Definition(id).title + " is yours." : "The keep could not be claimed now (" + War.Book.Status(id).State + ").";
         }
 
-        /// <summary>Owns all eight Strains and fills the open sockets.</summary>
+        /// <summary>Owns every Strain and fills the open sockets.</summary>
         public static string OwnStrains()
         {
             if (War == null) return "The war is off.";
@@ -56,7 +56,7 @@ namespace NeonSyndicate
             return War.Book.StrainsOwned.Count + " Strains owned.";
         }
 
-        /// <summary>Sets the core level (1 to 5) without a price.</summary>
+        /// <summary>Sets the core level (1 to 10) without a price.</summary>
         public static string Core(int level)
         {
             if (War == null) return "The war is off.";
@@ -84,6 +84,7 @@ namespace NeonSyndicate
                 case StrainRules.Tidemend: War.Strains.RaiseTide(p); return "Tidemend.";
                 case StrainRules.Afterimage: War.Strains.RaiseDecoy(p, p.transform.position + p.transform.forward * 3f); return "Afterimage.";
             }
+            if (StrainBattleRules.Answers(strain)) return War.Strains.ShowBattle(strain, foe) ? StrainRules.NameOf(strain) + "." : StrainRules.NameOf(strain) + ": no enemy near enough.";
             if (foe == null) return "No enemy near enough.";
             switch (strain)
             {

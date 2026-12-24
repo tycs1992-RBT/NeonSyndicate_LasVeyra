@@ -120,8 +120,7 @@ namespace NeonSyndicate
             float pw = Mathf.Min(1360f, W - 60f), ph = Mathf.Min(_travel ? 640f : 760f, H - 60f);
             Rect p = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
             Color glow = LookPower.Light("glass");
-            UIKit.Rect(p, UIKit.Panel);
-            UIKit.Frame(p, new Color(glow.r, glow.g, glow.b, 0.7f), 2f);
+            CrystalUi.Plate(p, UIKit.Panel, new Color(glow.r, glow.g, glow.b, 0.7f));
             if (_travel) DrawTravel(p);
             else DrawDesk(p);
             UIKit.Text(new Rect(p.x, p.yMax - 30f, p.width, 24f), "Esc or B: back", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);

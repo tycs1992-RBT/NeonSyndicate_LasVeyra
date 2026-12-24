@@ -6,9 +6,10 @@ using UnityEngine;
 namespace NeonSyndicate.Tests
 {
     /// <summary>
-    /// All eight Strains and the full Resonator without the engine: how many sockets each core level opens and what it
+    /// All sixteen Strains and the full Resonator without the engine: how many sockets each core level opens and what it
     /// costs, that raising the core keeps every Strain, that a save with four sockets comes back whole while an old save
-    /// starts at level 1, and the numbers and words of the five Strains that answer a power. Not run in Unity.
+    /// starts at level 1, and the numbers and words of the five Strains that answer a power. The eight Strains that answer
+    /// the battle and the core levels 6 to 10 have their own tests in BattleStrainTests. Not run in Unity.
     /// </summary>
     public sealed class LookStrainTests
     {
@@ -29,21 +30,24 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void TheCoreOpensTwoTwoThreeThreeFourSockets()
+        public void TheCoreOpensTwoSocketsFirstAndSixAtTheTop()
         {
-            int[] sockets = { 2, 2, 3, 3, 4 };
+            int[] sockets = { 2, 2, 3, 3, 4, 4, 5, 5, 5, 6 };
+            Assert.That(ResonatorRules.MaxCore, Is.EqualTo(sockets.Length));
             for (int level = 1; level <= ResonatorRules.MaxCore; level++)
             {
                 Assert.That(ResonatorRules.SocketsFor(level), Is.EqualTo(sockets[level - 1]), "level " + level);
                 if (level > 1) Assert.That(ResonatorRules.StrengthFor(level), Is.GreaterThanOrEqualTo(ResonatorRules.StrengthFor(level - 1)));
             }
             Assert.That(ResonatorRules.SocketsFor(1), Is.EqualTo(StrainRules.SocketCount));
-            Assert.That(ResonatorRules.SocketsFor(5), Is.EqualTo(ResonatorRules.MaxSockets));
+            Assert.That(ResonatorRules.SocketsFor(ResonatorRules.MaxCore), Is.EqualTo(ResonatorRules.MaxSockets));
             Assert.That(ResonatorRules.LevelForSocket(1), Is.EqualTo(1));
             Assert.That(ResonatorRules.LevelForSocket(2), Is.EqualTo(3));
             Assert.That(ResonatorRules.LevelForSocket(3), Is.EqualTo(5));
+            Assert.That(ResonatorRules.LevelForSocket(4), Is.EqualTo(7));
+            Assert.That(ResonatorRules.LevelForSocket(5), Is.EqualTo(10));
             Assert.That(ResonatorRules.Clamp(-4), Is.EqualTo(1));
-            Assert.That(ResonatorRules.Clamp(99), Is.EqualTo(5));
+            Assert.That(ResonatorRules.Clamp(99), Is.EqualTo(10));
         }
 
         [Test]
@@ -56,13 +60,15 @@ namespace NeonSyndicate.Tests
                 Assert.That(c, Is.Not.Null);
                 Assert.That(c.Money, Is.GreaterThan(last), "level " + level);
                 last = c.Money;
-                Assert.That(c.Materials.Count, Is.InRange(1, 3));
+                Assert.That(c.Materials.Count, Is.InRange(1, 5));
                 foreach (KeyValuePair<string, int> m in c.Materials)
                 {
                     Assert.That(MaterialDb.Get(m.Key), Is.Not.Null, m.Key + " is a real material");
-                    Assert.That(m.Value, Is.InRange(1, 10));
+                    Assert.That(m.Value, Is.InRange(1, 20));
                 }
-                bool more = ResonatorRules.SocketsFor(level + 1) > ResonatorRules.SocketsFor(level) || ResonatorRules.StrengthFor(level + 1) > ResonatorRules.StrengthFor(level);
+                bool more = ResonatorRules.SocketsFor(level + 1) > ResonatorRules.SocketsFor(level) || ResonatorRules.StrengthFor(level + 1) > ResonatorRules.StrengthFor(level)
+                            || ResonatorRules.MarkPower(level + 1) > ResonatorRules.MarkPower(level) || ResonatorRules.BondRate(level + 1) > ResonatorRules.BondRate(level)
+                            || ResonatorRules.AnswerWindow(level + 1) > ResonatorRules.AnswerWindow(level) || ResonatorRules.PowerEnergy(level + 1) > ResonatorRules.PowerEnergy(level);
                 Assert.That(more, Is.True, "level " + (level + 1) + " must be worth its price");
                 Words(ResonatorRules.NextGives(level), 5, 70);
             }
@@ -76,7 +82,7 @@ namespace NeonSyndicate.Tests
             Assert.That(b.CoreLevel, Is.EqualTo(1));
             Assert.That(b.Sockets.Count, Is.EqualTo(2));
             string first = b.Sockets[0], second = b.Sockets[1];
-            for (int level = 2; level <= 5; level++)
+            for (int level = 2; level <= ResonatorRules.MaxCore; level++)
             {
                 Assert.That(b.RaiseCore(), Is.True);
                 Assert.That(b.CoreLevel, Is.EqualTo(level));
@@ -85,11 +91,11 @@ namespace NeonSyndicate.Tests
             }
             Assert.That(b.Sockets[0], Is.EqualTo(first), "what sat in a socket stays there");
             Assert.That(b.Sockets[1], Is.EqualTo(second));
-            Assert.That(new HashSet<string>(b.Sockets).Count, Is.EqualTo(4), "no Strain sits twice");
-            Assert.That(b.RaiseCore(), Is.False, "five is the top");
+            Assert.That(new HashSet<string>(b.Sockets).Count, Is.EqualTo(ResonatorRules.MaxSockets), "no Strain sits twice");
+            Assert.That(b.RaiseCore(), Is.False, "ten is the top");
             b.DebugSetCore(1);
             Assert.That(b.Sockets.Count, Is.EqualTo(2));
-            Assert.That(b.StrainsOwned.Count, Is.EqualTo(8), "a closed socket never takes a Strain away");
+            Assert.That(b.StrainsOwned.Count, Is.EqualTo(StrainRules.All.Length), "a closed socket never takes a Strain away");
             b.Reset();
             Assert.That(b.CoreLevel, Is.EqualTo(1));
             Assert.That(b.Sockets.Count, Is.EqualTo(2));
@@ -123,11 +129,11 @@ namespace NeonSyndicate.Tests
             b.Restore(old);
             Assert.That(b.CoreLevel, Is.EqualTo(1));
             Assert.That(b.Sockets, Is.EqualTo(new[] { StrainRules.Overclock, StrainRules.Chainflare }), "sockets the core has not opened stay shut");
-            Assert.That(b.StrainsOwned.Count, Is.EqualTo(8));
+            Assert.That(b.StrainsOwned.Count, Is.EqualTo(StrainRules.All.Length));
         }
 
         [Test]
-        public void AllEightActAndOnlyThreeWaitForABurst()
+        public void AllActAndOnlyThreeWaitForAMark()
         {
             int burst = 0;
             foreach (string id in StrainRules.All)
@@ -186,7 +192,7 @@ namespace NeonSyndicate.Tests
                 Words(StrainRules.Describe(id), 20, 115);
                 Words(StrainMoreRules.Hint(id), 15, 110);
                 Words(StrainMoreRules.PowerOf(id), 5, 20);
-                Assert.That(StrainMoreRules.PowerOf(id), Is.EqualTo(c.keeps[i].power), id + " changes the power its keep's shard feeds");
+                if (i < StrainRules.KeepStrains) Assert.That(StrainMoreRules.PowerOf(id), Is.EqualTo(c.keeps[i].power), id + " changes the power its keep's shard feeds");
                 Assert.That(StrainMoreRules.Letters(id).Length, Is.EqualTo(2), id);
                 Assert.That(letters.Add(StrainMoreRules.Letters(id)), Is.True, id + " shares its letters");
             }

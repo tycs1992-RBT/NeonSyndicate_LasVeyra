@@ -67,8 +67,7 @@ namespace NeonSyndicate
                 }
                 string line = string.IsNullOrEmpty(c.T.Callout) ? c.T.Objective : c.T.Callout;
                 Rect r = new Rect(W * 0.5f - w * 0.5f, y, w, Mathf.Max(86f, 64f + UIKit.TextHeight(line, 17, w - 40f)));
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.62f * a));
-                UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(k.r, k.g, k.b, 0.95f * a));
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.62f * a), new Color(k.r, k.g, k.b, 0.95f * a));
                 UIKit.Text(new Rect(r.x + 20f, r.y + 6f, w - 40f, 20f), "WORLD EVENT", 15, new Color(k.r, k.g, k.b, a), TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(r.x + 20f, r.y + 6f, w - 40f, 20f), _calloutBearing, 15, new Color(0.85f, 0.85f, 0.85f, a), TextAnchor.UpperRight);
                 UIKit.Text(new Rect(r.x + 20f, r.y + 24f, w - 40f, 30f), c.T.Title, 25, new Color(1f, 1f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);
@@ -90,7 +89,7 @@ namespace NeonSyndicate
                     e.HudWidth = Mathf.Clamp(UIKit.Measure(e.HudLine, 18).x + 40f, 320f, 900f);
                 }
                 float w = e.HudWidth;
-                UIKit.Rect(new Rect(W * 0.5f - w * 0.5f, y, w, 32f), new Color(0f, 0f, 0f, 0.5f));
+                CrystalUi.Plate(new Rect(W * 0.5f - w * 0.5f, y, w, 32f), new Color(0f, 0f, 0f, 0.5f), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.35f));
                 // A long line gets smaller letters instead of losing its end.
                 UIKit.Text(new Rect(W * 0.5f - w * 0.5f + 12f, y + 5f, w - 24f, 24f), e.HudLine, w >= 900f ? 15 : 18, Color.white, TextAnchor.UpperCenter);
                 y += 38f;

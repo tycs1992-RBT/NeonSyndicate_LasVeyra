@@ -37,7 +37,7 @@ namespace NeonSyndicate
         public int LastSurgeDay = -1;
         /// <summary>Counts the seeded occasions so far (keeps the random streams unique across a playthrough).</summary>
         public int Serial;
-        /** <summary>The Resonator's core level, 1 to 5 (ResonatorRules says how many sockets that opens).</summary> */ public int CoreLevel = 1;
+        /** <summary>The Resonator's core level, 1 to 10 (ResonatorRules says how many sockets that opens).</summary> */ public int CoreLevel = 1;
         /// <summary>Run 3: the two gauntlets, their forms and mastery, quick powers, facets, pet experience and trials.</summary>
         public BattleSave Battle = new BattleSave();
     }

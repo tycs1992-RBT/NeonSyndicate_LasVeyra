@@ -246,7 +246,7 @@ namespace NeonSyndicate
             if (!inBay) return "Park inside Jax's bay to register a bike.";
             if (!stopped) return "Stop the bike in the bay first.";
             if (alreadyPersonal) return "This is already your chassis.";
-            if (ownedCount >= MaxOwned) return "Your garage is full (" + MaxOwned + " chassis).";
+            if (ownedCount >= MaxOwned) return "Your ride hall is full (" + MaxOwned + " chassis).";
             if (money < RegisterCost) return "Jax's papers cost " + RegisterCost + ". You're short.";
             return "";
         }

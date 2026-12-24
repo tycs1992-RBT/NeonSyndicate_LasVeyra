@@ -88,8 +88,7 @@ namespace NeonSyndicate
         {
             float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 9f);
             Rect r = new Rect(g.x - 96f, g.y + 18f, 192f, 46f);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.6f));
-            UIKit.Rect(new Rect(r.x, r.y, r.width, 2f), new Color(c.r, c.g, c.b, pulse));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.6f), new Color(c.r, c.g, c.b, pulse));
             UIKit.Text(new Rect(r.x, r.y + 3f, r.width, 24f), word, 20, new Color(c.r, c.g, c.b, pulse), TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(r.x, r.y + 24f, r.width, 20f), key, 15, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter);
         }

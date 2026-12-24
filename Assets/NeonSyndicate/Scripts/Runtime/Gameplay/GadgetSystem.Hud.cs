@@ -137,7 +137,7 @@ namespace NeonSyndicate
         {
             GadgetSpec spec = SpecIn(s);
             Rect r = new Rect(cx - size * 0.5f, cy - size * 0.5f, size, size);
-            UIKit.Tex(r, UIKit.Circle, new Color(0f, 0f, 0f, 0.6f));
+            CrystalUi.Socket(r, spec != null ? spec.Color : CrystalUi.Soft, spec != null ? 0.95f : 0.5f);
             string key = HudKeyLabel(s);
             UIKit.Text(new Rect(cx - 70f, r.y - 26f, 140f, 22f), key, 15, new Color(0.9f, 0.9f, 0.9f), TextAnchor.LowerCenter, FontStyle.Bold);
             if (spec == null)
@@ -185,7 +185,7 @@ namespace NeonSyndicate
             Rect box = CalmHud.Down(HudLayout04E.WardBox(w, h));
             bool heatExtra = Game.Builds != null && Game.Builds.EmberMantleActive && HeatBufferFraction < 0.999f;
             bool voltExtra = !heatExtra && Game.Builds != null && Game.Builds.VoltLatticeActive && st == WardState04E.Raised;
-            UIKit.Rect(new Rect(box.x, box.y, box.width, heatExtra || voltExtra ? box.height : 66f), new Color(0f, 0f, 0f, 0.45f));
+            CrystalUi.Panel(new Rect(box.x, box.y, box.width, heatExtra || voltExtra ? box.height : 66f), new Color(c.r, c.g, c.b), 0.85f, 0.5f);
             Rect r = new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 58f);
             string title = "WARD" + (aspect.Length > 0 ? "  <size=13>" + WardRules04E.AspectTitle(aspect).ToUpperInvariant() + "</size>" : "");
             UIKit.Text(new Rect(r.x, r.y, r.width, 22f), title, 16, c, TextAnchor.UpperLeft, FontStyle.Bold);

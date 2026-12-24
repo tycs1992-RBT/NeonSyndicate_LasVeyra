@@ -126,7 +126,7 @@ namespace NeonSyndicate
                 if (offered == null || offered.IsDestroyed)
                 {
                     if (b != null) { RemoveBlip(b); b = null; ClearTarget(); }
-                    Objective("Get in any vehicle. Phone > Bring my bike sends you yours.");
+                    Objective("Get in any vehicle. Slate > Bring my bike sends you yours.");
                 }
                 else Target(offered.transform.position);
                 yield return null;

@@ -519,7 +519,7 @@ namespace NeonSyndicate
                 int have = w.Count(kv.Key);
                 if (have < kv.Value) l.Add(MaterialDb.NameOf(kv.Key) + " " + have + "/" + kv.Value);
             }
-            if (w.Cash < c.Cash) l.Add("Cash " + MathUtil.Money(w.Cash) + "/" + MathUtil.Money(c.Cash));
+            if (w.Cash < c.Cash) l.Add("Coin " + MathUtil.Money(w.Cash) + "/" + MathUtil.Money(c.Cash));
             return l;
         }
 

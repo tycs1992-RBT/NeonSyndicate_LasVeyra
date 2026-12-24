@@ -32,26 +32,26 @@ namespace NeonSyndicate
             f.BeastLeft = true;
             if (at == 0)
             {
-                f.Story = NextThing.There("A Car for Jax", new Vector3(240f, 0f, 90f), "Jax Calder", "$2,500");
+                f.Story = NextThing.There("A Car for Jax", new Vector3(240f, 0f, 90f), "Jax Calder", "2,500 vey");
                 for (int i = 0; i < NextAreas.Count; i++) f.Allowed[i] = NextAreas.Gate((NextArea)i).Length == 0;
                 return f;
             }
             f.Chest = NextThing.There("Chest", new Vector3(180f, 0f, -140f));
-            f.Quest = NextThing.There("Smoke over Rimewood", new Vector3(520f, 0f, 380f), "Warden Halla", "$1,500, 200 Lumen, 1 skill point");
+            f.Quest = NextThing.There("Smoke over Rimewood", new Vector3(520f, 0f, 380f), "Warden Halla", "1,500 vey, 200 Lumen, 1 skill point");
             f.Contract = NextThing.There("Brass Union board", new Vector3(-420f, 0f, 90f), "Brass Union");
-            f.Land = NextThing.There("Rook's Corner", new Vector3(-300f, 0f, -260f), "Ember Court", "$450 a day");
+            f.Land = NextThing.There("Rook's Corner", new Vector3(-300f, 0f, -260f), "Ember Court", "450 vey a day");
             f.Relay = NextThing.There("Dune Relay", new Vector3(900f, 0f, -700f), "", "8 Sunglass");
             f.Room = NextThing.There("The Quiet Noodle House", new Vector3(60f, 0f, -90f));
-            f.Wild = NextThing.There("The Sunken Temple", new Vector3(1200f, 0f, 420f), "Redspire Badlands", "$300 and 120 Lumen");
-            f.Race = NextThing.There("Canal Sprint", new Vector3(340f, 0f, -60f), "", "$4,000");
-            f.Business = NextThing.There("Neon Laundry", new Vector3(-150f, 0f, 320f), "", "$900 a day");
+            f.Wild = NextThing.There("The Sunken Temple", new Vector3(1200f, 0f, 420f), "Redspire Badlands", "300 vey and 120 Lumen");
+            f.Race = NextThing.There("Canal Sprint", new Vector3(340f, 0f, -60f), "", "4,000 vey");
+            f.Business = NextThing.There("Neon Laundry", new Vector3(-150f, 0f, 320f), "", "900 vey a day");
             f.Tame = NextThing.There("Neon Jackal", new Vector3(260f, 0f, 260f));
             f.StreetMoney = at == 1 ? 1800 : 6200;
             f.SkillPoints = at == 1 ? 2 : 1;
             if (at == 1)
             {
-                f.Story = NextThing.There("Ashline Treaty", new Vector3(-600f, 0f, 420f), "June Pyre", "$9,000");
-                f.Under = NextThing.There("A Knock Beneath Home", new Vector3(40f, 0f, 30f), "Nessa Vale", "$1,200, 150 Lumen");
+                f.Story = NextThing.There("Ashline Treaty", new Vector3(-600f, 0f, 420f), "June Pyre", "9,000 vey");
+                f.Under = NextThing.There("A Knock Beneath Home", new Vector3(40f, 0f, 30f), "Nessa Vale", "1,200 vey, 150 Lumen");
                 f.Keep = NextThing.There("Glassmoot", new Vector3(-800f, 0f, 500f), "Glass Jury", "Mirrorskin", 3);
                 f.Module = NextThing.There("Watchtower", new Vector3(20f, 0f, -300f), "", "One more tower");
                 return f;

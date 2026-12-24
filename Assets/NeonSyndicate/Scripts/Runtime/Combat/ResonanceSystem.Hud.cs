@@ -211,12 +211,12 @@ namespace NeonSyndicate
 
         private static void HintCharged(Abilities ab)
         {
-            if (ab != null && ab.AnyUnlocked) Hint(0, "Gun hits charge your crystal energy. Spend it: [B] cast a power.");
+            if (ab != null && ab.AnyUnlocked) Hint(0, "Your hits charge your crystal energy. Spend it: [B] cast a power.");
         }
 
         private static void HintPrimed()
         {
-            Hint(1, "Marked! Shoot a glowing foe for a RESONANCE BURST: big damage, a splash and a full magazine.");
+            Hint(1, "Marked! Set it off with your off hand, a swap, a power or your pet: big damage and a splash around it.");
         }
 
         private static void HintBurst()

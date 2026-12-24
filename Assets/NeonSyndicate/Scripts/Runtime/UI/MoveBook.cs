@@ -158,8 +158,7 @@ namespace NeonSyndicate
             Rect r = new Rect(w - 40f - 430f + (1f - Mathf.Clamp01(t / 0.25f)) * 40f, CalmHud.CardTop(h), 430f, 132f);
             // Three lines of text make the card a little taller.
             r.height = Mathf.Max(r.height, 90f + UIKit.TextHeight(_card.Text, 16, r.width - 28f));
-            UIKit.Rect(r, new Color(0.02f, 0.03f, 0.05f, 0.82f * a));
-            UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(0.62f, 0.36f, 1f, a));
+            CrystalUi.Plate(r, new Color(0.02f, 0.03f, 0.05f, 0.82f * a), new Color(0.62f, 0.36f, 1f, a));
             UIKit.Text(new Rect(r.x + 18f, r.y + 8f, r.width - 28f, 20f), "NEW MOVE", 15, new Color(0.75f, 0.62f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 18f, r.y + 26f, r.width - 28f, 30f), _card.Title, 23, new Color(1f, 1f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 18f, r.y + 56f, r.width - 28f, 24f), Buttons(_card), 18, new Color(1f, 0.86f, 0.42f, a), TextAnchor.UpperLeft, FontStyle.Bold);

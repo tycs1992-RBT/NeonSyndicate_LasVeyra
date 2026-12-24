@@ -127,8 +127,8 @@ siege resumes; a fresh siege (after the ward returned or a choice) raises the fu
   stronghold Resonance counter, echoes, tiers and sockets are untouched. If a world has no Hearthspire, Pause > WAR
   offers the infusion instead, so an echo is never stranded.
 - **WAR pause tab** (Order 36, beside STRONGHOLDS at 37): the keeps with their syndicate, family, state and level, the
-  selected keep's details and MARK ON THE GPS (the player waypoint); the two sockets (a click or pad press cycles through
-  owned Strains); all eight Strains (owned, socketed, carried, still to find, or kept for a later keep).
+  selected keep's details and MARK ON THE GPS (the player waypoint). The core, its sockets (now up to six) and all sixteen
+  Strains moved to Pause > CRYSTALS (Order 8, `UI/CrystalPage*.cs`), beside the two hands and the facets of the powers.
 
 ## After the choice (step 8)
 

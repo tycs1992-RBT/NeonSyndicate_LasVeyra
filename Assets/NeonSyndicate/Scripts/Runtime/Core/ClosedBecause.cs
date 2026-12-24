@@ -10,7 +10,7 @@ namespace NeonSyndicate
         public static string Trouble()
         {
             if (CombatDirector.InCombat) return "Not in the middle of a fight";
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose your wanted level first";
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose the wardens first";
             return "";
         }
 

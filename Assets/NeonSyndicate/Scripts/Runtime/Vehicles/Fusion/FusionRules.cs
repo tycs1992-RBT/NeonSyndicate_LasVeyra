@@ -274,7 +274,7 @@ namespace NeonSyndicate
             if (!f.IsBike) return FusionVerdict.Deny(FusionDenial.NotABike, "Fusion needs a hover bike chassis. Cars are not supported.");
             if (f.IsPolice) return FusionVerdict.Deny(FusionDenial.PoliceBike, "A police bike can never be a personal chassis.");
             if (f.VehicleMissionCritical) return FusionVerdict.Deny(FusionDenial.MissionVehicle, "This bike belongs to the job. It can't take a coupler.");
-            if (!f.IsPersonal) return FusionVerdict.Deny(FusionDenial.NotPersonal, string.IsNullOrEmpty(f.PersonalReason) ? "This bike isn't yours. Phone > Bring my bike delivers your own chassis." : f.PersonalReason);
+            if (!f.IsPersonal) return FusionVerdict.Deny(FusionDenial.NotPersonal, string.IsNullOrEmpty(f.PersonalReason) ? "This bike isn't yours. Slate > Bring my bike delivers your own chassis." : f.PersonalReason);
             if (f.VehicleDestroyed) return FusionVerdict.Deny(FusionDenial.VehicleWrecked, "The chassis is wrecked.");
             if (f.OnFire || f.VehicleHealth01 < MinHealth01) return FusionVerdict.Deny(FusionDenial.VehicleDamaged, "The chassis is too damaged to carry the coupler. Repair it at Jax's garage first.");
             if (!f.Upright) return FusionVerdict.Deny(FusionDenial.NotUpright, "Get the bike upright first.");

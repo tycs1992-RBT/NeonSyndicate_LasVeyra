@@ -14,7 +14,6 @@ namespace NeonSyndicate
         private static Texture2D _circle;
         private static Texture2D _ring;
         private static Texture2D _star;
-        private static Texture2D _starOutline;
         private static Texture2D _arrow;
         private static Texture2D _vignette;
         private static Texture2D _gradient;
@@ -35,11 +34,11 @@ namespace NeonSyndicate
             _circle = null;
             _ring = null;
             _star = null;
-            _starOutline = null;
             _arrow = null;
             _vignette = null;
             _gradient = null;
             _styles.Clear();
+            CrystalUi.ResetStatics();
             PadNav.ResetStatics();
         }
 
@@ -137,8 +136,8 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>Heat crystal (the wanted level): a tall six-sided gem with a faceted centre line.</summary>
-        private static float StarAlpha(float u, float v, bool outline)
+        /// <summary>A tall six-sided gem with a faceted centre line: the sign for something special.</summary>
+        private static float StarAlpha(float u, float v)
         {
             float y = -v;
             float w;
@@ -147,7 +146,6 @@ namespace NeonSyndicate
             else w = 0.46f;
             float d = w - Mathf.Abs(u);
             float inside = Mathf.Clamp01(d * 30f) * (Mathf.Abs(y) < 0.95f ? 1f : 0f);
-            if (outline) return Mathf.Clamp01((0.08f - Mathf.Abs(d - 0.05f)) * 30f) * (Mathf.Abs(y) < 0.97f ? 1f : 0f);
             // Facets: a darker centre ridge and a bright upper-left face.
             float ridge = 1f - 0.25f * Mathf.Clamp01(1f - Mathf.Abs(u) * 18f);
             float face = u < 0f && y > -0.1f ? 1f : 0.82f;
@@ -158,17 +156,8 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_star == null) _star = Make(64, (u, v) => StarAlpha(u, v, false));
+                if (_star == null) _star = Make(64, StarAlpha);
                 return _star;
-            }
-        }
-
-        public static Texture2D StarOutline
-        {
-            get
-            {
-                if (_starOutline == null) _starOutline = Make(64, (u, v) => StarAlpha(u, v, true));
-                return _starOutline;
             }
         }
 
@@ -239,8 +228,10 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ drawing
 
+        /// <summary>A flat box. In the colour of Panel it is a plate of dark glass instead, so every page wears the same crystal.</summary>
         public static void Rect(Rect r, Color c)
         {
+            if (c.r == Panel.r && c.g == Panel.g && c.b == Panel.b) { CrystalUi.Panel(r, CrystalUi.Pale, Mathf.Clamp01(c.a / Panel.a), Panel.a); return; }
             if (CalmFade.Hides()) return;
             Color old = GUI.color;
             GUI.color = CalmFade.Of(c);
@@ -272,6 +263,8 @@ namespace NeonSyndicate
             if (CalmFade.Hides()) return;
             c = CalmFade.Of(c);
             GUIStyle st = Style(size, fs, anchor, wrap);
+            // Run 3: an amount that stands alone ("5,000 vey") gets the city's coin drawn beside it.
+            if (!wrap && LookWords.LoneAmount(text)) r = CoinBeside(r, text, st, size, anchor, c.a);
             Color old = GUI.color;
             if (shadow)
             {
@@ -281,6 +274,24 @@ namespace NeonSyndicate
             GUI.color = c;
             GUI.Label(r, text, st);
             GUI.color = old;
+        }
+
+        private static readonly GUIContent _amount = new GUIContent();
+
+        /// <summary>Draws the coin left of an amount and gives back the box the amount itself goes into.</summary>
+        private static Rect CoinBeside(Rect r, string text, GUIStyle st, int size, TextAnchor anchor, float alpha)
+        {
+            _amount.text = text;
+            Vector2 t = st.CalcSize(_amount);
+            float coin = Mathf.Max(12f, size * 0.95f), gap = Mathf.Max(3f, size * 0.22f);
+            int column = (int)anchor % 3, row = (int)anchor / 3;
+            float y = row == 0 ? r.y + (t.y - coin) * 0.5f : (row == 1 ? r.center.y - coin * 0.5f : r.yMax - (t.y + coin) * 0.5f);
+            float x;
+            if (column == 2) x = r.xMax - t.x - gap - coin;
+            else if (column == 1) { r.x += (coin + gap) * 0.5f; x = r.center.x - t.x * 0.5f - gap - coin; }
+            else { x = r.x; r.x += coin + gap; }
+            CrystalUi.Coin(new Rect(x, y + 1f, coin, coin), alpha);
+            return r;
         }
 
         public static Vector2 Measure(string text, int size, FontStyle fs = FontStyle.Normal)
@@ -298,25 +309,16 @@ namespace NeonSyndicate
 
         private static readonly GUIContent Measured = new GUIContent();
 
+        /// <summary>A bar cut like a crystal. bg only says whether the empty part shows (alpha above 0) and how dark it is.</summary>
         public static void Bar(Rect r, float fill, Color fg, Color bg)
         {
-            Rect(r, bg);
-            Rect(new Rect(r.x, r.y, r.width * Mathf.Clamp01(fill), r.height), fg);
+            CrystalUi.Bar(r, fill, fg, bg.a <= 0.003f ? 0f : Mathf.Max(0.62f, bg.a));
         }
 
+        /// <summary>The Wardens' hunt as five lanterns. x is the right end.</summary>
         public static void Stars(float x, float y, float size, int stars, bool flashing, float alpha)
         {
-            for (int i = 0; i < 5; i++)
-            {
-                Rect r = new Rect(x + (4 - i) * -(size + 4f) - size, y, size, size);
-                bool on = i < stars;
-                if (on)
-                {
-                    float a = flashing ? (Mathf.PingPong(Time.unscaledTime * 3f, 1f) * 0.6f + 0.25f) : 1f;
-                    Tex(r, Star, new Color(1f, 0.55f, 0.95f, a * alpha));
-                }
-                else Tex(r, StarOutline, new Color(0.85f, 0.75f, 1f, 0.35f * alpha));
-            }
+            CrystalUi.Lanterns(x, y, size, stars, flashing, alpha);
         }
 
         /// <summary>Clickable text button. Returns true when clicked. Highlighted when hovered, selected or focused by the pad.</summary>
@@ -325,7 +327,8 @@ namespace NeonSyndicate
             Event e = Event.current;
             bool focused = PadNav.Register(r, false);
             bool hover = r.Contains(e.mousePosition) || focused;
-            Rect(r, selected ? new Color(1f, 0.82f, 0.3f, 0.95f) : (hover ? new Color(1f, 1f, 1f, 0.22f) : new Color(0f, 0f, 0f, 0.55f)));
+            if (selected) CrystalUi.Slab(r, ChosenStone, 1f);
+            else CrystalUi.Panel(r, hover ? Color.white : CrystalUi.Pale, hover ? 1f : 0.62f, hover ? 0.40f : 0.60f);
             if (focused) Frame(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Cyan, 3f);
             Text(r, selected ? PlainText(label) : label, size, selected ? Color.black : Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, !selected);
             if ((e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition)) || (focused && PadNav.TakeClick()))
@@ -336,6 +339,8 @@ namespace NeonSyndicate
             }
             return false;
         }
+
+        private static readonly Color ChosenStone = new Color(0.98f, 0.78f, 0.38f);
 
         /// <summary>A label without its colour marks: on the gold of a chosen button only black can be read.</summary>
         public static string PlainText(string label)
@@ -357,11 +362,10 @@ namespace NeonSyndicate
             Event e = Event.current;
             bool focused = PadNav.Register(r, true);
             Rect track = new Rect(r.x, r.y + r.height * 0.4f, r.width, r.height * 0.2f);
-            Rect(track, new Color(1f, 1f, 1f, focused ? 0.35f : 0.2f));
             float t = Mathf.InverseLerp(min, max, value);
-            Rect(new Rect(track.x, track.y, track.width * t, track.height), Gold);
-            Rect knob = new Rect(track.x + track.width * t - 8f, r.y, 16f, r.height);
-            Rect(knob, focused ? Cyan : Color.white);
+            CrystalUi.Bar(track, t, CrystalUi.Gold, focused ? 0.9f : 0.7f);
+            Rect knob = new Rect(track.x + track.width * t - 9f, r.y - 1f, 18f, r.height + 2f);
+            CrystalUi.Gem(knob, focused ? Cyan : Color.white, 1f);
             if (focused)
             {
                 Frame(new Rect(r.x - 6f, r.y - 3f, r.width + 12f, r.height + 6f), Cyan, 2f);

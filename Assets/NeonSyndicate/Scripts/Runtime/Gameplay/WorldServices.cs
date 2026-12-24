@@ -30,14 +30,14 @@ namespace NeonSyndicate
                 switch (poi.Type)
                 {
                     case PoiType.GunShop: Add(poi, 1.8f, "Press E to browse " + poi.Name, () => Game.Menus.OpenShop(ShopKind.Guns, poi.Name), true, new Color(1f, 0.55f, 0.15f)); break;
-                    case PoiType.Hospital: Add(poi, 2f, "Press E for treatment ($250)", () => Treat(250, poi.Name), true, new Color(1f, 0.25f, 0.25f)); break;
+                    case PoiType.Hospital: Add(poi, 2f, "Press E for treatment (250 vey)", () => Treat(250, poi.Name), true, new Color(1f, 0.25f, 0.25f)); break;
                     case PoiType.Clinic:
                     {
                         Interactable clinic = Add(poi, 2f, "", () => Treat(ClinicFree ? 0 : 100, poi.Name), true, new Color(0.35f, 1f, 0.7f));
-                        clinic.DynamicPrompt = () => ClinicFree ? "Press E for free treatment at Mara's clinic" : "Press E for treatment at Mara's clinic ($100)";
+                        clinic.DynamicPrompt = () => ClinicFree ? "Press E for free treatment at Mara's clinic" : "Press E for treatment at Mara's clinic (100 vey)";
                         break;
                     }
-                    case PoiType.Respray: AddDriveIn(poi, "Respray", () => Respray(poi.Name), new Color(0.3f, 0.8f, 1f)); break;
+                    case PoiType.Respray: AddDriveIn(poi, "Colour glaze", () => Respray(poi.Name), new Color(0.3f, 0.8f, 1f)); break;
                     case PoiType.Garage:
                     {
                         Interactable garage = AddDriveIn(poi, "Jax Calder Customs", () => Game.Menus.OpenShop(ShopKind.Garage, poi.Name), new Color(0.95f, 0.85f, 0.25f));
@@ -47,18 +47,18 @@ namespace NeonSyndicate
                         BindIndoorService04C(poi, garage);
                     }
                         break;
-                    case PoiType.Diner: Add(poi, 1.8f, "Press E to eat at " + poi.Name + " ($40)", () => Eat(40, 80f, "You feel much better."), false, Color.white); break;
-                    case PoiType.Bar: Add(poi, 1.8f, "Press E for a drink at " + poi.Name + " ($20)", () => Drink(), false, Color.white); break;
-                    case PoiType.FoodCart: Add(poi, 1.6f, "Press E for street food ($10)", () => Eat(10, 30f, "Tasty."), false, Color.white); break;
-                    case PoiType.Vending: Add(poi, 1.3f, "Press E for a can of Glow Cola ($5)", () => Eat(5, 15f, "Refreshing."), false, Color.white); break;
+                    case PoiType.Diner: Add(poi, 1.8f, "Press E to eat at " + poi.Name + " (40 vey)", () => Eat(40, 80f, "You feel much better."), false, Color.white); break;
+                    case PoiType.Bar: Add(poi, 1.8f, "Press E for a drink at " + poi.Name + " (20 vey)", () => Drink(), false, Color.white); break;
+                    case PoiType.FoodCart: Add(poi, 1.6f, "Press E for street food (10 vey)", () => Eat(10, 30f, "Tasty."), false, Color.white); break;
+                    case PoiType.Vending: Add(poi, 1.3f, "Press E for a can of Glow Cola (5 vey)", () => Eat(5, 15f, "Refreshing."), false, Color.white); break;
                     case PoiType.ConvenienceStore:
-                        Add(poi, 1.8f, "Press E to buy snacks ($15)", () => Eat(15, 35f, "Snacks restore a little health."), false, Color.white);
+                        Add(poi, 1.8f, "Press E to buy snacks (15 vey)", () => Eat(15, 35f, "Snacks restore a little health."), false, Color.white);
                         _stores.Add(new StoreState { Poi = poi });
                         break;
                     case PoiType.ATM: Add(poi, 1.3f, "Press E to check your balance", () => Atm(), false, Color.white); break;
                     case PoiType.Payphone:
                     {
-                        Interactable it = Add(poi, 1.4f, "Payphone", () => { if (Game.Activities != null) Game.Activities.AnswerPayphone(poi); }, false, Color.white);
+                        Interactable it = Add(poi, 1.4f, "Calling stone", () => { if (Game.Activities != null) Game.Activities.AnswerPayphone(poi); }, false, Color.white);
                         it.DynamicPrompt = () => Game.Activities != null && Game.Activities.PayphoneRinging(poi) ? "Press E to answer the ringing payphone" : "Payphone (no messages)";
                         break;
                     }
@@ -81,8 +81,8 @@ namespace NeonSyndicate
                             : "Press E to buy " + poi.Name + " for " + MathUtil.Money(def.Price) + " (" + MathUtil.Money(def.DailyIncome) + "/day)";
                         break;
                     }
-                    case PoiType.Clothing: Add(poi, 1.8f, "Press E to buy a new outfit at " + poi.Name + " ($150)", () => Game.Menus.OpenShop(ShopKind.Clothing, poi.Name), true, new Color(1f, 0.45f, 0.8f)); break;
-                    case PoiType.Slots: Add(poi, 1.6f, "Press E to play the slots ($100 a spin)", () => Game.Menus.OpenSlots(poi.Name), true, new Color(1f, 0.8f, 0.2f)); break;
+                    case PoiType.Clothing: Add(poi, 1.8f, "Press E to buy a new outfit at " + poi.Name + " (150 vey)", () => Game.Menus.OpenShop(ShopKind.Clothing, poi.Name), true, new Color(1f, 0.45f, 0.8f)); break;
+                    case PoiType.Slots: Add(poi, 1.6f, "Press E to play the slots (100 vey a spin)", () => Game.Menus.OpenSlots(poi.Name), true, new Color(1f, 0.8f, 0.2f)); break;
                     case PoiType.Casino: Add(poi, 2f, poi.Name + " (slots inside the lobby)", () => { }, false, Color.white); break;
                 }
                 AddServiceBlip(poi);
@@ -107,12 +107,12 @@ namespace NeonSyndicate
                 case PoiType.Police: letter = "*"; c = new Color(0.35f, 0.55f, 1f); break;
                 case PoiType.Property:
                     if (Economy.FindProperty(poi.Name) == null) return;
-                    letter = "$";
+                    letter = "V";
                     c = new Color(0.38f, 1f, 0.5f);
                     break;
             }
             if (letter == null) return;
-            Blip b = Blip.Add(BlipKind.Service, null, PedManager.Ground(poi.Position), c, letter, poi.Name, false);
+            Blip b = Blip.Add(BlipKind.Service, null, PedManager.Ground(poi.Position), c, letter, LookWords.Shown(poi.Name), false);
             b.Size = 0.95f;
             _blips.Add(b);
             if (poi.Type == PoiType.Property) _propertyBlips[b] = poi.Name;
@@ -245,7 +245,7 @@ namespace NeonSyndicate
             if (wanted) Game.Wanted.ClearAll();
             if (Game.Stats != null) Game.Stats.Add(StatId.CarsResprayed, 1);
             Game.Audio.Play2D(SfxId.WeaponSwitch, 0.8f, 0.7f);
-            Game.Hud.Banner("NEON RESPRAY", "New paint, fresh plates" + (wanted ? " and no more heat." : ".") + "  -" + MathUtil.Money(price), new Color(0.3f, 0.8f, 1f), 3f);
+            Game.Hud.Banner("COLOUR GLAZE", "New colour, new marks" + (wanted ? " and the wardens lose your trail." : ".") + "  -" + MathUtil.Money(price), new Color(0.3f, 0.8f, 1f), 3f);
         }
 
         private static bool ColorClose(Color a, Color b)

@@ -148,7 +148,7 @@ namespace NeonSyndicate
                 float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * (grace ? 16f : 8f));
                 Color col = new Color(1f, 0.45f, 0.15f, pulse);
                 string txt = (grace ? "HEAT: step out!  " : "BURNING: ") + _heatLabel + "  " + Mathf.RoundToInt(_heatNow) + "/s";
-                UIKit.Rect(row, new Color(0.15f, 0.03f, 0f, 0.6f));
+                CrystalUi.Panel(row, CrystalUi.Family(WarFamily.Ember), 0.9f, 0.6f);
                 if (_cooled > 0f)
                 {
                     // Lava while cooled burns at half rate: say so on the same row.
@@ -160,7 +160,7 @@ namespace NeonSyndicate
                 return;
             }
             Rect r = new Rect(row.center.x - 140f, row.y, 280f, row.height);
-            UIKit.Rect(r, new Color(0f, 0.08f, 0.15f, 0.6f));
+            CrystalUi.Panel(r, CrystalUi.Family(WarFamily.Glass), 0.9f, 0.6f);
             UIKit.Bar(new Rect(r.x + 6f, r.yMax - 5f, r.width - 12f, 3f), _cooled / CooledSeconds, new Color(0.4f, 0.8f, 1f), new Color(0f, 0f, 0f, 0.4f));
             UIKit.Text(new Rect(r.x, r.y - 2f, r.width, r.height), "COOLED " + _cooled.ToString("0.0") + " s", 17, cool, TextAnchor.MiddleCenter, FontStyle.Bold);
         }

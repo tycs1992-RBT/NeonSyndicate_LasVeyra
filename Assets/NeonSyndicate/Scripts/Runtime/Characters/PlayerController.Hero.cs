@@ -364,6 +364,7 @@ namespace NeonSyndicate
                 }
             }
             if (Game.Abilities != null) Game.Abilities.BeamVisualH8S(origin, end, Abilities.ShardGazeColor);
+            if (Game.Abilities != null) Game.Abilities.GazeOn(origin, end, target, dt);
             _beamSound -= dt;
             if (_beamSound <= 0f)
             {

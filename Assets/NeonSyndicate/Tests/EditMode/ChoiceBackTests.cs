@@ -9,7 +9,7 @@ namespace NeonSyndicate.Tests
         public void OffersCanBeLeft()
         {
             Assert.AreEqual(1, ChoiceBack.Answer(new[] { "ACCEPT", "NOT NOW" }));
-            Assert.AreEqual(2, ChoiceBack.Answer(new[] { "Heal ($50)", "Donate $500", "Leave" }));
+            Assert.AreEqual(2, ChoiceBack.Answer(new[] { "Heal (50 vey)", "Donate 500 vey", "Leave" }));
             Assert.AreEqual(2, ChoiceBack.Answer(new[] { "CRAFT / CHECK SALVE", "CALIBRATE LOANED TOOL", "LEAVE IT" }));
             Assert.AreEqual(0, ChoiceBack.Answer(new[] { "CLOSE", "TRACK OBSERVATORY" }));
             Assert.AreEqual(0, ChoiceBack.Answer(new[] { "DISMISS" }));

@@ -370,33 +370,26 @@ namespace NeonSyndicate
                     Normalize(b, 0.7f);
                     return b;
                 case SfxId.Siren:
+                    // The wardens' call (the id keeps its old name): a long low horn on two notes, then one deep bell
+                    // that rings out. Every part fades to nothing inside the four seconds, so the loop has no click.
                     b = Buf(4f);
-                    {
-                        double ph = 0;
-                        for (int i = 0; i < b.Length; i++)
-                        {
-                            float t = i / (float)Rate;
-                            float f = 950f + 450f * Mathf.Sin(t / 4f * Mathf.PI * 2f - Mathf.PI * 0.5f);
-                            ph += f / Rate;
-                            b[i] = Mathf.Sin((float)(ph - Math.Floor(ph)) * Mathf.PI * 2f) * 0.6f + Mathf.Sin((float)((ph * 2) - Math.Floor(ph * 2)) * Mathf.PI * 2f) * 0.15f;
-                        }
-                    }
+                    Tone(b, 0.05f, 1.7f, 110f, 110f, 0.5f, 0.25f, 0.5f, Wave.Saw, 4.5f, 0.004f);
+                    Tone(b, 0.05f, 1.7f, 165f, 165f, 0.32f, 0.3f, 0.5f, Wave.Saw, 4.5f, 0.004f);
+                    Tone(b, 0.05f, 1.7f, 220f, 220f, 0.16f, 0.35f, 0.45f, Wave.Triangle);
+                    LowPass(b, 900f);
+                    Tone(b, 2.0f, 1.95f, 98f, 98f, 0.6f, 0.004f, 1.5f, Wave.Sine);
+                    Tone(b, 2.0f, 1.6f, 98f * 2.76f, 98f * 2.76f, 0.2f, 0.004f, 0.9f, Wave.Sine);
+                    Tone(b, 2.0f, 1.0f, 98f * 5.4f, 98f * 5.4f, 0.07f, 0.004f, 0.5f, Wave.Sine);
                     Normalize(b, 0.6f);
                     return b;
                 case SfxId.SirenYelp:
+                    // The healers' wagon and other service rides: two soft bells, high then low, with air between them.
                     b = Buf(1.6f);
-                    {
-                        double ph = 0;
-                        for (int i = 0; i < b.Length; i++)
-                        {
-                            float t = i / (float)Rate;
-                            float k = Mathf.Repeat(t / 0.4f, 1f);
-                            float f = 800f + 900f * (k < 0.5f ? k * 2f : 2f - k * 2f);
-                            ph += f / Rate;
-                            b[i] = Mathf.Sin((float)(ph - Math.Floor(ph)) * Mathf.PI * 2f) * 0.6f;
-                        }
-                    }
-                    Normalize(b, 0.6f);
+                    Tone(b, 0.02f, 0.75f, 660f, 660f, 0.5f, 0.004f, 0.5f, Wave.Sine);
+                    Tone(b, 0.02f, 0.5f, 660f * 2.76f, 660f * 2.76f, 0.12f, 0.004f, 0.3f, Wave.Sine);
+                    Tone(b, 0.8f, 0.78f, 495f, 495f, 0.5f, 0.004f, 0.5f, Wave.Sine);
+                    Tone(b, 0.8f, 0.5f, 495f * 2.76f, 495f * 2.76f, 0.12f, 0.004f, 0.3f, Wave.Sine);
+                    Normalize(b, 0.5f);
                     return b;
                 case SfxId.TireScreech:
                     b = Buf(1f);
@@ -411,16 +404,15 @@ namespace NeonSyndicate
                 case SfxId.EngineTruck: return Engine(18f, 1.1f, 0.45f, 52);
                 case SfxId.EngineBike: return Engine(42f, 0.7f, 0.3f, 53);
                 case SfxId.Helicopter:
+                    // The lantern construct (the id keeps its old name): a deep steady hum of whole cycles in two seconds,
+                    // a slow beat between two close notes, and four soft pulses as the vanes pass.
                     b = Buf(2f);
-                    for (int k = 0; k < 11; k++)
-                    {
-                        float t0 = k / 5.5f;
-                        Noise(b, t0, 0.17f, 0.8f, 0.01f, 0.05f, 700f, 40f, 54 + k, 0.5f);
-                        Tone(b, t0, 0.12f, 70f, 55f, 0.5f, 0.005f, 0.04f, Wave.Sine);
-                    }
-                    // Eleven blade beats in exactly two seconds: the loop keeps a steady rhythm without trimming.
-                    Tone(b, 0f, 2.02f, 140f, 140f, 0.08f, 0f, 0f, Wave.Saw);
-                    Normalize(b, 0.7f);
+                    Tone(b, 0f, 2.02f, 55f, 55f, 0.5f, 0f, 0f, Wave.Sine);
+                    Tone(b, 0f, 2.02f, 110f, 110f, 0.22f, 0f, 0f, Wave.Triangle);
+                    Tone(b, 0f, 2.02f, 111f, 111f, 0.22f, 0f, 0f, Wave.Triangle);
+                    Tone(b, 0f, 2.02f, 330f, 330f, 0.05f, 0f, 0f, Wave.Sine);
+                    for (int k = 0; k < 4; k++) Tone(b, k * 0.5f + 0.02f, 0.44f, 82.5f, 82.5f, 0.3f, 0.12f, 0.25f, Wave.Sine);
+                    Normalize(b, 0.6f);
                     return b;
                 case SfxId.CashPickup:
                     b = Buf(0.5f);
@@ -480,18 +472,20 @@ namespace NeonSyndicate
                     Normalize(b, 0.8f);
                     return b;
                 case SfxId.Busted:
+                    // Taken by the wardens: two strokes of the deep bell, then a low held chord.
                     b = Buf(2.5f);
-                    Tone(b, 0f, 0.3f, 1200f, 800f, 0.5f, 0.005f, 0.1f, Wave.Square);
-                    Tone(b, 0.3f, 0.3f, 1200f, 800f, 0.5f, 0.005f, 0.1f, Wave.Square);
-                    Chord(b, 0.6f, 1.8f, new[] { 196f, 233.1f, 293.7f }, 0.4f);
-                    LowPass(b, 3000f);
+                    Bell(b, 0f, 147f, 0.7f);
+                    Bell(b, 0.42f, 110f, 0.8f);
+                    Chord(b, 0.6f, 1.8f, new[] { 98f, 146.8f, 196f }, 0.35f);
+                    LowPass(b, 2200f);
                     Normalize(b, 0.7f);
                     return b;
                 case SfxId.StarUp:
                     b = Buf(0.5f);
-                    Tone(b, 0f, 0.12f, 1500f, 1500f, 0.5f, 0.003f, 0.05f, Wave.Square);
-                    Tone(b, 0.18f, 0.12f, 1500f, 1500f, 0.5f, 0.003f, 0.05f, Wave.Square);
-                    LowPass(b, 4000f);
+                    // One more warden lantern is lit: a short horn note under a small bell.
+                    Tone(b, 0f, 0.42f, 196f, 196f, 0.4f, 0.04f, 0.2f, Wave.Saw);
+                    Bell(b, 0.06f, 784f, 0.4f);
+                    LowPass(b, 2600f);
                     Normalize(b, 0.45f);
                     return b;
                 case SfxId.StarsLost:
@@ -510,11 +504,10 @@ namespace NeonSyndicate
                     return b;
                 case SfxId.PhoneRing:
                     b = Buf(2f);
-                    for (int k = 0; k < 2; k++)
-                    {
-                        Tone(b, k * 0.5f, 0.4f, 1300f, 1300f, 0.4f, 0.005f, 0f, Wave.Sine, 18f, 0.05f);
-                        Tone(b, k * 0.5f, 0.4f, 1700f, 1700f, 0.3f, 0.005f, 0f, Wave.Sine, 18f, 0.05f);
-                    }
+                    // The speaking slate sings (the id keeps its old name): three small crystal chimes, rising.
+                    Bell(b, 0f, 1047f, 0.5f);
+                    Bell(b, 0.22f, 1319f, 0.5f);
+                    Bell(b, 0.44f, 1568f, 0.55f);
                     Normalize(b, 0.5f);
                     return b;
                 case SfxId.PhoneOpen:

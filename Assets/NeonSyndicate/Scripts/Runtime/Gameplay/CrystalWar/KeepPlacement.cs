@@ -115,7 +115,7 @@ namespace NeonSyndicate
                     if (Game.Strongholds.TryGetVisualAnchor(id, out p)) all.Add(new KeepDisc(p, KeepSpacing - KeepPlacementRules.KeepHalf, "fort " + id));
                 }
             if (Game.Territories != null)
-                foreach (Vector3 p in Game.Territories.PlacedOrigins()) all.Add(new KeepDisc(p, 85f, "a gang territory"));
+                foreach (Vector3 p in Game.Territories.PlacedOrigins()) all.Add(new KeepDisc(p, 85f, "a crew's ground"));
             foreach (Vector3 k in keeps) all.Add(new KeepDisc(k, KeepSpacing - KeepPlacementRules.KeepHalf, "another keep"));
             WildsPlan plan = Game.Wilds != null ? Game.Wilds.Plan : null;
             if (plan != null)

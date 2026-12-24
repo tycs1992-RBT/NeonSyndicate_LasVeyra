@@ -122,7 +122,7 @@ namespace NeonSyndicate
         /// </summary>
         public static string ChapterBlock()
         {
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose your wanted level first, then use the station.";
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose the wardens first, then use the station.";
             if (Game.Inner != null && Game.Inner.IsInner) return "Leave the Inner World first: hold the Third Eye.";
             if (Game.Territories != null && Game.Territories.HasActiveEncounter) return "Finish the fight at the relay first, or walk away from it.";
             if (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null) return "Your home is under attack. End that fight first.";
@@ -241,7 +241,7 @@ namespace NeonSyndicate
         private void ShowRepairChoice(string venueId, string actionId)
         {
             if (Game.Menus == null) return;
-            Game.Menus.ShowChoice("A WORKING REPAIR BENCH", "Craft Warding Salve using the existing Forge recipe (base cost $150, 2 Shard Chunks, 2 Hollow Essence; existing discounts apply), or align the loaned calibration tool for free. A previous salve craft also qualifies.",
+            Game.Menus.ShowChoice("A WORKING REPAIR BENCH", "Craft Warding Salve using the existing Forge recipe (base cost 150 vey, 2 Shard Chunks, 2 Hollow Essence; existing discounts apply), or align the loaned calibration tool for free. A previous salve craft also qualifies.",
                 new[] { "CRAFT / CHECK SALVE", "CALIBRATE LOANED TOOL", "LEAVE IT" }, choice =>
                 {
                     if (!ChapterActionAllowed(venueId, actionId)) return;

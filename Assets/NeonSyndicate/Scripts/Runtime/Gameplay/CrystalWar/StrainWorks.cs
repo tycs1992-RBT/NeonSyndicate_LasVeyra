@@ -5,8 +5,8 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The five later Strains at work. Mirrorskin and Twin Roc live here, Flarequartz, Afterimage and Tidemend in the
-    /// partials. Everything visible comes from pools, hits that a Strain causes are dealt from the frame loop (never from
+    /// The later Strains at work. Mirrorskin and Twin Roc live here, Flarequartz, Afterimage and Tidemend in the
+    /// partials, the eight that answer the battle in StrainWorks.Battle.cs. Everything visible comes from pools, hits that a Strain causes are dealt from the frame loop (never from
     /// inside another hit), and only the player's foes are ever touched. It runs on play time, so a pause freezes it.
     /// </summary>
     public sealed partial class StrainWorks : MonoBehaviour
@@ -61,6 +61,7 @@ namespace NeonSyndicate
                 string id = StrainRules.All[i];
                 MoveBook.Add(MoveIds[i], "Strains", StrainRules.NameOf(id), StrainMoreRules.PowerOf(id), StrainMoreRules.PowerOf(id), StrainMoreRules.Hint(id));
             }
+            w.ListenToBattle();
             return w;
         }
 
@@ -92,6 +93,7 @@ namespace NeonSyndicate
                 TickFlare(dt);
                 TickDecoy(dt);
                 TickTide(dt);
+                TickBattle(dt);
                 TickTeach();
             }
             catch (Exception e)
@@ -104,6 +106,7 @@ namespace NeonSyndicate
 
         private void OnDestroy()
         {
+            StopListening();
             DropWatches();
             StopFlare();
             EndDecoy(false);
@@ -114,6 +117,7 @@ namespace NeonSyndicate
         {
             if (Time.unscaledTime < _teachAt) return;
             _teachAt = Time.unscaledTime + 2f;
+            WarmBattle();
             if (CrystalWarSystem.StoryMission) return;
             for (int i = 0; i < StrainRules.All.Length; i++) if (Socketed(StrainRules.All[i])) MoveBook.Teach(MoveIds[i]);
         }

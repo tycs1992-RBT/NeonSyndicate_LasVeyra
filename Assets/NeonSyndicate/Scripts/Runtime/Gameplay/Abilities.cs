@@ -222,6 +222,7 @@ namespace NeonSyndicate
             Spell s = Spells[index];
             PlayerController p = Game.Player;
             if (p == null || p.IsDead || p.IsRagdolled) return false;
+            if (FacetAgain(index, p)) return true;
             if (_cooldown[index] > 0f) return false;
             // Skill trees and brews make powers cheaper (SkillMods.PowerCost).
             ReadRanks();
@@ -234,7 +235,7 @@ namespace NeonSyndicate
             bool ok;
             // While a power is cast its family's skill counts (CrystalBoost in PowerScale).
             _castIndex = index;
-            switch (index)
+            if (!FacetCast(index, p, out ok)) switch (index)
             {
                 case 0: ok = EmberChain(p); break;
                 case 1: ok = QuartzWard(p); break;
@@ -257,12 +258,14 @@ namespace NeonSyndicate
             }
             if (!ok)
             {
+                FacetFailed(index);
                 _castIndex = -1;
                 return false;
             }
             Energy -= cost;
             _cooldown[index] = CrystalCooldown(index);
             CrystalCastFeel(index, p);
+            FacetAfter(index, p);
             _castIndex = -1;
             Threats.Report(p.transform.position, 25f, p.gameObject, ThreatKind.Power);
             return true;
@@ -359,6 +362,7 @@ namespace NeonSyndicate
                     StalledEngine st = v.gameObject.GetComponent<StalledEngine>();
                     if (st == null) st = v.gameObject.AddComponent<StalledEngine>();
                     st.Remaining = 8f;
+                    Landed(StaticLanceIndex);
                 }
                 else
                 {
@@ -370,6 +374,7 @@ namespace NeonSyndicate
                         c.Health.TakeDamage(info);
                         ResonanceSystem.PrimeSpell(c, Spells[3].Id);
                         ForkLance(c);
+                        Landed(StaticLanceIndex);
                         c.Knockdown(dir * 4f + Vector3.up * 2f, hit.point, 2.5f);
                     }
                     else
@@ -404,6 +409,7 @@ namespace NeonSyndicate
                 {
                     c.Health.TakeDamage(DamageInfo.Make(25f * PowerScale, c.ChestPosition, pull, p.gameObject, DamageType.Power));
                     ResonanceSystem.PrimeSpell(c, Spells[4].Id);
+                    Landed(4);
                 }
             }
             // 04E: the Underheart boss is not on the Characters layer; it takes the damage and the mark but is never pulled.
@@ -413,6 +419,7 @@ namespace NeonSyndicate
                 Vector3 toBoss = point - boss.transform.position;
                 boss.Health.TakeDamage(DamageInfo.Make(25f * PowerScale, boss.ChestPosition, toBoss, p.gameObject, DamageType.Power));
                 ResonanceSystem.PrimeSpell(boss, Spells[4].Id);
+                Landed(4);
             }
             return true;
         }

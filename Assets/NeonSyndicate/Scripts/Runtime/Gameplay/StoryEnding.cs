@@ -99,7 +99,7 @@ namespace NeonSyndicate
             if (p == null || Game.Cam == null || Game.State == GameState.Title || Game.State == GameState.Loading) return "Start or load a game first.";
             if (p.IsDead || p.IsRagdolled || (Game.State != GameState.Playing && Game.State != GameState.Paused)) return "Not right now.";
             if (Game.Missions != null && Game.Missions.Active != null) return "Finish or leave the running mission first.";
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose the police first.";
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) return "Lose the wardens first.";
             if (Game.Inner != null && Game.Inner.IsInner) return "Leave the Veil first.";
             if (WorldBounds.IsUnderground(p.transform.position) || Mathf.Abs(p.transform.position.y) > 400f) return "Go outside first.";
             return "";

@@ -382,7 +382,9 @@ namespace NeonSyndicate
                     Game.Fx.Flash(core, KeepLook.Malik, Calm ? 3f : 7f, 40f, 1.2f);
                     Game.Fx.CrystalBurst(core, KeepLook.Malik, 40, 3f);
                 }
-                Banner("THE WARD HELD", got + ". The night's chest waits in the yard.", KeepLook.Malik, 9f);
+                CrystalWarSystem war = CrystalWarSystem.Instance;
+                string echo = war != null ? war.BringEcho(null) : null;
+                Banner("THE WARD HELD", got + ". The night's chest waits in the yard." + (echo != null ? " You carry the echo of " + echo + ": infuse it at the core." : ""), KeepLook.Malik, 9f);
                 Record("Held a Shatter Night: " + MathUtil.Money(money));
             }
             else

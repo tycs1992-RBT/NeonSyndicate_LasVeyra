@@ -35,8 +35,7 @@ namespace NeonSyndicate
             Rect panel = HudLayout04E.FusionPanel(W, H);
             float w = panel.width, h = panel.height;
             Color accent = engaged ? FormColor(_machine.Form) : (comp != null ? FormColor(FusionIds.FormFor(comp.Archetype)) : UIKit.Cyan);
-            UIKit.Rect(panel, new Color(0f, 0f, 0f, 0.6f));
-            UIKit.Rect(new Rect(panel.x, panel.y, 4f, panel.height), accent);
+            CrystalUi.Plate(panel, new Color(0f, 0f, 0f, 0.6f), accent);
             float x = panel.x + 14f, y = panel.y + 8f, tw = w - 24f;
             string title;
             if (engaged) title = FusionIds.Title(_machine.Form).ToUpperInvariant() + "   " + CompanionName();
@@ -85,7 +84,7 @@ namespace NeonSyndicate
                 float tw2 = Mathf.Min(box.width, size.x + 28f);
                 float th = size.x > box.width - 28f ? box.height : 30f;
                 Rect tr = new Rect(box.xMax - tw2, box.yMax - th, tw2, th);
-                UIKit.Rect(tr, new Color(0f, 0f, 0f, 0.65f));
+                CrystalUi.Panel(tr, CrystalUi.Pale, 0.8f, 0.6f);
                 UIKit.Text(new Rect(tr.x + 12f, tr.y + 5f, tr.width - 20f, tr.height - 6f), _toast, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             }
         }
@@ -168,8 +167,7 @@ namespace NeonSyndicate
             float W = UIKit.Width, H = UIKit.Height;
             float cw = 760f, ch = 600f;
             Rect card = new Rect(W * 0.5f - cw * 0.5f, H * 0.5f - ch * 0.5f, cw, ch);
-            UIKit.Rect(card, new Color(0.04f, 0.05f, 0.07f, 0.94f));
-            UIKit.Rect(new Rect(card.x, card.y, cw, 4f), UIKit.Gold);
+            CrystalUi.Plate(card, new Color(0f, 0f, 0f, 0.94f), new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, 0.9f));
             float x = card.x + 30f, y = card.y + 18f, tw = cw - 60f;
             UIKit.Text(new Rect(x, y, tw, 36f), "JAX'S BAY", 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 40f;

@@ -268,9 +268,10 @@ namespace NeonSyndicate
             _mats.Clear();
             LootWorldRules.RollMaterials(k, c.Site.Region, new GRand(Random.Range(1, int.MaxValue)), _mats);
             if (Game.Materials != null) foreach (KeyValuePair<string, int> m in _mats) Game.Materials.Add(m.Key, m.Value, true);
+            bool stone = k == LootChestKind.Vault && PowerFacets.RollStone(FacetRules.VaultStone, at + fwd);
             string s = made == 1 ? "1 gun" : made + " guns";
             if (made > 0) s += " (best " + GearSystem.RarityName(best) + ")";
-            return s + ", " + MathUtil.Money(cash) + (_mats.Count > 0 ? ", materials" : "");
+            return s + ", " + MathUtil.Money(cash) + (_mats.Count > 0 ? ", materials" : "") + (stone ? ", a facet stone" : "");
         }
 
         /// <summary>Teleports the player next to the nearest unopened chest on their side of the Veil (the debug page).</summary>

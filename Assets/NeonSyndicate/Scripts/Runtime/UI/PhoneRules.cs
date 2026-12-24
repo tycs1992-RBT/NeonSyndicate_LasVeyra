@@ -93,7 +93,7 @@ namespace NeonSyndicate
         public static readonly PhoneService[] Services =
         {
             new PhoneService { Who = "Luma", Job = PhoneJob.FindChest, Title = "Listen for a chest", Small = "Marks the nearest closed chest. Free.", Wait = 60f },
-            new PhoneService { Who = "Mara Solane", Job = PhoneJob.Tonics, Title = "Refill my tonics", Small = "A runner brings them, $60 for each.", Wait = 120f },
+            new PhoneService { Who = "Mara Solane", Job = PhoneJob.Tonics, Title = "Refill my tonics", Small = "A runner brings them, 60 vey for each.", Wait = 120f },
             new PhoneService { Who = "Ion Solane", Job = PhoneJob.Parts, Title = "Send a box of parts", Small = "Forge materials, picked at random.", Price = 500, Wait = 300f },
             new PhoneService { Who = "Jax Calder", Job = PhoneJob.Car, Title = "Bring me a car", Small = "A fast one, parked near you.", Price = 1000, Wait = 20f },
             new PhoneService { Who = "Jax Calder", Job = PhoneJob.Repair, Title = "Repair my ride here", Small = "The ride you sit in or stand beside.", Wait = 30f },
@@ -101,7 +101,7 @@ namespace NeonSyndicate
             new PhoneService { Who = "Dante Rook", Job = PhoneJob.Helpers, Title = "Send two of your people", Small = "They fight for you for 90 seconds.", Price = 1500, Wait = 300f },
             new PhoneService { Who = "June Pyre", Job = PhoneJob.Energy, Title = "Fill my power", Small = "All your energy, at once.", Price = 400, Wait = 150f },
             new PhoneService { Who = "Iris Moon", Job = PhoneJob.Contract, Title = "Ask for a contract", Small = "A payphone near you starts to ring.", Wait = 10f },
-            new PhoneService { Who = "Officer Valez", Job = PhoneJob.Bribe, Title = "Lose my file", Small = "The wardens stop searching. $1,000 a star.", Wait = 90f },
+            new PhoneService { Who = "Officer Valez", Job = PhoneJob.Bribe, Title = "Lose my file", Small = "The wardens stop searching. 1,000 vey a lantern.", Wait = 90f },
             new PhoneService { Who = "Sable Knox", Job = PhoneJob.SellGuns, Title = "Buy my old guns", Small = "Spare guns up to Rare. Never favorites.", Wait = 5f },
             new PhoneService { Who = "The Collector", Job = PhoneJob.Satchels, Title = "Report to the Collector", Small = "Pay for hidden satchels, and today's bounties.", Wait = 5f },
         };
@@ -117,7 +117,7 @@ namespace NeonSyndicate
         public static string WhyNoTaxi(bool mission, bool fight, int stars, bool inVehicle, bool outside, bool falling)
         {
             if (mission) return "You're working. I don't drive into other people's jobs.";
-            if (stars > 0) return "Lose the wardens first. I just washed the car.";
+            if (stars > 0) return "Lose the wardens first. I just washed the wagon.";
             if (fight) return "People are shooting at you. Call me when that is over.";
             if (inVehicle) return "You already have a ride. Get out first.";
             if (!outside) return "I can't drive in there. Come out to the street.";

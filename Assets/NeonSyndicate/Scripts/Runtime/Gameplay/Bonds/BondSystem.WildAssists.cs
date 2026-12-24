@@ -94,7 +94,7 @@ namespace NeonSyndicate
             int dmg = Mathf.RoundToInt(BondRules.AssistDamage(c.Archetype, c.Rank, c.Tuning, c.Specialization));
             string mark = HeartMark(c);
             if (c.Archetype == BondIds.NeonJackal)
-                return dmg + " damage, then it runs on to " + WildPets.ChainHops(c.Specialization) + " more enemies. It leaves " + mark + ": your next gun hit sets off a Resonance Burst.";
+                return dmg + " damage, then it runs on to " + WildPets.ChainHops(c.Specialization) + " more enemies. It leaves " + mark + ": set it off with your off hand, a swap or a power.";
             return dmg + " damage, a " + BondRules.DisruptSeconds(false, false, c.Rank, c.Specialization).ToString("0.0") + " s stagger, and light enemies within " + Mathf.RoundToInt(WildPets.Gather(c.Specialization)) + " m are pulled together. It leaves " + mark + ".";
         }
 

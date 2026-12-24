@@ -203,8 +203,7 @@ namespace NeonSyndicate
                 MaterialDef m = _held[i].Key;
                 int n = _held[i].Value;
                 Rect cell = new Rect(r.x + (i % cols) * (cw + 12f), r.y + (i / cols) * (ch + 10f), cw, ch);
-                UIKit.Rect(cell, new Color(0f, 0f, 0f, 0.45f));
-                UIKit.Rect(new Rect(cell.x, cell.y, 4f, cell.height), m.RarityColor);
+                CrystalUi.Plate(cell, new Color(0f, 0f, 0f, 0.45f), m.RarityColor);
                 UIKit.Text(new Rect(cell.x + 14f, cell.y + 6f, cell.width - 100f, 26f), m.Name, 20, m.RarityColor, TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(cell.xMax - 96f, cell.y + 6f, 84f, 26f), "x" + n, 22, Color.white, TextAnchor.UpperRight, FontStyle.Bold);
                 UIKit.Text(new Rect(cell.x + 14f, cell.y + 34f, cell.width - 28f, 38f), m.RarityName + ". " + m.Description, 15, new Color(0.85f, 0.88f, 0.95f, 0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);

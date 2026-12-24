@@ -151,7 +151,7 @@ namespace NeonSyndicate
                 case SkillStat.CashGain: return "Cash earned";
                 case SkillStat.Discount: return "Shop and Forge discount";
                 case SkillStat.VehicleGrip: return "Tire grip";
-                case SkillStat.VehicleBoost: return "Nitro push";
+                case SkillStat.VehicleBoost: return "Flare push";
                 case SkillStat.CreatureSense: return "Creature notice distance";
                 case SkillStat.RepGain: return "Reputation gains";
                 case SkillStat.MoveSpeed: return "Sprint speed";

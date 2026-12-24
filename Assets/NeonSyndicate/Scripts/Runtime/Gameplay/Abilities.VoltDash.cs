@@ -143,6 +143,7 @@ namespace NeonSyndicate
                 _dashFoes.Add(foes[i]);
                 _dashAt.Add(along);
             }
+            if (_facet == 2) LeapPath(p, dir);
             // The body is moved here for a few frames; the walking code rests, so speed, flight and glide carry on after it.
             _dashing = true;
             _dashTookBody = p.Controller.enabled;
@@ -175,7 +176,7 @@ namespace NeonSyndicate
             if (!_dashing) return;
             // Someone else moved him (a scene, a respawn): the dash is over and must not drag him back.
             bool broken = p.IsDead || p.IsRagdolled || p.InVehicle || !Game.IsPlaying || (p.transform.position - _dashPut).sqrMagnitude > 1f;
-            _dashTime += dt;
+            _dashTime += dt * _dashPace;
             _dashFrames++;
             float k = CrystalPowerRules.DashEase(_dashTime / CrystalPowerRules.DashSeconds), gone = k * _dashLength;
             if (!broken)

@@ -80,10 +80,7 @@ namespace NeonSyndicate
             float half = Mathf.Min(420f, w * 0.42f), y = h * 0.27f - 10f, x = w * 0.5f - half;
             int lines = (c.Rows.Count + 1) / 2;
             float tall = 54f + (c.Line.Length > 0 ? 28f : 0f) + (c.Hint.Length > 0 ? 28f : 0f) + lines * 27f + (lines > 0 ? 6f : 0f);
-            UIKit.Rect(new Rect(w * 0.5f - half * open, y, half * 2f * open, tall), new Color(0f, 0f, 0f, 0.62f * a));
-            Color rule = new Color(c.Tint.r, c.Tint.g, c.Tint.b, 0.95f * a);
-            UIKit.Rect(new Rect(w * 0.5f - half * 0.86f * open, y, half * 1.72f * open, 2f), rule);
-            UIKit.Rect(new Rect(w * 0.5f - half * 0.86f * open, y + tall - 2f, half * 1.72f * open, 2f), rule);
+            CrystalUi.Panel(new Rect(w * 0.5f - half * open, y, half * 2f * open, tall), new Color(c.Tint.r, c.Tint.g, c.Tint.b), a, 0.62f);
             float at = y + 6f;
             UIKit.Text(new Rect(x, at, half * 2f, 42f), c.Title, c.Reward ? 30 : 34, With(c.Reward ? Gold : Cream, a), TextAnchor.MiddleCenter, FontStyle.Bold);
             at += 44f;
@@ -173,11 +170,13 @@ namespace NeonSyndicate
         {
             float share = Mathf.Clamp01(f.Health.Health / Mathf.Max(1f, f.Health.MaxHealth)), beat = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 9f);
             string state = f.Shield ? "CANNOT BE HURT" : f.Stagger ? "STAGGERED" : f.Open ? "OPEN" : "";
-            if (f.Shield) UIKit.Rect(new Rect(bar.x, bar.y, bar.width * share, bar.height), With(Pale, 0.8f));
+            // The same stone as the bar below it, so its ends lie exactly on it.
+            Rect stone = new Rect(bar.x - 2f, bar.y - 1f, bar.width + 4f, bar.height + 2f);
+            if (f.Shield) CrystalUi.Fill(stone, share, With(Pale, 0.9f));
             else if (f.Open)
             {
-                UIKit.Rect(new Rect(bar.x, bar.y, bar.width * share, bar.height), Color.Lerp(new Color(1f, 0.7f, 0.15f), new Color(1f, 0.88f, 0.45f), beat));
-                UIKit.Frame(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), With(Gold, 0.55f + 0.45f * beat), 2f);
+                CrystalUi.Fill(stone, share, Color.Lerp(new Color(1f, 0.7f, 0.15f), new Color(1f, 0.88f, 0.45f), beat));
+                CrystalUi.Edge(new Rect(bar.x - 6f, bar.y - 5f, bar.width + 12f, bar.height + 10f), Gold, 0.55f + 0.45f * beat);
             }
             Notch(bar, f.Entry.Second, f.Phase == 0, f.Phase > 0);
             Notch(bar, f.Entry.Third, f.Phase == 1, f.Phase > 1);

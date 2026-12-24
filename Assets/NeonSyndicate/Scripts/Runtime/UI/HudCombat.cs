@@ -129,25 +129,16 @@ namespace NeonSyndicate
             float maxHp = Mathf.Max(1f, p.Health.MaxHealth);
             float hw = Mathf.Clamp(300f + maxHp * 0.7f, 420f, 760f);
             // Health with the trailing ghost that shows the chunk you just lost.
-            UIKit.Rect(new Rect(x - 3f, y - 3f, hw + 6f, 22f), new Color(0f, 0f, 0f, 0.6f));
-            float ghost = Mathf.Clamp01(_ghostHp / maxHp);
-            float hpf = Mathf.Clamp01(p.Health.Health / maxHp);
-            UIKit.Rect(new Rect(x, y, hw * ghost, 16f), new Color(1f, 0.85f, 0.55f, 0.85f));
-            Color hc = hpf < 0.25f ? Color.Lerp(new Color(0.65f, 0.05f, 0.05f), new Color(1f, 0.15f, 0.12f), Mathf.PingPong(Time.unscaledTime * 3f, 1f)) : new Color(0.78f, 0.1f, 0.12f);
-            UIKit.Rect(new Rect(x, y, hw * hpf, 16f), hc);
-            UIKit.Rect(new Rect(x, y, hw * hpf, 4f), new Color(1f, 0.5f, 0.5f, 0.35f));
-            // Armor as a thin strip under the health.
-            if (p.Health.Armor > 0.5f)
-                UIKit.Rect(new Rect(x, y + 17f, hw * Mathf.Clamp01(p.Health.Armor / Mathf.Max(1f, p.Health.MaxArmor)), 3f), UIKit.Armor);
+            LifeStone(new Rect(x - 2f, y - 2f, hw + 4f, 20f), p.Health.Health / maxHp, _ghostHp / maxHp);
+            // The ward as a thin pale stone under the health.
+            if (p.Health.Armor > 0.5f) CrystalUi.Fill(new Rect(x - 2f, y + 18f, hw + 4f, 5f), p.Health.Armor / Mathf.Max(1f, p.Health.MaxArmor), CrystalUi.Ward);
             y += 26f;
             // Stamina.
             PlayerCombat c = p.Combat;
             if (c != null)
             {
                 float sw = Mathf.Clamp(220f + c.MaxStamina * 1.6f, 360f, 640f);
-                UIKit.Rect(new Rect(x - 3f, y - 3f, sw + 6f, 16f), new Color(0f, 0f, 0f, 0.6f));
-                Color sc = c.Exhausted ? new Color(0.55f, 0.6f, 0.2f) : new Color(0.2f, 0.75f, 0.32f);
-                UIKit.Rect(new Rect(x, y, sw * Mathf.Clamp01(c.Stamina / Mathf.Max(1f, c.MaxStamina)), 10f), sc);
+                CrystalUi.Bar(new Rect(x - 2f, y - 1f, sw + 4f, 12f), c.Stamina / Mathf.Max(1f, c.MaxStamina), c.Exhausted ? SpentStone : StaminaStone, BarGround);
                 y += 20f;
             }
             // Crystal energy.
@@ -155,9 +146,8 @@ namespace NeonSyndicate
             if (ab != null)
             {
                 float ew = Mathf.Clamp(220f + ab.MaxEnergy * 1.4f, 320f, 640f);
-                UIKit.Rect(new Rect(x - 3f, y - 3f, ew + 6f, 14f), new Color(0f, 0f, 0f, 0.6f));
                 bool veil = Game.Inner != null && Game.Inner.IsInner;
-                UIKit.Rect(new Rect(x, y, ew * Mathf.Clamp01(ab.Energy / Mathf.Max(1f, ab.MaxEnergy)), 8f), ab.ThirdEyeActive ? UIKit.Cyan : (veil ? VeilViolet : new Color(0.3f, 0.65f, 1f)));
+                CrystalUi.Bar(new Rect(x - 2f, y - 1f, ew + 4f, 10f), ab.Energy / Mathf.Max(1f, ab.MaxEnergy), ab.ThirdEyeActive ? UIKit.Cyan : (veil ? VeilViolet : EnergyStone), BarGround);
                 ResonanceSystem.DrawEnergyPulse(new Rect(x, y, ew, 8f));
                 if (veil) DrawVeilTag(x + ew + 14f, y, ab);
                 y += 18f;
@@ -167,11 +157,7 @@ namespace NeonSyndicate
             {
                 y += 6f;
                 string key = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.West) : "[Q]";
-                for (int i = 0; i < c.MaxTonics; i++)
-                {
-                    bool full = i < c.Tonics;
-                    UIKit.Tex(new Rect(x + i * 22f, y, 18f, 26f), UIKit.Circle, full ? new Color(0.35f, 1f, 0.85f, 0.95f) : new Color(0.3f, 0.35f, 0.35f, 0.6f));
-                }
+                for (int i = 0; i < c.MaxTonics; i++) CrystalUi.Gem(new Rect(x + i * 22f, y - 1f, 20f, 28f), TonicStone, i < c.Tonics ? 1f : 0f);
                 UIKit.Text(new Rect(x + c.MaxTonics * 22f + 8f, y + 2f, 300f, 24f), "Shard Tonic " + key, 17, new Color(0.75f, 1f, 0.95f), TextAnchor.UpperLeft);
             }
         }
@@ -202,8 +188,7 @@ namespace NeonSyndicate
                 if (!ToScreen(n.HeadPosition + Vector3.up * 0.45f, W, H, out g)) continue;
                 float w = n.Elite ? 120f : 80f;
                 float f = Mathf.Clamp01(n.Health.Health / Mathf.Max(1f, n.Health.MaxHealth));
-                UIKit.Rect(new Rect(g.x - w * 0.5f - 1f, g.y - 1f, w + 2f, 7f), new Color(0f, 0f, 0f, 0.65f));
-                UIKit.Rect(new Rect(g.x - w * 0.5f, g.y, w * f, 5f), n.Elite ? MarkColors.Boss(new Color(1f, 0.55f, 0.15f)) : MarkColors.Enemy(new Color(0.85f, 0.15f, 0.15f)));
+                CrystalUi.Bar(new Rect(g.x - w * 0.5f - 1f, g.y - 1f, w + 2f, 7f), f, n.Elite ? MarkColors.Boss(new Color(1f, 0.58f, 0.18f)) : MarkColors.Enemy(FoeStone), BarGround);
                 ArmorPlates.DrawPlateBar(n, g.x, g.y, w);
                 if (n.IsStaggered)
                 {
@@ -233,8 +218,7 @@ namespace NeonSyndicate
             {
                 float w = 110f;
                 float f = Mathf.Clamp01(t.Health.Health / Mathf.Max(1f, t.Health.MaxHealth));
-                UIKit.Rect(new Rect(h.x - w * 0.5f - 1f, h.y - 1f, w + 2f, 8f), new Color(0f, 0f, 0f, 0.7f));
-                UIKit.Rect(new Rect(h.x - w * 0.5f, h.y, w * f, 6f), MarkColors.Enemy(new Color(0.85f, 0.15f, 0.15f)));
+                CrystalUi.Bar(new Rect(h.x - w * 0.5f - 1f, h.y - 1f, w + 2f, 8f), f, MarkColors.Enemy(FoeStone), BarGround);
                 ArmorPlates.DrawPlateBar(t, h.x, h.y, w);
                 if (n != null)
                 {
@@ -289,8 +273,7 @@ namespace NeonSyndicate
                 cLabel = BossShow.Words(cb, cLabel);
                 UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cb.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(cLabel)) UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cLabel, 18, new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
-                UIKit.Rect(new Rect(bx - 3f, by - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
-                UIKit.Rect(new Rect(bx, by, bw * Mathf.Clamp01(cb.Health.Health / Mathf.Max(1f, cb.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
+                CrystalUi.Bar(new Rect(bx - 2f, by - 1f, bw + 4f, 16f), cb.Health.Health / Mathf.Max(1f, cb.Health.MaxHealth), MarkColors.Enemy(FoeStone), 0.8f);
                 // Phase marks at two thirds and one third (the boss show draws its own, with what hurts the boss most).
                 if (!BossShow.DrawBar(new Rect(bx, by, bw, 14f), new Rect(bx, by - 30f, bw, 28f), cb, cLabel))
                 {
@@ -317,8 +300,7 @@ namespace NeonSyndicate
             float w = CalmBossWidth(W);
             float x = W * 0.5f - w * 0.5f, y = BossBarTop(H);
             UIKit.Text(new Rect(x, y - 30f, w, 28f), boss.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
-            UIKit.Rect(new Rect(x - 3f, y - 3f, w + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
-            UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
+            CrystalUi.Bar(new Rect(x - 2f, y - 1f, w + 4f, 16f), boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth), MarkColors.Enemy(FoeStone), 0.8f);
             PoiseHudH8S.Draw(new Rect(x, y + 15f, w, 3f), boss.Poise, boss.MaxPoise);
             BossShow.DrawBar(new Rect(x, y, w, 14f), new Rect(x, y - 30f, w, 28f), boss, "");
         }
@@ -358,7 +340,7 @@ namespace NeonSyndicate
             float x = W - 40f;
             float y = H - (p.InVehicle && Settings.ShowSpeedometer ? 210f : 70f);
             string txt = "LUMEN  " + Mathf.RoundToInt(_lumenShown).ToString("N0");
-            UIKit.Rect(new Rect(x - 270f, y, 270f, 40f), new Color(0f, 0f, 0f, 0.55f));
+            CrystalUi.Panel(new Rect(x - 270f, y, 270f, 40f), VeilViolet, 0.9f, 0.52f);
             UIKit.Text(new Rect(x - 260f, y + 6f, 250f, 30f), txt, 24, new Color(0.85f, 0.7f, 1f), TextAnchor.UpperRight, FontStyle.Bold);
             if (_lumenGain > 0 && _lumenTime > 0f)
                 UIKit.Text(new Rect(x - 260f, y - 30f, 250f, 28f), "+" + _lumenGain, 22, new Color(0.9f, 0.8f, 1f, Mathf.Clamp01(_lumenTime)), TextAnchor.UpperRight, FontStyle.Bold);
@@ -374,8 +356,7 @@ namespace NeonSyndicate
                 float a = Mathf.Clamp01(c.Time * 1.5f);
                 Color rc = GearSystem.RarityColor(c.Item.Rarity);
                 Rect r = new Rect(W - 470f, y, 430f, 70f);
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.7f * a));
-                UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), new Color(rc.r, rc.g, rc.b, a));
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.7f * a), new Color(rc.r, rc.g, rc.b, a));
                 UIKit.Text(new Rect(r.x + 16f, r.y + 6f, r.width - 24f, 24f), (GearSystem.RarityName(c.Item.Rarity) + " " + GearSystem.SlotName(c.Item.Slot)).ToUpper(), 16, new Color(rc.r, rc.g, rc.b, a), TextAnchor.UpperLeft, FontStyle.Bold);
                 DrawGearToastBadgeH8S(new Rect(r.x + 16f, r.y + 6f, r.width - 28f, 24f), c.Badge, c.Verdict, a);
                 UIKit.Text(new Rect(r.x + 16f, r.y + 30f, r.width - 24f, 30f), c.Item.Name, 22, new Color(1f, 1f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);

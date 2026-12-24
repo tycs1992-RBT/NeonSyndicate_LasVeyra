@@ -48,7 +48,7 @@ namespace NeonSyndicate
             }
             if (index == CrystalPowerRules.GravityWell)
             {
-                fx.Orb(_gravityPoint + Vector3.up * 1.2f, 1.7f, 1.2f);
+                fx.Orb(_gravityPoint + Vector3.up * 1.2f, 1.7f, _facet == 0 ? 1.2f : 0.3f);
                 if (_ranks.DeepWell > 0)
                 {
                     _crushIn = CrystalPowerRules.CrushDelay;
@@ -174,6 +174,7 @@ namespace NeonSyndicate
             _bladeNext = _bladeAt.Count;
             _cut.Clear();
             _cutThings.Clear();
+            ForgetFacets();
         }
 
         private static void Announce(int which)

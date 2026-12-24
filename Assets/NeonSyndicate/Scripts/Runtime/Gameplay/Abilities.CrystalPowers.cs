@@ -33,6 +33,7 @@ namespace NeonSyndicate
         private static void ResetCrystalStatics()
         {
             _castIndex = -1;
+            PowerFacets.ResetStatics();
         }
 
         /// <summary>The bonus of the Crystal tree for the family that is being cast (or for the running beam). 1 outside a cast.</summary>
@@ -109,6 +110,7 @@ namespace NeonSyndicate
             TickDarts(p, dt);
             TickZones(p, dt);
             TickOldPowers(p, dt);
+            TickFacets(p, dt);
         }
 
         // ================================================================== who can be hurt
@@ -172,6 +174,7 @@ namespace NeonSyndicate
         private static void Hurt(CharacterBase c, float amount, Vector3 point, Vector3 dir, DamageType type, float force, int mark)
         {
             if (Game.Player == null || c == null || c.Health == null || c.IsDead) return;
+            if (mark >= 0 && Game.Abilities != null) Game.Abilities.Landed(mark);
             DamageInfo info = DamageInfo.Make(amount, point, dir, Game.Player.gameObject, type);
             info.Force = force;
             c.Health.TakeDamage(info);
@@ -305,6 +308,7 @@ namespace NeonSyndicate
         public void ShotHit(PowerShot s, CharacterBase foe, Vector3 point)
         {
             bool wasAlive = !foe.IsDead;
+            if (s.Cast >= 0) Landed(s.Power);
             if (s.Power == CrystalPowerRules.GlassNeedles)
             {
                 // A needle carries only its scale; what it is worth depends on how far it flew.
@@ -313,6 +317,7 @@ namespace NeonSyndicate
                 if (Game.Fx != null) Game.Fx.GlassBurst(point, PowerFx.LightOf(WarFamily.Glass), PowerFx.Calm ? 3 : 8);
                 PowerSounds.At(PowerSounds.Clip.NeedleHit, point, 0.55f, Random.Range(0.92f, 1.12f));
                 if (second) LookPower.Burst(foe.transform.position, foe.ChestPosition, ResonanceState.Glassbound, 0.55f);
+                SkipOn(s, foe);
             }
             else
             {
@@ -321,6 +326,7 @@ namespace NeonSyndicate
                 PowerSounds.At(PowerSounds.Clip.DartHit, point, 0.65f, s.Last ? 0.82f : Random.Range(0.98f, 1.1f));
                 Visuals.Orb(point, s.Last ? 0.55f : 0.26f, s.Last ? 0.32f : 0.16f);
                 if (s.Last) Tug(foe);
+                if (s.Cast < 0) StickSeed(foe, point, s.Damage);
             }
             if (Game.Hud != null) Game.Hud.HitMarker(wasAlive && foe.IsDead);
         }
@@ -340,11 +346,13 @@ namespace NeonSyndicate
             {
                 if (Game.Fx != null) Game.Fx.GlassBurst(point + normal * 0.05f, PowerFx.LightOf(WarFamily.Glass), PowerFx.Calm ? 2 : 5);
                 if (s.Last) PowerSounds.At(PowerSounds.Clip.NeedleHit, point, 0.35f, Random.Range(1.05f, 1.25f));
+                SkipOff(s, point, normal);
             }
             else
             {
                 Visuals.Orb(point + normal * 0.1f, 0.24f, 0.16f);
                 if (s.Last) PowerSounds.At(PowerSounds.Clip.DartHit, point, 0.35f, 1.15f);
+                if (s.Cast < 0) StickSeed(null, point + normal * 0.3f, s.Damage);
             }
         }
 

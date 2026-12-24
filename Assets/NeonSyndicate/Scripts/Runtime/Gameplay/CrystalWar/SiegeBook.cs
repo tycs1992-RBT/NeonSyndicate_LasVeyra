@@ -55,7 +55,7 @@ namespace NeonSyndicate
     /// This is the multiplayer boundary: no view ever writes state, and randomness comes from seeded streams.
     /// Engine-free and tested offline.
     /// </summary>
-    public sealed class SiegeBook
+    public sealed partial class SiegeBook
     {
         /// <summary>Seconds of standing in the shard ring a full siphon takes.</summary>
         public const float SiphonSeconds = 75f;

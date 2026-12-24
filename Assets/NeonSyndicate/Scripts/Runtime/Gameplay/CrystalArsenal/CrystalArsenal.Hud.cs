@@ -192,8 +192,7 @@ namespace NeonSyndicate
             CrystalProfile prof = CrystalFocusDb.Get(CrystalFocusDb.BehaviorOfUnique(e.Unique));
             Rect r = HudLayout04E.RewardCard04D(w, h);
             Color rc = GearSystem.RarityColor(u != null ? u.Rarity : Rarity.Legendary);
-            UIKit.Rect(r, new Color(0.03f, 0.04f, 0.06f, 0.9f));
-            UIKit.Rect(new Rect(r.x, r.y, r.width, 4f), rc);
+            CrystalUi.Plate(r, new Color(0.03f, 0.04f, 0.06f, 0.9f), rc);
             UIKit.Frame(r, new Color(rc.r, rc.g, rc.b, 0.7f), 2f);
             float leftW = Mathf.Min(300f, r.width * 0.38f);
             float lx = r.x + 14f, lw = leftW - 14f;
@@ -233,8 +232,7 @@ namespace NeonSyndicate
         {
             CrystalBehavior b = WeaponController.BehaviorOf(p.Weapons.Current);
             Rect r = new Rect(w * 0.5f - 300f, h - 250f, 600f, 104f);
-            UIKit.Rect(r, new Color(0.02f, 0.05f, 0.08f, 0.8f));
-            UIKit.Frame(r, new Color(0.35f, 0.85f, 1f, 0.6f), 2f);
+            CrystalUi.Plate(r, new Color(0.02f, 0.05f, 0.08f, 0.8f), new Color(0.35f, 0.85f, 1f, 0.6f));
             float x = r.x + 14f, y = r.y + 8f, tw = r.width - 28f;
             int calibrated = CrystalPracticeRules.Count(_calibrationHits);
             string head = _calibrationDone ? "PRACTICE LANE   calibration complete" : "PRACTICE LANE   calibration " + calibrated + " / " + CrystalPracticeRules.TargetCount + " targets";
@@ -248,7 +246,7 @@ namespace NeonSyndicate
             else tip = prof.FireLine;
             UIKit.Text(new Rect(x, y, tw, 46f), tip, 14, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 46f;
-            UIKit.Text(new Rect(x, y, tw, 20f), "Tip: mark a foe with a power, then hit it with a gun for a Resonance Burst (practice targets are not foes).", 13,
+            UIKit.Text(new Rect(x, y, tw, 20f), "Tip: leave a mark on a foe, then set it off for a Resonance Burst: off hand, swap, power, pet or gun (practice targets are not foes).", 13,
                 new Color(0.75f, 0.8f, 0.85f), TextAnchor.UpperLeft, FontStyle.Italic, true, true);
         }
     }

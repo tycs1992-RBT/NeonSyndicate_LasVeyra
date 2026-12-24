@@ -24,13 +24,14 @@ namespace NeonSyndicate
         private float _sightTimer;
         private Vector3 _spotTarget;
         private float _smokeTimer;
+        private bool _construct;
 
         public float DestroyedFor { get { return IsDestroyed ? Time.time - _destroyedTime : 0f; } }
         public bool IsAlive { get { return !IsDestroyed; } }
 
         public static Helicopter Spawn(Vector3 pos, bool armed)
         {
-            GameObject go = new GameObject("LVPD Air Unit");
+            GameObject go = new GameObject("Warden Lantern Construct");
             go.layer = Layers.Vehicles;
             go.transform.position = pos;
             Helicopter h = go.AddComponent<Helicopter>();
@@ -65,8 +66,10 @@ namespace NeonSyndicate
             tail.transform.localPosition = new Vector3(0.15f, 2.05f, -4.4f);
             tail.transform.localScale = new Vector3(0.04f, 1.6f, 0.15f);
             _tailRotor = tail.transform;
-            // Look Revamp: carved pieces on the same turning rotors.
-            LookService.Air(body, rotor, tail);
+            // Run 3: the sky hunter of the wardens is a lantern construct (the carved air unit only when that fails).
+            GameObject spot = new GameObject("Searchlight");
+            _construct = LookWardens.Construct(gameObject, body, rotor, tail, spot.transform);
+            if (!_construct) LookService.Air(body, rotor, tail);
             BoxCollider col = gameObject.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, 1.4f, -0.5f);
             col.size = new Vector3(2f, 2f, 6f);
@@ -74,7 +77,6 @@ namespace NeonSyndicate
             _rb.isKinematic = true;
             _rb.mass = 3200f;
             _rb.interpolation = RigidbodyInterpolation.None;
-            GameObject spot = new GameObject("Searchlight");
             spot.transform.SetParent(transform, false);
             spot.transform.localPosition = new Vector3(0f, 0.3f, 1.8f);
             _spot = spot.AddComponent<Light>();
@@ -82,7 +84,7 @@ namespace NeonSyndicate
             _spot.range = 140f;
             _spot.spotAngle = 22f;
             _spot.intensity = 6f;
-            _spot.color = new Color(0.95f, 0.97f, 1f);
+            _spot.color = _construct ? new Color(1f, 0.90f, 0.68f) : new Color(0.95f, 0.97f, 1f);
             _spot.shadows = LightShadows.None;
             if (Game.Audio != null) _loop = Game.Audio.CreateLoop(transform, SfxId.Helicopter, 1f, 260f);
         }
@@ -100,7 +102,7 @@ namespace NeonSyndicate
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (_rotor != null) _rotor.Rotate(0f, (IsDestroyed ? 500f : 1300f) * dt, 0f, Space.Self);
+            if (_rotor != null) _rotor.Rotate(0f, (_construct ? (IsDestroyed ? 12f : 48f) : (IsDestroyed ? 500f : 1300f)) * dt, 0f, Space.Self);
             if (_tailRotor != null) _tailRotor.Rotate(1800f * dt, 0f, 0f, Space.Self);
             if (IsDestroyed)
             {

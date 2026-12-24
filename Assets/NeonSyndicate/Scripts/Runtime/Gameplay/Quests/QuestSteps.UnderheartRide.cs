@@ -51,7 +51,7 @@ namespace NeonSyndicate
                 exact = r.LastExact;
                 radius = s.Radius > 0f ? s.Radius : 4f;
             }
-            string objective = Obj(s, "Ride your own bike into the bay and stop. Phone > Bring my bike if it is not with you.");
+            string objective = Obj(s, "Ride your own bike into the bay and stop. Slate > Bring my bike if it is not with you.");
             WorldMarker m = exact ? ExactMarker(r, c, MarkerColor, Mathf.Min(radius, 4f)) : r.C.Marker(c, MarkerColor, Mathf.Min(radius, 4f));
             Blip b = r.C.BlipAt(c, MarkerColor, "Garage bay");
             r.C.Target(c);
@@ -69,7 +69,7 @@ namespace NeonSyndicate
                     t = 0.4f;
                     string o;
                     if (!inVehicle) o = objective;
-                    else if (!personal) o = "This is not your personal chassis: borrowed, police and mission vehicles cannot be fused. Phone > Bring my bike.";
+                    else if (!personal) o = "This is not your personal chassis: borrowed, police and mission vehicles cannot be fused. Slate > Bring my bike.";
                     else if (!near) o = "Ride into the marked bay.";
                     else o = "Stop inside the bay.";
                     if (r.C.ObjectiveText != o) r.C.Objective(o);

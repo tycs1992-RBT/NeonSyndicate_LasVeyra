@@ -325,7 +325,7 @@
       "GiverOffsetX": -5,
       "GiverOffsetZ": 7,
       "Presenter": "Roscoe Tull",
-      "Summary": "The Ember Court wants to talk about the false lights. Its man waits at the Starlite Motel with a case of cash and very clean shoes. Hear him out, then decide what a road is worth.",
+      "Summary": "The Ember Court wants to talk about the false lights. Its man waits at the Starlite Motel with a case of vey and very clean shoes. Hear him out, then decide what a road is worth.",
       "Done": "You found out what the Ember Court pays for a road. Roscoe found out what you charge.",
       "Requires": { "Quests": [ "or_broken_convoy" ] },
       "NoAmbient": true,
@@ -354,7 +354,7 @@
               "Objective": "Meet Marcel Dray of the Ember Court in front of the Starlite Motel.",
               "Lines": [
                 { "Speaker": "Marcel Dray", "Text": "A few lamps on sticks. Cheap, harmless, and the road does the rest. People blame the desert. The desert never sues." },
-                { "Speaker": "Malik", "Text": "There are drivers in hospital beds." },
+                { "Speaker": "Malik", "Text": "There are riders in healers' beds." },
                 { "Speaker": "Marcel Dray", "Text": "And there will be fewer next month, when they use our tunnels. Nobody gets lost in a tunnel. It's practically charity." },
                 { "Speaker": "Marcel Dray", "Text": "Four thousand, now, and you tell Mr. Tull you found nothing. Or walk out to the lamp field behind the motel, and I whistle for the dogs." }
               ]

@@ -257,7 +257,7 @@ namespace NeonSyndicate
             {
                 _rewardPaid = true;
                 Game.Economy.Earn(InteriorRules.AllVisitedReward, "Every city interior visited");
-                if (Game.Hud != null) Game.Hud.Notify("You know every door in Las Veyra: $" + InteriorRules.AllVisitedReward, 5f);
+                if (Game.Hud != null) Game.Hud.Notify("You know every door in Las Veyra: " + MathUtil.Money(InteriorRules.AllVisitedReward), 5f);
             }
         }
 

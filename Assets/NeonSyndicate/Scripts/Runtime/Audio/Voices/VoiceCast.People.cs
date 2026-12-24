@@ -77,6 +77,7 @@ namespace NeonSyndicate
             { "kite",                 V(152f, 1.06f, 1.14f, 1.10f, 0.05f, 0.24f, 0.54f) },
             { "conductor maren",      V(188f, 1.12f, 0.92f, 0.85f, 0.05f, 0.34f, 0.40f) },
             { "police scanner",       V(114f, 0.98f, 1.10f, 0.60f, 0.12f, 0.16f, 0.50f) },
+            { "warden horn",          V(114f, 0.98f, 1.10f, 0.60f, 0.12f, 0.16f, 0.50f) },
             { "crystal wardens",      V( 96f, 0.93f, 1.00f, 0.60f, 0.18f, 0.18f, 0.42f) },
             // Those who are no longer, or never were, people.
             { "third eye",            V( 92f, 0.92f, 0.84f, 0.40f, 0.10f, 0.46f, 0.32f) },

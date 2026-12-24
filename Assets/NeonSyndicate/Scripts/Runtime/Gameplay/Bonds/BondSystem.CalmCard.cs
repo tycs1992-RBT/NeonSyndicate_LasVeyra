@@ -47,12 +47,10 @@ namespace NeonSyndicate
         {
             RefreshCardH8S(r, prof, pl);
             bool full = PetHeartRules.Full(_linkMeter) && BondRules.CanCombatAssist(r.Rank);
-            UIKit.Rect(box, new Color(0f, 0f, 0f, 0.42f));
-            UIKit.Rect(new Rect(box.x, box.y, 3f, box.height), prof.Accent);
+            CrystalUi.Plate(box, new Color(0f, 0f, 0f, 0.42f), prof.Accent);
             // The portrait: its crystal heart on a dark disc.
             Vector2 c = new Vector2(box.x + 27f, box.center.y);
-            UIKit.Tex(new Rect(c.x - 18f, c.y - 18f, 36f, 36f), UIKit.Circle, new Color(prof.Accent.r * 0.25f, prof.Accent.g * 0.25f, prof.Accent.b * 0.25f, 0.9f));
-            UIKit.Tex(new Rect(c.x - 18f, c.y - 18f, 36f, 36f), UIKit.Ring, prof.Accent);
+            CrystalUi.Socket(new Rect(c.x - 20f, c.y - 20f, 40f, 40f), prof.Accent, 1f);
             HeartSign(c, 22f, PetHeartRules.Crystal(HeartOf(r)), 1f);
             float x = box.x + 54f, w = box.width - 64f;
             UIKit.Text(new Rect(x, box.y + 6f, w, 22f), NameOf(r), 16, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);

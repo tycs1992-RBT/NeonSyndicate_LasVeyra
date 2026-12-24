@@ -71,8 +71,8 @@ namespace NeonSyndicate
             new Achievement { Id = "story", Name = "Sunrise Debt Paid", Description = "Finish the story.", Condition = s => s.Missions >= 12 },
             new Achievement { Id = "thief", Name = "Five-Finger Discount", Description = "Steal 25 vehicles.", Condition = s => s.Get(StatId.VehiclesStolen) >= 25 },
             new Achievement { Id = "wrecker", Name = "Scrapyard Regular", Description = "Destroy 50 vehicles.", Condition = s => s.Get(StatId.VehiclesDestroyed) >= 50 },
-            new Achievement { Id = "five", Name = "Maximum Response", Description = "Reach a five star wanted level.", Condition = s => s.Get(StatId.MaxWantedLevel) >= 5 },
-            new Achievement { Id = "ghost", Name = "Ghost Lanes", Description = "Lose the police 10 times.", Condition = s => s.Get(StatId.TimesEvaded) >= 10 },
+            new Achievement { Id = "five", Name = "Maximum Response", Description = "Have all five warden lanterns lit against you.", Condition = s => s.Get(StatId.MaxWantedLevel) >= 5 },
+            new Achievement { Id = "ghost", Name = "Ghost Lanes", Description = "Lose the wardens 10 times.", Condition = s => s.Get(StatId.TimesEvaded) >= 10 },
             new Achievement { Id = "marksman", Name = "Glass Saint Marksman", Description = "Land 100 headshots.", Condition = s => s.Get(StatId.Headshots) >= 100 },
             new Achievement { Id = "air", Name = "Grounded", Description = "Bring down a police helicopter.", Condition = s => s.Get(StatId.HelicoptersDowned) >= 1 },
             new Achievement { Id = "stunts", Name = "Skyrail Dreamer", Description = "Complete 10 unique stunt jumps.", Condition = s => s.Get(StatId.StuntJumps) >= 10 },
@@ -81,12 +81,12 @@ namespace NeonSyndicate
             new Achievement { Id = "stones", Name = "Spellbound", Description = "Find all 10 spell stones.", Condition = s => s.Get(StatId.SpellStones) >= 10 },
             new Achievement { Id = "relics", Name = "Echo Keeper", Description = "Attune to all 10 Echo Relics.", Condition = s => s.Get(StatId.CreatureSightings) >= 10 },
             new Achievement { Id = "tycoon", Name = "Night Market Tycoon", Description = "Own every property.", Condition = s => s.Get(StatId.PropertiesOwned) >= 10 },
-            new Achievement { Id = "racer", Name = "Midnight Torque", Description = "Win every street race.", Condition = s => s.Get(StatId.RacesWon) >= 4 },
-            new Achievement { Id = "taxi", Name = "Exact Change", Description = "Complete 20 taxi fares.", Condition = s => s.Get(StatId.TaxiFares) >= 20 },
-            new Achievement { Id = "rich", Name = "Crownless Millionaire", Description = "Earn $1,000,000 in total.", Condition = s => s.Get(StatId.MoneyEarned) >= 1000000f },
+            new Achievement { Id = "racer", Name = "Midnight Ember", Description = "Win every street race.", Condition = s => s.Get(StatId.RacesWon) >= 4 },
+            new Achievement { Id = "taxi", Name = "Exact Change", Description = "Carry 20 wayfarers.", Condition = s => s.Get(StatId.TaxiFares) >= 20 },
+            new Achievement { Id = "rich", Name = "Crownless Millionaire", Description = "Earn 1,000,000 vey in total.", Condition = s => s.Get(StatId.MoneyEarned) >= 1000000f },
             new Achievement { Id = "speed", Name = "Faster Than The Signal", Description = "Reach 150 mph in a vehicle.", Condition = s => s.Get(StatId.TopSpeedMph) >= 150f },
             new Achievement { Id = "props", Name = "Hydrant Hunter", Description = "Smash 200 street props.", Condition = s => s.Get(StatId.PropsSmashed) >= 200 },
-            new Achievement { Id = "rampage", Name = "Rampage Royalty", Description = "Complete 3 rampages.", Condition = s => s.Get(StatId.Rampages) >= 3 },
+            new Achievement { Id = "rampage", Name = "Rout Royalty", Description = "Win 3 routs.", Condition = s => s.Get(StatId.Rampages) >= 3 },
         };
 
         public int Missions { get { return Game.Missions != null ? Game.Missions.StoryProgress : 0; } }
@@ -120,8 +120,8 @@ namespace NeonSyndicate
                 case StatId.DistanceDriven: return "Distance driven";
                 case StatId.ShotsFired: return "Shots fired";
                 case StatId.CiviliansKilled: return "Civilians killed";
-                case StatId.CopsKilled: return "Police killed";
-                case StatId.GangKills: return "Gang members killed";
+                case StatId.CopsKilled: return "Wardens felled";
+                case StatId.GangKills: return "Crew fighters felled";
                 case StatId.VehiclesStolen: return "Vehicles stolen";
                 case StatId.VehiclesDestroyed: return "Vehicles destroyed";
                 case StatId.HelicoptersDowned: return "Helicopters downed";
@@ -129,13 +129,13 @@ namespace NeonSyndicate
                 case StatId.StuntJumps: return "Unique stunt jumps";
                 case StatId.MissionsPassed: return "Missions passed";
                 case StatId.MissionsFailed: return "Missions failed";
-                case StatId.MaxWantedLevel: return "Highest wanted level";
-                case StatId.TimesEvaded: return "Police evaded";
+                case StatId.MaxWantedLevel: return "Most warden lanterns lit";
+                case StatId.TimesEvaded: return "Warden hunts escaped";
                 case StatId.MoneyEarned: return "Money earned";
                 case StatId.MoneySpent: return "Money spent";
                 case StatId.RacesWon: return "Races won";
                 case StatId.ContractsDone: return "Payphone contracts";
-                case StatId.TaxiFares: return "Taxi fares";
+                case StatId.TaxiFares: return "Wayfarers carried";
                 case StatId.VigilanteKills: return "Vigilante takedowns";
                 case StatId.StoresRobbed: return "Stores robbed";
                 case StatId.DataChips: return "Data chips";
@@ -145,10 +145,10 @@ namespace NeonSyndicate
                 case StatId.PropertiesOwned: return "Properties owned";
                 case StatId.CarsResprayed: return "Resprays";
                 case StatId.CasinoWinnings: return "Casino winnings";
-                case StatId.TopSpeedMph: return "Top speed (mph)";
+                case StatId.TopSpeedMph: return "Top speed";
                 case StatId.LongestJump: return "Longest jump (m)";
                 case StatId.PatientsSaved: return "Patients saved";
-                case StatId.Rampages: return "Rampages completed";
+                case StatId.Rampages: return "Routs won";
                 default: return id.ToString();
             }
         }

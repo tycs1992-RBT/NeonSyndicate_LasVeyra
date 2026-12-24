@@ -42,14 +42,14 @@ namespace NeonSyndicate
         public static readonly AreaCard[] Cards =
         {
             new AreaCard("companions", "A COMPANION", "Glint flies with you",
-                "The little quartz drakeling shows you hidden ways and marks enemies, so that your next shot bursts.", "Pause, BONDS shows what Glint can do."),
+                "The little quartz drakeling shows you hidden ways and leaves marks on enemies for you to set off.", "Pause, BONDS shows what Glint can do."),
             new AreaCard("quests", "PEOPLE WHO NEED YOU", "The guilds have work",
                 "Every quest is a story of its own, and pays with money, guns and skill points.", "A Q on the map marks who is waiting for you."),
             new AreaCard("wilds", "BEYOND THE STREETS", "Old places nobody opened",
                 "Ruins in the desert and the snow, lit doors in the city, chests and shrines: go and look.", "A ? on the map marks a place in the wilds."),
             new AreaCard("home", "A HOME OF YOUR OWN", "Hearthspire has no owner",
                 "Claim this crystal fort. Rest there, build it up, and it makes your powers stronger.", "The K on the map marks the fort."),
-            new AreaCard("streets", "WHO OWNS THE STREETS", "Every street has a gang",
+            new AreaCard("streets", "WHO OWNS THE STREETS", "Every street has a crew",
                 "Beat its people where they stand and the street is yours. From then on it pays you every day.", "The map shows in colour who owns what."),
             new AreaCard("keeps", "THE CRYSTAL KEEPS", "Eight forts, eight crystals",
                 "Break into a keep and take its crystal: it changes how all your guns hit.", "Pause, WAR lists them. Cinderhall is the easiest."),

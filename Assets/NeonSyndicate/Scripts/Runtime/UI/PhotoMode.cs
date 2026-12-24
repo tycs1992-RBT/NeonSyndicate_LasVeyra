@@ -273,7 +273,7 @@ namespace NeonSyndicate
         /// <summary>Play mode check: opens the photo mode with a light look (0 to 4).</summary>
         public static string DebugOpen(int look)
         {
-            if (Game.Phone == null) return "No phone.";
+            if (Game.Phone == null) return "No slate.";
             Game.Phone.Close();
             PhotoMode m = Game.Phone.GetComponent<PhotoMode>();
             if (m == null || !m.Open()) return "Not now.";

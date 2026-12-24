@@ -85,8 +85,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(bx, top, bw, 28f), f.Profile.Title, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
             string words = BossShow.Words(f.LockProxy, f.PhaseLabel);
             UIKit.Text(new Rect(bx, top, bw, 28f), words, 18, f.WindowOpen ? Open : new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
-            UIKit.Rect(new Rect(bx - 3f, bar.y - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
-            UIKit.Rect(new Rect(bx, bar.y, bw * f.Health01, bar.height), f.WindowOpen ? new Color(0.95f, 0.55f, 0.12f) : new Color(0.7f, 0.08f, 0.1f));
+            CrystalUi.Bar(new Rect(bx - 2f, bar.y - 1f, bw + 4f, bar.height + 2f), f.Health01, f.WindowOpen ? new Color(1f, 0.62f, 0.18f) : new Color(0.98f, 0.24f, 0.26f), 0.8f);
             float[] marks = f.Profile.PhaseThresholds;
             if (marks != null) for (int i = 0; i < marks.Length; i++) UIKit.Rect(new Rect(bx + bw * marks[i] - 1f, bar.y, 2f, bar.height), new Color(1f, 1f, 1f, 0.5f));
             BossShow.DrawBar(bar, new Rect(bx, top, bw, 28f), f.LockProxy, words);
@@ -97,8 +96,7 @@ namespace NeonSyndicate
             else if (wp > 0.02f)
             {
                 UIKit.Text(line, "WITHDRAWING THROUGH THE SEAL (THE FIGHT RESETS)", 19, Calm, TextAnchor.UpperCenter, FontStyle.Bold);
-                UIKit.Rect(new Rect(cx - 150f, line.yMax, 300f, 4f), new Color(0f, 0f, 0f, 0.6f));
-                UIKit.Rect(new Rect(cx - 150f, line.yMax, 300f * wp, 4f), Calm);
+                CrystalUi.Bar(new Rect(cx - 150f, line.yMax - 1f, 300f, 6f), wp, Calm, 0.65f);
             }
             else
             {
@@ -111,8 +109,7 @@ namespace NeonSyndicate
             {
                 float k = f.TellProgress;
                 UIKit.Text(new Rect(bx, ty, bw, 26f), UnderBossProfiles.MoveLabel(f.CurrentMove), 20, Tell, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Rect(new Rect(cx - 200f, ty + 28f, 400f, 6f), new Color(0f, 0f, 0f, 0.6f));
-                UIKit.Rect(new Rect(cx - 200f, ty + 28f, 400f * k, 6f), Tell);
+                CrystalUi.Bar(new Rect(cx - 200f, ty + 27f, 400f, 8f), k, Tell, 0.65f);
                 Vector2 g;
                 if (ToGui(cam, f.HeadPoint, w, h, out g))
                 {
@@ -124,8 +121,8 @@ namespace NeonSyndicate
             {
                 float k = f.PunishWindow.Remaining01(Time.time);
                 UIKit.Text(new Rect(bx, ty, bw, 26f), f.PunishWindow.Label, 20, Open, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Rect(new Rect(cx - 200f, ty + 28f, 400f, 6f), new Color(0f, 0f, 0f, 0.6f));
-                UIKit.Rect(new Rect(cx - 200f * k, ty + 28f, 400f * k, 6f), Open);
+                CrystalUi.Bar(new Rect(cx - 200f, ty + 27f, 400f, 8f), 0f, Open, 0.65f);
+                CrystalUi.Fill(new Rect(cx - 200f * k, ty + 27f, 400f * k, 8f), 1f, Open);
             }
             // Targets: rings on what to strike or shut down.
             f.Targets(_points, _labels);
@@ -148,13 +145,11 @@ namespace NeonSyndicate
             // The shared encounter slot under the banners (HudLayout04E): the right-hand loot card never covers it.
             Rect panel = HudLayout04E.MechanismPanel(w, h);
             float pw = panel.width, px = panel.x, py = panel.y;
-            UIKit.Rect(panel, UIKit.Panel);
-            UIKit.Rect(new Rect(px, py, 4f, panel.height), Tell);
+            CrystalUi.Plate(panel, UIKit.Panel, Tell);
             UIKit.Text(new Rect(px + 14f, py + 6f, pw - 24f, 26f), ChoirRules04E.Title(m.Id).ToUpper(), 20, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(px + 14f, py + 34f, pw - 24f, 44f), m.Handle != null ? m.Handle.Objective : "", 16, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             float prog = m.Progress01;
-            UIKit.Rect(new Rect(px + 14f, py + 82f, pw - 28f, 8f), new Color(0f, 0f, 0f, 0.6f));
-            UIKit.Rect(new Rect(px + 14f, py + 82f, (pw - 28f) * prog, 8f), Good);
+            CrystalUi.Bar(new Rect(px + 14f, py + 81f, pw - 28f, 10f), prog, Good, 0.7f);
             string extra = m.ExtraLine;
             if (!string.IsNullOrEmpty(extra)) UIKit.Text(new Rect(px + 14f, py + 94f, pw - 24f, 22f), extra, 15, new Color(1f, 0.85f, 0.6f), TextAnchor.UpperLeft);
             m.Targets(_points, _labels);

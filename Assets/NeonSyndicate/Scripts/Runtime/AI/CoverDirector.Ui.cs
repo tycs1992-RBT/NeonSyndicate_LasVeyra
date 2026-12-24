@@ -80,8 +80,7 @@ namespace NeonSyndicate
             Color c = low ? LowColor : HighColor;
             float bw = 520f, bh = 52f;
             Rect r = new Rect(W * 0.5f - bw * 0.5f, H - 92f, bw, bh);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.5f));
-            UIKit.Rect(new Rect(r.x, r.y, 3f, r.height), c);
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.5f), c);
             string state = (low ? "LOW COVER" : "HIGH COVER") + (p.CoverPopped ? "  AIMING" : (p.CoverBlindFiring ? "  BLIND FIRE" : ""));
             UIKit.Text(new Rect(r.x + 14f, r.y + 3f, bw - 28f, 24f), state, 18, c, TextAnchor.UpperLeft, FontStyle.Bold);
             CoverDamageFilter f = p.CoverFilter;

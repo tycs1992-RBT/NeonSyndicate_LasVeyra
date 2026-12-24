@@ -280,7 +280,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -499,7 +499,7 @@
               "Lines": [
                 {
                   "Speaker": "June Pyre",
-                  "Text": "Road's open. Now something is singing in the relay tower, and it isn't my radio."
+                  "Text": "Road's open. Now something is singing in the relay tower, and it isn't my song crystal."
                 }
               ]
             },
@@ -564,7 +564,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -721,7 +721,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -1019,7 +1019,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {

@@ -76,8 +76,7 @@ namespace NeonSyndicate
                 _chipTitleSize = HudLayout04E.FitFontSize(UIKit.Measure(_chipTitle, 22, FontStyle.Bold).x, box.width - 24f, 22, 14);
                 _chipSubSize = HudLayout04E.FitFontSize(UIKit.Measure(_chipSub, 15).x, box.width - 24f, 15, 11);
             }
-            UIKit.Rect(box, new Color(0.02f, 0.03f, 0.05f, 0.78f * a));
-            UIKit.Rect(new Rect(box.x, box.y, 4f, box.height), new Color(1f, 0.78f, 0.25f, a));
+            CrystalUi.Plate(box, new Color(0.02f, 0.03f, 0.05f, 0.78f * a), new Color(1f, 0.78f, 0.25f, a));
             UIKit.Text(new Rect(box.x + 16f, box.y + 6f, box.width - 24f, 26f), _chipTitle, _chipTitleSize, new Color(1f, 0.82f, 0.3f, a), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(box.x + 16f, box.y + 32f, box.width - 24f, 20f), _chipSub, _chipSubSize, new Color(0.85f, 0.88f, 0.92f, a), TextAnchor.UpperLeft);
         }
@@ -114,7 +113,7 @@ namespace NeonSyndicate
             float textW = _leadWidth * _leadSize / 19f;
             float w = Mathf.Min(strip.width, textW + 50f);
             Rect r = new Rect(strip.center.x - w * 0.5f, strip.y, w, strip.height);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.45f));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.45f), new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, 0.35f));
             MarkerShape04E shape = GuidanceRules04E.ShapeOf(state);
             GuidanceGlyphs04E.Draw(Vector2.zero, new Vector2(r.x + 18f, r.y + r.height * 0.5f), shape == MarkerShape04E.None ? MarkerShape04E.Diamond : shape, GuidanceRules04E.ColorOf(state), 18f);
             UIKit.Text(new Rect(r.x + 36f, r.y + 1f, w - 40f, r.height - 2f), _leadLine, _leadSize, Color.white, TextAnchor.MiddleLeft);
@@ -134,7 +133,7 @@ namespace NeonSyndicate
                 _hintLine = (dir.Length > 0 ? "<b>" + dir + "</b>   " : "") + gps.RouteFloorLabel;
             }
             Rect r = HudLayout04E.RouteHint(W, H);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.6f));
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.6f), new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, 0.4f));
             Color c = v != 0 ? new Color(1f, 0.75f, 0.35f) : new Color(0.8f, 0.9f, 1f);
             if (v != 0) GuidanceGlyphs04E.UpDown(new Vector2(r.x + 18f, r.y + 16f), v, c, 22f);
             UIKit.Text(new Rect(r.x + (v != 0 ? 36f : 12f), r.y + 3f, r.width - 44f, 26f), _hintLine, 18, c, TextAnchor.MiddleLeft);

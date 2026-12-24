@@ -76,12 +76,15 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void AllEightStrainIdsAreReservedAndAllAct()
+        public void AllSixteenStrainIdsAreReservedAndAllAct()
         {
-            Assert.That(StrainRules.All.Length, Is.EqualTo(8));
-            Assert.That(new HashSet<string>(StrainRules.All).Count, Is.EqualTo(8));
-            Assert.That(StrainRules.All, Is.EqualTo(new[] { "chainflare", "overclock", "event_horizon", "mirrorskin", "flarequartz", "twin_roc", "afterimage", "tidemend" }),
-                "saves store these ids: never rename or reorder");
+            Assert.That(StrainRules.All.Length, Is.EqualTo(16));
+            Assert.That(new HashSet<string>(StrainRules.All).Count, Is.EqualTo(16));
+            Assert.That(StrainRules.All, Is.EqualTo(new[]
+                {
+                    "chainflare", "overclock", "event_horizon", "mirrorskin", "flarequartz", "twin_roc", "afterimage", "tidemend",
+                    "cinder_ring", "crosscurrent", "fallstone", "glass_twin", "kilnburst", "splitbolt", "third_toll", "kinlight"
+                }), "saves store these ids: never rename or reorder");
             int implemented = 0;
             int[] perFamily = new int[4];
             foreach (string id in StrainRules.All)
@@ -94,8 +97,8 @@ namespace NeonSyndicate.Tests
                 Assert.That(text, Is.Not.Empty);
                 Assert.That(name.IndexOf('\u2014') < 0 && name.IndexOf('\u2013') < 0 && text.IndexOf('\u2014') < 0 && text.IndexOf('\u2013') < 0, Is.True);
             }
-            Assert.That(implemented, Is.EqualTo(8));
-            Assert.That(perFamily, Is.EqualTo(new[] { 2, 2, 2, 2 }), "two Strains per family");
+            Assert.That(implemented, Is.EqualTo(16));
+            Assert.That(perFamily, Is.EqualTo(new[] { 4, 4, 4, 4 }), "four Strains per family");
             Assert.That(StrainRules.Implemented(StrainRules.Chainflare) && StrainRules.Implemented(StrainRules.Overclock) && StrainRules.Implemented(StrainRules.EventHorizon), Is.True);
             Assert.That(StrainRules.IsKnown("chainflare_two"), Is.False);
             Assert.That(StrainRules.SocketCount, Is.EqualTo(2));

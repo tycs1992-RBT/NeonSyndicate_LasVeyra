@@ -50,13 +50,12 @@ namespace NeonSyndicate
                 fill = speed / TravelMath.SurgeTopSpeed;
             }
             string right = charging
-                ? Mathf.RoundToInt(TravelMath.LeapHeight(fill) * 3.28084f) + " ft leap"
-                : Mathf.RoundToInt(speed * 2.23694f) + " mph";
-            if (m == TravelMode.Flight && !charging) right += "   ALT " + Mathf.RoundToInt(Mathf.Max(0f, p.transform.position.y) * 3.28084f) + " ft";
+                ? Mathf.RoundToInt(TravelMath.LeapHeight(fill)) + " m leap"
+                : Mathf.RoundToInt(speed * 2.23694f) + " speed";
+            if (m == TravelMode.Flight && !charging) right += "   ALT " + Mathf.RoundToInt(Mathf.Max(0f, p.transform.position.y)) + " m";
             float bw = 330f, bh = 46f;
             Rect r = new Rect(w * 0.5f - bw * 0.5f, h - 86f, bw, bh);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.55f));
-            UIKit.Rect(new Rect(r.x, r.y, 3f, r.height), col);
+            CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.55f), col);
             UIKit.Text(new Rect(r.x + 14f, r.y + 4f, 150f, 26f), name, 20, col, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 110f, r.y + 4f, bw - 124f, 26f), right, 20, Color.white, TextAnchor.UpperRight, FontStyle.Bold);
             UIKit.Bar(new Rect(r.x + 14f, r.y + 32f, bw - 28f, 6f), Mathf.Clamp01(fill), col, new Color(1f, 1f, 1f, 0.15f));

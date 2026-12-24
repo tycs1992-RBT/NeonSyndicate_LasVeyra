@@ -58,7 +58,7 @@ namespace NeonSyndicate
                     break;
                 case "CASHFLOW":
                     Game.Economy.Earn(250000, "Cheat");
-                    msg = "+$250,000";
+                    msg = "+250,000 vey";
                     break;
                 case "ARSENAL":
                     p.Weapons.Inventory.GiveAll();
@@ -67,11 +67,11 @@ namespace NeonSyndicate
                     break;
                 case "CLEANSLATE":
                     if (Game.Wanted != null) Game.Wanted.ClearAll();
-                    msg = "Wanted level cleared";
+                    msg = "Warden hunt called off";
                     break;
                 case "HEATWAVE":
                     if (Game.Wanted != null) Game.Wanted.SetStars(Mathf.Min(5, Game.Wanted.Stars + 2));
-                    msg = "Wanted level raised";
+                    msg = "Warden hunt raised";
                     break;
                 case "DETONATE":
                     foreach (Vehicle v in Vehicle.All.ToArray())

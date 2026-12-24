@@ -296,7 +296,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -675,7 +675,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -865,7 +865,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {
@@ -894,7 +894,7 @@
       "Giver": "Cast:dispatcher",
       "Presenter": "Corin Pell",
       "Summary": "The knocking is a seized pressure valve in the old Ember Canals. Take the service tunnel to Lantern Refuge, cross the canals with your companion's help, defeat the Valve Guardian, release the valve, open the return gate and bring a cooled sample back.",
-      "Done": "The canals breathe again and the return gate stands open. The drakeling is Attuned. Jax Calder wants to see you, your bike and that coupler at his garage.",
+      "Done": "The canals breathe again and the return gate stands open. The drakeling is Attuned. Jax Calder wants to see you, your bike and that coupler at his workshop.",
       "Requires": {
         "Quests": [
           "uh05_03_bond"
@@ -1115,7 +1115,7 @@
                 },
                 {
                   "Speaker": "Ion Solane (call)",
-                  "Text": "Go see him at his garage in the Ash Underpass. Bring your bike. Your own bike, he was very clear."
+                  "Text": "Go see him at his workshop in the Ash Underpass. Bring your bike. Your own bike, he was very clear."
                 }
               ]
             }
@@ -1125,7 +1125,7 @@
       "FailIf": [
         {
           "Type": "Wanted",
-          "Message": "Lose the police first, then resume from the journal or the giver. Checkpoints are kept."
+          "Message": "Lose the wardens first, then resume from the journal or the giver. Checkpoints are kept."
         }
       ],
       "Reward": {

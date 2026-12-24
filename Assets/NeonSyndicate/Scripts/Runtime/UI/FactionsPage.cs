@@ -115,7 +115,7 @@ namespace NeonSyndicate
             if (f.GangId >= 0 && f.GangId < Gangs.Heat.Length)
             {
                 float heat = Gangs.Heat[f.GangId];
-                string h = "Gang heat " + ProgressionUI.Pct(heat) + (heat > 0.6f ? "  (they attack on sight)" : "");
+                string h = "Crew anger " + ProgressionUI.Pct(heat) + (heat > 0.6f ? "  (they attack on sight)" : "");
                 UIKit.Text(new Rect(x, y, w, 22f), h, 16, heat > 0.6f ? ProgressionUI.Bad : new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperLeft, FontStyle.Bold);
                 y += 26f;
             }
@@ -182,8 +182,7 @@ namespace NeonSyndicate
                 if (t.TextVersion != t.Version) BuildToastText(t, f);
                 float a = Mathf.Clamp01(t.Time * 1.6f);
                 Rect box = new Rect(x, y, 480f, t.RankChanged ? 50f : 32f);
-                UIKit.Rect(box, new Color(0f, 0f, 0f, 0.62f * a));
-                UIKit.Rect(new Rect(box.x, box.y, 5f, box.height), new Color(f.Color.r, f.Color.g, f.Color.b, a));
+                CrystalUi.Plate(box, new Color(0f, 0f, 0f, 0.62f * a), new Color(f.Color.r, f.Color.g, f.Color.b, a));
                 Color dc = t.Delta > 0 ? ProgressionUI.Good : ProgressionUI.Bad;
                 UIKit.Text(new Rect(box.x + 14f, box.y + 4f, 60f, 24f), t.DeltaText, 20, new Color(dc.r, dc.g, dc.b, a), TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(box.x + 70f, box.y + 5f, box.width - 80f, 24f), t.LineText, 18, new Color(1f, 1f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);

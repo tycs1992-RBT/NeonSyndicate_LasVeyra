@@ -359,8 +359,7 @@ namespace NeonSyndicate
                 float a = Mathf.Clamp01(_toastTimes[i] * 1.5f);
                 float w = Mathf.Max(360f, UIKit.Measure(_toasts[i], 20, FontStyle.Bold).x + 50f);
                 Rect r = new Rect(W - w - 40f, y, w, 40f);
-                UIKit.Rect(r, new Color(0.02f, 0.05f, 0.08f, 0.78f * a));
-                UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(0.3f, 0.95f, 1f, a));
+                CrystalUi.Plate(r, new Color(0.02f, 0.05f, 0.08f, 0.78f * a), new Color(0.3f, 0.95f, 1f, a));
                 UIKit.Text(new Rect(r.x + 18f, r.y, r.width - 26f, r.height), _toasts[i], 20, new Color(0.85f, 0.97f, 1f, a), TextAnchor.MiddleLeft, FontStyle.Bold);
                 y += 46f;
             }

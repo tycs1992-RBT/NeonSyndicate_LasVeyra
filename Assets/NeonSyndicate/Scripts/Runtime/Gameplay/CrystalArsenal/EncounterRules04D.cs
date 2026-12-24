@@ -376,7 +376,7 @@ namespace NeonSyndicate
             if (f.RunActive) return "The breach is already open.";
             if (f.RetryWait > 0f) return "The breach is settling. Try again in " + Mathf.CeilToInt(f.RetryWait) + " s.";
             if (f.MissionActive) return "Finish or leave your current mission first.";
-            if (f.WantedStars > 0) return "Lose the police first: a contract cannot start while you are wanted.";
+            if (f.WantedStars > 0) return "Lose the wardens first: a contract cannot start while they hunt you.";
             if (f.BossFight) return "A boss fight is under way.";
             if (f.RaidActive) return "Finish or cancel the active fort raid first.";
             if (f.CaptureActive) return "A relay capture or territory activity is under way.";

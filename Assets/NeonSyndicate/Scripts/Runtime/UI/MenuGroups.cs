@@ -27,7 +27,7 @@ namespace NeonSyndicate
         {
             new[] { "MAP", "NEXT", "BRIEF", "JOURNAL", "PLACES" },
             new[] { "GEAR", "SKILLS", "BUILD", "MOVES", "STATS" },
-            new[] { "ARSENAL", "GADGETS", "FUSIONS", "COMBAT", "RESONANCE" },
+            new[] { "ARSENAL", "CRYSTALS", "GADGETS", "FUSIONS", "COMBAT", "RESONANCE" },
             new[] { "WAR", "FACTIONS", "TERRITORIES", "STRONGHOLDS", "EXPLORE", "DISCOVERY", "FIELDWORK" },
             new[] { "BONDS", "BESTIARY", "TAMING", "GARAGE" },
             new[] { "SAVE / LOAD", "SETTINGS", "CONTROLS", "ACCESS", "CREDITS", "STATUS", "WORLD" }

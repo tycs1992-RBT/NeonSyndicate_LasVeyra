@@ -10,7 +10,9 @@ namespace NeonSyndicate
         /// <summary>Its hand.</summary>
         Hand,
         /// <summary>The stand in front of him that holds the shield upright.</summary>
-        Stand
+        Stand,
+        /// <summary>The upper arm of that arm (the shoulder at 0, the elbow down the arm).</summary>
+        UpperArm
     }
 
     /// <summary>One moving piece of an arm weapon: its file, where it hangs and when it grows.</summary>
@@ -28,6 +30,8 @@ namespace NeonSyndicate
         public bool Long;
         /// <summary>Turns around the arm, in degrees per second.</summary>
         public float Spin;
+        /// <summary>Where a loose part points (the part is drawn along +z). Zero leaves it as it was drawn.</summary>
+        public Vector3 Aim;
     }
 
     /// <summary>
@@ -35,7 +39,7 @@ namespace NeonSyndicate
     /// The points are the PIVOT table of tools/look/blender/arm_parts.py, turned into the axes of the game's bones: the arm
     /// points along -y, +x is the back of the right hand and +z the thumb.
     /// </summary>
-    public static class LookArmRules
+    public static partial class LookArmRules
     {
         /// <summary>Forearm length the parts were made for, and the body scale that goes with it.</summary>
         public const float ArmLength = 0.268f, MadeFor = 1.03f;
@@ -45,7 +49,7 @@ namespace NeonSyndicate
         /// <summary>The pane that is thrown.</summary>
         public const string Disc = "arm_glass_disc";
 
-        private static readonly ArmPiece[][] Table =
+        private static readonly ArmPiece[][] FirstFour =
         {
             new[]
             {
