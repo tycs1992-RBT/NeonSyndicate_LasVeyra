@@ -11,7 +11,7 @@ namespace NeonSyndicate
     {
         private const string WheelKey = "arm wheel";
 
-        private bool _wheel, _pointed, _gaveOff;
+        private bool _wheel, _pointed, _gaveOff, _wheelGuard;
         private Vector2 _wheelMouse;
         private int _pick, _owned = -1, _news = -1;
         private float _newsIn, _nextLook, _wheelAsk = -1f;
@@ -24,12 +24,16 @@ namespace NeonSyndicate
         /// <summary>Y opens the wheel at once. On a controller a tap of LB with D-pad right draws or puts away the gun, held it is the wheel.</summary>
         private void ReadWheelButton(PlayerController p)
         {
-            if (Act.FormWheelDown) _wheelAsk = Time.unscaledTime;
+            if (Act.FormWheelDown)
+            {
+                _wheelAsk = Time.unscaledTime;
+                _wheelGuard = Act.LongGuard;
+            }
             if (_wheelAsk < 0f) return;
             bool key = GInput.Held(Act.ArmKey);
             if (!Act.FormWheelHeldRaw)
             {
-                if (Time.unscaledTime - _wheelAsk < Act.TapTime + 0.05f) p.ToggleGun();
+                if (!_wheelGuard && Time.unscaledTime - _wheelAsk < Act.TapTime + 0.05f) p.ToggleGun();
                 _wheelAsk = -1f;
                 return;
             }

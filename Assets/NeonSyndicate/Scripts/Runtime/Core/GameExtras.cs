@@ -66,6 +66,7 @@ namespace NeonSyndicate
             ArtifactLook.ResetStatics();
             GuardianBrain.ResetStatics();
             PlaceKiln.ResetStatics();
+            PlaceChoir.ResetStatics();
             StoryWalk.ResetStatics();
             PrologueDuel.ResetStatics();
             FightWalk.ResetStatics();

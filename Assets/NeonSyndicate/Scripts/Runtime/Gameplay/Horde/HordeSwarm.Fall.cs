@@ -51,8 +51,15 @@ namespace NeonSyndicate
                 if (n != null && n.IsHostileToPlayer) return false;
             }
             if (Agents[i].Frozen > 0.05f) info.Amount = Mathf.Max(info.Amount, 99999f);
-            else if (info.HasFamily) info.Amount *= SwarmRules.Factor(info.Family, (WarFamily)Agents[i].Kind);
+            else if (info.HasFamily) info.Amount *= Wheel(info.Family, (WarFamily)Agents[i].Kind, info.FromPlayer);
             return true;
+        }
+
+        /// <summary>The wheel of four on one of them. With the trait Wheelbreaker his own crystal is never the weak one.</summary>
+        private static float Wheel(WarFamily by, WarFamily kind, bool his)
+        {
+            float k = SwarmRules.Factor(by, kind);
+            return his && k < 1f && LootGauntlets.NeverWeak(by) ? 1f : k;
         }
 
         internal void Hurt(int i, DamageInfo info)
@@ -91,6 +98,32 @@ namespace NeonSyndicate
             if (speed.y < 2.5f) speed.y = 2.5f;
             _mind[i].Vel = speed;
             Do(i, SwarmDeed.Thrown, SwarmRules.ThrownTime);
+        }
+
+        /// <summary>
+        /// Draws the crowd toward a point (a well in the ground): everybody on his feet within reach slides to its middle. Those
+        /// that still climb out of the tear, fly or are frozen stay as they are.
+        /// </summary>
+        internal void PullIn(Vector3 at, float reach, float speed, float seconds)
+        {
+            for (int i = 0; i < Most; i++)
+            {
+                if (!_alive[i] || _mind[i].Deed == SwarmDeed.Rise || _mind[i].Deed == SwarmDeed.Thrown || Agents[i].Lift > 1.4f || Agents[i].Frozen > 0.05f) continue;
+                Vector3 d = at - Agents[i].Pos;
+                if (Mathf.Abs(d.y) > 2.5f) continue;
+                d.y = 0f;
+                float m = d.magnitude;
+                if (m > reach || m < 0.7f) continue;
+                Shove(i, d / m * Mathf.Min(speed, m * 6f), seconds);
+            }
+        }
+
+        /// <summary>Freezes one of them solid for a while (a wall of ice): then any touch breaks it.</summary>
+        internal void Chill(int i, float seconds)
+        {
+            if (i < 0 || i >= Most || !_alive[i] || _mind[i].Deed == SwarmDeed.Thrown || _mind[i].Deed == SwarmDeed.Rise) return;
+            _mind[i].FrozenUntil = Mathf.Max(_mind[i].FrozenUntil, Time.time + seconds);
+            Do(i, SwarmDeed.Stun, 0.4f);
         }
 
         private void Flying(int i, float dt)
@@ -134,7 +167,7 @@ namespace NeonSyndicate
         {
             if (!_alive[i]) return;
             CharacterHealth h = _body[i].Health;
-            amount *= Agents[i].Frozen > 0.05f ? 9999f : SwarmRules.Factor(by, (WarFamily)Agents[i].Kind);
+            amount *= Agents[i].Frozen > 0.05f ? 9999f : Wheel(by, (WarFamily)Agents[i].Kind, mine);
             if (h.Health - amount > 0f)
             {
                 h.Health -= amount;
@@ -145,6 +178,8 @@ namespace NeonSyndicate
             way.y = 0f;
             _body[i].SwarmGone();
             End(i, way.sqrMagnitude > 0.001f ? way.normalized * force : Vector3.zero, mine);
+            // This road never passes CharacterHealth, so the traits that feed on kills hear of it here (blows from outside there).
+            if (mine) LootGauntlets.Killed(_body[i], Agents[i].Pos + Vector3.up * 0.5f, false);
         }
 
         /// <summary>A blow from outside killed it.</summary>

@@ -56,6 +56,8 @@ namespace NeonSyndicate
             Instance = null;
             Biting = false;
             Cost = 0f;
+            ExtraHops = 0;
+            ExtraReach = 0f;
         }
 
         /// <summary>Makes the swarm with its bodies, all asleep. Making 64 thin bodies takes a few milliseconds, once.</summary>
@@ -192,8 +194,11 @@ namespace NeonSyndicate
 
         private void LateUpdate()
         {
+            if (!_awake) return;
+            // The effects step once a frame whoever asks first; what is still in the air after the last body goes on by itself.
+            SwarmFx.Step(Time.deltaTime);
             // Instanced bodies are drawn for one frame only, so this runs while the game is paused too.
-            if (_awake) SwarmDraw.Draw(Agents, Most, Game.Cam != null ? Game.Cam.Cam : Camera.main);
+            SwarmDraw.Draw(Agents, Most, Game.Cam != null ? Game.Cam.Cam : Camera.main);
         }
     }
 }

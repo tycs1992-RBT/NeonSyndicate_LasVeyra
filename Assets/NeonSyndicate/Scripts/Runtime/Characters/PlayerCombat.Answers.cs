@@ -15,6 +15,8 @@ namespace NeonSyndicate
         private const float ClashCharge = 0.35f;
 
         private float _caughtUntil = -9f, _slippedAt = -9f, _humAt;
+        /// <summary>How many heavy hits or powers the caught attack still pays for (one, or two with Drinker).</summary>
+        private int _caughtLeft;
         private CharacterBase _clash;
 
         /// <summary>True while a caught attack waits in the off hand.</summary>
@@ -79,13 +81,18 @@ namespace NeonSyndicate
                     if (n != null) _riposteTarget = n;
                     CombatDirector.HitStop(0.06f);
                     Answered(BattleAnswer.Guard, attacker, info.Family, info.Point, true);
+                    NoteGuarded();
                     return true;
             }
         }
 
+        /// <summary>His guard was up just in time: the named glass shield hears of it (ArmWeapons.Named).</summary>
+        private static void NoteGuarded() { if (ArmWeapons.Instance != null) ArmWeapons.Instance.NoteGuard(); }
+
         private void Catch(NpcController n, CharacterBase attacker, DamageInfo info)
         {
             _caughtUntil = Time.time + CaughtSeconds;
+            _caughtLeft = LootGauntlets.CatchCharges;
             CaughtFamily = info.Family;
             Stamina = Mathf.Min(MaxStamina, Stamina + 12f);
             P.Anim.ParryT = 0f;
@@ -100,6 +107,7 @@ namespace NeonSyndicate
             if (Game.Cam != null) Game.Cam.Shake(r.Shake);
             _humAt = Time.time + 0.5f;
             Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
+            NoteGuarded();
             MoveBook.Teach("answer.caught");
         }
 
@@ -121,11 +129,14 @@ namespace NeonSyndicate
         public bool SpendCaught()
         {
             if (!HasCaught) return false;
-            _caughtUntil = -9f;
+            _caughtLeft--;
             Vector3 at = P.Rig != null && P.Rig.HandL != null ? P.Rig.HandL.position : P.ChestPosition;
-            BattleFx.CatchSpent(P.transform.forward);
-            BattleSounds.Play(BattleSounds.Clip.Catch, CaughtFamily, at, 0.6f, 1.35f);
+            BattleSounds.Play(BattleSounds.Clip.Catch, CaughtFamily, at, 0.6f, _caughtLeft > 0 ? 1.1f : 1.35f);
             MoveBook.Used("answer.caught");
+            // With Drinker one catch pays for two: the light in his arm stays until the last one is spent.
+            if (_caughtLeft > 0) return true;
+            _caughtUntil = -9f;
+            BattleFx.CatchSpent(P.transform.forward);
             return true;
         }
 
@@ -147,7 +158,8 @@ namespace NeonSyndicate
             _slippedAt = Time.time;
             // The Slip is the one slow moment the player earns himself: it is never refused.
             AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Slip, BattleFx.Calm);
-            CombatDirector.Slow(r.SlowSeconds, r.Slow, true);
+            float longer = LootGauntlets.SlipSeconds;
+            CombatDirector.Slow(r.SlowSeconds + longer, r.Slow, true);
             Stamina = Mathf.Min(MaxStamina, Stamina + 18f);
             if (Game.Gear != null) Game.Gear.OnPerfectDodge();
             ProgressionHooks.OnPerfectDodge();
@@ -161,6 +173,8 @@ namespace NeonSyndicate
             Creature beast = attacker as Creature;
             if (beast != null && !beast.IsDead) OpenCounter(beast);
             Answered(BattleAnswer.Slip, attacker, family ? f : GauntletRules.Family(Gauntlets.Main), P.ChestPosition, true);
+            // Slipstream: the grey of the slow moment holds as long as the slow time itself.
+            if (longer > 0f) BattleFx.SlipGrey(r.SlowSeconds + longer);
         }
 
         /// <summary>He left the ground under a falling blow at the last moment.</summary>
@@ -294,6 +308,7 @@ namespace NeonSyndicate
         private void ResetAnswers()
         {
             _caughtUntil = -9f;
+            _caughtLeft = 0;
             _slippedAt = -9f;
             LetGoOfClash();
         }

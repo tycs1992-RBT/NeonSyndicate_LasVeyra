@@ -112,6 +112,46 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// The light of a sign on the ground: the edge line and the lit pattern. Deeper than the clear light of the family,
+        /// because a sign is laid over the picture at about twice a white wall and a paler colour comes out cream or white.
+        /// </summary>
+        public static Color SignLight(WarFamily f)
+        {
+            switch (f)
+            {
+                case WarFamily.Ember: return new Color(1f, 0.20f, 0.03f);
+                case WarFamily.Storm: return new Color(0.06f, 0.86f, 0.80f);
+                case WarFamily.Void: return new Color(0.50f, 0.13f, 1f);
+                default: return new Color(0.30f, 0.72f, 1f);
+            }
+        }
+
+        /// <summary>The hottest light of a sign: the core of a crack or a thread, and the edge when it snaps. Never plain white.</summary>
+        public static Color SignHot(WarFamily f)
+        {
+            switch (f)
+            {
+                case WarFamily.Ember: return new Color(1f, 0.55f, 0.12f);
+                case WarFamily.Storm: return new Color(0.70f, 1f, 0.96f);
+                case WarFamily.Void: return new Color(0.72f, 0.42f, 1f);
+                default: return new Color(0.92f, 0.97f, 1f);
+            }
+        }
+
+        /// <summary>How many splinters the hit star of Glass has: three with reduced effects, four for a light blow, five for a heavy one.</summary>
+        public static int GlassSplinters(float power, bool calm)
+        {
+            return calm ? 3 : power >= 0.9f ? 5 : 4;
+        }
+
+        /// <summary>The length of one splinter of the Glass hit star in metres at size 1 (roll 0 to 1): one is long, the rest are short and uneven.</summary>
+        public static float GlassSplinterLength(bool longest, float roll)
+        {
+            roll = Mathf.Clamp01(roll);
+            return longest ? 0.56f + 0.14f * roll : 0.22f + 0.2f * roll;
+        }
+
         /// <summary>The core colour of a family: the cutting edge and the first blink of a spark. Never yellow.</summary>
         public static Color Core(WarFamily f)
         {

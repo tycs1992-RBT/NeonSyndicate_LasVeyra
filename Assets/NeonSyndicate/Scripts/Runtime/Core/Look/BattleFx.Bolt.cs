@@ -9,6 +9,8 @@ namespace NeonSyndicate
         internal WarFamily Family;
         internal Transform Spin;
         internal TrailRenderer Trail;
+        /// <summary>Void only: the thin violet seam that closes the tail behind the bolt.</summary>
+        internal TrailRenderer Seam;
         internal bool Out;
         internal float Size;
     }
@@ -67,10 +69,16 @@ namespace NeonSyndicate
             b.Out = true;
             b.Size = Mathf.Max(0.05f, size) * (Calm ? 0.8f : 1f);
             b.transform.localScale = Vector3.one * b.Size;
-            b.Trail.widthMultiplier = 0.16f * b.Size * (f == WarFamily.Void ? 1.7f : f == WarFamily.Glass ? 0.6f : 1f);
+            b.Trail.widthMultiplier = 0.16f * b.Size * (f == WarFamily.Void ? 1.25f : f == WarFamily.Glass ? 0.6f : 1f);
             // The trail starts only after the caller has put the bolt where it belongs (see StepBolts).
             b.Trail.emitting = false;
             b.Trail.Clear();
+            if (b.Seam != null)
+            {
+                b.Seam.widthMultiplier = 0.035f * b.Size;
+                b.Seam.emitting = false;
+                b.Seam.Clear();
+            }
             b.gameObject.SetActive(true);
             return b.gameObject;
         }
@@ -83,6 +91,7 @@ namespace NeonSyndicate
             if (b == null || !_bolts.Contains(b)) { Object.Destroy(bolt); return; }
             b.Out = false;
             b.Trail.Clear();
+            if (b.Seam != null) b.Seam.Clear();
             bolt.SetActive(false);
             if (_root != null && bolt.transform.parent != _root) bolt.transform.SetParent(_root, false);
         }
@@ -95,22 +104,51 @@ namespace NeonSyndicate
             b.Family = f;
             MeshRenderer body = Part("Body", go.transform, BoltMesh(f), f == WarFamily.Void ? Stone(f) : Lit(f));
             b.Spin = body.transform;
-            if (f == WarFamily.Void) Part("Cracks", body.transform, VoidHeart(), Lit(f));
-            MeshRenderer halo = Part("Halo", go.transform, Square(), Glow(f));
-            halo.transform.localScale = Vector3.one * (f == WarFamily.Void ? 0.75f : 0.55f);
-            halo.gameObject.AddComponent<BattleFace>();
+            if (f == WarFamily.Void)
+            {
+                // A small dark core that bends the light around it: the air goes dark towards it, a thin violet rim
+                // stands where the light is turned back, and two faint arcs of bent light lie further out.
+                Part("Cracks", body.transform, VoidHeart(), Lit(f)).transform.localScale = Vector3.one * 0.45f;
+                MeshRenderer shade = Part("Lens shade", go.transform, VoidLens(false), DarkMat);
+                shade.gameObject.AddComponent<BattleFace>();
+                Part("Lens rim", shade.transform, VoidLens(true), LineMat);
+            }
+            else
+            {
+                MeshRenderer halo = Part("Halo", go.transform, Square(), Glow(f));
+                halo.transform.localScale = Vector3.one * 0.55f;
+                halo.gameObject.AddComponent<BattleFace>();
+            }
             TrailRenderer trail = go.AddComponent<TrailRenderer>();
             trail.sharedMaterial = f == WarFamily.Void ? DarkMat : LineMat;
-            trail.time = f == WarFamily.Ember ? 0.30f : f == WarFamily.Glass ? 0.16f : 0.22f;
+            trail.time = f == WarFamily.Ember ? 0.30f : f == WarFamily.Glass ? 0.16f : f == WarFamily.Void ? 0.12f : 0.22f;
             trail.minVertexDistance = 0.12f;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             trail.receiveShadows = false;
             trail.numCapVertices = 0;
-            trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
-            Color c = f == WarFamily.Void ? new Color(0.02f, 0.005f, 0.05f, 0.85f) : Tint(f);
+            // The tail of Void is short and pinches shut behind the core; the others taper evenly.
+            trail.widthCurve = f == WarFamily.Void ? new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.35f, 0.42f), new Keyframe(1f, 0f)) : new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+            Color c = f == WarFamily.Void ? new Color(0.02f, 0.005f, 0.05f, 0.9f) : Tint(f);
             trail.startColor = c;
             trail.endColor = new Color(c.r, c.g, c.b, 0f);
             b.Trail = trail;
+            if (f == WarFamily.Void)
+            {
+                GameObject seamGo = new GameObject("Seam");
+                seamGo.transform.SetParent(go.transform, false);
+                TrailRenderer seam = seamGo.AddComponent<TrailRenderer>();
+                seam.sharedMaterial = LineMat;
+                seam.time = 0.2f;
+                seam.minVertexDistance = 0.12f;
+                seam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                seam.receiveShadows = false;
+                seam.numCapVertices = 0;
+                seam.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+                Color v = BattleFxFamilyRules.SignLight(f);
+                seam.startColor = new Color(v.r, v.g, v.b, 0.9f);
+                seam.endColor = new Color(v.r, v.g, v.b, 0f);
+                b.Seam = seam;
+            }
             go.SetActive(false);
             return b;
         }
@@ -144,9 +182,9 @@ namespace NeonSyndicate
                         }
                         break;
                     case WarFamily.Void:
-                        // A heavy black block, wider than long.
-                        LookGear.Shard(p, n, t, z * -0.30f, z, 0.24f, 0.42f, 0.3f);
-                        LookGear.Shard(p, n, t, z * 0.30f, -z, 0.24f, 0.42f, 0.9f);
+                        // A small dark core: two blunt points of black stone, base to base.
+                        LookGear.Shard(p, n, t, z * -0.16f, z, 0.11f, 0.26f, 0.3f);
+                        LookGear.Shard(p, n, t, z * 0.16f, -z, 0.11f, 0.26f, 0.9f);
                         break;
                     default:
                         // A thin clear blade.
@@ -159,6 +197,54 @@ namespace NeonSyndicate
                         break;
                 }
                 return Bake(p, n, t);
+            });
+        }
+
+        /// <summary>
+        /// The bent light around a Void bolt, flat and turned to the camera. The shade (rim false) is a disc that is black
+        /// at the core and clear at 0.27; the rim (rim true) is a thin violet ring at 0.19 and two faint arcs at 0.25.
+        /// </summary>
+        internal static Mesh VoidLens(bool rim)
+        {
+            return Kept(rim ? "void lens rim" : "void lens shade", () =>
+            {
+                const int around = 28;
+                List<Vector3> p = new List<Vector3>();
+                List<Color> c = new List<Color>();
+                List<int> t = new List<int>();
+                Color v = BattleFxFamilyRules.SignLight(WarFamily.Void);
+                for (int k = 0; k <= around; k++)
+                {
+                    float a = k * Mathf.PI * 2f / around;
+                    Vector3 d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                    if (rim)
+                    {
+                        // The arcs lie to the left and the right of the core, a third of the way round each.
+                        float arc = Mathf.Clamp01(Mathf.Abs(Mathf.Cos(a)) * 2.4f - 1.2f);
+                        p.Add(d * 0.184f); p.Add(d * 0.200f); p.Add(d * 0.246f); p.Add(d * 0.256f);
+                        c.Add(new Color(v.r, v.g, v.b, 1f)); c.Add(new Color(v.r, v.g, v.b, 1f));
+                        c.Add(new Color(v.r, v.g, v.b, 0.55f * arc)); c.Add(new Color(v.r, v.g, v.b, 0.55f * arc));
+                    }
+                    else
+                    {
+                        p.Add(Vector3.zero); p.Add(d * 0.17f); p.Add(d * 0.17f); p.Add(d * 0.27f);
+                        c.Add(new Color(0.01f, 0.004f, 0.02f, 0.96f)); c.Add(new Color(0.01f, 0.004f, 0.02f, 0.9f));
+                        c.Add(new Color(0.01f, 0.004f, 0.02f, 0.9f)); c.Add(new Color(0.01f, 0.004f, 0.02f, 0f));
+                    }
+                    if (k == around) break;
+                    int o = k * 4;
+                    for (int pair = 0; pair < 4; pair += 2)
+                    {
+                        t.Add(o + pair); t.Add(o + pair + 5); t.Add(o + pair + 1);
+                        t.Add(o + pair); t.Add(o + pair + 4); t.Add(o + pair + 5);
+                    }
+                }
+                Mesh m = new Mesh();
+                m.SetVertices(p);
+                m.SetColors(c);
+                m.SetTriangles(t, 0);
+                m.RecalculateBounds();
+                return m;
             });
         }
 
@@ -189,6 +275,11 @@ namespace NeonSyndicate
                 {
                     b.Trail.Clear();
                     b.Trail.emitting = true;
+                    if (b.Seam != null)
+                    {
+                        b.Seam.Clear();
+                        b.Seam.emitting = true;
+                    }
                 }
                 // Ember and Storm bore through the air, Void tumbles slowly, a Glass blade keeps its edge to the wind.
                 float turn = b.Family == WarFamily.Ember ? 540f : b.Family == WarFamily.Storm ? 900f : b.Family == WarFamily.Void ? 140f : 0f;

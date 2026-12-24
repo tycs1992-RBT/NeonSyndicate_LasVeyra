@@ -613,7 +613,7 @@ namespace NeonSyndicate
         {
             WarFamily family;
             int n = CreatureCrystals.Drop(sp, name, elite, UnityEngine.Random.value, out family);
-            FamilyCrystals.Give(family, n);
+            FamilyCrystals.Give(family, LootGauntlets.Crystals(n));
         }
 
         /// <summary>Lumen for a kill: the species' value, more for elites, the difficulty and gear bonuses on top.</summary>

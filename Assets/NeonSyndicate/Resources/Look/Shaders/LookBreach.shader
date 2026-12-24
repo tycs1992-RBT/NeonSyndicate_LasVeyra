@@ -199,7 +199,7 @@ Shader "NeonSyndicate/Look Breach"
                 float time = _Time.y * _Calm + _Seed * 7.3;
                 float night = _LookWeather.y;
                 // About twice a white wall by day, half of that at night, and half again with reduced effects.
-                float L = _Light * LookEyeDim(0.7) * lerp(2.3, 1.6, night) * lerp(0.5, 1.0, saturate(_Calm * 2.0 - 1.0));
+                float L = _Light * LookEyeDim(0.85) * lerp(2.3, 1.6, night) * lerp(0.5, 1.0, saturate(_Calm * 2.0 - 1.0));
                 float3 cam = GetCameraPositionWS();
                 // Flat faces come from the picture itself, so the meshes need no normals.
                 float3 n = normalize(cross(ddy(i.ws), ddx(i.ws)) + 1e-9);

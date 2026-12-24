@@ -25,7 +25,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// Builds the hall 16 m east of the home's ground (west when that spot is taken), its door towards the court.
+        /// Builds the hall on the first free level spot in front of the home, its door towards the court, with a paved way to it.
         /// A second call does nothing while the hall stands.
         /// </summary>
         public static void Build(Transform home, Vector3 ground)
@@ -33,13 +33,7 @@ namespace NeonSyndicate
             if (_view != null) return;
             try
             {
-                Vector3 at = ground + new Vector3(16f, 0f, 2f);
-                if (Taken(at))
-                {
-                    Vector3 other = ground + new Vector3(-16f, 0f, 2f);
-                    if (!Taken(other)) at = other;
-                    else Log.Warn("Reliquary: both spots beside the home are taken, it is built on the first.");
-                }
+                Vector3 at = Spot(ground);
                 at.y = Ground(at, ground.y) + 0.07f;
                 Vector3 away = at - ground;
                 away.y = 0f;
@@ -51,6 +45,7 @@ namespace NeonSyndicate
                 _view = go.AddComponent<ReliquaryView>();
                 _view.Make();
                 _view.Show(_owned, _worn, _newest);
+                ReliquaryPath.Lay(go.transform, ground);
                 Log.Info("Reliquary built at " + at);
             }
             catch (Exception e)
@@ -101,6 +96,38 @@ namespace NeonSyndicate
             n = Mathf.Clamp(n, 0, ReliquaryLayout.Count);
             Refresh((1 << n) - 1, n > 0 ? 0 : -1, n - 1);
             Log.Info("Reliquary debug: " + n + " of 12 shown" + (_view == null ? " (the hall is not built yet)" : ""));
+        }
+
+        /// <summary>Where the hall may stand: to the right of the home's front, near first, never inside anything and never on a slope.</summary>
+        private static Vector3 Spot(Vector3 ground)
+        {
+            for (int r = 0; r < Far.Length; r++)
+                for (int a = 0; a < Turns.Length; a++)
+                {
+                    float w = Turns[a] * Mathf.Deg2Rad;
+                    Vector3 at = ground + new Vector3(Mathf.Sin(w) * Far[r], 0f, Mathf.Cos(w) * Far[r]);
+                    if (!Taken(at) && Level(at)) return at;
+                }
+            Log.Warn("Reliquary: no free spot around the home, it is built 60 m in front of it.");
+            return ground + new Vector3(0f, 0f, -60f);
+        }
+
+        private static readonly float[] Far = { 40f, 44f, 48f, 54f, 60f };
+        private static readonly float[] Turns = { 142f, 154f, 130f, 118f, 106f, 94f, 206f, 218f, 230f, 242f, 254f, 180f };
+
+        /// <summary>True when the ground under the whole hall lies within 0.7 m of height.</summary>
+        private static bool Level(Vector3 at)
+        {
+            float low = float.MaxValue, high = float.MinValue;
+            for (int i = 0; i < 9; i++)
+            {
+                Vector3 p = i == 0 ? at : at + ReliquaryLayout.Polar(ReliquaryLayout.Radius + 0.6f, 45f * i, 0f);
+                RaycastHit hit;
+                if (!Physics.Raycast(new Vector3(p.x, at.y + 6f, p.z), Vector3.down, out hit, 14f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) return false;
+                low = Mathf.Min(low, hit.point.y);
+                high = Mathf.Max(high, hit.point.y);
+            }
+            return high - low < 0.7f;
         }
 
         private static bool Taken(Vector3 at)

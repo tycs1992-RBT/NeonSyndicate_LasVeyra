@@ -709,7 +709,7 @@ namespace NeonSyndicate
             // Like every boss it breaks into the crystals of its family (its death never passes the CreatureDirector).
             WarFamily family;
             int crystals = CreatureCrystals.OfBoss(BossCatalog.Find(Profile.Id), out family);
-            FamilyCrystals.Give(family, crystals);
+            FamilyCrystals.Give(family, LootGauntlets.Crystals(crystals));
             if (Handle != null)
             {
                 Handle.Done = true;

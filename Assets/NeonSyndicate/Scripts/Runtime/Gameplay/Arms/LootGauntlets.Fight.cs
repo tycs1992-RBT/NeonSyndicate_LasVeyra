@@ -22,6 +22,7 @@ namespace NeonSyndicate
             _reapUntil = _crowdAt = _leechFrom = _leeched = 0f;
             _piece = false;
             Pieces.Clear();
+            Fallen.Clear();
         }
 
         /// <summary>How many kills the Reaper counts now (the HUD may show it).</summary>
@@ -33,6 +34,13 @@ namespace NeonSyndicate
             if (s.Traits.Contains(LootGauntletRules.Reaper)) w += ReapEach * Reaps;
             if (s.Traits.Contains(LootGauntletRules.TideCaller)) w += CrowdEach * _crowd;
             return w;
+        }
+
+        /// <summary>What reaped kills and the crowd around him add to this form right now, 0 to 1. His arm burns brighter with it.</summary>
+        public static float Fury(ArmKind k)
+        {
+            LootGauntletSave s = WornOf(k);
+            return s == null ? 0f : Mathf.Clamp01(FightWorth(s) - 1f);
         }
 
         // ------------------------------------------------------------------ numbers the fight asks for
@@ -108,7 +116,9 @@ namespace NeonSyndicate
             public WarFamily Family;
         }
 
+        private const int FallenMost = 12, ThrowsAtOnce = 3;
         private static readonly List<Piece> Pieces = new List<Piece>(24);
+        private static readonly List<Vector3> Fallen = new List<Vector3>(FallenMost);
         private static readonly List<CharacterBase> Near = new List<CharacterBase>(24);
 
         /// <summary>Once a frame while he plays (ArmWeapons).</summary>
@@ -122,6 +132,13 @@ namespace NeonSyndicate
                 HordeSwarm.ExtraHops = Active(LootGauntletRules.LongChain) ? 6 : 0;
                 HordeSwarm.ExtraReach = Active(LootGauntletRules.LongChain) ? 2f : 0f;
             }
+            // What fell since the last frame throws its pieces now, a few at a time: a kill may happen inside anybody's loop.
+            for (int i = 0; i < ThrowsAtOnce && Fallen.Count > 0; i++)
+            {
+                Vector3 from = Fallen[0];
+                Fallen.RemoveAt(0);
+                Throw(p, from);
+            }
             for (int i = Pieces.Count - 1; i >= 0; i--)
             {
                 Piece s = Pieces[i];
@@ -132,10 +149,11 @@ namespace NeonSyndicate
                 info.HasFamily = true;
                 info.Family = s.Family;
                 info.Poise = 8f;
+                Vector3 at = s.Who.ChestPosition;
                 _piece = true;
-                s.Who.Health.TakeDamage(info);
-                _piece = false;
-                BattleFx.Impact(s.Who.ChestPosition, s.Way, s.Family, 0.4f);
+                try { s.Who.Health.TakeDamage(info); }
+                finally { _piece = false; }
+                BattleFx.Impact(at, s.Way, s.Family, 0.4f);
             }
         }
 
@@ -151,7 +169,13 @@ namespace NeonSyndicate
         /// Something hostile fell to him (CharacterHealth, and the swarm for its own bodies): the traits that feed on kills. It
         /// must stay cheap, sixty may fall in two seconds.
         /// </summary>
-        public static void Killed(CharacterBase who, Vector3 at)
+        public static void Killed(CharacterBase who, Vector3 at) { Killed(who, at, true); }
+
+        /// <summary>
+        /// The same; throws is false for those that fell to somebody else's fall (a chain, a blast, a thrown body), so that one
+        /// kill never sets off a rain of splinters.
+        /// </summary>
+        internal static void Killed(CharacterBase who, Vector3 at, bool throws)
         {
             PlayerController p = Game.Player;
             if (p == null || p.IsDead) return;
@@ -168,7 +192,8 @@ namespace NeonSyndicate
                 float more = FormPerKill;
                 if (more > 0f) Game.Bonds.FormMore(more);
             }
-            if (!_piece && Active(LootGauntletRules.Splinter)) Throw(p, who, at);
+            if (ArmWeapons.Instance != null) ArmWeapons.Instance.NoteKill();
+            if (throws && !_piece && Fallen.Count < FallenMost && Active(LootGauntletRules.Splinter)) Fallen.Add(at);
         }
 
         private static void Drink(PlayerController p)
@@ -178,13 +203,15 @@ namespace NeonSyndicate
                 _leechFrom = Time.time;
                 _leeched = 0f;
             }
-            if (_leeched >= LeechMost || p.Health == null) return;
+            if (_leeched >= LeechMost || p.Health == null || p.Health.Health >= p.Health.MaxHealth) return;
             _leeched += LeechEach;
             p.Health.Heal(p.Health.MaxHealth * LeechEach);
+            // One sees it: what fell feeds him, small crystals fly into his chest (eight times a second at the most).
+            BattleFx.Inward(GauntletRules.Family(Has(Gauntlets.Main, LootGauntletRules.Leech) ? Gauntlets.Main : Gauntlets.Off), p.ChestPosition, 1.3f, BattleFx.Calm ? 2 : 4, 0.14f);
         }
 
         /// <summary>What he killed throws three pieces at the nearest others. A piece never throws again.</summary>
-        private static void Throw(PlayerController p, CharacterBase who, Vector3 at)
+        private static void Throw(PlayerController p, Vector3 at)
         {
             ArmKind k = Has(Gauntlets.Main, LootGauntletRules.Splinter) ? Gauntlets.Main : Gauntlets.Off;
             WarFamily f = GauntletRules.Family(k);
@@ -199,7 +226,7 @@ namespace NeonSyndicate
                 for (int i = 0; i < Near.Count; i++)
                 {
                     CharacterBase c = Near[i];
-                    if (c == null || c == who || c.IsDead || c.NeverHarmed || c.IsPlayer) continue;
+                    if (c == null || c.IsDead || c.NeverHarmed || c.IsPlayer) continue;
                     float d = (c.ChestPosition - at).sqrMagnitude;
                     if (d >= least) continue;
                     least = d;

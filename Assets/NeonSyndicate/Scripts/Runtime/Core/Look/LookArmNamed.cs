@@ -60,7 +60,7 @@ namespace NeonSyndicate
         {
             if (arms == null) return;
             Wearer w = null;
-            for (int i = 0; i < Wearers.Count; i++) if (!Wearers[i].IsShow && Wearers[i].Arms == arms) w = Wearers[i];
+            for (int i = 0; i < Wearers.Count; i++) if (!Wearers[i].IsShow && Wearers[i].Arms == arms && Wearers[i].Form == form) w = Wearers[i];
             if (rarity < 0)
             {
                 if (w == null) return;

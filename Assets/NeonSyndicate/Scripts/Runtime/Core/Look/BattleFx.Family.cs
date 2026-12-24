@@ -236,15 +236,26 @@ namespace NeonSyndicate
                 }
                 default:
                 {
-                    int n = calm ? 5 : 7;
+                    // A burst of three to five clear splinters of uneven length, one of them long: each is a faceted
+                    // sliver of ice (one face lit, one in shade) with one hard white line on its cut edge.
+                    int n = BattleFxFamilyRules.GlassSplinters(power, calm);
+                    float turn = FRnd() * 6.2832f;
+                    int longest = (int)(FRnd() * n) % n;
                     for (int k = 0; k < n; k++)
                     {
-                        float a = (k + FRnd(-0.32f, 0.32f)) * 6.2832f / n, len = (0.22f + 0.38f * FRnd()) * big;
-                        Vector3 d = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a) + normal * 0.15f).normalized;
-                        NewBolt(f, at, at + d * len, 0.013f, 0.012f, 0.28f, 0f, 2, true);
-                        float b = a + ((k & 1) == 0 ? 0.7f : -0.7f);
-                        Vector3 e = (_camRight * Mathf.Cos(b) + _camUp * Mathf.Sin(b)).normalized;
-                        NewBolt(f, at + d * (len * 0.55f), at + d * (len * 0.55f) + e * (len * 0.3f), 0.007f, 0f, 0.28f, 0f, 1, true);
+                        int i = NewPart();
+                        if (i < 0) break;
+                        float a = turn + (k + FRnd(-0.3f, 0.3f)) * 6.2832f / n;
+                        float len = BattleFxFamilyRules.GlassSplinterLength(k == longest, FRnd()) * big;
+                        Vector3 d = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a) + normal * 0.2f).normalized;
+                        Vector3 w = Vector3.Cross(d, _camFwd);
+                        if (w.sqrMagnitude < 1e-4f) w = _camRight;
+                        w = w.normalized * (len * 0.11f);
+                        _fp[i].Kind = KWedge; _fp[i].F = f; _fp[i].Home = at; _fp[i].U = d * len; _fp[i].W = w;
+                        _fp[i].Life = FRnd(0.24f, 0.32f);
+                        _fp[i].C0 = BattleFxFamilyRules.IceTone(0.85f, 0.8f); _fp[i].C1 = BattleFxFamilyRules.IceTone(0.4f, 0.55f);
+                        // The hard line runs along the lit face from the root to the tip.
+                        NewBolt(f, at + w * 0.3f, at + d * len, 0.011f, 0f, 0.26f, 0f, 1, true);
                     }
                     Vector3 g = FloorUnder(at);
                     n = BattleFxFamilyRules.Count(11, power, calm);

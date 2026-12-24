@@ -8,7 +8,7 @@ namespace NeonSyndicate
     public sealed partial class ArmWeapons
     {
         private readonly List<CharacterBase> _burned = new List<CharacterBase>(16);
-        private float _waveLeft, _waveNext, _waveDamage;
+        private float _waveLeft, _waveNext, _waveDamage, _waveWeak = 1f;
         private Vector3 _waveAt, _waveWay;
         private ArmKind _waveKind;
 
@@ -43,6 +43,8 @@ namespace NeonSyndicate
         {
             _waveKind = kind;
             _waveDamage = damage;
+            // The wave keeps the strength it was thrown with, whatever he does while it runs.
+            _waveWeak = _move == Move.Wave ? _weak : 1f;
             _waveWay = way;
             _waveAt = from + Vector3.up * 0.4f;
             _waveLeft = range;
@@ -83,7 +85,7 @@ namespace NeonSyndicate
             {
                 if (_burned.Contains(foes[i])) continue;
                 _burned.Add(foes[i]);
-                Hit(p, foes[i], _waveKind, _waveDamage, _waveWay, GauntletRules.Family(_waveKind) == WarFamily.Ember ? DamageType.Fire : DamageType.Power, 20f, GauntletHit.Far);
+                Late(p, foes[i], _waveKind, _waveDamage, _waveWay, GauntletRules.Family(_waveKind) == WarFamily.Ember ? DamageType.Fire : DamageType.Power, 20f, false, _waveWeak);
             }
         }
     }

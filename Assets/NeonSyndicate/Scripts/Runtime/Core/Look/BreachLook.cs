@@ -212,7 +212,10 @@ namespace NeonSyndicate
                     Set(m, new Color(0.012f, 0.006f, 0.03f), new Color(0.06f, 0.035f, 0.10f), new Color(0.5f, 0.2f, 0.95f, 1f), new Color(0.008f, 0.003f, 0.02f), 0.15f, 1f, 0.22f);
                     break;
                 default:
-                    // Glass is pale, so its edges are dark instead of lit: that is what reads against a bright sky.
+                    // Glass is pale, so its edges are dark instead of lit: that is what reads against a bright sky. Its light is a
+                    // deep ice blue here: at twice a white wall the pale family colour was plain white in the seam and the cracks.
+                    m.SetColor(TintId, new Color(0.10f, 0.38f, 1f));
+                    m.SetColor(HotId, new Color(0.46f, 0.80f, 1f));
                     Set(m, new Color(0.03f, 0.06f, 0.11f), new Color(0.50f, 0.68f, 0.80f), new Color(0.04f, 0.08f, 0.15f, 0f), new Color(0.01f, 0.02f, 0.04f), 0.08f, 0.25f, 0.5f);
                     break;
             }

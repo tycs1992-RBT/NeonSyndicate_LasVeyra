@@ -153,7 +153,7 @@ namespace NeonSyndicate
             else
             {
                 float c = CombatCooldownLeft(r.Uid);
-                float total = PetBattleRules.TagCooldown(r.Archetype, r.Rank, PetLevelOf(r));
+                float total = TagWait(r, PetLevelOf(r));
                 _cardCombatStateH8S = c > 0f ? Mathf.CeilToInt(c) + "s" : "READY";
                 _cardCombatFillH8S = CompanionCardRulesH8S.CooldownFill(c, total);
             }

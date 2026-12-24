@@ -13,7 +13,7 @@ namespace NeonSyndicate
     {
         private bool _formOn;
         private int _formKind, _formUid, _formHits;
-        private float _formLeft, _volleyAt, _eruptAt, _blinkAt, _dashAt, _dashLeft;
+        private float _formLeft, _formWhole = PetBattleRules.FormSeconds, _volleyAt, _eruptAt, _blinkAt, _dashAt, _dashLeft;
         private Vector3 _dashWay;
         private MeleeMove _formMove;
         private LookBondForm _formLook;
@@ -26,7 +26,7 @@ namespace NeonSyndicate
         public int FormKind { get { return _formOn ? _formKind : -1; } }
 
         /// <summary>1 to 0: what is left of the Bond Form.</summary>
-        public float FormLeft01 { get { return _formOn ? Mathf.Clamp01(_formLeft / PetBattleRules.FormSeconds) : 0f; } }
+        public float FormLeft01 { get { return _formOn ? Mathf.Clamp01(_formLeft / _formWhole) : 0f; } }
 
         /// <summary>What the Bond Form makes of his gauntlets (1 without it).</summary>
         public static float FormWorth { get { return Game.Bonds != null && Game.Bonds._formOn ? PetBattleRules.FormPower : 1f; } }
@@ -66,7 +66,7 @@ namespace NeonSyndicate
             _formOn = true;
             _formKind = PetBattleRules.FormOf(r.Archetype);
             _formUid = r.Uid;
-            _formLeft = PetBattleRules.FormSeconds;
+            _formLeft = _formWhole = PetBattleRules.FormSeconds + LootGauntlets.FormLonger;
             _formHits = 0;
             _formMove = null;
             _volleyAt = Time.time + 0.7f;
@@ -110,7 +110,7 @@ namespace NeonSyndicate
             if (!over && dt > 0f)
             {
                 _formLeft -= dt;
-                _linkMeter = Mathf.Clamp01(_formLeft / PetBattleRules.FormSeconds) * 0.99f;
+                _linkMeter = Mathf.Clamp01(_formLeft / _formWhole) * 0.99f;
                 over = _formLeft <= 0f;
             }
             if (over)

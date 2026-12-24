@@ -47,6 +47,7 @@ namespace NeonSyndicate
             LookArms look = LookArms.Of(p);
             if (look != null) look.Kick(big ? 0.9f : 0.35f);
             if (burst) return;
+            ShellSwing(p, form, m, hit, ahead);
             int level = Gauntlets.Level(form);
             Vector3 spot = PedManager.Ground(p.transform.position + ahead * (plunge ? 0.2f : Mathf.Max(1.3f, m.Range * 0.75f)) + Vector3.up * 0.6f);
             if (plunge || hit == GauntletHit.Charged || (big && level >= 3))

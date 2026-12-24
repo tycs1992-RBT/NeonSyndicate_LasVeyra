@@ -49,6 +49,7 @@ namespace NeonSyndicate
             Instance = null;
             ArmSounds.ResetStatics();
             LookArms.ResetStatics();
+            LookArmNamed.ResetStatics();
             BattleHooks.ResetStatics();
             Gauntlets.ResetStatics();
             GauntletMarks.ResetStatics();
@@ -100,6 +101,8 @@ namespace NeonSyndicate
             TickLearning();
             // Every playthrough begins with the gauntlets in hand, not with the gun of the last save.
             if (Game.State == GameState.Loading || Game.State == GameState.Title) _dressed = false;
+            // Nothing of a named gauntlet stands around in a scene, on the title or while a game loads.
+            if ((_iceShown || _mirageShown) && !Game.IsPlaying && Game.State != GameState.Paused) EndNamed();
             if (Game.IsPlaying && p != null)
             {
                 if (!_dressed && p.Weapons != null)
@@ -111,6 +114,8 @@ namespace NeonSyndicate
                 TickThrown(p, dt);
                 TickDisc(p, dt);
                 TickForms(p, dt);
+                LootGauntlets.Tick(p);
+                TickNamed(p, dt);
                 if (!_wheel && Act.Bare) ReadQuickPowers(p);
             }
             bool can = CanUse(p);
@@ -118,6 +123,7 @@ namespace NeonSyndicate
             {
                 if (_wheel) CloseWheel(false);
                 if (_move != Move.None) StopMove(p);
+                DropGifts();
                 _held = false;
                 if (Game.IsPlaying) _turned = false;
                 Dress(p);
@@ -125,6 +131,8 @@ namespace NeonSyndicate
             }
             if (_wheel)
             {
+                if (_gift > 0f) StopMove(p);
+                DropGifts();
                 TickWheel(p);
                 Dress(p);
                 return;
@@ -135,6 +143,7 @@ namespace NeonSyndicate
             {
                 ReadFar(p);
                 ReadSpecial(p);
+                ReadGifts(p);
             }
             else if (Act.HandSpecial || Act.FarDown)
             {
@@ -169,10 +178,13 @@ namespace NeonSyndicate
                 if (_move == Move.Charge) _letGo = true;
             }
             if (Time.time - _askFar > CombatResponse04G.DodgeBuffer) return;
-            if (_move == Move.Punch) { _queued = true; _askFar = -9f; return; }
-            if (_move != Move.None || p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
+            bool given = _gift > 0f;
+            if (_move == Move.Punch && !given) { _queued = true; _askFar = -9f; return; }
+            if ((_move != Move.None && !given) || p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
             ArmKind k = Gauntlets.Main;
             if (!_free && Time.time < _ready[(int)k]) return;
+            // His own press comes before a far move that goes by itself.
+            if (given) StopMove(p);
             _askFar = -9f;
             _kind = k;
             StartFar(p);
@@ -196,7 +208,7 @@ namespace NeonSyndicate
         {
             if (Act.HandSpecial || _debugSpecial) _askSpecial = Time.time;
             _debugSpecial = false;
-            if (Time.time - _askSpecial > CombatResponse04G.DodgeBuffer || _move != Move.None) return;
+            if (Time.time - _askSpecial > CombatResponse04G.DodgeBuffer || (_move != Move.None && _gift <= 0f)) return;
             if (p.Combat.State != PlayerCombat.Phase.Free && !p.Combat.MakeRoom()) return;
             _askSpecial = -9f;
             ArmKind k = Gauntlets.Off;
@@ -206,6 +218,7 @@ namespace NeonSyndicate
                 ArmSounds.Play(ArmSounds.Clip.Denied, p.ChestPosition, 0.35f);
                 return;
             }
+            if (_gift > 0f) StopMove(p);
             _kind = k;
             _row = row;
             _setOffs = 0;
@@ -233,10 +246,16 @@ namespace NeonSyndicate
         }
 
         /// <summary>Pays for a far move. Without the energy it still goes, at a little more than half its strength.</summary>
-        private void PayFar(float cost) { _weak = Pay(cost) ? 1f : 0.55f; }
+        private void PayFar(float cost)
+        {
+            if (_gift > 0f) { _weak = _gift; return; }
+            _weak = Pay(cost * LootGauntlets.FarCost(_kind)) ? 1f : 0.55f;
+        }
 
         private void Cool(ArmKind k, float seconds)
         {
+            // A far move that goes by itself takes nothing from his own one.
+            if (_gift > 0f) return;
             _wait[(int)k] = seconds;
             _ready[(int)k] = Time.time + seconds;
         }
@@ -253,6 +272,7 @@ namespace NeonSyndicate
             bool bare = !p.InVehicle && c != null && c.GauntletsOn;
             bool fight = bare && !p.IsDead && (_wheel || _move != Move.None || CombatDirector.InCombat || c.LockTarget != null || c.State == PlayerCombat.Phase.Attacking || c.Guarding);
             look.Wear(main, off, Gauntlets.Level(main), Gauntlets.Level(off));
+            DressShells(look, main, off);
             look.Want = fight ? 1f : bare ? LookArms.Rest : LookArms.Roots;
             bool pane = bare && c.Guarding && (main == ArmKind.Glass || off == ArmKind.Glass) && _move == Move.None;
             look.PaneUp = pane || (_wheel && (main == ArmKind.Glass || off == ArmKind.Glass));
@@ -274,9 +294,10 @@ namespace NeonSyndicate
             _letGo = m == Move.Charge && !_held;
             _wantYaw = yaw;
             _hit.Clear();
-            p.Combat.HandsTaken = true;
+            // A gift leaves him his guard and his counter; only the pounce of Cinder Kin leads him until it lands.
+            p.Combat.HandsTaken = _gift <= 0f || _giftHolds;
             CombatDirector.MarkCombat();
-            if (m != Move.Special) MoveBook.Used("battle.far");
+            if (m != Move.Special && _gift <= 0f) MoveBook.Used("battle.far");
         }
 
         private void StopMove(PlayerController p)
@@ -284,6 +305,8 @@ namespace NeonSyndicate
             if (_move == Move.Charge) ArmSounds.Charging(false, Vector3.zero);
             if (_move == Move.Own) StopOwn(p);
             _move = Move.None;
+            _gift = 0f;
+            _giftHolds = false;
             LookArms look = LookArms.Of(p);
             if (look != null)
             {
@@ -298,6 +321,8 @@ namespace NeonSyndicate
         private void TickMove(PlayerController p, float dt)
         {
             if (_move == Move.None) return;
+            // The answer to a parry does not wait for the short stop of the parry itself.
+            if (_gift > 0f && !_giftHolds) dt = Mathf.Max(dt, Mathf.Min(Time.unscaledDeltaTime, 0.04f));
             _t += dt;
             LookArms look = LookArms.Of(p);
             switch (_move)
@@ -376,9 +401,10 @@ namespace NeonSyndicate
 
         private bool _swingHeard;
 
-        /// <summary>Takes this part of his running speed away for the moment.</summary>
-        private static void Brake(PlayerController p, float part, float dt)
+        /// <summary>Takes this part of his running speed away for the moment. What goes by itself hardly holds his feet: he did not ask for it.</summary>
+        private void Brake(PlayerController p, float part, float dt)
         {
+            if (_gift > 0f && !_giftHolds) part *= 0.4f;
             Vector3 v = Vector3.ClampMagnitude(Flat(p.Controller.velocity), 12f);
             Step(p, -v * (part * dt));
             p.Anim.Velocity *= 1f - part;
@@ -428,6 +454,8 @@ namespace NeonSyndicate
         /// <summary>The enemy a close attack turns to: the locked one, else the nearest one roughly in front of the camera.</summary>
         private CharacterBase Best(PlayerController p, float reach, float halfAngle)
         {
+            // What goes by itself goes for the one it answers.
+            if (_gift > 0f && Fair(_giftWho) && Flat(_giftWho.transform.position - p.transform.position).magnitude < reach + Girth(_giftWho) + 1f) return _giftWho;
             CharacterBase locked = p.Combat != null ? p.Combat.LockTarget : null;
             if (Fair(locked) && Flat(locked.transform.position - p.transform.position).magnitude < reach + Girth(locked) + 2f) return locked;
             Vector3 ahead = Game.Cam != null ? Game.Cam.FlatForward : p.transform.forward;
@@ -459,7 +487,7 @@ namespace NeonSyndicate
         /// <summary>One hit of a far move: damage with the bonuses of the powers, then it counts towards the family's mark.</summary>
         private void Hit(PlayerController p, CharacterBase c, ArmKind kind, float damage, Vector3 direction, DamageType type, float poise)
         {
-            Hit(p, c, kind, damage, direction, type, poise, _move == Move.Special ? GauntletHit.Special : GauntletHit.Far);
+            Hit(p, c, kind, damage, direction, type, poise, _echoing || _move == Move.Special ? GauntletHit.Special : GauntletHit.Far);
         }
 
         /// <summary>One hit of the gauntlets that is not a close swing. A special sets marks off, up to two of them.</summary>
@@ -469,7 +497,7 @@ namespace NeonSyndicate
             bool boss = ResonanceSystem.IsBossLike(c), special = how == GauntletHit.Special;
             // A boss takes the damage and nothing else: as a power hit it does not wear down its stance.
             if (boss && type == DamageType.Melee) type = DamageType.Power;
-            float worth = damage * _weak * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus;
+            float worth = damage * _weak * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus * LootGauntlets.Worth(kind);
             DamageInfo info = DamageInfo.Make(worth * Abilities.PowerScale, c.ChestPosition - direction.normalized * (Girth(c) * 0.6f), direction, p.gameObject, type);
             info.Force = boss ? 0f : 5f;
             info.Poise = boss ? 0f : poise * _weak;

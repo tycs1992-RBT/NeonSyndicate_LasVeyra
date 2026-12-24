@@ -341,6 +341,9 @@ namespace NeonSyndicate
             // Humanoid creatures (golems, the Titan) reach and stand further than people: scale by their rig.
             float scale = attacker.Rig != null && attacker.Rig.Layout != null && attacker.Rig.Layout.Creature != HumanoidCreature.None ? Mathf.Clamp(attacker.Rig.Scale, 0.5f, 3f) : 1f;
             float reach = move.Range + 0.45f * scale;
+            // Wide Arc: his own light and heavy hits reach farther; the shards at the end of the sweep show it (ArmWeapons.Named).
+            PlayerController hero = attacker as PlayerController;
+            if (hero != null && hero.Combat != null) reach *= hero.Combat.ReachNow;
             float vertical = 1.6f * scale;
             // Big creature targets are found by their edge, not their centre: search a little wider.
             float search = reach + 3f;

@@ -52,19 +52,23 @@ namespace NeonSyndicate
             _fan.Clear();
             _fan.AddRange(foes);
             int hits = 0;
+            Vector3 last = _ownAt;
             for (int i = 0; i < _fan.Count; i++)
             {
                 CharacterBase c = _fan[i];
                 if (Off(chest, _ownAt, c.ChestPosition) > 1.1f + Girth(c) || !Seen(chest, c)) continue;
                 Vector3 to = Flat(c.transform.position - p.transform.position);
+                _hit.Add(c);
+                if (hits == 0 || (c.ChestPosition - chest).sqrMagnitude > (last - chest).sqrMagnitude) last = c.ChestPosition;
                 Hit(p, c, _kind, _far.Damage, to, DamageType.Power, _far.Poise);
                 hits++;
                 if (Game.Fx != null) Game.Fx.Sparks(c.ChestPosition, Vector3.up * 3f, Calm ? 4 : 9);
-                if (c.IsDead || !FormMoveRules.WhipDrags(Girth(c), ResonanceSystem.IsBossLike(c))) continue;
+                if (c.IsDead || !LightOne(c) || Spare(p, c)) continue;
                 float far = to.magnitude - 1.4f - Girth(c);
                 if (far > 0.1f) Drag(c, -to.normalized * Mathf.Min(FormMoveRules.WhipDrag, far));
             }
             LookArmFx.Strike(fist, _ownAt, 0.09f, 0.22f);
+            if (LootGauntlets.Named(ArmKind.StormWhip)) Fork(p, last);
             if (look != null) look.Kick(0.9f);
             ArmSounds.Play(ArmSounds.Clip.Bolt, _ownAt, 0.7f, 1.6f, 90f);
             if (hits > 0) CombatDirector.HitStop(0.03f);
@@ -76,7 +80,7 @@ namespace NeonSyndicate
         private void WireRing(PlayerController p)
         {
             LookArms look = LookArms.Of(p);
-            Vector3 fist = look != null ? look.Fist(true) : p.ChestPosition, middle = p.ChestPosition;
+            Vector3 middle = Chest(p), fist = look != null && !_echoing ? look.Fist(true) : middle;
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
             for (int i = 0; i < foes.Count; i++)
             {
@@ -95,7 +99,7 @@ namespace NeonSyndicate
                 LookArmFx.Strike(a, b, 0.06f, 0.3f);
             }
             Arc(p, true, 0.3f, 1.6f);
-            BattleFx.Trace(WarFamily.Storm, p.transform.position, p.transform.forward, _row.Reach * 0.5f);
+            BattleFx.Trace(WarFamily.Storm, Feet(p), p.transform.forward, _row.Reach * 0.5f);
             ArmSounds.Form(_kind, 3, middle, 1f);
             Boom(p, foes.Count, WarFamily.Storm);
         }
@@ -224,9 +228,12 @@ namespace NeonSyndicate
         private void StormRod(PlayerController p)
         {
             Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
-            Vector3 place = Fair(_aimed) && Flat(_aimed.transform.position - p.transform.position).magnitude < 8f ? _aimed.transform.position : p.transform.position + ahead * 3f;
+            Vector3 feet = Feet(p), place = Fair(_aimed) && Flat(_aimed.transform.position - feet).magnitude < 8f ? _aimed.transform.position : feet + ahead * 3f;
             place = PedManager.Ground(place + Vector3.up * 0.8f);
-            if (Mathf.Abs(place.y - p.transform.position.y) > 2f) place = p.transform.position + ahead * 1.5f;
+            if (Mathf.Abs(place.y - feet.y) > 2f) place = feet + ahead * 1.5f;
+            // The second strike of an Aftershock comes down where the spear stands already.
+            if (_echoing) place = _rodPlace;
+            _rodPlace = place;
             if (_rod == null)
             {
                 _rod = LookArmShape.Hang(LookArmRules.SpearLoose, transform, false);
@@ -248,6 +255,7 @@ namespace NeonSyndicate
             BattleFx.Trace(WarFamily.Storm, place, Flat(place - p.transform.position), _row.Reach * 0.55f);
             LookArmFx.Strike(place + Vector3.up * 9f, place, 0.2f, 0.35f);
             ArmSounds.Form(_kind, 3, place, 1f);
+            if (LootGauntlets.Named(ArmKind.StormSpear)) CallNine(place);
             Boom(p, 1, WarFamily.Storm);
         }
     }

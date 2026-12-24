@@ -256,11 +256,13 @@ namespace NeonSyndicate
 
         public void Blood(Vector3 point, Vector3 dir, int amount)
         {
-            Emit(_blood, point, dir * 1.5f, 0.18f, 0.5f, new Color(0.6f, 0.03f, 0.03f, 0.95f), amount, 1.2f);
+            if (LookMats.On) Emit(_dust, point, dir * 1.4f, 0.10f, 0.35f, new Color(0.30f, 0.24f, 0.24f, 0.45f), Mathf.Max(1, amount / 2), 1.0f);
+            else Emit(_blood, point, dir * 1.5f, 0.18f, 0.5f, new Color(0.6f, 0.03f, 0.03f, 0.95f), amount, 1.2f);
         }
 
         public void BloodPool(Vector3 groundPoint)
         {
+            if (LookMats.On) return;
             RaycastHit hit;
             if (Physics.Raycast(groundPoint + Vector3.up * 1f, Vector3.down, out hit, 3f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
                 Decal(hit.point, hit.normal, Mats.Blood, Random.Range(0.9f, 1.6f));

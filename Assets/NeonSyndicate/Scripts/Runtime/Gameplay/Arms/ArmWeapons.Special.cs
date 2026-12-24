@@ -26,26 +26,31 @@ namespace NeonSyndicate
             {
                 _struck = true;
                 if (look != null) look.Kick(1f, true);
-                if (!OwnSpecial(p))
-                {
-                    switch (GauntletRules.Family(_kind))
-                    {
-                        case WarFamily.Ember: Flare(p); break;
-                        case WarFamily.Storm: Clap(p); break;
-                        case WarFamily.Void: Slam(p); break;
-                        default: Splinter(p); break;
-                    }
-                }
+                StrikeSpecial(p);
+                RememberStrike(p);
             }
             // After its hit it can be broken off into a dodge, a guard or the next attack.
             bool wants = Act.StrikePressed || Act.PadHeavy || Act.Dodge || ((Act.PadGuardHeld || GInput.GameMouse(1)) && _t > _row.At + 0.12f);
             if (f >= 1f || (_struck && _t > _row.At + 0.06f && wants)) StopMove(p);
         }
 
+        /// <summary>The special strikes: its own one for a newer form, else the one of its family. The Aftershock comes through here too.</summary>
+        private void StrikeSpecial(PlayerController p)
+        {
+            if (OwnSpecial(p)) return;
+            switch (GauntletRules.Family(_kind))
+            {
+                case WarFamily.Ember: Flare(p); break;
+                case WarFamily.Storm: Clap(p); break;
+                case WarFamily.Void: Slam(p); break;
+                default: Splinter(p); break;
+            }
+        }
+
         /// <summary>Everybody in front of him inside a cone (half the angle in degrees; 180 is all round), the nearest first.</summary>
         private List<CharacterBase> Fan(PlayerController p, float reach, float half)
         {
-            Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward, at = p.ChestPosition;
+            Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward, at = Chest(p);
             _fan.Clear();
             List<CharacterBase> foes = Foes(p, at, reach);
             for (int i = 0; i < foes.Count; i++)
@@ -64,8 +69,8 @@ namespace NeonSyndicate
         private void Flare(PlayerController p)
         {
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
-            Vector3 feet = p.transform.position;
-            for (int i = 0; i < foes.Count; i++) Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - p.ChestPosition), DamageType.Fire, _row.Poise);
+            Vector3 feet = Feet(p);
+            for (int i = 0; i < foes.Count; i++) Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - Chest(p)), DamageType.Fire, _row.Poise);
             int n = Calm ? 6 : 12;
             for (int i = 0; i < n; i++)
             {
@@ -74,16 +79,16 @@ namespace NeonSyndicate
                 LookArmFx.Rise(at, way * 0.55f, "ember", Random.Range(0.55f, 0.95f), 0.6f);
                 if (Game.Fx != null && i % 2 == 0) Game.Fx.FirePuff(at + Vector3.up * 0.35f, 0.7f);
             }
-            ArmSounds.Play(ArmSounds.Clip.Burn, p.ChestPosition, 1f, 1.1f, 90f);
-            ArmSounds.Play(ArmSounds.Clip.SlashHeavy, p.ChestPosition, 0.8f, 0.85f);
+            ArmSounds.Play(ArmSounds.Clip.Burn, Chest(p), 1f, 1.1f, 90f);
+            ArmSounds.Play(ArmSounds.Clip.SlashHeavy, Chest(p), 0.8f, 0.85f);
             Boom(p, foes.Count, WarFamily.Ember);
         }
 
         private void Clap(PlayerController p)
         {
             LookArms look = LookArms.Of(p);
-            Vector3 fist = look != null ? look.Fist(true) : p.ChestPosition + p.transform.forward * 0.6f;
             Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
+            Vector3 fist = look != null && !_echoing ? look.Fist(true) : Chest(p) + ahead * 0.6f;
             List<CharacterBase> foes = Fan(p, _row.Reach, _row.Half);
             _hit.Clear();
             int most = Mathf.Min(foes.Count, 5);
@@ -100,7 +105,7 @@ namespace NeonSyndicate
             {
                 Vector3 way = Quaternion.Euler(0f, i * _row.Half * 0.5f, 0f) * ahead;
                 if (most == 0 || Mathf.Abs(i) == 2) LookArmFx.Strike(fist, fist + way * (_row.Reach * Random.Range(0.6f, 0.95f)), 0.07f, 0.22f);
-                Vector3 at = PedManager.Ground(p.transform.position + way * Random.Range(2f, 3.4f) + Vector3.up * 0.6f);
+                Vector3 at = PedManager.Ground(Feet(p) + way * Random.Range(2f, 3.4f) + Vector3.up * 0.6f);
                 LookArmFx.Rise(at, way * 0.35f, "storm", Random.Range(0.45f, 0.75f), 0.55f);
             }
             ArmSounds.Play(ArmSounds.Clip.BigBolt, fist, 1f, 1.18f, 120f);
@@ -114,7 +119,7 @@ namespace NeonSyndicate
             for (int i = 0; i < foes.Count; i++)
             {
                 CharacterBase c = foes[i];
-                Hit(p, c, _kind, _row.Damage, Flat(c.ChestPosition - p.ChestPosition), DamageType.Power, _row.Poise);
+                Hit(p, c, _kind, _row.Damage, Flat(c.ChestPosition - Chest(p)), DamageType.Power, _row.Poise);
                 if (Game.Fx != null) Game.Fx.GlassBurst(c.ChestPosition, LookPower.Light("glass"), Calm ? 5 : 14);
             }
             int n = Calm ? 5 : 9;
@@ -122,11 +127,11 @@ namespace NeonSyndicate
             {
                 float turn = Mathf.Lerp(-_row.Half, _row.Half, i / (float)(n - 1));
                 Vector3 way = Quaternion.Euler(0f, turn, 0f) * ahead;
-                Vector3 at = PedManager.Ground(p.transform.position + way * (_row.Reach * Random.Range(0.35f, 0.8f)) + Vector3.up * 0.6f);
+                Vector3 at = PedManager.Ground(Feet(p) + way * (_row.Reach * Random.Range(0.35f, 0.8f)) + Vector3.up * 0.6f);
                 LookArmFx.Rise(at, way * 0.9f, "glass", Random.Range(0.6f, 1.05f), 0.6f);
             }
-            if (Game.Fx != null) Game.Fx.GlassBurst(p.ChestPosition + ahead * 1.2f, LookPower.Light("glass"), Calm ? 8 : 24);
-            ArmSounds.Play(ArmSounds.Clip.Shatter, p.ChestPosition + ahead, 1f, 1.12f, 90f);
+            if (Game.Fx != null) Game.Fx.GlassBurst(Chest(p) + ahead * 1.2f, LookPower.Light("glass"), Calm ? 8 : 24);
+            ArmSounds.Play(ArmSounds.Clip.Shatter, Chest(p) + ahead, 1f, 1.12f, 90f);
             Boom(p, foes.Count, WarFamily.Glass);
         }
 
@@ -135,7 +140,7 @@ namespace NeonSyndicate
         {
             if (hits > 0) CombatDirector.HitStop(0.07f);
             Jolt(hits > 0 ? 0.42f : 0.2f, 0.8f, 0.6f, 0.2f);
-            if (Game.Fx != null && !Calm) Game.Fx.Flash(p.ChestPosition, LookPower.Light(ArmRules.Family((ArmKind)(int)family)), 5f, 9f, 0.14f);
+            if (Game.Fx != null && !Calm) Game.Fx.Flash(Chest(p), LookPower.Light(ArmRules.Family((ArmKind)(int)family)), 5f, 9f, 0.14f);
             Alarm(p);
         }
     }

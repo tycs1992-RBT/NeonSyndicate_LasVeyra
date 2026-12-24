@@ -88,6 +88,12 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// LB has been held as a guard for a while in a fight. D-pad right then casts its quick power: only a quick LB with
+        /// D-pad right draws the gun, so nobody pulls one out by accident behind his guard.
+        /// </summary>
+        public static bool LongGuard { get { return Bare && CombatDirector.InCombat && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.45f; } }
+
         /// <summary>One of the four quick powers (0 to 3) was asked for: keys 1 to 4, or a tap of the D-pad (left, up, right, down).</summary>
         public static bool QuickPower(int i)
         {
@@ -98,7 +104,7 @@ namespace NeonSyndicate
                 if (NumberTap[i]) return true;
             }
             else if (GInput.Down(i == 2 ? KeyCode.Alpha3 : KeyCode.Alpha4)) return true;
-            if (!PadFree || Pad.Held(PadButton.LB)) return false;
+            if (!PadFree || (Pad.Held(PadButton.LB) && !(i == 2 && LongGuard))) return false;
             return Pad.Tapped(i == 0 ? PadButton.DLeft : i == 1 ? PadButton.DUp : i == 2 ? PadButton.DRight : PadButton.DDown);
         }
 

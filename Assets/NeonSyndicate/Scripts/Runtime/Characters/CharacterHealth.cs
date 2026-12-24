@@ -155,8 +155,16 @@ namespace NeonSyndicate
                 if (hostile && applied + armorDealt > 0f) ResonanceSystem.OnPlayerHit(owner, info, killed);
                 if (Game.CrystalCombat != null) Game.CrystalCombat.OnQualifiedHit(owner, info, applied + armorDealt, hostileBefore, killed);
                 DamageNumbers.Report(owner, info, applied, armorDealt, burst != ResonanceState.None);
+                if (killed && hostileBefore) LootGauntlets.Killed(owner, owner.ChestPosition);
             }
             catch (Exception e) { Log.Exception("Player hit hooks", e); }
+        }
+
+        /// <summary>The flames he lit took this one: his kill too, for the traits that feed on kills.</summary>
+        private static void BurnedDown(CharacterBase who)
+        {
+            try { LootGauntlets.Killed(who, who.ChestPosition); }
+            catch (Exception e) { Log.Exception("Burned down", e); }
         }
 
         public void Heal(float amount)
@@ -214,7 +222,10 @@ namespace NeonSyndicate
                     {
                         Health = 0f;
                         info.Type = DamageType.Fire;
+                        CharacterBase burned = Owner;
+                        bool his = info.FromPlayer && burned != null && !burned.IsPlayer && burned.IsHostileTo();
                         if (Died != null) Died(info);
+                        if (his) BurnedDown(burned);
                     }
                 }
                 _fireFx -= Time.deltaTime;

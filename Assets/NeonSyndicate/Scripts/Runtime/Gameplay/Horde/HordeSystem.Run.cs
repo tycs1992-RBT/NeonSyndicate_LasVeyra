@@ -280,7 +280,7 @@ namespace NeonSyndicate
                 BreachLook.Pour(r.Tear, true);
             }
             if (r.Swarm.Alive >= most) return;
-            r.Pour = Mathf.Min(r.Pour + HordeRules.PourPerSecond * dt, 3f);
+            r.Pour = Mathf.Min(r.Pour + HordeRules.PourPerSecond * dt, 6f);
             while (r.Pour >= 1f && r.Poured < r.Total && r.Swarm.Alive < most)
             {
                 r.Pour -= 1f;
@@ -296,9 +296,32 @@ namespace NeonSyndicate
             BreachLook.Pour(r.Tear, false);
         }
 
-        /// <summary>One swarmer tumbles out of the mouth and runs in a wide fan around him. False when every row is taken.</summary>
+        /// <summary>A spot around him where one can break out of the ground: level with the tear, in the open, inside the breach.</summary>
+        private static bool GroundSpot(Run r, PlayerController p, out Vector3 spot)
+        {
+            Vector3 me = p.transform.position;
+            float limit = Mathf.Min(r.Reach, HordeRules.SiteRadius + 4f) - 1.5f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 at = me + MathUtil.DirFromYaw(r.Rand.Range(0f, 360f)) * r.Rand.Range(HordeRules.GroundNear, HordeRules.GroundFar);
+                if (MathUtil.FlatDistance(at, r.Centre) > limit) continue;
+                RaycastHit hit;
+                if (!Physics.Raycast(new Vector3(at.x, r.At.y + 3f, at.z), Vector3.down, out hit, 6f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                if (Mathf.Abs(hit.point.y - r.At.y) > 1.8f || hit.normal.y < 0.8f) continue;
+                if (Physics.CheckSphere(hit.point + Vector3.up * 0.95f, 0.45f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                spot = hit.point;
+                return true;
+            }
+            spot = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>One swarmer tumbles out of the mouth, or breaks out of the ground, and runs in a wide fan around him. False when every row is taken.</summary>
         private static bool PourOne(Run r, PlayerController p)
         {
+            Vector3 hole;
+            if (r.Poured >= 8 && r.Rand.Chance(HordeRules.GroundShare) && GroundSpot(r, p, out hole))
+                return r.Swarm.Add(HordeRules.KindFor(r.Family, r.Rand), hole, MathUtil.Flat(p.transform.position - hole)) >= 0;
             Vector3 to = MathUtil.Flat(p.transform.position - r.At);
             if (to.sqrMagnitude < 1f) to = MathUtil.Flat(p.transform.forward);
             float yaw = MathUtil.YawOf(to);

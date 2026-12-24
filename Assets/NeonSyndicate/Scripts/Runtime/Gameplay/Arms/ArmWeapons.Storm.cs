@@ -18,7 +18,7 @@ namespace NeonSyndicate
         private float Affordable()
         {
             if (_free || Game.Abilities == null) return 1f;
-            float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost), least = ArmRules.Cost(ArmKind.Storm, 0f, false);
+            float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost * LootGauntlets.FarCost(_kind)), least = ArmRules.Cost(ArmKind.Storm, 0f, false);
             return Mathf.Clamp01((energy - least) / (ArmRules.Cost(ArmKind.Storm, 1f, false) - least));
         }
 
@@ -26,8 +26,8 @@ namespace NeonSyndicate
 
         private void TickCharge(PlayerController p, LookArms look, float dt)
         {
-            _wantYaw = CameraYaw(p);
-            if (!_letGo) _charge = Mathf.Min(ArmRules.Charge(_t), Mathf.Max(0f, Affordable()));
+            _wantYaw = GiftYaw(p);
+            if (!_letGo) _charge = Mathf.Min(ArmRules.Charge(_t * LootGauntlets.ChargeSpeed(_kind)), Mathf.Max(0f, Affordable()));
             Brake(p, 0.45f, dt);
             Vector3 muzzle = look != null ? look.Muzzle : p.ChestPosition + p.transform.forward * 0.6f;
             if (look != null) look.Charge = _charge;
@@ -62,12 +62,15 @@ namespace NeonSyndicate
             float thick = Mathf.Lerp(0.09f, 0.34f, charge);
             LookArmFx.Strike(muzzle, end, thick, Mathf.Lerp(0.20f, 0.42f, charge));
             LookArmFx.Strike(muzzle, end, thick * 0.4f, Mathf.Lerp(0.16f, 0.50f, charge));
+            bool split = charge >= 0.98f && LootGauntlets.Named(ArmKind.Storm);
             if (target != null)
             {
                 Hit(p, target, _kind, ArmRules.BoltDamage(charge), target.ChestPosition - muzzle, DamageType.Power, 25f + 70f * charge);
                 _hit.Add(target);
+                if (split) SplitBolts(p, muzzle, end, target);
                 Jump(p, target, charge);
             }
+            else if (split) SplitBolts(p, muzzle, end, null);
             ArmSounds.Play(charge > 0.3f ? ArmSounds.Clip.BigBolt : ArmSounds.Clip.Bolt, muzzle, charge > 0.3f ? 1f : 0.7f, 1.06f - 0.12f * charge, 140f);
             Jolt(0.12f + 0.42f * charge, 0.3f + 0.6f * charge, 0.5f, 0.12f + 0.14f * charge);
             p.AddExternalVelocity(-Flat(way).normalized * (2.6f * charge));
@@ -82,6 +85,7 @@ namespace NeonSyndicate
         /// <summary>The enemy closest to the middle of the screen, with a little help for the aim and never through a wall.</summary>
         private CharacterBase InSight(PlayerController p, Vector3 eye, Vector3 look, float help)
         {
+            if (_gift > 0f && Fair(_giftWho) && Seen(p.ChestPosition, _giftWho)) return _giftWho;
             CharacterBase best = null;
             float least = float.MaxValue;
             List<CharacterBase> foes = Foes(p, p.ChestPosition, ArmRules.BoltRange);

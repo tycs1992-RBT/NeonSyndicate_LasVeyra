@@ -156,7 +156,7 @@ Shader "NeonSyndicate/Swarm URP"
         p = centre + SwarmTurn(p - centre, spin, turned) * (1.0 - gone);
         n = SwarmTurn(n, spin, turned);
 
-        float3 ws = TransformObjectToWorld(p);
+        float3 ws = TransformObjectToWorld(p), own = ws - TransformObjectToWorld(centre);
         float base = UNITY_MATRIX_M._m13;
         // The shards fly away from the push, out from the middle and up, then fall to the ground under the body.
         float seconds = t * _Shape.z;
@@ -170,7 +170,12 @@ Shader "NeonSyndicate/Swarm URP"
         float hover = floats * (1.0 - rise) + (floats > 0.01 ? sin(time * 1.7 + seed * 6.283) * 0.07 * alive * (1.0 - rise) : 0.0);
         ws.y += lift + hover;
         ws += pushSafe / max(min(pushed, 12.0), 1.0) * (0.20 * hurt * step(dying, 0.0001));
-        if (t > 0.0) ws.y = max(ws.y, base + 0.02);
+        if (t > 0.0)
+        {
+            ws.y = max(ws.y, base + 0.02);
+            // A shard that flies at the camera shrinks away instead of covering the picture.
+            ws -= own * (1.0 - smoothstep(1.0, 3.4, distance(GetCameraPositionWS(), ws - own)));
+        }
 
         SwarmMoved o;
         o.ws = ws;

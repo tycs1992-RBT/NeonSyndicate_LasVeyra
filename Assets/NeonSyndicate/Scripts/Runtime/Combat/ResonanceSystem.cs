@@ -82,7 +82,7 @@ namespace NeonSyndicate
             // 04E: an Underheart boss is marked through its lock-on stand-in (ResonanceSystem.UnderBoss04E).
             if (c is UBossLockProxy04E || BossShow.IsBoss(c)) return true;
             Creature cr = c as Creature;
-            if (cr != null) return cr.IsBossLike;
+            if (cr != null) return cr.IsBossLike || cr.IsHordeBoss;
             NpcController n = c as NpcController;
             return n != null && n.IsCreature && (n.IsBossCreature || n.CreatureSpecies.GreatBeast);
         }

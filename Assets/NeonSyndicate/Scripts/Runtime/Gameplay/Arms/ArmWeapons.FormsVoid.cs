@@ -42,6 +42,7 @@ namespace NeonSyndicate
                     f.Poise = _far.Poise;
                     f.Bolt = BattleFx.Bolt(WarFamily.Void, 1.4f);
                     if (f.Bolt != null) f.Bolt.transform.localScale = new Vector3(4.2f, 0.5f, 1.3f);
+                    if (LootGauntlets.Named(ArmKind.VoidScythe)) Sickle(f, way, f.Range);
                 }
                 if (look != null) look.Kick(1f);
                 Jolt(0.25f, 0.5f, 0.3f, 0.14f);
@@ -51,10 +52,13 @@ namespace NeonSyndicate
 
         private void FlyCrescent(PlayerController p, Flyer f, float dt)
         {
+            if (f.Phase == 2 && !Homeward(p, f, dt)) return;
             float step = Mathf.Min(f.Range - f.Gone, f.Speed * dt);
             RaycastHit wall;
             if (step <= 0.001f || (Physics.Raycast(f.At, f.Way, out wall, step + 0.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore) && wall.normal.y < 0.6f))
             {
+                // Harrow turns at the end of its way, or at a wall, and comes back.
+                if (TurnHome(p, f)) return;
                 if (Game.Fx != null) Game.Fx.ShadowBurst(f.At, LookPower.Light("void"), Calm ? 5 : 12, 1f);
                 End(f);
                 return;
@@ -63,7 +67,12 @@ namespace NeonSyndicate
             f.Gone += step;
             f.Next -= step;
             Vector3 ground = PedManager.Ground(f.At + Vector3.up * 0.5f);
-            if (Mathf.Abs(ground.y + 0.6f - f.At.y) > 1.6f) { End(f); return; }
+            if (Mathf.Abs(ground.y + 0.6f - f.At.y) > 1.6f)
+            {
+                f.At -= f.Way * step;
+                if (!TurnHome(p, f)) End(f);
+                return;
+            }
             f.At.y = ground.y + 0.6f;
             if (f.Next <= 0f)
             {
@@ -87,13 +96,13 @@ namespace NeonSyndicate
         /// <summary>The special: one turn of the scythe that reaps inward. Everybody around is cut and dragged to him.</summary>
         private void Reap(PlayerController p)
         {
-            Vector3 centre = p.transform.position, middle = p.ChestPosition, ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
+            Vector3 centre = Feet(p), middle = Chest(p), ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
             for (int i = 0; i < foes.Count; i++)
             {
                 CharacterBase c = foes[i];
                 Vector3 pull = ArmRules.Pull(centre + Flat(c.transform.position - centre).normalized * 1.3f, c.transform.position);
-                if (!ResonanceSystem.IsBossLike(c)) c.Knockdown(pull, c.ChestPosition, 1.2f);
+                if (!ResonanceSystem.IsBossLike(c) && !Spare(p, c)) c.Knockdown(pull, c.ChestPosition, 1.2f);
                 Hit(p, c, _kind, _row.Damage, Flat(pull).sqrMagnitude > 0.1f ? Flat(pull) : ahead, DamageType.Power, _row.Poise);
             }
             BattleFx.Inward(WarFamily.Void, middle, _row.Reach, Calm ? 8 : 18, 0.5f);
@@ -131,6 +140,8 @@ namespace NeonSyndicate
                 if (Vector3.Dot(way, Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward) < 0.3f) way = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
                 RaycastHit wall;
                 _ownWall = Physics.Raycast(chest, way, out wall, _far.Reach + 2f, Layers.WorldMask, QueryTriggerInteraction.Ignore) && (wall.point - chest).magnitude > 3f;
+                // A hook that flies by itself never drags him to a wall.
+                if (_gift > 0f) _ownWall = false;
                 _ownAt = _ownWall ? wall.point : chest + way * (_far.Reach * 0.7f);
             }
             ArmSounds.Form(_kind, 2, chest, 0.85f);
@@ -211,16 +222,17 @@ namespace NeonSyndicate
             if (_ownBring)
             {
                 // An ordinary enemy comes to him and lies at his feet.
-                if (far > 2.2f && !c.IsDead) c.Knockdown(-to.normalized * Mathf.Clamp(far * 2.4f, 5f, 22f) + Vector3.up * 3.2f, c.ChestPosition, 1.1f);
+                if (far > 2.2f && !c.IsDead && !Spare(p, c)) c.Knockdown(-to.normalized * Mathf.Clamp(far * 2.4f, 5f, 22f) + Vector3.up * 3.2f, c.ChestPosition, 1.1f);
+                if (LootGauntlets.Named(ArmKind.VoidHook)) BringMore(p, c);
                 _ownStep = 2;
             }
-            else _ownStep = 1;
+            else _ownStep = _gift > 0f ? 2 : 1;
         }
 
         /// <summary>The special: the hook takes one enemy and throws it down among the others.</summary>
         private void ThrowDown(PlayerController p)
         {
-            CharacterBase c = Fair(_aimed) && (_aimed.ChestPosition - p.ChestPosition).magnitude < _row.Reach + 2f ? _aimed : null;
+            CharacterBase c = Fair(_aimed) && (_aimed.ChestPosition - Chest(p)).magnitude < _row.Reach + 2f ? _aimed : null;
             if (c == null)
             {
                 List<CharacterBase> ahead = Fan(p, _row.Reach, _row.Half);
@@ -247,7 +259,7 @@ namespace NeonSyndicate
             Vector3 fall = others > 0 ? Flat(sum / others - at) : Vector3.zero;
             bool boss = ResonanceSystem.IsBossLike(c);
             Hit(p, c, _kind, _row.Damage, Vector3.down, DamageType.Melee, _row.Poise);
-            if (!boss && !c.IsDead) c.Knockdown(Vector3.ClampMagnitude(fall * 2.2f, 9f) + Vector3.up * 5.5f, c.ChestPosition, 1.6f);
+            if (!boss && !c.IsDead && !Spare(p, c)) c.Knockdown(Vector3.ClampMagnitude(fall * 2.2f, 9f) + Vector3.up * 5.5f, c.ChestPosition, 1.6f);
             Add(new Job
             {
                 At = Time.time + (boss ? 0.05f : 0.55f), Kind = _kind, Who = c, OnWho = true, Point = at, Damage = _row.Damage * 0.7f, Poise = 90f, Radius = 3f,

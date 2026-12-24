@@ -62,6 +62,8 @@ namespace NeonSyndicate
             if (Owner == null || info.Type == DamageType.Fall || info.Type == DamageType.Vehicle || info.Amount <= 0f) return true;
             WarFamily mine;
             bool has = HitFamily.Of(info, out mine), bullet = info.Type == DamageType.Bullet;
+            // Wheelbreaker: his crystal is never the weak one against this ward; it counts as a plain hit then.
+            if (has && info.FromPlayer && LootGauntlets.NeverWeak(mine) && GauntletRules.Beats(Owner.CrewFamily) == mine) has = false;
             bool finisher = (info.Flags & DamageFlags.Riposte) != 0;
             if (Owner.InClash) return false;
             if (info.FromPlayer && info.Type == DamageType.Melee && Owner.ClashWaits && Game.Player.Combat != null && Game.Player.Combat.MeetsClash && CrewBattle.TryClash(Owner, Game.Player.Combat.Charged)) return false;

@@ -49,8 +49,8 @@ namespace NeonSyndicate
         /// <summary>The callout panel at the top centre for a new event, then one status line per nearby event (lines rebuilt a few times a second).</summary>
         private void DrawCallout(float W, float H)
         {
-            // A bout in the Proving Ring has the top of the screen for its lessons.
-            if (RingSystem.BoutRunning) return;
+            // A bout in the Proving Ring has the top of the screen for its lessons, a breach for its waves.
+            if (RingSystem.BoutRunning || HordeSystem.InBreach) return;
             float y = 106f;
             EventInstance c = _callout;
             float now = Time.unscaledTime;

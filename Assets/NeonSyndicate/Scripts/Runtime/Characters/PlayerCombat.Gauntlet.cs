@@ -66,7 +66,7 @@ namespace NeonSyndicate
         /// <summary>What a move of the main gauntlet is worth: its form, how well he knows it and the core of the Resonator.</summary>
         public static float GauntletWorth(ArmKind form)
         {
-            return GauntletMoves.BaseDamage(form) * (1f + 0.05f * (Gauntlets.Level(form) - 1)) * CoreBonus;
+            return GauntletMoves.BaseDamage(form) * (1f + 0.05f * (Gauntlets.Level(form) - 1)) * CoreBonus * LootGauntlets.Worth(form);
         }
 
         /// <summary>The Resonator's core is the core of the gauntlets: four percent for each level above the first.</summary>
@@ -86,10 +86,25 @@ namespace NeonSyndicate
             _moveClass = _gaunt ? GauntletMoves.ClassOf(_moveForm) : MeleeMoves.ClassOf(d.Id);
             _burst = move == SwapStrike;
             if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm);
+            if (_gaunt && move.Kind == MoveKind.Air && LootGauntlets.Has(_moveForm, LootGauntletRules.Skyhook)) _moveBaseDamage *= SkyhookPower;
             // The attack he caught goes into his next heavy hit: stronger, and it costs nothing.
             if (!_gaunt || _burst || move.Kind != MoveKind.Heavy || !SpendCaught()) return;
             _moveBaseDamage *= CaughtPower;
             Stamina = Mathf.Min(MaxStamina, Stamina + move.Stamina);
+        }
+
+        /// <summary>Skyhook: what a hit in the air is worth more, and how high each one lifts him again.</summary>
+        private const float SkyhookPower = 1.2f, SkyhookLift = 0.5f;
+        /// <summary>Juggernaut: metres the dash hit wants to go on, whoever stands in its way.</summary>
+        private const float ThroughWay = 4.5f;
+
+        /// <summary>How much farther his running gauntlet hit reaches (Wide Arc). CombatDirector.Strike asks for it.</summary>
+        internal float ReachNow { get { return GauntletMove && !_burst && _move != null ? LootGauntlets.Reach(_moveForm, _move.Kind) : 1f; } }
+
+        /// <summary>True for a dash hit that does not stop at the first body (Juggernaut).</summary>
+        private bool GoesThrough(MeleeMove m)
+        {
+            return _gaunt && !_burst && GauntletMoves.HitOf(_moveClass, m, Charged) == GauntletHit.Dash && LootGauntlets.Has(_moveForm, LootGauntletRules.Juggernaut);
         }
 
         /// <summary>He is off the ground and not flying: an attack there is an air attack.</summary>
@@ -102,8 +117,11 @@ namespace NeonSyndicate
             if (!canControl || !GauntletsOn || P.InVehicle || Finishing) return;
             if (Act.SwapHands) _swapAsked = Time.time;
             if (Time.time - _swapAsked > CombatResponse04G.DodgeBuffer || HandsTaken) return;
-            bool now = State == Phase.Free || (State == Phase.Attacking && _move != null && !_burst && (_t >= _move.Windup + _move.Active * 0.6f || _t < _move.Windup * 0.5f))
-                || (State == Phase.Attacking && _burst && _t > _move.Windup + _move.Active);
+            // Quick Hands: he may swap all through the wind-up and almost as soon as the hit is out.
+            bool quick = LootGauntlets.Active(LootGauntletRules.QuickHands);
+            float before = quick ? 1f : 0.5f, after = quick ? 0.25f : 0.6f;
+            bool now = State == Phase.Free || (State == Phase.Attacking && _move != null && !_burst && (_t >= _move.Windup + _move.Active * after || _t < _move.Windup * before))
+                || (State == Phase.Attacking && _burst && _t > _move.Windup + _move.Active * (quick ? 0.5f : 1f));
             if (!now) return;
             _swapAsked = -9f;
             if (!Gauntlets.Swap())
@@ -114,7 +132,7 @@ namespace NeonSyndicate
             float keep = Mathf.Max(_comboUntil, Time.time) + 0.4f;
             if (State == Phase.Attacking) EndAttack04G();
             if (Stamina < SwapStrike.Stamina) Stamina = SwapStrike.Stamina;
-            _swapUntil = Time.time + MarkRules.SwapWindow;
+            _swapUntil = Time.time + LootGauntlets.SwapWindow;
             _ender = false;
             StartMove(SwapStrike, P.Weapons.Current, 0f);
             _comboUntil = keep;
@@ -174,7 +192,11 @@ namespace NeonSyndicate
                 bool fresh = Time.time < _swapUntil;
                 if (GauntletMarks.Landed(_hits[i], _moveForm, hit, fresh, fresh ? BattleSource.Swap : BattleSource.MainHand, worth)) _swapUntil = 0f;
             }
-            if (Game.Abilities != null && _hits.Count > from) Game.Abilities.AddEnergy(MarkRules.Energy(hit));
+            if (_hits.Count <= from) return;
+            if (Game.Abilities != null) Game.Abilities.AddEnergy(MarkRules.Energy(hit));
+            // Skyhook: every hit in the air lifts him again.
+            if (hit == GauntletHit.Air && !m.Area && LootGauntlets.Has(_moveForm, LootGauntletRules.Skyhook)) P.HangAt(TravelMath.LaunchSpeed(SkyhookLift, TravelMath.FallGravity));
+            if (!_burst && ArmWeapons.Instance != null) ArmWeapons.Instance.Landed(P, _moveForm, hit, _hits, from);
         }
     }
 }

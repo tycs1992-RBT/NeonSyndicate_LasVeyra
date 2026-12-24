@@ -12,7 +12,7 @@ namespace NeonSyndicate
         private readonly List<CharacterBase> _sliced = new List<CharacterBase>(16);
         private GameObject _disc;
         private Vector3 _discAt, _discWay;
-        private float _discGone, _discAge;
+        private float _discGone, _discAge, _discWeak = 1f;
         private bool _discOn, _discBack;
 
         private void PressGlass(PlayerController p)
@@ -64,6 +64,7 @@ namespace NeonSyndicate
             _disc.SetActive(true);
             _disc.transform.SetPositionAndRotation(_discAt, Quaternion.LookRotation(_discWay));
             _discOn = true;
+            _discWeak = _weak;
             _discBack = false;
             _discGone = 0f;
             _discAge = 0f;
@@ -104,7 +105,7 @@ namespace NeonSyndicate
                 CharacterBase c = foes[i];
                 if (_sliced.Contains(c)) continue;
                 _sliced.Add(c);
-                Hit(p, c, ArmKind.Glass, ArmRules.DiscDamage, _discWay, DamageType.Power, 30f, GauntletHit.Far);
+                Late(p, c, ArmKind.Glass, ArmRules.DiscDamage, _discWay, DamageType.Power, 30f, false, _discWeak);
                 ArmSounds.Play(ArmSounds.Clip.ShieldHit, c.ChestPosition, 0.8f, 1.2f);
                 if (Game.Fx != null) Game.Fx.GlassBurst(c.ChestPosition, LookPower.Light("glass"), Calm ? 3 : 9);
             }

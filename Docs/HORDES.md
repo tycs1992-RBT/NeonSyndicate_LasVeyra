@@ -7,7 +7,7 @@ Pause > GAUNTLETS, tab SHELLS. The marks and Fusions they are fought with are in
 ## 1. What the player meets
 
 A pillar of crystal light far away, bent like a crack in the sky. The map shows a torn diamond in the colour of its family with one
-to five pips for its tier. Under the pillar hangs a tear. He opens it with the use button, and swarmers pour out, eight a second,
+to five pips for its tier. Under the pillar hangs a tear. He opens it with the use button, and swarmers pour out, fifteen a second (nearly half of them break out of the ground around him),
 until 40 to 60 of them are around him. Full crystal fighters step out among them. After the last wave the tear splits wide and a
 horde boss climbs out. When it falls, the tear folds into a chest. A clock then says how long he has to open the next breach: the
 streak.
@@ -27,11 +27,11 @@ streak.
 
 | Tier | Waves | Swarmers in a wave | At once | Health of a swarmer | Bite | Full enemies from wave 2 on | Boss |
 |---|---|---|---|---|---|---|---|
-| 1 Trickle | 3 | 24 to 36 | 40 | 0.5 hits | 4 | 1 striker | Gleaner (Ember) |
-| 2 Spill | 4 | 30 to 45 | 46 | 0.6 hits | 6 | 1 to 2, strikers and casters | Static Brood (Storm) |
-| 3 Flood | 5 | 36 to 54 | 52 | 0.9 hits | 8 | 2, one of them an elite | Hollow Maw (Void) |
-| 4 Torrent | 5 | 42 to 60 | 56 | 1.2 hits | 11 | 2 to 3, one of them an elite | Mirror Matron (Glass) |
-| 5 Deluge | 6 | 48 to 72 | 60 | 1.5 hits | 14 | 3, one an elite, in the last two waves a captain | The Tear Itself (all four) |
+| 1 Trickle | 3 | 36 to 56 | 44 | 0.5 hits | 4 | 1 striker | Gleaner (Ember) |
+| 2 Spill | 4 | 44 to 66 | 50 | 0.6 hits | 6 | 1 to 2, strikers and casters | Static Brood (Storm) |
+| 3 Flood | 5 | 52 to 78 | 56 | 0.9 hits | 8 | 2, one of them an elite | Hollow Maw (Void) |
+| 4 Torrent | 5 | 58 to 88 | 60 | 1.2 hits | 11 | 2 to 3, one of them an elite | Mirror Matron (Glass) |
+| 5 Deluge | 6 | 64 to 100 | 60 | 1.5 hits | 14 | 3, one an elite, in the last two waves a captain | The Tear Itself (all four) |
 
 - A hit is one light hit of a beginner's ember blade, times the health that enemies gain with his gear. A boss has the health of 60
   swarmers for each tier.
@@ -48,7 +48,7 @@ streak.
 |---|---|---|
 | Opening | The banner, the tear wakes, the ground gets quiet (`LocalQuiet`, 90 m), wardens stay away, people run | after 2.2 s |
 | Wave | The tear pours. Full enemies step out once a quarter of the wave is there, one every four seconds | when 90 percent of the swarm and all full enemies fell, or after 75 s |
-| Breath | The last ones break, crystals fly to him, 15 percent of his health comes back, the next family shows | after 6 s |
+| Breath | The last ones break, crystals fly to him, 15 percent of his health comes back, the next family shows | after 4 s |
 | BossComes | The tear pinches shut in silence | after 0.6 s |
 | Boss | The boss of the tier, with twelve swarmers at first and packs of six after that | when it falls |
 | Falling, Closing | Everything breaks, the tear folds | after 2.6 s and 1.7 s |

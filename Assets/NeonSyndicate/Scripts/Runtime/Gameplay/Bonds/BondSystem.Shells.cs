@@ -8,6 +8,12 @@ namespace NeonSyndicate
         /// <summary>How far beyond its usual length kills may stretch a Bond Form, in seconds.</summary>
         private const float FormMost = 6f;
 
+        /// <summary>Seconds until the pet's next tag move, sooner with Tag Echo, never under one second.</summary>
+        private static float TagWait(CompanionRecord r, int level)
+        {
+            return Mathf.Max(1f, PetBattleRules.TagCooldown(r.Archetype, r.Rank, level) - LootGauntlets.TagSooner);
+        }
+
         /// <summary>A kill feeds the Bond bar (Pack Bond), only while a pet is out and not one with him.</summary>
         public void KillFill(float share)
         {

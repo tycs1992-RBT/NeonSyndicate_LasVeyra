@@ -58,16 +58,16 @@ namespace NeonSyndicate
         /// <summary>The special: two burning turns around him.</summary>
         private void Rend(PlayerController p)
         {
-            Vector3 feet = p.transform.position;
+            Vector3 feet = Feet(p);
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
-            for (int i = 0; i < foes.Count; i++) Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - p.ChestPosition), DamageType.Fire, _row.Poise);
+            for (int i = 0; i < foes.Count; i++) Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - Chest(p)), DamageType.Fire, _row.Poise);
             Arc(p, true, 0.3f, 1.6f);
             BattleFx.Trace(WarFamily.Ember, feet, p.transform.forward, _row.Reach * 0.6f);
             int n = Calm ? 4 : 8;
             for (int i = 0; i < n && Game.Fx != null; i++) Game.Fx.FirePuff(feet + Quaternion.Euler(0f, i * 360f / n, 0f) * Vector3.forward * (_row.Reach * 0.7f) + Vector3.up * 0.8f, 0.5f);
             ArmSounds.Form(_kind, 3, p.ChestPosition, 1f);
             Boom(p, foes.Count, WarFamily.Ember);
-            Add(new Job { At = Time.time + 0.2f, Kind = _kind, Damage = _row.Damage, Poise = _row.Poise, Radius = _row.Reach, Weak = _weak, Follow = true, Special = true });
+            Add(new Job { At = Time.time + 0.2f, Kind = _kind, Damage = _row.Damage, Poise = _row.Poise, Radius = _row.Reach, Weak = _weak, Point = feet, Follow = !_echoing, Special = true });
         }
 
         // ------------------------------------------------------------------ maul
@@ -111,7 +111,7 @@ namespace NeonSyndicate
                 CharacterBase c = _fan[i];
                 if (!Seen(middle, c)) continue;
                 Vector3 away = Flat(c.transform.position - centre);
-                if (FormMoveRules.WhipDrags(Girth(c), ResonanceSystem.IsBossLike(c))) c.Knockdown(away.normalized * 3.5f + Vector3.up * 4.2f, c.ChestPosition, 1.3f);
+                if (LightOne(c) && !Spare(p, c)) c.Knockdown(away.normalized * 3.5f + Vector3.up * 4.2f, c.ChestPosition, 1.3f);
                 Hit(p, c, _kind, _far.Damage, away.sqrMagnitude > 0.05f ? away : _lungeWay, DamageType.Fire, _far.Poise);
             }
             if (look != null) look.Kick(1f);
@@ -125,6 +125,7 @@ namespace NeonSyndicate
             ArmSounds.Form(_kind, 1, centre, 1f);
             CombatDirector.HitStop(0.07f);
             Jolt(0.75f, 1f, 0.6f, 0.3f);
+            if (LootGauntlets.Named(ArmKind.EmberMaul)) Melt(centre);
             if (Game.Fx == null) return;
             Game.Fx.GroundDust(centre, 1.6f, Calm ? 6 : 14);
             Game.Fx.FirePuff(middle, 1.2f);
@@ -139,7 +140,7 @@ namespace NeonSyndicate
             _lineHit.Clear();
             Add(new Job
             {
-                At = Time.time, Every = 0.07f, Kind = _kind, Point = p.transform.position + ahead * 1.6f, Step = ahead * 2.2f, Left = bursts - 1, Damage = _row.Damage,
+                At = Time.time, Every = 0.07f, Kind = _kind, Point = Feet(p) + ahead * 1.6f, Step = ahead * 2.2f, Left = bursts - 1, Damage = _row.Damage,
                 Poise = _row.Poise, Radius = 1.7f, Weak = _weak, Once = true, Special = true
             });
             ArmSounds.Form(_kind, 3, p.ChestPosition, 1f);

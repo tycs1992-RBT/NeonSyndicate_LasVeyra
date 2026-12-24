@@ -23,7 +23,7 @@ namespace NeonSyndicate
         private float BowAffordable()
         {
             if (_free || Game.Abilities == null) return 1f;
-            float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost), least = FormMoveRules.ArrowCost(0f);
+            float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost * LootGauntlets.FarCost(_kind)), least = FormMoveRules.ArrowCost(0f);
             return Mathf.Clamp01((energy - least) / (FormMoveRules.ArrowCost(1f) - least));
         }
 
@@ -35,8 +35,9 @@ namespace NeonSyndicate
                 if (_t > 0.24f) StopMove(p);
                 return;
             }
-            _wantYaw = CameraYaw(p);
-            if (_held) _charge = Mathf.Min(FormMoveRules.Draw(_t), Mathf.Max(0f, BowAffordable()));
+            _wantYaw = GiftYaw(p);
+            bool held = _held && _gift <= 0f;
+            if (held) _charge = Mathf.Min(FormMoveRules.Draw(_t * LootGauntlets.ChargeSpeed(_kind)), Mathf.Max(0f, BowAffordable()));
             if (look != null) look.Charge = Mathf.Max(0.08f, _charge);
             if (_charge > 0.98f && !_struck)
             {
@@ -46,7 +47,7 @@ namespace NeonSyndicate
                 ArmSounds.Play(ArmSounds.Clip.Tick, p.ChestPosition, 0.9f, 1.6f);
                 Pad.Rumble(0.2f, 0.7f, 0.10f);
             }
-            if ((!_held && _t > FormMoveRules.DrawFrom) || _t > 4.8f) Loose(p, look);
+            if ((!held && _t > FormMoveRules.DrawFrom) || _t > 4.8f) Loose(p, look);
         }
 
         private void Loose(PlayerController p, LookArms look)
@@ -80,6 +81,7 @@ namespace NeonSyndicate
             Jolt(0.08f + 0.22f * draw, 0.2f + 0.4f * draw, 0.5f, 0.1f);
             if (Game.Fx != null && !Calm && draw > 0.9f) Game.Fx.Flash(from, LookPower.Light("glass"), 2.5f, 6f, 0.1f);
             Alarm(p);
+            if (f != null && f.Pierce && LootGauntlets.Named(ArmKind.GlassBow)) RaiseIce(p, way);
         }
 
         private void FlyArrow(PlayerController p, Flyer f, float dt)
@@ -129,6 +131,8 @@ namespace NeonSyndicate
                 if (to.magnitude > _row.Reach || Vector3.Dot(to, ahead) < 0f) place = p.transform.position + ahead * 8f;
             }
             place = PedManager.Ground(place + Vector3.up * 0.8f);
+            if (_echoing) place = _rainPlace;
+            _rainPlace = place;
             // Where the rain will fall: frost on the floor, never a ring.
             BattleFx.Trace(WarFamily.Glass, place, ahead, 2.2f);
             for (int i = 0; i < 5; i++)
@@ -166,15 +170,21 @@ namespace NeonSyndicate
                 Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward, from = p.ChestPosition + ahead * 0.5f;
                 RaycastHit wall;
                 float reach = Physics.Raycast(from, ahead, out wall, _far.Reach + 0.6f, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? Mathf.Max(1.5f, wall.distance - 0.6f) : _far.Reach;
-                for (int i = 0; i < 2; i++)
+                // The two mirror fans of Mirage Wings throw as well: a pair to each side, at half strength.
+                int most = TakeMirage() ? 6 : 2;
+                for (int i = 0; i < most; i++)
                 {
                     Flyer f = Take(p, _kind, BodyFan);
                     if (f == null) break;
+                    Vector3 to = i < 2 ? ahead : Quaternion.Euler(0f, i < 4 ? 40f : -40f, 0f) * ahead;
+                    if (i >= 2) f.Weak *= 0.5f;
+                    // Only his own pair comes back into his hands.
+                    f.Pierce = i < 2;
                     f.From = from;
                     f.At = from;
-                    f.Ahead = ahead;
-                    f.Right = Vector3.Cross(Vector3.up, ahead);
-                    f.Side = i == 0 ? 1f : -1f;
+                    f.Ahead = to;
+                    f.Right = Vector3.Cross(Vector3.up, to);
+                    f.Side = (i & 1) == 0 ? 1f : -1f;
                     f.Range = reach;
                     f.Half = 0.9f;
                     f.Damage = _far.Damage;
@@ -182,6 +192,7 @@ namespace NeonSyndicate
                 }
                 if (look != null) look.Kick(1f);
                 ArmSounds.Form(_kind, 2, from, 0.85f);
+                if (LootGauntlets.Named(ArmKind.GlassFans)) SetMirage(p);
             }
             if (_t >= _far.Whole) StopMove(p);
         }
@@ -193,7 +204,7 @@ namespace NeonSyndicate
             if (share >= 1f)
             {
                 End(f);
-                if (f.Side > 0f)
+                if (f.Side > 0f && f.Pierce)
                 {
                     ArmSounds.Play(ArmSounds.Clip.Catch, home, 0.7f, 1.2f);
                     Pad.Rumble(0.2f, 0.5f, 0.08f);
@@ -239,10 +250,10 @@ namespace NeonSyndicate
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
             for (int i = 0; i < foes.Count; i++)
             {
-                Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - p.ChestPosition), DamageType.Power, _row.Poise);
+                Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - Chest(p)), DamageType.Power, _row.Poise);
                 if (Game.Fx != null) Game.Fx.GlassBurst(foes[i].ChestPosition, LookPower.Light("glass"), Calm ? 3 : 8);
             }
-            _mirrorUntil = Time.time + FormMoveRules.MirrorSeconds;
+            _mirrorUntil = Mathf.Max(_mirrorUntil, Time.time + FormMoveRules.MirrorSeconds * (_echoing ? 0.5f : 1f));
             Arc(p, true, 0.3f, 1.6f);
             Arc(p, false, 0.3f, 1.6f);
             ArmSounds.Form(_kind, 3, p.ChestPosition, 1f);

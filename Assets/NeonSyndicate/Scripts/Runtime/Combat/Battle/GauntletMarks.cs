@@ -109,7 +109,7 @@ namespace NeonSyndicate
                 SpentUntil[c.GetInstanceID()] = Time.time + MarkRules.Spent;
                 Fills.Remove(c.GetInstanceID());
             }
-            if (how != BattleSource.Pet && how != BattleSource.Gun) _heroNext = Time.time + MarkRules.Gap;
+            if (how != BattleSource.Pet && how != BattleSource.Gun) _heroNext = Time.time + LootGauntlets.SetOffGap;
         }
 
         /// <summary>
@@ -132,11 +132,11 @@ namespace NeonSyndicate
                     return true;
                 }
             }
-            Add(c, family, hit);
+            Add(c, form, family, hit);
             return false;
         }
 
-        private static void Add(CharacterBase c, WarFamily family, GauntletHit hit)
+        private static void Add(CharacterBase c, ArmKind form, WarFamily family, GauntletHit hit)
         {
             int id = c.GetInstanceID();
             float until;
@@ -152,6 +152,8 @@ namespace NeonSyndicate
             Fill f;
             bool had = Fills.TryGetValue(id, out f);
             float points = MarkRules.Add(had ? f.Points : 0f, had && f.Family == family, had ? Time.time - f.At : 99f, hit);
+            // Twin Mark: one heavy hit up close is enough for a whole mark.
+            if ((hit == GauntletHit.Heavy || hit == GauntletHit.Charged || hit == GauntletHit.Launcher) && LootGauntlets.Has(form, LootGauntletRules.TwinMark)) points = MarkRules.Need;
             if (points >= MarkRules.Need - 0.001f)
             {
                 Fills.Remove(id);

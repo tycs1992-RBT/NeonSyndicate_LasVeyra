@@ -50,9 +50,9 @@ namespace NeonSyndicate
                 : r.Stage == HordeStage.Boss && r.Leader != null ? r.Leader.HealthShare
                 : r.Stage == HordeStage.Breath || r.Stage == HordeStage.Opening ? 1f - Mathf.Clamp01(r.T / (r.Stage == HordeStage.Breath ? HordeRules.Breath : OpeningSeconds)) : 1f;
             _barShown = Mathf.MoveTowards(_barShown, want, Time.unscaledDeltaTime * 1.6f);
-            CrystalUi.Bar(new Rect(x, box.y + 38f, w, 14f), _barShown, tint, 0.7f);
+            if (r.Stage != HordeStage.Boss) CrystalUi.Bar(new Rect(x, box.y + 38f, w, 14f), _barShown, tint, 0.7f);
             bool pays = _payLine.Length > 0 && (r.Stage == HordeStage.Breath || r.Stage == HordeStage.BossComes);
-            UIKit.Text(new Rect(x, box.y + 54f, w, 22f), pays && r.T < 2.6f ? _payLine : _under, 15, pays && r.T < 2.6f ? CrystalUi.Gold : CrystalUi.Soft, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x, box.y + (r.Stage == HordeStage.Boss ? 42f : 54f), w, 22f), pays && r.T < 2.6f ? _payLine : _under, 15, pays && r.T < 2.6f ? CrystalUi.Gold : CrystalUi.Soft, TextAnchor.MiddleLeft, FontStyle.Bold);
             if (r.Stage == HordeStage.Wave)
             {
                 UIKit.Text(new Rect(box.xMax - 98f, box.y + 6f, 84f, 40f), _leftText, 34, Color.white, TextAnchor.MiddleRight, FontStyle.Bold);

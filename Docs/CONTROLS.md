@@ -39,7 +39,7 @@ button below means this then. Nothing in a fight needs more than two buttons at 
 | Drink a Shard Tonic | Q | Hold X (Square) |
 | Form wheel: choose the main hand | Hold Y, point, let go | Hold LB + D-pad right, right stick, let go |
 | Form wheel: choose the off hand | The same with the right mouse button pressed | The same with RB (R1) pressed |
-| Draw the last gun, or put it away | Tap Tab | Tap LB + D-pad right |
+| Draw the last gun, or put it away (in a fight, D-pad right behind a guard held longer than half a second casts its quick power instead) | Tap Tab | Tap LB + D-pad right |
 | Gadgets 1 and 2 while no gun is out | Hold 1 or 2, let go | Hold D-pad left or right, let go |
 
 ## Guns

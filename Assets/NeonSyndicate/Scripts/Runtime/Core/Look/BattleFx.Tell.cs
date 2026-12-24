@@ -27,14 +27,34 @@ namespace NeonSyndicate
         private const float Lift = 0.06f;
 
         private static readonly List<TellBody> _tells = new List<TellBody>();
-        private static readonly TellPlan[] _plans = new TellPlan[12];
         private static readonly Mesh[] _flareMesh = new Mesh[Families];
+        private static Material _signMat;
+        private static int _signCount;
 
         private static void ResetTells()
         {
             _tells.Clear();
-            for (int i = 0; i < _plans.Length; i++) _plans[i] = null;
+            _signMat = null;
+            _signCount = 0;
             for (int i = 0; i < Families; i++) _flareMesh[i] = null;
+            ResetTellBuild();
+        }
+
+        /// <summary>
+        /// The paint of a sign: the tell shader in its sign mode, where the drawing is worked out for every pixel from
+        /// metres on the ground. Without that shader the plain paint is kept and a sign is only a dark bed with an edge.
+        /// </summary>
+        internal static Material SignMat
+        {
+            get
+            {
+                if (_signMat == null)
+                {
+                    Material plain = TellMat;
+                    _signMat = _tellPlain || plain == null ? plain : new Material(plain) { name = "Battle sign" };
+                }
+                return _signMat;
+            }
         }
 
         /// <summary>A line on the ground that fills from its start to its end; full means it lands now.</summary>
@@ -106,163 +126,6 @@ namespace NeonSyndicate
             for (int i = 0; i < _tells.Count; i++) if (_tells[i].Owner != null) _tells[i].Step(dt);
         }
 
-        // ------------------------------------------------------------------ the pattern of each family, drawn once
-
-        /// <summary>The drawing of one sign: corners in (u, v) with offsets in metres, their colours and how each follows the fill.</summary>
-        internal sealed class TellPlan
-        {
-            public readonly List<float> U = new List<float>(), V = new List<float>(), Du = new List<float>(), Dv = new List<float>();
-            public readonly List<byte> Mode = new List<byte>();
-            public readonly List<Color32> Col = new List<Color32>();
-            public readonly List<int> Tris = new List<int>();
-            public int[] TriArray;
-            public int Nu, Nv;
-
-            public int Corner(float u, float v, float du, float dv, Color32 c, byte mode)
-            {
-                U.Add(u); V.Add(v); Du.Add(du); Dv.Add(dv); Col.Add(c); Mode.Add(mode);
-                return U.Count - 1;
-            }
-
-            /// <summary>A band between two u and two v, cut into pieces so it follows a curve and the ground.</summary>
-            public void Band(float u0, float u1, float v0, float v1, float du0, float du1, Color32 c, byte mode)
-            {
-                int su = mode == 2 ? 1 : Mathf.Max(1, Mathf.CeilToInt((u1 - u0) * Nu - 0.001f)), sv = Mathf.Max(1, Mathf.CeilToInt((v1 - v0) * Nv - 0.001f));
-                for (int i = 0; i < su; i++)
-                    for (int j = 0; j < sv; j++)
-                    {
-                        float a0 = Mathf.Lerp(u0, u1, i / (float)su), a1 = Mathf.Lerp(u0, u1, (i + 1) / (float)su);
-                        float b0 = Mathf.Lerp(v0, v1, j / (float)sv), b1 = Mathf.Lerp(v0, v1, (j + 1) / (float)sv);
-                        float d0 = su == 1 ? du0 : Mathf.Lerp(du0, du1, i / (float)su), d1 = su == 1 ? du1 : Mathf.Lerp(du0, du1, (i + 1) / (float)su);
-                        int o = Corner(a0, b0, d0, 0f, c, mode);
-                        Corner(a1, b0, d1, 0f, c, mode);
-                        Corner(a1, b1, d1, 0f, c, mode);
-                        Corner(a0, b1, d0, 0f, c, mode);
-                        Tris.Add(o); Tris.Add(o + 1); Tris.Add(o + 2); Tris.Add(o); Tris.Add(o + 2); Tris.Add(o + 3);
-                    }
-            }
-
-            /// <summary>A stroke from one point to another, this many metres thick across v.</summary>
-            public void Stroke(float u0, float v0, float u1, float v1, float thick, Color32 c)
-            {
-                int o = Corner(u0, v0, 0f, -thick * 0.5f, c, 0);
-                Corner(u1, v1, 0f, -thick * 0.5f, c, 0);
-                Corner(u1, v1, 0f, thick * 0.5f, c, 0);
-                Corner(u0, v0, 0f, thick * 0.5f, c, 0);
-                Tris.Add(o); Tris.Add(o + 1); Tris.Add(o + 2); Tris.Add(o); Tris.Add(o + 2); Tris.Add(o + 3);
-            }
-
-            public void Tri(float u0, float v0, float u1, float v1, float u2, float v2, Color32 c)
-            {
-                int o = Corner(u0, v0, 0f, 0f, c, 0);
-                Corner(u1, v1, 0f, 0f, c, 0);
-                Corner(u2, v2, 0f, 0f, c, 0);
-                Tris.Add(o); Tris.Add(o + 1); Tris.Add(o + 2);
-            }
-        }
-
-        private static Color32 Paint(Color c, float bright, float cover)
-        {
-            return new Color(Mathf.Clamp01(c.r * bright), Mathf.Clamp01(c.g * bright), Mathf.Clamp01(c.b * bright), cover);
-        }
-
-        internal static TellPlan Plan(int shape, WarFamily f)
-        {
-            int key = shape * 4 + ((int)f & 3);
-            if (_plans[key] != null) return _plans[key];
-            TellPlan p = new TellPlan();
-            bool ring = shape == BattleFxMath.Ring, line = shape == BattleFxMath.Line;
-            p.Nu = line ? 6 : 3;
-            p.Nv = ring ? 20 : line ? 1 : 6;
-            Color light = Tint(f), hot = Hot(f);
-            // Void is black stone first: a heavy dark bed and little light. Glass is the lightest of the four.
-            float bed = f == WarFamily.Void ? 0.66f : f == WarFamily.Glass ? 0.24f : 0.46f;
-            Color32 dark = new Color(light.r * 0.05f, light.g * 0.05f, light.b * 0.05f, bed);
-            // The pattern is brighter than the fill and lies on top of it, so it is read in the full part as well.
-            Color32 mark = Paint(Color.Lerp(light, hot, f == WarFamily.Ember ? 0.2f : f == WarFamily.Void ? 0.15f : f == WarFamily.Storm ? 0.25f : 0.5f), 1f, f == WarFamily.Glass ? 0.60f : 0.82f);
-            Color32 edge = Paint(light, 1f, 0.92f);
-            Color32 fill = f == WarFamily.Void ? Paint(light, 0.22f, 0.58f) : Paint(light, 0.62f, 0.38f);
-            Color32 front = Paint(hot, 1f, 0.96f);
-            int cols = ring ? 10 : line ? 2 : 3, rows = line ? 6 : 3;
-
-            p.Band(0f, 1f, 0f, 1f, 0f, 0f, dark, 0);
-            int under = p.Tris.Count;
-            switch (f)
-            {
-                case WarFamily.Ember:
-                    // Rows of spikes that point the way the attack travels.
-                    for (int r = 0; r < rows; r++)
-                        for (int c = 0; c < cols; c++)
-                        {
-                            float u = (r + 0.12f) / rows, v = (c + ((r & 1) == 0 ? 0f : 0.5f)) / cols;
-                            float w = 0.62f / cols;
-                            if (!ring && (v + w > 1f)) continue;
-                            p.Tri(u, v + 0.08f / cols, u, v + w, u + 0.80f / rows, v + (0.08f / cols + w) * 0.5f, mark);
-                        }
-                    break;
-                case WarFamily.Storm:
-                    // Zigzag lines from the start to the end, and a broken ring of sparks half way.
-                    for (int c = 0; c < cols; c++)
-                    {
-                        float mid = (c + 0.5f) / cols, swing = 0.30f / cols;
-                        const int steps = 8;
-                        for (int s = 0; s < steps; s++)
-                            p.Stroke((s + 0.3f) / (steps + 0.3f), mid + ((s & 1) == 0 ? -swing : swing), (s + 1.3f) / (steps + 0.3f), mid + ((s & 1) == 0 ? swing : -swing), 0.085f, mark);
-                    }
-                    for (int c = 0; c < cols * 2; c++) p.Band(0.50f, 0.50f, (c + 0.2f) / (cols * 2), (c + 0.55f) / (cols * 2), -0.045f, 0.045f, mark, 0);
-                    break;
-                case WarFamily.Void:
-                    // Heavy blocks, laid like stones of a wall, that grow smaller towards the start: things are pulled inward.
-                    for (int r = 0; r < rows; r++)
-                        for (int c = 0; c < cols; c++)
-                        {
-                            float u = (r + 0.30f) / rows, deep = Mathf.Lerp(0.28f, 0.52f, (r + 1f) / rows) / rows;
-                            float v = (c + ((r & 1) == 0 ? 0.10f : 0.60f)) / cols, w = 0.55f / cols;
-                            if (!ring && v + w > 1f) continue;
-                            p.Band(u, u + deep, v, v + w, 0f, 0f, mark, 0);
-                        }
-                    break;
-                default:
-                    // Thin crossing blades: a lattice of diamonds.
-                    for (int r = 0; r < rows; r++)
-                        for (int c = 0; c < cols; c++)
-                        {
-                            float u0 = r / (float)rows, u1 = (r + 1f) / rows, v0 = c / (float)cols, v1 = (c + 1f) / cols;
-                            p.Stroke(u0, v0, u1, v1, 0.05f, mark);
-                            p.Stroke(u0, v1, u1, v0, 0.05f, mark);
-                        }
-                    break;
-            }
-            // The rim: where it will land.
-            p.Band(1f, 1f, 0f, 1f, -0.085f, 0f, edge, 0);
-            if (!ring)
-            {
-                p.Band(0f, 1f, 0f, 0f, 0f, 0f, edge, 0);
-                p.Band(0f, 1f, 1f, 1f, 0f, 0f, edge, 0);
-                int n = p.U.Count, side = p.Nu * 4;
-                // The two side rims get their thickness in metres across v.
-                for (int i = n - side * 2; i < n; i++)
-                {
-                    bool second = i >= n - side;
-                    int corner = (i - (n - side * 2)) % 4;
-                    bool outer = corner == 2 || corner == 3;
-                    p.Dv[i] = second ? (outer ? 0f : -0.07f) : (outer ? 0.07f : 0f);
-                }
-                if (line) p.Band(0f, 0f, 0f, 1f, 0f, 0.07f, edge, 0);
-            }
-            // The corners of the fill and its bright front come last (they are the ones that move), but the fill is drawn
-            // right after the dark bed, under the pattern and the rim; only the front lies on top of everything.
-            int before = p.Tris.Count;
-            p.Band(0f, 1f, 0f, 1f, 0f, 0f, fill, 1);
-            List<int> moved = p.Tris.GetRange(before, p.Tris.Count - before);
-            p.Tris.RemoveRange(before, p.Tris.Count - before);
-            p.Tris.InsertRange(under, moved);
-            p.Band(0f, 0f, 0f, 1f, -0.13f, 0f, front, 2);
-            p.TriArray = p.Tris.ToArray();
-            _plans[key] = p;
-            return p;
-        }
-
         internal static Mesh FlareMesh(WarFamily f)
         {
             int i = (int)f & 3;
@@ -299,13 +162,12 @@ namespace NeonSyndicate
             private readonly MeshRenderer _render, _halo;
             private readonly MeshFilter _filter;
             private readonly Mesh _mesh;
-            private Vector3[] _verts = new Vector3[0];
-            private Color32[] _cols = new Color32[0];
-            private readonly float[] _grid = new float[64];
-            private TellPlan _plan;
-            private int _shape, _gu, _gv, _first;
+            private readonly MaterialPropertyBlock _block;
+            private readonly float[] _grid = new float[TellGridCap];
+            private int _shape, _gu, _gv;
             private WarFamily _family;
-            private float _age, _seconds, _full, _lastBright;
+            private float _age, _seconds, _full, _seed;
+            private bool _laid;
             private Vector3 _from, _right, _ahead;
 
             public TellBody(bool flare)
@@ -329,6 +191,7 @@ namespace NeonSyndicate
                     _render = go.AddComponent<MeshRenderer>();
                     _render.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     _render.receiveShadows = false;
+                    _block = new MaterialPropertyBlock();
                 }
                 go.SetActive(false);
             }
@@ -342,7 +205,10 @@ namespace NeonSyndicate
                 _seconds = Mathf.Max(0.02f, seconds);
                 _age = 0f;
                 _full = -1f;
-                _lastBright = -1f;
+                _laid = false;
+                // Every sign gets its own beat, so two signs side by side never flicker as one.
+                _signCount++;
+                _seed = (_signCount * 0.618f) % 1f;
             }
 
             public void End()
@@ -364,34 +230,18 @@ namespace NeonSyndicate
 
             public void ShowSign(Vector3 from, Vector3 to)
             {
-                _plan = Plan(_shape, _family);
-                int n = _plan.U.Count;
-                if (_verts.Length != n)
-                {
-                    _verts = new Vector3[n];
-                    _cols = new Color32[n];
-                }
-                _first = n;
-                for (int i = 0; i < n; i++) if (_plan.Mode[i] != 0) { _first = i; break; }
-                _render.sharedMaterial = TellMat;
+                _render.sharedMaterial = SignMat;
                 Place(from, to);
-                Colours(1f);
-                _mesh.Clear();
-                Shape(true);
-                _mesh.vertices = _verts;
-                _mesh.colors32 = _cols;
-                _mesh.triangles = _plan.TriArray;
-                float reach = (_shape == BattleFxMath.Line ? Mathf.Max(A, B) : A) + 1f;
-                _mesh.bounds = new Bounds(_shape == BattleFxMath.Ring ? Vector3.zero : _ahead * (A * 0.5f), new Vector3(reach * 2f, 6f, reach * 2f));
+                Lay();
+                Paint();
                 Root.gameObject.SetActive(true);
             }
 
             public void Aim(Vector3 from, Vector3 to)
             {
-                if (IsFlare || _plan == null || _full >= 0f) return;
+                if (IsFlare || !_laid || _full >= 0f) return;
                 Place(from, to);
-                Shape(true);
-                _mesh.vertices = _verts;
+                Lay();
             }
 
             private void Place(Vector3 from, Vector3 to)
@@ -403,15 +253,16 @@ namespace NeonSyndicate
                 _ahead = flat.sqrMagnitude < 1e-6f ? Vector3.forward : flat.normalized;
                 _right = new Vector3(_ahead.z, 0f, -_ahead.x);
                 Root.SetPositionAndRotation(_from, Quaternion.identity);
-                bool ring = _shape == BattleFxMath.Ring;
-                _gu = _shape == BattleFxMath.Line ? Mathf.Clamp(Mathf.CeilToInt(A / 1.4f) + 1, 2, 8) : 4;
-                _gv = ring ? 10 : _shape == BattleFxMath.Line ? 2 : 4;
+                bool ring = _shape == BattleFxMath.Ring, line = _shape == BattleFxMath.Line;
+                // The ground is felt on a grid: every 1.4 m along a sign, finer across a wide one and around a big ring.
+                _gu = Mathf.Clamp(Mathf.CeilToInt(A / 1.4f) + 1, line ? 2 : 4, line ? 16 : 8);
+                _gv = ring ? (A > 6f ? 16 : 10) : line ? (B > 3f ? 4 : 2) : 4;
                 RaycastHit hit;
                 for (int i = 0; i < _gu; i++)
                     for (int j = 0; j < _gv; j++)
                     {
                         float h = 0f;
-                        if (i > 0 || _shape == BattleFxMath.Line)
+                        if (i > 0 || line)
                         {
                             float x, z;
                             BattleFxMath.Point(_shape, i / (float)(_gu - 1), ring ? j / (float)_gv : j / (float)(_gv - 1), A, B, out x, out z);
@@ -422,47 +273,32 @@ namespace NeonSyndicate
                     }
             }
 
-            /// <summary>Lays the corners on the ground. With all false only the corners that follow the fill are moved.</summary>
-            private void Shape(bool all)
+            /// <summary>Builds the mesh on the ground: the bed that carries the drawing and the raised pieces of the family.</summary>
+            private void Lay()
             {
-                float fill = BattleFxMath.Fill(_age, _seconds);
-                bool ring = _shape == BattleFxMath.Ring;
-                int n = _verts.Length;
-                for (int i = all ? 0 : _first; i < n; i++)
-                {
-                    byte mode = _plan.Mode[i];
-                    float u = _plan.U[i] + _plan.Du[i] / A, v = _plan.V[i];
-                    if (mode == 1) u = Mathf.Min(u, fill);
-                    else if (mode == 2) u = Mathf.Clamp01(fill + _plan.Du[i] / A);
-                    else u = Mathf.Clamp01(u);
-                    float dv = _plan.Dv[i];
-                    if (dv != 0f) v += dv / BattleFxMath.Across(_shape, u, A, B);
-                    float x, z;
-                    BattleFxMath.Point(_shape, u, v, A, B, out x, out z);
-                    float y = BattleFxMath.Height(_grid, _gu, _gv, ring, u, v) + Lift;
-                    _verts[i] = new Vector3(_right.x * x + _ahead.x * z, y, _right.z * x + _ahead.z * z);
-                }
+                BuildSign(_mesh, _shape, _family, A, B, _grid, _gu, _gv, _right, _ahead, _tellPlain);
+                float reach = (_shape == BattleFxMath.Line ? Mathf.Max(A, B) : A) + 1f;
+                _mesh.bounds = new Bounds(_shape == BattleFxMath.Ring ? Vector3.zero : _ahead * (A * 0.5f), new Vector3(reach * 2f, 6f, reach * 2f));
+                _laid = true;
             }
 
-            private void Colours(float bright)
+            /// <summary>Hands the shader the numbers of this sign for this frame. Nothing of the mesh is touched.</summary>
+            private void Paint()
             {
-                bool plain = BattleFx._tellPlain;
-                for (int i = 0; i < _cols.Length; i++)
-                {
-                    Color32 c = _plan.Col[i];
-                    // The dark bed never brightens; it only leaves with the rest at the very end.
-                    bool bed = i < _first && c.r < 20 && c.g < 20 && c.b < 20;
-                    float k = bed ? Mathf.Min(1f, bright) : bright;
-                    if (plain || bed) c.a = (byte)Mathf.Clamp(c.a * Mathf.Min(1f, k), 0f, 255f);
-                    else
-                    {
-                        c.r = (byte)Mathf.Clamp(c.r * k, 0f, 255f);
-                        c.g = (byte)Mathf.Clamp(c.g * k, 0f, 255f);
-                        c.b = (byte)Mathf.Clamp(c.b * k, 0f, 255f);
-                        if (k < 1f) c.a = (byte)(c.a * k);
-                    }
-                    _cols[i] = c;
-                }
+                if (_block == null) return;
+                float fill = BattleFxMath.Fill(_age, _seconds);
+                float snap = _full >= 0f ? 1f : TellShape.Snap(_seconds - _age);
+                float gone = _full >= 0f ? Mathf.Clamp01(_full / BattleFxMath.FlashSeconds) : 0f;
+                float appear = Mathf.Clamp01(_age / Mathf.Min(0.08f, _seconds * 0.25f));
+                float inner = TellShape.Inner(_shape, A, B);
+                bool calm = Calm;
+                _block.SetVector(SignAId, new Vector4(_shape, A, _shape == BattleFxMath.Cone ? B * Mathf.Deg2Rad : B, 0f));
+                _block.SetVector(SignBId, new Vector4(TellShape.Band(inner), appear, inner, calm ? 1f : 0f));
+                _block.SetVector(SignTId, new Vector4(fill, calm ? snap * 0.6f : snap, gone, _age + _seed * 10f));
+                _block.SetVector(SignFId, new Vector4((int)_family & 3, _seed, _ahead.x, _ahead.z));
+                _block.SetColor(SignTintId, BattleFxFamilyRules.SignLight(_family));
+                _block.SetColor(SignHotId, BattleFxFamilyRules.SignHot(_family));
+                _render.SetPropertyBlock(_block);
             }
 
             public void Step(float dt)
@@ -485,14 +321,42 @@ namespace NeonSyndicate
                     _halo.transform.localScale = Vector3.one * (Size * (_full >= 0f ? 3.4f * (1f - _full / BattleFxMath.FlashSeconds) : 0.6f + 1.5f * fill));
                     return;
                 }
-                float bright = BattleFxMath.Bright(fill, Mathf.Max(0f, _full));
-                Shape(false);
-                _mesh.vertices = _verts;
-                if (bright != _lastBright)
+                Paint();
+            }
+        }
+
+        private static readonly int SignAId = Shader.PropertyToID("_SignA"), SignBId = Shader.PropertyToID("_SignB"), SignTId = Shader.PropertyToID("_SignT");
+        private static readonly int SignFId = Shader.PropertyToID("_SignF"), SignTintId = Shader.PropertyToID("_SignTint"), SignHotId = Shader.PropertyToID("_SignHot");
+
+        /// <summary>
+        /// Puts signs before the player, for pictures: what 0 a line 1.2 m wide and 9 m long, 1 a ring of 2.5 m, 2 a cone
+        /// of 60 degrees and 5 m, 3 a boss ring of 14 m, 4 a boss lane 6 m wide and 20 m long. Family 0 Ember, 1 Storm,
+        /// 2 Void, 3 Glass; anything else shows all four side by side from left to right. They fill in this many seconds.
+        /// </summary>
+        public static void DebugSigns(int what, int family, float seconds)
+        {
+            PlayerController player = Game.Player;
+            if (player == null || Root == null) return;
+            Transform t = player.transform;
+            Vector3 ahead = new Vector3(t.forward.x, 0f, t.forward.z);
+            if (ahead.sqrMagnitude < 1e-6f) ahead = Vector3.forward;
+            ahead.Normalize();
+            Vector3 right = new Vector3(ahead.z, 0f, -ahead.x), feet = t.position;
+            bool all = family < 0 || family >= Families;
+            float gap = what == 3 ? 30f : what == 4 ? 8f : what == 0 ? 2.6f : 6f;
+            seconds = Mathf.Max(0.3f, seconds);
+            for (int i = 0; i < Families; i++)
+            {
+                if (!all && i != family) continue;
+                WarFamily f = (WarFamily)i;
+                Vector3 lane = feet + right * (all ? (i - 1.5f) * gap : 0f);
+                switch (what)
                 {
-                    _lastBright = bright;
-                    Colours(bright);
-                    _mesh.colors32 = _cols;
+                    case 0: Line(lane + ahead * 1.5f, lane + ahead * 10.5f, 1.2f, f, seconds); break;
+                    case 1: Ring(lane + ahead * 4f, 2.5f, f, seconds); break;
+                    case 2: Cone(lane + ahead * 7f, -ahead, 5f, 30f, f, seconds); break;
+                    case 3: Ring(lane + ahead * 16f, 14f, f, seconds); break;
+                    default: Line(lane + ahead * 2f, lane + ahead * 22f, 6f, f, seconds); break;
                 }
             }
         }

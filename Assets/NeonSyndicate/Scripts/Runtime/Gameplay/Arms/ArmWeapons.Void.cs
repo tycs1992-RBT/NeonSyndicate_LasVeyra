@@ -65,7 +65,7 @@ namespace NeonSyndicate
                 _hit.Add(c);
                 bool boss = ResonanceSystem.IsBossLike(c);
                 Vector3 at = c.ChestPosition;
-                if (!boss)
+                if (!boss && !Spare(p, c))
                 {
                     c.Knockdown(_lungeWay * 13f + Vector3.up * 3.6f, at, 1.9f);
                     if (_thrown.Count < 8) _thrown.Add(new Thrown { Who = c, Last = at, Until = Time.time + ArmRules.WallSeconds });
@@ -117,8 +117,8 @@ namespace NeonSyndicate
         private void Slam(PlayerController p)
         {
             Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
-            Vector3 centre = PedManager.Ground(p.transform.position + ahead * 1.3f + Vector3.up * 0.5f);
-            if (Mathf.Abs(centre.y - p.transform.position.y) > 1.2f) centre = p.transform.position + ahead * 0.8f;
+            Vector3 centre = PedManager.Ground(Feet(p) + ahead * 1.3f + Vector3.up * 0.5f);
+            if (Mathf.Abs(centre.y - Feet(p).y) > 1.2f) centre = Feet(p) + ahead * 0.8f;
             Vector3 middle = centre + Vector3.up * 0.9f;
             List<CharacterBase> foes = Foes(p, middle, _row.Reach);
             for (int i = 0; i < foes.Count; i++)
@@ -126,7 +126,7 @@ namespace NeonSyndicate
                 CharacterBase c = foes[i];
                 if (!Seen(middle, c)) continue;
                 Vector3 pull = ArmRules.Pull(centre, c.transform.position);
-                if (!ResonanceSystem.IsBossLike(c)) c.Knockdown(pull, c.ChestPosition, 1.4f);
+                if (!ResonanceSystem.IsBossLike(c) && !Spare(p, c)) c.Knockdown(pull, c.ChestPosition, 1.4f);
                 Hit(p, c, _kind, _row.Damage, Flat(pull).sqrMagnitude > 0.1f ? Flat(pull) : Vector3.down, DamageType.Power, _row.Poise);
             }
             LookPower.Burst(centre, middle, ResonanceState.Unmoored, 1.35f);

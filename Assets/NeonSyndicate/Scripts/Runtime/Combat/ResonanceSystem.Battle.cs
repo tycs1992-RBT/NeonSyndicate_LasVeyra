@@ -54,12 +54,16 @@ namespace NeonSyndicate
             }
             if (!target.IsDead)
             {
-                DamageInfo more = DamageInfo.Make(MarkRules.SetOffDamage(hit, boss, mark == by) * Abilities.PowerScale * MarkPower, target.ChestPosition, way, source, DamageType.Power);
+                float ring = mark == by ? LootGauntlets.OvertoneWorth(by) : 1f;
+                Vector3 chest = target.ChestPosition;
+                DamageInfo more = DamageInfo.Make(MarkRules.SetOffDamage(hit, boss, mark == by) * Abilities.PowerScale * MarkPower * ring, chest, way, source, DamageType.Power);
                 more.Force = boss ? 0f : 4f;
                 more.Poise = boss ? 0f : 45f;
                 more.HasFamily = true;
                 more.Family = by;
                 target.Health.TakeDamage(more);
+                // The trait Overtone: the crystal rings a second time, and one sees it.
+                if (ring > 1f) BattleFx.Impact(chest, way, by, boss ? 1.7f : 1.2f);
             }
             if (how != BattleSource.Pet)
             {

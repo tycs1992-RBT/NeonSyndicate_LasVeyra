@@ -455,7 +455,7 @@ namespace NeonSyndicate
                 {
                     if (_t >= m.Windup * 0.85f)
                     {
-                        _charge += dt;
+                        _charge += dt * (_gaunt ? LootGauntlets.ChargeSpeed(_moveForm) : 1f);
                         _t = m.Windup * 0.85f;
                     }
                 }
@@ -482,10 +482,13 @@ namespace NeonSyndicate
             }
             Vector3 fwd = MathUtil.DirFromYaw(Facing);
             Motion = Vector3.zero;
-            if (_t > lungeStart && _t < lungeEnd && _reach > 0f)
+            // Juggernaut: the dash hit does not stop at the first body, it goes on through the crowd.
+            bool through = GoesThrough(m);
+            float way = through ? Mathf.Max(_reach, ThroughWay) : _reach;
+            if (_t > lungeStart && _t < lungeEnd && way > 0f)
             {
-                float speed = Mathf.Min(16f, _reach / Mathf.Max(0.05f, lungeEnd - lungeStart));
-                if (_snap != null && !_snap.IsDead)
+                float speed = Mathf.Min(16f, way / Mathf.Max(0.05f, lungeEnd - lungeStart));
+                if (_snap != null && !_snap.IsDead && !through)
                 {
                     // Big creatures are measured to their edge so the lunge stops at the body, not inside it.
                     float dist = MathUtil.FlatDistance(_snap.transform.position, P.transform.position) - _snap.BodyRadius;
@@ -1002,6 +1005,7 @@ namespace NeonSyndicate
                     cost *= GlassGuardCost;
                     if (info.Type != DamageType.Explosion) keep = 0f;
                 }
+                if (GauntletsOn) cost *= LootGauntlets.GuardCost;
                 if (P.Weapons.Current.Id == WeaponId.Switchblade) cost *= 1.5f;
                 _staminaDelay = 0.8f;
                 if (Stamina < cost)
@@ -1042,6 +1046,8 @@ namespace NeonSyndicate
                 LastHitTime = Time.time;
                 CombatDirector.MarkCombat();
                 if (Game.Bonds != null && info.Source != null) Game.Bonds.AnswerDrain(info.Amount);
+                // A real hit ends whatever his gauntlets were doing by themselves; the small bites of a swarm do not.
+                if (info.Amount > 0f && !HordeSwarm.Biting && ArmWeapons.Instance != null) ArmWeapons.Instance.NoteHurt();
             }
             if (melee)
             {
@@ -1117,6 +1123,7 @@ namespace NeonSyndicate
                 CombatDirector.HitStop(0.06f);
                 if (Game.Hud != null) Game.Hud.CombatText("Deflect", new Color(0.55f, 0.95f, 1f));
             }
+            if (GauntletsOn && ArmWeapons.Instance != null) ArmWeapons.Instance.NoteParry(attacker);
         }
 
         /// <summary>Last stand: a killing blow taken from healthy leaves Malik on 1 HP, once in a while.</summary>

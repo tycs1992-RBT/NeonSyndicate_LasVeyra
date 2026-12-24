@@ -116,6 +116,7 @@ namespace NeonSyndicate
             Vector2 c = new Vector2(g.x + (locked ? 70f : 0f), g.y + (locked ? 2f : -8f));
             PageIcons.Crystal(PageIcons.Around(c, 24f), n.CrewFamily);
             int edge = GauntletRules.Edge(GauntletRules.Family(Gauntlets.Main), n.CrewFamily);
+            if (edge < 0 && LootGauntlets.NeverWeak(GauntletRules.Family(Gauntlets.Main))) edge = 0;
             if (edge != 0 && Act.Bare) Arrow(new Vector2(c.x + 19f, c.y), 7f, edge > 0, edge > 0 ? new Color(0.6f, 1f, 0.66f) : new Color(1f, 0.52f, 0.42f));
             if (!ward) return;
             Rect bar = new Rect(g.x - 42f, g.y + (locked ? -10f : 4f), 84f, 6f);

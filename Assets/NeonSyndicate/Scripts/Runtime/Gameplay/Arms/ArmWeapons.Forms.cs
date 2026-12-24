@@ -184,6 +184,7 @@ namespace NeonSyndicate
             _mirrorUntil = -9f;
             _rodUntil = -9f;
             _offLashFrom = -9f;
+            EndNamed();
             if (_rod != null && _rod.activeSelf) _rod.SetActive(false);
             for (int i = 0; i < _mirrorFans.Length; i++) if (_mirrorFans[i] != null && _mirrorFans[i].activeSelf) _mirrorFans[i].SetActive(false);
         }
@@ -262,9 +263,9 @@ namespace NeonSyndicate
         }
 
         /// <summary>The ribbon of a hero move on the arm that makes it, for this long. Never a ring in the air: rings are enemy signs.</summary>
-        private static void Arc(PlayerController p, bool left, float seconds, float power)
+        private void Arc(PlayerController p, bool left, float seconds, float power)
         {
-            LookArms look = LookArms.Of(p);
+            LookArms look = _echoing ? null : LookArms.Of(p);
             if (look != null) look.Swing(left, seconds, power);
         }
 
@@ -295,7 +296,7 @@ namespace NeonSyndicate
             {
                 case ArmKind.EmberClaws:
                     // His own moves never draw rings (those are enemy signs): the claws leave their ribbon and cracks that cool.
-                    Arc(p, false, 0.3f, 1f);
+                    if (j.Follow) Arc(p, false, 0.3f, 1f);
                     BattleFx.Trace(WarFamily.Ember, ground, j.Step.sqrMagnitude > 0.001f ? j.Step : p.transform.forward, j.Radius * 0.6f);
                     ArmSounds.Form(j.Kind, 1, middle, 0.8f);
                     break;

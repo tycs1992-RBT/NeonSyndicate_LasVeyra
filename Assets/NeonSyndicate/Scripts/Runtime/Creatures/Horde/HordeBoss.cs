@@ -367,8 +367,9 @@ namespace NeonSyndicate
             if (_raw) return true;
             float ward = _courtUp ? HordeBossRules.CourtTaken : 1f;
             if (ward < 1f && _ward != null) _ward.Hit(info.Point);
-            info.Amount = HordeBossRules.HitOn(Tier, info.Amount, Body.Health.MaxHealth, info.HasFamily, info.Family, _family, ward);
-            if (info.HasFamily)
+            bool wheel = info.HasFamily && !(info.FromPlayer && LootGauntlets.NeverWeak(info.Family) && GauntletRules.Beats(_family) == info.Family);
+            info.Amount = HordeBossRules.HitOn(Tier, info.Amount, Body.Health.MaxHealth, wheel, info.Family, _family, ward);
+            if (wheel)
             {
                 // Its balance follows the wheel too: the creature reads Poise for a blow of the hands and adds it for a power.
                 float f = HordeBossRules.BalanceOn(true, info.Family, _family);

@@ -56,7 +56,7 @@ namespace NeonSyndicate
             {
                 // Hob's own leap and shell do the first half (OnBraceSlam), the taunt and the armour follow where it lands.
                 StartCombat(r, target, null, Vector3.zero);
-                SetCooldown(r.Uid, true, PetBattleRules.TagCooldown(r.Archetype, r.Rank, level));
+                SetCooldown(r.Uid, true, TagWait(r, level));
                 TagDone(r, target);
                 return;
             }
@@ -68,7 +68,7 @@ namespace NeonSyndicate
             _packLeft = r.Archetype == BondIds.NeonJackal ? PetBattleRules.PackBites(level) : 0;
             _packAt = 0f;
             _tagList.Clear();
-            SetCooldown(r.Uid, true, PetBattleRules.TagCooldown(r.Archetype, r.Rank, level));
+            SetCooldown(r.Uid, true, TagWait(r, level));
             _body.SetGoal(_body.transform.position, 0.5f, _body.Flying);
             _body.SetLook(_leapAimAt);
             _body.Glow(1.8f);

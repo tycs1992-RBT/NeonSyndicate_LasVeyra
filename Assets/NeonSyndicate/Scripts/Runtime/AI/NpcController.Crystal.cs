@@ -403,6 +403,7 @@ namespace NeonSyndicate
             }
             _crewReady[_crewBlowOf] = Time.time + m.Wait;
             _crewBlowOf = -1;
+            _crewSpoke = true;
             CombatDirector.ReleaseMeleeToken(this);
             _nextAttackAt = Time.time + CrewRules.Rest(Settings.Difficulty, _crewRank, Random.value);
         }
@@ -825,6 +826,7 @@ namespace NeonSyndicate
             if (_crewNow < 0) return;
             CrewMove m = _crewMoves[_crewNow];
             _crewReady[_crewNow] = Time.time + (done ? m.Wait : m.Wait * 0.5f);
+            if (done && m.Damage > 0f) _crewSpoke = true;
             _crewNow = -1;
             _forced = false;
             BeamOff();
@@ -869,12 +871,16 @@ namespace NeonSyndicate
             _crewLook = null;
         }
 
-        /// <summary>Past a certain point of a wind-up a light hit does not stop him any more. A heavy one does.</summary>
+        /// <summary>His first attack of a fight has been thrown to the end (so there was at least one exchange).</summary>
+        private bool _crewSpoke;
+
+        /// <summary>Past a certain point of a wind-up a light hit does not stop him any more. A heavy one does. His very first attack no light hit stops.</summary>
         private bool CrewHolds(DamageInfo info)
         {
             if (!_crewOn || (info.Flags & DamageFlags.Heavy) != 0) return false;
-            if (_attack != null) return _attackT > _attack.Windup * CrewRules.CommitAt;
-            return _crewNow >= 0 && _crewT > _crewTell * CrewRules.CommitAt;
+            float commit = _crewSpoke ? CrewRules.CommitAt : 0f;
+            if (_attack != null) return _attackT > _attack.Windup * commit;
+            return _crewNow >= 0 && _crewT > _crewTell * commit;
         }
 
         // ================================================================== what the player does to him
@@ -1003,7 +1009,7 @@ namespace NeonSyndicate
             if (_crewBeast != null && !_crewBeast.IsDead) LeaveWithHim(_crewBeast);
             if (MathUtil.FlatDistance(transform.position, Game.PlayerPosition) > 60f) return;
             BattleFx.Shatter(this, CrewFamily, _crewRank == 2 ? 1.5f : _crewRank == 1 ? 1.2f : 1f, info.Point, info.Direction, ShatterTier.Auto);
-            if (byPlayer && DropsLoot) FamilyCrystals.Give(CrewFamily, FamilyCrystals.Drop(_crewRank, Random.value));
+            if (byPlayer && DropsLoot) FamilyCrystals.Give(CrewFamily, LootGauntlets.Crystals(FamilyCrystals.Drop(_crewRank, Random.value)));
         }
 
         /// <summary>The beast belongs to its handler's crystal: it breaks when he falls.</summary>

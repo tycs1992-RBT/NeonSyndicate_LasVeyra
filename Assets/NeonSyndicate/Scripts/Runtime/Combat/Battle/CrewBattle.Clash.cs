@@ -43,7 +43,9 @@ namespace NeonSyndicate
             b._with = with;
             b._mine = GauntletRules.Family(Gauntlets.Main);
             b._theirs = theirs;
-            b._balance = ClashRules.Start(b._mine, theirs, charge);
+            // Wheelbreaker: his crystal is never the weak one, so the clash starts even at the worst.
+            bool even = GauntletRules.Edge(b._mine, theirs) < 0 && LootGauntlets.NeverWeak(b._mine);
+            b._balance = ClashRules.Start(even ? theirs : b._mine, theirs, charge);
             b._seen = b._balance;
             b._for = 0f;
             b._push = ClashRules.Enemy(Settings.Difficulty, boss);
@@ -81,7 +83,7 @@ namespace NeonSyndicate
             int presses = (GInput.GameMouseDown(0) ? 1 : 0) + (Act.PadLight ? 1 : 0) + (Act.PadHeavy ? 1 : 0);
             bool held = GInput.GameMouse(0) || Act.PadHeavyHeld;
             _for += dt;
-            _balance = ClashRules.Step(_balance, dt, presses, held, _push);
+            _balance = ClashRules.Step(_balance, dt, presses * LootGauntlets.ClashPress, held, _push);
             _seen = Mathf.Lerp(_seen, _balance, 1f - Mathf.Exp(-14f * dt));
             if (Time.unscaledTime >= _grindAt)
             {
