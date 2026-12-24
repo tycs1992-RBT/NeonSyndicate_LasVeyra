@@ -96,9 +96,9 @@ namespace NeonSyndicate
             t["r_linen"] = new LookRow { Map = "Linen", Tile = 0.5f, Desat = 1f, Tint = C(1.36f, 1.30f, 1.14f), Smooth = 0.4f, Grime = 0.1f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["r_plaster"] = new LookRow { Map = "Plaster", Tile = 3f, Desat = 0.5f, Tint = C(1.30f, 1.30f, 1.24f), Smooth = 0.6f, Grime = 0.12f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             // Snow lands.
-            t["snow"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.28f, 1.31f, 1.36f), Smooth = 0.6f, Vary = true, Bump = 1.1f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["snowpeak"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.28f, 1.31f, 1.36f), Smooth = 0.6f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["snowthin"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.5f, Tint = C(0.82f, 0.85f, 0.90f), Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0f, Moss = 0.1f, Dust = 0f, Snow = 0f, Wet = 0f, Map2 = "Snow", Tile2 = 2.4f, Tint2 = C(1.25f, 1.28f, 1.34f), BlendSize = 5f, BlendBias = 0.05f };
+            t["snow"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.06f, 1.10f, 1.16f), Smooth = 0.6f, Vary = true, Bump = 1.1f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
+            t["snowpeak"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.06f, 1.10f, 1.16f), Smooth = 0.6f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
+            t["snowthin"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.5f, Tint = C(0.82f, 0.85f, 0.90f), Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0f, Moss = 0.1f, Dust = 0f, Snow = 1f, Wet = 0f, Map2 = "Snow", Tile2 = 2.4f, Tint2 = C(1.25f, 1.28f, 1.34f), BlendSize = 5f, BlendBias = 0.05f };
             t["frostrock"] = new LookRow { Map = "RockCliff", Tile = 4f, Desat = 0.8f, Tint = C(0.80f, 0.84f, 0.92f), Bump = 1.5f, Smooth = 0.7f, Grime = 0.15f, Moss = 0.2f, Snow = 1.2f };
             t["wardenstone"] = new LookRow { Map = "StoneRough", Tile = 3f, Desat = 0.7f, Tint = C(0.72f, 0.76f, 0.84f), Bump = 1.35f, Smooth = 0.7f, Grime = 0.5f, Moss = 0.1f, Snow = 1.2f };
             // The Veil and the Underheart.

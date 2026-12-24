@@ -37,6 +37,7 @@ namespace NeonSyndicate
             _faults = 0;
             _meshes.Clear();
             for (int i = 0; i < Families; i++) _glow[i] = null;
+            _flare = null;
             _light = null;
             _lightTried = false;
             for (int i = 0; i < Lights; i++) { _lights[i] = null; _lightLife[i] = 0f; }

@@ -40,6 +40,7 @@ namespace NeonSyndicate
         public static Result Build(WildsPlan plan, Transform parent)
         {
             Result result = new Result();
+            WildsShapes.SnowFromRegion = LookMats.On;
             if (Game.Wilds != null) Game.Wilds.RefreshGroundL3();
             Dictionary<long, List<int>> chunks = new Dictionary<long, List<int>>();
             for (int i = 0; i < plan.Pieces.Count; i++)

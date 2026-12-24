@@ -50,8 +50,8 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// The crystal the wards of a family are made of, out of the Blender kit: broad smooth plates read as barrels round the
-        /// body. Null without the kit, then the cut plates stand in.
+        /// The crystal the wards of a family are made of. Broad smooth plates read as barrels round the body, and the clusters of
+        /// the Blender kit as boulders that hide the fight: a ward is a ring of slim shards. Null without the look.
         /// </summary>
         private static WardCrystal Grown(WarFamily f)
         {
@@ -59,25 +59,106 @@ namespace NeonSyndicate
             if (_wardCrystal[at] == null)
             {
                 WardCrystal w = new WardCrystal();
-                string name = f == WarFamily.Ember ? "solo_8" : f == WarFamily.Storm ? "solo_4" : f == WarFamily.Glass ? "solo_6" : "solo_1";
-                LookPart part = LookKit.On ? LookKit.Get(name) : null;
-                if (part != null && part.Levels != null && part.Levels.Length > 0 && part.Bounds.max.y > 0.05f)
+                Material stone = LookKit.On ? LookMats.FightCrystal(MarkFusionRules.StyleOf(f)) : null;
+                if (stone != null)
                 {
-                    int level = Mathf.Min(1, part.Levels.Length - 1);
-                    string[] slots = part.Slots[level];
-                    w.Calm = new Material[slots.Length];
-                    w.Hot = new Material[slots.Length];
-                    for (int i = 0; i < slots.Length; i++)
-                    {
-                        w.Calm[i] = LookMats.FightSurface(name, slots[i], MarkFusionRules.StyleOf(f));
-                        w.Hot[i] = Lit(f);
-                    }
-                    w.High = part.Bounds.max.y;
-                    w.Mesh = part.Levels[level];
+                    w.Calm = new[] { stone };
+                    w.Hot = new[] { Lit(f) };
+                    w.High = 1f;
+                    w.Mesh = WardShard(f);
                 }
                 _wardCrystal[at] = w;
             }
             return _wardCrystal[at].Mesh != null ? _wardCrystal[at] : null;
+        }
+
+        /// <summary>
+        /// One crystal of a ward, one unit tall with its zero at the lower point: a slim stone, pointed at both ends, with the small
+        /// ones of its family grown to it (barbs of Ember, needles of Storm, a block of Void, thin panes of Glass).
+        /// </summary>
+        internal static Mesh WardShard(WarFamily f)
+        {
+            return Kept("ward shard " + f, () =>
+            {
+                List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
+                List<Color> c = new List<Color>();
+                List<int> t = new List<int>();
+                switch (f)
+                {
+                    case WarFamily.Ember:
+                        Spire(p, n, c, t, Vector3.zero, new Vector3(0.02f, 1f, 0f), 1f, 0.095f, 0.070f, 5, 1);
+                        Spire(p, n, c, t, new Vector3(0.05f, 0.24f, 0f), new Vector3(0.42f, 1f, 0.05f), 0.46f, 0.048f, 0.040f, 4, 21);
+                        Spire(p, n, c, t, new Vector3(-0.05f, 0.40f, 0.01f), new Vector3(-0.50f, 1f, -0.05f), 0.34f, 0.040f, 0.034f, 4, 41);
+                        break;
+                    case WarFamily.Storm:
+                        Spire(p, n, c, t, Vector3.zero, Vector3.up, 1f, 0.060f, 0.048f, 4, 2);
+                        for (int k = 0; k < 4; k++)
+                            Spire(p, n, c, t, new Vector3((k & 1) == 0 ? 0.03f : -0.03f, 0.22f + 0.13f * k, 0f), new Vector3((k & 1) == 0 ? 0.75f : -0.75f, 1f, 0.12f * (k - 1.5f)), 0.30f - 0.035f * k, 0.022f, 0.020f, 3, 22 + 20 * k);
+                        break;
+                    case WarFamily.Void:
+                        Spire(p, n, c, t, Vector3.zero, new Vector3(-0.03f, 1f, 0f), 1f, 0.125f, 0.105f, 5, 3);
+                        Spire(p, n, c, t, new Vector3(0.09f, 0.14f, 0.02f), new Vector3(0.16f, 1f, 0f), 0.50f, 0.080f, 0.075f, 5, 23);
+                        break;
+                    default:
+                        Spire(p, n, c, t, Vector3.zero, Vector3.up, 1f, 0.110f, 0.040f, 6, 4);
+                        Spire(p, n, c, t, new Vector3(0.10f, 0.20f, 0.015f), new Vector3(0.09f, 1f, 0f), 0.60f, 0.062f, 0.026f, 6, 24);
+                        Spire(p, n, c, t, new Vector3(-0.09f, 0.30f, -0.010f), new Vector3(-0.08f, 1f, 0f), 0.46f, 0.052f, 0.024f, 6, 44);
+                        break;
+                }
+                Mesh mesh = Bake(p, n, t);
+                mesh.SetColors(c);
+                return mesh;
+            });
+        }
+
+        /// <summary>
+        /// A cut crystal between two points: a short lower point, a waist, a long body and an upper point beside the axis. Every facet
+        /// carries its own tone, and the last colour channel runs from foot to tip (LookCrystal.shader reads both).
+        /// </summary>
+        private static void Spire(List<Vector3> p, List<Vector3> n, List<Color> c, List<int> t, Vector3 foot, Vector3 way, float tall, float wide, float deep, int sides, int seed)
+        {
+            way = way.normalized;
+            Vector3 x = Vector3.ProjectOnPlane(Vector3.right, way).normalized, z = Vector3.Cross(x, way);
+            float[] at = { 0.15f, 0.34f, 0.76f }, thick = { 0.62f, 1f, 0.80f };
+            Vector3[,] ring = new Vector3[3, sides];
+            for (int r = 0; r < 3; r++)
+                for (int k = 0; k < sides; k++)
+                {
+                    // Each arris leans its own way, so no two faces are alike.
+                    float own = Mathf.Repeat(Mathf.Sin((seed + k * 7) * 12.9898f) * 43.7585f, 1f), a = (k + 0.28f * own) * Mathf.PI * 2f / sides, w = thick[r] * (0.86f + 0.28f * own);
+                    ring[r, k] = foot + way * (tall * (at[r] + (r == 2 ? 0.07f : 0.03f) * (own - 0.5f))) + x * (Mathf.Cos(a) * wide * w) + z * (Mathf.Sin(a) * deep * w);
+                }
+            Vector3 tip = foot + way * tall + x * (wide * 0.22f), root = foot;
+            for (int k = 0; k < sides; k++)
+            {
+                int j = (k + 1) % sides;
+                Vector3 axis = foot + way * (tall * 0.5f);
+                Pane(p, n, c, t, root, ring[0, k], ring[0, j], axis, foot, way, tall, seed + k);
+                for (int r = 0; r < 2; r++)
+                {
+                    Pane(p, n, c, t, ring[r, k], ring[r + 1, k], ring[r, j], axis, foot, way, tall, seed + k + 11 * (r + 1));
+                    Pane(p, n, c, t, ring[r, j], ring[r + 1, k], ring[r + 1, j], axis, foot, way, tall, seed + k + 11 * (r + 1));
+                }
+                Pane(p, n, c, t, ring[2, k], tip, ring[2, j], axis, foot, way, tall, seed + k + 37);
+            }
+        }
+
+        private static void Pane(List<Vector3> p, List<Vector3> n, List<Color> c, List<int> t, Vector3 a, Vector3 b, Vector3 d, Vector3 middle, Vector3 foot, Vector3 way, float tall, int seed)
+        {
+            Vector3 m = Vector3.Cross(b - a, d - a).normalized, mid = (a + b + d) / 3f;
+            Vector3 from = middle + way * Vector3.Dot(mid - middle, way);
+            // The points themselves look along the axis; the side of the stone decides for all other faces.
+            bool turned = Vector3.Dot(m, mid - from) < 0f;
+            float tone = Mathf.Repeat(Mathf.Sin(seed * 12.9898f + 4.1f) * 43.7585f, 1f);
+            int o = p.Count;
+            p.Add(a); p.Add(turned ? d : b); p.Add(turned ? b : d);
+            for (int i = 0; i < 3; i++)
+            {
+                float up = Mathf.Clamp01(Vector3.Dot(p[o + i] - foot, way) / Mathf.Max(0.001f, tall));
+                c.Add(new Color(0.94f, 0.46f, tone, 0.77f + 0.23f * up));
+                n.Add(turned ? -m : m);
+                t.Add(o + i);
+            }
         }
 
         /// <summary>The stone of a ward's plates: grown crystal as in the world around. The fine skin of the weapons looks like felt at this size.</summary>
@@ -393,7 +474,7 @@ namespace NeonSyndicate
                     Vector3 flat = new Vector3(at.x, 0f, at.z);
                     if (_grown != null)
                     {
-                        float tall = 0.60f * _scale * (0.80f + 0.10f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
+                        float tall = 0.74f * _scale * (0.78f + 0.11f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
                         Quaternion lean = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-7f, 0f, (i & 1) == 0 ? 9f : -9f) * Quaternion.Euler(0f, i * 73f, 0f);
                         _plate[i].localRotation = lean;
                         _plate[i].localPosition = at - flat.normalized * (0.14f * push) - lean * Vector3.up * (tall * 0.5f);

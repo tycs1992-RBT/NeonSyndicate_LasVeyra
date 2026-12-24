@@ -121,6 +121,12 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// The look lays snow by the map of the land, on any ground. Then the rises of the frost land are of the same earth as
+        /// their neighbours: made of snow, they cut a grassy rise beside them in one straight line.
+        /// </summary>
+        public static bool SnowFromRegion;
+
         /// <summary>The ground colour of each land's patches and swells.</summary>
         public static WildMat GroundOf(WildBiome b)
         {
@@ -129,7 +135,7 @@ namespace NeonSyndicate
                 case WildBiome.HoodooBadlands: return WildMat.Dirt;
                 case WildBiome.DuneSea: return WildMat.Sand;
                 case WildBiome.CrystalBarrens: return WildMat.GlassSand;
-                case WildBiome.FrostTaiga: return WildMat.Snow;
+                case WildBiome.FrostTaiga: return SnowFromRegion ? WildMat.DryTurf : WildMat.Snow;
                 default: return WildMat.DryTurf;
             }
         }

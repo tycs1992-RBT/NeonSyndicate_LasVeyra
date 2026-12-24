@@ -84,6 +84,7 @@ namespace NeonSyndicate
         {
             Material from = LookMats.GearGlow(c, power);
             Material m = Own(new Material(from != null ? from : Mats.Emissive(c, power)));
+            if (m.HasProperty("_EyeOwn")) m.SetFloat("_EyeOwn", 1f);
             m.name = name;
             return m;
         }

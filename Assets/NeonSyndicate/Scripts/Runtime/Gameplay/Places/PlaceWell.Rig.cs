@@ -147,7 +147,7 @@ namespace NeonSyndicate
             if (_bone == null) _bone = Mats.Solid(C(0.70f, 0.67f, 0.60f), 0.2f);
             if (_boneIn == null) _boneIn = Mats.Solid(C(0.62f, 0.58f, 0.55f), 0.2f);
             if (_dark == null) _dark = Mats.Solid(C(0.045f, 0.042f, 0.055f), 0.4f);
-            _glowHot = Lit("Well light", VeilLight, 1.5f);
+            _glowHot = Lit("Well light", new Color(0.56f, 0.15f, 1f), 1.2f);
             _glowCalm = Lit("Well light calm", Calm, 1.1f);
             MakeLightMaterials();
             if (_far) return;
@@ -166,6 +166,7 @@ namespace NeonSyndicate
         {
             Material from = LookMats.GearGlow(c, power);
             Material m = Own(new Material(from != null ? from : Mats.Emissive(c, power)));
+            if (m.HasProperty("_EyeOwn")) m.SetFloat("_EyeOwn", 1f);
             m.name = name;
             return m;
         }

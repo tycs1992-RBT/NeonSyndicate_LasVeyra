@@ -77,5 +77,23 @@ namespace NeonSyndicate.Tests
                 Assert.Greater(Vector3.Cross(b - a, c - a).y, 0f, what + ": triangle " + t / 3 + " looks down");
             }
         }
+    
+
+        /// <summary>With the look, the rises of the frost land are earth that the snow of the map lies on; without it they are snow.</summary>
+        [Test]
+        public void RisesOfTheFrostLandAreEarthWhereTheMapLaysTheSnow()
+        {
+            bool was = WildsShapes.SnowFromRegion;
+            try
+            {
+                WildsShapes.SnowFromRegion = false;
+                Assert.AreEqual(WildMat.Snow, WildsShapes.GroundOf(WildBiome.FrostTaiga), "without the look");
+                WildMat steppe = WildsShapes.GroundOf(WildBiome.ScrubSteppe);
+                WildsShapes.SnowFromRegion = true;
+                Assert.AreEqual(steppe, WildsShapes.GroundOf(WildBiome.FrostTaiga), "the same earth as the steppe beside it");
+                Assert.AreEqual(steppe, WildsShapes.GroundOf(WildBiome.ScrubSteppe), "the other lands stay as they were");
+            }
+            finally { WildsShapes.SnowFromRegion = was; }
+        }
     }
 }

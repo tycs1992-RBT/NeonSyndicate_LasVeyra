@@ -12,7 +12,7 @@ namespace NeonSyndicate
     public sealed class LookArms : MonoBehaviour
     {
         /// <summary>How far the crystal is out while he walks about, and while a gun or a steering wheel is in his hands.</summary>
-        public const float Rest = 0.55f, Roots = 0.30f;
+        public const float Rest = 0.55f, Roots = 0.18f;
 
         private static LookArms _live;
         private static readonly int EyeId = Shader.PropertyToID("_LookEye");

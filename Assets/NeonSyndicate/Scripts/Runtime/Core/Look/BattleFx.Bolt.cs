@@ -115,8 +115,10 @@ namespace NeonSyndicate
             }
             else
             {
-                MeshRenderer halo = Part("Halo", go.transform, Square(), Glow(f));
-                halo.transform.localScale = Vector3.one * 0.55f;
+                // Glass is pale: a soft glow round it was a plain white ball. It flies in cut rays instead.
+                bool cut = f == WarFamily.Glass;
+                MeshRenderer halo = Part("Halo", go.transform, Square(), cut ? Flare() : Glow(f));
+                halo.transform.localScale = Vector3.one * (cut ? 0.95f : 0.55f);
                 halo.gameObject.AddComponent<BattleFace>();
             }
             TrailRenderer trail = go.AddComponent<TrailRenderer>();
@@ -151,6 +153,15 @@ namespace NeonSyndicate
             }
             go.SetActive(false);
             return b;
+        }
+
+        private static Material _flare;
+
+        /// <summary>The cut rays round a flying bolt of Glass, laid over the picture in a deep blue.</summary>
+        private static Material Flare()
+        {
+            if (_flare == null) _flare = PowerFx.Laid(LightMat("Battle flare Glass", new Color(0.22f, 0.95f, 1.9f, 1f), Tex.PowerFlare(WarFamily.Glass)));
+            return _flare;
         }
 
         /// <summary>The body of a bolt, one unit long, flying along z.</summary>

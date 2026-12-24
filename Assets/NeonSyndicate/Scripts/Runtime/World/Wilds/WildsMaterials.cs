@@ -23,6 +23,7 @@ namespace NeonSyndicate
             Cache.Clear();
             Skins.Clear();
             Hems.Clear();
+            WildsShapes.SnowFromRegion = false;
             _skin = null;
             _skinTried = false;
             LiveWildsRegistryL2.ResetStatics();

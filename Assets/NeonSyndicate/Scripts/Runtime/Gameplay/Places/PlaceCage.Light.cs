@@ -66,7 +66,7 @@ namespace NeonSyndicate
             if (_glowMat != null)
             {
                 if (_glowMat.HasProperty("_DstBlend")) _glowMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                if (_glowMat.HasProperty("_EyeShare")) _glowMat.SetFloat("_EyeShare", 0.7f);
+                if (_glowMat.HasProperty("_EyeShare")) _glowMat.SetFloat("_EyeShare", 1f);
             }
             _hoopMat = _far ? Lit("Cage hoop", _done ? Calm : Storm, 1.6f) : _surface[3];
             MakeSkyMeshes();

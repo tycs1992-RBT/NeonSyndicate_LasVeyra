@@ -17,7 +17,7 @@ namespace NeonSyndicate
         private void HeatUp()
         {
             if (!LookMats.On) return;
-            _sparks.GetComponent<ParticleSystemRenderer>().sharedMaterial = Mats.Additive("Look spark", new Color(4.2f, 2.9f, 1.6f, 1f), Tex.SoftDot());
+            _sparks.GetComponent<ParticleSystemRenderer>().sharedMaterial = SparkMat();
             // Thin streaks: a wide spark reads as a paper oval.
             _sparks.GetComponent<ParticleSystemRenderer>().lengthScale = 2.6f;
             _thinSparks = true;
@@ -41,6 +41,14 @@ namespace NeonSyndicate
                 l.intensity = 1.1f;
                 l.color = new Color(1f, 0.70f, 0.38f);
             }
+        }
+
+        /// <summary>The light of sparks. It goes down as the eye opens: at night a few sparks from a brass plate burned the picture white.</summary>
+        private static Material SparkMat()
+        {
+            Material m = BattleFx.LightMat("Look spark", new Color(3.0f, 2.4f, 1.8f, 1f), Tex.SoftDot());
+            if (m != null && m.HasProperty("_EyeShare")) m.SetFloat("_EyeShare", 1f);
+            return m;
         }
 
         /// <summary>A light flash lights what is around it, it never bleaches it: strong ones are brought down.</summary>

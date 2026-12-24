@@ -22,6 +22,9 @@ namespace NeonSyndicate
 
         private static readonly int[] _rightInARow = new int[PlaceSynth.Places];
         private static readonly float[] _warnedAt = new float[PlaceSynth.Places];
+        /// <summary>When a place last played each beat: the system of the places and the place itself both tell some of them.</summary>
+        private static readonly float[,] _beatAt = new float[PlaceSynth.Places, StormWarns + 1];
+        private const float SameBeat = 0.35f;
 
         /// <summary>Forgets everything (clips and voices went with the scene). Call from the hub in GameExtras.ResetStatics.</summary>
         public static void ResetStatics()
@@ -33,6 +36,7 @@ namespace NeonSyndicate
             {
                 _rightInARow[i] = 0;
                 _warnedAt[i] = -100f;
+                for (int k = 0; k <= StormWarns; k++) _beatAt[i, k] = -100f;
             }
         }
 
@@ -65,6 +69,12 @@ namespace NeonSyndicate
         {
             int p = Place(id);
             if (beat < 0 || beat > StormWarns) return;
+            if (beat != StormWarns)
+            {
+                float since = Time.unscaledTime - _beatAt[p, beat];
+                if (since >= 0f && since < SameBeat) return;
+                _beatAt[p, beat] = Time.unscaledTime;
+            }
             PlaceClip c = PlaceClip.StormTakes + beat;
             switch (beat)
             {

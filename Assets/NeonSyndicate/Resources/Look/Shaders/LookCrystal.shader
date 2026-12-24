@@ -26,6 +26,8 @@ Shader "NeonSyndicate/Look Crystal"
         [HDR] _ArcColor("Lightning", Color) = (2.2,5.2,6.4,1)
         _Heart("Heart: height, radius, glowing cracks, breathing", Vector) = (0.25,0.30,0,0)
         _Kit("Blender part (baked shade, edges, root at 0 and tip at 1)", Float) = 0
+        // 1: its own light looks as strong at night as by day (lamps of a place), 0.45: it wins a little when the eye opens.
+        _EyeOwn("How much its own light follows the eye", Range(0,1)) = 0.45
         // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
         [HideInInspector] _MetallicGlossMap("Packed map of older materials", 2D) = "white" {}
         [HideInInspector] _DetailAlbedoMap("Detail of older materials", 2D) = "grey" {}
@@ -38,7 +40,7 @@ Shader "NeonSyndicate/Look Crystal"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart, _NightLook;
-    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue, _Deep;
+    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue, _Deep, _EyeOwn;
     CBUFFER_END
     // Lightning is drawn in three sets (.1 .3 .5 in the spare vertex channel); each flashes up for a moment, the others fold away.
     #define LOOK_ARC 1
@@ -237,7 +239,7 @@ Shader "NeonSyndicate/Look Crystal"
                 }
                 s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;
                 // At night the eye opens: a crystal keeps its facets and its colour instead of burning out flat.
-                s.emission *= LookEyeDim(0.45);
+                s.emission *= LookEyeDim(_EyeOwn);
                 LookWear w;
                 w.macro = 0.18; w.grime = kit ? 0.30 : 0.18; w.moss = 0.12; w.dust = 0.40; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
                 // After dark a kit crystal sheds most of its dust, soot and green: lit by the opened night eye those read as

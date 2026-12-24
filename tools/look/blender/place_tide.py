@@ -272,6 +272,8 @@ def pit_part(p):
         slabs(p, x0, x1, -5.7, .12, .07, lambda x, z: True, 'basalt', depth=1.3, length=(1.2, 2.))
         p.add([(x0, .05, .14), (x1, .05, .14), (x1, -.9, .14), (x0, -.9, .14)], [(0, 1, 2, 3)], 'basalt', False, out=(0., 0., -9.))
     for s in (-1, 1): p.block(min(s * 2., s * 2.5), max(s * 2., s * 2.5), SLABY - .5, .12, -5.2, .05, 'basalt', cell=2.6, r=.05, faces='xXyYZ', chip=.6)
+    # the pit wall is cut away in whole facets round the notch: a dark wall behind it closes what is left beside the jetty
+    for s in (-1, 1): p.block(min(s * 2.35, s * 5.4), max(s * 2.35, s * 5.4), -9.5, -.02, -.75, -.22, 'basalt', cell=2.6, r=.05, faces='Y', chip=.4)
     K.lantern(p, -2.25, .1, -5.6, 'basalt')
     # the wall of the pit: fluted basalt, cut away where the drum of the wheel room stands in it
     cut = {'in': lambda q: in_drum(q[0], q[2], 14.6) or (abs(q[0]) < 2. and q[2] < 1. and q[1] > SLABY - 1.2), 'w': lambda P: np.ones(len(P))}
