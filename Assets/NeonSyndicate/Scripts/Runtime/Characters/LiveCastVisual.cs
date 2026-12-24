@@ -220,7 +220,7 @@ namespace NeonSyndicate
             }
             if (_rig.Body != _body) Retarget();
             if (_complete && !review && !KeepSkinWeights()) return;
-            ApplyPresentation(LiveCastRules.Present(review || LiveCastNotice.CompareLegacy, _body != null && _body.enabled, _body != null ? _body.shadowCastingMode : ShadowCastingMode.On));
+            ApplyPresentation(LiveCastRules.Present(review || LiveCastNotice.CompareLegacy, _body != null && _body.enabled, OwnerShadows()));
             if (!_appliedShow || (GameTime.Paused && !_needPose)) return;
             // The bones rest this frame: this body hangs on the same person and moves along by itself.
             if (!_needPose && _owner.Anim != null && _owner.Anim.RestFrame == Time.frameCount) return;
@@ -244,6 +244,8 @@ namespace NeonSyndicate
         private void Retarget()
         {
             _body = _rig.Body;
+            _standIn = false;
+            _applied = false;
             _bodyForcedPrior = _body != null && _body.forceRenderingOff;
             if (_hidingBody && _body != null) _body.forceRenderingOff = true;
             _sentGlow = -1f;
@@ -260,13 +262,14 @@ namespace NeonSyndicate
                 _hidingBody = look.HideBody;
                 _needPose = true;
             }
+            KeepStandIn(look);
             if (_applied && look.ShowVisual == _appliedShow && look.Shadows == _appliedShadows) return;
             for (int i = 0; i < _renderers.Length; i++)
             {
                 Renderer r = _renderers[i];
                 if (r == null) continue;
                 r.enabled = look.ShowVisual && (_partShown == null || _partShown[i]);
-                r.shadowCastingMode = look.Shadows;
+                r.shadowCastingMode = _standIn ? ShadowCastingMode.Off : look.Shadows;
             }
             if (look.ShowVisual && !_appliedShow) _needPose = true;
             _applied = true;
@@ -368,6 +371,7 @@ namespace NeonSyndicate
         /// <summary>Restores the procedural body, the costume layers and the animation cadence, and removes the visual.</summary>
         private void Teardown()
         {
+            if (_standIn) StepBack();
             if (_hidingBody)
             {
                 SetBodyForced(false);

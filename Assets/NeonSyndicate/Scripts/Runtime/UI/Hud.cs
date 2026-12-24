@@ -215,6 +215,13 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ update
 
+        /// <summary>Nothing in this game uses the automatic page layout, so the extra layout round of every page is skipped.</summary>
+        private void Start()
+        {
+            foreach (MonoBehaviour m in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (m != null && m.useGUILayout && m.GetType().Namespace == "NeonSyndicate") m.useGUILayout = false;
+        }
+
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;

@@ -301,11 +301,14 @@ namespace NeonSyndicate.EditorTools
 
         /// <summary>
         /// Close to NeonPost's ambient occlusion: about half a metre of reach, applied to direct light as strongly as
-        /// NeonPost's composite applies it (0.85), fading out where NeonPost stops (180 m), at half resolution.
+        /// NeonPost's composite applies it (0.85), fading out where NeonPost stops (180 m), at half resolution. It is read
+        /// from the finished depth after the solid world is drawn, so the world is not drawn once more just for it.
         /// </summary>
         private static void ConfigureAmbientOcclusion(SerializedObject so)
         {
-            SetFloat(so, "m_Settings.Intensity", 2.2f);
+            SetFloat(so, "m_Settings.Intensity", 0.9f);
+            SetBool(so, "m_Settings.AfterOpaque", true);
+            SetInt(so, "m_Settings.Source", 0);
             SetFloat(so, "m_Settings.Radius", 0.55f);
             SetFloat(so, "m_Settings.DirectLightingStrength", 0.30f);
             SetFloat(so, "m_Settings.Falloff", 180f);

@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>The four weapons that grow out of Malik's bracer, in the order he earns them.</summary>
+    /// <summary>
+    /// The forms of Malik's two crystal gauntlets. The first four come with the story, in the order he earns them; the others
+    /// are won at the Proving Ring, from bosses and captains and at the Forge. The family is the number modulo four.
+    /// </summary>
     public enum ArmKind
     {
         /// <summary>A long burning blade.</summary>
@@ -12,7 +15,23 @@ namespace NeonSyndicate
         /// <summary>A huge heavy fist.</summary>
         Void = 2,
         /// <summary>A curved shield of clear ice.</summary>
-        Glass = 3
+        Glass = 3,
+        /// <summary>Three burning claws on the hand.</summary>
+        EmberClaws = 4,
+        /// <summary>A long chain of charged prisms.</summary>
+        StormWhip = 5,
+        /// <summary>A great curved blade of black crystal.</summary>
+        VoidScythe = 6,
+        /// <summary>A bow of ice whose string is light.</summary>
+        GlassBow = 7,
+        /// <summary>A huge hammer of burning rock.</summary>
+        EmberMaul = 8,
+        /// <summary>A long spear that comes back when thrown.</summary>
+        StormSpear = 9,
+        /// <summary>An anchor hook on a chain.</summary>
+        VoidHook = 10,
+        /// <summary>Two folding fans of mirror glass.</summary>
+        GlassFans = 11
     }
 
     /// <summary>One slash of the Ember blade: the swing, its timing (parts of the whole), its reach and what it does.</summary>

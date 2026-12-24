@@ -226,7 +226,7 @@ namespace NeonSyndicate
             // Rooms far above the street and the halls below it have no streets to draw.
             if (eye.y > 900f || eye.y < -60f) return;
             float now = Time.unscaledTime;
-            if (_dirty || now >= _next || (eye - _eye).sqrMagnitude > 0.36f || Vector3.Dot(look, _look) < 0.9994f || Mathf.Abs(cam.fieldOfView - _fov) > 0.5f)
+            if (_dirty || now >= _next || (eye - _eye).sqrMagnitude > 0.36f || Vector3.Dot(look, _look) < 0.9978f || Mathf.Abs(cam.fieldOfView - _fov) > 0.5f)
             {
                 _eye = eye;
                 _look = look;
@@ -234,7 +234,7 @@ namespace NeonSyndicate
                 _next = now + 0.5f;
                 _dirty = false;
                 _shadow = Mathf.Min(QualitySettings.shadowDistance, SkyMath.ShadowDistance(Settings.Graphics));
-                Matrix4x4 p = Matrix4x4.Perspective(Mathf.Min(150f, cam.fieldOfView + 7f), cam.aspect, cam.nearClipPlane, cam.farClipPlane);
+                Matrix4x4 p = Matrix4x4.Perspective(Mathf.Min(150f, cam.fieldOfView + 13f), cam.aspect, cam.nearClipPlane, cam.farClipPlane);
                 GeometryUtility.CalculateFrustumPlanes(p * cam.worldToCameraMatrix, _planes);
                 Sort(eye);
             }

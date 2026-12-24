@@ -76,6 +76,7 @@ namespace NeonSyndicate
         public RenderTexture Texture { get; private set; }
         public float Zoom { get; private set; }
         private Camera _cam;
+        private bool _drawnOnce;
         private GameObject _plane;
         private LineRenderer _route;
         private int _routeVersion = -1;
@@ -180,6 +181,9 @@ namespace NeonSyndicate
         private void LateUpdate()
         {
             if (_cam == null || Game.Player == null || Game.Cam == null) return;
+            // The map picture stays in its texture: drawing it every second frame looks the same and frees the frame between.
+            _cam.enabled = (Time.frameCount & 1) == 0 || !_drawnOnce;
+            _drawnOnce = true;
             Vector3 p = Game.PlayerPosition;
             float speed = Game.Player.InVehicle ? Game.Player.CurrentVehicle.Speed : 0f;
             bool bigMap = Game.Hud != null && Game.Hud.MinimapExpanded;

@@ -329,8 +329,17 @@ namespace NeonSyndicate
                     outfit.Skins[pair.Key] = skin;
                 }
                 if (skin != null) pair.Value.sharedMesh = skin;
+                // Eyes and brows that moved to the new head leave an empty piece behind: it is not drawn in any pass.
+                pair.Value.forceRenderingOff = Empty(pair.Value.sharedMesh);
             }
             worn.Wear(outfit);
+        }
+
+        private static bool Empty(Mesh m)
+        {
+            if (m == null) return true;
+            for (int i = 0; i < m.subMeshCount; i++) if (m.GetIndexCount(i) > 0) return false;
+            return true;
         }
 
         private static bool Same(Transform[] bones, string[] names)

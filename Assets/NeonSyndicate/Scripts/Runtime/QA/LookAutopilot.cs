@@ -19,7 +19,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed class LookAutopilot : MonoBehaviour
     {
-        private enum Kind { Walk, Fight, Drive, Beasts }
+        private enum Kind { Walk, Fight, Drive, Beasts, Ten }
 
         private struct Leg
         {
@@ -36,7 +36,8 @@ namespace NeonSyndicate
             new Leg("driving", -156.6f, 0.3f, -405f, 171.5f, Kind.Drive), new Leg("archive", -6f, 0.4f, 100f, 0f, Kind.Walk),
             new Leg("strip", 372f, 0.3f, -280f, 0.2f, Kind.Walk), new Leg("waterside", -200f, -5.2f, -560f, 90f, Kind.Walk),
             new Leg("beasts", 6f, 0.3f, 14f, 353.5f, Kind.Beasts), new Leg("badlands", -1123.7f, 0.3f, -71.5f, 301f, Kind.Walk),
-            new Leg("keep", -899f, 0.3f, -1064.5f, 191.7f, Kind.Walk), new Leg("snow", -350f, 0.3f, 1150f, 135f, Kind.Walk)
+            new Leg("keep", -899f, 0.3f, -1064.5f, 191.7f, Kind.Walk), new Leg("snow", -350f, 0.3f, 1150f, 135f, Kind.Walk),
+            new Leg("fight_ten", 2f, 0.3f, 20f, 350.5f, Kind.Ten)
         };
 
         private static readonly float[] Hours = { 10f, 13f, 16.5f, 19.3f, 22f, 8f, 11f };
@@ -44,11 +45,12 @@ namespace NeonSyndicate
         private float _minutes;
         private int _quality, _slot = -1, _bank = 10;
         private string _folder;
+        private static string _only = "";
         private Vector2 _move, _turn;
         private bool _aim, _run, _jump, _measure;
         private float _fire;
         private readonly List<float> _frames = new List<float>(4096), _all = new List<float>(65536);
-        private readonly StringBuilder _rows = new StringBuilder("leg,place,hour,weather,seconds,frames,avg_ms,p95_ms,p99_ms,worst_ms\n");
+        private readonly StringBuilder _rows = new StringBuilder("leg,place,hour,weather,seconds,frames,avg_ms,p95_ms,p99_ms,worst_ms,main_ms,draw_ms,gpu_ms\n");
         private readonly Dictionary<string, int> _errors = new Dictionary<string, int>();
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private Vehicle _car;
@@ -75,6 +77,7 @@ namespace NeonSyndicate
                 else if (a[i] == "-lookQuality") { if (!int.TryParse(a[i + 1], out quality)) quality = -1; }
                 else if (a[i] == "-lookOut") folder = a[i + 1];
                 else if (a[i] == "-lookLoad") load = a[i + 1];
+                else if (a[i] == "-lookOnly") _only = a[i + 1];
             }
             if (minutes > 0f) Begin(minutes, folder, quality, load);
         }
@@ -121,10 +124,25 @@ namespace NeonSyndicate
             _errors[key] = n + 1;
         }
 
+        private readonly FrameTiming[] _timing = new FrameTiming[1];
+        private double _main, _render, _gpu;
+        private int _timed;
+
         private void Update()
         {
             LookShots.HoldAutosave(true);
             if (_measure) _frames.Add(Time.unscaledDeltaTime * 1000f);
+            if (_measure)
+            {
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, _timing) == 1)
+                {
+                    _main += _timing[0].cpuMainThreadFrameTime;
+                    _render += _timing[0].cpuRenderThreadFrameTime;
+                    _gpu += _timing[0].gpuFrameTime;
+                    _timed++;
+                }
+            }
             // The game's own story cards wait for a key that nobody presses here, and the world stands still behind them.
             if (Game.State != GameState.Title && Game.Menus != null && Game.Menus.IsOpen) Game.Menus.Close();
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
@@ -166,11 +184,15 @@ namespace NeonSyndicate
             if (Game.Player.Health != null) Game.Player.Health.Invulnerable = true;
             if (Game.Player.Weapons != null) Game.Player.Weapons.Inventory.Give(WeaponId.ArcCarbine, 600);
             float end = Time.realtimeSinceStartup + _minutes * 60f;
-            for (int leg = 0; Time.realtimeSinceStartup < end; leg++)
+            for (int leg = 0, played = 0; Time.realtimeSinceStartup < end && leg < 400; leg++)
             {
+                Leg next = Round[leg % Round.Length];
+                // "-lookOnly fight,fight_ten" plays just those places, at the same hours each time.
+                if (!string.IsNullOrEmpty(_only) && Array.IndexOf(_only.Split(','), next.Name) < 0) continue;
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
-                yield return Play(Round[leg % Round.Length], leg);
+                yield return Play(next, string.IsNullOrEmpty(_only) ? leg : played);
+                played++;
             }
             Finish("done");
         }
@@ -199,7 +221,7 @@ namespace NeonSyndicate
                 if (Time.realtimeSinceStartup - stuckAt > 2f)
                 {
                     Vector3 now = Game.Player.transform.position;
-                    if (leg.Do != Kind.Fight && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
+                    if (leg.Do != Kind.Fight && leg.Do != Kind.Ten && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
                     last = now;
                     stuckAt = Time.realtimeSinceStartup;
                 }
@@ -213,6 +235,7 @@ namespace NeonSyndicate
                         _turn = Vector2.zero;
                         break;
                     case Kind.Fight:
+                    case Kind.Ten:
                     case Kind.Beasts:
                         Fight(t);
                         break;
@@ -264,6 +287,21 @@ namespace NeonSyndicate
                     if (n != null) _spawned.Add(n.gameObject);
                 }
             }
+            else if (leg.Do == Kind.Ten)
+            {
+                // The largest fight the game promises to keep smooth: ten crew fighters, with the pet beside the player.
+                for (int i = 0; i < 10; i++)
+                {
+                    Vector3 p = GameRoot.FindGround(o + f * (7f + i % 3 * 3f) + r * ((i - 4.5f) * 1.8f) + Vector3.up);
+                    NpcController n = NpcController.Spawn(p + Vector3.up * 0.05f, leg.Yaw + 180f, NpcRole.Gang, Appearance.Random(rnd), i % 8);
+                    if (n == null) continue;
+                    n.Hostile = true;
+                    n.HostileUntil = Time.time + 120f;
+                    n.Target = Game.Player;
+                    n.Health.Invulnerable = true;
+                    _spawned.Add(n.gameObject);
+                }
+            }
             else if (leg.Do == Kind.Beasts && Game.Creatures != null)
             {
                 string[] ids = { "neon_jackal", "shard_golem", "crystal_basilisk" };
@@ -274,7 +312,7 @@ namespace NeonSyndicate
                     if (c != null) _spawned.Add(c.gameObject);
                 }
             }
-            if (leg.Do == Kind.Fight || leg.Do == Kind.Beasts) Game.Player.Weapons.Inventory.Select(WeaponId.ArcCarbine);
+            if (leg.Do == Kind.Fight || leg.Do == Kind.Beasts || leg.Do == Kind.Ten) Game.Player.Weapons.Inventory.Select(WeaponId.ArcCarbine);
         }
 
         /// <summary>Turns the camera to the nearest one that still stands, shoots in bursts and steps from side to side.</summary>
@@ -336,9 +374,13 @@ namespace NeonSyndicate
         {
             _all.AddRange(_frames);
             _rows.Append(number + "," + place + "," + hour.ToString("0.0", CultureInfo.InvariantCulture) + "," + (rain ? "rain" : "clear") + ","
-                + seconds.ToString("0", CultureInfo.InvariantCulture) + "," + Numbers(_frames) + "\n");
+                + seconds.ToString("0", CultureInfo.InvariantCulture) + "," + Numbers(_frames) + "," + Each(_main) + "," + Each(_render) + "," + Each(_gpu) + "\n");
+            _main = _render = _gpu = 0;
+            _timed = 0;
             Write("running");
         }
+
+        private string Each(double sum) { return _timed == 0 ? "-" : (sum / _timed).ToString("0.0", CultureInfo.InvariantCulture); }
 
         private void Write(string how)
         {

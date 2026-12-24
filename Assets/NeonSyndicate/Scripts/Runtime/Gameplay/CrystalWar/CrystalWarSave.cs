@@ -38,6 +38,8 @@ namespace NeonSyndicate
         /// <summary>Counts the seeded occasions so far (keeps the random streams unique across a playthrough).</summary>
         public int Serial;
         /** <summary>The Resonator's core level, 1 to 5 (ResonatorRules says how many sockets that opens).</summary> */ public int CoreLevel = 1;
+        /// <summary>Run 3: the two gauntlets, their forms and mastery, quick powers, facets, pet experience and trials.</summary>
+        public BattleSave Battle = new BattleSave();
     }
 
     /// <summary>One keep's lasting state. Clocks are absolute in-game hours; -1 means not set.</summary>

@@ -19,7 +19,7 @@ namespace NeonSyndicate.Tests
             "Version:Int32", "Keeps:List<CrystalWarKeepSave>", "StrainsOwned:List<String>", "Sockets:List<String>",
             "HearthLevels:Int32[]", "HearthOffline:Boolean", "NightsWon:Int32", "NightsLost:Int32", "LastNightDay:Int32", "NightChest:Int32",
             "HearthGuard:Int32", "LastReportDay:Int32", "LastSkirmishDay:Int32", "LastSurgeDay:Int32",
-            "PendingEchoes:List<String>", "Serial:Int32", "CoreLevel:Int32"
+            "PendingEchoes:List<String>", "Serial:Int32", "CoreLevel:Int32", "Battle:BattleSave"
         };
 
         private static readonly string[] KeepFields =
@@ -28,9 +28,17 @@ namespace NeonSyndicate.Tests
             "AttackAt:Single", "Announced:Boolean", "Attacks:Int32", "AftershockUntil:Single", "ShatteredAt:Single", "TributeDays:Single"
         };
 
+        private static readonly string[] BattleFields =
+        {
+            "Version:Int32", "Main:Int32", "Off:Int32", "Forms:Int32", "FormUse:Int32[]", "Quick:Int32[]", "Facet:Int32[]", "FacetOpen:Int32[]",
+            "PowerUse:Int32[]", "PetXp:Int32[]", "HeartXp:Int32[]", "Trials:Int32", "Taught:Int32", "Once:Int32", "TrialBest:Single[]",
+            "Fusions:Int32", "Answers:Int32[]"
+        };
+
         [Test]
         public void TheWarBlockOnlyEverGrows()
         {
+            Check(typeof(BattleSave), BattleFields);
             Check(typeof(CrystalWarSave), WarFields);
             Check(typeof(CrystalWarKeepSave), KeepFields);
         }
