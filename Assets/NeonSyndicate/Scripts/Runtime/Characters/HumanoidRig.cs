@@ -96,7 +96,7 @@ namespace NeonSyndicate
             mesh.SetUVs(0, d.Palette);
             mesh.SetUVs(1, d.Detail);
             mesh.SetTangents(d.Tangents);
-            mesh.boneWeights = d.Weights.ToArray();
+            mesh.boneWeights = Held(d.Weights, Bones.Length);
             mesh.SetTriangles(d.Triangles, 0);
             }
             mesh = OwnedMeshes.Track(gameObject, mesh);
@@ -125,6 +125,27 @@ namespace NeonSyndicate
             CacheFace04L(mesh);
             _sentFlash = -1f;
             _sentGlow = -1f;
+        }
+
+        /// <summary>The weights of a body for a skeleton that may have no finger bones: what hung on a finger hangs on its hand.</summary>
+        public static BoneWeight[] Held(System.Collections.Generic.List<BoneWeight> from, int bones)
+        {
+            BoneWeight[] w = from.ToArray();
+            if (bones >= RigLayout.BoneCount) return w;
+            for (int i = 0; i < w.Length; i++)
+            {
+                w[i].boneIndex0 = HeldBy(w[i].boneIndex0, bones);
+                w[i].boneIndex1 = HeldBy(w[i].boneIndex1, bones);
+                w[i].boneIndex2 = HeldBy(w[i].boneIndex2, bones);
+                w[i].boneIndex3 = HeldBy(w[i].boneIndex3, bones);
+            }
+            return w;
+        }
+
+        private static int HeldBy(int bone, int bones)
+        {
+            while (bone >= bones) bone = RigLayout.Parent[bone];
+            return bone;
         }
 
         /// <summary>Rebuilds the body mesh with a new appearance (clothing store, gear). Bones and pose are kept.</summary>

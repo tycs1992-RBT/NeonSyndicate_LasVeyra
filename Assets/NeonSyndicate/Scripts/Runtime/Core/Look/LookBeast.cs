@@ -68,7 +68,24 @@ namespace NeonSyndicate
             if (kind == HumanoidCreature.None) return null;
             Vector3[] at = new Vector3[RigLayout.BodyBoneCount];
             for (int i = 0; i < at.Length; i++) at[i] = layout.Local[i] + (RigLayout.Parent[i] < 0 ? Vector3.zero : at[RigLayout.Parent[i]]);
-            return Build(kind.ToString(), RigLayout.Names, at, null, false);
+            return Build(kind.ToString(), BodyNames, at, null, false);
+        }
+
+        /// <summary>The bones a person-shaped creature has: the body alone, its hands have no finger bones.</summary>
+        private static readonly string[] BodyNames = Body();
+
+        private static string[] Body()
+        {
+            string[] names = new string[RigLayout.BodyBoneCount];
+            Array.Copy(RigLayout.Names, names, names.Length);
+            return names;
+        }
+
+        /// <summary>True when there is a sculpted body for this kind and it belongs to the skeleton the game gives it (for the tests).</summary>
+        public static bool Fits(HumanoidCreature kind)
+        {
+            Beast b = Load(kind.ToString());
+            return b != null && Match(kind.ToString(), b.Names, BodyNames) != null;
         }
 
         /// <summary>The small dragon keeps its pearl and cyan colours but gets the shared creature surface.</summary>

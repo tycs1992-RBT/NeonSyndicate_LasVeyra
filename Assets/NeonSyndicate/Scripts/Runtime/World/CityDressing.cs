@@ -879,7 +879,9 @@ namespace NeonSyndicate
                     float a = i / 6f * Mathf.PI * 2f;
                     Vector3 p = manor.Position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 18f;
                     // The look: real crystal growing out of the ground, solid to the touch, in place of the plain glowing cone.
-                    if (LookBuild.Crystal(i % 2 == 0 ? "solo_6" : "solo_7", i % 3 == 2 ? "veil" : "teal", p, 4f + (i % 3), i * 40f)) { AddBoxCollider(p + Vector3.up * 1.5f, new Vector3(0.8f, 3f, 0.8f), Quaternion.Euler(0f, i * 40f, 0f)); continue; }
+                    float tall = 4f + (i % 3);
+                    // Slim, so that nobody and nothing gets lost behind them: the manor is an arena too.
+                    if (LookField.Add(i % 2 == 0 ? "solo_6" : "solo_7", i % 3 == 2 ? "veil" : "teal", LookStandIn.Frame(p - Vector3.up * (tall * 0.04f), i * 40f, new Vector3(1.9f, tall, 1.9f)), null)) { AddBoxCollider(p + Vector3.up * 1.5f, new Vector3(1.5f, 3f, 1.5f), Quaternion.Euler(0f, i * 40f, 0f)); continue; }
                     Get(p, crystal, 1f).Cylinder(0, p, 0.6f, 0.05f, 4f + (i % 3), 5, Quaternion.Euler(8f * (i % 2), i * 40f, 0f), false);
                 }
                 // The ruins need no name floating in the air: the map and the place line name them.
