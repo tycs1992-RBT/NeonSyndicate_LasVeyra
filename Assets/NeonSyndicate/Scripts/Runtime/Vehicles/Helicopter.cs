@@ -65,6 +65,8 @@ namespace NeonSyndicate
             tail.transform.localPosition = new Vector3(0.15f, 2.05f, -4.4f);
             tail.transform.localScale = new Vector3(0.04f, 1.6f, 0.15f);
             _tailRotor = tail.transform;
+            // Look Revamp: carved pieces on the same turning rotors.
+            LookService.Air(body, rotor, tail);
             BoxCollider col = gameObject.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, 1.4f, -0.5f);
             col.size = new Vector3(2f, 2f, 6f);

@@ -130,9 +130,9 @@ namespace NeonSyndicate
             Vector3 reportAt;
             if (!TerritoryGround(e.Pos + Vector3.back * 3.5f, e.Pos, out reportAt)) reportAt = points[0];
             TerritoryProp(e, "sigil", "crystal", reportAt, 0);
-            Interactable terminal = e.AddInteract(reportAt, "Press E to record completed fieldwork", () => report = true, false);
+            Interactable terminal = e.AddInteract(reportAt, "Press E to hand in your work", () => report = true, false);
             terminal.Condition = () => !e.Done;
-            while (!report && !e.Done) { if (e.StatusDue()) e.Status = "Return to the activity terminal and record your work"; yield return null; }
+            while (!report && !e.Done) { if (e.StatusDue()) e.Status = "Go back to the terminal and hand in your work"; yield return null; }
             if (t.Activity == "Observe" && (observed == null || observed.IsDead || observed.Health.Health < initialHealth)) e.Fail("The observed creature was harmed before the notes were recorded.");
             if (t.Activity == "Aid" && (patient == null || patient.IsDead || patient.Health.Health < initialHealth)) e.Fail("The courier was harmed before treatment was recorded.");
             if (!e.Done) e.Succeed(t.Reward, 1f, null);
@@ -149,7 +149,7 @@ namespace NeonSyndicate
             { e.Miss("The encounter court does not have enough safe positions."); yield break; }
             for (float warning = 3f; warning > 0f; warning -= Time.deltaTime)
             {
-                if (e.StatusDue()) e.Status = "Accepted challenge: " + count + " threats, no reinforcements   " + Mathf.CeilToInt(warning) + " s";
+                if (e.StatusDue()) e.Status = "Get ready: " + count + " attackers   " + Mathf.CeilToInt(warning) + " s";
                 yield return null;
             }
             List<TerritoryThreat> foes = new List<TerritoryThreat>();
@@ -177,7 +177,7 @@ namespace NeonSyndicate
                 {
                     int node = i;
                     TerritoryProp(e, "crystal_cluster", "crystal", nodes[i], 3);
-                    Interactable stabilizer = e.AddInteract(nodes[i], "Press E to stabilize this fracture conduit", () =>
+                    Interactable stabilizer = e.AddInteract(nodes[i], "Press E to seal this crack", () =>
                     { if (!work.Collected[node]) { work.Active = node; work.Channel = 0f; } }, false);
                     stabilizer.Condition = () => !e.Done && !work.Collected[node];
                 }
@@ -225,7 +225,7 @@ namespace NeonSyndicate
                         }
                     }
                     if (work.Done >= nodes.Count && alive == 0) break;
-                    if (e.StatusDue()) e.Status = "Seal conduits and repel the finite threats   " + work.Done + "/" + nodes.Count + " sealed   " + alive + " threats   " + Mathf.FloorToInt(work.Channel) + "/" + t.Seconds + " s";
+                    if (e.StatusDue()) e.Status = "Seal the cracks and drive the attackers off   " + work.Done + "/" + nodes.Count + " sealed   " + alive + " attackers   " + Mathf.FloorToInt(work.Channel) + "/" + t.Seconds + " s";
                 }
                 health = nowHealth;
                 yield return null;
@@ -234,9 +234,9 @@ namespace NeonSyndicate
             Vector3 reportAt;
             if (!TerritoryGround(e.Pos + Vector3.back * 3.5f, e.Pos, out reportAt)) reportAt = nodes[0];
             TerritoryProp(e, "sigil", "crystal", reportAt, 0);
-            Interactable report = e.AddInteract(reportAt, "Press E to confirm the secured territory activity", () => recorded = true, false);
+            Interactable report = e.AddInteract(reportAt, "Press E to finish at the terminal", () => recorded = true, false);
             report.Condition = () => !e.Done;
-            while (!recorded && !e.Done) { if (e.StatusDue()) e.Status = "Confirm the secured activity at the terminal"; yield return null; }
+            while (!recorded && !e.Done) { if (e.StatusDue()) e.Status = "Go to the terminal to finish"; yield return null; }
             if (!e.Done) e.Succeed(t.Reward, 1f, null);
         }
 

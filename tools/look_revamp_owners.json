@@ -506,6 +506,17 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.Givers.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.Ui.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Fused bikes, police lights and helicopter in Blender; last fixes of the run",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalOfferUi.Board.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/MaterialStore.Fieldwork04M.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestSteps.UnderheartFight.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Fusion/FusionArt.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Fusion/FusionFormView.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Helicopter.cs"
+   ]
   }
  ],
  "new_in": [

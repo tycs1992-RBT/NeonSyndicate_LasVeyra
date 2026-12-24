@@ -269,10 +269,23 @@ namespace NeonSyndicate
                 TickPauseInput();
                 TickMapCursor();
             }
-            bool back = Pad.Down(PadButton.East) && _screen != MenuScreen.Choice;
+            bool back = Pad.Down(PadButton.East);
+            if (back && _screen == MenuScreen.Choice)
+            {
+                int no = ChoiceBack.Answer(_choiceOptions);
+                if (no < 0) return;
+                Pad.Consume(PadButton.East);
+                AnswerChoice(no);
+                return;
+            }
             if (esc || back || (_screen == MenuScreen.Pause && _mapOnly && map) || (_screen == MenuScreen.Debug && GInput.Down(Keys.Debug)) || (_screen == MenuScreen.Pause && _tab == Tab.Gear && _page == null && Act.Gear))
             {
-                if (_screen == MenuScreen.Choice) return;
+                if (_screen == MenuScreen.Choice)
+                {
+                    // Esc means no: it presses the answer that turns the offer down, and does nothing on a question without one.
+                    AnswerChoice(ChoiceBack.Answer(_choiceOptions));
+                    return;
+                }
                 if (_screen == MenuScreen.Slots && _spinTime > 0f) return;
                 // The release of B must not become a dodge once gameplay has the pad again.
                 if (back) Pad.Consume(PadButton.East);

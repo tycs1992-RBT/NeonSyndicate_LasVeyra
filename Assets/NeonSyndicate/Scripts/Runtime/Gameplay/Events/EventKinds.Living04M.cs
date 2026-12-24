@@ -52,19 +52,20 @@ namespace NeonSyndicate
                 e.CleanupHooks.Add(formation.Close);
             }
             Vector3 court;
-            if(!CitySafeGround04F(e.Pos+Vector3.back*7,e.Pos,out court)){e.Miss("No safe observer approach.");yield break;}
-            Interactable challenge=e.AddInteract(court,"Press E to record and challenge the finite crystal muster",()=>accepted=true,false);
+            if(!CitySafeGround04F(e.Pos+Vector3.back*7,e.Pos,out court)){e.Miss("There is no room for this here.");yield break;}
+            Interactable challenge=e.AddInteract(court,"Press E to challenge the crystal pack",()=>accepted=true,false);
             // Once it is recorded the prompt goes; who attacked first can still record it during the fight.
             challenge.Condition=()=>!e.PlayerAccepted;
             float until=e.Age+Mathf.Min(180f,e.T.Duration);
             while(!accepted && !contributed && e.Age<until && !e.Done)
             {
-                if(e.StatusDue())e.Status="Crystal muster: use E to record the paid challenge, observe safely, or leave. No reinforcements.";
+                if(e.StatusDue())e.Status="A crystal pack gathers. Press E at the mark or strike first, watch, or walk on";
                 yield return null;
             }
             if(e.Done)yield break;
-            if(!accepted && !contributed){e.Miss("The unchallenged muster moved on.");yield break;}
-            accepted=true;
+            if(!accepted && !contributed){e.Miss("The pack moved on.");yield break;}
+            // Striking first counts like the word at the mark: who breaks the pack is paid.
+            accepted=true;e.PlayerAccepted=true;
             float rally=e.Age,started=Time.time;bool disrupted=false;
             e.AddProp("Totem",e.Pos,e.Yaw,new Color(.5f,.75f,1f));
             CharacterBase leader=pack[0];
@@ -113,14 +114,14 @@ namespace NeonSyndicate
                 foreach(CharacterBase member in pack){if(member!=null && member.IsDead)confirmed++;else alive++;}
                 if(confirmed==count)
                 {
-                    if(contributed && e.PlayerAccepted)e.Succeed(e.T.Reward,1f,"The muster is broken. Your contribution was recorded.");
-                    else e.Miss("The muster fell without a recorded challenge and contribution. No contract payment was claimed.");
+                    if(contributed && e.PlayerAccepted)e.Succeed(e.T.Reward,1f,"The pack is broken. Well fought.");
+                    else e.Miss("The pack fell without your help, so there is no pay.");
                     yield break;
                 }
-                if(Game.Player==null || Game.Player.IsDead || e.Age>=battleEnd){e.Fail("The muster withdrew; its finite challenge ended.");yield break;}
+                if(Game.Player==null || Game.Player.IsDead || e.Age>=battleEnd){e.Fail("The pack got away.");yield break;}
                 away=e.DistToPlayer>65f?away+Time.deltaTime:0f;
-                if(away>=5f){e.Miss("You retreated. The muster dispersed.");yield break;}
-                if(e.StatusDue())e.Status="Break the crystal muster: "+alive+" remain. Retreat beyond 65m to withdraw.";
+                if(away>=5f){e.Miss("You walked away. The pack broke up.");yield break;}
+                if(e.StatusDue())e.Status="Break the crystal pack   "+alive+" left";
                 yield return null;
             }
         }

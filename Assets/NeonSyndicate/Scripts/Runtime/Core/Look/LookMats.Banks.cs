@@ -211,7 +211,7 @@ namespace NeonSyndicate
                     m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);
                     return Heart(m, new Color(0.03f, 0.36f, 0.38f), new Color(0.05f, 0.30f, 0.34f), new Vector4(0.42f, 0.36f, 0f, 0.4f));
                 case "glass":
-                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.78f, 0.76f, 0.88f) : C(0.66f, 0.80f, 0.88f), C(0.13f, 0.23f, 0.31f), C(0.08f, 0.20f, 0.30f), 0.03f);
+                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.50f, 0.47f, 0.63f) : C(0.36f, 0.55f, 0.66f), C(0.06f, 0.16f, 0.25f), C(0.06f, 0.18f, 0.27f), 0.08f);
                     return Heart(m, new Color(0.10f, 0.17f, 0.21f), new Color(0.08f, 0.12f, 0.14f), new Vector4(0.16f, 0.30f, 0.35f, 0f));
                 default:
                     m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.034f, 0.020f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.16f, 0.05f, 0.32f), 0.0f);

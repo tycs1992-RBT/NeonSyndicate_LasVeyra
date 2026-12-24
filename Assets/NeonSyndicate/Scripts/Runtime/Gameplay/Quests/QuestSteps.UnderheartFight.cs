@@ -29,7 +29,7 @@ namespace NeonSyndicate
             bool vanguard=VanguardRules04K.Authorized(r.Quest.Id,s.At);
             if(vanguard && r.Book.Flag(VanguardRules04K.Victory)) yield break;
             if((r.Quest.Id==VanguardRules04K.Quest || memory) && Game.Ecology04E==null)
-            {FailQuest(r,"The finite encounter system is unavailable. Retry this checkpoint when it recovers.");yield break;}
+            {FailQuest(r,"The fight could not begin. Try again from here.");yield break;}
             Vector3 c = r.Place(s.At, s.OffsetX, s.OffsetZ);
             bool exact = r.LastExact;
             float radius = s.Radius > 0f ? s.Radius : 16f;

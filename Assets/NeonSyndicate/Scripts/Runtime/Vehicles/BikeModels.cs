@@ -340,19 +340,45 @@ namespace NeonSyndicate
         /// <summary>A thruster pod: a dark nacelle along the bike with a glowing emitter underneath and a glowing exhaust ring.</summary>
         private static Mesh PodMesh(float radius, float length)
         {
-            long key = (long)Mathf.RoundToInt(radius * 1000f) * 10000 + Mathf.RoundToInt(length * 1000f);
+            bool turbine = LookMats.On;
+            long key = ((long)Mathf.RoundToInt(radius * 1000f) * 10000 + Mathf.RoundToInt(length * 1000f)) * 2 + (turbine ? 1 : 0);
             Mesh m;
             if (_podMeshes.TryGetValue(key, out m) && m != null) return m;
             MeshBuilder b = new MeshBuilder(2);
             b.FixedUV = new Vector2(0.5f, 0.5f);
             Quaternion along = Quaternion.Euler(90f, 0f, 0f);
-            b.Cylinder(0, new Vector3(0f, 0f, -length * 0.5f), radius * 0.9f, radius, length * 0.62f, 14, along, true, UVMode.Fixed);
-            b.Cylinder(0, new Vector3(0f, 0f, -length * 0.5f + length * 0.62f), radius, radius * 0.72f, length * 0.38f, 14, along, true, UVMode.Fixed);
-            b.Cylinder(1, new Vector3(0f, 0f, -length * 0.5f - 0.01f), radius * 0.78f, radius * 0.78f, 0.012f, 14, along, true, UVMode.Fixed);
+            int sides = turbine ? 22 : 14;
+            b.Cylinder(0, new Vector3(0f, 0f, -length * 0.5f), radius * 0.9f, radius, length * 0.62f, sides, along, true, UVMode.Fixed);
+            b.Cylinder(0, new Vector3(0f, 0f, -length * 0.5f + length * 0.62f), radius, radius * 0.72f, length * 0.38f, sides, along, true, UVMode.Fixed);
+            if (turbine) Turbine(b, radius, -length * 0.5f);
+            else b.Cylinder(1, new Vector3(0f, 0f, -length * 0.5f - 0.01f), radius * 0.78f, radius * 0.78f, 0.012f, 14, along, true, UVMode.Fixed);
             b.Cylinder(1, new Vector3(0f, -radius * 0.98f, 0f), radius * 0.62f, radius * 0.7f, 0.02f, 14, Quaternion.identity, true, UVMode.Fixed);
             m = b.ToMesh("Thruster Pod");
             _podMeshes[key] = m;
             return m;
+        }
+
+        /// <summary>
+        /// The exhaust a rider looks at all day: a thick dark rim, twisted blades with the light behind them and a cone with a
+        /// small hot tip. Material 0 is the metal, 1 the glow; back is the z of the nacelle's end.
+        /// </summary>
+        private static void Turbine(MeshBuilder b, float radius, float back)
+        {
+            Quaternion outward = Quaternion.Euler(-90f, 0f, 0f);
+            const int Rim = 22, Blades = 11;
+            b.Cylinder(1, new Vector3(0f, 0f, back), radius * 0.8f, radius * 0.8f, 0.005f, Rim, outward, true, UVMode.Fixed);
+            for (int i = 0; i < Rim; i++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, 0f, 360f * i / Rim);
+                b.Box(0, turn * new Vector3(0f, radius * 0.88f, 0f) + new Vector3(0f, 0f, back - 0.034f), new Vector3(radius * 0.28f, radius * 0.17f, 0.085f), turn, UVMode.Fixed);
+            }
+            for (int i = 0; i < Blades; i++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, 0f, 360f * (i + 0.5f) / Blades);
+                b.Box(0, turn * new Vector3(0f, radius * 0.56f, 0f) + new Vector3(0f, 0f, back - 0.03f), new Vector3(radius * 0.27f, radius * 0.54f, 0.012f), turn * Quaternion.Euler(0f, 34f, 0f), UVMode.Fixed);
+            }
+            b.Cylinder(0, new Vector3(0f, 0f, back), radius * 0.36f, radius * 0.14f, 0.085f, 14, outward, true, UVMode.Fixed);
+            b.Cylinder(1, new Vector3(0f, 0f, back - 0.085f), radius * 0.1f, radius * 0.1f, 0.004f, 10, outward, true, UVMode.Fixed);
         }
 
         /// <summary>One RideAnchors set under the lean pivot: Seat, HandleL, HandleR, FootL and FootR as direct children.</summary>

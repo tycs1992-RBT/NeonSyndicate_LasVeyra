@@ -101,3 +101,10 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 21:29 the Underheart (UNDER3): lamps keep only part of their colour, stone and cloth show their own; good. Far ends of big halls stay dark.
 - 21:30 sneaking and climbing (SNK7, CLM3, CLM4): a crouched Malik stays unseen behind a guard, climbs out of high cover, his fists hang low now; good.
 - 21:38 the whole story m00 to m11 walked again on the code with 22 more fixes, one planned failure at every checkpoint: 12 of 12 passed, 0 problems.
+- 21:41 fused bikes with Blender parts (FROW1, FUSED2): quartz drake, glowing cracked rock, storm crystal; very good by day, wings open at speed.
+- 21:43 police car, police van, ambulance, taxi and helicopter at night (POLICE1): real light bars, red and blue light on the street, lit taxi sign; very good.
+- 21:44 the bike thruster was one flat glowing disc right in front of the player: now a turbine with rim, blades and cone (RIDE3); good.
+- 21:46 all 12 services of the phone contacts (CALLS1): each answers and does its job, no errors.
+- 21:47 taming a jackal (RIDE3), back flip and barrel roll on the bike (TRICK1): work, points and money come.
+- 21:48 two outer land tasks won (OUTL2), pages PLACES, TERRITORIES, EXPLORE, JOURNAL, STATS, NEXT (PAGES10): good.
+- 21:51 glass, ice and quartz crystals had the colour of plaster, now blue ice (GLASS1); friends who follow stand beside Malik and not in front of the camera (HELP1).

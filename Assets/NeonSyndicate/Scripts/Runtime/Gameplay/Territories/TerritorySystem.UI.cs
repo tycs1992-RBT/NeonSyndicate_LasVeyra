@@ -116,9 +116,9 @@ namespace NeonSyndicate
                     if (UIKit.Button(new Rect(px, actionY + 106f, pw, 39f), "Reinforce this physical relay", false, 19)) ImproveRelay(selected.Id);
                 }
             }
-            else UIKit.Text(new Rect(px, actionY, pw, 96f), "Visit the marked place. Challenges, attunement and resource claims use the physical interaction prompt. Merely tracking or approaching a relay does not start combat.", 19, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            else UIKit.Text(new Rect(px, actionY, pw, 96f), "Go to the marked place and press E at the relay. Nobody attacks you there before that.", 19, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (HasActiveEncounter && UIKit.Button(new Rect(px, panel.yMax - 47f, pw, 36f), "Cancel encounter", false, 18)) CancelEncounter();
-            UIKit.Text(new Rect(x, body.yMax - 20f, width, 25f), "Local single-player holdings. Save through SAVE / LOAD. Old stronghold sockets and echo bonuses remain separate.", 16, UIKit.Gold, TextAnchor.MiddleLeft);
+            UIKit.Text(new Rect(x, body.yMax - 20f, width, 25f), "What you win here stays yours and is saved with your game.", 16, UIKit.Gold, TextAnchor.MiddleLeft);
         }
         private void DrawTerritoryHint(float width, float height)
         {

@@ -76,6 +76,8 @@ namespace NeonSyndicate
                 _parts[i] = go.transform;
                 _renderers[i] = go.GetComponent<MeshRenderer>();
             }
+            // Look Revamp: carved pieces under the same moving parts (the plain ones stay when a file is missing).
+            LookFused.Dress(transform, bp, _parts, _renderers, low);
             if (bp.Form == FusionIds.Ventwing && bp.TrailParts.Count > 0)
             {
                 _trails = new TrailRenderer[bp.TrailParts.Count];
@@ -148,6 +150,7 @@ namespace NeonSyndicate
             Material[] mats = (Material[])palette.Clone();
             if (hot) mats[FormSlots.Crystal] = FusionArt.HotCrystal;
             for (int i = 0; i < _renderers.Length; i++) if (_renderers[i] != null) _renderers[i].sharedMaterials = mats;
+            LookFused.Hot(transform, hot);
         }
 
         /// <summary>Glide trails on or off (Ventwing).</summary>

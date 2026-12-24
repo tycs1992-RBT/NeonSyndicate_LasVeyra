@@ -313,7 +313,7 @@ namespace NeonSyndicate
             List<Color> paints = new List<Color>();
             foreach (VehicleDef d in VehicleDb.All)
             {
-                if (d.Body == BodyStyle.Van && (d.Class == VehicleClass.Van || d.Class == VehicleClass.Ambulance)) { defs.Add(d); paints.Add(d.Paints[0]); }
+                if (d.Class == VehicleClass.Police || d.Class == VehicleClass.PoliceSUV || d.Class == VehicleClass.Taxi || d.Body == BodyStyle.Van && (d.Class == VehicleClass.Van || d.Class == VehicleClass.Ambulance)) { defs.Add(d); paints.Add(d.Paints[0]); }
                 if (!LookFleetRules.Covers(d.Body)) continue;
                 List<FleetLoad> seen = new List<FleetLoad>();
                 foreach (Color c in d.Paints)

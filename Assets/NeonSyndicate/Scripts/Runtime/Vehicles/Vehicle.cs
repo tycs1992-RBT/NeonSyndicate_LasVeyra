@@ -1169,6 +1169,7 @@ namespace NeonSyndicate
                 foreach (MeshRenderer mr in door.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = burnt;
             }
             LookFleet.Burn(transform, Parts, mats);
+            LookService.Burn(transform, burnt);
             if (Parts.Headlights != null) Parts.Headlights.sharedMaterial = burnt;
             Transform crystal = transform.Find("Crystal");
             if (crystal != null) crystal.gameObject.SetActive(false);

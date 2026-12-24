@@ -583,16 +583,20 @@ namespace NeonSyndicate
                     // Light bar.
                     float barZ = d.Class == VehicleClass.Ambulance && !p.LookBody ? d.Length * 0.5f - 0.6f : roofZ;
                     float barY = d.Class == VehicleClass.Ambulance ? d.Height : H;
-                    b.Box(SubDark, new Vector3(0f, barY + 0.04f, barZ), new Vector3(1.1f, 0.08f, 0.24f), UVMode.Fixed);
+                    // Look Revamp: a carved bar and lenses; the two blinking renderers stay the same.
+                    bool carved = LookService.Bar(root, barY, barZ);
+                    if (!carved) b.Box(SubDark, new Vector3(0f, barY + 0.04f, barZ), new Vector3(1.1f, 0.08f, 0.24f), UVMode.Fixed);
                     p.LightbarRed = LightCluster(root, "Lightbar Red", new[] { new Vector3(-0.3f, barY + 0.12f, barZ) }, new Vector3(0.46f, 0.1f, 0.2f), Mats.LightOff);
                     p.LightbarBlue = LightCluster(root, "Lightbar Blue", new[] { new Vector3(0.3f, barY + 0.12f, barZ) }, new Vector3(0.46f, 0.1f, 0.2f), Mats.LightOff);
+                    if (carved) LookService.Lenses(p, barY, barZ);
                     // Push bar for police.
-                    if (d.IsPolice)
+                    if (d.IsPolice && !LookService.Push(root, d))
                         b.Box(SubDark, new Vector3(0f, d.Clearance + 0.4f, d.Length * 0.5f + 0.12f), new Vector3(d.Width * 0.6f, 0.4f, 0.08f), UVMode.Fixed);
                     break;
                 }
                 case VehicleClass.Taxi:
                 {
+                    if (p.LookBody && LookService.Sign(root, H, roofZ)) break;
                     b.Box(SubDark, new Vector3(0f, H + 0.02f, roofZ), new Vector3(0.5f, 0.04f, 0.22f), UVMode.Fixed);
                     GameObject sign = Shapes.MeshObject("Taxi Sign", Shapes.CubeMesh, new[] { Mats.Emissive(new Color(1f, 0.85f, 0.25f), 1.2f) }, root, false);
                     sign.transform.localPosition = new Vector3(0f, H + 0.13f, roofZ);

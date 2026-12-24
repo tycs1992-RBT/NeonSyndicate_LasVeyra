@@ -1448,9 +1448,17 @@ namespace NeonSyndicate
             }
             if (d > 3.2f)
             {
-                _goal = p.transform.position - p.transform.forward * 1.2f + p.transform.right * 1.2f;
+                // Beside him, half of them left and half right: behind him they would stand in front of the camera.
+                _goal = p.transform.position - p.transform.forward * 0.5f + p.transform.right * ((GetInstanceID() & 1) == 0 ? 1.8f : -1.8f);
                 _hasGoal = true;
                 return d > 9f ? RunSpeed * 1.05f : (d > 5f ? WalkSpeed * 2f : WalkSpeed);
+            }
+            Vector3 aside;
+            if (Game.Cam != null && FollowView.InTheWay(Game.Cam.transform.position, p.transform.position, transform.position, out aside))
+            {
+                _goal = aside;
+                _hasGoal = true;
+                return WalkSpeed;
             }
             _hasGoal = false;
             FaceTowards(p.transform.position + p.transform.forward * 5f, dt);

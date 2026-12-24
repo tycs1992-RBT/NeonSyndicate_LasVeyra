@@ -112,7 +112,7 @@ namespace NeonSyndicate
         {
             switch (id)
             {
-                case "lofts": return "Your Veyra Lofts home: rest, wardrobe, save/load and the neighborhood's Quiet Signal request. Follow the furnished route upstairs. Contracts become available when their destinations are open.";
+                case "lofts": return "Your home at Veyra Lofts: rest, change clothes, save your game, and hear what the neighbours need. The stairs lead up to your rooms.";
                 case "clinic": return "Mara's clinic: reception, waiting space, treatment and supply inspection. The original free-treatment eligibility and prices apply.";
                 case "forge": return "Dante Rook's workshop: the full original Forge, with its recipes, inventory, faction rules and discounts. A separate calibration supports the neighborhood investigation.";
                 case "inn": return "Cinder Diner: the original $40 meal restores 80 health. Meet an assistant, read the room and follow the Quiet Signal lead.";

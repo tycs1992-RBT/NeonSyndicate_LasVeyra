@@ -23,6 +23,7 @@ namespace NeonSyndicate
             _single.Clear();
             _blueprints.Clear();
             _envelopes.Clear();
+            LookFused.ResetStatics();
         }
 
         /// <summary>True when the low-detail variants should be used (Low graphics preset).</summary>

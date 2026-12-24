@@ -73,7 +73,7 @@ namespace NeonSyndicate
             crystal.AddComponent<MeshFilter>().sharedMesh=OwnedMeshes.Track(crystal,mesh.ToMesh("04M recoverable mineral"));
             crystal.AddComponent<MeshRenderer>().sharedMaterial=Mats.Emissive(source.Underground?new Color(.55f,.75f,.85f):new Color(.35f,.7f,.65f),.7f);
             FieldNode04M node=new FieldNode04M{Source=source,Root=root.transform,Crystal=crystal.transform};
-            node.Use=Interactable.Create(source.Title,point,2.2f,"Press E to recover "+source.Count+" "+MaterialDb.NameOf(source.Material)+" (finite deposit)",()=>RecoverField04M(node),root.transform);
+            node.Use=Interactable.Create(source.Title,point,2.2f,"Press E to recover "+source.Count+" "+MaterialDb.NameOf(source.Material)+"",()=>RecoverField04M(node),root.transform);
             node.Use.HeightTolerance=1.4f;node.Use.Condition=()=>FieldAllowed04M(node);
             node.Use.DynamicPrompt=()=>Count(source.Material)>9999-source.Count?"Material storage is full. Spend or sell some first.":
                 "Press E to recover "+source.Count+" "+MaterialDb.NameOf(source.Material)+" (once per save)";
@@ -108,7 +108,7 @@ namespace NeonSyndicate
         {
             UIKit.Rect(rect,UIKit.Panel);
             UIKit.Text(new Rect(rect.x+20,rect.y+12,rect.width-40,45),"FIELD RECOVERIES",30,UIKit.Gold,TextAnchor.UpperLeft,FontStyle.Bold);
-            UIKit.Text(new Rect(rect.x+20,rect.y+58,rect.width-40,48),"Six finite deposits. Follow public doors, service stairs and marked roads. Recovery persists in your save; deposits do not respawn.",18,Color.white,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
+            UIKit.Text(new Rect(rect.x+20,rect.y+58,rect.width-40,48),"Six finds, each once. Follow the doors, stairs and marked roads to them.",18,Color.white,TextAnchor.UpperLeft,FontStyle.Normal,true,true);
             int rows=FieldSources04M.PageSize(rect.height),pages=(FieldSources04M.All.Length+rows-1)/rows;
             _fieldPage04M=Mathf.Clamp(_fieldPage04M,0,pages-1);
             Rect area=new Rect(rect.x+12,rect.y+112,rect.width-24,rect.height-170);

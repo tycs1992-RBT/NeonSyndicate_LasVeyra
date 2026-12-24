@@ -33,7 +33,7 @@ namespace NeonSyndicate
                 NpcController second = CityFighter04F(e, t.FactionB, 1, i, count, wardens);
                 if (first == null || second == null)
                 {
-                    e.Miss("This street has no safe space for a dispute. The crews moved on.");
+                    e.Miss("There is no room to fight here. The crews moved on.");
                     yield break;
                 }
                 wardens.Add(first);
@@ -45,7 +45,7 @@ namespace NeonSyndicate
             if (!string.IsNullOrEmpty(t.Prop)) e.AddProp(t.Prop, e.Pos, e.Yaw, Accent(e));
             Vector3 neutral;
             if (!CityNeutral04F(e.Pos, out neutral))
-            { e.Miss("The neutral passage is obstructed. The crews moved on."); yield break; }
+            { e.Miss("The way is blocked. The crews moved on."); yield break; }
             work.RecordAt = neutral;
             if (!cache && handler != null)
             {
@@ -54,7 +54,7 @@ namespace NeonSyndicate
                 e.CleanupHooks.Add(() => { if (bonded != null) bonded.Retire(); });
                 handler.DisplayName = QuestWorld.FactionName(t.FactionA) + " Drake Handler";
             }
-            Interactable accept = e.AddInteract(neutral, rescue ? "Use E / interact to open a safe route for the handler" : cache ? "Use E / interact to record the cache seal" : "Use E / interact to broker cargo passage", () =>
+            Interactable accept = e.AddInteract(neutral, rescue ? "Press E to open a safe way for the handler" : cache ? "Press E to claim a share of the cache" : "Press E to talk them into letting the cargo pass", () =>
             {
                 if (e.Done || work.Accepted) return;
                 work.Accepted = true;
@@ -66,7 +66,17 @@ namespace NeonSyndicate
             WorldMarker mark = WorldMarker.Create(neutral, new Color(0.4f, 0.95f, 0.8f), 1.4f, e.Root, false);
             e.Objects.Add(mark.gameObject);
             if (Game.Hud != null && e.DistToPlayer < 150f)
-                Game.Hud.Notify(t.Callout + " Watching is safe. No reinforcements will arrive.", 6f);
+                Game.Hud.Notify(t.Callout, 6f);
+            // Who strikes the Riftbound has taken a side: that counts like the word at the seal, so the help is paid.
+            bool helped = false;
+            foreach (NpcController rival in rivals)
+            {
+                CharacterHealth body = rival != null ? rival.Health : null;
+                if (body == null) continue;
+                System.Action<DamageInfo> hit = info => { if (info.FromPlayer) helped = true; };
+                body.Damaged += hit;
+                e.CleanupHooks.Add(() => { if (body != null) body.Damaged -= hit; });
+            }
             bool concluded = false;
             bool alliedVictory = false;
             float limit = Mathf.Clamp(t.Seconds > 0f ? t.Seconds : CityCombatRules04F.EventSeconds, 40f, CityCombatRules04F.EventSeconds);
@@ -74,9 +84,10 @@ namespace NeonSyndicate
             while (!e.Done && e.Age < fightEnds)
             {
                 int a = EventInstance.Alive(wardens), b = EventInstance.Alive(rivals);
+                if (helped) work.Accepted = true;
                 // Handler survival is authoritative before mediation, victory, reunion and reward decisions.
                 if (rescue && (handler == null || handler.IsDead || bonded != null && !bonded.Healthy))
-                { e.Fail("The handler or drake fell. The crew withdrew; the player's bond was never changed."); yield break; }
+                { e.Fail("The handler or the drake fell. The crew went home."); yield break; }
                 if (work.Recording)
                 {
                     bool near = Vector3.Distance(Game.PlayerPosition, work.RecordAt) < 3.5f && !Game.Player.IsDead;
@@ -119,37 +130,37 @@ namespace NeonSyndicate
             StopCityFighters04F(rivals);
             if (!concluded)
             {
-                e.Miss("The crews called a ceasefire and withdrew. No further wave is coming.");
+                e.Miss("The crews agreed to stop and went home.");
                 yield break;
             }
             if (!alliedVictory)
             {
-                e.Miss("The rival crew secured the passage and moved on. No observer penalty was applied.");
+                e.Miss("The Riftbound won and moved on.");
                 yield break;
             }
             if (!work.Accepted)
             {
-                e.Miss("The crews settled the incident. Observers receive no combat reward.");
+                e.Miss("The Wardens won. You only watched, so there is nothing to collect.");
                 yield break;
             }
             if (rescue && handler != null && !handler.IsDead) handler.GuardAt(e.Pos);
             // The player must physically return and claim. A death or corpse cleanup can never award this reward.
-            Interactable claim = e.AddInteract(neutral, "Use E / interact to collect the sealed crystal supplies", () => work.Claimed = true, false);
+            Interactable claim = e.AddInteract(neutral, "Press E to take your share of the supplies", () => work.Claimed = true, false);
             claim.Condition = () => !e.Done && !work.Claimed;
             claim.Priority = 2;
             float collectUntil = e.Age + 30f;
             while (!work.Claimed && !e.Done && e.Age < collectUntil)
             {
                 if (rescue && (handler == null || handler.IsDead || bonded == null || !bonded.Reunited))
-                { e.Fail("The handler and drake were separated again before collection. No rescue reward was granted."); yield break; }
-                if (e.StatusDue()) e.Status = "Incident ended. Return to the neutral seal to collect earned supplies   " + Mathf.CeilToInt(collectUntil - e.Age) + " s";
+                { e.Fail("The handler and the drake were parted again."); yield break; }
+                if (e.StatusDue()) e.Status = "It is over. Go back to the green mark and take your share   " + Mathf.CeilToInt(collectUntil - e.Age) + " s";
                 yield return null;
             }
             if (rescue && (handler == null || handler.IsDead || bonded == null || !bonded.Reunited))
-            { e.Fail("The handler fell before the rescue was confirmed. No reward was granted."); yield break; }
+            { e.Fail("The handler fell."); yield break; }
             if (CityCombatRules04F.Earned(work.Accepted, work.Claimed, e.Done))
-                e.Succeed(e.QuestOwned04I?new QuestReward():t.Reward, 1f, work.Mediated ? "Passage secured without further casualties. The crews are standing down." : null);
-            else if (!e.Done) e.Miss("The unclaimed supplies left with their owners.");
+                e.Succeed(e.QuestOwned04I?new QuestReward():t.Reward, 1f, work.Mediated ? "The cargo passes and nobody else was hurt." : null);
+            else if (!e.Done) e.Miss("Nobody took the supplies, so the crews took them home.");
         }
 
         private static void StopCityFighters04F(List<NpcController> fighters)

@@ -44,7 +44,7 @@ namespace NeonSyndicate
             Rect box = new Rect(x, y, w, 150f);
             UIKit.Rect(box, new Color(1f, 1f, 1f, 0.05f));
             UIKit.Text(new Rect(x + 12f, y + 8f, w - 260f, 28f), "Resonance Breach", 22, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x + 12f, y + 38f, w - 260f, 44f), "A finite skirmish a short walk from the Lofts: crystal-touched foes with readable roles and one advertised reinforcement. First victory: Gyre Crescent.",
+            UIKit.Text(new Rect(x + 12f, y + 38f, w - 260f, 44f), "A short fight near the Lofts against crystal-touched foes. One more group joins them halfway. The first win gives the Gyre Crescent.",
                 15, new Color(0.85f, 0.86f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             CrystalEncounters enc = Game.Encounters;
             string status = "";

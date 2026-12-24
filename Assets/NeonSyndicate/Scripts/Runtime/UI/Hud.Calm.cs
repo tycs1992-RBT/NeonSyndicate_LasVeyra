@@ -281,12 +281,15 @@ namespace NeonSyndicate
                 UIKit.Text(line, "First back out to the street", 15, new Color(1f, 0.8f, 0.45f), TextAnchor.MiddleLeft);
                 return;
             }
-            if (goal && (g.RouteVertical != 0 || !string.IsNullOrEmpty(g.RouteFloorLabel)))
+            // In the air every goal is below him, so only a named floor is worth a word.
+            bool air = Game.Player != null && (Game.Player.TravelState == TravelMode.Flight || Game.Player.Gliding);
+            int floor = air && string.IsNullOrEmpty(g.RouteFloorLabel) ? 0 : g.RouteVertical;
+            if (goal && (floor != 0 || !string.IsNullOrEmpty(g.RouteFloorLabel)))
             {
-                if (_wordFloor.New(g.RouteVertical) || !ReferenceEquals(_wordFloorOf, g.RouteFloorLabel))
+                if (_wordFloor.New(floor) || !ReferenceEquals(_wordFloorOf, g.RouteFloorLabel))
                 {
                     _wordFloorOf = g.RouteFloorLabel;
-                    string way = g.RouteVertical > 0 ? "Go up" : g.RouteVertical < 0 ? "Go down" : "";
+                    string way = floor > 0 ? "Go up" : floor < 0 ? "Go down" : "";
                     _wordFloor.Text = string.IsNullOrEmpty(g.RouteFloorLabel) ? way : (way.Length > 0 ? way + ": " : "") + g.RouteFloorLabel;
                 }
                 UIKit.Text(line, _wordFloor.Text, 15, new Color(1f, 0.8f, 0.45f), TextAnchor.MiddleLeft);
