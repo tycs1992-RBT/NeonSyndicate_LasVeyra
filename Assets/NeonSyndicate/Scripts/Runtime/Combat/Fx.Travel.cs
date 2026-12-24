@@ -101,7 +101,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>Leaves one afterimage of a body in this frame's pose, fading out over lifetime seconds.</summary>
-        public void TravelAfterimage(SkinnedMeshRenderer body, float lifetime)
+        public void TravelAfterimage(SkinnedMeshRenderer body, float lifetime, WarFamily family = WarFamily.Glass)
         {
             if (body == null) return;
             if (_afterimages == null)
@@ -110,7 +110,7 @@ namespace NeonSyndicate
                 go.transform.SetParent(transform, false);
                 _afterimages = go.AddComponent<AfterimageTrail>();
             }
-            _afterimages.Spawn(body, lifetime);
+            _afterimages.Spawn(body, lifetime, family);
         }
     }
 
@@ -148,12 +148,14 @@ namespace NeonSyndicate
                 m.MarkDynamic();
                 go.AddComponent<MeshFilter>().sharedMesh = m;
                 MeshRenderer r = go.AddComponent<MeshRenderer>();
-                Material mat = Mats.Additive("Afterimage " + i, new Color(0.42f, 0.72f, 1f, 0.42f), null);
+                // The clear body with a bright edge that a Slip leaves; the plain added light is only for the old render path.
+                Material mat = BattleFx.GhostPaint("Afterimage " + i);
+                if (mat == null) mat = Mats.Additive("Afterimage " + i, new Color(0.42f, 0.72f, 1f, 0.42f), null);
                 r.sharedMaterial = mat;
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = false;
-                _full[i] = mat.color;
-                _fullTint[i] = mat.HasProperty("_TintColor") ? mat.GetColor("_TintColor") : mat.color;
+                _full[i] = mat.HasProperty("_Fade") ? Color.white : mat.color;
+                _fullTint[i] = mat.HasProperty("_TintColor") ? mat.GetColor("_TintColor") : _full[i];
                 _ghosts[i] = go;
                 _meshes[i] = m;
                 _mats[i] = mat;
@@ -162,13 +164,22 @@ namespace NeonSyndicate
         }
 
         /// <summary>Bakes the body's current pose into the next pooled ghost.</summary>
-        public void Spawn(SkinnedMeshRenderer body, float lifetime)
+        public void Spawn(SkinnedMeshRenderer body, float lifetime, WarFamily family)
         {
             if (body == null || body.sharedMesh == null) return;
             if (_ghosts == null) Build();
             int i = _next;
             _next = (_next + 1) % Count;
             body.BakeMesh(_meshes[i], true);
+            MeshRenderer r = _ghosts[i].GetComponent<MeshRenderer>();
+            int parts = Mathf.Max(1, _meshes[i].subMeshCount);
+            if (r.sharedMaterials.Length != parts)
+            {
+                Material[] all = new Material[parts];
+                for (int k = 0; k < parts; k++) all[k] = _mats[i];
+                r.sharedMaterials = all;
+            }
+            if (_mats[i].HasProperty("_Tint")) _mats[i].SetColor("_Tint", BattleFx.GhostEdge(family));
             Transform t = body.transform;
             _ghosts[i].transform.SetPositionAndRotation(t.position, t.rotation);
             _ghosts[i].transform.localScale = Vector3.one;
@@ -195,6 +206,11 @@ namespace NeonSyndicate
         {
             float k = f * f;
             Material m = _mats[i];
+            if (m.HasProperty("_Fade"))
+            {
+                m.SetFloat("_Fade", k);
+                return;
+            }
             m.color = _full[i] * k;
             if (m.HasProperty("_TintColor")) m.SetColor("_TintColor", _fullTint[i] * k);
         }

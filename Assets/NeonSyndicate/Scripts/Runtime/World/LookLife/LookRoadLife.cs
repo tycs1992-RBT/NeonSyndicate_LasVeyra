@@ -118,6 +118,7 @@ namespace NeonSyndicate
             catch (System.Exception e) { Log.Exception("Road stops: reserved places", e); }
             foreach (Interactable it in Interactable.All) if (it != null) keep.Add(new WildsLayout.Reserved(it.transform.position, 6f));
             LookLandmarks.Reserve(keep);
+            WorldObjects.Reserve(keep);
             WildsPlan wilds = Game.Wilds != null ? Game.Wilds.Plan : null;
             _job = Task.Run(() => LookRoadPlan.Plan(layout, wilds, keep));
         }

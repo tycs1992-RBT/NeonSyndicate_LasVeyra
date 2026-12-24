@@ -112,6 +112,8 @@ namespace NeonSyndicate
             float pulse = 1f + 0.08f * Mathf.Sin(now * (left < 0.3f ? 18f : 7f));
             Vector3 feet = c.transform.position;
             v.Root.transform.position = feet;
+            // Rings on the ground are danger signs. With the look on, the four circling crystals are the mark.
+            if (v.Shards != null && v.Ring.gameObject.activeSelf) v.Ring.gameObject.SetActive(false);
             v.Ring.localPosition = new Vector3(0f, 0.05f, 0f);
             v.Ring.localScale = v.Shards != null ? new Vector3(r * pulse, 0.6f, r * pulse) : new Vector3(r * 2f * pulse, 0.02f, r * 2f * pulse);
             v.Shell.position = c.ChestPosition;

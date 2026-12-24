@@ -4,8 +4,8 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// Look Revamp: the Blender bodies of the hover cars and bikes (tools/look/blender/kit_metal.py). The numbers of a car
-    /// (size, seats, doors, pads, collision) still come from VehicleModels; only what is drawn changes.
+    /// Look Revamp: the Blender bodies of the hover skiffs (tools/look/blender/kit_hulls.py) and bikes (kit_metal.py). The
+    /// numbers of a car (size, seats, doors, pads, collision) still come from VehicleModels; only what is drawn changes.
     /// </summary>
     public static class LookVehicle
     {
@@ -75,7 +75,10 @@ namespace NeonSyndicate
             return Matrix4x4.TRS(new Vector3(0f, d.Clearance - m.C * ky, 0f), Quaternion.identity, new Vector3(d.Width / m.W, ky, d.Length / m.L));
         }
 
-        /// <summary>Puts the hull into the body mesh, moves the lamps into the fenders and hangs the doors.</summary>
+        /// <summary>
+        /// Puts the hull into the body mesh, moves the lamps into the claws at the stem and the cradle at the stern and
+        /// hangs the doors. Brass, keel shoes, ribs and fins are part of the hull itself (slot chrome is the brass).
+        /// </summary>
         public static void Car(VehicleDef d, MeshBuilder b, VehicleParts p, Transform root, Color neon)
         {
             Model m = ModelOf(d.Body);
@@ -83,27 +86,20 @@ namespace NeonSyndicate
             GearPart hull = LookGear.Get(m.Part, 0);
             p.LookBody = true;
             p.BodyMaterials = new[] { p.Paint, p.BodyMaterials[1], Mats.Chrome, LookGear.Worn("dark", LookGear.Usual("dark")), Mats.CarInterior, Accent(d, p) };
-            // The lamps sit in the noses and tails of the fenders.
-            float cx = m.W * 0.5f - 0.205f, zf = 0.3f * m.L, lampZ = Mathf.Min(zf + 0.70f, m.L * 0.5f - 0.12f), cut = m.R * 0.92f, top = 2f * m.R + m.Rise;
+            Vector3 lantern = LookHullRules.Lantern(d.Body), ember = LookHullRules.Ember(d.Body);
             for (int i = 0; i < 2; i++)
             {
                 float side = i == 0 ? -1f : 1f;
-                p.HeadlightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.60f), lampZ + 0.012f));
-                p.TaillightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.55f) + 0.007f, Mathf.Max(-zf - 0.80f, -m.L * 0.5f + 0.10f) - 0.072f));
+                p.HeadlightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * lantern.x, lantern.y, lantern.z));
+                p.TaillightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * ember.x, ember.y, ember.z));
             }
-            if (!Hulls.ContainsKey(d.Name))
-            {
-                // F4: the brass prow, ribs, strakes and lamp collars go into the same body mesh, before the hull itself.
-                LookCarParts.Brass(b, 2, fit, LookCarParts.Nose(hull), m.L, m.W, m.C, top, p.HeadlightLocal, LookFleet.LampSize(d, 0.091f));
-                b.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, false, -1), fit);
-            }
+            if (!Hulls.ContainsKey(d.Name)) b.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, false, -1), fit);
             p.DoorL = Door(d, m, p, root, fit, -1f);
             p.DoorR = Door(d, m, p, root, fit, 1f);
 
             // The crystals light in the colour of the pads.
             MeshBuilder c = new MeshBuilder(1);
             c.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, true, 0), fit);
-            LookCarParts.Keel(c, fit, LookCarParts.Nose(hull), m.L, m.C, top, p.TaillightLocal);
             if (c.VertexCount > 0) Crystal(root, OwnedMeshes.Track(root.gameObject, c.ToMesh("Crystal")), neon);
         }
 
@@ -148,6 +144,18 @@ namespace NeonSyndicate
             Material[] mats = { p.BodyMaterials[5], p.BodyMaterials[1], p.BodyMaterials[2], p.BodyMaterials[3], p.BodyMaterials[4] };
             GameObject go = Shapes.MeshObject("Panel", mesh, mats, hinge.transform, true);
             go.layer = Layers.Vehicles;
+            // The same door with a tenth of the triangles for the middle distance (the body's LODGroup picks one of the two).
+            Mesh thin;
+            if (!Hulls.TryGetValue(key + "/far", out thin) || thin == null)
+            {
+                GearPart part = LookGear.Get(m.Part + "_door", 1);
+                MeshBuilder b = new MeshBuilder(5);
+                if (part != null)
+                    b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, -1), Matrix4x4.Translate(-at) * fit * Matrix4x4.Scale(new Vector3(side, 1f, 1f)));
+                thin = b.ToMesh("Door Far");
+                Hulls[key + "/far"] = thin;
+            }
+            Shapes.MeshObject("Panel Far", thin, mats, hinge.transform, true).layer = Layers.Vehicles;
             return hinge.transform;
         }
 
@@ -165,25 +173,45 @@ namespace NeonSyndicate
             return copy;
         }
 
-        /// <summary>The thin body drawn beyond about twenty five metres (never dented; it follows paint and fire through FarRenderer).</summary>
-        public static void Far(VehicleDef d, VehicleParts p)
+        private static Mesh Level(VehicleDef d, int level)
         {
             Mesh mesh;
-            string key = d.Name + "/far";
-            if (!Hulls.TryGetValue(key, out mesh) || mesh == null)
+            string key = d.Name + (level == 1 ? "/far" : "/thin");
+            if (Hulls.TryGetValue(key, out mesh) && mesh != null) return mesh;
+            Model m = ModelOf(d.Body);
+            GearPart part = LookGear.Get(m.Part, level);
+            MeshBuilder b = new MeshBuilder(6);
+            b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, -1), Fit(d, m));
+            mesh = b.ToMesh(d.Name + (level == 1 ? " far" : " thin"));
+            Hulls[key] = mesh;
+            return mesh;
+        }
+
+        /// <summary>
+        /// The two thinner bodies: one beyond about twenty metres (with thin doors that still swing), one far away with the
+        /// doors drawn into the hull. Neither is dented; both follow paint and fire through FarRenderer and ThinRenderer.
+        /// </summary>
+        public static void Far(VehicleDef d, VehicleParts p)
+        {
+            GameObject far = Shapes.MeshObject("Body Far", Level(d, 1), p.BodyMaterials, p.Body.transform, true);
+            far.layer = Layers.Vehicles;
+            p.FarRenderer = far.GetComponent<MeshRenderer>();
+            GameObject thin = Shapes.MeshObject("Body Thin", Level(d, 2), p.BodyMaterials, p.Body.transform, true);
+            thin.layer = Layers.Vehicles;
+            p.ThinRenderer = thin.GetComponent<MeshRenderer>();
+            List<Renderer> near = new List<Renderer> { p.BodyRenderer }, middle = new List<Renderer> { p.FarRenderer };
+            foreach (Transform door in new[] { p.DoorL, p.DoorR })
             {
-                Model m = ModelOf(d.Body);
-                GearPart part = LookGear.Get(m.Part, 1);
-                MeshBuilder b = new MeshBuilder(6);
-                b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, -1), Fit(d, m));
-                mesh = b.ToMesh(d.Name + " far");
-                Hulls[key] = mesh;
+                if (door == null) continue;
+                foreach (MeshRenderer panel in door.GetComponentsInChildren<MeshRenderer>())
+                    (panel.name == "Panel Far" ? middle : near).Add(panel);
             }
-            GameObject go = Shapes.MeshObject("Body Far", mesh, p.BodyMaterials, p.Body.transform, true);
-            go.layer = Layers.Vehicles;
-            p.FarRenderer = go.GetComponent<MeshRenderer>();
             LODGroup group = p.Body.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.20f, new Renderer[] { p.BodyRenderer }), new LOD(0.006f, new Renderer[] { p.FarRenderer }) });
+            group.SetLODs(new[]
+            {
+                new LOD(LookHullRules.MiddleBelow, near.ToArray()), new LOD(LookHullRules.FarBelow, middle.ToArray()),
+                new LOD(LookHullRules.GoneBelow, new Renderer[] { p.ThinRenderer })
+            });
             group.RecalculateBounds();
         }
 

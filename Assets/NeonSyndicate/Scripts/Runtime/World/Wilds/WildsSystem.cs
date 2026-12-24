@@ -57,7 +57,7 @@ namespace NeonSyndicate
             _plan = WildsLayout.Plan(layout, reserved);
             Transform root = new GameObject("Wilds").transform;
             root.SetParent(transform, false);
-            _built = WildsBuilder.Build(_plan, root);
+            _built = WildsBuilder.Build(PlaceSystem.MakeRoom(layout, _plan, reserved), root);
             Physics.SyncTransforms();
             foreach (WildSite site in _plan.Sites) AddBlip(site);
             PaintMap();

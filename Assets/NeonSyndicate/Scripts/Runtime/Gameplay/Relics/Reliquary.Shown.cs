@@ -149,6 +149,12 @@ namespace NeonSyndicate
         /// <summary>Makes the outlines and the lines of the empty plinths again.</summary>
         private void ShowEmpty()
         {
+            try
+            {
+                if (_signs == null) MakeSigns();
+                ShowSigns();
+            }
+            catch (System.Exception e) { Log.Exception("Reliquary: the great signs", e); }
             List<CombineInstance> ghosts = new List<CombineInstance>(), lines = new List<CombineInstance>(), told = new List<CombineInstance>();
             LookPart text = LookKit.Get("relic_hall_lines");
             for (int i = 0; i < ReliquaryLayout.Count; i++)

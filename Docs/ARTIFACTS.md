@@ -31,7 +31,7 @@ Nobody has played it yet: section 6 says what to look at first. Their models and
 | 7 | Horde Crown | Each kill within 4 s of the last: 4 percent more damage, up to 40. A blow ends the row; a swarmer's bite takes 2 kills off it | First won breach of tier 3 or more |
 | 8 | Reader's Eye | The stone of what a foe fears stands over it up to 120 m, also before a fight. The better family breaks wards 20 percent faster | All 14 steles read |
 | 9 | Harvest Sickle | Nodes and breach waves give 1 crystal more. A foe that falls to a Fusion drops 1 crystal, at most 6 a minute | 40 crystal nodes cut |
-| 10 | Deepcoil Scale | The pet's tag move rests 30 percent less, stepping into the partner rests 10 s less (never under 8 s) | Behind a cracked wall in the Underheart |
+| 10 | Deepcoil Scale | The pet's tag move rests 30 percent less, stepping into the partner rests 10 s less (never under 8 s) | Behind a cracked wall near the stair to the Underheart |
 | 11 | Keepbreaker Sigil | The far move keeps its full strength without energy (else 55 percent). A far kill gives 5 energy, 3 kills in a second at most | 4 keeps held |
 
 Rules they share with the traits of loot gauntlets: what an Artifact deals fills no mark by itself (only Kiln Heart adds its one

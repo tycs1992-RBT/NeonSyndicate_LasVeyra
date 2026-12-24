@@ -88,10 +88,11 @@ namespace NeonSyndicate
             PlayerPrefs.Save();
         }
 
-        public static void DrawTitleOffer(float w, float h)
+        /// <summary>The box beside the menu of the title. left: its edge when the menu stands aside, negative for its place beside the middle.</summary>
+        public static void DrawTitleOffer(float w, float h, float left = -1f)
         {
             if (_instance == null || w < 960f) return;
-            Rect r = new Rect(w * 0.5f + 220f, h * 0.43f, Mathf.Min(500f, w * 0.28f), 236f);
+            Rect r = new Rect(left >= 0f ? left : w * 0.5f + 220f, h * 0.43f, Mathf.Min(500f, w * 0.28f), 236f);
             UIKit.Rect(r, UIKit.Panel);
             UIKit.Text(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 32f), "WHERE TO START", 23, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 18f, r.y + 56f, r.width - 36f, 160f),

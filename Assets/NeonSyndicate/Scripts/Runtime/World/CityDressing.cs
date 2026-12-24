@@ -481,7 +481,10 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ power lines
 
-        /// <summary>Wooden utility poles with sagging wires along the side streets of the residential districts.</summary>
+        /// <summary>
+        /// Lines along the side streets of the residential districts: slim iron posts with a lit crystal and cords hung with
+        /// small crystals (CityBuilder.CrystalLines). With the new look off they are the wooden poles with their wires.
+        /// </summary>
         private void BuildPowerLines()
         {
             foreach (RoadEdge e in L.Edges)
@@ -504,6 +507,14 @@ namespace NeonSyndicate
                 {
                     Vector3 basePos = a + along * t + side * off;
                     basePos.y = CityLayout.CurbHeight;
+                    if (LookWayside.On)
+                    {
+                        Vector3 top = CrystalPost(basePos);
+                        if (havePrev) CrystalLine(prevC, top);
+                        prevC = top;
+                        havePrev = true;
+                        continue;
+                    }
                     Get(basePos, Mats.Wood, 1f).Cylinder(0, basePos, 0.17f, 0.12f, 10.4f, 7, Quaternion.identity, true);
                     Vector3 armC = basePos + Vector3.up * 9.6f;
                     // The crossarm spans across the street direction; the wires run along it.

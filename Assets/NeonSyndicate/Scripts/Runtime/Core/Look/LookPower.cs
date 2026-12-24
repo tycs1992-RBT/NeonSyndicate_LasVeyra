@@ -227,7 +227,7 @@ namespace NeonSyndicate
             GameObject go = new GameObject("Look burst " + family);
             go.transform.position = ground;
             go.AddComponent<LookPowerBurst>().Play(family, calm ? size * 0.7f : size, calm);
-            if (!calm && lamp > 0f && Game.Fx != null) Game.Fx.Flash(ground + Vector3.up * (0.7f * size), Light(family), lamp, lamp >= 9f ? 15f : 9f, 0.30f);
+            if (!calm && lamp > 0f && Game.Fx != null) Game.Fx.Flash(ground + Vector3.up * (0.9f + 0.7f * size), Light(family), lamp, lamp >= 9f ? 15f : 9f, 0.30f);
         }
     }
 }

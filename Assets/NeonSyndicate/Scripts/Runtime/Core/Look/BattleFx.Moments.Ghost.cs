@@ -66,6 +66,19 @@ namespace NeonSyndicate
             return m;
         }
 
+        /// <summary>A ghost paint of its own for someone else's ghosts (the images a dash leaves), or null where it cannot be drawn.</summary>
+        internal static Material GhostPaint(string name)
+        {
+            GhostMat(0);
+            if (_ghostShader == null) return null;
+            Material m = new Material(_ghostShader) { name = name };
+            m.SetFloat(_ghostInsideId, BattleFxHitRules.GhostInside);
+            return m;
+        }
+
+        /// <summary>The colour of the edge of such a ghost.</summary>
+        internal static Color GhostEdge(WarFamily f) { return GhostTint(f); }
+
         /// <summary>The same paint once for every part of a mesh.</summary>
         private static Material[] GhostSet(int slot, int parts)
         {

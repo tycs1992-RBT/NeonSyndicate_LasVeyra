@@ -179,6 +179,7 @@ namespace NeonSyndicate
         {
             if (!_gaunt || ArmWeapons.Instance == null) return;
             ArmWeapons.Instance.Strikes(P, _moveForm, m, GauntletMoves.HitOf(_moveClass, m, Charged), _burst, _ender);
+            BattleHooks.RaiseSwung(_moveForm, _burst ? GauntletHit.Swap : GauntletMoves.HitOf(_moveClass, m, Charged), P.ChestPosition + P.transform.forward * (m.Range * 0.5f), m.Range * 0.5f + 0.5f);
         }
 
         /// <summary>Everybody this swing touched for the first time goes to the marks.</summary>

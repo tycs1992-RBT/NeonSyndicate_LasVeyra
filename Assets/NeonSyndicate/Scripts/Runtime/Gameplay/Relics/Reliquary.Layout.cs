@@ -20,7 +20,7 @@ namespace NeonSyndicate
         public const float Radius = 9f, Wall = 0.8f, WallHeight = 6f;
         public const float PlinthRing = 7.75f, StandRing = 6.5f, ShaftRing = 8.7f, PlinthTop = 1.1f;
         /// <summary>The height the middle of a shown Artifact floats at, and how much higher the worn one stands (a hand).</summary>
-        public const float ArtifactHeight = 1.5f, WornLift = 0.09f, ShownSize = 0.45f;
+        public const float ArtifactHeight = 1.6f, WornLift = 0.09f, ShownSize = 0.66f;
         public const float DoorZ = -9.3f, DoorScale = 0.85f, DoorHalf = 1.5f, GapHalf = 15f;
         public const float EyeRadius = 1.7f, HingeRadius = 1.55f, HingeHeight = 11.02f, LampHeight = 2.75f;
 

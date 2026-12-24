@@ -28,7 +28,7 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ materials
 
         /// <summary>
-        /// One small picture for all painted light: its left half a round light with a hard core and a thin halo, its
+        /// One small picture for all painted light: its left half a glint of cut rays round a six sided core, its
         /// right half a shaft with a bright middle. Laid over the picture (not added), so violet stays violet over pale
         /// sand and bright sky, and it goes down as the eye opens at night.
         /// </summary>
@@ -44,9 +44,8 @@ namespace NeonSyndicate
                     float v = (y + 0.5f) / AtlasHigh, a;
                     if (x < AtlasWide / 2)
                     {
-                        float u = (x + 0.5f) / (AtlasWide / 2), r = Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)) * 2f;
-                        float halo = Mathf.Clamp01(1f - r);
-                        a = r < 0.26f ? 1f : r < 0.34f ? Mathf.Lerp(1f, 0.34f, (r - 0.26f) / 0.08f) : 0.34f * halo * halo;
+                        // A glint with cut rays, as the powers have it: a round ball of light looks like fog.
+                        a = PowerFlareRules.Flare((x + 0.5f) / (AtlasWide / 2) * 2f - 1f, v * 2f - 1f);
                     }
                     else
                     {
@@ -61,7 +60,7 @@ namespace NeonSyndicate
             atlas.SetPixels32(px);
             atlas.Apply(false, true);
             _glowMat = Over(Own(BattleFx.LightMat("Tide light", new Color(1.9f, 1.9f, 1.9f, 1f), atlas)), 0.7f);
-            _dustMat = Over(Own(BattleFx.LightMat("Tide dust", new Color(SandLight.r, SandLight.g, SandLight.b, 0.5f), Tex.SoftDot())), 0.45f);
+            _dustMat = Over(Own(BattleFx.LightMat("Tide dust", new Color(SandLight.r, SandLight.g, SandLight.b, 0.2f), Tex.SoftDot())), 0.45f);
         }
 
         private static Material Over(Material m, float eyeShare)
@@ -110,7 +109,11 @@ namespace NeonSyndicate
                 Vector3 c = new Vector3(g[k], g[k + 1], g[k + 2]), right = new Vector3(g[k + 3], g[k + 4], g[k + 5]), up = new Vector3(g[k + 6], g[k + 7], g[k + 8]);
                 // A tall upright card is a shaft, everything else a round light.
                 bool shaft = Mathf.Abs(up.y) > 0.9f * up.magnitude && up.magnitude > 1.6f * right.magnitude;
-                Quad(v, uv, col, tri, c, right, up, Tone(Mathf.RoundToInt(g[k + 10]), g[k + 9] * 0.75f), shaft);
+                int tone = Mathf.RoundToInt(g[k + 10]);
+                // Sand has no light of its own: only its falling shafts stay, thin. A pale shaft would stand there as a board.
+                if (tone == 2 && !shaft) continue;
+                float strength = g[k + 9] * (shaft && tone != 0 ? 0.28f : 0.75f);
+                Quad(v, uv, col, tri, c, right, up, Tone(shaft && tone == 1 ? 0 : tone, strength), shaft);
             }
             mesh.Clear();
             mesh.SetVertices(v);

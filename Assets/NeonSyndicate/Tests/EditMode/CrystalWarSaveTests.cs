@@ -32,6 +32,7 @@ namespace NeonSyndicate.Tests
         private static readonly string[] BattleFields =
         {
             "Version:Int32", "Main:Int32", "Off:Int32", "Forms:Int32", "FormUse:Int32[]", "Quick:Int32[]", "Facet:Int32[]", "FacetOpen:Int32[]",
+            "PlaceState:Int32[]", "PlaceTaught:Int32", "ObjOpen:Int32[]", "NodeDay:Int32", "Steles:Int32", "NodesCut:Int32",
             "PowerUse:Int32[]", "PetXp:Int32[]", "HeartXp:Int32[]", "Trials:Int32", "Taught:Int32", "Once:Int32", "TrialBest:Single[]",
             "Fusions:Int32", "Answers:Int32[]", "TrialMedal:Int32[]", "Ring:Int32",
             "Shells:List<LootGauntletSave>", "Worn:Int32[]", "ShellSerial:Int32", "NamedFound:Int32",

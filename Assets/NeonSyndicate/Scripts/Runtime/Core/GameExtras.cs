@@ -47,6 +47,8 @@ namespace NeonSyndicate
             Step("Garage doors", () => Add<GarageDoors>(systems, "Garage doors").Init());
             Step("Bike tricks", () => Add<BikeTricks>(systems, "Bike tricks").Init());
             Step("Outer lands", () => Add<OutlandSystem>(systems, "Outer lands").Init());
+            Step("World objects", () => Add<WorldObjects>(systems, "World objects").Init());
+            Step("Places", () => Add<PlaceSystem>(systems, "Places").Init());
             Step("Voices", () => Add<VoicePlayer>(systems, "Voices").Init());
             Step("Avenues", () => Add<Avenues>(systems, "Avenues").Init(layout));
             Step("Boss show", () => Add<BossShow>(systems, "Boss show").Init());
@@ -75,6 +77,9 @@ namespace NeonSyndicate
             PlaceKiln.ResetStatics();
             PlaceChoir.ResetStatics();
             PlaceTide.ResetStatics();
+            PlaceCage.ResetStatics();
+            PlaceRime.ResetStatics();
+            PlaceWell.ResetStatics();
             LookGround.ResetStatics();
             LookPowerBurst.ResetStatics();
             PlaceSounds.ResetStatics();
@@ -109,6 +114,9 @@ namespace NeonSyndicate
             BikeTricks.ResetStatics();
             PhoneNews.ResetStatics();
             OutlandSystem.ResetStatics();
+            WorldObjects.ResetStatics();
+            PlaceSystem.ResetStatics();
+            PlaceStorm.ResetStatics();
             CalmHud.ResetStatics();
             VoicePlayer.ResetStatics();
             Avenues.ResetStatics();

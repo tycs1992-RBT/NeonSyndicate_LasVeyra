@@ -396,6 +396,7 @@ namespace NeonSyndicate
             // The voice of his crystal once, as the arm comes round.
             bool live = t >= windup;
             if (live && !_swingHeard) BattleSounds.FamilyPlay(mirror ? FamilySound.Special : FamilySound.Swing, GauntletRules.Family(_kind), p.ChestPosition, mirror ? 0.9f : 0.7f);
+            if (live && !_swingHeard) BattleHooks.RaiseSwung(_kind, mirror ? GauntletHit.Special : GauntletHit.Far, WorldObjects.FarEnd(p, _kind, mirror), WorldObjects.FarReach(_kind, mirror));
             _swingHeard = live;
         }
 

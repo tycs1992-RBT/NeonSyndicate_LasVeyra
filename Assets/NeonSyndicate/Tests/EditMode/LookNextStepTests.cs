@@ -33,6 +33,7 @@ namespace NeonSyndicate.Tests
             f.Heart = NextThing.Of("Glint", "", "Storm heart");
             f.LevelUp = NextThing.There("Market Shrine", at, "", "", 8);
             f.WildTask = NextThing.There("The Temple Chimes", at, "The Sunken Temple", "800 vey, 200 Lumen");
+            f.Light = NextThing.There("Cinderthroat Kiln", at);
             f.Ground = NextThing.There("The First Memory", at);
             f.Payphone = NextThing.There("Calling stone", at);
             f.Rampage = NextThing.There("Ember Court Rout", at, "", "6,000 vey");

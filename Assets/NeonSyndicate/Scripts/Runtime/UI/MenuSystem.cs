@@ -346,9 +346,12 @@ namespace NeonSyndicate
         {
             TitleStage.Hold(true);
             UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0f, 0f, 0f, TitleStage.Active ? 0.45f : 0.85f));
-            if (TitleStage.Active) TitleStage.DrawName(W, H * 0.085f, 1f);
+            // On a wide picture the name and the menu stand in the left part and leave the right one to the crystals.
+            bool aside = TitleStage.Active && W >= 1560f && !_titleSettings && !_titleLoad;
+            float column = aside ? Mathf.Min(W * 0.73f, 1400f) : W;
+            if (TitleStage.Active) TitleStage.DrawName(column, H * 0.085f, 1f);
             else UIHead.GameTitle(W, H * 0.085f, 1f);
-            UIKit.Text(new Rect(0f, H * 0.085f + 184f, W, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(0f, H * 0.085f + 184f, column, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
             if (_titleSettings)
             {
                 Rect r = new Rect(W * 0.5f - 520f, H * 0.295f, 1040f, H * 0.63f);
@@ -365,9 +368,9 @@ namespace NeonSyndicate
                 if (UIKit.Button(new Rect(W * 0.5f - 120f, r.yMax + 10f, 240f, 50f), "Back", false)) _titleLoad = false;
                 return;
             }
-            float bx = W * 0.5f - 180f;
+            float bx = aside ? column * 0.5f - 584f : W * 0.5f - 180f;
             float by = H * 0.39f;
-            VisibleRealityV0.DrawTitleOffer(W, H);
+            VisibleRealityV0.DrawTitleOffer(W, H, aside ? bx + 400f : -1f);
             VisibleRealityV0.DrawFantasyTitleStatusV1(W, H);
             // One game: Continue reads the newest world's bank (10) whichever world the title happens to show.
             int continueBank = Game.Root != null ? Game.Root.ContinueBankH8S : SaveSystem.ActiveBankRevision04OB;

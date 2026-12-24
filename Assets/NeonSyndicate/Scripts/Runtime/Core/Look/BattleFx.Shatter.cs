@@ -477,8 +477,9 @@ namespace NeonSyndicate
                         int[] cum = _cum[k][s];
                         int done = front >= 1f ? _count[k][s] : (int)Mathf.Lerp(cum[b], cum[b + 1], part);
                         done -= done % 3;
-                        _mesh[k].SetSubMesh(s * 2, new SubMeshDescriptor(_start[k][s], done), MeshUpdateFlags.DontRecalculateBounds);
+                        // First the bare part gets shorter, then the crystal part longer, so the two never share a corner.
                         _mesh[k].SetSubMesh(s * 2 + 1, new SubMeshDescriptor(_start[k][s] + done, _count[k][s] - done), MeshUpdateFlags.DontRecalculateBounds);
+                        _mesh[k].SetSubMesh(s * 2, new SubMeshDescriptor(_start[k][s], done), MeshUpdateFlags.DontRecalculateBounds);
                     }
                 // The edge of the crystal glows while it creeps over the body.
                 if (_spreadBlock == null) _spreadBlock = new MaterialPropertyBlock();

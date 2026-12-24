@@ -160,3 +160,19 @@ F2 > Hordes has a button for each. The Console lines begin with `[HORDE]`.
 3. The marks: do they stand on good ground in the city and outside? `DebugMarks()` says why places were refused.
 4. The endless breach: do 60 swarmers fit on the floor of the ring?
 5. The panel at the top against the other pieces of the HUD, at a large HUD scale too.
+
+## 14. Played on 2026-12-24 (Unity editor, difficulty Story, by the fight tester)
+
+| Breach | Won | Kills | Most alive | Damage taken | Boss stood |
+|---|---|---|---|---|---|
+| Tier 1, opened at its own mark on the map, day | 118 s | 351 | 50 | 183 | (Violet Wyvern) |
+| Tier 1, straight to the boss | 35 s | | | 6 | 29 s |
+| Tier 2, straight to the boss | yes | | | | 20.5 s |
+| Tier 4, Glass, open desert, night | 161 s | 409 | 60 | 315 | |
+| Tier 4, Glass, a second night | lost in wave 5 after 76 s | | | | |
+| Endless, Proving Ring, night | 10 waves in 110 s | 537 | 38 | 34 | |
+
+A horde boss stands 320 to 420 swarmers of its tier (`BossWorth`). One hit takes at most 4 percent of it, a mark that is set
+off 2.5 percent more. A bot that never misses needs 20 to 30 seconds; a player who watches and answers will need longer.
+Swarm brain and drawing together cost at most 0.32 ms a frame. With 50 and more on screen the editor needed 15.8 ms a frame
+while other programs worked beside it. The built game is measured in the closing checks.

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace NeonSyndicate
 {
@@ -30,6 +31,10 @@ namespace NeonSyndicate
         public static event Action<CharacterBase> PetTagged;
         /// <summary>The Bond Form began (true) or ended (false).</summary>
         public static event Action<bool> BondForm;
+        /// <summary>A gauntlet move struck, also when it hit nobody: the form, the kind of hit, where it lands (for a far move or a special the end of its way) and how wide it is.</summary>
+        public static event Action<ArmKind, GauntletHit, Vector3, float> Swung;
+        /// <summary>A crystal power was cast: its family, where it goes and how wide it is.</summary>
+        public static event Action<WarFamily, Vector3, float> Cast;
 
         /// <summary>Drops every listener (Enter Play Mode without domain reload). Called through ArmWeapons.ResetStatics.</summary>
         public static void ResetStatics()
@@ -40,6 +45,8 @@ namespace NeonSyndicate
             SetOff = null;
             PetTagged = null;
             BondForm = null;
+            Swung = null;
+            Cast = null;
         }
 
         public static void RaiseHit(CharacterBase target, ArmKind form, GauntletHit kind, bool killed)
@@ -82,6 +89,20 @@ namespace NeonSyndicate
             if (BondForm == null) return;
             foreach (Delegate d in BondForm.GetInvocationList())
                 try { ((Action<bool>)d)(on); } catch (Exception e) { Log.Exception("Battle hooks", e); }
+        }
+
+        public static void RaiseSwung(ArmKind form, GauntletHit kind, Vector3 at, float reach)
+        {
+            if (Swung == null) return;
+            foreach (Delegate d in Swung.GetInvocationList())
+                try { ((Action<ArmKind, GauntletHit, Vector3, float>)d)(form, kind, at, reach); } catch (Exception e) { Log.Exception("Battle hooks", e); }
+        }
+
+        public static void RaiseCast(WarFamily family, Vector3 at, float reach)
+        {
+            if (Cast == null) return;
+            foreach (Delegate d in Cast.GetInvocationList())
+                try { ((Action<WarFamily, Vector3, float>)d)(family, at, reach); } catch (Exception e) { Log.Exception("Battle hooks", e); }
         }
     }
 }

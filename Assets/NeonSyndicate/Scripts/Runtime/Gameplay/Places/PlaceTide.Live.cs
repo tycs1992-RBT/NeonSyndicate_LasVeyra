@@ -36,7 +36,7 @@ namespace NeonSyndicate
                 {
                     // The fourth slab strains against the cracked wall: the cracks flare and tell him what is in the way.
                     _bump = 1f;
-                    PlaceSounds.Beat(PlaceId.Tide, 2, _wall.transform.position);
+                    ObjectSounds.Refuse(ObjKind.CrackedWall, WarFamily.Void, _wall.transform.position);
                 }
                 return true;
             }
@@ -60,7 +60,7 @@ namespace NeonSyndicate
                 if (answer == TideAnswer.Nothing) return true;
                 Vector3 world = transform.TransformPoint(stone + new Vector3(0f, 1.6f, 0f));
                 BattleFx.Impact(world, Vector3.up, PlaceTideRules.StoneFamily(i), 1.2f);
-                PlaceSounds.Beat(PlaceId.Tide, answer == TideAnswer.Solved ? 4 : 3, world);
+                PlaceSounds.Beat(PlaceId.Tide, 6, world);
                 ShowTides();
                 if (answer == TideAnswer.Solved)
                 {
@@ -77,7 +77,7 @@ namespace NeonSyndicate
         {
             if (_wheel.Solved || _wheel.Count == 0) return;
             PlaceTideRules.Still(ref _wheel);
-            PlaceSounds.Beat(PlaceId.Tide, 5, transform.TransformPoint(PlaceTidePlan.StillAt));
+            PlaceSounds.Beat(PlaceId.Tide, 7, transform.TransformPoint(PlaceTidePlan.StillAt));
             ShowTides();
         }
 
@@ -107,7 +107,7 @@ namespace NeonSyndicate
             _liveDirty = true;
             Vector3 world = transform.TransformPoint(PlaceTidePlan.Knot(slab));
             BattleFx.Impact(world, Vector3.up, WarFamily.Void, 1f);
-            PlaceSounds.Beat(PlaceId.Tide, 1, world);
+            ObjectSounds.Open(ObjKind.PullSlab, WarFamily.Void, world);
         }
 
         /// <summary>The cracked wall bursts: its stone and its solid box go.</summary>
@@ -120,7 +120,7 @@ namespace NeonSyndicate
             if (!loud) return;
             Vector3 world = transform.TransformPoint(PlaceTidePlan.WallBox().At);
             BattleFx.Impact(world, transform.TransformDirection(Vector3.left), WarFamily.Void, 2.4f);
-            PlaceSounds.Beat(PlaceId.Tide, 2, world);
+            ObjectSounds.Open(ObjKind.CrackedWall, WarFamily.Void, world);
         }
 
         /// <summary>Every slab lies in its place and the cracked wall is gone (the gate was opened from outside: a loaded game, the debug jump).</summary>
@@ -171,12 +171,11 @@ namespace NeonSyndicate
                 landed = true;
                 Vector3 world = transform.TransformPoint(now);
                 BattleFx.Impact(world, Vector3.up, WarFamily.Void, 1.6f);
-                PlaceSounds.Beat(PlaceId.Tide, 1, world);
+                ObjectSounds.Open(ObjKind.PullSlab, WarFamily.Void, world);
             }
             if (!landed || SlabsIn != PlaceTidePlan.AllSlabs || _doorOpen[0]) return;
             _doorOpen[0] = true;
             _moving = true;
-            PlaceSounds.Beat(PlaceId.Tide, 6, _doors[0].position);
             PlaceTide.RaiseWay();
         }
 
@@ -255,7 +254,7 @@ namespace NeonSyndicate
             MoveLift(dt, player, local);
             if (PlaceTideRules.Tick(ref _wheel, dt))
             {
-                PlaceSounds.Beat(PlaceId.Tide, 5, transform.TransformPoint(PlaceTidePlan.WellAt));
+                PlaceSounds.Beat(PlaceId.Tide, 7, transform.TransformPoint(PlaceTidePlan.WellAt));
                 ShowTides();
             }
             // The sand gives him back: whoever falls into the pit stands on the jetty again a moment later.
@@ -294,7 +293,6 @@ namespace NeonSyndicate
             ShowTides();
             Vector3 world = transform.TransformPoint(PlaceTidePlan.ShrineSpot);
             BattleFx.Impact(world, Vector3.up, WarFamily.Void, 2.6f);
-            PlaceSounds.Beat(PlaceId.Tide, 7, world);
             HoldStones();
         }
 

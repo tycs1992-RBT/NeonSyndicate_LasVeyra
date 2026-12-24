@@ -192,7 +192,8 @@ namespace NeonSyndicate
             if (Lines.TryGetValue(key, out m) && m != null) return m;
             // Never above twice a white wall: more only burns out to white.
             power = Mathf.Min(power, MarkFusionRules.LineLight);
-            m = BattleFx.LightMat("Fusion light " + key, new Color(c.r * power, c.g * power, c.b * power, 1f), null);
+            Color deep = PowerFlareRules.Deepen(c);
+            m = PowerFx.Laid(BattleFx.LightMat("Fusion light " + key, new Color(deep.r * power, deep.g * power, deep.b * power, 1f), null));
             Lines[key] = m;
             return m;
         }

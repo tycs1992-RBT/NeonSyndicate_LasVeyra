@@ -79,6 +79,9 @@ meaning, and only then the cover prompts show.
 | Gadget in slot 2 | Hold 2, let go | Hold D-pad right, let go |
 | Choose gadgets, socket gadget mods | Pause menu > GADGETS | Pause menu > GADGETS (LB and RB switch tabs) |
 | Use: shops, doors, calling stones, shrines, prompts | E | Y (Triangle) |
+| Read a stone stele, open an echo chest, still the bells of the Hanging Choir, take an Artifact from its pedestal | E | Y (Triangle) |
+| Open what the gauntlets open: glass doors, dead lifts, cracked walls, bridge seeds and more (`Docs/PLACES.md`) | Any gauntlet hit or power of the right crystal | The same |
+| Be pulled up to an anchor ring, or call a far slab | Look at it, then any Void hit or power (in a fight only the far move or a power) | The same |
 | Get in a vehicle (pulls the driver out) | F | Y (Triangle) |
 | Camera: standard, far, first person, close | V | Hold D-pad up |
 | Gear and inventory | I | LB + Menu (L1 + Options), or Pause > MALIK > GEAR |
@@ -127,7 +130,7 @@ Full guide: `Docs/TRAVEL.md`. Surge works from the start; the Super Leap and Gli
 | Stop flying (fall, glide or land safely) | Double-tap Space | Double-tap A (Cross) |
 | Land | Sink onto the ground, or dive into it for a heavy landing | The same |
 
-Travel powers are free to use and work inside the Veil. They work while the wardens hunt you (warden rides and the lantern construct still chase you). They cannot be used in vehicles, in cutscenes or while knocked down. Leaps, glides and flights never cause fall damage. A Surge knocks pedestrians aside without a wanted level, but plowing into police counts as attacking an officer.
+Travel powers are free to use and work inside the Veil. They work while the wardens hunt you (warden rides and the lantern construct still chase you). They cannot be used in vehicles, in cutscenes or while knocked down. Leaps, glides and flights never cause fall damage. The storm around a hidden place takes flight and the Super Leap away; the Glide stays. A Surge knocks pedestrians aside without a wanted level, but plowing into police counts as attacking an officer.
 
 ## Free-running
 

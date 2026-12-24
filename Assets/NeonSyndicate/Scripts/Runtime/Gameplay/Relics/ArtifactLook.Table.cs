@@ -56,7 +56,7 @@ namespace NeonSyndicate
             "Said to fall to the one who breaks a great breach.",
             "Said to open for the one who has read all fourteen steles.",
             "Said to come to the one who has cut forty crystal nodes.",
-            "Said to lie behind a cracked wall in the Underheart.",
+            "Said to lie behind a cracked wall near the stair to the Underheart.",
             "Said to be earned by the one who holds four keeps."
         };
 

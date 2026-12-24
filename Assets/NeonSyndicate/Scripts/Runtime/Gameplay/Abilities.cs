@@ -259,6 +259,7 @@ namespace NeonSyndicate
                 case ShardGazeIndex: ok = !p.InVehicle && p.BeginBeamH8S(); break;
                 default: ok = index >= CrystalPowerRules.First ? CastCrystal(index, p) : Sunbolt(p); break;
             }
+            if (!ok && WorldObjects.CastOpens(index, p)) ok = true;
             if (!ok)
             {
                 FacetFailed(index);
@@ -269,6 +270,7 @@ namespace NeonSyndicate
             Energy -= CaughtCast(p) ? 0f : cost;
             _cooldown[index] = CrystalCooldown(index);
             CrystalCastFeel(index, p);
+            BattleHooks.RaiseCast(CrystalPowerRules.FamilyOf(index), WorldObjects.CastPoint(index, p), WorldObjects.CastReach(index));
             FacetAfter(index, p);
             _castIndex = -1;
             Threats.Report(p.transform.position, 25f, p.gameObject, ThreatKind.Power);

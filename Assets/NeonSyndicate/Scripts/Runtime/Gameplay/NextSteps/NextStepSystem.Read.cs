@@ -320,6 +320,8 @@ namespace NeonSyndicate
 
         private static void ReadWilds(NextFacts f)
         {
+            PlaceSite light = PlaceSystem.SiteOf(PlaceId.Kiln);
+            if (light != null && !PlaceRules.Has(PlaceSystem.State(PlaceId.Kiln), PlaceRules.Entered)) f.Light = NextThing.There(light.Name, PlacePlanner.ToWorld(light.Origin, light.Yaw, new Vector3(0f, 0f, -30f)));
             WildsSystem w = Game.Wilds;
             if (w == null || w.Plan == null) return;
             int done = w.FoundCount, total = w.Plan.Sites.Count;

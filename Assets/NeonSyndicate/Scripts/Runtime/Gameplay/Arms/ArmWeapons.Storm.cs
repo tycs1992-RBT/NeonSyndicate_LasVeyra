@@ -59,6 +59,7 @@ namespace NeonSyndicate
             Vector3 look3 = Game.Cam != null ? Game.Cam.transform.forward : way;
             CharacterBase target = InSight(p, eye, look3, charge > 0.3f ? 5.5f : 3.5f);
             Vector3 end = target != null ? target.ChestPosition : Scenery(p, way, charge);
+            BattleHooks.RaiseSwung(_kind, GauntletHit.Far, end, 0.7f);
             float thick = Mathf.Lerp(0.09f, 0.34f, charge);
             LookArmFx.Strike(muzzle, end, thick, Mathf.Lerp(0.20f, 0.42f, charge));
             LookArmFx.Strike(muzzle, end, thick * 0.4f, Mathf.Lerp(0.16f, 0.50f, charge));

@@ -5,6 +5,9 @@ namespace NeonSyndicate
     /// <summary>The plain rules of the carriage parts on hover cars (no engine calls): lacquer colours and part sizes.</summary>
     public static class LookCarPartsRules
     {
+        /// <summary>The seven skiff bodies in the order the debug row stands them, smallest first.</summary>
+        public static readonly BodyStyle[] RowStyles = { BodyStyle.Hatch, BodyStyle.Sedan, BodyStyle.Coupe, BodyStyle.Wedge, BodyStyle.SUV, BodyStyle.Pickup, BodyStyle.Van };
+
         /// <summary>How deep the crystal keel hangs under a hull with this clearance, so it never touches the road.</summary>
         public static float KeelDepth(float clearance) { return Mathf.Clamp(clearance * 0.55f, 0.05f, 0.14f); }
 

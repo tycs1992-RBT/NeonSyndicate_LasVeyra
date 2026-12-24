@@ -279,6 +279,8 @@ namespace NeonSyndicate
 
         private void BuildGround()
         {
+            // The hidden places are planned now: the Tidegrave cuts its pit into this ground.
+            PlaceSystem.OpenGround(L);
             float H = CityLayout.MapHalf;
             float cx0 = -900f, cx1 = 900f;
             float cz0 = CityLayout.CanalZ - CityLayout.CanalHalfWidth;

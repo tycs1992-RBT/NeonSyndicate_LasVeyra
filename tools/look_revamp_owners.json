@@ -654,6 +654,13 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTelegraphs.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/SentinelDriver04E.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): the six hidden places and 588 crystal objects stand in the world, cars become crystal skiffs, powers and short lights keep their colour",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController.Travel.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/Fx.Travel.cs"
+   ]
   }
  ],
  "new_in": [

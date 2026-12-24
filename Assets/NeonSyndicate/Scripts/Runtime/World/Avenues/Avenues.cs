@@ -109,6 +109,7 @@ namespace NeonSyndicate
             }
             Vector3 core;
             if (Game.Strongholds != null && Game.Strongholds.CrystalWarHomeCore(out core)) list.Add(new WildsLayout.Reserved(core, StrongholdPlacement.PlotHalf + 46f));
+            WorldObjects.Reserve(list);
             return list;
         }
 

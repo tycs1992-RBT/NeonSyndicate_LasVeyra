@@ -24,6 +24,8 @@ Everything here is on by default in New Game and in Free Roam.
   crystal energy it lands with 55 percent.
 - **Off hand:** guards on the guard button (a Glass form guards for 40 percent less) and has one special (`SpecialRules`).
 - **Swap:** main and off hand change places with a small burst, also in the middle of a chain. The chain goes on.
+- **Outside a fight** gauntlets and powers are keys: Ember melts and burns, Storm wakes dead machines, Void pulls and breaks, Glass
+  grows a way. What they open, and the six hidden places, is in `Docs/PLACES.md`.
 
 ## 2. Marks, set offs, Fusions
 
@@ -158,6 +160,7 @@ also raises the Resonator's core for its usual price. Facets are shown on the pa
 | A held Shatter Night | 3 to 6 of all four (4 to 8 when it was called early) |
 | A keep: full siphon, counterattack held | 10 and 2 more per keep level, 4 and 1 more per keep level, of its family |
 | The Proving Ring | Medals, see below |
+| Things of the world (`Docs/PLACES.md`) | A crystal node 4 to 6, or 8 when the last hit is of the crystal that beats it (they grow back each day); a cold brazier 2, an urn up to 3, an echo chest 6 or 10 |
 
 Echoes of the Ring, practice targets, pets and everything that is spawned without rewards leave nothing. The first crystal
 shows a short lesson about what they are for (`battle.crystals` in Pause > MOVES). From level 7 the core also gives the player
@@ -281,5 +284,6 @@ traits of loot gauntlets and never set anything off by themselves.
 | Artifacts: rules, owning, effects, page | `Gameplay/Relics/ArtifactRules`, `Artifacts.*`, `ArtifactEffects.*`, `RelicMods`, `UI/GauntletsPage.Artifact` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
+| Hidden places, their storm, the things a gauntlet opens | `Gameplay/Places/*`, page `Docs/PLACES.md` (saved in `BattleSave` too: `PlaceState`, `PlaceTaught`, `ObjOpen`, `NodeDay`, `Steles`, `NodesCut`). `BattleHooks.Swung` and `Cast` tell every strike and power, also when nobody was hit |
 | Fight camera, feel rules | `Characters/PlayerCamera.Fight`, `FightCamRules`, `CameraScenery`, `Combat/Battle/FightFeelRules` |
 | Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests`, `HordeRulesTests`, `SwarmRulesTests`, `ArtifactTests` |

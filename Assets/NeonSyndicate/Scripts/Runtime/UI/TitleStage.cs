@@ -16,12 +16,15 @@ namespace NeonSyndicate
         /// <summary>Where the eye stands (the brief of the sprint: by the home court) and the hour it holds.</summary>
         private static readonly Vector3 Eye = new Vector3(9f, 3f, -20f);
         private const float Dusk = 19.3f, Fov = 46f;
+        private const float FrontAhead = 1.45f, FrontAside = 0.52f, FrontBelow = 0.40f;
 
         private static TitleStage _live;
         private static bool _debug;
         private static readonly int EyeId = Shader.PropertyToID("_LookEye");
 
         private float _clock, _hours, _blend;
+        private Vector3 _flat = Vector3.forward;
+        private float _aspect;
         private bool _frozen, _hadAtmo;
         private Weather _current, _target;
         private Vector3 _look;
@@ -158,21 +161,31 @@ namespace NeonSyndicate
             t.position = Eye;
             t.rotation = Quaternion.LookRotation(dir, Vector3.up);
             cam.Cam.fieldOfView = Fov;
+            Side(cam.Cam.aspect);
             // The lamp over the gauntlets goes down as the eye opens to the night (the share of a lit body).
             if (_lamp != null) _lamp.intensity = 1.6f * Mathf.Lerp(1f, 1f / Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), 0.45f);
         }
 
+        /// <summary>Keeps the near front in the right part of the picture whatever the shape of the window is.</summary>
+        private void Side(float aspect)
+        {
+            if (Mathf.Abs(aspect - _aspect) < 0.005f) return;
+            _aspect = aspect;
+            float half = FrontAhead * Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) * Mathf.Clamp(aspect, 1.2f, 2.4f);
+            transform.position = Eye + _flat * FrontAhead + Vector3.Cross(Vector3.up, _flat) * (half * FrontAside) - Vector3.up * FrontBelow;
+        }
+
         /// <summary>
-        /// The near front, in the lower left of the picture: a slab of crystal with a pair of gauntlets and small
+        /// The near front, large in the right part of the picture beside the menu: a slab of crystal with a pair of gauntlets and small
         /// crystals on it. Children of this object, so they go when the title picture goes. A missing part is left out.
         /// </summary>
         private void Front(Vector3 flat)
         {
             if (!LookKit.On) return;
-            Vector3 right = Vector3.Cross(Vector3.up, flat);
             Transform root = transform;
-            root.position = Eye + flat * 2.9f - right * 1.30f - Vector3.up * 0.98f;
+            _flat = flat;
             root.rotation = Quaternion.LookRotation(flat, Vector3.up);
+            Side(Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam.aspect : 1.78f);
             Put(root, "stage_bed", "violet", new Vector3(0f, 0f, 0f), new Vector3(0f, 25f, 0f), 0.85f);
             Put(root, "stage_gauntlet", "violet", new Vector3(-0.16f, 0f, -0.10f), new Vector3(-4f, 12f, 9f), 0.95f);
             Put(root, "stage_gauntlet", "violet", new Vector3(0.24f, 0f, 0.02f), new Vector3(-4f, -16f, -9f), 0.95f).localScale = new Vector3(-0.95f, 0.95f, 0.95f);

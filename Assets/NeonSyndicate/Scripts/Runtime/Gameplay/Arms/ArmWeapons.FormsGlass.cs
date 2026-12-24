@@ -63,6 +63,7 @@ namespace NeonSyndicate
             if (target != null && (target.ChestPosition - from).magnitude > FormMoveRules.ArrowRange) target = null;
             Vector3 way = target != null ? (target.ChestPosition - from).normalized : (p.AimPoint - from).normalized;
             if (way.sqrMagnitude < 0.5f) way = p.transform.forward;
+            BattleHooks.RaiseSwung(_kind, GauntletHit.Far, from + way * FormMoveRules.ArrowRange, 0.7f);
             Flyer f = Take(p, _kind, BodyArrow);
             if (f != null)
             {

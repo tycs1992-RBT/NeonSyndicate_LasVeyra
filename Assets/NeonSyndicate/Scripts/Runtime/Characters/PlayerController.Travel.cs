@@ -62,7 +62,11 @@ namespace NeonSyndicate
         private bool TravelAllowed { get { return !InVehicle && !IsRagdolled && !IsDead && (Game.Cam == null || !Game.Cam.InCinematic); } }
         private bool SurgeOpen { get { return TravelAllowed && (Game.Travel == null || Game.Travel.SurgeUnlocked); } }
         private bool LeapOpen { get { return TravelAllowed && Game.Travel != null && Game.Travel.LeapUnlocked; } }
-        private bool FlightOpen { get { return TravelAllowed && Game.Travel != null && Game.Travel.FlightUnlocked; } }
+        private bool FlightOpen { get { return TravelAllowed && Game.Travel != null && Game.Travel.FlightUnlocked && !PlaceStorm.NoFlight(transform.position); } }
+        /// <summary>The storm round a hidden place takes the super leap away too. Gliding (LeapOpen) stays.</summary>
+        private bool SuperLeapOpen { get { return LeapOpen && !PlaceStorm.NoFlight(transform.position); } }
+        /// <summary>Until then he glides without holding the button: a storm took his wings a moment ago.</summary>
+        private float _stormGlide;
 
         private void NoteTravelUse(TravelPower p)
         {
@@ -163,7 +167,7 @@ namespace NeonSyndicate
             if (_landTimer > _landDuration * 0.5f) return true;
             if (_leapCharging)
             {
-                if (!Crouched || !LeapOpen || Combat.State != PlayerCombat.Phase.Free || Combat.Guarding || Aiming)
+                if (!Crouched || !SuperLeapOpen || Combat.State != PlayerCombat.Phase.Free || Combat.Guarding || Aiming)
                 {
                     _leapCharging = false;
                     return true;
@@ -176,7 +180,7 @@ namespace NeonSyndicate
                 LaunchLeap(_leapCharge, wish);
                 return true;
             }
-            if (Crouched && LeapOpen)
+            if (Crouched && SuperLeapOpen)
             {
                 if (jump)
                 {
@@ -342,7 +346,7 @@ namespace NeonSyndicate
             if (jump) _jumpTaps.Press(Time.time);
             if (jump && (_grounded || _surgeAir < 0.15f) && !_surgeVault)
             {
-                if (LeapOpen)
+                if (SuperLeapOpen)
                 {
                     LaunchSurgeLeap(speed, dir);
                     TravelCoastAir(dt);
@@ -599,7 +603,7 @@ namespace NeonSyndicate
                 _resumeSurge = false;
                 return;
             }
-            bool wantGlide = LeapOpen && _jumpHeldFromAir && held && _vy <= 0f;
+            bool wantGlide = LeapOpen && _vy <= 0f && ((_jumpHeldFromAir && held) || Time.time < _stormGlide);
             if (wantGlide && !_gliding) BeginGlide();
             else if (!wantGlide && _gliding) _gliding = false;
 
@@ -629,6 +633,7 @@ namespace NeonSyndicate
                 _vy = Mathf.Max(_vy - g * dt, -TravelMath.TerminalFall);
                 if (_vy < -2f && LeapOpen) TravelHint(TravelPower.Glide);
             }
+            PlaceStorm.Press(transform.position, ref h, ref _vy, dt);
             if (_vy <= 0f) _leapRise = false;
 
             float prevYaw = _yaw;
@@ -708,10 +713,16 @@ namespace NeonSyndicate
             Sprinting = false;
             Crouched = false;
             bool jumpDown = canControl && Act.Jump;
-            bool locked = Game.Travel != null && !Game.Travel.FlightUnlocked;
+            bool storm = PlaceStorm.NoFlight(transform.position);
+            bool locked = storm || (Game.Travel != null && !Game.Travel.FlightUnlocked);
             if (locked || (jumpDown && _jumpTaps.Press(Time.time) && _travelTime > 0.2f))
             {
                 StopFlying();
+                if (storm)
+                {
+                    PlaceStorm.Took();
+                    _stormGlide = Time.time + PlaceStorm.SoftSeconds;
+                }
                 TravelCoastAir(dt);
                 return;
             }

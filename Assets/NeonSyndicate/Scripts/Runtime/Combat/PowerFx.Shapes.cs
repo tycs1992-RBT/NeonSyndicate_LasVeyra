@@ -35,20 +35,32 @@ namespace NeonSyndicate
         {
             Material m = _beams[(int)f];
             if (m != null) return m;
-            Color c = LightOf(f);
-            float k = f == WarFamily.Storm ? 3.4f : f == WarFamily.Glass ? 1.7f : 2.6f;
-            m = Mats.Additive("Power line " + f, new Color(c.r * k, c.g * k, c.b * k, 1f), null);
+            m = Laid(BattleFx.LightMat("Power line " + f, new Color(Bright, Bright, Bright, 1f), Tex.PowerLine(f)));
             _beams[(int)f] = m;
             return m;
         }
 
-        /// <summary>The soft round glow of a family.</summary>
+        /// <summary>How bright the painted light is by day: a little above a white wall in the sun.</summary>
+        private const float Bright = 2.1f;
+
+        /// <summary>
+        /// Light that lies over the picture instead of being added to it: added light turns white before a bright sky, and at
+        /// night it burned out. It follows the eye (LookLight.shader).
+        /// </summary>
+        internal static Material Laid(Material m)
+        {
+            if (m == null) return m;
+            if (m.HasProperty("_EyeShare")) m.SetFloat("_EyeShare", 0.85f);
+            if (m.HasProperty("_EyeShare") && m.HasProperty("_DstBlend")) m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            return m;
+        }
+
+        /// <summary>The flare of a family: cut rays around a small core.</summary>
         public Material Soft(WarFamily f)
         {
             Material m = _soft[(int)f];
             if (m != null) return m;
-            Color c = LightOf(f);
-            m = Mats.Glow(new Color(c.r, c.g, c.b, f == WarFamily.Glass ? 0.45f : 0.8f));
+            m = Laid(BattleFx.LightMat("Power flare " + f, new Color(Bright, Bright, Bright, 1f), Tex.PowerFlare(f)));
             _soft[(int)f] = m;
             return m;
         }

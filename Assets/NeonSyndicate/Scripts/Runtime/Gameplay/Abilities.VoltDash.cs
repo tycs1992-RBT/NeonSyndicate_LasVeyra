@@ -161,7 +161,7 @@ namespace NeonSyndicate
             Vector3 chest = Vector3.up * 1.1f, end = _dashPath[_dashPath.Count - 1];
             if (Game.Fx != null)
             {
-                if (p.Rig != null) Game.Fx.TravelAfterimage(p.Rig.Body, 0.35f);
+                if (p.Rig != null) Game.Fx.TravelAfterimage(p.Rig.Body, 0.35f, WarFamily.Storm);
                 Game.Fx.GroundDust(start, 0.5f, 5);
             }
             fx.Glow(WarFamily.Storm, start + chest, 2.4f, 0.4f, 0.2f);
@@ -200,8 +200,8 @@ namespace NeonSyndicate
             _dashBoltIn -= dt;
             if (!broken && _dashBoltIn <= 0f && !PowerFx.Calm)
             {
-                _dashBoltIn = 0.03f;
-                if (Game.Fx != null && p.Rig != null) Game.Fx.TravelAfterimage(p.Rig.Body, 0.28f);
+                _dashBoltIn = 0.045f;
+                if (Game.Fx != null && p.Rig != null) Game.Fx.TravelAfterimage(p.Rig.Body, 0.28f, WarFamily.Storm);
             }
             if (!broken && (_dashTime < CrystalPowerRules.DashSeconds || _dashFrames < 3)) return;
             EndDash(p, broken);

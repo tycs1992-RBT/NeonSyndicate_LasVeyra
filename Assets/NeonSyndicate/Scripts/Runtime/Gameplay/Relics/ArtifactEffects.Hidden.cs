@@ -20,6 +20,7 @@ namespace NeonSyndicate
         {
             HideThings();
             _shownUntil = Time.time + ShownSeconds;
+            if (WorldObjects.Instance != null) WorldObjects.Instance.EachHidden(at, ArtifactRules.TearShows, Dot);
             CityLayout city = Game.Layout;
             Collectibles found = Game.Collectibles;
             if (city == null || found == null) return;

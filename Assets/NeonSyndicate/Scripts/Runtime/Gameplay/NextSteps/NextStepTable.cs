@@ -172,6 +172,8 @@ namespace NeonSyndicate
         {
             Add(to, f, NextArea.Events, "event", 60f, f.Event, true, Short(f.Event.Name, "Look what happens there"),
                 "It happens right now, not far from you.", "Money and crystals");
+            Add(to, f, NextArea.Wilds, "light", 58f, f.Light, true, "A light in the west",
+                "Something glows over the red rocks at night, and no map says what it is.", "A place nobody speaks of");
             Add(to, f, NextArea.Companions, "tame", 42f, f.Tame, true, Short("Tame a " + f.Tame.Name, "Tame a wild creature"),
                 "Crouch close to a calm one and offer a crystal, and it stays with you.", "A new companion");
             Add(to, f, NextArea.Wilds, "wildtask", 41f, f.WildTask, true, Short(f.WildTask.Name, "Finish an old place"),

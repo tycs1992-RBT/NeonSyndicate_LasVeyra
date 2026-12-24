@@ -78,6 +78,8 @@ namespace NeonSyndicate
         public NextThing Keep, Choice, Tribute, Attack;
         public NextThing Land, Relay, Heart, Tame, Rune, LevelUp, Ride, Wild, WildTask, Ground, Room, Chest;
         public NextThing Race, Payphone, Rampage, Event, Business;
+        /// <summary>The first hidden place, until he has been there.</summary>
+        public NextThing Light;
 
         public int SkillPoints, GunsWaiting, RewardsWaiting, StreetMoney;
         public bool PackFull, Gift, BeastLeft;

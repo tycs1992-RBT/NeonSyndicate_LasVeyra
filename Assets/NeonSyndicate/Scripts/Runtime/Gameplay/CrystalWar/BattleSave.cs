@@ -41,6 +41,18 @@ namespace NeonSyndicate
         public int[] TrialMedal = new int[12];
         public int Ring;
         /// <summary>
+        /// The hidden places and the objects of the world: what was done in each place (PlaceRules bits, six entries), how often
+        /// he opened something of each family (two bits each, up to three: then the button is no longer shown), one bit for each
+        /// opened object (WorldObjectTable.Bit), the day the cut crystal nodes were cut on, a bit for each stone text he read and
+        /// the number of nodes he cut.
+        /// </summary>
+        public int[] PlaceState = new int[6];
+        public int PlaceTaught;
+        public int[] ObjOpen = new int[32];
+        public int NodeDay;
+        public int Steles;
+        public int NodesCut;
+        /// <summary>
         /// The loot gauntlets he carries, the one he wears on each form (its Uid, 0 for none, twelve entries), the last Uid given
         /// out, and a bit for each named one he has found.
         /// </summary>
@@ -78,6 +90,12 @@ namespace NeonSyndicate
             Fill(s.Answers, from.Answers, 0, 10000000);
             Fill(s.TrialMedal, from.TrialMedal, 0, 3);
             s.Ring = Math.Max(0, from.Ring);
+            Fill(s.PlaceState, from.PlaceState, 0, 0xffff);
+            s.PlaceTaught = from.PlaceTaught & 0xff;
+            Fill(s.ObjOpen, from.ObjOpen, int.MinValue, int.MaxValue);
+            s.NodeDay = Math.Max(0, from.NodeDay);
+            s.Steles = from.Steles & 0x3fff;
+            s.NodesCut = Limit(from.NodesCut, 0, 1000000);
             for (int i = 0; from.Shells != null && i < from.Shells.Count && s.Shells.Count < LootGauntletRules.MostInBag; i++)
             {
                 LootGauntletSave shell = LootGauntletRules.Fixed(from.Shells[i]);

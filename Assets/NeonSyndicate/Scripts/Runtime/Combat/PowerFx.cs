@@ -36,7 +36,7 @@ namespace NeonSyndicate
             public Transform Body;
             public MeshRenderer Renderer;
             public bool Live;
-            public float Age, Life, Start, End;
+            public float Age, Life, Start, End, Roll;
             public Vector3 At;
             /// <summary>A hand the glow follows, or null when it stays where it is.</summary>
             public Transform Follow;
@@ -181,7 +181,7 @@ namespace NeonSyndicate
             Begin(l, a, b, width, seconds, f);
         }
 
-        /// <summary>A soft round light that grows or shrinks at a point.</summary>
+        /// <summary>A flare of cut rays that grows or shrinks at a point.</summary>
         public void Glow(WarFamily f, Vector3 at, float from, float to, float seconds)
         {
             Halo h = SpareHalo();
@@ -309,6 +309,7 @@ namespace NeonSyndicate
             h.Start = from;
             h.End = to;
             h.Renderer.sharedMaterial = Soft(f);
+            h.Roll = Random.value * 360f;
             h.Body.localScale = Vector3.one * from;
             h.Body.gameObject.SetActive(true);
         }
@@ -360,7 +361,7 @@ namespace NeonSyndicate
                 }
                 float k = h.Age / h.Life;
                 h.Body.position = h.Follow != null ? h.Follow.position : h.At;
-                h.Body.rotation = face;
+                h.Body.rotation = face * Quaternion.Euler(0f, 0f, h.Roll);
                 h.Body.localScale = Vector3.one * Mathf.Max(0.001f, Mathf.Lerp(h.Start, h.End, k) * Mathf.Min(1f, (1f - k) * 3f));
             }
             for (int i = 0; i < _balls.Length; i++)

@@ -251,6 +251,7 @@ namespace NeonSyndicate
                 foreach (Interactable it in Interactable.All)
                     if (it != null && WildsLayout.InWilds(it.transform.position.x, it.transform.position.z)) keep.Add(new WildsLayout.Reserved(it.transform.position, 12f));
                 foreach (Vector3 fort in Forts) keep.Add(new WildsLayout.Reserved(fort, 125f));
+                WorldObjects.Reserve(keep);
             }
             catch (Exception e) { Log.Exception("Outer lands: kept ground", e); }
             return keep;

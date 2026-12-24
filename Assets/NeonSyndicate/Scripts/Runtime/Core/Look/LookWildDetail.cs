@@ -136,6 +136,7 @@ namespace NeonSyndicate
         private void Reserve()
         {
             LookLandmarks.Reserve(_keep);
+            WorldObjects.Reserve(_keep);
             Vector3 p;
             if (Game.Strongholds != null)
                 foreach (string id in new[] { "hearthspire", "galehook", "sunscar" })

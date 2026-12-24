@@ -300,7 +300,11 @@ namespace NeonSyndicate
             }
             if(Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects)
             { intensity*=.25f;range*=.7f;duration=Mathf.Min(duration,.12f); }
-            if (LookMats.On) intensity = SoftFlash(intensity);
+            if (LookMats.On)
+            {
+                intensity = SoftFlash(intensity) * PowerFlareRules.LampShare(color);
+                color = PowerFlareRules.Deepen(color);
+            }
             // The eye opens at night: a flash of the same strength would bleach the ground and everybody on it.
             if (LookMats.On) intensity *= Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.75f);
             // Several blows in one moment (a mark set off, the pet, a kill) must not add up to one white ball.

@@ -125,6 +125,7 @@ namespace NeonSyndicate
             catch (Exception e) { Log.Exception("Landmarks: reserved places", e); }
             // Doors, quest givers and everything else a player can use.
             foreach (Interactable it in Interactable.All) if (it != null) keep.Add(new WildsLayout.Reserved(it.transform.position, 8f));
+            WorldObjects.Reserve(keep);
             WildsLayout.Grid taken = LookRoadPlan.Taken(_layout, wilds, keep), places = LandmarkRules.Places(_layout, wilds, keep);
             int built = 0;
             for (int i = 0; i < LandmarkRules.Count; i++)

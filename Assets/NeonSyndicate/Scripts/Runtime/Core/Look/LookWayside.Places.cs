@@ -11,7 +11,7 @@ namespace NeonSyndicate
     {
         /// <summary>
         /// Stands a body at every pavement place that had none (the prompt, the map mark and the sound stay where they
-        /// are). Drawn only: these places never blocked the way, so they do not start now; the camera is told instead.
+        /// are). They are solid: what he sees as tall as himself he cannot walk through.
         /// </summary>
         public static void Places(CityLayout layout, Transform root)
         {
@@ -49,6 +49,10 @@ namespace NeonSyndicate
             Transform body = Stand(go.transform, part, LookWaysideRules.Tone(id), at, Layers.World);
             if (body == null) { UnityEngine.Object.Destroy(go); return null; }
             CameraScenery.Note(body.GetChild(0).GetComponent<Renderer>());
+            go.layer = Layers.World;
+            BoxCollider solid = go.AddComponent<BoxCollider>();
+            solid.center = kit.Bounds.center;
+            solid.size = Vector3.Scale(kit.Bounds.size, new Vector3(0.88f, 1f, 0.88f));
             return go.transform;
         }
 
