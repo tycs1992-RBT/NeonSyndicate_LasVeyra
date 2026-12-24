@@ -61,7 +61,7 @@ namespace NeonSyndicate
         {
             if (kind == (int)SwarmKind.GlassEye) return 0f;
             float s = Mathf.Clamp01(share);
-            return 4f * s * (1f - s) * Mathf.Clamp(0.12f + metres * 0.13f, 0.15f, 0.9f);
+            return 4f * s * (1f - s) * Mathf.Clamp(0.25f + metres * 0.2f, 0.35f, 1.3f);
         }
 
         /// <summary>The wheel of four on a swarm: the winning family always kills, the losing one needs a second blow.</summary>

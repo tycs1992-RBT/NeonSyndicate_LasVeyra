@@ -12,6 +12,7 @@ Nothing here runs alone. faces.Head takes these methods in:
 All of it is original work of this script on top of the free (CC0) MakeHuman base; no picture of a real person is used.
 """
 import math
+import os
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -20,6 +21,7 @@ from wardrobe import unit, edges, smooth
 LUM = np.array([.3, .59, .11])
 ROOM = 5300      # triangles of hair ribbons on one head, near
 WIDE = .022      # the widest ribbon in metres (HairWide of Core/Look/LookFaces.cs)
+PX = int(os.environ.get('LOOK_FACE', '2048')) / 1024.   # hair strokes in the picture are measured in points of a 1024 picture
 IRIS = 3.1       # the iris of the free eye picture is this many pupils wide
 UNITS = 'targets/expression/units/caucasian'
 
@@ -42,8 +44,12 @@ MORE = dict(
     mei=dict(gaze=(-8, 5), x={'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25, 'mouth-corner-puller': .2}, ruddy=.8, lines=.55),
     bruno=dict(gaze=(5, 2), x={'eyebrows-left-down': .6, 'eyebrows-right-down': .6, 'nose-compression': .3, 'mouth-depression': .3}, ruddy=1.3, lines=.5),
     osei=dict(gaze=(-6, 0), x={'eyebrows-left-down': .35, 'eyebrows-right-down': .35, 'eye-left-slit': .2, 'eye-right-slit': .2}, ruddy=.45, lines=.4),
-    ada=dict(gaze=(3, 7), x={'mouth-corner-puller': .35, 'eye-left-slit': .3, 'eye-right-slit': .3, 'eyebrows-left-inner-up': .2, 'eyebrows-right-inner-up': .2}, ruddy=1., lines=1.2),
-    noriko=dict(gaze=(-5, 5), x={'eye-left-closure': .2, 'eye-right-closure': .2, 'mouth-compression': .25}, ruddy=.8, lines=1.1))
+    ada=dict(gaze=(3, 7), x={'mouth-corner-puller': .35, 'eye-left-slit': .3, 'eye-right-slit': .3, 'eyebrows-left-inner-up': .2, 'eyebrows-right-inner-up': .2}, ruddy=1., lines=1.4, old=1., sparse=.65),
+    noriko=dict(gaze=(-5, 5), x={'mouth-compression': .25}, ruddy=.8, lines=1.3, old=1., sparse=.7),
+    aldric=dict(gaze=(6, 6), x={'eyebrows-left-down': .3, 'eyebrows-right-down': .3, 'mouth-compression': .3}, ruddy=1.2, lines=1.4, old=1., sparse=.5),
+    baako=dict(gaze=(-5, 4), x={'mouth-corner-puller': .25}, ruddy=.5, lines=1.3, old=1., sparse=.6),
+    edda=dict(gaze=(-4, 6), x={'eyebrows-left-inner-up': .3, 'eyebrows-right-inner-up': .3, 'mouth-depression': .2}, ruddy=.9, lines=1.4, old=1., sparse=.6),
+    lien=dict(gaze=(5, 5), x={'eye-left-slit': .3, 'eye-right-slit': .3, 'mouth-corner-puller': .3}, ruddy=.8, lines=1.3, old=1., sparse=.65))
 
 
 class More:
@@ -114,15 +120,18 @@ class More:
         tree = BVHTree.FromPolygons(s.E[0].tolist(), s.E[1].tolist())
         for c in s.ec:
             e = (P - c) / k; r = np.sqrt((e[:, 0] / .020) ** 2 + (e[:, 2] / .0135) ** 2 + (np.minimum(e[:, 1], 0) / .03) ** 2 + (np.maximum(e[:, 1], 0) / .012) ** 2)
-            lid = step(1.35, .55, r); up = step(-.002, .005, e[:, 2]); col = col * (1 - (lid * (.15 + .10 * up))[:, None] * np.array([.9, 1.1, 1.]))
+            lid = step(1.35, .55, r); up = step(-.002, .005, e[:, 2]); col = col * (1 - (lid * (.07 + .11 * up))[:, None] * np.array([.9, 1.1, 1.]))
             bag = step(1.55, 1.05, r) * step(.75, 1.0, r) * step(.001, -.004, e[:, 2]); col = col * (1 - (bag * (.05 + .10 * min(old, 1.)))[:, None] * np.array([1., 1.1, .8]))
             near = np.flatnonzero(r < 1.5); d = np.array([tree.find_nearest(Vector(P[i]))[3] for i in near]); line = np.zeros(len(P)); line[near] = step(.0021 * k, .0007 * k, d)
             top = e[:, 2] > -.0015; col = col * (1 - (line * np.where(top, .72, .26))[:, None]) * (1 + (line * ~top * .14)[:, None] * np.array([1., -.6, -.6]))
         # lips: their own red, a dark line between them; every deep place a little darker and warmer
         lipm = np.clip(mix(s.lips), 0, 1); sees = mix(s.ao); form = mix(s.form)
         col = col * (1 + (lipm * fair)[:, None] * np.array([.05, -.10, -.06])) * (1 - (lipm * (.06 + (1 - fair) * .16))[:, None])
-        col = col * (1 - (.66 * lipm * step(.62, .30, sees))[:, None]); cave = step(.72, .30, sees) * (1 - lipm); col = col * (1 - (cave * .42)[:, None] * np.array([.82, 1., 1.05]))
-        col = col * (1 - (((1 - form) ** 1.2) * .50)[:, None] * np.array([.80, 1., 1.08]))
+        col = col * (1 - (.66 * lipm * step(.62, .30, sees))[:, None]); cave = step(.55, .22, sees) * (1 - lipm); col = col * (1 - (cave * .30)[:, None] * np.array([.82, 1., 1.05]))
+        col = col * (1 - (((1 - form) ** 1.6) * .12)[:, None] * np.array([.80, 1., 1.08]))
+        # the fine grain of skin and the small furrows that run up and down the lips
+        col = col * (1 + ((s.noise(P, 2600.) - .5) * .09 * (1 - lipm))[:, None]) * (1 - (lipm * .26 * step(.52, .74, s.noise(P * [1., .3, .06], 2600.)))[:, None])
+        ancient = q.get('old', 0.)
         if old > .05:
             az = s.az(P); zz = (z - s.eyez) / k; wob = (s.noise(P * [1., 0, 0], 60.) - .5) * .005 + (s.noise(P, 200.) - .5) * .0016; mark = np.zeros(len(P))
             for h, w in ((.034, 1.), (.044, .8), (.054, .6), (.027, .5)): mark += w * np.exp(-((zz - h - wob) / .00050) ** 2) * step(58, 40, az) * (.5 + .9 * s.noise(P + h, 35.))
@@ -130,24 +139,27 @@ class More:
             for g, c in zip((-1, 1), s.ec):
                 dx = (x - g * (abs(c[0]) + .0170 * k)) * g / k; dz = (z - c[2]) / k; rr = np.hypot(dx, dz); th = np.arctan2(dz, dx)
                 mark += .9 * sum(np.exp(-((th - t) / .06) ** 2) for t in (-.8, -.3, .2, .65)) * step(.002, .005, rr) * step(.021, .010, rr) * (dx > 0) * front
-                t = np.linspace(0, 1, 14)[:, None]; a0, a1, a2 = np.array([g * .0170 * k, tip[2] - .003 * k]), np.array([g * (s.lipx + .020 * k), (tip[2] + s.mouth) / 2]), np.array([g * (s.lipx + .010 * k), s.mouth - .014 * k])
-                path = a0 * (1 - t) ** 2 + a1 * 2 * t * (1 - t) + a2 * t * t; d = np.min(np.hypot(x[:, None] - path[:, 0], z[:, None] - path[:, 1]), 1); mark += 1.2 * np.exp(-(d / (.00075 * k)) ** 2) * front
+                t = np.linspace(0, 1, 90)[:, None]; a0, a1, a2 = np.array([g * .0170 * k, tip[2] - .003 * k]), np.array([g * (s.lipx + .020 * k), (tip[2] + s.mouth) / 2]), np.array([g * (s.lipx + .010 * k), s.mouth - .014 * k])
+                path = a0 * (1 - t) ** 2 + a1 * 2 * t * (1 - t) + a2 * t * t; d = np.min(np.hypot(x[:, None] - path[:, 0], z[:, None] - path[:, 1]), 1); mark += (1.2 * np.exp(-(d / (.00075 * k)) ** 2) + .55 * ancient * np.exp(-(d / (.0034 * k)) ** 2)) * front
+                # the cords of an old neck
+                if ancient: mark += .7 * ancient * np.exp(-((x - g * .017 * k) / (.0045 * k)) ** 2) * step(s.chin - .012 * k, s.chin - .030 * k, z) * front * (.6 + .8 * s.noise(P, 40.))
                 d = np.hypot((x - c[0]) / (.017 * k), (z - c[2] + .001 * k) / (.012 * k)); mark += .7 * np.exp(-((d - 1.) / .07) ** 2) * (z < c[2] - .004 * k) * front
             col = col * (1 - (np.clip(mark, 0, 1.5) * min(old, 1.2) * .30)[:, None] * np.array([.85, 1., 1.]))
-            if old > .7: spot = step(.76, .84, s.noise(P, 170.)) * step(.5, .7, s.noise(P, 37.)) * (1 - lipm); col = col * (1 - (spot * .16 * fair)[:, None] * np.array([.7, 1., 1.3]))
+            # age spots are skin: soft flat patches of a browner tone on brow, temple and cheek, never dots
+            if old > .7: spot = step(.66, .80, s.noise(P, 95.)) * step(.50, .72, s.noise(P, 31.)) * (1 - lipm) * (.4 + .6 * ancient); col = col * (1 - (spot * .20 * fair)[:, None] * np.array([.62, 1., 1.35]))
         return col
 
     def hairs(s, ok, P, roots, way, long, wide=1.15, bend=.25, soft=.85):
         """Single hairs drawn into the picture. roots are rows of P, way their direction in space, long their length in metres.
         Returns for every pixel of the skin how much hair covers it, and a number per hair for its tone."""
-        Pm = np.zeros((ok.shape[0], ok.shape[1], 3)); Pm[ok] = P; yy, xx = np.nonzero(ok); n = ok.shape[0]; A = np.zeros(ok.shape); T = np.full(ok.shape, .5)
+        wide = wide * PX ** .7; Pm = np.zeros((ok.shape[0], ok.shape[1], 3)); Pm[ok] = P; yy, xx = np.nonzero(ok); n = ok.shape[0]; A = np.zeros(ok.shape); T = np.full(ok.shape, .5)
         for r, d, L in zip(roots, way, long):
             x, y = xx[r], yy[r]
             if x < 2 or y < 2 or x > n - 3 or y > n - 3 or not (ok[y, x - 1] and ok[y, x + 1] and ok[y - 1, x] and ok[y + 1, x]): continue
             J = np.stack([(Pm[y, x + 1] - Pm[y, x - 1]) / 2, (Pm[y + 1, x] - Pm[y - 1, x]) / 2], 1)
             if not np.isfinite(J).all() or min(np.linalg.norm(J[:, 0]), np.linalg.norm(J[:, 1])) < 1e-5: continue
             t = np.linalg.lstsq(J, d, rcond=None)[0] * L; m = float(np.linalg.norm(t))
-            if not .8 < m < 90.: continue
+            if not .8 < m < 90. * PX: continue
             u = np.linspace(0, 1, max(2, int(m / 2.5) + 2))[:, None]; pts = np.array([x + .5, y + .5]) + t * u + np.array([-t[1], t[0]]) * (bend * s.rng.uniform(-1, 1)) * u * u
             x0, y0 = np.maximum(np.floor(pts.min(0)).astype(int) - 2, 0); x1, y1 = np.minimum(np.ceil(pts.max(0)).astype(int) + 3, n); X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); best = np.full(X.shape, 9.); at = np.zeros(X.shape)
             for j in range(len(pts) - 1):
@@ -158,8 +170,8 @@ class More:
     def brows(s, ok, P, col, a):
         """Brows are hairs: about two hundred a side, each drawn alone, over a faint shade on the skin below them. a is where
         the free brow card lies (0 to 1); it only says where hairs may root."""
-        q = s.spec; k = s.k; hair = np.array(q['hair']); tone = hair * (.80 if float(hair @ LUM) < .12 else .46) * np.array([1.05, 1., .93]) + .003
-        col = col * (1 - .30 * np.clip(a, 0, 1)[:, None]); n = int((380 if q['g'] > .5 else 250) * (1 - .25 * min(q.get('lines', 0.), 1.)))
+        q = s.spec; k = s.k; hair = np.array(q['hair']); tone = hair * (.80 if float(hair @ LUM) < .12 else .88 if q.get('old') else .46) * np.array([1.05, 1., .93]) + .003
+        col = col * (1 - .30 * np.clip(a, 0, 1)[:, None]); n = int((520 if q['g'] > .5 else 340) * (1 - .25 * min(q.get('lines', 0.), 1.)))
         for g in (-1, 1):
             idx = np.flatnonzero((a > .12) & (np.sign(P[:, 0]) == g))
             if len(idx) < 40: continue
@@ -185,7 +197,7 @@ class More:
         lay(step(.55, .9, g), 2600 if curl else 1500, .0022 if curl else .007, .0046 if curl else .015, lie, hair * .72 + .002, .55, 1.4)
         lay(step(.04, .22, g) * step(.85, .5, g) * ~ear, 560, .0025 if curl else .005, .005 if curl else .013, lie, hair * .62 + .002, .9)
         kind = q['beard']; day = 1. if kind == 'stubble' else q.get('shadow', 0.)
-        if day: lay(s.beard(P, 'stubble') * ~ear, int(3400 * day), .0011, .0021, lambda Q: unit(np.array([0, -.15, -1.]) + R.normal(0, .35, Q.shape)), hair * .50 + .004, .8, 1.05)
+        if day: lay(s.beard(P, 'stubble') * ~ear * step(s.chin - .020 * k, s.chin - .004 * k, P[:, 2]), int(5200 * day), .0012, .0026, lambda Q: unit(np.array([0, -.15, -1.]) + R.normal(0, .35, Q.shape)), hair * .50 + .004, .55, .9)
         elif kind: lay(4 * m * (1 - m) * ~ear, 460, .003, .007, lambda Q: unit(np.array([0, -.2, -1.]) + np.sign(Q[:, :1]) * [.35, 0, 0] + R.normal(0, .3, Q.shape)), hair * .55 + .003, .9)
         return col
 
@@ -219,11 +231,11 @@ class More:
                 e = p[b] - p[a]; d = np.linalg.norm(np.cross(p[a + 1:b] - p[a], e / max(np.linalg.norm(e), 1e-9)), axis=1); j = int(d.argmax())
                 if d[j] > tol: k[a + 1 + j] = True; todo += [(a, a + 1 + j), (a + 1 + j, b)]
             return k
-        was = sum(2 * (len(q[0]) - 1) for q in s.strands); out = []
+        sparse = s.spec.get('sparse', 1.); room = int(room * (.55 + .45 * sparse)); was = sum(2 * (len(q[0]) - 1) for q in s.strands); out = []
         for (p, n, x, num, lay, w), kind in zip(s.strands, s.kind): k = keep(p, x, .0016 if kind == 0 else .0008); out.append((p[k], n[k], x[k], num, lay[k], w[k]))
         tri = lambda q: 2 * (len(q[0]) - 1); body = [i for i, k in enumerate(s.kind) if k == 0]; fine = sum(tri(out[i]) for i, k in enumerate(s.kind) if k); have = sum(tri(out[i]) for i in body); share = min(1., max(room - fine, 1500) / max(have, 1))
         if share < 1:
-            stay = set(int(body[j]) for j in s.rng.permutation(len(body))[:int(len(body) * share)]); wider = min(1 / share, 3.)
+            stay = set(int(body[j]) for j in s.rng.permutation(len(body))[:int(len(body) * share)]); wider = max(1., min(sparse ** 1.5 / share, 3.))
             out2 = []; kind2 = []
             for i, q in enumerate(out):
                 if s.kind[i] == 0 and i not in stay: continue

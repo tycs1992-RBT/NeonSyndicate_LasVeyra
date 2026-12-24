@@ -31,6 +31,11 @@ KIDS = {
     'luma': dict(g=0., age=.150, tall=.212, rig=.72, race=L_, skin='young_asian_female', eye='brown', deep=.55, brow='eyebrow001', hair=(.024, .019, .017), tint=(.47, .345, .255), freckles=0., blush=.34, line=-.010, lash=.62,
                  t={'cheek-volume-incr': .34, 'head-oval': .30, 'eye-scale-incr': .72, 'eye-height2-incr': .22, 'nose-point-up': .28, 'nose-scale-horiz-decr': .28, 'mouth-scale-horiz-decr': .18, 'mouth-angles-up': .30, 'chin-width-decr': .25, 'eyebrows-trans-up': .35, 'eyebrows-angle-up': .30}, smile=.17),
 }
+# Round two, the four town children (Luma stays as she is): the hair comes down over the upper brow, the eyes sit a little
+# closer and darker with a soft rim, the nose is short, the mouth small and full, the smile light so its corners hold.
+for _n in ('wren', 'tam', 'isa', 'bram'):
+    KIDS[_n]['t'] = dict(KIDS[_n]['t'], **{'forehead-scale-vert-decr': .5, 'nose-scale-vert-decr': .35, 'mouth-scale-horiz-decr': .25, 'eye-scale-incr': .22})
+    KIDS[_n].setdefault('line', -.020); KIDS[_n]['deep'] = .5; KIDS[_n]['eye'] = {'bluegreen': 'brownlight'}.get(KIDS[_n]['eye'], KIDS[_n]['eye']); KIDS[_n]['smile'] = .17; KIDS[_n]['freckles'] = KIDS[_n]['freckles'] * .4
 EYE = 300
 
 

@@ -194,8 +194,8 @@ namespace NeonSyndicate
                         break;
                     case WarFamily.Void:
                         // A small dark core: two blunt points of black stone, base to base.
-                        LookGear.Shard(p, n, t, z * -0.16f, z, 0.11f, 0.26f, 0.3f);
-                        LookGear.Shard(p, n, t, z * 0.16f, -z, 0.11f, 0.26f, 0.9f);
+                        LookGear.Shard(p, n, t, z * -0.24f, z, 0.17f, 0.44f, 0.3f);
+                        LookGear.Shard(p, n, t, z * 0.24f, -z, 0.17f, 0.44f, 0.9f);
                         break;
                     default:
                         // A thin clear blade.

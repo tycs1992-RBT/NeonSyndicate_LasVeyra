@@ -189,7 +189,7 @@ namespace NeonSyndicate
             float[] solids = PlaceChoirPlan.Solids(_rise);
             Transform root = new GameObject("Choir solids").transform;
             root.gameObject.layer = Layers.World;
-            root.SetParent(transform, false);
+            root.SetParent(transform, false); PlaceDress.Add(transform, "choir");
             int stride = PlaceChoirPlan.SolidStride;
             for (int i = 0, n = 0; i + stride <= solids.Length; i += stride, n++)
             {

@@ -198,13 +198,14 @@ namespace NeonSyndicate
             Killed++;
             int kind = Agents[i].Kind;
             Vector3 at = Agents[i].Pos;
-            Agents[i].Push = push + Vector3.up * 1.5f;
-            Agents[i].Dying = 0.001f;
+            Vector3 thrown = SwarmFeelRules.Throw(push, UnityEngine.Random.value);
+            Agents[i].Push = thrown + Vector3.up * 1.5f;
+            Agents[i].Dying = thrown.sqrMagnitude > 0.01f ? 0.001f : SwarmMesh.ThrownShare;
             Agents[i].Wind = 0f;
             Agents[i].Mark = 0;
             _mind[i].Vel = Vector3.zero;
-            Do(i, SwarmDeed.Breaking, SwarmMesh.DyingSeconds);
-            SwarmFx.Die(Middle(i), kind, push);
+            Do(i, SwarmDeed.Breaking, SwarmMesh.GoneSeconds);
+            SwarmFx.Thrown(Middle(i), kind, thrown);
             if (_blasts.Count < 48) _blasts.Add(new Blast { Kind = kind, At = at, When = Time.time + 0.09f, Mine = mine });
             if (Fallen != null)
             {

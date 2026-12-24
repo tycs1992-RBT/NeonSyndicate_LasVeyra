@@ -12,6 +12,10 @@ namespace NeonSyndicate
         private RingRules.Lesson _lesson;
         private RingTally _lessonBase;
         private bool _lessonMet;
+
+        /// <summary>True while a lesson of the first bout stands on the screen: then no other fight words may cover it.</summary>
+        public static bool Teaching { get { return Instance != null && Instance._mode == RingMode.First && Instance._lesson != null; } }
+
         private float _lessonMetAt;
 
         private static int FirstFoes()

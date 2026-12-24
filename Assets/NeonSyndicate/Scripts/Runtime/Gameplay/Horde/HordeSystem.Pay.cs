@@ -224,7 +224,7 @@ namespace NeonSyndicate
             GRand rand = new GRand(unchecked(Environment.TickCount * 397 ^ ++_serial * 7919));
             Prize z = new Prize { At = r.At, Tier = r.Tier, Things = HordeRules.ChestThings(_streak), Rarity = HordeRules.ChestRarity(rand, r.Tier, _streak), Seed = rand.Range(1, int.MaxValue) };
             _prize = z;
-            z.Chest = BreachLook.Chest(z.At, (int)z.Rarity);
+            z.Chest = BreachLook.Chest(z.At, (int)Best(z));
             z.Prompt = Interactable.Create("Breach / chest", z.At + Vector3.up * 0.4f, 2.8f, "Open the chest", OpenPrize, _root);
             z.Prompt.Priority = 3;
             z.Prompt.HeightTolerance = 3f;
@@ -242,13 +242,19 @@ namespace NeonSyndicate
         /// <summary>True while the named gauntlet for the first win of this tier has not been paid.</summary>
         private static bool FirstOpen(int tier) { return (Book.FirstWins >> (tier - 1) & 1) == 0; }
 
+        /// <summary>The best thing in the chest gives it its colour: a named gauntlet of a first win is legendary.</summary>
+        private static Rarity Best(Prize z)
+        {
+            return z.Rarity < Rarity.Legendary && FirstOpen(z.Tier) && LootGauntlets.NextNamed() >= 0 ? Rarity.Legendary : z.Rarity;
+        }
+
         private void OpenPrize()
         {
             Prize z = _prize;
             if (z == null || z.Open) return;
             z.Open = true;
             z.OpenFor = 0f;
-            BreachLook.OpenChest(z.Chest, (int)z.Rarity);
+            BreachLook.OpenChest(z.Chest, (int)Best(z));
             if (z.Prompt != null) Destroy(z.Prompt.gameObject);
             z.Prompt = null;
             BattleFx.Glint(z.At + Vector3.up * 0.8f, WarFamily.Glass, 6f, 14f, 0.6f);
@@ -298,6 +304,7 @@ namespace NeonSyndicate
         {
             z.Paid = true;
             GRand r = new GRand(z.Seed);
+            LootGauntletSave show = null;
             for (int i = 0; i < z.Things; i++)
             {
                 try
@@ -305,7 +312,7 @@ namespace NeonSyndicate
                     // The second thing of a streak chest is one step less rare, unless the chest is a small one.
                     Rarity rarity = i == 0 || z.Rarity <= Rarity.Uncommon ? z.Rarity : z.Rarity - 1;
                     int seed = r.Range(1, int.MaxValue);
-                    if (HordeRules.ChestHoldsShell(r) || Game.Gear == null) LootGauntlets.Give(seed, z.Tier, rarity);
+                    if (HordeRules.ChestHoldsShell(r) || Game.Gear == null) show = LootGauntlets.Give(seed, z.Tier, rarity) ?? show;
                     else GiveGear(r, seed, z, rarity);
                 }
                 catch (Exception e)
@@ -313,12 +320,14 @@ namespace NeonSyndicate
                     Log.Exception(LogPrefix + "A thing of the chest", e);
                 }
             }
-            if (!FirstOpen(z.Tier)) return;
             // While he knows no form without its named gauntlet this stays open, and a later win of the tier pays it.
-            int named = LootGauntlets.NextNamed();
-            if (named < 0) return;
-            LootGauntlets.Give(r.Range(1, int.MaxValue), z.Tier, named);
-            Book.FirstWins |= 1 << (z.Tier - 1);
+            int named = FirstOpen(z.Tier) ? LootGauntlets.NextNamed() : -1;
+            if (named >= 0)
+            {
+                show = LootGauntlets.Give(r.Range(1, int.MaxValue), z.Tier, named) ?? show;
+                Book.FirstWins |= 1 << (z.Tier - 1);
+            }
+            if (show != null && z.Open) BreachLook.ShowPrize(z.Chest, show.Form);
         }
 
         private static void GiveGear(GRand r, int seed, Prize z, Rarity rarity)

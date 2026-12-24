@@ -46,13 +46,13 @@ namespace NeonSyndicate
                     sky = new Color(0.24f, 0.15f, 0.07f); equator = new Color(0.16f, 0.1f, 0.05f); ground = new Color(0.1f, 0.05f, 0.02f);
                     fog = new Color(0.22f, 0.12f, 0.05f); density = 0.008f; break;
                 case UnderheartIds.CrucibleWorkshops: // sooty iron
-                    sky = new Color(0.14f, 0.12f, 0.11f); equator = new Color(0.11f, 0.09f, 0.08f); ground = new Color(0.07f, 0.05f, 0.04f);
+                    sky = new Color(0.25f, 0.20f, 0.17f); equator = new Color(0.20f, 0.15f, 0.12f); ground = new Color(0.13f, 0.08f, 0.05f);
                     fog = new Color(0.12f, 0.09f, 0.07f); density = 0.013f; break;
                 case UnderheartIds.AshReliquary: // pale ash in the air
                     sky = new Color(0.2f, 0.2f, 0.21f); equator = new Color(0.15f, 0.15f, 0.16f); ground = new Color(0.09f, 0.09f, 0.09f);
                     fog = new Color(0.18f, 0.18f, 0.19f); density = 0.016f; break;
                 case UnderheartIds.FoundryCrown: // red-orange heat, thin haze for the vast chamber
-                    sky = new Color(0.3f, 0.12f, 0.05f); equator = new Color(0.2f, 0.08f, 0.03f); ground = new Color(0.14f, 0.04f, 0.015f);
+                    sky = new Color(0.40f, 0.20f, 0.12f); equator = new Color(0.30f, 0.14f, 0.08f); ground = new Color(0.24f, 0.08f, 0.03f);
                     fog = new Color(0.28f, 0.1f, 0.04f); density = 0.007f; break;
                 default: // the service level: concrete and work lamps
                     sky = new Color(0.16f, 0.17f, 0.18f); equator = new Color(0.12f, 0.12f, 0.13f); ground = new Color(0.07f, 0.07f, 0.075f);

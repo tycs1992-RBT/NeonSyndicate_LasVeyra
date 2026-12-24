@@ -652,7 +652,10 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.TellsH8S.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTelegraphs.LaneH8S.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTelegraphs.cs",
-    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/SentinelDriver04E.cs"
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/SentinelDriver04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Dressing.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Fixtures.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Shell.cs"
    ]
   },
   {
@@ -675,6 +678,12 @@
    "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): repairs after the art directors, the wayhouse and the manor ruins get a real outline",
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/WeaponGrip.cs"
+   ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): swarm bodies, crystal gliders, the Underheart in stone and crystal, faces of old people and children, dressed halls, breach pillars, chest show",
+   "files": [
+    "Docs/VEHICLES.md"
    ]
   }
  ],

@@ -109,7 +109,7 @@ namespace NeonSyndicate
         private static Material Stone()
         {
             if (_stone != null) return _stone;
-            _stone = LookMats.Make("Object room stone", new LookRow { Map = "StoneWall", Tile = 2.6f, Desat = 0.6f, Tint = new Color(0.52f, 0.46f, 0.42f), Grime = 0.8f, Moss = 0.4f });
+            _stone = LookMats.Make("Object room stone", new LookRow { Map = "StoneRough", Tile = 1.5f, Bump = 1.5f, Desat = 0.45f, Tint = new Color(0.46f, 0.40f, 0.36f), Grime = 0.9f, Moss = 0.4f });
             if (_stone == null) _stone = Mats.Solid(new Color(0.24f, 0.22f, 0.22f), 0.08f);
             return _stone;
         }

@@ -107,7 +107,7 @@ namespace NeonSyndicate
             t["uh_concretefloor"] = new LookRow { Map = "ConcreteWorn", Tile = 3.2f, Tint = G(1.05f), Smooth = 0.9f, Grime = 0.6f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_brick"] = new LookRow { Map = "BrickOld", Tile = 3f, Desat = 0.35f, Tint = C(0.95f, 0.92f, 0.90f), Bump = 1.3f, Smooth = 0.7f, Grime = 0.8f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_tile"] = new LookRow { Map = "StoneAshlar", Tile = 2.6f, Desat = 0.7f, Tint = G(1.15f), Smooth = 1.2f, SmoothAdd = 0.08f, Grime = 0.6f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["uh_marble"] = new LookRow { Map = "MarbleFloor", Tile = 2f, Desat = 0.4f, Smooth = 1.1f, Grime = 0.35f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_marble"] = new LookRow { Map = "StoneTrim", Tile = 2f, Desat = 0.4f, Tint = C(0.44f, 0.38f, 0.32f), Bump = 1.2f, Smooth = 1.1f, Grime = 0.35f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_soil"] = new LookRow { Map = "Soil", Tile = 1.8f, Vary = true, Bump = 1.3f, Smooth = 0.6f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_iron"] = new LookRow { Map = "MetalPlate2", Tile = 1.8f, Desat = 1f, Tint = G(0.95f), Metal = 0.8f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_plate"] = new LookRow { Map = "MetalPlate", Tile = 0.9f, Desat = 0.9f, Tint = G(1.9f), Metal = 0.75f, Smooth = 1f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
@@ -121,7 +121,7 @@ namespace NeonSyndicate
             t["uh_terrazzo"] = new LookRow { Map = "PavingSlabs", Tile = 2.4f, Desat = 0.6f, Tint = G(0.95f), Smooth = 1.1f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_grating"] = new LookRow { Map = "MetalPlate", Tile = 1.1f, Desat = 1f, Tint = G(1.1f), Metal = 0.8f, Smooth = 1f, Bump = 1.3f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_rail"] = new LookRow { Map = "MetalPainted", Tile = 1.4f, Desat = 1f, Tint = C(1.7f, 1.05f, 0.24f), Metal = 0.35f, Smooth = 0.9f, Grime = 0.7f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["uh_weave"] = new LookRow { Map = "Linen", Tile = 0.8f, Desat = 0.6f, Tint = C(0.86f, 0.46f, 0.34f), Smooth = 0.3f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_weave"] = new LookRow { Map = "Linen", Tile = 0.8f, Desat = 0.6f, Tint = C(0.40f, 0.15f, 0.11f), Bump = 1.3f, Smooth = 0.3f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_blackstone"] = new LookRow { Map = "StoneRough", Tile = 3f, Desat = 0.8f, Tint = C(0.46f, 0.46f, 0.52f), Bump = 1.35f, Smooth = 0.9f, Grime = 0.4f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
         }
 

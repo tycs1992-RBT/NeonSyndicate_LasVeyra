@@ -17,7 +17,10 @@ namespace NeonSyndicate
             if (s == null || p == null) return NotReady;
             if (s._run != null) s.Lose("another debug breach", true);
             tier = Mathf.Clamp(tier, 1, HordeRules.Tiers);
-            Vector3 at = Floor(p.transform.position + MathUtil.Flat(p.transform.forward).normalized * 20f);
+            Vector3 at = p.transform.position + MathUtil.Flat(p.transform.forward).normalized * 20f;
+            float land;
+            // From well above, or a tear 20 m on may stand under a rise of the wilds.
+            if (CreatureDirector.GroundAt(at, 14f, out land) && Mathf.Abs(land - at.y) < 14f) at.y = land; else at = Floor(at);
             bool ok = s.Begin(new Run
             {
                 Kind = HordeKind.Breach, At = at, Centre = at, Reach = HordeRules.LeaveAt, Tier = tier, Waves = HordeRules.Tier(tier).Waves, Family = (WarFamily)Mathf.Clamp(family, 0, 3), Boss = true

@@ -18,16 +18,18 @@ namespace NeonSyndicate
         private const float LampPower = 3.6f, LampReach = 1.8f;
 
         /// <summary>A lamp keeps a good part of its region's colour, but stone, skin and cloth still show their own.</summary>
-        private static Color Lamp(Color c)
+        private Color Lamp(Color c)
         {
             float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
             Color white = new Color(top, top * 0.94f, top * 0.86f);
-            return Color.Lerp(c, white, 0.55f);
+            return StoneLamp(Color.Lerp(c, white, 0.55f));
         }
 
         /// <summary>Places the pieces of every room (once, after the rooms are built).</summary>
         public void DressLookR2()
         {
+            try { DressStone(); }
+            catch (System.Exception e) { Log.Exception("Underheart stone", e); }
             if (!LookMats.On || !LookKit.On) return;
             foreach (UhCell c in L.Cells)
             {
@@ -35,7 +37,7 @@ namespace NeonSyndicate
                 System.Random r = new System.Random(c.Index * 7919 + 17);
                 Transform owner = Group(GroupOf(c));
                 if (IsCave(c)) DressCave(c, owner, r);
-                else if (c.Kind == UhCellKind.Room && !c.Sloped) DressPiers(c, owner);
+                else if (c.Kind == UhCellKind.Room && !c.Sloped && !StoneOn) DressPiers(c, owner);
             }
         }
 

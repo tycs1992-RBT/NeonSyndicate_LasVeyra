@@ -27,7 +27,7 @@ namespace NeonSyndicate
         public float Frozen;
         /// <summary>1 burning, falls to 0 as the fire goes out.</summary>
         public float Burn;
-        /// <summary>0 alive. Runs from 0 to 1 in 0.35 seconds while it breaks apart, then it is gone.</summary>
+        /// <summary>0 alive. Runs from 0 to 1 in 0.7 seconds: the first half it is thrown whole away from the blow, the second half it breaks apart, then it is gone.</summary>
         public float Dying;
         /// <summary>Metres its feet are above the ground (leaping, thrown, floating without weight).</summary>
         public float Lift;
@@ -45,9 +45,10 @@ namespace NeonSyndicate
 
     /// <summary>
     /// How a swarm body is stored in its mesh. SwarmKit makes the bodies, SwarmDraw and its shader read them, so both keep to
-    /// this page. Metres, feet on y = 0, looking along +z, size 1, flat shaded, one part, no picture.
+    /// this page. Metres, feet on y = 0, looking along +z, size 1, one part, no picture. The file carries the normals:
+    /// rounded on the dark flanks and shells, flat on crystal.
     /// Colour: red = share of grown crystal that glows (0 dark body, 1 crystal), green = shade in the creases (1 open),
-    /// blue = small difference of tone, alpha = number of the shard this face belongs to, divided by 255.
+    /// blue = small difference of tone (exactly 1 on crystal marks the hottest light: belly, iris rim, palm light, eyes), alpha = number of the shard this face belongs to, divided by 255.
     /// uv0 (four numbers): the middle of that shard, and a random number 0 to 1 of the shard.
     /// uv1 (four numbers): the joint this corner swings about, and the moment in the step when its limb swings (0 to 1).
     /// uv2 (four numbers): how much the limb carries this corner (0 to 1), the part (see Part), the side (-1 left, 1 right,
@@ -58,17 +59,21 @@ namespace NeonSyndicate
         /// <summary>How many kinds and how many levels of detail there are (0 near, 1 far), and the most swarmers at once.</summary>
         public const int Kinds = 4, Levels = 2, Most = 64;
         /// <summary>The most triangles of a body near and far, and the distance in metres where the far one takes over.</summary>
-        public const int NearTriangles = 450, FarTriangles = 160;
+        public const int NearTriangles = 540, FarTriangles = 192;
         public const float FarFrom = 18f;
         /// <summary>Seconds a swarmer takes to break apart, and metres of one full step of each kind.</summary>
         public const float DyingSeconds = 0.35f;
-        public static readonly float[] Stride = { 0.55f, 1.5f, 0.8f, 2.0f };
+        /// <summary>Seconds a killed swarmer flies whole before it breaks, the whole time from the blow until it is gone, and the share of that time it flies.</summary>
+        public const float ThrownSeconds = 0.35f, GoneSeconds = ThrownSeconds + DyingSeconds, ThrownShare = ThrownSeconds / GoneSeconds;
+        public static readonly float[] Stride = { 0.75f, 1.8f, 1.1f, 2.0f };
         /// <summary>Height of each kind at size 1, and how high above the ground the Glass Eye floats.</summary>
-        public static readonly float[] Tall = { 0.62f, 0.95f, 0.75f, 0.8f };
-        public const float EyeFloats = 1.25f;
+        public static readonly float[] Tall = { 0.85f, 1.15f, 1.0f, 0.9f };
+        public const float EyeFloats = 0.95f;
         /// <summary>The radius of the body for steering and for hits.</summary>
-        public static readonly float[] Radius = { 0.42f, 0.42f, 0.42f, 0.38f };
+        public static readonly float[] Radius = { 0.5f, 0.5f, 0.52f, 0.42f };
         /// <summary>Numbers of the parts in uv2: the body, a leg or finger, a jaw, claw or thumb, the head or iris, loose stones.</summary>
         public const int PartBody = 0, PartLimb = 1, PartJaw = 2, PartHead = 3, PartLoose = 4;
+        /// <summary>The soft shade under a floating body: it stays on the ground and fades towards its rim.</summary>
+        public const int PartShade = 5;
     }
 }

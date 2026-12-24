@@ -413,45 +413,35 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the pillar in the sky
 
-        /// <summary>
-        /// The points of the crack of light over a mark, from its foot upwards (metres from the mark): long straight
-        /// runs and sharp turns like a bolt that froze, never straight, and its foot stands over the mark.
-        /// </summary>
+        /// <summary>Where the middle of the pillar stands at a height (0 foot, 1 top): it leans and swings like smoke in a slow wind.</summary>
+        public static Vector3 PillarAt(int tier, int seed, float share)
+        {
+            Rand r = new Rand(seed * 5 + 3);
+            float turn = r.Range(0f, 6.2832f), lean = r.Range(24f, 34f), swing = r.Range(5f, 9f);
+            float off = lean * share * share + swing * share * Mathf.Sin(share * 5f);
+            return new Vector3(Mathf.Cos(turn) * off, PillarHeight(tier) * share, Mathf.Sin(turn) * off);
+        }
+
+        /// <summary>The middle line of the pillar over a mark, from its foot upwards (metres from the mark).</summary>
         public static Vector3[] PillarPath(int tier, int seed)
         {
-            tier = Tier(tier);
-            Rand r = new Rand(seed * 5 + 3);
-            const int points = 14;
+            const int points = 25;
             Vector3[] p = new Vector3[points];
-            float high = PillarHeight(tier), y = 9f, x = 0f, z = 0f, way = r.Next() < 0.5f ? -1f : 1f, turn = r.Range(0f, 6.2832f);
-            float[] rise = new float[points - 1];
-            float sum = 0f;
-            for (int i = 0; i < rise.Length; i++)
-            {
-                rise[i] = i % 2 == 0 ? r.Range(1.2f, 2.2f) : r.Range(0.25f, 0.6f);
-                sum += rise[i];
-            }
-            p[0] = new Vector3(0f, y, 0f);
-            for (int i = 1; i < points; i++)
-            {
-                y += rise[i - 1] / sum * (high - 9f);
-                // Short runs jump far sideways, long runs lean back: that is the frozen bolt.
-                float jump = i % 2 == 0 ? r.Range(16f, 30f) : r.Range(3f, 8f);
-                way = -way;
-                turn += r.Range(-0.5f, 0.5f);
-                x += Mathf.Cos(turn) * jump * way;
-                z += Mathf.Sin(turn) * jump * way;
-                x *= 0.85f;
-                z *= 0.85f;
-                p[i] = new Vector3(x, y, z);
-            }
+            for (int i = 0; i < points; i++) p[i] = PillarAt(tier, seed, i / (points - 1f));
             return p;
         }
 
+        /// <summary>Half the width of the pillar at a height, in metres: broad at its foot, slimmer in the middle, wide open where it meets its wound.</summary>
+        public static float PillarHalf(int tier, float share)
+        {
+            float low = (1f - share) * (1f - share) * (1f - share), up = share * share * share;
+            return 4.2f + 0.3f * Tier(tier) + 2.2f * low + 9f * up;
+        }
+
         /// <summary>
-        /// The pillar as a ribbon the shader turns to the eye and keeps wide enough to read from far away, with one fork
-        /// for each tier above the first and the shards that fall up it. Four numbers: side, height (0 to 1), width in
-        /// metres, kind (0 ribbon, 1 shard).
+        /// The pillar: a tall body the shader turns to the eye, the wound it leaves in the clouds (a flat sheet), the light at
+        /// its foot and the shards that rise up it. Four numbers: side, height (0 to 1) or the two sides of the sheet, width in
+        /// metres, kind (1 shard, 2 body, 3 wound, 4 light at the foot).
         /// </summary>
         public static BreachMesh Pillar(int tier, int seed)
         {
@@ -459,49 +449,38 @@ namespace NeonSyndicate
             BreachMesh m = new BreachMesh();
             Rand r = new Rand(seed * 9 + tier);
             Vector3[] path = PillarPath(tier, seed);
-            float high = PillarHeight(tier);
-            Ribbon(m, Rough(path, ref r), 1.5f + 0.2f * tier, high, 0f);
-            // Hairlines leave the main crack on both sides, thin and short: they take the drawn look from it.
-            for (int k = 0; k < 7; k++)
+            Color none = new Color(0f, 0f, 0f, 0f);
+            Vector4 zero = new Vector4(0f, 0f, 0f, 0f);
+            Vector3 top = path[path.Length - 1];
+            float wide = 44f + 6f * tier;
+            Square(m, new[] { top + new Vector3(-wide, 0f, -wide), top + new Vector3(wide, 0f, -wide), top + new Vector3(wide, 0f, wide), top + new Vector3(-wide, 0f, wide) }, -1f, wide, 3f);
+            Square(m, new[] { path[0], path[0], path[0], path[0] }, 0f, 22f + 2f * tier, 4f);
+            int last = -1;
+            for (int i = 0; i < path.Length; i++)
             {
-                int from = 1 + (k * 5 + 2) % (path.Length - 3);
-                Vector3 at = path[from], along = Norm(path[from + 1] - path[from]), side = Norm(new Vector3(r.Range(-1f, 1f), r.Range(-0.5f, 0.7f), r.Range(-1f, 1f)));
-                Vector3[] hair = new Vector3[4];
-                hair[0] = at;
-                for (int i = 1; i < 4; i++) hair[i] = hair[i - 1] + Norm(along * 0.5f + side) * r.Range(4f, 9f) + new Vector3(r.Range(-2f, 2f), r.Range(-1f, 1f), r.Range(-2f, 2f));
-                Ribbon(m, hair, 0.55f, high, 0.9f);
-            }
-            for (int k = 1; k < tier; k++)
-            {
-                int from = 2 + k * 2;
-                Vector3 start = path[from], dir = Norm(new Vector3(r.Range(-1f, 1f), r.Range(0.5f, 0.9f), r.Range(-1f, 1f)));
-                Vector3[] fork = new Vector3[4];
-                fork[0] = start;
-                for (int i = 1; i < 4; i++)
+                float share = i / (path.Length - 1f), half = PillarHalf(tier, share);
+                int at = m.Add(path[i], none, new Vector4(-1f, share, half, 2f), zero, zero);
+                m.Add(path[i], none, new Vector4(1f, share, half, 2f), zero, zero);
+                if (last >= 0)
                 {
-                    Vector3 bend = new Vector3(r.Range(-5f, 5f), 0f, r.Range(-5f, 5f));
-                    fork[i] = fork[i - 1] + dir * r.Range(9f, 15f) + bend;
+                    m.Tri(last, at, at + 1);
+                    m.Tri(last, at + 1, last + 1);
                 }
-                Ribbon(m, fork, 1.2f, high, 0.8f);
+                last = at;
             }
-            Shards(m, ref r, path, 64 + 8 * tier, 0.55f, 1.25f, 2.6f, high);
+            Shards(m, ref r, path, 30 + 12 * tier, 0.8f, 2.0f, 5f, PillarHeight(tier));
             return m;
         }
 
-        /// <summary>The path broken again: two uneven points in every run, off the straight line by a share of its length.</summary>
-        private static Vector3[] Rough(Vector3[] path, ref Rand r)
+        /// <summary>One sheet of four corners; its first side number runs from -1 to 1, its second from a value to 1.</summary>
+        private static void Square(BreachMesh m, Vector3[] corners, float low, float wide, float kind)
         {
-            Vector3[] p = new Vector3[(path.Length - 1) * 3 + 1];
-            for (int i = 0; i + 1 < path.Length; i++)
-            {
-                Vector3 a = path[i], b = path[i + 1], d = b - a;
-                float off = 0.10f * new Vector2(d.x, d.z).magnitude + 0.05f * d.y;
-                p[i * 3] = a;
-                p[i * 3 + 1] = a + d * r.Range(0.24f, 0.42f) + new Vector3(r.Range(-off, off), 0f, r.Range(-off, off));
-                p[i * 3 + 2] = a + d * r.Range(0.58f, 0.76f) + new Vector3(r.Range(-off, off), 0f, r.Range(-off, off));
-            }
-            p[p.Length - 1] = path[path.Length - 1];
-            return p;
+            Vector4 zero = new Vector4(0f, 0f, 0f, 0f);
+            int first = m.P.Count;
+            for (int i = 0; i < 4; i++)
+                m.Add(corners[i], new Color(0f, 0f, 0f, 0f), new Vector4(i == 0 || i == 3 ? -1f : 1f, i < 2 ? low : 1f, wide, kind), zero, zero);
+            m.Tri(first, first + 1, first + 2);
+            m.Tri(first, first + 2, first + 3);
         }
 
         /// <summary>The beam over an open chest: a straight thin ribbon with a few shards rising in it.</summary>
@@ -512,7 +491,7 @@ namespace NeonSyndicate
             Vector3[] path = new Vector3[6];
             for (int i = 0; i < path.Length; i++) path[i] = new Vector3(0f, height * i / (path.Length - 1f), 0f);
             Ribbon(m, path, 0.34f, height, 0f);
-            Shards(m, ref r, path, 16, 0.07f, 0.16f, 0.3f, height);
+            Shards(m, ref r, path, Mathf.RoundToInt(height * 1.7f) + 4, 0.07f, 0.16f, 0.3f, height);
             return m;
         }
 

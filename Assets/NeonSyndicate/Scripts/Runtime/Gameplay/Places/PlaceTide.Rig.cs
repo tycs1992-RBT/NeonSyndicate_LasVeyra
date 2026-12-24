@@ -81,7 +81,7 @@ namespace NeonSyndicate
                 case 3: Place("place_tide_ring", transform, Vector3.zero, false, true, _out); break;
                 case 4: Place("place_tide_pit", transform, Vector3.zero, false, true, _out); DressMovers(); break;
                 case 5:
-                    Place("place_tide_wheel", transform, Vector3.zero, true, true, _inWheel);
+                    Place("place_tide_wheel", transform, Vector3.zero, true, true, _inWheel); PlaceDress.Add(transform, "tide");
                     GameObject tides = Place("place_tide_tides", transform, Vector3.zero, true, false, _inTides);
                     if (tides != null) _tides = tides.GetComponent<MeshRenderer>();
                     break;

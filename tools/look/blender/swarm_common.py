@@ -7,8 +7,11 @@ the game draws. The channels of every corner are the ones of SwarmMesh in Gamepl
   uv0     middle of the shard (x, y, z), a random number of the shard
   uv1     joint the corner swings about (x, y, z), the moment in the step
   uv2     limb weight, part, side, how far along the limb
-File (little endian): 'SWM1', kind, shards, levels, 0, then for each level the count of corners and so many records of
-64 bytes: 3 floats place, 4 bytes colour, 4 + 4 + 4 floats uv0, uv1, uv2. Corner i belongs to triangle i / 3.
+A tone of 1 on crystal marks the hottest light (belly, iris rim, palm light, eyes); other faces stay at 0.9 or below.
+Part 5 is the soft shade on the ground under a floating body: its "along" runs from 0 in the middle to 1 at the rim.
+File (little endian): 'SWM2', kind, shards, levels, 0, then for each level the count of corners and so many records of
+76 bytes: 3 floats place, 3 floats normal, 4 bytes colour, 4 + 4 + 4 floats uv0, uv1, uv2. Corner i belongs to
+triangle i / 3. Smooth parts (dark flanks and shells) carry rounded normals, crystal keeps the normal of its face.
 
 Run one body:  blender -b --factory-startup -P swarm_mite.py -- <folder for the .bytes>
 """
@@ -17,15 +20,15 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-BODY, LIMB, JAW, HEAD, LOOSE = 0, 1, 2, 3, 4
+BODY, LIMB, JAW, HEAD, LOOSE, SHADE = 0, 1, 2, 3, 4, 5
 NAMES = ['mite', 'hound', 'grasp', 'eye']
-TALL = [.62, .95, .75, .8]
-STRIDE = [.55, 1.5, .8, 2.]
-LIMIT = [450, 160]
-FLOATS = 1.25
+TALL = [.85, 1.15, 1.0, .9]
+STRIDE = [.75, 1.8, 1.1, 2.]
+LIMIT = [540, 192]
+FLOATS = .95
 TINT = [(1., .27, .05), (.20, .93, .86), (.56, .22, 1.), (.68, .90, 1.)]
 HOT = [(1., .62, .18), (.75, 1., .95), (.80, .55, 1.), (.95, .98, 1.)]
-REC = np.dtype([('p', '<f4', 3), ('c', 'u1', 4), ('a', '<f4', 4), ('b', '<f4', 4), ('d', '<f4', 4)])
+REC = np.dtype([('p', '<f4', 3), ('n', '<f4', 3), ('c', 'u1', 4), ('a', '<f4', 4), ('b', '<f4', 4), ('d', '<f4', 4)])
 
 
 def unit(v):
@@ -46,7 +49,7 @@ class Body:
 
     def __init__(s, kind, level, seed=1):
         s.kind = kind; s.level = level; s.near = level == 0; s.r = random.Random(seed * 977 + kind * 31 + 5)
-        s.P = []; s.G = []; s.Sh = []; s.Pc = []; s.Lb = []; s.Tone = []; s.closed = []
+        s.P = []; s.G = []; s.Sh = []; s.Pc = []; s.Lb = []; s.Tone = []; s.closed = []; s.Nn = []
         s.limbs = []; s.shard = 0; s.glow = 0.; s.cur = -1; s.pieces = 0; s.stretch = (1., 1., 1.)
 
     def at(s, shard, glow=0.):
@@ -60,21 +63,34 @@ class Body:
     def body(s):
         s.cur = -1
 
-    def _add(s, tris, closed, glow=None):
+    def _add(s, tris, closed, glow=None, smooth=None, hot=False, up=False):
+        """smooth: a function from a point to its rounded normal (None keeps the face flat); hot marks the hottest light"""
         A = np.array(tris, float)
         if len(A) == 0: return
         c = A.reshape(-1, 3).mean(0)
         for t in A:
             n = np.cross(t[1] - t[0], t[2] - t[0])
             if np.linalg.norm(n) < 1e-10: continue
-            if np.dot(n, t.mean(0) - c) < 0: t = t[[0, 2, 1]]
-            s.P.append(t); s.G.append(s.glow if glow is None else glow); s.Sh.append(s.shard); s.Pc.append(s.pieces); s.Lb.append(s.cur); s.Tone.append(s.r.random())
+            if (n[1] < 0) if up else (np.dot(n, t.mean(0) - c) < 0): t = t[[0, 2, 1]]; n = -n
+            fn = unit(n); nn = [fn, fn, fn]
+            if smooth is not None:
+                nn = []
+                for p in t:
+                    q = unit(smooth(p)); nn.append(unit(q * .85 + fn * .15) if np.dot(q, fn) > .1 else fn)
+            s.P.append(t); s.Nn.append(nn); s.G.append(s.glow if glow is None else glow); s.Sh.append(s.shard); s.Pc.append(s.pieces); s.Lb.append(s.cur); s.Tone.append(1. if hot else s.r.random() * .9)
         s.closed.append(closed); s.pieces += 1
 
-    def hull(s, points, glow=None):
-        s._add(hull(points), True, glow)
+    def hull(s, points, glow=None, smooth=False, hot=False):
+        c = np.array(points, float).mean(0)
+        s._add(hull(points), True, glow, (lambda p: p - c) if smooth else None, hot)
 
-    def rock(s, c, r, n=10, yaw=0., pitch=0., jit=.22, glow=None):
+    def shade(s, radius, sides=8, y=.03):
+        """the soft shade on the ground under a floating body: a flat fan that looks up"""
+        s.limb(SHADE, [(0, y, 0), (radius, y, 0)], 0., 0, 0.)
+        ring = [(radius * math.cos(k * 6.2831853 / sides), y, radius * math.sin(k * 6.2831853 / sides)) for k in range(sides)]
+        s._add([[(0, y, 0), ring[k], ring[(k + 1) % sides]] for k in range(sides)], False, 0., up=True); s.body()
+
+    def rock(s, c, r, n=10, yaw=0., pitch=0., jit=.22, glow=None, smooth=False, hot=False):
         """a faceted lump: n points on a squashed ball, about 2 n - 4 triangles"""
         pts = []; cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch); off = s.r.random() * 6.28
         for i in range(n):
@@ -82,9 +98,10 @@ class Body:
             p = np.array([math.cos(a) * rad * r[0], y * r[1], math.sin(a) * rad * r[2]]) * k
             p = np.array([p[0], p[1] * cp - p[2] * sp, p[1] * sp + p[2] * cp]); p = np.array([p[0] * cy + p[2] * sy, p[1], -p[0] * sy + p[2] * cy])
             pts.append(p + np.array(c, float))
-        s.hull(pts, glow)
+        cc = np.array(c, float); rr = np.array(r, float) ** 2
+        s._add(hull(pts), True, glow, ((lambda p: (p - cc) / rr) if yaw == 0 and pitch == 0 else (lambda p: p - cc)) if smooth else None, hot)
 
-    def tube(s, path, rad, sides=4, roll=0., cap0=True, cap1=True, squash=1., one=False, glow=None):
+    def tube(s, path, rad, sides=4, roll=0., cap0=True, cap1=True, squash=1., one=False, glow=None, smooth=False, shards=None, hot=False):
         """a tube with flat sides along a path; a radius of 0 closes it to a point; every stretch is a convex piece"""
         P = [np.array(p, float) for p in path]; n = len(P); T = []
         for i in range(n):
@@ -110,15 +127,28 @@ class Body:
             shut0 = len(a) == 1; shut1 = len(b) == 1
             if i == 0 and cap0 and len(a) > 1: tr += [[a[0], a[k], a[k + 1]] for k in range(1, sides - 1)]; shut0 = True
             if i == n - 2 and cap1 and len(b) > 1: tr += [[b[0], b[k], b[k + 1]] for k in range(1, sides - 1)]; shut1 = True
+            if shards is not None:
+                # a tube cut into shards is closed at every cut, so a piece that flies away is not hollow
+                if i > 0 and shards[i - 1] != shards[i] and len(a) > 1: tr += [[a[0], a[k], a[k + 1]] for k in range(1, sides - 1)]; shut0 = True
+                if i < n - 2 and shards[i + 1] != shards[i] and len(b) > 1: tr += [[b[0], b[k], b[k + 1]] for k in range(1, sides - 1)]; shut1 = True
             parts.append((tr, shut0 and shut1))
-        if one: s._add([t for p in parts for t in p[0]], (cap0 or len(rings[0]) == 1) and (cap1 or len(rings[-1]) == 1), glow)
+        def near(p):
+            best = None; bd = 1e9
+            for i in range(n - 1):
+                q0, q1 = P[i], P[i + 1]; u = float(np.clip(np.dot(p - q0, q1 - q0) / max(np.dot(q1 - q0, q1 - q0), 1e-12), 0, 1)); q = q0 + (q1 - q0) * u; dd = np.linalg.norm(p - q)
+                if dd < bd: bd = dd; best = p - q
+            return best
+        fn = near if smooth else None
+        if one: s._add([t for p in parts for t in p[0]], (cap0 or len(rings[0]) == 1) and (cap1 or len(rings[-1]) == 1), glow, fn, hot)
         else:
-            for tr, shut in parts: s._add(tr, shut, glow)
+            for i, (tr, shut) in enumerate(parts):
+                if shards is not None: s.shard = shards[i]
+                s._add(tr, shut, glow, fn, hot)
 
-    def crystal(s, base, to, length, r, sides=5, shoulder=.6, swell=1.1, tip=0., cap=True, roll=None, glow=1.):
+    def crystal(s, base, to, length, r, sides=5, shoulder=.6, swell=1.1, tip=0., cap=True, roll=None, glow=1., hot=False):
         """one grown crystal: a shaft with flat sides and a pointed (or cut) top, one convex piece"""
         d = unit(to); b = np.array(base, float)
-        s.tube([b, b + d * length * shoulder, b + d * length], [r, r * swell, r * tip], sides, s.r.random() * 6.28 if roll is None else roll, cap, tip > 0, 1., True, glow)
+        s.tube([b, b + d * length * shoulder, b + d * length], [r, r * swell, r * tip], sides, s.r.random() * 6.28 if roll is None else roll, cap, tip > 0, 1., True, glow, hot=hot)
 
     def spike(s, base, to, length, r, sides=3, cap=True, glow=1.):
         """a plain pointed splinter"""
@@ -127,7 +157,7 @@ class Body:
 
     def done(s, shards):
         """all channels of every corner, with the feet on y = 0 and the height the contract says"""
-        k = s.kind; P = np.array(s.P) * np.array(s.stretch); lo = P[:, :, 1].min(); P[:, :, 1] -= lo; f = TALL[k] / P[:, :, 1].max(); P *= f
+        k = s.kind; P = np.array(s.P) * np.array(s.stretch); NN = np.array(s.Nn) / np.array(s.stretch); NN /= np.linalg.norm(NN, axis=2)[:, :, None]; lo = P[:, :, 1].min(); P[:, :, 1] -= lo; f = TALL[k] / P[:, :, 1].max(); P *= f
         fix = lambda p: (np.array(p, float) * np.array(s.stretch) - np.array([0, lo, 0])) * f
         m = len(P); G = np.array(s.G); Sh = np.array(s.Sh); Lb = np.array(s.Lb); Pc = np.array(s.Pc)
         Nf = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); area = np.linalg.norm(Nf, axis=1) / 2; Nf /= (area[:, None] * 2); C = P.mean(1)
@@ -163,7 +193,7 @@ class Body:
                     dd = ta * dx + tb * dy + nn * dz; h = bvh.ray_cast(Vector(o), Vector(dd), .25)
                     if h[0] is not None: hit += 1. - .5 * h[3] / .25
                 col[t * 3 + c3, 1] = float(np.clip(1. - 1.15 * hit / len(dirs), 0., 1.))
-        D = dict(pos=pos.astype(np.float32), col=col, uv0=a, uv1=b, uv2=d, piece=Pc, closed=list(s.closed), kind=k, level=s.level, shards=shards)
+        D = dict(pos=pos.astype(np.float32), nrm=NN.reshape(-1, 3), col=col, uv0=a, uv1=b, uv2=d, piece=Pc, closed=list(s.closed), kind=k, level=s.level, shards=shards)
         return D
 
 
@@ -193,7 +223,7 @@ def check(D, name=''):
             vol = sum(np.dot(P[t, 0], np.cross(P[t, 1], P[t, 2])) for t in idx) / 6.
             if vol <= 0: hollow += 1
     h = pos[:, 1].max() - pos[:, 1].min(); sh = np.round(D['col'][:, 3] * 255).astype(int); glow = D['col'][::3, 0]
-    part = D['uv2'][:, 1].astype(int); body = pos[part == BODY]; lo, hi = body.min(0) - .02, body.max(0) + .02; j = D['uv1'][part != BODY][:, :3]
+    part = np.round(D['uv2'][:, 1]).astype(int); body = pos[part == BODY]; lo, hi = body.min(0) - .02, body.max(0) + .02; j = D['uv1'][part != BODY][:, :3]
     inside = bool(len(j) == 0 or ((j >= lo) & (j <= hi)).all()); w = D['uv2'][:, 0]
     ok = m <= LIMIT[D['level']] and wrong == 0 and hollow == 0 and abs(h - TALL[k]) < .1 * TALL[k] and sh.max() < D['shards'] and inside and w.min() >= 0 and w.max() <= 1 and np.isfinite(pos).all() and abs(pos[:, 1].min()) < 1e-4
     print('%s level %d: %d triangles (limit %d), height %.3f (%.2f), wide x %.2f z %.2f, shards used %d of %d, crystal share of area %.0f%%, wrong faces %d, pieces with wrong volume %d, joints inside %s, weights %.2f to %.2f  %s'
@@ -204,19 +234,19 @@ def check(D, name=''):
 
 def write(path, kind, shards, levels):
     with open(path, 'wb') as f:
-        f.write(b'SWM1'); f.write(struct.pack('<4i', kind, shards, len(levels), 0))
+        f.write(b'SWM2'); f.write(struct.pack('<4i', kind, shards, len(levels), 0))
         for D in levels:
-            n = len(D['pos']); rec = np.zeros(n, REC); rec['p'] = D['pos']; rec['c'] = np.clip(np.round(D['col'] * 255), 0, 255); rec['a'] = D['uv0']; rec['b'] = D['uv1']; rec['d'] = D['uv2']
+            n = len(D['pos']); rec = np.zeros(n, REC); rec['p'] = D['pos']; rec['n'] = D['nrm']; rec['c'] = np.clip(np.round(D['col'] * 255), 0, 255); rec['a'] = D['uv0']; rec['b'] = D['uv1']; rec['d'] = D['uv2']
             f.write(struct.pack('<i', n)); f.write(rec.tobytes())
     return os.path.getsize(path)
 
 
 def read(path):
     """reads a baked body back: a list of levels with only what the game gets"""
-    raw = open(path, 'rb').read(); assert raw[:4] == b'SWM1'; kind, shards, count, _ = struct.unpack_from('<4i', raw, 4); at = 20; out = []
+    raw = open(path, 'rb').read(); assert raw[:4] == b'SWM2'; kind, shards, count, _ = struct.unpack_from('<4i', raw, 4); at = 20; out = []
     for l in range(count):
         n = struct.unpack_from('<i', raw, at)[0]; at += 4; rec = np.frombuffer(raw, REC, n, at); at += n * REC.itemsize
-        out.append(dict(pos=rec['p'].astype(float), col=rec['c'].astype(float) / 255., uv0=rec['a'].astype(float), uv1=rec['b'].astype(float), uv2=rec['d'].astype(float), kind=kind, level=l, shards=shards))
+        out.append(dict(pos=rec['p'].astype(float), nrm=rec['n'].astype(float), col=rec['c'].astype(float) / 255., uv0=rec['a'].astype(float), uv1=rec['b'].astype(float), uv2=rec['d'].astype(float), kind=kind, level=l, shards=shards))
     return out
 
 

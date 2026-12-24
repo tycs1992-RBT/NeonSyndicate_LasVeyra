@@ -74,6 +74,8 @@ namespace NeonSyndicate
 
         private Material FloorMat(UhCell c)
         {
+            Material stone = StoneShell(c, 1);
+            if (stone != null) return stone;
             switch (c.Theme)
             {
                 case UhTheme.Service: return c.Rock ? Mats.UhRock(2) : Mats.UhConcreteFloor;
@@ -89,6 +91,8 @@ namespace NeonSyndicate
 
         private Material WallMat(UhCell c)
         {
+            Material stone = StoneShell(c, 0);
+            if (stone != null) return stone;
             switch (c.Theme)
             {
                 case UhTheme.Service: return c.Rock ? Mats.UhRock(2) : Mats.UhConcrete;
@@ -104,6 +108,8 @@ namespace NeonSyndicate
 
         private Material CeilingMat(UhCell c)
         {
+            Material stone = StoneShell(c, 2);
+            if (stone != null) return stone;
             switch (c.Theme)
             {
                 case UhTheme.Transit: return c.Kind == UhCellKind.Room ? Mats.UhTile : Mats.UhConcrete;

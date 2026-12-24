@@ -36,6 +36,8 @@ namespace NeonSyndicate
         public bool ShowOnMap = true;
         public bool ShowOnMinimap = true;
         public bool Visible = true;
+        /// <summary>A picture of its own instead of the round dot (white on black, the colour of the mark tints it).</summary>
+        public Texture2D Sign;
 
         public Vector3 WorldPosition
         {
@@ -411,12 +413,14 @@ namespace NeonSyndicate
                 go.transform.position = new Vector3(pos.x, MapY + 2f + _used * 0.001f, pos.z);
                 go.transform.rotation = Quaternion.Euler(90f, yaw, 0f);
                 float sz2 = size * b.Size * (string.IsNullOrEmpty(b.Letter) ? 0.7f : 1.15f);
+                if (b.Sign != null) sz2 = size * b.Size * 1.85f * (1f + 0.07f * Mathf.Sin(Time.unscaledTime * 2.4f));
                 go.transform.localScale = new Vector3(sz2, sz2, 1f);
                 Color c = MarkColors.Dot(b.Kind, b.Letter, b.Color);
                 // Warden rides and the lantern construct glow between gold and blue, slowly.
                 if (b.Kind == BlipKind.Police && b.Flash) c = Color.Lerp(CrystalUi.WardenGold, CrystalUi.WardenBlue, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f));
                 _mpb.Clear();
                 _mpb.SetColor("_Color", c);
+                if (b.Sign != null) _mpb.SetTexture("_MainTex", b.Sign);
                 _renderers[_used].SetPropertyBlock(_mpb);
                 TextMesh tm = _letters[_used];
                 if (tm.text != b.Letter) tm.text = b.Letter;

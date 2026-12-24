@@ -50,7 +50,7 @@ namespace NeonSyndicate
                         Vector3 toDeep = CenterOf(deeper) - c;
                         Vector3 side = Vector3.Dot(toDeep, normal) > 0f ? normal : -normal;
                         float yawOut = Mathf.Atan2(-side.x, -side.z) * Mathf.Rad2Deg;
-                        Sign(UnderheartIds.RegionTitle(deeper.Region).ToUpperInvariant(), c + Vector3.up * (p.Height + 0.55f) - side * 0.3f, yawOut, Mathf.Max(2.4f, p.Width), 0.055f, tint);
+                        StoneSign(UnderheartIds.RegionTitle(deeper.Region).ToUpperInvariant(), c + Vector3.up * (p.Height + 0.55f) - side * 0.3f, yawOut, Mathf.Max(2.4f, p.Width), 0.055f, tint);
                     }
                 }
                 if (p.Chicane) BuildChicane(p, a, b);
@@ -86,7 +86,7 @@ namespace NeonSyndicate
                 float x0 = VenueIds04E.StairX0, x1 = VenueIds04E.StairX1;
                 // Nosing plate in front of the top tread (the floor opening starts 0.2 m before it).
                 BoxMinMax(new Vector3(x0, top - 0.6f, VenueIds04E.StairZ0), new Vector3(x1, top, VenueIds04E.StairTopZ));
-                Get(Mats.UhStripes, 1f).FlatRect(0, x0, VenueIds04E.StairZ0, x1, VenueIds04E.StairTopZ, top + 0.004f, UVMode.World);
+                Get(StripeMat, 1f).FlatRect(0, x0, VenueIds04E.StairZ0, x1, VenueIds04E.StairTopZ, top + 0.004f, UVMode.World);
                 // Back filler behind the stair's end wall, up to the venue floor.
                 float backZ = VenueIds04E.StairBottomZ + SharedHalf;
                 BoxMinMax(new Vector3(x0, -2.6f, backZ), new Vector3(x1, top, VenueIds04E.StairZ1));
@@ -94,8 +94,8 @@ namespace NeonSyndicate
                 // Shaft light and the level sign at the landing.
                 Lantern(new Vector3(x1 - 0.2f, -1.2f, 9f), 0.3f, 2, true, 10f);
                 _group = UnderheartIds.ServiceLevel;
-                Sign("SERVICE LEVEL B1", new Vector3(5.7f, -3.2f, 16.6f), 180f, 3.6f, 0.05f, new Color(1f, 0.9f, 0.6f));
-                Sign("LANTERN REFUGE  DOWN THE SERVICE TUNNEL", new Vector3(6f, -3.6f, 40.2f), 180f, 5.4f, 0.032f, new Color(0.6f, 1f, 0.92f));
+                StoneSign("SERVICE LEVEL B1", new Vector3(5.7f, -3.2f, 16.6f), 180f, 3.6f, 0.05f, new Color(1f, 0.9f, 0.6f));
+                StoneSign("LANTERN REFUGE  DOWN THE SERVICE TUNNEL", new Vector3(6f, -3.6f, 40.2f), 180f, 5.4f, 0.032f, new Color(0.6f, 1f, 0.92f));
             }
             UhPortalPlan plan = L.Portal;
             if (plan == null) return;
@@ -121,8 +121,8 @@ namespace NeonSyndicate
                 AddLight(py + Vector3.up * 4.4f + d * 1.5f, new Color(1f, 0.82f, 0.5f), 14f, 1.3f);
             }
             float yaw = Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg;
-            Sign("UNDERHEART TRANSIT", new Vector3(p0.x, y + 4.9f, p0.z) - d * 0.6f, yaw, hw * 2f + 1.8f, 0.07f, new Color(1f, 0.85f, 0.5f));
-            Sign("VEHICLE ACCESS  EMBER CANALS", new Vector3(p0.x, y + 4.35f, p0.z) - d * 0.6f, yaw, hw * 2f + 1.8f, 0.04f, new Color(1f, 0.7f, 0.4f));
+            StoneSign("UNDERHEART TRANSIT", new Vector3(p0.x, y + 4.9f, p0.z) - d * 0.6f, yaw, hw * 2f + 1.8f, 0.07f, new Color(1f, 0.85f, 0.5f));
+            StoneSign("VEHICLE ACCESS  EMBER CANALS", new Vector3(p0.x, y + 4.35f, p0.z) - d * 0.6f, yaw, hw * 2f + 1.8f, 0.04f, new Color(1f, 0.7f, 0.4f));
             PBox(Mats.UhIron, new Vector3(p0.x, y + 4.62f, p0.z) - d * 0.6f, new Vector3(Mathf.Abs(side.x) * (hw * 2f + 2.3f) + 0.3f, 0.2f, Mathf.Abs(side.z) * (hw * 2f + 2.3f) + 0.3f));
             // Lane arrows down the cut and a lit header over the tunnel mouth.
             UhCell cut = L.Cell("portal.cut");

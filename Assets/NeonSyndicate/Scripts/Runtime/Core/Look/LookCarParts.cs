@@ -17,6 +17,7 @@ namespace NeonSyndicate
         private static Material _glass;
         private static bool _warned;
         private static readonly List<Vehicle> Row = new List<Vehicle>();
+        private static readonly List<Vehicle> Bikes = new List<Vehicle>();
 
         /// <summary>Starts clean (hub: CrystalArtStatics.ResetStatics).</summary>
         public static void ResetStatics()
@@ -27,6 +28,7 @@ namespace NeonSyndicate
             _glass = null;
             _warned = false;
             Row.Clear();
+            Bikes.Clear();
         }
 
         /// <summary>True when cars get their carriage parts.</summary>
@@ -67,7 +69,12 @@ namespace NeonSyndicate
             b.FixedUV = new Vector2(0.5f, 0.5f);
             float slim = radius * (LookHullRules.LanternRadius / 0.091f);
             Quaternion lean = Quaternion.Euler(8f, 0f, 0f);
-            foreach (Vector3 pos in at) LookWardens.Shard(b, 0, pos, slim, LookHullRules.LanternHeight, lean);
+            for (int i = 0; i < at.Length; i++)
+            {
+                // One lantern on the foredeck: both lamp points of a skiff are the same place, drawn once.
+                if (i > 0 && (at[i] - at[i - 1]).sqrMagnitude < 0.0001f) continue;
+                LookWardens.Shard(b, 0, at[i], slim, LookHullRules.LanternHeight, lean);
+            }
             return Gem(root, "Headlights", b, mat);
         }
 
@@ -81,6 +88,50 @@ namespace NeonSyndicate
             b.Cylinder(0, mid, r, r * 0.30f, half, 6, Quaternion.Euler(0f, 0f, -90f), false, UVMode.Fixed);
             b.Cylinder(0, mid, r, r * 0.30f, half, 6, Quaternion.Euler(0f, 0f, 90f), false, UVMode.Fixed);
             return Gem(root, "Taillights", b, mat);
+        }
+
+        /// <summary>The lamp of a glider: one crystal held in the beak, leaning forward (the lamp material and its switching stay).</summary>
+        public static MeshRenderer ProwGem(Transform root, Vector3 at, Material mat)
+        {
+            MeshBuilder b = new MeshBuilder(1);
+            b.FixedUV = new Vector2(0.5f, 0.5f);
+            LookWardens.Shard(b, 0, at, LookGliderRules.ProwRadius, LookGliderRules.ProwHeight, Quaternion.Euler(62f, 0f, 0f));
+            return Gem(root, "Headlights", b, mat);
+        }
+
+        /// <summary>The brake light of a glider: a small ember crystal lying across the tip of the tail.</summary>
+        public static MeshRenderer TailGem(Transform root, Vector3[] at, Material mat)
+        {
+            MeshBuilder b = new MeshBuilder(1);
+            b.FixedUV = new Vector2(0.5f, 0.5f);
+            Vector3 mid = (at[0] + at[at.Length - 1]) * 0.5f;
+            float r = LookGliderRules.TailRadius;
+            b.Cylinder(0, mid, r, r * 0.30f, LookGliderRules.TailHalf, 6, Quaternion.Euler(0f, 0f, -90f), false, UVMode.Fixed);
+            b.Cylinder(0, mid, r, r * 0.30f, LookGliderRules.TailHalf, 6, Quaternion.Euler(0f, 0f, 90f), false, UVMode.Fixed);
+            return Gem(root, "Taillights", b, mat);
+        }
+
+        /// <summary>
+        /// The grips of a glider: two brass horns that grow from the neck ahead of the hands and sweep back to a leather
+        /// grip each, with a brow crystal between them. Subs: 0 brass, 1 grip, 2 crystal. The hand anchors do not move.
+        /// </summary>
+        public static void Horns(MeshBuilder b, float half, float sweep)
+        {
+            const int steps = 9;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 last = LookGliderRules.Horn(0f, side, half, sweep);
+                for (int i = 1; i <= steps; i++)
+                {
+                    Vector3 next = LookGliderRules.Horn(i / (float)steps, side, half, sweep);
+                    b.Limb(0, last, next, LookGliderRules.HornRadius((i - 0.5f) / steps), 7);
+                    last = next;
+                }
+                Vector3 tip = new Vector3(side * half, LookGliderRules.GripRise, -sweep);
+                b.Limb(1, last, tip, LookGliderRules.GripRadius, 8);
+                b.Limb(0, tip, tip + new Vector3(side * 0.018f, 0f, 0f), LookGliderRules.GripRadius + 0.005f, 8);
+            }
+            LookWardens.Shard(b, 2, new Vector3(0f, -0.10f, 0.16f), 0.020f, 0.10f, Quaternion.Euler(-25f, 0f, 0f));
         }
 
         private static MeshRenderer Gem(Transform root, string name, MeshBuilder b, Material mat)
@@ -125,6 +176,38 @@ namespace NeonSyndicate
                 Row.Add(Vehicle.Spawn(pick[i], at, yaw, null, true));
             }
             return Row.Count;
+        }
+
+        /// <summary>
+        /// Stands six gliders in a row seven metres before the camera: the four of the roster, then the courier's and the
+        /// wardens' own once more (the roster has four bike kinds). Calling it again takes them away. Returns how many stand.
+        /// </summary>
+        public static int DebugBikes()
+        {
+            if (Bikes.Count > 0)
+            {
+                foreach (Vehicle old in Bikes) if (old != null) Object.Destroy(old.gameObject);
+                Bikes.Clear();
+                return 0;
+            }
+            Camera cam = Camera.main;
+            if (cam == null) return 0;
+            Vector3 ahead = MathUtil.Flat(cam.transform.forward).normalized, right = MathUtil.RightOf(ahead);
+            Vector3 mid = cam.transform.position + ahead * 7f;
+            float yaw = Mathf.Atan2(-ahead.x, -ahead.z) * Mathf.Rad2Deg + 62f;
+            List<VehicleDef> pick = new List<VehicleDef>();
+            foreach (VehicleDef d in VehicleDb.All) if (d.IsBike) pick.Add(d);
+            pick.Add(VehicleDb.CourierBike);
+            pick.Add(VehicleDb.PoliceBike);
+            for (int i = 0; i < pick.Count; i++)
+            {
+                if (pick[i] == null || !pick[i].IsBike) continue;
+                Vector3 at = mid + right * ((i - (pick.Count - 1) * 0.5f) * 1.7f);
+                RaycastHit hit;
+                at.y = Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out hit, 80f, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.point.y : cam.transform.position.y - 1.7f;
+                Bikes.Add(Vehicle.Spawn(pick[i], at, yaw, null, true));
+            }
+            return Bikes.Count;
         }
     }
 }

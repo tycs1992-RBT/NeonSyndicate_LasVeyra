@@ -27,7 +27,8 @@ A = sys.argv[sys.argv.index('--') + 1:]
 from wardrobe import read, unit, edges, smooth, obj, tris
 from faces_more import More, MORE, UNITS
 
-SIZE = 1024
+SIZE = int(os.environ.get('LOOK_FACE', '2048'))   # the side of the face picture (the children are made with 1024)
+PX = SIZE / 1024.
 EDGE = 70      # thin ribbons along the hair line in front of the ears
 from faces_more import WIDE
 USER = os.path.join(os.environ['APPDATA'], 'Blender Foundation/Blender/5.2/extensions/.user/blender_org/mpfb/data')
@@ -36,6 +37,12 @@ C, B_, F_ = dict(caucasian=1., asian=0., african=0.), dict(caucasian=0., asian=0
 both = lambda n: ('l-' + n, 'r-' + n)
 
 # gender, age (0.5 is 25 years, 1 is 90), muscle, weight; feature targets; skin, eyes, brows; hair colour, hair style, beard
+# What ninety years do to the shape of a head: cheeks and temples sink, lids and nose grow heavy, the folds from the nose to
+# the mouth cut in, the lips thin out and the neck grows lean. Names the free base does not have are passed over.
+OLD = {'cheek-inner-decr': .7, 'cheek-volume-decr': .55, 'cheek-trans-down': .5, 'cheek-bones-incr': .35, 'forehead-temple-decr': .8, 'eye-bag-incr': .9, 'eye-bag-height-incr': .4, 'eye-eyefold-down': .35,
+       'eye-height2-decr': .3, 'nose-width2-incr': .35, 'nose-width3-incr': .45, 'nose-point-down': .5, 'nose-scale-vert-incr': .3, 'mouth-laugh-lines-in': .9, 'mouth-upperlip-volume-decr': .6,
+       'mouth-lowerlip-volume-decr': .35, 'mouth-angles-down': .35, 'measure-neck-circ-decr': .5, 'chin-jaw-drop-incr': .3}
+
 PEOPLE = {
     'men': dict(
         smith=dict(g=1., age=.63, mus=.85, wt=.68, race=C, skin='middleage_caucasian_male', eye='brown', brow='eyebrow009', hair=(.090, .056, .037), style='mane', beard='full', tint=(.93, .86, .80),
@@ -47,7 +54,11 @@ PEOPLE = {
         kofi=dict(g=1., age=.62, mus=.7, wt=.55, race=B_, skin='middleage_african_male', eye='brown', brow='eyebrow004', hair=(.030, .024, .021), style='crop', beard='short', tint=(1.55, 1.50, 1.42),
                   t={'head-oval': .3, 'cheek-bones-incr': .4, 'chin-width-incr': .3, 'nose-width3-incr': .3}),
         jin=dict(g=1., age=.55, mus=.55, wt=.42, race=F_, skin='young_asian_male', eye='brown', brow='eyebrow012', hair=(.032, .026, .024), style='topknot', beard='goatee', tint=(.95, .89, .82),
-                 t={'head-invertedtriangular': .3, 'cheek-bones-incr': .5, 'chin-triangle': .3, 'nose-scale-vert-incr': .2})),
+                 t={'head-invertedtriangular': .3, 'cheek-bones-incr': .5, 'chin-triangle': .3, 'nose-scale-vert-incr': .2}),
+        aldric=dict(g=1., age=.97, mus=.3, wt=.36, race=C, skin='old_caucasian_male', eye='lightblue', brow='eyebrow008', hair=(.62, .60, .57), style='back', recede=1., beard='stubble', tint=(1., .93, .88),
+                    t=dict(OLD, **{'head-rectangular': .4, 'nose-hump-incr': .6, 'chin-prominent-incr': .3, 'ear-scale-incr': .4})),
+        baako=dict(g=1., age=.95, mus=.4, wt=.5, race=B_, skin='old_african_male', eye='brown', brow='eyebrow004', hair=(.42, .41, .40), style='crop', recede=.7, beard='short', tint=(1.50, 1.45, 1.38),
+                   t=dict(OLD, **{'head-oval': .3, 'chin-width-incr': .3, 'ear-scale-incr': .3}))),
     'women': dict(
         seller=dict(g=0., age=.63, mus=.45, wt=.66, race=dict(caucasian=.25, asian=.0, african=.75), skin='middleage_african_female', eye='brown', brow='eyebrow001', hair=(.045, .032, .026), style='curls', beard='', tint=(1.60, 1.62, 1.55),
                     t={'mouth-angles-up': .5, 'mouth-laugh-lines-out': .5, 'cheek-volume-incr': .5, 'head-round': .4, 'nose-width3-incr': .2}),
@@ -58,17 +69,21 @@ PEOPLE = {
         amara=dict(g=0., age=.48, mus=.5, wt=.45, race=B_, skin='young_african_female', eye='brown', brow='eyebrow001', hair=(.026, .021, .019), style='puff', beard='', tint=(1.45, 1.42, 1.36),
                    t={'head-oval': .4, 'cheek-bones-incr': .5, 'mouth-lowerlip-volume-incr': .2}),
         mei=dict(g=0., age=.68, mus=.45, wt=.5, race=F_, skin='middleage_asian_female', eye='brown', brow='eyebrow006', hair=(.075, .066, .062), style='bun', beard='', tint=(.98, .93, .88),
-                 t={'head-round': .3, 'cheek-volume-incr': .2, 'mouth-angles-up': .25})),
+                 t={'head-round': .3, 'cheek-volume-incr': .2, 'mouth-angles-up': .25}),
+        edda=dict(g=0., age=.97, mus=.25, wt=.36, race=C, skin='old_caucasian_female', eye='ice', brow='eyebrow007', hair=(.66, .65, .63), style='bun', beard='', tint=(1.02, .95, .91),
+                  t=dict(OLD, **{'head-oval': .4, 'nose-hump-incr': .3, 'chin-prominent-incr': .3})),
+        lien=dict(g=0., age=.95, mus=.3, wt=.44, race=F_, skin='old_asian_female', eye='brown', brow='eyebrow006', hair=(.46, .45, .44), style='bun', beard='', tint=(.98, .92, .86),
+                  t=dict(OLD, **{'head-round': .3, 'cheek-bones-incr': .4}))),
     'heavy': dict(
         bruno=dict(g=1., age=.60, mus=.95, wt=.75, race=C, skin='middleage_caucasian_male', eye='brownlight', brow='eyebrow009', hair=(.085, .055, .038), style='crop', beard='full', tint=(.93, .85, .79),
                    t={'head-square': .6, 'nose-width2-incr': .6, 'nose-hump-incr': .5, 'chin-width-incr': .6, 'forehead-trans-forward': .5}),
         osei=dict(g=1., age=.58, mus=.95, wt=.7, race=B_, skin='middleage_african_male', eye='brown', brow='eyebrow004', hair=(.026, .021, .019), style='crop', beard='short', tint=(1.40, 1.36, 1.30),
                   t={'head-square': .5, 'chin-width-incr': .5, 'cheek-bones-incr': .3})),
     'elder': dict(
-        ada=dict(g=0., age=.92, mus=.3, wt=.45, race=C, skin='old_caucasian_female', eye='lightblue', brow='eyebrow007', hair=(.60, .58, .55), style='bun', beard='', tint=(1.02, .96, .92),
-                 t={'cheek-inner-decr': .3, 'mouth-angles-up': .3, 'mouth-laugh-lines-out': .4}),
-        noriko=dict(g=0., age=.9, mus=.3, wt=.5, race=F_, skin='old_asian_female', eye='brown', brow='eyebrow007', hair=(.50, .485, .47), style='bun', beard='', tint=(1., .95, .90),
-                    t={'cheek-volume-incr': .3, 'mouth-angles-up': .3})),
+        ada=dict(g=0., age=.97, mus=.3, wt=.45, race=C, skin='old_caucasian_female', eye='lightblue', brow='eyebrow007', hair=(.60, .58, .55), style='bun', beard='', tint=(1.02, .96, .92),
+                 t=dict(OLD, **{'mouth-angles-up': .3, 'mouth-angles-down': 0.})),
+        noriko=dict(g=0., age=.96, mus=.3, wt=.5, race=F_, skin='old_asian_female', eye='brown', brow='eyebrow007', hair=(.50, .485, .47), style='bun', beard='', tint=(1., .95, .90),
+                    t=dict(OLD, **{'head-round': .3, 'cheek-volume-decr': .2}))),
 }
 SECTIONS = {}
 
@@ -270,13 +285,13 @@ class Head(More):
 
     def paint(s):
         """One picture per head: the face, brows, scalp and beard shadow; the eye in the lower corner."""
-        ids, n = np.unique(s.isl, return_counts=True); ids = ids[np.argsort(-n)]; s.A = np.zeros_like(s.U); EYE = 300; x, y, row = EYE + 40, 4, 0
+        ids, n = np.unique(s.isl, return_counts=True); ids = ids[np.argsort(-n)]; s.A = np.zeros_like(s.U); EYE = int(300 * PX); x, y, row = EYE + int(40 * PX), 4, 0
         for j, i in enumerate(ids):
             m = s.isl == i; q = s.U[m].copy(); w, h = np.ptp(q.reshape(-1, 2), axis=0)
             if h > w: q = np.stack([q[..., 1], -q[..., 0]], -1); w, h = h, w
             q -= q.reshape(-1, 2).min(0)
-            if j == 0: k = min((SIZE - 8) / w, 640 / h); s.A[m] = (q * k + [4, SIZE - 4 - h * k]) / SIZE; roof = SIZE - 12 - h * k; small = k * .72; continue
-            if x + w * small > SIZE - 4: x, y, row = EYE + 40, y + row + 4, 0
+            if j == 0: k = min((SIZE - 8) / w, 640 * PX / h); s.A[m] = (q * k + [4, SIZE - 4 - h * k]) / SIZE; roof = SIZE - 12 - h * k; small = k * .72; continue
+            if x + w * small > SIZE - 4: x, y, row = EYE + int(40 * PX), y + row + 4, 0
             fit = min(1., (SIZE - 4 - x) / (w * small), max(roof - y, 8) / (h * small)); s.A[m] = (q * small * fit + [x, y]) / SIZE; x += w * small * fit + 4; row = max(row, h * small * fit)
         u = s.A * SIZE; print('MAP %s %d pieces, %.2f of the source' % (s.name, len(ids), k / s.map.shape[0]))
         tri = np.full((SIZE, SIZE), -1); bar = np.zeros((SIZE, SIZE, 3))
@@ -297,17 +312,17 @@ class Head(More):
             y = (d11 * d20 - d01 * d21) / dn; z = (d00 * d21 - d01 * d20) / dn; t = tap(s.brow, (BU[f] * np.array([1 - y - z, y, z])[:, None]).sum(0)[None])[0]; a[i] = t[3]; shade[i] = .55 + 1.3 * lum(lin(t[:3]))
         s.nose(); s.oil = s.gloss(); col = s.flesh(P, ids, b, col); col = s.brows(ok, P, col, a)
         r = s.rng.random(len(P)); r2 = NOISE(P, 900.); streak = .7 + .6 * NOISE(P * [1, 1, .16], 900.)
-        g = s.scalp(P); ear = s.earof[ids].any(1); g = g * ~ear; dense = 1. if s.spec['style'] != 'back' else .75; col = col * (1 - g[:, None] * .93 * dense) + (hair * .62 * streak[:, None] + .002) * g[:, None] * .93 * dense
+        g = s.scalp(P); ear = s.earof[ids].any(1); g = g * ~ear; dense = (1. if s.spec['style'] != 'back' else .75) * s.spec.get('sparse', 1.) ** .6; col = col * (1 - g[:, None] * .93 * dense) + (hair * .62 * streak[:, None] + .002) * g[:, None] * .93 * dense
         kind = s.spec['beard']
-        if kind: m = s.beard(P) * ~ear * dict(full=.80, short=.80, stubble=.20, goatee=.6)[kind]; m = m * np.clip(.55 + .9 * r2 + .5 * (r - .5), 0, 1.15); col = col * (1 - np.clip(m, 0, .95)[:, None]) + (hair * .55 + .006 * clean / np.maximum(lum(clean)[:, None], .02)) * np.clip(m, 0, .95)[:, None]
+        if kind: m = s.beard(P) * ~ear * step(s.chin - .020 * s.k, s.chin - .004 * s.k, P[:, 2]) ** (1. if kind == 'stubble' else 0.) * dict(full=.80, short=.80, stubble=.20, goatee=.6)[kind]; m = m * np.clip(.55 + .9 * r2 + .5 * (r - .5), 0, 1.15); col = col * (1 - np.clip(m, 0, .95)[:, None]) + (hair * .55 + .006 * clean / np.maximum(lum(clean)[:, None], .02)) * np.clip(m, 0, .95)[:, None]
         col = s.fuzz(ok, P, col, g, s.beard(P) * ~ear if kind else np.zeros(len(P)), ear)
         L[ok] = col; tone = clean[(g < .05) & (a < .05) & (P[:, 2] < s.eyez - .02) & (P[:, 1] < s.c[1])]; s.tone = np.median(tone, 0); out = np.where(ok[..., None], L, 0); fill = ok.copy()
-        for _ in range(10):
+        for _ in range(int(10 * PX)):
             acc = np.zeros_like(out); cnt = np.zeros(ok.shape)
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): acc += np.roll(out * fill[..., None], (dy, dx), (0, 1)); cnt += np.roll(fill, (dy, dx), (0, 1))
             m = ~fill & (cnt > 0); out[m] = acc[m] / cnt[m][:, None]; fill |= m
         out[~fill] = s.tone; eu = s.E[2].reshape(-1, 2); elo, ehi = eu.min(0), eu.max(0); X, Y = np.meshgrid((np.arange(EYE) + .5) / EYE, (np.arange(EYE) + .5) / EYE); out[2:2 + EYE, 2:2 + EYE] = lin(tap(s.eye, np.stack([X, Y], -1) * (ehi - elo) + elo)) * .90; e = out[2:2 + EYE, 2:2 + EYE]; e[:] = e * .62 + (e @ np.array([.3, .59, .11]))[..., None] * .33; e[:] = s.iris(e, [(a - elo) / (ehi - elo) * EYE for a in s.apex]); s.eatlas = lambda u: ((u - elo) / (ehi - elo) * (EYE - 2) + 3) / SIZE
-        out[2:226, EYE + 6:EYE + 34] = lin(np.array([.62, .50, .30])); s.metal = np.array([EYE + 20, 110]) / SIZE; s.pic = srgb(out)
+        out[2:int(226 * PX), EYE + 6:EYE + int(34 * PX)] = lin(np.array([.62, .50, .30])); s.metal = np.array([EYE + 20 * PX, 110 * PX]) / SIZE; s.pic = srgb(out)
 
     def hide(s, cover):
         """Which outfits cover a piece of the head: seen from the skull outwards, a hat or a hood lies close above it."""

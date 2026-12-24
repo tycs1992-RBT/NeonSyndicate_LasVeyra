@@ -259,10 +259,11 @@ namespace NeonSyndicate.Tests
             {
                 float w = SwarmFeelRules.ChainWidth(hop);
                 Assert.GreaterOrEqual(w, last);
-                Assert.LessOrEqual(w, 0.26f + 1e-5f);
+                Assert.GreaterOrEqual(w, 0.22f - 1e-5f);
+                Assert.LessOrEqual(w, 0.28f + 1e-5f);
                 last = w;
             }
-            Assert.Greater(SwarmFeelRules.ChainWidth(11), SwarmFeelRules.ChainWidth(0) * 3f, "the twelfth jump is far thicker than the first");
+            Assert.Greater(SwarmFeelRules.ChainWidth(11), SwarmFeelRules.ChainWidth(0), "a late jump is thicker than the first");
             // Twelve jumps asked for in one moment are shown 0.05 s apart.
             float shownAt = -99f, now = 20f;
             for (int hop = 0; hop < 12; hop++)

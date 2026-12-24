@@ -61,7 +61,7 @@ namespace NeonSyndicate
                     Place("place_kiln_guard", Vector3.zero, true, ShadowCastingMode.On);
                     break;
                 // Only the rock throws shadows: the pipe and the nose of the bellows would lay a black wedge over the back wall.
-                case 5: Place("place_kiln_dress", Vector3.zero, true, ShadowCastingMode.Off); break;
+                case 5: Place("place_kiln_dress", Vector3.zero, true, ShadowCastingMode.Off); PlaceDress.Add(transform, "kiln"); break;
                 case 6: Place("place_kiln_ember", Vector3.zero, true, ShadowCastingMode.Off); break;
                 case 7:
                     GameObject bellows = Place("place_kiln_bellows", PlaceKilnPlan.BellowsAt, true, ShadowCastingMode.Off);

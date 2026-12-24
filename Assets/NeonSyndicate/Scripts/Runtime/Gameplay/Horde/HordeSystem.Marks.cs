@@ -123,7 +123,8 @@ namespace NeonSyndicate
         {
             Mark m = new Mark { Save = s, At = new Vector3(s.X, s.Y, s.Z), Label = "Breach, tier " + s.Tier };
             m.Prompting = "Open the breach: " + HordeRules.Tier(s.Tier).Name + ", tier " + s.Tier + ", " + RingRules.FamilyNames[s.Family];
-            m.Blip = Blip.Add(BlipKind.Activity, null, m.At, CrystalUi.Family(m.Family), "B", m.Label, true);
+            m.Blip = Blip.Add(BlipKind.Activity, null, m.At, CrystalUi.Family(m.Family), "", m.Label, true);
+            m.Blip.Sign = BreachLook.SignTexture;
             _marks.Add(m);
         }
 
@@ -504,8 +505,9 @@ namespace NeonSyndicate
                 Mark m = _marks[i];
                 Vector2 s = ctx.ToScreen(m.At);
                 if (s.x < -30f || s.y < -30f || s.x > ctx.Local.width + 30f || s.y > ctx.Local.height + 30f) continue;
-                BreachLook.Icon(new Rect(s.x - 20f, s.y - 24f, 40f, 48f), m.Family, m.Save.Tier);
-                UIKit.Text(new Rect(s.x - 60f, s.y + 24f, 120f, 20f), "BREACH", 14, CrystalUi.Family(m.Family), TextAnchor.MiddleCenter, FontStyle.Bold);
+                float beat = 1f + 0.05f * Mathf.Sin(Time.unscaledTime * 2.4f + i), w = 31f * beat, h = 37f * beat;
+                BreachLook.Icon(new Rect(s.x - w, s.y - h, w * 2f, h * 2f), m.Family, m.Save.Tier);
+                UIKit.Text(new Rect(s.x - 60f, s.y + 38f, 120f, 20f), "BREACH", 14, CrystalUi.Family(m.Family), TextAnchor.MiddleCenter, FontStyle.Bold);
             }
         }
     }

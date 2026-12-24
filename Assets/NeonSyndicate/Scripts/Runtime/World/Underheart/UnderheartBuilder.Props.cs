@@ -14,18 +14,21 @@ namespace NeonSyndicate
     {
         public void PBox(Material m, Vector3 c, Vector3 size, float yaw = 0f)
         {
+            m = Cut(m);
             Get(m, 1f).Box(0, c, size, Quaternion.Euler(0f, yaw, 0f), UVMode.Unit);
             PropCount++;
         }
 
         public void PBoxWorldUV(Material m, Vector3 c, Vector3 size, float yaw, float tile)
         {
+            m = Cut(m);
             Get(m, tile).Box(0, c, size, Quaternion.Euler(0f, yaw, 0f), UVMode.World);
             PropCount++;
         }
 
         public void PCyl(Material m, Vector3 baseCenter, float r0, float r1, float h, int sides, Quaternion rot, bool caps = true)
         {
+            m = Cut(m);
             Get(m, 1f).Cylinder(0, baseCenter, r0, r1, h, sides, rot, caps, UVMode.Unit);
             PropCount++;
         }

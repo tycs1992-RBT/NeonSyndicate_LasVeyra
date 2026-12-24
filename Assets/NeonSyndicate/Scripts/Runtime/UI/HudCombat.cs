@@ -46,6 +46,7 @@ namespace NeonSyndicate
 
         public void CombatText(string text, Color color)
         {
+            if (RingSystem.Teaching) return;
             for (int i = 0; i < _callouts.Count; i++)
             {
                 if (_callouts[i].Text == text) { _callouts[i].Time = 1.4f; return; }

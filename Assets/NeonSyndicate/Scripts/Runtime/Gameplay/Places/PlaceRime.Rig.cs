@@ -85,7 +85,7 @@ namespace NeonSyndicate
                     break;
                 case 8: Place("place_rime_breach", transform, Vector3.zero, true, true, _inHollow); break;
                 case 9: Place("place_rime_stair", transform, Vector3.zero, true, true, _inStair); break;
-                case 10: Place("place_rime_guard", transform, Vector3.zero, true, true, _inGuard); DressDoors(); break;
+                case 10: Place("place_rime_guard", transform, Vector3.zero, true, true, _inGuard); DressDoors(); PlaceDress.Add(transform, "rime"); break;
                 default:
                     MakeGlow();
                     MakeLights();

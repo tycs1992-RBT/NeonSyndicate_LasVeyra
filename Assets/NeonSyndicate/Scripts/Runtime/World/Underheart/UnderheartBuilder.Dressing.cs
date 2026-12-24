@@ -218,7 +218,7 @@ namespace NeonSyndicate
                     if (alongZ) rail.Box(0, new Vector3(c.CenterX + k * 0.72f, c.FloorLo + 0.02f, c.CenterZ), new Vector3(0.09f, 0.04f, c.SizeZ - 0.4f), UVMode.Unit);
                     else rail.Box(0, new Vector3(c.CenterX, c.FloorLo + 0.02f, c.CenterZ + k * 0.72f), new Vector3(c.SizeX - 0.4f, 0.04f, 0.09f), UVMode.Unit);
                 }
-                MeshBuilder edge = Get(Mats.UhStripes, 1f);
+                MeshBuilder edge = Get(StripeMat, 1f);
                 if (alongZ)
                 {
                     edge.FlatRect(0, c.CenterX - 2.6f, c.Z0 + 0.2f, c.CenterX - 2.3f, c.Z1 - 0.2f, c.FloorLo + 0.004f, UVMode.World);
@@ -249,10 +249,10 @@ namespace NeonSyndicate
                     Vector3 wall = board.Pos + dir * (DistanceToWall(c, board.Pos, dir) - 0.12f);
                     float yaw = YawOf(-dir);
                     PBox(Mats.Wood, wall + Vector3.up * 1.7f, new Vector3(Mathf.Abs(dir.z) * 3.2f + 0.12f, 1.9f, Mathf.Abs(dir.x) * 3.2f + 0.12f));
-                    PBox(Mats.UhCloth(2), wall + Vector3.up * 1.7f - dir * 0.07f, new Vector3(Mathf.Abs(dir.z) * 2.9f + 0.03f, 1.6f, Mathf.Abs(dir.x) * 2.9f + 0.03f));
+                    PBox(StoneOn ? Mats.UhBlackStone : Mats.UhCloth(2), wall + Vector3.up * 1.7f - dir * 0.07f, new Vector3(Mathf.Abs(dir.z) * 2.9f + 0.03f, 1.6f, Mathf.Abs(dir.x) * 2.9f + 0.03f));
                     for (int i = 0; i < 9; i++)
                         PBox(Mats.Emissive(i % 3 == 0 ? new Color(1f, 0.6f, 0.25f) : new Color(0.5f, 1f, 0.9f), 1.6f), wall + Vector3.up * (1.2f + (i / 3) * 0.45f) - dir * 0.1f + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * ((i % 3) - 1) * 0.8f, new Vector3(0.18f, 0.18f, 0.18f));
-                    Sign("CONTRACT BOARD", wall + Vector3.up * 2.95f - dir * 0.12f, yaw, 3f, 0.045f, new Color(0.7f, 1f, 0.95f));
+                    StoneSign("CONTRACT BOARD", wall + Vector3.up * 2.95f - dir * 0.12f, yaw, 3f, 0.045f, new Color(0.7f, 1f, 0.95f));
                 }
                 UhAnchor drop = L.Anchor("refuge.sample_drop");
                 if (drop != null)
@@ -332,12 +332,12 @@ namespace NeonSyndicate
                         break;
                     }
                 case "refuge.liftbay":
-                    PBox(Mats.UhStripes, P(c, c.CenterX, c.CenterZ) + Vector3.up * 0.003f, new Vector3(c.SizeX - 1f, 0.004f, 0.25f));
+                    PBox(StripeMat, P(c, c.CenterX, c.CenterZ) + Vector3.up * 0.003f, new Vector3(c.SizeX - 1f, 0.004f, 0.25f));
                     break;
                 case "refuge.vestibule":
                     {
                         UhAnchor entry = L.Anchor("refuge.entry");
-                        if (entry != null) Sign("LANTERN REFUGE  SAFE GROUND", entry.Pos + MathUtil.DirFromYaw(entry.Yaw) * 3.5f + Vector3.up * 3.6f, entry.Yaw + 180f, 4.6f, 0.05f, new Color(0.55f, 1f, 0.9f));
+                        if (entry != null) StoneSign("LANTERN REFUGE  SAFE GROUND", entry.Pos + MathUtil.DirFromYaw(entry.Yaw) * 3.5f + Vector3.up * 3.6f, entry.Yaw + 180f, 4.6f, 0.05f, new Color(0.55f, 1f, 0.9f));
                         break;
                     }
             }
@@ -347,10 +347,19 @@ namespace NeonSyndicate
         private void RestMarker(UhAnchor rest)
         {
             Vector3 at = rest.Pos + MathUtil.DirFromYaw(rest.Yaw) * 1.1f;
-            PCyl(Mats.UhCrystal(1), at + Vector3.up * 0.02f, 0.55f, 0.55f, 0.05f, 16, Quaternion.identity);
+            // A low stone ring that holds three crystals of the rest colour (a flat bright disc burned white under its lamp).
+            PCyl(Mats.UhConcrete, at + Vector3.up * 0.03f, 0.62f, 0.54f, 0.10f, 9, Quaternion.identity);
             Crystal(Mats.UhCrystal(1), at, 1.1f, 0.14f, Quaternion.identity);
-            PBox(Mats.UhWeave, rest.Pos + MathUtil.DirFromYaw(rest.Yaw + 90f) * 1.2f + Vector3.up * 0.06f, new Vector3(0.9f, 0.12f, 1.9f), rest.Yaw);
-            AddLight(at + Vector3.up * 1.4f, new Color(0.55f, 1f, 0.92f), 6f, 1.0f);
+            Crystal(Mats.UhCrystal(1), at + new Vector3(0.20f, 0f, 0.10f), 0.62f, 0.10f, Quaternion.Euler(10f, 0f, -16f));
+            Crystal(Mats.UhCrystal(1), at + new Vector3(-0.17f, 0f, -0.15f), 0.48f, 0.09f, Quaternion.Euler(-14f, 0f, 14f));
+            // The bed: a mat, a blanket thrown back and a roll for the head.
+            Quaternion turn = Quaternion.Euler(0f, rest.Yaw, 0f);
+            Vector3 bed = rest.Pos + MathUtil.DirFromYaw(rest.Yaw + 90f) * 1.2f;
+            PBox(Mats.UhCloth(0), bed + Vector3.up * 0.04f, new Vector3(0.94f, 0.07f, 1.86f), rest.Yaw);
+            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.09f, -0.28f), new Vector3(1.0f, 0.06f, 1.16f), rest.Yaw);
+            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.13f, 0.27f), new Vector3(1.0f, 0.05f, 0.24f), rest.Yaw);
+            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.15f, 0.76f), new Vector3(0.80f, 0.17f, 0.22f), rest.Yaw);
+            AddLight(at + Vector3.up * 2.0f, new Color(0.45f, 1f, 0.90f), 6f, 0.8f);
         }
 
         /// <summary>Transit tunnels: inlaid rails, wall lamps, a marked vehicle bay and route signs.</summary>
@@ -379,16 +388,16 @@ namespace NeonSyndicate
                 {
                     // The marked bay where a vehicle can be parked and found again.
                     Vector3 bay = t.Pos + (alongZ ? Vector3.right : Vector3.forward) * (c.Width * 0.5f - 2.4f);
-                    MeshBuilder lines = Get(Mats.UhStripes, 1f);
+                    MeshBuilder lines = Get(StripeMat, 1f);
                     for (int i = -1; i <= 1; i += 2)
                     {
                         Vector3 e = bay + (alongZ ? Vector3.forward : Vector3.right) * (i * 3f);
                         lines.FlatRect(0, e.x - (alongZ ? 1.8f : 0.1f), e.z - (alongZ ? 0.1f : 1.8f), e.x + (alongZ ? 1.8f : 0.1f), e.z + (alongZ ? 0.1f : 1.8f), bay.y + 0.006f, UVMode.World);
                     }
-                    Sign("VEHICLE BAY", bay + Vector3.up * 3.2f + (alongZ ? Vector3.right : Vector3.forward) * 1.9f, YawOf(alongZ ? Vector3.left : Vector3.back), 2.6f, 0.05f, new Color(1f, 0.85f, 0.5f));
+                    StoneSign("VEHICLE BAY", bay + Vector3.up * 3.2f + (alongZ ? Vector3.right : Vector3.forward) * 1.9f, YawOf(alongZ ? Vector3.left : Vector3.back), 2.6f, 0.05f, new Color(1f, 0.85f, 0.5f));
                 }
                 UhAnchor b = L.Anchor("canals.portal_bottom");
-                if (b != null && L.Portal != null) Sign("SURFACE ACCESS", b.Pos + Vector3.up * 4.4f, b.Yaw + 180f, 3.2f, 0.06f, new Color(1f, 0.85f, 0.5f));
+                if (b != null && L.Portal != null) StoneSign("SURFACE ACCESS", b.Pos + Vector3.up * 4.4f, b.Yaw + 180f, 3.2f, 0.06f, new Color(1f, 0.85f, 0.5f));
             }
             if (c.Id == "workshops.convoy")
             {
@@ -804,7 +813,7 @@ namespace NeonSyndicate
                 case "workshops.entryhall":
                     {
                         UhAnchor h = L.Anchor("workshops.hoist");
-                        if (h != null) Sign("HOIST TO THE EMBER CANALS", h.Pos + Vector3.up * 3.6f + MathUtil.DirFromYaw(h.Yaw) * 0.5f, h.Yaw + 180f, 4f, 0.04f, new Color(1f, 0.8f, 0.5f));
+                        if (h != null) StoneSign("HOIST TO THE EMBER CANALS", h.Pos + Vector3.up * 3.6f + MathUtil.DirFromYaw(h.Yaw) * 0.5f, h.Yaw + 180f, 4f, 0.04f, new Color(1f, 0.8f, 0.5f));
                         break;
                     }
             }
@@ -937,7 +946,7 @@ namespace NeonSyndicate
                 if (c.Id == "crown.balcony")
                 {
                     UhAnchor v = L.Anchor("crown.vista");
-                    if (v != null) Sign("THE FOUNDRY CROWN", v.Pos + MathUtil.DirFromYaw(v.Yaw + 180f) * 2.5f + Vector3.up * 3.4f, v.Yaw, 4f, 0.05f, new Color(1f, 0.6f, 0.3f));
+                    if (v != null) StoneSign("THE FOUNDRY CROWN", v.Pos + MathUtil.DirFromYaw(v.Yaw + 180f) * 2.5f + Vector3.up * 3.4f, v.Yaw, 4f, 0.05f, new Color(1f, 0.6f, 0.3f));
                 }
                 return;
             }
@@ -1098,7 +1107,7 @@ namespace NeonSyndicate
                 {
                     Vector3 at = alongZ ? new Vector3(k < 0 ? c.X0 + 0.1f : c.X1 - 0.1f, 0f, c.Z0 + s) : new Vector3(c.X0 + s, 0f, k < 0 ? c.Z0 + 0.1f : c.Z1 - 0.1f);
                     at.y = c.FloorAt(at.x, at.z) + 1.4f;
-                    PBox(Mats.UhStripes, at, alongZ ? new Vector3(0.05f, 0.8f, 2.4f) : new Vector3(2.4f, 0.8f, 0.05f));
+                    PBox(StripeMat, at, alongZ ? new Vector3(0.05f, 0.8f, 2.4f) : new Vector3(2.4f, 0.8f, 0.05f));
                 }
         }
     }

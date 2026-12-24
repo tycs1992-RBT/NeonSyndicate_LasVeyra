@@ -64,6 +64,19 @@ Shader "NeonSyndicate/Look Skin"
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
+            // The sharp layer of a face: it is counted, not painted, so it stays crisp however small the face picture is.
+            float SkinDot(float2 p)
+            {
+                p = frac(p * float2(0.1031, 0.1030));
+                p += dot(p, p.yx + 33.33);
+                return frac((p.x + p.y) * p.y);
+            }
+            float SkinGrain(float2 p)
+            {
+                float2 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(SkinDot(c), SkinDot(c + float2(1, 0)), f.x), lerp(SkinDot(c + float2(0, 1)), SkinDot(c + float2(1, 1)), f.x), f.y);
+            }
             half4 Frag(V i):SV_Target
             {
                 float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * lerp(_BaseColor.rgb, 1.0, _Tone.w) * _Tone.rgb;
@@ -86,6 +99,17 @@ Shader "NeonSyndicate/Look Skin"
                 float near = saturate(1.6 - length(i.ws - _WorldSpaceCameraPos) * 0.22);
                 float3 pore = UnpackNormalScale(SAMPLE_TEXTURE2D(_PoreN, sampler_PoreN, i.uv * _Pores), 0.38 * near);
                 pore.xy *= (1.0 - eye) * (1.0 - 0.6 * lip);
+                // Within arm's length a face shows its grain: cells of skin a millimetre wide, pores inside them, short fine lines
+                // and the furrows of the lips. Each layer goes before it would be smaller than a point of the screen.
+                float close = saturate(1.9 - length(i.ws - _WorldSpaceCameraPos) * 0.9) * step(0.5, _Face) * (1.0 - eye);
+                float2 cell = i.uv * 420.0, dot2 = i.uv * 1100.0, furrow = float2(i.uv.x * 1500.0, i.uv.y * 90.0);
+                float seen1 = saturate(1.3 - fwidth(cell.x) * 0.8) * close, seen2 = saturate(1.3 - fwidth(dot2.x) * 0.8) * close;
+                float g0 = SkinGrain(cell), g1 = SkinGrain(dot2), f0 = SkinGrain(furrow);
+                float2 lean = float2(SkinGrain(cell + float2(0.35, 0)) - g0, SkinGrain(cell + float2(0, 0.35)) - g0) * 0.32 * seen1 * (1.0 - 0.6 * lip);
+                lean.x += (SkinGrain(furrow + float2(0.4, 0)) - f0) * 0.45 * lip * seen2;
+                float lines = smoothstep(0.60, 0.80, SkinGrain(float2(i.uv.x * 160.0, i.uv.y * 1300.0))) * (1.0 - lip);
+                base *= (1.0 + (g0 - 0.5) * 0.10 * seen1 + (g1 - 0.5) * 0.08 * seen2) * (1.0 - 0.05 * lines * seen2) * (1.0 - 0.14 * smoothstep(0.55, 0.75, f0) * lip * seen2);
+                pore.xy += lean;
                 nt = normalize(float3(nt.xy + pore.xy, nt.z));
                 if (_Face > 0.5)
                 {
@@ -106,7 +130,9 @@ Shader "NeonSyndicate/Look Skin"
                 float face = step(0.5, _Face);
                 s.smooth = saturate(_Smoothness - 0.14 * face + 0.10 * (1.0 - ndv) * (1.0 - face) + 0.24 * wet - (pore.x + pore.y) * 0.25 + 0.15 * lip + 0.12 * oil);
                 s.smooth = lerp(s.smooth, 0.93, eye);
-                s.ao = shade * lerp(0.30, 1.0, form);
+                // The shade of brow, nose and chin is soft, and no brim or hood may take a face away: it never falls below half.
+                s.ao = shade * lerp(0.55, 1.0, form);
+                s.ao = lerp(s.ao, max(s.ao, 0.5), face);
                 s.height = 0.5;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float nl = dot(normalize(lerp(nn, n, 0.6)), sun.direction), wrap = saturate((nl + 0.5) / 1.5);
@@ -120,13 +146,15 @@ Shader "NeonSyndicate/Look Skin"
                 extra += s.col * ground * (0.34 + 0.30 * saturate(dot(nn, normalize(v + float3(0, -0.25, 0)))));
                 extra += (s.col * 0.8 + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * lerp(0.9, 0.45, face);
                 // The fill light of ground and sky does not reach under brow, nose, lip and chin.
-                extra *= lerp(0.40, 1.0, form);
+                extra *= lerp(0.62, 1.0, form);
+                // Under a brim or a hood the light of the ground and of the sky still finds the face.
+                extra += s.col * (sun.color * 0.10 + SampleSH(float3(0, 1, 0)) * 0.35) * (1.0 - sun.shadowAttenuation) * face * saturate(sun.direction.y * 3.0 + 0.2);
                 // A wet eye always holds one small bright point: the sky, seen a little above and beside the line of sight.
                 float3 across = normalize(cross(float3(0, 1, 0), v) + float3(1e-4, 0, 0));
                 float aim = saturate(dot(n, normalize(v + float3(0, 0.26, 0) + across * 0.20)));
                 float3 day = sun.color * (0.25 + 0.75 * sun.shadowAttenuation) * saturate(sun.direction.y * 4.0 + 0.3) + SampleSH(float3(0, 1, 0)) * 1.5;
                 float3 glint = day * (pow(aim, 520.0) + 0.05 * pow(aim, 30.0)) * ball * smoothstep(0.25, 0.70, shade) * 0.9;
-                s.emission = extra * lerp(1.0, 0.35, eye) * lerp(0.35, 1.0, shade) + glint + _EmissionColor.rgb;
+                s.emission = extra * lerp(1.0, 0.35, eye) * lerp(lerp(0.35, 0.60, face), 1.0, shade) + glint + _EmissionColor.rgb;
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

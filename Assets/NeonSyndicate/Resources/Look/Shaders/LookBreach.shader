@@ -3,7 +3,9 @@
 // 1 grown crystal: the splinters at its edge and the chest (they grow by _Grow and spring apart by _Burst).
 // 2 the cracks in the ground, which reach farther with _Grow.
 // 3 loose shards: the stream that pours out and falls, the breath that drifts in, the burst when it splits.
-// 4 a ribbon of light turned to the eye: the pillar in the sky and the beam of the chest, with shards rising in it.
+// 4 what rises: the beam of the chest (a ribbon turned to the eye), the shards in it, and the pillar over a mark:
+//   a broad column of its family (smoke lit from below, a veil with a bolt that strikes, a dark column, a fan of panes),
+//   the wound it leaves in the clouds and the light at its foot.
 // Light is laid over the picture, never added, and every bright shape has a dark body, so it reads against a bright sky.
 // The outline is the same formula as BreachShapes.Outline (Core/Look/BreachLook.Shapes.cs): change both together.
 Shader "NeonSyndicate/Look Breach"
@@ -105,7 +107,26 @@ Shader "NeonSyndicate/Look Breach"
                 {
                     // A ribbon between two points of a path, or a shard that rises from one to the next.
                     float3 from = TransformObjectToWorld(os), to = TransformObjectToWorld(i.b.xyz);
-                    if (i.a.w < 0.5)
+                    if (i.a.w > 1.5)
+                    {
+                        // The pillar. Its body and the light at its foot stand upright and turn to the eye; the wound lies flat in the sky.
+                        float3 flat = float3(cam.x - from.x, 0.0, cam.z - from.z);
+                        float gone = max(length(flat), 1.0), w = i.a.z;
+                        float3 across = float3(-flat.z, 0.0, flat.x) / gone;
+                        ws = from;
+                        if (i.a.w < 2.5)
+                        {
+                            w = max(w, gone * 0.0011 * w);
+                            ws = from + across * (i.a.x * w);
+                        }
+                        else if (i.a.w > 3.5)
+                        {
+                            w = max(w, gone * 0.028);
+                            ws = from + across * (i.a.x * w) + float3(0.0, i.a.y * w * 0.9, 0.0);
+                        }
+                        o.q = float4(i.a.x, i.a.y, i.a.w, w);
+                    }
+                    else if (i.a.w < 0.5)
                     {
                         float3 side = normalize(cross(normalize(to - from), cam - from));
                         float w = max(i.a.z, distance(cam, from) * _Wide * i.a.z);
@@ -194,6 +215,83 @@ Shader "NeonSyndicate/Look Breach"
                 return o;
             }
 
+            // The pillar over a mark. q: side (-1 to 1), height (0 to 1), what (2 body, 3 wound, 4 light at the foot), width in metres.
+            float4 Pillar(float4 q, float time, float L)
+            {
+                float u = q.x, t = q.y, au = abs(u);
+                // Teal and blue have two strong channels: at full strength a broad face of them is white.
+                float share = _Shape < 0.5 ? 0.62 : _Shape < 1.5 ? 0.34 : _Shape < 2.5 ? 0.80 : 0.42;
+                float3 lit = _BaseColor.rgb * L * share, hot = lerp(_BaseColor.rgb, _Hot.rgb, 0.4) * L * share * 1.5;
+                // The storm: a bolt every few seconds, for a blink, each time another one.
+                float beat = time / 7.0 + _Seed, since = frac(beat) * 7.0, r = frac(sin(floor(beat) * 12.9898) * 43758.5453);
+                float strike = _Shape > 0.5 && _Shape < 1.5 ? exp(-since * 4.5) * (0.5 + 0.5 * step(0.45, frac(since * 8.0))) : 0.0;
+                if (q.z > 3.5)
+                {
+                    // Rays that stand up from the wound in the ground.
+                    float an = atan2(u, t + 0.06), rays = LookNLod(float3(an * 0.55 + _Seed, 0.31, time * 0.02)).x;
+                    float r0 = length(float2(u, t));
+                    return float4(lit * (1.0 + strike * 2.0), pow(saturate(1.0 - r0), 1.4) * saturate(0.45 + rays * 0.9) * 0.85);
+                }
+                if (q.z > 2.5)
+                {
+                    // The wound in the clouds: a torn hole, its lit edge, and cloud that is drawn round it.
+                    float r1 = length(q.xy), an = atan2(q.y, q.x) - r1 * 2.6 + time * 0.03;
+                    float4 swirl = LookNLod(float3(cos(an) * 0.35, sin(an) * 0.35, r1 * 0.5 + _Seed));
+                    float torn = 0.34 + 0.20 * swirl.x, hole = smoothstep(torn, torn - 0.07, r1), seam = saturate(1.0 - abs(r1 - torn) * 9.0);
+                    float cloud = smoothstep(0.95, 0.30, r1 + 0.35 * swirl.y);
+                    float3 c = lerp(lerp(_Dark.rgb * 2.0, lit, saturate(0.45 + swirl.z)), _Dark.rgb * 0.5, hole);
+                    c = lerp(c, hot, seam * 0.9) + hot * strike * 1.5 * cloud;
+                    return float4(c, max(max(hole * 0.96, seam), cloud * 0.72) * smoothstep(1.0, 0.72, r1));
+                }
+                float4 big = LookNLod(float3(u * 0.24 + _Seed, t * 2.6 - time * 0.030, time * 0.008));
+                float4 fine = LookNLod(float3(u * 0.55 + _Seed, t * 7.0 - time * 0.085, time * 0.016));
+                float ends = smoothstep(0.0, 0.02, t);
+                if (_Shape < 0.5)
+                {
+                    // Ember: smoke that billows up, lit from below, with fire in its cracks.
+                    float edge = 0.70 + big.x * 0.36 + fine.x * 0.18, body = smoothstep(edge, edge - 0.20, au);
+                    float under = saturate(1.05 - t * 1.7 + big.y * 0.5), crack = pow(saturate(1.0 - abs(fine.y) * 3.2), 3.0) * saturate(1.25 - t);
+                    float bulge = saturate(1.0 - pow(au / max(edge, 0.05), 2.0));
+                    float3 c = lerp(float3(0.050, 0.030, 0.030) * (0.6 + 0.9 * bulge), lit, saturate(under * under * 0.75 * (0.4 + 0.6 * bulge) + crack * 0.8));
+                    return float4(lerp(c, hot, crack * under * 0.7), body * lerp(0.97, 0.72, t) * ends);
+                }
+                if (_Shape < 1.5)
+                {
+                    // Storm: a veil of charged rain under its cloud, lit at its edges, and the bolt.
+                    float edge = 0.78 + big.x * 0.26, body = smoothstep(edge, edge - 0.16, au), rim = smoothstep(edge - 0.42, edge - 0.06, au);
+                    float rain = saturate(LookNLod(float3(u * 1.5 + _Seed, t * 0.9 + time * 0.05, 0.3)).x * 1.6);
+                    float3 c = lerp(_Dark.rgb * 1.3, lit, saturate(rim * 0.85 + rain * 0.35));
+                    float at = 0.40 * Zig(t * 2.3 + r) + 0.20 * Zig(t * 5.9 + r * 3.1) + 0.10 * Zig(t * 13.7 + r * 7.7);
+                    float off = abs(u - at), bolt = smoothstep(0.15, 0.07, off) * saturate(strike * 2.2), aura = smoothstep(0.75, 0.1, off) * strike;
+                    c = lerp(c + hot * aura, lerp(hot * 2.0, float3(1.0, 1.0, 1.0) * L, smoothstep(0.07, 0.02, off)), bolt);
+                    return float4(c, max(body * 0.80, max(bolt, aura * 0.5)) * ends);
+                }
+                if (_Shape < 2.5)
+                {
+                    // Void: a column that swallows the light. Only its rim burns, and streams fall down inside it.
+                    float edge = 0.82 + big.x * 0.12, body = smoothstep(edge + 0.03, edge - 0.03, au), rim = smoothstep(edge - 0.34, edge - 0.05, au);
+                    float fall = pow(saturate(1.0 - abs(LookNLod(float3(u * 0.8 + _Seed, t * 1.4 + time * 0.05, 0.6)).x) * 6.0), 3.0);
+                    float3 c = lerp(float3(0.006, 0.003, 0.015), lit, saturate(rim * rim * 1.05 + fall * 0.45));
+                    return float4(lerp(c, hot, pow(rim, 6.0) * 0.6), body * 0.97 * ends);
+                }
+                // Glass: a tall fan of five panes, each with a bright edge and its own height.
+                float3 fan = 0;
+                float cover = 0;
+                [unroll] for (int k = 0; k < 5; k++)
+                {
+                    float lean = k - 2.0, mid = lean * (0.09 + 0.27 * t), wide2 = 0.17 * (1.15 - 0.5 * t);
+                    float top = 0.97 - 0.13 * abs(lean) - 0.04 * (k & 1), side = u - mid, slant = top + side * 0.35 - t;
+                    float in0 = smoothstep(wide2, wide2 - 0.015, abs(side)) * smoothstep(0.0, 0.006, slant);
+                    float rim2 = saturate(smoothstep(wide2 - 0.060, wide2 - 0.025, abs(side)) + smoothstep(0.022, 0.008, slant));
+                    float glint = smoothstep(0.05, 0.0, abs(frac(t * 1.3 + lean * 0.21 - time * 0.03) - 0.5 - side * 0.8));
+                    float3 pane = lerp(lerp(_Dark.rgb * 2.5, lit * 0.55, 0.35 + 0.35 * frac(k * 0.618)), hot, saturate(rim2 + glint * 0.7));
+                    float hold = in0 * lerp(0.62, 0.98, saturate(rim2 + glint));
+                    fan = lerp(fan, pane, hold);
+                    cover = 1.0 - (1.0 - cover) * (1.0 - hold);
+                }
+                return float4(fan / max(cover, 1e-3), cover * ends);
+            }
+
             half4 Frag(V i) : SV_Target
             {
                 float time = _Time.y * _Calm + _Seed * 7.3;
@@ -207,7 +305,13 @@ Shader "NeonSyndicate/Look Breach"
                 float a = 1.0;
                 if (_Mode > 3.5)
                 {
-                    if (i.q.z < 0.5)
+                    if (i.q.z > 1.5)
+                    {
+                        float4 sky4 = Pillar(i.q, time, L);
+                        col = sky4.rgb;
+                        a = sky4.a;
+                    }
+                    else if (i.q.z < 0.5)
                     {
                         float au = abs(i.q.x), core = smoothstep(0.42, 0.18, au), edge = smoothstep(1.0, 0.66, au);
                         col = lerp(_Dark.rgb, lerp(_BaseColor.rgb, _Hot.rgb, smoothstep(0.16, 0.0, au) * 0.55) * L, core);

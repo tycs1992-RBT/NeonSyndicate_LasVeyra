@@ -32,13 +32,13 @@ namespace NeonSyndicate
         {
             switch (s)
             {
-                case BodyStyle.Sedan: return new Vector3(0.21f, 1.17f, 2.42f);
-                case BodyStyle.Hatch: return new Vector3(0.20f, 0.70f, 1.97f);
-                case BodyStyle.Coupe: return new Vector3(0.56f, 0.80f, 2.40f);
-                case BodyStyle.Wedge: return new Vector3(0.15f, 0.47f, 2.42f);
-                case BodyStyle.SUV: return new Vector3(0.24f, 1.34f, 2.47f);
-                case BodyStyle.Pickup: return new Vector3(0.26f, 1.24f, 2.75f);
-                case BodyStyle.Van: return new Vector3(0.26f, 1.22f, 2.77f);
+                case BodyStyle.Sedan: return new Vector3(0f, 1.249f, 2.2f);
+                case BodyStyle.Hatch: return new Vector3(0f, 0.961f, 1.75f);
+                case BodyStyle.Coupe: return new Vector3(0f, 1.188f, 2.18f);
+                case BodyStyle.Wedge: return new Vector3(0f, 0.645f, 2.2f);
+                case BodyStyle.SUV: return new Vector3(0f, 1.443f, 2.25f);
+                case BodyStyle.Pickup: return new Vector3(0f, 1.407f, 2.53f);
+                case BodyStyle.Van: return new Vector3(0f, 1.389f, 2.55f);
                 default: return Vector3.zero;
             }
         }

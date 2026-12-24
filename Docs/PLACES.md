@@ -48,6 +48,7 @@ a trip can never end in nothing.
 | Gate | The Kiln and Rimehollow open from inside, for whoever climbed round. The Tidegrave opens when its five slabs lie in the pit | he stands behind it, or all slabs are in | the gate, for good |
 | Wheel | Every glass door and wheel lock that does not hold a chest. The Choir: six bells. The Tidegrave: four tide stones | all are open | the way to the breach room |
 | Breach | `HordeSystem.BeginRoom`: 3 waves in the crystal of the place, one tier over the city's (5 at most). It begins when he is well inside | it is won | the way to the keeper |
+| Halls | The Kiln, the Choir, the Tidegrave and the Rimehollow wear a dressing of arches, ribs, niches and painted light (`PlaceDress`, one kit part `place_NAME_halls`, at most six draw calls, no collision). The panes are glass in lead, ice with cracks or a slow haze (`LookLight.shader`, `_Pane`) | | |
 | Keeper | He stands in a crystal seal. The lesson of the place, used once more in his hall, breaks it (`GuardianBrain.Unward`) | he falls | the shrine |
 | Artifact | It rises in 2.6 seconds. E or Y takes it (`Artifacts.Grant`) | it is taken | the short cut |
 

@@ -39,6 +39,13 @@ namespace NeonSyndicate
             if (c != null) c.Open(Mathf.Clamp(rarity, 0, Rarities - 1));
         }
 
+        /// <summary>The gauntlet that was in the chest turns in the air over it for a few seconds (form = its number).</summary>
+        public static void ShowPrize(GameObject chest, int form)
+        {
+            BreachChest c = chest != null ? chest.GetComponent<BreachChest>() : null;
+            if (c != null) c.Show(form);
+        }
+
         /// <summary>The colours of a chest: dark grown stone, the rarity as the light in its heart, its crest and its veins.</summary>
         internal static void PaintRarity(Material m, int rarity)
         {
@@ -61,6 +68,16 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>The whole sign in one picture: a white torn diamond on black, so one tint colours it (for the small map).</summary>
+        public static Texture2D SignTexture
+        {
+            get
+            {
+                if (_sign == null) _sign = Picture("Breach sign", true, true);
+                return _sign;
+            }
+        }
+
         /// <summary>The whole diamond behind the map mark, white: tint it dark and draw it a little larger.</summary>
         public static Texture2D IconBackTexture
         {
@@ -71,7 +88,9 @@ namespace NeonSyndicate
             }
         }
 
-        private static Texture2D Picture(string name, bool torn)
+        private static Texture2D _sign;
+
+        private static Texture2D Picture(string name, bool torn, bool both = false)
         {
             const int size = 64;
             Texture2D t = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -85,7 +104,8 @@ namespace NeonSyndicate
                 {
                     float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
                     float a = torn ? BreachShapes.IconTorn(u, v) : BreachShapes.IconBack(u, v);
-                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.Clamp(a * 255f, 0f, 255f));
+                    byte ink = (byte)Mathf.Clamp(a * 255f, 0f, 255f);
+                    px[y * size + x] = both ? new Color32(ink, ink, ink, (byte)Mathf.Clamp(BreachShapes.IconBack(u, v) * 255f, 0f, 255f)) : new Color32(255, 255, 255, ink);
                 }
             }
             t.SetPixels32(px);
@@ -146,8 +166,10 @@ namespace NeonSyndicate
     /// </summary>
     public sealed class BreachChest : MonoBehaviour
     {
+        private const float ShownFor = 5.2f;
         private Material _mat, _beamMat;
-        private float _grow, _time = -1f;
+        private Transform _show;
+        private float _grow, _time = -1f, _shown;
 
         /// <summary>True once it has been opened.</summary>
         public bool Opened { get { return _time >= 0f; } }
@@ -181,10 +203,53 @@ namespace NeonSyndicate
             BreachSounds.Play(BreachSounds.Clip.Chest, WarFamily.Ember, transform.position, 0.9f);
         }
 
+        internal void Show(int form)
+        {
+            if (_show != null || form < 0 || form >= GauntletRules.Forms) return;
+            try
+            {
+                Transform root = new GameObject("Prize on show").transform;
+                root.SetParent(transform, false);
+                root.localPosition = new Vector3(0f, 1.75f, 0f);
+                Transform arm = new GameObject(GauntletRules.Names[form]).transform;
+                arm.SetParent(root, false);
+                arm.localRotation = Quaternion.LookRotation(Vector3.right, Vector3.down);
+                Transform hand = new GameObject("Hand").transform;
+                hand.SetParent(arm, false);
+                hand.localPosition = new Vector3(0f, -LookArmRules.ArmLength, 0f);
+                Transform stand = new GameObject("Stand").transform;
+                stand.SetParent(root, false);
+                stand.localPosition = new Vector3(0f, 0.12f, 0.34f);
+                new LookArmShape((ArmKind)form, arm, hand, stand, LookArmRules.MadeFor, false).Pose(1f, 1f, 0f, 0f);
+                root.localScale = Vector3.one * 0.001f;
+                _show = root;
+                _shown = 0f;
+                enabled = true;
+            }
+            catch (System.Exception e)
+            {
+                Log.Exception("Prize on show", e);
+            }
+        }
+
+        private void TurnPrize(float dt)
+        {
+            if (_show == null) return;
+            _shown += dt;
+            float come = Mathf.Clamp01(_shown / 0.45f), go = Mathf.Clamp01((_shown - ShownFor + 0.5f) / 0.5f);
+            _show.localScale = Vector3.one * Mathf.Max(0.001f, 1.25f * (1f - (1f - come) * (1f - come)) * (1f - go));
+            _show.localPosition = new Vector3(0f, Mathf.Lerp(0.7f, 1.75f, come) + 0.05f * Mathf.Sin(_shown * 2.2f), 0f);
+            _show.localRotation = Quaternion.Euler(0f, _shown * 70f, 0f);
+            if (_shown < ShownFor) return;
+            Destroy(_show.gameObject);
+            _show = null;
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
             if (_mat == null || dt <= 0f) return;
+            TurnPrize(dt);
             float calm = BattleFx.Calm ? 0.5f : 1f;
             _mat.SetFloat(BreachLook.CalmId, calm);
             if (_grow < 1f)
@@ -199,12 +264,13 @@ namespace NeonSyndicate
                 _mat.SetFloat(BreachLook.LightId, 1f + Mathf.Clamp01(1f - _time) * 0.8f);
                 if (_beamMat != null)
                 {
-                    _beamMat.SetFloat(BreachLook.FadeId, Mathf.Clamp01(_time / 0.3f));
+                    // The beam steps back while the prize turns in it.
+                    _beamMat.SetFloat(BreachLook.FadeId, Mathf.Clamp01(_time / 0.3f) * (_show != null ? Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(_shown / 0.4f)) : 1f));
                     _beamMat.SetFloat(BreachLook.CalmId, calm);
                 }
             }
             // Asleep again when it has grown and, once open, when the blades have long landed.
-            if (_grow >= 1f && (_time < 0f || _time > 3f)) enabled = false;
+            if (_grow >= 1f && (_time < 0f || _time > 3f) && _show == null) enabled = false;
         }
 
         private void OnDestroy()

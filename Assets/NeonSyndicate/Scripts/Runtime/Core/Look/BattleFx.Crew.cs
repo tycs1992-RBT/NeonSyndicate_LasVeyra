@@ -342,9 +342,9 @@ namespace NeonSyndicate
                 List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
                 List<int> t = new List<int>();
                 int count = f == WarFamily.Storm ? 9 : f == WarFamily.Void ? 4 : 6;
-                float thick = f == WarFamily.Storm ? 0.012f : f == WarFamily.Void ? 0.042f : 0.022f;
-                LookGear.Shard(p, n, t, Vector3.zero, Vector3.up, thick * 1.2f, f == WarFamily.Void ? 0.13f : 0.20f, 0f);
-                Around(p, n, t, count, -0.01f, 0.01f, 0.03f, f == WarFamily.Storm ? 1.1f : 0.7f, thick, f == WarFamily.Void ? 0.09f : 0.13f, 0.5f);
+                float thick = f == WarFamily.Storm ? 0.017f : f == WarFamily.Void ? 0.042f : 0.022f;
+                LookGear.Shard(p, n, t, Vector3.zero, Vector3.up, thick * 1.2f, f == WarFamily.Void ? 0.13f : f == WarFamily.Storm ? 0.29f : 0.20f, 0f);
+                Around(p, n, t, count, -0.01f, 0.01f, 0.03f, f == WarFamily.Storm ? 1.1f : 0.7f, thick, f == WarFamily.Void ? 0.09f : f == WarFamily.Storm ? 0.21f : 0.13f, 0.5f);
                 return Bake(p, n, t);
             });
         }

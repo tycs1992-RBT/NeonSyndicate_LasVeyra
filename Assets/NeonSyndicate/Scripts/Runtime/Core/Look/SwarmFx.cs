@@ -12,7 +12,7 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class SwarmFx
     {
-        private const int Arcs = 14, ArcPoints = 7, Hops = 48;
+        private const int Arcs = 18, ArcPoints = 7, Hops = 48;
 
         private struct Hop { public Vector3 From, To; public WarFamily Family; public float At; public int Number, Chain; }
 
@@ -41,6 +41,7 @@ namespace NeonSyndicate
         /// <summary>Forgets every pooled line, the running chain and the caps. Call it from a reset hub.</summary>
         public static void ResetStatics()
         {
+            ResetBolt();
             _bursts.Clear();
             _sounds.Clear();
             for (int i = 0; i < Arcs; i++) { _arc[i] = null; _arcLife[i] = 0f; }
@@ -86,6 +87,7 @@ namespace NeonSyndicate
             try
             {
                 float now = Time.time;
+                Land(now);
                 int kept = 0;
                 for (int i = 0; i < _hopCount; i++)
                 {
@@ -108,14 +110,10 @@ namespace NeonSyndicate
                     {
                         _arcLife[i] = 0f;
                         if (l != null) l.enabled = false;
+                        HideCore(i);
                         continue;
                     }
-                    l.widthMultiplier = _arcWidth[i] * (0.35f + 0.65f * left);
-                    Color a = _arcHot[i], b = _arcTint[i];
-                    a.a = left;
-                    b.a = left;
-                    l.startColor = a;
-                    l.endColor = b;
+                    Fade(i, l, left);
                 }
             }
             catch (System.Exception e)
@@ -262,49 +260,9 @@ namespace NeonSyndicate
             Vector3 lift = Vector3.up * 0.4f, a = h.From + lift, b = h.To + lift, along = b - a;
             float length = along.magnitude;
             Vector3 dir = length > 1e-4f ? along / length : Vector3.forward;
-            Vector3 side = Vector3.Cross(dir, Vector3.up);
-            side = side.sqrMagnitude > 1e-6f ? side.normalized : Vector3.right;
-            for (int k = 0; k < ArcPoints; k++)
-            {
-                float t = k / (float)(ArcPoints - 1), bow = Mathf.Sin(t * Mathf.PI);
-                Vector3 p = Vector3.Lerp(a, b, t);
-                switch (h.Family)
-                {
-                    case WarFamily.Ember: p += Vector3.up * (0.14f * length * bow) + Random.insideUnitSphere * (0.05f * bow); break;
-                    case WarFamily.Storm: p += side * (((k & 1) == 0 ? 0.22f : -0.22f) * bow) + Vector3.up * (Random.Range(-0.14f, 0.14f) * bow); break;
-                    case WarFamily.Void: p += Vector3.down * (0.12f * bow); break;
-                    default: p += side * (k == 3 ? 0.10f : 0f); break;
-                }
-                _pts[k] = p;
-            }
-            int i = _nextArc;
-            _nextArc = (i + 1) % Arcs;
-            LineRenderer l = _arc[i];
-            if (l == null)
-            {
-                GameObject go = new GameObject("Swarm arc " + i);
-                go.transform.SetParent(_runner != null ? _runner.transform : BattleFx.Root, false);
-                l = go.AddComponent<LineRenderer>();
-                l.useWorldSpace = true;
-                l.positionCount = ArcPoints;
-                l.sharedMaterial = BattleFx.LineMat;
-                l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                l.receiveShadows = false;
-                l.numCornerVertices = 0;
-                l.numCapVertices = 2;
-                _arc[i] = l;
-            }
-            l.SetPositions(_pts);
-            l.enabled = true;
-            _arcBorn[i] = now;
-            _arcLife[i] = (0.16f + 0.01f * Mathf.Min(h.Number, 8)) * (BattleFx.Calm ? 0.7f : 1f);
-            _arcWidth[i] = SwarmFeelRules.ChainWidth(h.Number) * (BattleFx.Calm ? 0.7f : 1f);
-            _arcHot[i] = BattleFx.Hot(h.Family);
-            _arcTint[i] = BattleFx.Tint(h.Family);
-            l.widthMultiplier = _arcWidth[i];
-            l.startColor = _arcHot[i];
-            l.endColor = _arcTint[i];
-            BattleFx.Motes(h.Family, b, dir, 5f, 0.9f, 0.05f, 0.22f, 4);
+            float calm = BattleFx.Calm ? 0.7f : 1f;
+            Lay(a, b, h.Family, SwarmFeelRules.ChainWidth(h.Number) * calm, SwarmFeelRules.ChainSeconds * calm, now);
+            Reached(h.Family, b, dir);
             if (h.Number % 3 == 2) BattleFx.Glint(b, h.Family, 2.5f, 5f, 0.10f);
             if ((h.Number & 1) == 0) SwarmSounds.Play(SwarmSounds.Clip.Zap, (int)h.Family, b, 0.5f, 0.9f + 0.07f * Mathf.Min(h.Number, 12));
             _endTime = now + SwarmFeelRules.ChainEndsAfter;

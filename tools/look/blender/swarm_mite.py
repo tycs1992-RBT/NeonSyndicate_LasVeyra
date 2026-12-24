@@ -1,5 +1,7 @@
-"""Cinder Mite (Ember): a knee high six legged shard bug with a cracked red crystal back, a glowing belly and two
-mandibles. 14 shards: 0 chest, 1 hind body, 2 head with mandibles, 3 belly, 4 to 7 back crystals, 8 to 13 legs.
+"""Cinder Mite (Ember): a low wide beetle with a smooth black shell, ember plates grown along its back and a belly that
+glows. Six dark legs, two hot mandibles. Only the plates, the belly, the eyes and the mandibles are crystal.
+14 shards: 0 the front of the shell, 1 the hind shell, 2 the head and mandibles, 3 the glowing belly, 4 and 5 the
+plates of the middle row, 6 and 7 the side plates, 8 to 13 the six legs.
 Run: blender -b --factory-startup -P swarm_mite.py -- <folder for swarm_mite.bytes>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,36 +10,36 @@ from swarm_common import *
 SHARDS = 14
 
 
+def plate(b, p, d, length, width, thick, fine=True):
+    """a flat ember plate that grows out of the shell at p and leans along d"""
+    d = unit(d); side = unit(np.cross(d, (0, 1, 0))); nrm = unit(np.cross(side, d)); p = np.array(p, float); pts = []
+    outline = ((-.5, 0), (.5, 0), (-.62, .45), (.62, .45), (-.3, .85), (.3, .85), (0, 1.)) if fine else ((-.55, 0), (.55, 0), (0, 1.))
+    for u, v in outline:
+        for w in (-.5, .5): pts.append(p + side * u * width + d * v * length + nrm * w * thick * (1 - .6 * v))
+    b.hull(pts, glow=1.)
+
+
 def build(level):
     b = Body(0, level); near = level == 0
-    if near:
-        b.at(0).rock((0, .27, .10), (.18, .12, .17), 12)
-        b.at(1).rock((0, .29, -.14), (.22, .15, .22), 14)
-    else:
-        b.at(0).rock((0, .27, .08), (.18, .12, .18), 7)
-        b.at(1).rock((0, .29, -.14), (.22, .15, .22), 8)
+    # the black shell: two smooth domes
+    b.at(0).rock((0, .27, .10), (.19, .12, .18), 16 if near else 7, smooth=True)
+    b.at(1).rock((0, .29, -.14), (.23, .15, .23), 20 if near else 8, smooth=True)
     b.at(2).hull([(-.09, .29, .22), (.09, .29, .22), (-.10, .20, .24), (.10, .20, .24), (-.06, .30, .36), (.06, .30, .36), (-.07, .19, .37), (.07, .19, .37), (0, .33, .28)] if near else
-                 [(-.09, .29, .22), (.09, .29, .22), (0, .19, .22), (-.07, .26, .37), (.07, .26, .37), (0, .19, .36)])
-    b.at(3).rock((0, .16, -.04), (.13, .075, .27), 10 if near else 6, glow=1.)
+                 [(-.09, .29, .22), (.09, .29, .22), (0, .19, .22), (-.07, .26, .37), (.07, .26, .37), (0, .19, .36)], smooth=True)
+    # the belly glows under the shell and shows along both flanks
+    b.at(3).rock((0, .165, -.05), (.17, .085, .29), 12 if near else 6, glow=1., hot=True)
     if near:
-        for sx in (-1, 1): b.at(2).rock((sx * .075, .285, .33), (.022, .022, .022), 4, glow=1.)
-    # the cracked back: fat ember stones that lean back, the tallest gives the height
-    back = [(4, (0, .33, .08), (0, 1, -.22), .25, .075), (4, (.085, .32, .15), (.4, 1, .15), .15, .05), (4, (-.085, .32, .15), (-.4, 1, .15), .15, .05),
-            (5, (0, .36, -.12), (0, 1, -.45), .31, .09), (5, (0, .36, -.29), (0, .75, -.85), .22, .07),
-            (6, (-.12, .33, -.07), (-.65, 1, -.3), .20, .062), (6, (-.13, .32, -.24), (-.7, .8, -.75), .18, .055),
-            (7, (.12, .33, -.07), (.65, 1, -.3), .20, .062), (7, (.13, .32, -.24), (.7, .8, -.75), .18, .055)]
-    if near:
-        for sh, p, d, l, r in back: b.at(sh).crystal(p, d, l, r, 5, .55, 1.25)
-        for sx in (-1, 1): b.at(1).spike((sx * .17, .30, -.30), (sx, .5, -.6), .10, .035, 3, False)
-    else:
-        for i in (0, 3, 4, 5, 7): sh, p, d, l, r = back[i]; b.at(sh).crystal(p, d, l * 1.05, r * 1.25, 3, .55, 1.2, cap=False)
+        for sx in (-1, 1): b.at(2).rock((sx * .075, .285, .33), (.022, .022, .022), 4, glow=1., hot=True)
+    # ember plates along the back: a row of three that leans back, and one on each flank
+    plates = [(4, (0, .34, .12), (0, 1, -.35), .19, .17, .05), (5, (0, .38, -.08), (0, 1, -.55), .29, .23, .06), (5, (0, .36, -.27), (0, .7, -.9), .24, .19, .05),
+              (6, (-.14, .33, -.10), (-.6, 1, -.5), .19, .13, .04), (7, (.14, .33, -.10), (.6, 1, -.5), .19, .13, .04)]
+    for sh, p, d, l, w, t in plates: b.at(sh); plate(b, p, d, l, w, t, near)
     # six legs: three walk together (left front, right middle, left hind), then the other three
     for i, (z, zk, zf, ph) in enumerate(((.16, .26, .34, 0.), (.02, .03, .04, .5), (-.14, -.24, -.33, 0.))):
         for sx in (-1, 1):
             hip = (sx * .12, .25, z); knee = (sx * .28, .35, zk); foot = (sx * .39, 0, zf)
             b.at(8 + i * 2 + (1 if sx > 0 else 0)); b.limb(LIMB, [hip, knee, foot], ph if sx < 0 else ph + .5, sx, .3)
             b.tube([hip, knee, foot], [.065, .055, 0.], 4 if near else 3, .7, near, False)
-            if near: b.spike(knee, (sx * .5, 1, 0), .085, .032, 3, False)
     b.body()
     # two mandibles of hot crystal that open sideways
     for sx in (-1, 1):

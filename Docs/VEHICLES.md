@@ -5,6 +5,9 @@ full view. This page explains the bikes, how to get one, the phone's "Bring my b
 the new "Start After the Prologue" button, and what to check in Unity. Nothing on this page has been run in Unity yet:
 the code compiles in all twelve configurations and the maths is tested offline, but the look and the feel need you.
 
+With the look on, the four bikes are crystal gliders (kit parts `glider_racer`, `glider_hauler`, `glider_courier`, `glider_warden`,
+rules in `LookGliderRules`). Seat, handles and foot rests stay where the rider expects them; only the body he sits on changed.
+
 ## The four bikes
 
 | Bike | Make | What it is | Top speed (offline sim) | 0 to 60 mph (offline sim) |

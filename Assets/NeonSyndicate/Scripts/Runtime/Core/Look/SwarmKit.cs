@@ -103,7 +103,8 @@ namespace NeonSyndicate
             m.SetUVs(1, d.Uv1);
             m.SetUVs(2, d.Uv2);
             m.SetTriangles(corners, 0);
-            m.RecalculateNormals();
+            if (d.Normals != null && d.Normals.Length == n) m.SetNormals(d.Normals);
+            else m.RecalculateNormals();
             m.RecalculateBounds();
             return m;
         }

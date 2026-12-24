@@ -467,6 +467,8 @@ namespace NeonSyndicate
             LookMachines.ResetStatics();
             LookWayside.ResetStatics();
             LookOutland.ResetStatics();
+            UnderheartStone.ResetStatics();
+            PlaceDress.ResetStatics();
             LookMarker.ResetStatics();
             LookWildDetail.ResetStatics();
         }

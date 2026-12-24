@@ -143,7 +143,7 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void ThePillarIsABoltFrozenInTheSkyNotAStraightLine()
+        public void ThePillarLeansLikeSmokeWithoutAKinkAndOpensIntoItsWound()
         {
             for (int tier = 1; tier <= 5; tier++)
             {
@@ -151,8 +151,7 @@ namespace NeonSyndicate.Tests
                 Assert.AreEqual(0f, p[0].x);
                 Assert.AreEqual(0f, p[0].z);
                 Assert.AreEqual(BreachShapes.PillarHeight(tier), p[p.Length - 1].y, 0.5f);
-                float far = 0f;
-                int turns = 0;
+                float far = 0f, kink = 0f;
                 for (int i = 1; i < p.Length; i++)
                 {
                     Assert.Greater(p[i].y, p[i - 1].y, "it only ever climbs");
@@ -160,17 +159,19 @@ namespace NeonSyndicate.Tests
                     if (i > 1)
                     {
                         Vector3 a = p[i - 1] - p[i - 2], b = p[i] - p[i - 1];
-                        if (Vector3.Angle(a, b) > 25f) turns++;
+                        kink = Mathf.Max(kink, Vector3.Angle(a, b));
                     }
                 }
                 Assert.Greater(far, 10f);
                 Assert.Less(far, 90f);
-                Assert.GreaterOrEqual(turns, 6);
+                Assert.Less(kink, 12f, "from far a kink reads as a scribble in the sky");
+                Assert.Greater(BreachShapes.PillarHalf(tier, 1f), BreachShapes.PillarHalf(tier, 0.5f) * 2f);
+                Assert.GreaterOrEqual(BreachShapes.PillarHalf(tier, 0.5f), 4f, "broad enough to read from a kilometre away");
                 BreachMesh m = BreachShapes.Pillar(tier, 1);
                 Whole(m);
                 Assert.Less(m.Triangles, 400);
             }
-            Assert.Greater(BreachShapes.Pillar(5, 1).Triangles, BreachShapes.Pillar(1, 1).Triangles, "a higher tier forks more");
+            Assert.Greater(BreachShapes.Pillar(5, 1).Triangles, BreachShapes.Pillar(1, 1).Triangles, "a higher tier throws more shards");
         }
 
         [Test]

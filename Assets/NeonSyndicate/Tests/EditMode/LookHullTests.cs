@@ -39,8 +39,8 @@ namespace NeonSyndicate.Tests
                 Vector3 box = LookHullRules.Box(s), lamp = LookHullRules.Lantern(s), ember = LookHullRules.Ember(s);
                 Assert.Greater(box.x * box.y * box.z, 5f, s.ToString());
                 Assert.Less(lamp.x, 0.60f, s + ": the lanterns stand close together at the stem");
-                Assert.Greater(lamp.x, 0.10f, s + ": two lanterns, not one");
-                Assert.Greater(lamp.z, box.z * 0.5f - 0.05f, s + ": lanterns at the stem");
+                Assert.AreEqual(0f, lamp.x, 0.001f, s + ": one lantern on the foredeck, not a pair of lamps");
+                Assert.Greater(lamp.z, box.z * 0.5f - 0.30f, s + ": lanterns at the stem");
                 Assert.Less(lamp.z, box.z * 0.5f + LookHullRules.TipSlack, s.ToString());
                 Assert.Less(ember.z, -box.z * 0.5f + 0.02f, s + ": ember at the stern");
                 Assert.Greater(ember.z, -box.z * 0.5f - LookHullRules.TipSlack, s.ToString());

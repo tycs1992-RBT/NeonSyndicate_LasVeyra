@@ -20,8 +20,8 @@ namespace NeonSyndicate
         /// <summary>The share of a step a foot stands on the ground, for each kind.</summary>
         public static readonly float[] Planted = { 0.5f, 0.32f, 0.6f, 0.5f };
         /// <summary>How high a foot is lifted in its swing, and how far the body bobs, in metres at size 1.</summary>
-        public static readonly float[] FootLift = { 0.07f, 0.16f, 0.11f, 0f };
-        public static readonly float[] Bob = { 0.014f, 0.045f, 0.028f, 0f };
+        public static readonly float[] FootLift = { 0.10f, 0.20f, 0.15f, 0f };
+        public static readonly float[] Bob = { 0.035f, 0.07f, 0.05f, 0f };
 
         /// <summary>Kills: the most bursts and sounds in any stretch of this many seconds.</summary>
         public const int BurstsMost = 10, SoundsMost = 4;
@@ -161,6 +161,36 @@ namespace NeonSyndicate
         /// <summary>How far the body is off the ground for the feet: 0 walking, 1 from 20 cm up.</summary>
         public static float Air(float lift) { return Mathf.Clamp01(Clean(lift, 0f, 100f) * 5f); }
 
+        // ------------------------------------------------------------------ thrown by the blow that kills
+
+        /// <summary>Metres a second a killing blow throws a body: the lightest and the heaviest, and how high it arcs in metres.</summary>
+        public const float ThrowSlow = 6f, ThrowFast = 9f, ThrowArc = 0.55f;
+        /// <summary>Seconds a jump of the chain stands, and the share of its width that is the bright core.</summary>
+        public const float ChainSeconds = 0.3f, ChainCore = 0.32f;
+
+        /// <summary>
+        /// The flat speed a killing blow gives the body: along the push, 6 to 9 metres a second (a harder push and luck
+        /// make it faster). A blow without a direction throws nothing.
+        /// </summary>
+        public static Vector3 Throw(Vector3 push, float random)
+        {
+            if (!Real(push.x) || !Real(push.z)) return Vector3.zero;
+            Vector3 flat = new Vector3(push.x, 0f, push.z);
+            float m = flat.magnitude;
+            if (m < 0.05f) return Vector3.zero;
+            float share = Mathf.Clamp01((m - 3f) / 9f) * 0.7f + Clean(random, 0f, 1f) * 0.3f;
+            return flat * ((ThrowSlow + (ThrowFast - ThrowSlow) * share) / m);
+        }
+
+        /// <summary>How far a dying body is through its flight (0 to 1); it stays 1 while it breaks.</summary>
+        public static float Flying(float dying) { return Mathf.Clamp01(Clean(dying, 0f, 1f) / SwarmMesh.ThrownShare); }
+
+        /// <summary>How far a dying body is through its breaking (0 while it still flies whole, 1 gone). The piece rules below take this number.</summary>
+        public static float Breaking(float dying) { return Mathf.Clamp01((Clean(dying, 0f, 1f) - SwarmMesh.ThrownShare) / (1f - SwarmMesh.ThrownShare)); }
+
+        /// <summary>Metres a thrown body is above the ground: a low arc that lands as the breaking begins.</summary>
+        public static float ThrowLift(float dying) { return Mathf.Sin(Flying(dying) * Mathf.PI) * ThrowArc; }
+
         // ------------------------------------------------------------------ breaking apart
 
         /// <summary>How far a piece is through its own flight (0 to 1). Pieces with a higher random number start a little later.</summary>
@@ -206,8 +236,8 @@ namespace NeonSyndicate
         public static float ChainWidth(int hop)
         {
             int h = hop < 0 ? 0 : hop;
-            float w = 0.05f + 0.016f * h;
-            return w > 0.26f ? 0.26f : w;
+            float w = 0.22f + 0.01f * h;
+            return w > 0.28f ? 0.28f : w;
         }
 
         /// <summary>True when a new jump carries on the chain that jumped last: it starts where that one ended, soon enough.</summary>

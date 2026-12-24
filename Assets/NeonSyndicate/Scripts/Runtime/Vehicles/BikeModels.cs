@@ -113,6 +113,7 @@ namespace NeonSyndicate
             MeshBuilder b = new MeshBuilder(7);
             b.FixedUV = new Vector2(0.5f, 0.5f);
             bool blender = LookVehicle.Has(d);
+            bool glider = blender && LookVehicle.Glider(d);
             if (blender)
             {
                 // Look Revamp: the whole bike from Blender on the same numbers, with the LVPD strobe mast.
@@ -138,9 +139,10 @@ namespace NeonSyndicate
             p.HeadlightLocal[1] = new Vector3(0.045f, lampY, s.NoseZ + 0.012f);
             p.TaillightLocal[0] = new Vector3(-0.05f, s.TailTop - 0.07f, s.TailZ - 0.012f);
             p.TaillightLocal[1] = new Vector3(0.05f, s.TailTop - 0.07f, s.TailZ - 0.012f);
-            p.Headlights = blender ? LookVehicle.Lamps(lean, "Headlights", new[] { new Vector3(0f, lampY, s.NoseZ + 0.008f) }, 0.077f, Mats.Headlight)
+            p.Headlights = glider ? LookCarParts.ProwGem(lean, new Vector3(0f, lampY, s.NoseZ + 0.008f), Mats.Headlight)
+                : blender ? LookVehicle.Lamps(lean, "Headlights", new[] { new Vector3(0f, lampY, s.NoseZ + 0.008f) }, 0.077f, Mats.Headlight)
                 : VehicleModels.LightCluster(lean, "Headlights", p.HeadlightLocal, new Vector3(0.075f, 0.065f, 0.03f), Mats.Headlight);
-            p.Taillights = VehicleModels.LightCluster(lean, "Taillights", p.TaillightLocal, new Vector3(0.085f, 0.04f, 0.03f), Mats.Taillight);
+            p.Taillights = glider ? LookCarParts.TailGem(lean, p.TaillightLocal, Mats.Taillight) : VehicleModels.LightCluster(lean, "Taillights", p.TaillightLocal, new Vector3(0.085f, 0.04f, 0.03f), Mats.Taillight);
             if (s.Police)
             {
                 p.LightbarRed = LookWardens.Lanterns(lean, "Lightbar Red", new[] { new Vector3(-s.HalfW - 0.01f, 0.69f, s.TankZ1 + 0.18f), new Vector3(-0.06f, s.TailTop + 0.17f, s.TailZ + 0.1f) }, 0.028f, 0.11f, Mats.LanternGoldDim);
@@ -149,8 +151,8 @@ namespace NeonSyndicate
 
             // Thruster pods stand in for wheels 0 (front) and 2 (rear); slots 1 and 3 stay empty.
             Material[] podMats = { Mats.DarkMetal, glow };
-            p.Wheels[0] = Pod("Pod Front", PodMesh(s.PodR, s.PodLenF), podMats, lean, new Vector3(0f, s.PodY, s.Zf));
-            p.Wheels[2] = Pod("Pod Rear", PodMesh(s.PodR * 1.06f, s.PodLenR), podMats, lean, new Vector3(0f, s.PodY + 0.02f, s.Zr));
+            p.Wheels[0] = Pod("Pod Front", glider ? LookVehicle.Skate(s.PodR, s.PodLenF) : PodMesh(s.PodR, s.PodLenF), podMats, lean, new Vector3(0f, s.PodY, s.Zf));
+            p.Wheels[2] = Pod("Pod Rear", glider ? LookVehicle.Skate(s.PodR * 1.06f, s.PodLenR) : PodMesh(s.PodR * 1.06f, s.PodLenR), podMats, lean, new Vector3(0f, s.PodY + 0.02f, s.Zr));
             // The physics hovers on four short rays a hand's width either side of the pods.
             float r = d.WheelRadius;
             p.WheelLocal[0] = new Vector3(-0.24f, r, s.Zf);
@@ -168,6 +170,9 @@ namespace NeonSyndicate
             p.GripR = new Vector3(s.BarHalf - 0.05f, 0.06f, -s.BarSweep);
             MeshBuilder bb = new MeshBuilder(3);
             bb.FixedUV = new Vector2(0.5f, 0.5f);
+            if (glider) LookCarParts.Horns(bb, s.BarHalf, s.BarSweep);
+            else
+            {
             bb.Limb(0, new Vector3(0f, -0.12f, 0.02f), new Vector3(0f, 0.06f, 0f), 0.03f, 8);
             bb.Limb(0, new Vector3(-s.BarHalf, 0.06f, -s.BarSweep), new Vector3(0f, 0.06f, 0f), 0.016f, 8);
             bb.Limb(0, new Vector3(0f, 0.06f, 0f), new Vector3(s.BarHalf, 0.06f, -s.BarSweep), 0.016f, 8);
@@ -178,8 +183,10 @@ namespace NeonSyndicate
             }
             bb.Box(1, new Vector3(0f, 0.03f, 0.06f), new Vector3(0.16f, 0.05f, 0.1f), Quaternion.Euler(-30f, 0f, 0f), UVMode.Fixed);
             bb.Box(2, new Vector3(0f, 0.058f, 0.057f), new Vector3(0.12f, 0.004f, 0.07f), Quaternion.Euler(-30f, 0f, 0f), UVMode.Fixed);
+            }
             GameObject barsMesh = Shapes.MeshObject("Handlebar Mesh", OwnedMeshes.Track(root.gameObject, bb.ToMesh("Handlebars")), new[] { Mats.Chrome, Mats.Rubber, glow }, p.Bars, true);
             barsMesh.layer = Layers.Vehicles;
+            if (glider) LookVehicle.BikeFar(d, p, barsMesh.GetComponent<MeshRenderer>());
 
             // Rider anchors (and a pillion set on two-seaters): HumanoidAnimator.RideRoot gets these roots.
             Vector3 seat = RiderSeatLocal(d);

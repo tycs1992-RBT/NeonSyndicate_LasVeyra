@@ -35,8 +35,10 @@ namespace NeonSyndicate
     {
         private const int States = 10;
 
-        private readonly SwarmAgent[] _agents = new SwarmAgent[SwarmMesh.Kinds * States];
-        private readonly Vector3[] _spot = new Vector3[SwarmMesh.Kinds * States];
+        private const int Swept = 8;
+        private readonly SwarmAgent[] _agents = new SwarmAgent[SwarmMesh.Kinds * States + Swept];
+        private readonly Vector3[] _sweptWay = new Vector3[Swept];
+        private readonly Vector3[] _spot = new Vector3[SwarmMesh.Kinds * States + Swept];
         private Vector3 _right, _ahead;
         private float _age, _chainAt = 2f;
         private float _yaw;
@@ -52,6 +54,15 @@ namespace NeonSyndicate
             Vector3 eye = cam.transform.position, normal;
             Vector3 feet = Game.Player != null ? Game.Player.transform.position : eye + Vector3.down * 1.6f;
             Vector3 origin = BattleFx.Ground(new Vector3(eye.x, feet.y, eye.z) + _ahead * 7f, out normal);
+            Vector3 middle = origin - _ahead * 5.2f;
+            for (int e = 0; e < Swept; e++)
+            {
+                float angle = (-70f + e * 20f) * Mathf.Deg2Rad;
+                int i = SwarmMesh.Kinds * States + e;
+                _sweptWay[e] = _ahead * Mathf.Cos(angle) + _right * Mathf.Sin(angle);
+                _spot[i] = middle + _sweptWay[e] * 2.3f;
+                _agents[i] = new SwarmAgent { Pos = _spot[i], Yaw = Mathf.Atan2(-_sweptWay[e].x, -_sweptWay[e].z) * Mathf.Rad2Deg, Kind = 0, Size = 1f, Phase = e * 0.41f };
+            }
             for (int k = 0; k < SwarmMesh.Kinds; k++)
                 for (int s = 0; s < States; s++)
                 {
@@ -60,6 +71,65 @@ namespace NeonSyndicate
                     _agents[i] = new SwarmAgent { Pos = _spot[i], Yaw = _yaw, Kind = k, Size = 0.9f + 0.1f * ((i * 7) % 4), Phase = i * 0.37f };
                 }
         }
+
+        /// <summary>
+
+        /// Eight mites in a half ring before the row. Every 3.2 seconds one wide blow from the middle of the ring kills them
+
+        /// all at once: each is thrown outwards, lands and breaks, then eight new ones climb out.
+
+        /// </summary>
+
+        private void Sweep(float dt)
+
+        {
+
+            int first = SwarmMesh.Kinds * States;
+
+            float cycle = Mathf.Repeat(_age, 3.2f);
+
+            for (int e = 0; e < Swept; e++)
+
+            {
+
+                int i = first + e;
+
+                SwarmAgent a = _agents[i];
+
+                if (cycle < 1.6f)
+
+                {
+
+                    a.Dying = 0f;
+
+                    a.Lift = 0f;
+
+                    a.Pos = _spot[i];
+
+                    a.Rise = 1f - Mathf.Clamp01(cycle / 0.5f);
+
+                    a.Phase += 0.3f * dt;
+
+                }
+
+                else
+
+                {
+
+                    if (a.Dying <= 0f) { a.Push = SwarmFeelRules.Throw(_sweptWay[e] * (4f + e), e / (float)Swept); SwarmFx.Thrown(a.Pos, 0, a.Push); }
+
+                    a.Dying = Mathf.Min(1f, (cycle - 1.6f) / SwarmMesh.GoneSeconds + 0.001f);
+
+                    if (a.Dying < SwarmMesh.ThrownShare) { a.Pos += new Vector3(a.Push.x, 0f, a.Push.z) * dt; a.Lift = SwarmFeelRules.ThrowLift(a.Dying); }
+
+                }
+
+                _agents[i] = a;
+
+            }
+
+        }
+
 
         private void LateUpdate()
         {
@@ -114,12 +184,13 @@ namespace NeonSyndicate
                             a.Phase += 2f * dt;
                             break;
                         default:
-                            if (beat < 1.2f) a.Dying = 0f;
+                            if (beat < 1.2f) { a.Dying = 0f; a.Lift = 0f; a.Pos = _spot[i]; }
                             else
                             {
-                                if (a.Dying <= 0f) { a.Push = (_right * (k % 2 == 0 ? 1f : -1f) - _ahead * 0.3f) * 6f; SwarmFx.Die(a.Pos, k, a.Push); }
-                                a.Dying = Mathf.Min(0.999f, (beat - 1.2f) / SwarmMesh.DyingSeconds);
-                                if (beat - 1.2f > SwarmMesh.DyingSeconds) a.Dying = 1f;
+                                if (a.Dying <= 0f) { a.Push = SwarmFeelRules.Throw((_right * (k % 2 == 0 ? 1f : -1f) - _ahead * 0.3f) * 6f, 0.5f); SwarmFx.Thrown(a.Pos, k, a.Push); }
+                                a.Dying = Mathf.Min(0.999f, (beat - 1.2f) / SwarmMesh.GoneSeconds);
+                                if (a.Dying < SwarmMesh.ThrownShare) { a.Pos += new Vector3(a.Push.x, 0f, a.Push.z) * dt; a.Lift = SwarmFeelRules.ThrowLift(a.Dying); }
+                                if (beat - 1.2f > SwarmMesh.GoneSeconds) a.Dying = 1f;
                             }
                             break;
                     }
@@ -129,9 +200,13 @@ namespace NeonSyndicate
             {
                 _chainAt = _age + 3f;
                 WarFamily f = (WarFamily)((int)(_age / 3f) & 3);
-                for (int k = 0; k + 1 < SwarmMesh.Kinds; k++) SwarmFx.Chain(_agents[k * States].Pos, _agents[(k + 1) * States].Pos, f);
+                // One chain through eight bodies of a row, so the bolt and its bursts can be judged.
+                int line = ((int)(_age / 3f) & 3) * States;
+                for (int k = 0; k + 1 < 8; k++) SwarmFx.Chain(_agents[line + k + 1].Pos, _agents[line + k + 2].Pos, f);
                 for (int s = 0; s + 1 < States; s++) SwarmFx.Chain(_agents[(SwarmMesh.Kinds - 1) * States + s].Pos, _agents[(SwarmMesh.Kinds - 1) * States + s + 1].Pos, f);
             }
+            Sweep(dt);
+            SwarmFx.Pack(_agents, _agents.Length);
             SwarmDraw.Draw(_agents, _agents.Length, Camera.main);
             SwarmFx.Step(dt);
         }

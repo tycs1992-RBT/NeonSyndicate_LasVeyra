@@ -588,7 +588,7 @@ namespace NeonSyndicate
                 Vector2 s = toScreen(wp);
                 if (s.x < -20f || s.y < -20f || s.x > area.width + 20f || s.y > area.height + 20f) continue;
                 float size = string.IsNullOrEmpty(b.Letter) ? 16f : 26f;
-                UIKit.Tex(new Rect(s.x - size * 0.5f, s.y - size * 0.5f, size, size), UIKit.Circle, b.Color);
+                if (b.Sign == null) UIKit.Tex(new Rect(s.x - size * 0.5f, s.y - size * 0.5f, size, size), UIKit.Circle, b.Color);
                 if (!string.IsNullOrEmpty(b.Letter)) UIKit.Text(new Rect(s.x - size * 0.5f, s.y - size * 0.5f - 1f, size, size), b.Letter, 16, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold, false);
                 Rect hit = new Rect(s.x - 14f, s.y - 14f, 28f, 28f);
                 if (!_mapCross && hit.Contains(e.mousePosition) && !string.IsNullOrEmpty(b.Label))

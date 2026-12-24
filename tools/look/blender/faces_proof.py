@@ -36,7 +36,7 @@ def srgb(c): c = sat(np.asarray(c, float)); return np.where(c <= .0031308, c * 1
 
 def sky(n):
     """The light of the sky and the ground from one direction (stands in for the game's ambient probe at noon)."""
-    t = n[..., 2:3]; s, h, g = np.array([.34, .42, .56]), np.array([.46, .47, .48]), np.array([.25, .22, .18]); return np.where(t > 0, h + (s - h) * t, h + (g - h) * -t) * .70
+    t = n[..., 2:3]; s, h, g = np.array([.34, .42, .56]), np.array([.46, .47, .48]), np.array([.25, .22, .18]); return np.where(t > 0, h + (s - h) * t, h + (g - h) * -t) * SKYK[0]
 
 
 def picture(path):
@@ -131,20 +131,25 @@ def skin(pic, P, N, TG, UV, C, eye, shadow, flip):
     l0 = base @ K; base = lerp(l0[..., None], base, .88) * lerp(lerp(.70, .56, sat((l0 - .30) * 2.4)), .92, eyeg)[..., None]
     base = base * lerp(1., lerp(.30, 1., smooth(.10, .80, shade))[..., None] * np.array([1., .94, .90]), ball[..., None])
     n = unit(N); t = unit(TG[..., :3]); b = np.cross(n, t) * TG[..., 3:] * flip; near = sat(1.6 - np.linalg.norm(P - eye, axis=-1) * .22)
-    pore = pores(UV * rep) * (.38 * near * (1 - eyeg) * (1 - .6 * lip))[..., None]; nt = np.concatenate([pore, np.ones(pore.shape[:-1] + (1,))], -1)
+    close = sat(1.9 - np.linalg.norm(P - eye, axis=-1) * .9) * (1 - eyeg); fwu = 2.5 * FAR / F0; cell, dot2, furrow = UV * 420., UV * 1100., UV * [1500., 90.]
+    seen1 = sat(1.3 - fwu * 420. * .8) * close; seen2 = sat(1.3 - fwu * 1100. * .8) * close; g0, g1, f0 = grain(cell), grain(dot2), grain(furrow)
+    lean = np.stack([grain(cell + [.35, 0]) - g0, grain(cell + [0, .35]) - g0], -1) * (.32 * seen1 * (1 - .6 * lip))[..., None]; lean[..., 0] += (grain(furrow + [.4, 0]) - f0) * .45 * lip * seen2
+    lines = smooth(.60, .80, grain(UV * [160., 1300.])) * (1 - lip); base = base * ((1 + (g0 - .5) * .10 * seen1 + (g1 - .5) * .08 * seen2) * (1 - .05 * lines * seen2) * (1 - .14 * smooth(.55, .75, f0) * lip * seen2))[..., None]
+    pore = pores(UV * rep) * (.38 * near * (1 - eyeg) * (1 - .6 * lip))[..., None] + lean; nt = np.concatenate([pore, np.ones(pore.shape[:-1] + (1,))], -1)
     h = base @ K; hx = tap(pic, UV + [.0012, 0]) @ K; hy = tap(pic, UV + [0, .0012]) @ K; rel = np.clip(np.stack([hx - h, hy - h], -1) / np.maximum(h, .04)[..., None], -.6, .6) * (.8 * near * (1 - eyeg))[..., None]
     nt = unit(np.concatenate([nt[..., :2] - rel, nt[..., 2:]], -1)); nn = unit(t * nt[..., :1] + b * nt[..., 1:2] + n * nt[..., 2:]); v = unit(eye - P); ndv = sat(dot(nn, v))
     lum = base @ K; col = sat(base * lerp(lerp(lift * 1.28, 1., sat(lum * 2.6)), .92, eyeg)[..., None])
-    sm = sat(sm0 - .14 - (pore[..., 0] + pore[..., 1]) * .25 + .15 * lip + .12 * oil); sm = lerp(sm, .93, eyeg); ao = shade * lerp(.30, 1., form)
+    sm = sat(sm0 - .14 - (pore[..., 0] + pore[..., 1]) * .25 + .15 * lip + .12 * oil); sm = lerp(sm, .93, eyeg); ao = np.maximum(shade * lerp(.55, 1., form), .5)
     nl = dot(unit(lerp(nn, n, .6)), SUN); wrap = sat((nl + .5) / 1.5); bleed = np.maximum(0, wrap * wrap - sat(nl)); through = np.array([.95, .34, .20]) * (.35 + col)
     extra = col * through * SUNC * (bleed * lerp(.45, 1., shadow) * 1.15)[..., None]
     extra = extra + col * through * SUNC * (sat(dot(v, -unit(SUN + n * .35))) ** 5 * (1 - ndv) ** 2 * .8)[..., None]
     extra = extra + col * (sky(UP) * np.array([.62, .56, .48])) * (.34 + .30 * sat(dot(nn, unit(v + [0, 0, -.25]))))[..., None]
     extra = extra + (col * .8 + .03) * sky(nn) * ((1 - ndv) ** 3 * .45)[..., None]
-    extra = extra * lerp(.40, 1., form)[..., None]
-    across = unit(np.cross(UP, v) + [1e-4, 0, 0]); aim = sat(dot(n, unit(v + UP * .26 + across * .20))); day = SUNC * (.25 + .75 * shadow) * sat(SUN[2] * 4 + .3) + sky(UP) * 1.5
+    extra = extra * lerp(.62, 1., form)[..., None]
+    extra = extra + col * (SUNC * .10 + sky(UP) * .35) * ((1 - shadow) * sat(SUN[2] * 3 + .2))[..., None]
+    across = unit(np.cross(UP, v) + [1e-4, 0, 0]); aim = sat(dot(n, unit(v + UP * .26 + across * .20))); day = SUNC * (.25 + .75 * np.asarray(shadow)[..., None]) * sat(SUN[2] * 4 + .3) + sky(UP) * 1.5
     glint = day * ((aim ** 520 + .05 * aim ** 30) * ball * smooth(.25, .70, shade) * .9)[..., None]
-    BOUNCE[0] = .6; return lit(col, nn, sm, ao, extra * (lerp(1., .35, eyeg) * lerp(.35, 1., shade))[..., None] + glint, v, shadow)
+    BOUNCE[0] = .6; return lit(col, nn, sm, ao, extra * (lerp(1., .35, eyeg) * lerp(.60, 1., shade))[..., None] + glint, v, shadow)
 
 
 def hair(tone, P, N, TG, UV, C, eye, shadow, fw, phase):
@@ -196,36 +201,69 @@ def paint(head, pic, yaw, shadow, body=None):
     wrong = int(((d * SIGN[0] < 0) & (to > .3)).sum()); seen = int((to > .3).sum())
     for T, k in lists: fill(S, D, T, k, C, UV)
     if body is not None: fill(S2, D2, body[1], 4)
-    out = np.tile(lin(np.array([.50, .51, .52])), (H, W, 1)); sh = np.full(1, float(shadow))
+    out = np.tile(lin(np.array([.50, .51, .52])) * BACK[0], (H, W, 1)); sh = np.full(1, float(shadow))
     for k in (1, 2, 3, 4):
         m = kind == k
         if not m.any(): continue
         if k == 4: t = body[1][tid[m]]; w = bar[m]; n = unit(np.cross(body[0][t[:, 1]] - body[0][t[:, 0]], body[0][t[:, 2]] - body[0][t[:, 0]])); p = (body[0][t] * w[..., None]).sum(1); v = unit(eye - p); n = np.where((dot(n, v) < 0)[:, None], -n, n); out[m] = lit(np.tile(body[2], (len(p), 1)), n, np.full(len(p), .15), np.ones(len(p)), 0., v, sh); continue
         t = lists[k - 1][0][tid[m]]; w = bar[m][..., None]; g = lambda a: (a[t] * w).sum(1)
-        if k == 1: out[m] = skin(pic, g(P), g(N), g(TG), g(UV), g(C), eye, sh, flip)
+        if k == 1:
+            shk = sh
+            # a hat is only its shade here: a brim of 19 cm a little above the brow
+            if head.get('hat'): p = g(P); tt = (top - .075 - p[:, 2]) / SUN[2]; hx = p + SUN * tt[:, None]; shk = np.where((tt > 0) & (np.hypot(hx[:, 0] - mid[0], hx[:, 1] - mid[1]) < .19), 0., 1.)
+            out[m] = skin(pic, g(P), g(N), g(TG), g(UV), g(C), eye, shk, flip)
         elif k == 2: out[m] = hair(head['tint'], g(Pw), g(N), g(TG), g(UV), g(C), eye, sh, FW[m], PH[m])
         else: n = unit(g(N)); v = unit(eye - g(P)); out[m] = lit(np.tile([.16, .13, .11], (m.sum(), 1)), n, np.full(m.sum(), .15), np.ones(m.sum()), 0., v, sh)
-    out = out.reshape(H // SS, SS, W // SS, SS, 3).mean((1, 3)); x = out * .9; out = sat(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14))
+    out = out.reshape(H // SS, SS, W // SS, SS, 3).mean((1, 3)); x = out * EXPO[0]; out = sat(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14))
     z = int(os.environ.get('LOOK_ZOOM', '1')); out = srgb(out); return np.repeat(np.repeat(out, z, 0), z, 1), wrong, seen
 
 
 SIGN = [1.]
 
 
+F0 = 1080 / (2 * math.tan(math.radians(17.5)))              # the lens of the game in pixels
+SKYK = [.70]; EXPO = [.9]; BACK = [1.]
+
+
+def light(mode, far):
+    """Noon sun, or one warm lamp from the side at night with the eye of the picture opened wide; and how far the camera stands."""
+    global SUN, SUNC, FAR, PXM
+    FAR = far; PXM = F0 / far
+    if mode == 'day': SUN = unit(np.array([-.42, -.50, .76])); SUNC = np.array([1., .95, .86]) * 1.25; SKYK[0] = .70; EXPO[0] = .9; BACK[0] = 1.
+    else: SUN = unit(np.array([.70, -.62, .34])); SUNC = np.array([1., .60, .28]) * .34; SKYK[0] = .045; EXPO[0] = 2.6; BACK[0] = .02
+
+
+def dot1(p): p = frac(p * [.1031, .1030]); p = p + (p * (p[..., ::-1] + 33.33)).sum(-1, keepdims=True); return frac((p[..., 0] + p[..., 1]) * p[..., 1])
+
+
+def grain(p):
+    """SkinGrain of LookSkin.shader."""
+    c = np.floor(p); f = p - c; f = f * f * (3 - 2 * f); a, b_, c_, d = dot1(c), dot1(c + [1, 0]), dot1(c + [0, 1]), dot1(c + [1, 1]); return lerp(lerp(a, b_, f[..., 0]), lerp(c_, d, f[..., 0]), f[..., 1])
+
+
+def save(a, path):
+    a = a[::-1]; h, w = a.shape[:2]; im = bpy.data.images.new('sheet', w, h); im.pixels.foreach_set(np.concatenate([a, np.ones((h, w, 1))], 2).astype('f4').ravel()); im.filepath_raw = path; im.file_format = 'JPEG'
+    bpy.context.scene.view_settings.view_transform = 'Standard'; bpy.context.scene.render.image_settings.quality = 92; im.save(); bpy.data.images.remove(im)
+
+
 def main():
-    out, light = A[0], A[1]; cells = []; shadow = 1. if light == 'sun' else 0.
-    for spec in A[2:]:
+    """faces_proof.py -- <sheet.jpg> <head.bytes,picture folder,file.body[,hat]> ...: every head from 0.6 m by day and by lamp light,
+    the same head from 2 m set into the upper left corner at its true size. The sheet is also saved in parts of two heads."""
+    out = A[0]; cells = []
+    for spec in A[1:]:
         q = spec.split(','); path = q[0]; kid = os.path.basename(path).startswith('kids_'); head = child(path) if kid else adult(path); folder = q[1] if len(q) > 1 and q[1] else os.path.dirname(path)
-        pic = picture(os.path.join(folder, ('face_kids_%s.jpg' % head['name']) if kid else os.path.basename(path)[:-6] + '.jpg')); body = None
+        pic = picture(os.path.join(folder, ('face_kids_%s.jpg' % head['name']) if kid else os.path.basename(path)[:-6] + '.jpg')); body = None; head['hat'] = len(q) > 3 and q[3] == 'hat'
         if len(q) > 2 and q[2]:
             from wardrobe import read
             B = [p for p in read(q[2]) if 'Skin' in p['name'] or p['name'] == 'Body'][0]; V = B['V']; gone = (B['W'][:, B['bones'].index('Head')] + B['W'][:, B['bones'].index('neck_01')]) >= .55; T = B['T'][0]; body = (V[:, [0, 2, 1]] if abs(np.ptp(V[:, 1])) > abs(np.ptp(V[:, 2])) else V * [-1., 1, 1], T[~gone[T].all(1)], np.array([.20, .17, .14]))
         col = []
-        for yaw in (0., 38.):
-            im, wrong, seen = paint(head, pic, yaw, shadow, body); col.append(im); print('PAINT %s yaw %d: skin %d triangles, hair %d, %d of %d triangles that look at the camera are wound the wrong way' % (head['name'], yaw, len(head['skin']), len(head['hair']), wrong, seen), flush=True)
+        for mode in ('day', 'lamp'):
+            light(mode, .6); big, wrong, seen = paint(head, pic, 14., 1., body); light(mode, 2.); small = paint(head, pic, 14., 1., body)[0]; big[:small.shape[0], :small.shape[1]] = small; col.append(big)
+            print('PAINT %s %s: skin %d triangles, hair %d, %d of %d wound the wrong way' % (head['name'], mode, len(head['skin']), len(head['hair']), wrong, seen), flush=True)
         cells.append(np.concatenate(col, 0))
-    sheet = np.concatenate(cells, 1)[::-1]; h, w = sheet.shape[:2]; im = bpy.data.images.new('sheet', w, h); im.pixels.foreach_set(np.concatenate([sheet, np.ones((h, w, 1))], 2).astype('f4').ravel()); im.filepath_raw = out; im.file_format = 'PNG'
-    bpy.context.scene.view_settings.view_transform = 'Standard'; im.save(); print('SHEET', out, w, h)
+    save(np.concatenate(cells, 1), out)
+    for i in range(0, len(cells), 2): save(np.concatenate(cells[i:i + 2], 1), out[:-4] + '_%d.jpg' % (i // 2))
+    print('SHEET', out)
 
 
 main()

@@ -32,7 +32,7 @@ namespace NeonSyndicate
         private static bool _looked;
 
         // Dark body, grown crystal, its light and its hottest light for the four kinds (Ember, Storm, Void, Glass).
-        private static readonly Color[] Body = { new Color(0.055f, 0.045f, 0.045f), new Color(0.040f, 0.058f, 0.066f), new Color(0.034f, 0.030f, 0.050f), new Color(0.045f, 0.085f, 0.15f) };
+        private static readonly Color[] Body = { new Color(0.030f, 0.026f, 0.026f), new Color(0.022f, 0.030f, 0.035f), new Color(0.018f, 0.016f, 0.028f), new Color(0.020f, 0.040f, 0.075f) };
         private static readonly Color[] Crystal = { new Color(0.55f, 0.10f, 0.03f), new Color(0.07f, 0.48f, 0.47f), new Color(0.22f, 0.08f, 0.45f), new Color(0.035f, 0.17f, 0.50f) };
         private static readonly Color[] Light = { new Color(1.45f, 0.34f, 0.045f), new Color(0.23f, 1.3f, 1.2f), new Color(0.72f, 0.25f, 1.45f), new Color(0.035f, 0.21f, 0.80f) };
         private static readonly Color[] Hottest = { new Color(4.5f, 2.6f, 0.7f), new Color(2.6f, 4.2f, 4.0f), new Color(3.0f, 1.9f, 4.4f), new Color(0.16f, 0.85f, 1.9f) };
@@ -183,7 +183,7 @@ namespace NeonSyndicate
                 m.SetColor("_Fam" + f, new Color(t.r * 1.8f, t.g * 1.8f, t.b * 1.8f, 1f));
             }
             m.SetVector("_Gait", new Vector4(SwarmMesh.Stride[kind], SwarmFeelRules.Planted[kind], SwarmFeelRules.FootLift[kind], SwarmFeelRules.Bob[kind]));
-            m.SetVector("_Shape", new Vector4(SwarmMesh.Tall[kind], kind == (int)SwarmKind.GlassEye ? SwarmMesh.EyeFloats : 0f, SwarmMesh.DyingSeconds, 0f));
+            m.SetVector("_Shape", new Vector4(SwarmMesh.Tall[kind], kind == (int)SwarmKind.GlassEye ? SwarmMesh.EyeFloats : 0f, SwarmMesh.DyingSeconds, SwarmMesh.ThrownShare));
             _mat[kind] = m;
             return m;
         }

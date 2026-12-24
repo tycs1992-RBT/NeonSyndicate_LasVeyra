@@ -10,6 +10,10 @@ Shader "NeonSyndicate/Look Light"
         _EyeShare("How much it follows the eye", Range(0,1)) = 0.75
         // Shafts of light are crossed sheets: from this place on in the picture they fade when one looks along them or stands in them.
         _Sheet("Sheets begin here in the picture (2 is none)", Range(-1,2)) = 2
+        // Painted corners are colours as one sees them; a power over 1 makes them deep and full instead of pale.
+        _Deepen("Depth of the painted colours", Range(1,3)) = 1
+        // What the lit panes of a hall are made of: 0 nothing, 1 glass in lead, 2 ice with cracks, 3 a slow haze.
+        _Pane("Pane", Range(0,3)) = 0
         [HideInInspector] _SrcBlend("Source", Float) = 5
         [HideInInspector] _DstBlend("Target", Float) = 1
         [HideInInspector] _Cull("Cull", Float) = 0
@@ -33,10 +37,12 @@ Shader "NeonSyndicate/Look Light"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST;
-            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull;
+            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull, _Deepen, _Pane;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             float _LookEye;
+            TEXTURE3D(_LookNoise); SAMPLER(sampler_LookNoise);
+            float Cloud(float3 p) { return SAMPLE_TEXTURE3D_LOD(_LookNoise, sampler_LookNoise, p, 0).r; }
             struct A { float4 p : POSITION; float4 c : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 pos : SV_POSITION; float4 c : COLOR; float3 uv : TEXCOORD0; float3 ws : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
             V Vert(A i)
@@ -46,13 +52,37 @@ Shader "NeonSyndicate/Look Light"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.ws = TransformObjectToWorld(i.p.xyz);
                 o.pos = TransformWorldToHClip(o.ws);
-                o.c = i.c * _BaseColor;
+                o.c = float4(pow(max(i.c.rgb, 1e-5), max(_Deepen, 1.0)), i.c.a) * _BaseColor;
                 o.uv = float3(TRANSFORM_TEX(i.uv, _BaseMap), ComputeFogFactor(o.pos.z));
                 return o;
             }
             half4 Frag(V i) : SV_Target
             {
                 float4 c = i.c * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
+                if (_Pane > 0.5)
+                {
+                    float3 n = normalize(cross(ddy(i.ws), ddx(i.ws)));
+                    float upright = 1.0 - smoothstep(0.45, 0.75, abs(n.y));
+                    float cloud = Cloud(i.ws * 0.23 - float3(0.0, _Pane > 2.5 ? _Time.y * 0.02 : 0.0, 0.0));
+                    if (_Pane < 1.5)
+                    {
+                        // Glass in lead: slanted panes, every one with its own depth, black lines between them.
+                        float3 t = normalize(float3(n.z + 1e-4, 0.0, -n.x));
+                        float2 q = float2(dot(i.ws, t), i.ws.y), d = float2(q.x + q.y * 0.6, q.x - q.y * 0.6) / 0.62;
+                        float2 f = abs(frac(d) - 0.5), w = fwidth(d);
+                        float lead = smoothstep(0.455 - max(w.x, w.y), 0.455 + max(w.x, w.y), max(f.x, f.y));
+                        float tone = frac(sin(dot(floor(d), float2(12.9898, 78.233))) * 43758.5453);
+                        c.rgb *= lerp(0.55 + 0.9 * cloud, (0.35 + 0.95 * tone) * (0.7 + 0.6 * cloud) * (1.0 - 0.94 * lead), upright);
+                    }
+                    else if (_Pane < 2.5)
+                    {
+                        // Ice: clouds in the depth, long pale cracks and a finer net between them.
+                        float a = abs(Cloud(i.ws * 0.17 + 0.37) * 2.0 - 1.0), b = abs(Cloud(i.ws * 0.43 + 0.11) * 2.0 - 1.0);
+                        float crack = max(1.0 - smoothstep(0.0, 0.035, a), 0.55 * (1.0 - smoothstep(0.0, 0.055, b)));
+                        c.rgb = c.rgb * (0.45 + 1.1 * cloud) + _BaseColor.rgb * float3(0.05, 0.15, 0.28) * crack;
+                    }
+                    else c.rgb *= 0.45 + 1.15 * cloud;
+                }
                 c.rgb *= pow(max(_LookEye, 1.0), -_EyeShare);
                 c.a = clamp(c.a, 0.0, _DstBlend > 1.5 ? 1.0 : 4.0);
                 if (_Sheet < 1.5 && i.uv.x > _Sheet)

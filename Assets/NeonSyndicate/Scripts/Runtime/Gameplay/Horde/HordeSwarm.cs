@@ -197,6 +197,7 @@ namespace NeonSyndicate
             if (!_awake) return;
             // The effects step once a frame whoever asks first; what is still in the air after the last body goes on by itself.
             SwarmFx.Step(Time.deltaTime);
+            SwarmFx.Pack(Agents, Most);
             // Instanced bodies are drawn for one frame only, so this runs while the game is paused too.
             SwarmDraw.Draw(Agents, Most, Game.Cam != null ? Game.Cam.Cam : Camera.main);
         }

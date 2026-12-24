@@ -75,7 +75,8 @@ Nothing of a running breach is saved. The mark is, so he may try again after a l
 | The first win of each tier | a named gauntlet for a form he knows (it waits until he knows one that has none) |
 
 Rarity of the chest: tier 1 Uncommon to Rare, tier 2 and 3 Rare to Epic, tier 4 Epic to Legendary, tier 5 Epic to Legendary with 4
-percent Mythic. A chest that he leaves behind (160 m, five minutes, a mission, the next breach) opens by itself, and he gets what was in it.
+percent Mythic. The chest wears the colour of the best thing in it (a first win's named gauntlet makes it gold). When it opens, a beam
+of 20 m stands over it and the best gauntlet turns in the light for five seconds. A chest that he leaves behind (160 m, five minutes, a mission, the next breach) opens by itself, and he gets what was in it.
 
 Three gear traits come only from these chests, on three of ten gear pieces: more damage to swarmers, more crystals from breaches, and
 longer chains in a swarm (one hop for every ten percent).
@@ -179,3 +180,19 @@ A horde boss stands 320 to 420 swarmers of its tier (`BossWorth`). One hit takes
 off 2.5 percent more. A bot that never misses needs 20 to 30 seconds; a player who watches and answers will need longer.
 Swarm brain and drawing together cost at most 0.32 ms a frame. With 50 and more on screen the editor needed 15.8 ms a frame
 while other programs worked beside it. The built game is measured in the closing checks.
+
+## Swarm bodies, round two (sizes, weight, the throw, the chain bolt)
+
+- Sizes (`SwarmMesh`): Cinder Mite 0.85 m, Spark Hound 1.15 m, Grasp 1.0 m, Glass Eye a 0.9 m prism whose middle floats
+  at 1.4 m (`EyeFloats` 0.95). Hit heights and radii follow these numbers. Bodies are baked as `SWM2` files with their
+  own normals (rounded on dark shells and flanks, flat on crystal); a blue of exactly 1 on crystal marks the hottest
+  light (belly, iris rim, palm light, eyes). Part 5 is the soft shade that stays on the ground under the Glass Eye.
+- Weight: the shader drops the body at every footfall, leans it into its turn and forward with its speed (the brain
+  writes the speed into `SwarmAgent.Push` while the swarmer lives), crouches deeper before the bite and reaches with
+  the front limbs in the leap (`SwarmRules.LeapHeight` is higher).
+- The throw: a killing blow throws the body whole at 6 to 9 m a second for 0.35 s (`SwarmFeelRules.Throw`, `Flying`,
+  `ThrowLift`), then it breaks for 0.35 s (`Breaking`). `SwarmFx.Thrown` holds the burst of pieces until it lands.
+- The chain: every jump is a covering sheath in the strong colour of the family with a dark edge, 0.22 m wide, and a
+  bright core, standing 0.3 s, with a ring and splinters on the body it reaches (`SwarmFx.Bolt.cs`). `SwarmFx.Pack`
+  lets a thin arc jump between two close Spark Hounds about once a second.
+- `SwarmFx.DebugRow()` also shows eight mites killed by one sweep every 3.2 s and one chain through eight bodies.

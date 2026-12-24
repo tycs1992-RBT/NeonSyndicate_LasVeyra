@@ -22,6 +22,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             Hulls.Clear();
+            _gliderWarned = false;
             LookFleet.ResetStatics();
         }
 
@@ -227,9 +228,86 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ bikes
 
+        private static bool _gliderWarned;
+
+        /// <summary>The crystal glider of this bike, or the old hover bike body when its file is missing (said once).</summary>
         private static string BikePart(VehicleDef d)
         {
-            return d.Name == VehicleDb.CruiserBikeName ? "bike_cruiser" : d.Name == VehicleDb.CourierBikeName ? "bike_courier" : "bike_sport";
+            bool hauler = d.Name == VehicleDb.CruiserBikeName, courier = d.Name == VehicleDb.CourierBikeName;
+            string glider = LookGliderRules.Part(hauler, courier, d.PoliceUnit);
+            if (LookGear.Has(glider)) return glider;
+            if (!_gliderWarned)
+            {
+                _gliderWarned = true;
+                Log.Warn("LookVehicle: the glider part " + glider + " is missing, the old hover bike body is drawn instead");
+            }
+            return LookGliderRules.Old(hauler, courier);
+        }
+
+        /// <summary>True when this bike is drawn as a crystal glider (horn grips, skate crystals, prow and tail crystals).</summary>
+        public static bool Glider(VehicleDef d)
+        {
+            return d != null && d.IsBike && LookGliderRules.IsGlider(BikePart(d));
+        }
+
+        /// <summary>A skate crystal in a dark collar: it hovers where a thruster pod was and bobs the same way.</summary>
+        public static Mesh Skate(float radius, float length)
+        {
+            string key = "skate/" + Mathf.RoundToInt(radius * 1000f) + "/" + Mathf.RoundToInt(length * 1000f);
+            Mesh mesh;
+            if (Hulls.TryGetValue(key, out mesh) && mesh != null) return mesh;
+            MeshBuilder b = new MeshBuilder(2);
+            b.FixedUV = new Vector2(0.5f, 0.5f);
+            float r = radius * LookGliderRules.SkateRadius, half = length * LookGliderRules.SkateHalf;
+            for (int way = -1; way <= 1; way += 2)
+            {
+                Quaternion turn = Quaternion.Euler(90f * way, 0f, 0f);
+                b.Cylinder(1, Vector3.zero, r, r * 0.08f, half, 6, turn, false, UVMode.Fixed);
+                b.Cylinder(0, Vector3.zero, r * 1.14f, r * 1.14f, 0.03f, 6, turn, true, UVMode.Fixed);
+            }
+            mesh = b.ToMesh("Skate Crystal");
+            Hulls[key] = mesh;
+            return mesh;
+        }
+
+        /// <summary>
+        /// The two thinner bodies of a glider, one for the middle distance and one far away; the horn grips go with the
+        /// near and the middle body. Both follow paint and fire through FarRenderer and ThinRenderer, like the skiffs.
+        /// </summary>
+        public static void BikeFar(VehicleDef d, VehicleParts p, Renderer bars)
+        {
+            string name = BikePart(d);
+            Mesh[] level = new Mesh[2];
+            for (int i = 0; i < 2; i++)
+            {
+                string key = name + (i == 0 ? "/far" : "/thin");
+                Mesh mesh;
+                if (!Hulls.TryGetValue(key, out mesh) || mesh == null)
+                {
+                    GearPart part = LookGear.Get(name, i + 1);
+                    if (part == null) return;
+                    MeshBuilder b = new MeshBuilder(7);
+                    b.FixedUV = new Vector2(0.5f, 0.5f);
+                    b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, 5), Matrix4x4.identity);
+                    mesh = b.ToMesh(name + (i == 0 ? " far" : " thin"));
+                    Hulls[key] = mesh;
+                }
+                level[i] = mesh;
+            }
+            GameObject far = Shapes.MeshObject("Body Far", level[0], p.BodyMaterials, p.Body.transform, true);
+            far.layer = Layers.Vehicles;
+            p.FarRenderer = far.GetComponent<MeshRenderer>();
+            GameObject thin = Shapes.MeshObject("Body Thin", level[1], p.BodyMaterials, p.Body.transform, true);
+            thin.layer = Layers.Vehicles;
+            p.ThinRenderer = thin.GetComponent<MeshRenderer>();
+            LODGroup group = p.Body.AddComponent<LODGroup>();
+            group.SetLODs(new[]
+            {
+                new LOD(LookGliderRules.MiddleBelow, bars != null ? new Renderer[] { p.BodyRenderer, bars } : new Renderer[] { p.BodyRenderer }),
+                new LOD(LookGliderRules.FarBelow, bars != null ? new Renderer[] { p.FarRenderer, bars } : new Renderer[] { p.FarRenderer }),
+                new LOD(LookGliderRules.GoneBelow, new Renderer[] { p.ThinRenderer })
+            });
+            group.RecalculateBounds();
         }
 
         /// <summary>The whole bike without bars and pods; noseZ is where the game's own numbers put the tip of the nose.</summary>
@@ -238,7 +316,8 @@ namespace NeonSyndicate
             string name = BikePart(d);
             GearPart part = LookGear.Get(name, 0);
             float nose = name == "bike_cruiser" ? 1.20f : name == "bike_courier" ? 0.97f : 1.05f;
-            b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, 5), Matrix4x4.Scale(new Vector3(1f, 1f, noseZ / nose)));
+            Matrix4x4 fit = LookGliderRules.IsGlider(name) ? Matrix4x4.identity : Matrix4x4.Scale(new Vector3(1f, 1f, noseZ / nose));
+            b.AddPart(part.Points, part.Normals, part.Uv, part.Shade, part.Faces, Subs(part, false, 5), fit);
         }
     }
 }

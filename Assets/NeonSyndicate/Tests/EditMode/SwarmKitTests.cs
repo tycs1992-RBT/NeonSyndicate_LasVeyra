@@ -68,7 +68,7 @@ namespace NeonSyndicate.Tests
                 Assert.IsTrue(middle.x >= lo.x && middle.x <= hi.x && middle.y >= lo.y && middle.y <= hi.y && middle.z >= lo.z && middle.z <= hi.z, name + ": the middle of a shard lies outside the body");
                 Assert.IsTrue(middle.w >= 0f && middle.w <= 1f && joint.w >= 0f && joint.w <= 1f, name + ": random number or moment outside 0 to 1");
                 int part = Mathf.RoundToInt(limb.y);
-                Assert.IsTrue(part >= SwarmMesh.PartBody && part <= SwarmMesh.PartLoose && Mathf.Abs(limb.y - part) < 0.001f, name + ": unknown part");
+                Assert.IsTrue(part >= SwarmMesh.PartBody && part <= (kind == (int)SwarmKind.GlassEye ? SwarmMesh.PartShade : SwarmMesh.PartLoose) && Mathf.Abs(limb.y - part) < 0.001f, name + ": unknown part");
                 Assert.IsTrue(limb.z == -1f || limb.z == 0f || limb.z == 1f, name + ": side must be -1, 0 or 1");
                 Assert.IsTrue(limb.x >= 0f && limb.x <= 1f && limb.w >= 0f && limb.w <= 1f, name + ": weight or share along the limb outside 0 to 1");
                 if (part == SwarmMesh.PartBody) Assert.AreEqual(0f, limb.x, name + ": the body carries no limb weight");
@@ -83,7 +83,7 @@ namespace NeonSyndicate.Tests
                     if (Vector3.Dot(face, centre - new Vector3(middle.x, middle.y, middle.z)) > 0f) outwards++;
                 }
             }
-            for (int s = 0; s < shards; s++) Assert.IsTrue(used[s], name + ": shard " + s + " has no face");
+            for (int s = 0; s < shards; s++) Assert.IsTrue(used[s] || (level > 0 && kind == (int)SwarmKind.GlassEye), name + ": shard " + s + " has no face");
             Assert.Greater(outwards, d.Triangles * 0.6f, name + ": too many faces look at the middle of their shard, the body is inside out");
         }
 

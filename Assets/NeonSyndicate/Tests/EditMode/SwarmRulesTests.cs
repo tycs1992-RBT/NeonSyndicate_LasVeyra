@@ -75,7 +75,7 @@ namespace NeonSyndicate.Tests
                 Assert.AreEqual(0f, SwarmRules.LeapHeight(kind, 1f, 4f), 1e-4f);
                 Assert.AreEqual(0f, SwarmRules.LeapHeight(kind, 3f, 4f), 1e-4f);
                 Assert.Greater(SwarmRules.LeapHeight(kind, 0.5f, 4f), 0.3f);
-                Assert.LessOrEqual(SwarmRules.LeapHeight(kind, 0.5f, 40f), 0.91f, "never over his head");
+                Assert.LessOrEqual(SwarmRules.LeapHeight(kind, 0.5f, 40f), 1.31f, "never higher than his chest");
             }
             Assert.AreEqual(0f, SwarmRules.LeapHeight((int)SwarmKind.GlassEye, 0.5f, 4f), "the eye floats and does not leap");
         }

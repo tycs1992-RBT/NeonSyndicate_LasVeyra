@@ -170,8 +170,8 @@ namespace NeonSyndicate
             if (_spark != null) _spark.SetColor("_BaseColor", _done ? new Color(Gold.r * 1.9f, Gold.g * 1.9f, Gold.b * 1.9f, 1f) : new Color(Ember.r * 1.9f, Ember.g * 1.9f, Ember.b * 1.9f, 1f));
             if (_flame != null && _flame.HasProperty("_HeartColor"))
             {
-                _flame.SetColor("_HeartColor", _done ? new Color(2.2f, 1.25f, 0.30f, 1f) : new Color(2.4f, 0.42f, 0.05f, 1f));
-                _flame.SetColor("_HotColor", _done ? new Color(3.6f, 2.5f, 0.8f, 1f) : new Color(4.2f, 1.7f, 0.28f, 1f));
+                _flame.SetColor("_HeartColor", _done ? new Color(1.3f, 0.60f, 0.08f, 1f) : new Color(2.4f, 0.42f, 0.05f, 1f));
+                _flame.SetColor("_HotColor", _done ? new Color(2.2f, 1.25f, 0.22f, 1f) : new Color(4.2f, 1.7f, 0.28f, 1f));
             }
         }
     }

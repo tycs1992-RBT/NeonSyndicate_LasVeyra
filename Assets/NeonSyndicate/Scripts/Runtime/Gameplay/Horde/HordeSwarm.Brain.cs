@@ -31,7 +31,15 @@ namespace NeonSyndicate
             if (_mind[i].Deed == SwarmDeed.Breaking)
             {
                 if (!_mind[i].Asleep) { _mind[i].Asleep = true; _body[i].SwarmSleep(); }
-                Agents[i].Dying = Mathf.Min(1f, Agents[i].Dying + dt / SwarmMesh.DyingSeconds);
+                if (Agents[i].Dying < SwarmMesh.ThrownShare)
+                {
+                    // Thrown by the blow: it flies whole in a low arc, then the breaking begins where it lands.
+                    Vector3 fly = Agents[i].Push;
+                    fly.y = 0f;
+                    Agents[i].Pos += fly * dt;
+                    Agents[i].Lift = SwarmFeelRules.ThrowLift(Agents[i].Dying);
+                }
+                Agents[i].Dying = Mathf.Min(1f, Agents[i].Dying + dt / SwarmMesh.GoneSeconds);
                 if (Agents[i].Dying >= 1f) Agents[i] = default(SwarmAgent);
                 return;
             }
@@ -145,6 +153,8 @@ namespace NeonSyndicate
             float speed = SwarmRules.Speed[kind] * (near ? 0.62f : 1f) * Mathf.Clamp01(left.magnitude / 0.8f);
             if (_mind[i].BurnUntil > now) speed *= 1.25f;
             _mind[i].Vel = Vector3.MoveTowards(_mind[i].Vel, _mind[i].Way * speed, SwarmRules.Push[kind] * dt);
+            // The shader leans the body into its turn and forward with its speed from this.
+            if (Agents[i].Hurt <= 0f) Agents[i].Push = _mind[i].Vel;
             Walk(i, dt, 1f);
             float walked = new Vector2(_mind[i].Vel.x, _mind[i].Vel.z).magnitude;
             Agents[i].Phase += (eye ? 1.1f : walked) * dt;

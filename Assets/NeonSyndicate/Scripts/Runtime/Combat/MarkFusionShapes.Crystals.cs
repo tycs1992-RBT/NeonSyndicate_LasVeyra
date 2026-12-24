@@ -157,7 +157,8 @@ namespace NeonSyndicate
     public sealed class FlashFreezeShape : MarkFusionShape
     {
         private const int Most = 4;
-        private static readonly Color Ice = new Color(0.80f, 0.95f, 1f), Cold = new Color(0.20f, 0.92f, 0.95f);
+        // Ice is blue here: a pale ring this wide was a white circle painted over the ground.
+        private static readonly Color Ice = new Color(0.30f, 0.66f, 1f), Cold = new Color(0.16f, 0.80f, 0.92f), Rim = new Color(0.08f, 0.34f, 0.85f);
 
         private readonly Transform[] _flower = new Transform[Most], _inner = new Transform[Most], _crown = new Transform[Most], _pool = new Transform[Most], _ring = new Transform[Most];
         private readonly LineRenderer[] _arc = new LineRenderer[Most], _pale = new LineRenderer[Most], _spark = new LineRenderer[Most * 2];
@@ -193,15 +194,15 @@ namespace NeonSyndicate
                 _flower[i] = Piece("Flower", flower, ice);
                 _inner[i] = Piece("Flower heart", inner, ice);
                 _crown[i] = Piece("Crown", crown, ice);
-                _pool[i] = Pool(new Color(0.42f, 0.80f, 1f, 0.55f));
-                _ring[i] = Piece("Ring", MarkFusionLook.Ring, MarkFusionLook.Lit(Ice, 2.6f));
+                _pool[i] = Pool(new Color(0.14f, 0.44f, 0.80f, 0.42f));
+                _ring[i] = Piece("Ring", MarkFusionLook.Ring, MarkFusionLook.Lit(Rim, 1.1f));
                 _arc[i] = Line(Cold, 0.06f, 12, false);
                 _pale[i] = Line(Ice, 0.42f, 10, true);
                 _spark[i * 2] = Line(Cold, 0.03f, 7, false);
                 _spark[i * 2 + 1] = Line(Ice, 0.03f, 7, false);
             }
-            _halo = Halo(new Color(0.55f, 0.88f, 1f, 0.7f));
-            LampA = Lamp(new Color(0.66f, 0.88f, 1f), 11f);
+            _halo = Halo(new Color(0.22f, 0.60f, 1f, 0.6f));
+            LampA = Lamp(new Color(0.40f, 0.72f, 1f), 11f);
             LampB = Lamp(Cold, 11f);
         }
 

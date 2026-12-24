@@ -50,6 +50,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _pillarMats.Length; i++) _pillarMats[i] = null;
             _icon = null;
             _iconBack = null;
+            _sign = null;
             _count = 0;
             _debug = 0;
             BreachSounds.ResetStatics();
@@ -154,7 +155,8 @@ namespace NeonSyndicate
                 if (Ready)
                 {
                     GameObject go = new GameObject("Breach pillar");
-                    go.transform.position = at;
+                    // Each leans its own way.
+                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, Mathf.Repeat(at.x * 13.7f + at.z * 7.3f, 360f), 0f));
                     Part(go, PillarMesh(tier), PillarMat(f));
                     return go;
                 }
@@ -294,13 +296,13 @@ namespace NeonSyndicate
 
         private static Mesh PillarMesh(int tier)
         {
-            if (_pillars[tier - 1] == null) _pillars[tier - 1] = ToMesh(BreachShapes.Pillar(tier, 1), "Breach pillar " + tier, 12f);
+            if (_pillars[tier - 1] == null) _pillars[tier - 1] = ToMesh(BreachShapes.Pillar(tier, 1), "Breach pillar " + tier, 40f);
             return _pillars[tier - 1];
         }
 
         internal static Mesh Beam()
         {
-            if (_beam == null) _beam = ToMesh(BreachShapes.Beam(7f, 1), "Breach beam", 2f);
+            if (_beam == null) _beam = ToMesh(BreachShapes.Beam(20f, 1), "Breach beam", 2f);
             return _beam;
         }
 

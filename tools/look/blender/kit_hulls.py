@@ -25,6 +25,9 @@ def box(k,lo,hi,slot,keep=0,faces='xXyYzZ'):
     if k.lod>keep: return
     a=np.array(lo,float);b=np.array(hi,float);lo=np.minimum(a,b);hi=np.maximum(a,b);c=np.array([(lo[0] if a==0 else hi[0],lo[1] if b==0 else hi[1],lo[2] if d==0 else hi[2]) for a in(0,1) for b in(0,1) for d in(0,1)])
     q={'x':(0,1,3,2),'X':(4,6,7,5),'y':(0,4,5,1),'Y':(2,3,7,6),'z':(0,2,6,4),'Z':(1,5,7,3)};k.add(c,[q[f] for f in faces],.5,False,slot)
+def convex(k,V,F,slot):
+    """a convex cut stone: every face is turned away from the middle"""
+    V=np.array(V,float);c=V.mean(0);k.add(V,[f if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])@(V[list(f)].mean(0)-c)>0 else f[::-1] for f in F],.5,False,slot)
 def plate(k,f,nu,nv,slot,off=.009,rim=None,keep=2):
     """a thin plate with both faces: f(a, b) gives the point, a and b from 0 to 1; rim = (radius, slot) lays a bead round it (near only)"""
     if k.lod>keep: return
@@ -61,25 +64,25 @@ def blade(k,yc,half,z,root,xout,sweep=.20,tip=.30,up=.0,curl=.0,slot='paint',kee
 def _can(q,pts,m):
     b0,t0,t1,b1=q['cab'];lo=q['belt']-.035;h=q['H']-lo;return [((b0+p[0],p[0],b1+p[0])[(i>2)+(i>3)] if i<7 else b1+p[0],p[1],lo+p[2]*h,p[3] if len(p)>3 else m) for i,p in enumerate(pts)]
 TYPES=dict(
- sedan=dict(n=2.4,taper=.14,fin=1.09,roof=.60,ends=1,wash=1,lamp=(.21,2.42,1.17),stern=(.24,-2.46,.90),ribs=(-1.22,-.42,.10,.63),
+ sedan=dict(n=2.4,taper=.14,fin=1.09,roof=.80,ends=1,wash=1,lamp=(0,2.2,1.249),stern=(.24,-2.46,.90),ribs=(-1.22,-.42,.10,.63),
   st=[(-2.40,.10,1.06,.86),(-2.27,.46,1.00,.58),(-1.80,.80,.90,.30),(-.90,.845,.87,.20),(.75,.845,.87,.20),(1.55,.78,.90,.26),(2.05,.54,1.00,.44),(2.32,.24,1.14,.70),(2.41,.06,1.24,.94)],
-  can=lambda q:_can(q,[(0,.80,.10),(.05,.93,.80),(.45,.99,.95),(-.37,1.,1.),(-.45,.99,.95),(-.05,.93,.80),(0,.80,.10)],3.2)),
- hatch=dict(n=2.2,taper=.20,fin=1.23,roof=.88,lamp=(.20,1.97,.70),stern=(.20,-2.03,.84),ribs=(-1.30,-.70,.39),
+  can=lambda q:_can(q,[(0,.70,.08),(.30,.90,.62),(.95,.98,.90),(-.37,1.,1.),(-.60,.97,.90),(-.22,.80,.46),(0,.50,.05)],3.2)),
+ hatch=dict(n=2.2,taper=.20,fin=1.23,roof=.88,lamp=(0,1.75,.961),stern=(.20,-2.03,.84),ribs=(-1.30,-.70,.39),
   st=[(-1.99,.26,.98,.66),(-1.82,.62,.95,.42),(-1.25,.79,.90,.23),(-.75,.79,.89,.20),(.50,.79,.89,.20),(1.25,.72,.84,.28),(1.72,.50,.78,.42),(1.97,.22,.74,.56)],
   can=lambda q:_can(q,[(0,.55,.12),(.22,.88,.68),(.62,.99,.96),(-.72,1.,1.),(-.76,.95,.82),(-.30,.82,.50),(0,.5,.06)],2.6)),
- coupe=dict(n=2.5,taper=.22,fin=.97,roof=.47,ends=2,lamp=(.56,2.40,.80),stern=(.26,-2.52,.70),ribs=(-.62,-.10,.35),
+ coupe=dict(n=2.5,taper=.22,fin=.97,roof=.74,ends=2,lamp=(0,2.18,1.188),stern=(.26,-2.52,.70),ribs=(-.62,-.10,.35),
   st=[(-2.47,.26,.80,.56),(-2.25,.64,.80,.33),(-1.50,.88,.80,.18),(-.70,.885,.80,.16),(.62,.885,.84,.16),(1.15,.88,1.05,.19),(1.90,.78,1.05,.28),(2.34,.54,.95,.42),(2.47,.36,.85,.52)],
-  can=lambda q:_can(q,[(0,.40,.03),(.52,.86,.14),(.60,.95,.86),(-.36,1.,1.),(-.12,.96,.90),(-.05,.90,.30),(0,.70,.10)],3.0)),
- wedge=dict(n=2.0,taper=.25,fin=1.07,roof=.88,cwm=.86,lamp=(.15,2.42,.47),stern=(.30,-2.40,.70),ribs=(-.42,.76),
+  can=lambda q:_can(q,[(0,.40,.03),(.50,.70,.20),(1.05,.93,.80),(-.36,1.,1.),(-.50,.96,.86),(-.18,.84,.40),(0,.60,.06)],3.0)),
+ wedge=dict(n=2.0,taper=.25,fin=1.07,roof=.88,cwm=.86,lamp=(0,2.2,.645),stern=(.30,-2.40,.70),ribs=(-.42,.76),
   st=[(-2.34,.40,.72,.46),(-2.05,.74,.75,.27),(-1.30,.90,.74,.16),(-.50,.915,.73,.14),(.80,.915,.72,.14),(1.35,.72,.64,.17),(1.85,.44,.54,.23),(2.20,.20,.46,.30),(2.36,.06,.42,.35)],
   can=lambda q:_can(q,[(0,.30,.06),(.40,.60,.55),(.90,.80,.94),(-.12,.86,1.),(-.72,.80,.82),(-.30,.60,.42),(0,.30,.06)],2.6)),
- suv=dict(n=2.6,taper=.10,fin=1.82,roof=.62,ends=1,wash=1,lamp=(.24,2.47,1.34),stern=(.26,-2.48,1.06),ribs=(-1.80,-1.28,-.74,-.12,.49),
+ suv=dict(n=2.6,taper=.10,fin=1.82,roof=.62,ends=1,wash=1,lamp=(0,2.25,1.443),stern=(.26,-2.48,1.06),ribs=(-1.80,-1.28,-.74,-.12,.49),
   st=[(-2.43,.58,1.26,.84),(-2.22,.86,1.18,.50),(-1.45,.905,1.13,.32),(-.80,.905,1.13,.30),(.55,.905,1.13,.30),(1.45,.90,1.13,.33),(2.0,.78,1.16,.50),(2.32,.52,1.30,.76),(2.44,.28,1.42,.98)],
   can=lambda q:_can(q,[(0,.84,.20),(.05,.95,.84),(.41,.99,.96),(-1.05,1.,1.),(-.50,.99,.96),(-.05,.94,.82),(0,.82,.12)],3.6)),
- pickup=dict(n=2.6,taper=.10,fin=1.35,roof=.62,ends=1,wash=1,lamp=(.26,2.75,1.24),stern=(.30,-2.76,.98),ribs=(-.22,.69),
+ pickup=dict(n=2.6,taper=.10,fin=1.35,roof=.62,ends=1,wash=1,lamp=(0,2.53,1.407),stern=(.30,-2.76,.98),ribs=(-.22,.69),
   st=[(-2.72,.66,1.16,.80),(-2.50,.88,1.10,.48),(-1.60,.905,1.08,.32),(-.30,.905,1.10,.30),(.85,.905,1.12,.30),(1.60,.90,1.12,.33),(2.20,.80,1.14,.46),(2.58,.56,1.24,.70),(2.72,.32,1.32,.90)],
   can=lambda q:_can(q,[(0,.84,.20),(.05,.95,.86),(.22,.99,.96),(-.05,1.,1.),(-.40,.99,.96),(-.05,.94,.82),(0,.82,.12)],3.6)),
- van=dict(n=2.6,taper=.09,fin=2.26,roof=2.,lamp=(.26,2.77,1.22),stern=(.30,-2.78,.90),ribs=(-.42,.78),
+ van=dict(n=2.6,taper=.09,fin=2.26,roof=2.,lamp=(0,2.55,1.389),stern=(.30,-2.78,.90),ribs=(-.42,.78),
   st=[(-2.74,.70,1.20,.70),(-2.52,.90,1.17,.42),(-1.60,.925,1.15,.22),(-.60,.925,1.15,.20),(.90,.925,1.15,.20),(1.70,.91,1.13,.24),(2.25,.80,1.14,.38),(2.60,.56,1.22,.62),(2.74,.30,1.30,.84)],
   can=lambda q:_can(q,[(0,.90,.861,4.6),(.05,.96,.93,4.6),(.10,.97,.957,4.6),(-.80,1.,1.,3.6),(-.90,.97,.97,2.9),(-.35,.80,.80,2.4),(-.08,.50,.45,2.1),(0,.22,.10,2.0)],4.6)))
 SEAT=dict(sedan=0.,hatch=-.25,coupe=-.02,wedge=.326,suv=-.255,pickup=.431,van=-.02)
@@ -129,8 +132,9 @@ def skiff(k,name,door=False):
     stem=[(0,y,keel(y)-.012) for y in np.linspace(y1-1.0,y1-.02,6)]+list(t.get('post',[]))
     rod(k,curve(stem,16),np.interp(np.linspace(0,1,16),[0,.35,1],[.030,.045,t.get('tip',.022)]),'chrome',(6,4,3),2)
     rod(k,[(0,y,keel(y)-.012) for y in np.linspace(y0+.04,y1-1.0,9)],.030,'chrome',(4,3,3),1)
+    Sb=lambda y:lerp(Sw,So-.02,min(1.,max(0.,(y-(y1-1.0))/.85))**1.6)   # the strake climbs to the sheer at the bow: no band round the nose
     for a,b in((y0+.12,d0-.02),(d1+.02,y1-.10)):
-        strim(k,hull,[(y,Sw) for y in np.linspace(a,b,9)],.014,'chrome',.004,1);strim(k,hull,[(y,lerp(S0,Sw,.25)) for y in np.linspace(a,b,7)],.008,'chrome',.003)
+        strim(k,hull,[(y,Sb(y) if a>0 else Sw) for y in np.linspace(a,b,9)],.014,'chrome',.004,1);strim(k,hull,[(y,lerp(S0,Sw,.25)) for y in np.linspace(a,min(b,y1-.95) if a>0 else b,7)],.015,'glow',.006,0,seg=(3,))   # the crystal keel line one sees from the side
     strim(k,cab,[(y,.03) for y in np.linspace(b0+.04,b1-.04,13)],.013,'chrome',.004,1)
     strim(k,cab,[(y,1.) for y in np.linspace(b0+.06,b1-.02,11)],.016,'chrome',.006,1,(1,))
     if t['roof']<.8: strim(k,cab,[(y,t['roof']) for y in np.linspace(b0+.02,b1-.02,11)],.017,'chrome',.012,1)
@@ -141,14 +145,14 @@ def skiff(k,name,door=False):
     for y in t['ribs']:
         if b0+.05<y<b1-.05: strim(k,cab,[(y,s) for s in np.linspace(.03,1,7)],.014 if name=='suv' else .011,'chrome',.004,1 if name in('suv','sedan') else 0)
     # the keel crystal in its two brass shoes, the claws of the two lantern crystals, the cradle of the ember crystal
-    kd=.10;ka=.34*L*.5
+    kd=.10;ka=.40*L*.5
     if near:
-        turn(k,(0,0,c-.018),(0,1,0),[(.0,-ka),(kd*.42,-ka*.45),(kd*.5,0),(kd*.42,ka*.45),(.0,ka)],4,'glow',smooth=False)
+        hd=.07;z0=c+.05;convex(k,[(0,ka,z0),(0,-ka,z0),(0,ka*.45,c-hd),(0,-ka*.45,c-hd),(-.045,ka*.45,z0),(-.045,-ka*.45,z0),(.045,ka*.45,z0),(.045,-ka*.45,z0)],[(0,6,2),(6,7,3),(6,3,2),(7,1,3),(0,2,4),(4,3,5),(4,2,3),(5,3,1),(0,4,6),(4,5,7),(4,7,6),(5,1,7)],'glow')   # a keel blade one sees from the side
         for s in(-1,1): turn(k,(0,s*ka*.92,c-.012),(0,s,0),[(kd*.50,-.10),(kd*.58,-.02),(kd*.40,.06),(.0,.10)],5,'chrome',keep=0)
         lx,ly,lz=t['lamp'];sx,sy,sz=t['stern']
+        yl=ly;fz=lz-.17;f=np.array([0,yl,fz]);rod(k,[(0,yl,fz-.12),f],.017,'chrome',(4,));turn(k,f,(0,0,1),[(.014,-.01),(.040,.012),(.046,.035),(.030,.040)],6,'chrome',keep=0)
+        for i in range(3): a=i*2.094+.5;rod(k,[f+[.040*math.cos(a),.040*math.sin(a),.03],f+[.052*math.cos(a),.052*math.sin(a),.13],f+[.030*math.cos(a),.030*math.sin(a),.20]],.008,'chrome',(3,),cap=False)
         for x in(1,-1):
-            f=np.array([x*lx,ly,lz-.17]);rod(k,curve([(0,ly-.10,lz-.30),(x*lx*.6,ly-.04,lz-.28),f],6),[.020,.017,.015,.014,.013,.013],'chrome',(4,));turn(k,f,(0,0,1),[(.014,-.01),(.040,.012),(.046,.035),(.030,.040)],6,'chrome',keep=0)
-            for i in range(3): a=i*2.094+.5;rod(k,[f+[.040*math.cos(a),.040*math.sin(a),.03],f+[.052*math.cos(a),.052*math.sin(a),.13],f+[.030*math.cos(a),.030*math.sin(a),.20]],.008,'chrome',(3,),cap=False)
             g=np.array([x*sx,sy,sz]);turn(k,g,(-x,0,0),[(.020,-.05),(.052,-.03),(.058,.02),(.040,.03)],6,'chrome',keep=0);rod(k,curve([g+[0,.03,0],g+[-x*.04,.10,-.04],(x*sx*.5,sy+.20,keel(sy+.25)+.05)],5),.013,'chrome',(3,))
     # the two side blades over the pods of each side
     zb=r*1.54+.04;zf=.3*L;u=t.get('blade',{})
@@ -176,7 +180,7 @@ def f_sedan(k,e):
     """the city barge: a tall curled stem with a comb, a cabin with upright ends under a lacquer roof, a low scroll and two folded sails at the stern"""
     for i,z in enumerate((1.20,1.27,1.34)): rod(k,[(0,2.48,z),(0,2.58-.02*i,z+.012)],[.020,.008],'chrome',(4,3),1)
     rod(k,curve([(0,-2.38,.96),(0,-2.48,.99),(0,-2.49,1.03),(0,-2.43,1.05)],6),[.035,.032,.030,.026,.022,.018],'chrome',(5,3,3),2)
-    for x in(.34,-.34): sail(k,(x,-1.86,.86),(2,11),.62,.13,x*.5)
+    sail(k,(0,-1.86,.88),(10,26),.52,.13,0.)
     cab=e['cab']
     for y in(e['b0']+.07,e['b1']-.07): finial(k,cab.at(y,1,0))
 def f_hatch(k,e):
@@ -191,11 +195,9 @@ def f_hatch(k,e):
     rod(k,[(0,y,cab.at(y,1,.02)[2]+.015) for y in np.linspace(-.26,.50,5)],.018,'chrome',(4,3),1)
 def f_coupe(k,e):
     """the ram: a broad brow with two horns and a ring, a helm with a slit for a cabin and a comb on it, two low fins on the tail"""
-    plate(k,lambda a,b:np.array([lerp(-.50,.50,a),2.53-.26*(2*a-1)**2-.10*b,lerp(.54+.12*(2*a-1)**2,.99-.07*(2*a-1)**2,b)]),(7,4,2),(4,2,2),'chrome',.016)
+    sail(k,(0,-1.95,.78),(10,25),.50,.12,0.)
     for x in(1,-1):
         rod(k,curve([(x*.36,2.36,.92),(x*.62,2.40,.97),(x*.86,2.50,1.04),(x*.93,2.60,1.13),(x*.90,2.66,1.22)],9),[.085,.080,.070,.060,.050,.040,.028,.016,.006],'chrome',(6,4,3),2)
-        sail(k,(x*.56,-1.95,.76),(3,13),.54,.11,x*.6,2)
-    rod(k,[(.085*math.sin(a),2.535,.44-.085*math.cos(a)) for a in np.linspace(0,2*math.pi,11)],.014,'chrome',(4,),cap=False)
     cab=e['cab'];plate(k,lambda a,b:np.array([0,lerp(.46,-1.10,a),cab.at(lerp(.46,-1.10,a),1,0)[2]-.02+b*(.02+.055*math.sin(math.pi*a)**.6)]),(9,5,3),(2,),'chrome',.010)
     for s in(.62,.80): strim(k,cab,[(y,s) for y in np.linspace(e['b0']+.62,e['b1']-.13,9)],.012,'chrome',.004,1 if s<.7 else 0)
 def f_wedge(k,e):

@@ -29,6 +29,8 @@ namespace NeonSyndicate
         private const float HairWide = 0.022f, OneHair = 0.0009f, OldHead = 0.55f;
         private static readonly string[] Men = { "smith", "scholar", "miner", "kofi", "jin" }, Women = { "seller", "docker", "noble", "amara", "mei" };
         private static readonly string[] Heavy = { "bruno", "osei" }, Elder = { "ada", "noriko" };
+        /// <summary>The heads of ninety years for an old person on a grown body (when their files are missing, a grown head is used).</summary>
+        private static readonly string[] OldMen = { "aldric", "baako" }, OldWomen = { "edda", "lien" };
         private static readonly float[] Tones = { 1f, 0.90f, 1.07f }, Shades = { 1f, 0.72f, 1.35f };
 
         private static readonly Dictionary<string, Face> Faces = new Dictionary<string, Face>(StringComparer.Ordinal);
@@ -149,6 +151,8 @@ namespace NeonSyndicate
             string[] list = List(worn.Body);
             int mix = (int)(((uint)seed * 2654435761u) >> 9);
             Face face = null;
+            string[] aged = Old(worn);
+            for (int i = 0; aged != null && i < aged.Length && face == null; i++) face = Load(worn.Body + "_" + aged[(mix + i) % aged.Length]);
             for (int i = 0; i < list.Length && face == null; i++) face = Load(worn.Body + "_" + list[(mix + i) % list.Length]);
             if (face == null) return;
             try
@@ -163,6 +167,21 @@ namespace NeonSyndicate
             catch (Exception e)
             {
                 Log.Exception("Look faces", e);
+            }
+        }
+
+        /// <summary>The old heads for this body when the person who wears it is old, else null.</summary>
+        private static string[] Old(LookWardrobeBody worn)
+        {
+            try
+            {
+                HumanoidRig rig = worn.GetComponentInParent<HumanoidRig>();
+                if (rig == null || rig.Look.Age != AgeClass.Elder) return null;
+                return worn.Body == "men" ? OldMen : worn.Body == "women" ? OldWomen : null;
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
