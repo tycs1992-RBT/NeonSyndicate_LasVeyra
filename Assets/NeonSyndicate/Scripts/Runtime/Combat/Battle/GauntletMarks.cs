@@ -57,6 +57,41 @@ namespace NeonSyndicate
             return c != null && Time.time >= _heroNext && !(SpentUntil.TryGetValue(c.GetInstanceID(), out until) && Time.time < until);
         }
 
+        /// <summary>True while an enemy whose mark just went off takes no new one.</summary>
+        public static bool Spent(CharacterBase c)
+        {
+            float until;
+            return c != null && SpentUntil.TryGetValue(c.GetInstanceID(), out until) && Time.time < until;
+        }
+
+        /// <summary>
+        /// A hit of the pet fills the mark of its heart. It never wipes what the player has begun with another family, and a mark
+        /// it completes is there for him to set off.
+        /// </summary>
+        public static void PetMark(CharacterBase c, WarFamily family, float points)
+        {
+            if (c == null || c.IsDead || c.IsPlayer || c.Health == null || Spent(c)) return;
+            int id = c.GetInstanceID();
+            ResonanceState now = ResonanceSystem.StateOf(c), mine = MarkFusionRules.MarkOf(family);
+            if (now != ResonanceState.None)
+            {
+                if (now == mine) ResonanceSystem.Prime(c, mine);
+                return;
+            }
+            Fill f;
+            bool had = Fills.TryGetValue(id, out f) && Time.time - f.At <= MarkRules.Keep;
+            if (had && f.Family != family) return;
+            float sum = (had ? f.Points : 0f) + points;
+            if (sum >= MarkRules.Need - 0.001f)
+            {
+                Fills.Remove(id);
+                ResonanceSystem.Prime(c, mine);
+                return;
+            }
+            Fills[id] = new Fill { Who = c, Family = family, Points = sum, At = Time.time };
+            Clean();
+        }
+
         /// <summary>A mark went off: this enemy is spent, and the player's next one has to wait a moment. The pet does not use up his pause.</summary>
         public static void Used(CharacterBase c, BattleSource how)
         {

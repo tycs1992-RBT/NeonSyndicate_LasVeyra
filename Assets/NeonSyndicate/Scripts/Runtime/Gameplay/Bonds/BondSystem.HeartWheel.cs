@@ -62,14 +62,21 @@ namespace NeonSyndicate
             }
             bool show = _wheelShow > 0f;
             if (show) _wheelShow -= Time.unscaledDeltaTime;
+            // On a controller the context button calls the pet on release, so holding it is read apart.
+            if (Act.PadFormHold && FormReady && TryForm())
+            {
+                _petPress.Reset();
+                return;
+            }
             switch (_petPress.Update(pressed || show, Act.CompanionAssistHeldRaw || show, Time.unscaledDeltaTime))
             {
                 case PetPress.Result.Tap:
-                    if (!TryTogether()) RequestAssist();
-                    if (_ak == AssistKind.Lance || _ak == AssistKind.Snare || _ak == AssistKind.Brace) MoveBook.Used("pet.assist");
+                    if (!TryTogether() && !TryTag()) RequestAssist();
                     break;
                 case PetPress.Result.Open:
-                    OpenWheel();
+                    // In a fight with a full bond the held button makes them one; else it opens the hearts.
+                    if (!show && TryForm()) _petPress.Reset();
+                    else OpenWheel();
                     break;
                 case PetPress.Result.Close:
                     CloseWheel(true);
@@ -248,7 +255,7 @@ namespace NeonSyndicate
             HeartSign(c, 30f, PetHeartRules.Crystal(f), fill >= 1f ? dim : 0.55f * dim);
             float pulse = full ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
             UIKit.Bar(new Rect(box.x + 7f, box.y + 68f, box.width - 14f, 7f), _linkMeter, full ? new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, pulse) : new Color(light.r, light.g, light.b, 0.85f * dim), new Color(1f, 1f, 1f, 0.14f));
-            UIKit.Text(new Rect(box.x, box.y + 77f, box.width, 18f), full ? (Pad.Connected && Pad.LastUsed ? "LB + UP" : "TAP U") : "LINK", 12, full ? UIKit.Gold : new Color(1f, 1f, 1f, 0.6f * dim), TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(box.x, box.y + 77f, box.width, 18f), _formOn ? "ONE" : full ? "HOLD " + (Act.Bare ? AssistKeyName() : Pad.Connected && Pad.LastUsed ? "UP" : "U") : "BOND", 12, full ? UIKit.Gold : new Color(1f, 1f, 1f, 0.6f * dim), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
     }
 }

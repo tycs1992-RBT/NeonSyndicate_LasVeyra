@@ -164,7 +164,9 @@ namespace NeonSyndicate
                 }
             }
             y += 42f;
-            UIKit.Text(new Rect(x, y, w, 24f), p.Title + ". " + p.Role, 17, p.Accent, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            int evo = BondRules.EvolutionStage(c.Rank, c.Evolution);
+            string look = evo == 2 ? "Awakened look." : evo == 1 ? "Harmonized look." : "";
+            UIKit.Text(new Rect(x, y, w, 24f), p.Title + ". " + p.Role + (look.Length > 0 ? " " + look : ""), 17, p.Accent, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 30f;
             // Rank and trust.
             int next = BondRules.NextTrustTarget(c.Rank);
@@ -202,9 +204,10 @@ namespace NeonSyndicate
             string form = BondIds.IsWild(c.Archetype) ? "none" : FusionIds.Title(FusionIds.FormFor(c.Archetype));
             UIKit.Text(new Rect(x, y, cw, 24f), "Fusion form: " + form, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 24f, cw, 44f), canFuse ? "Ready on the bond side. Fusion also needs your personal chassis and the fusion license (Jax)." : why, 15, canFuse ? ProgressionUI.Good : new Color(0.85f, 0.8f, 0.7f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
-            int evo = BondRules.EvolutionStage(c.Rank, c.Evolution);
-            UIKit.Text(new Rect(col2, y, cw, 24f), "Look: " + (evo == 2 ? "Awakened form" : (evo == 1 ? "Harmonized accents" : "Base form")), 17, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(col2, y + 24f, cw, 44f), "Evolution changes its body and glow only, never its stats.", 15, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            WarFamily heart = BondSystem.HeartOf(c);
+            string fights = "In battle: level " + b.PetLevelOf(c) + " of " + PetBattleRules.MostLevel + ", " + PetHeartRules.Title(heart) + " heart level " + BondSystem.HeartLevelOf(heart);
+            UIKit.Text(new Rect(col2, y, cw, 24f), fights, 17, PetHeartRules.Ink(heart), TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(col2, y + 24f, cw, 44f), PetBattleRules.TagName(c.Archetype) + ": " + PetBattleRules.TagText(c.Archetype) + " Bond Form: " + PetBattleRules.FormNames[PetBattleRules.FormOf(c.Archetype)] + ".", 15, new Color(0.85f, 0.87f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 70f;
             y = DrawSpecialization(new Rect(x, y, w, 100f), b, c, p);
             y = PetHeartsPanel.Draw(new Rect(x, y, w, PetHeartsPanel.Height), b, c, ref _message);

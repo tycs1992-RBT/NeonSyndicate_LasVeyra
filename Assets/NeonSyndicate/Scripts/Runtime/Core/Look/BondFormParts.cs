@@ -48,6 +48,7 @@ namespace NeonSyndicate
             new[]
             {
                 P("bond_hob_chest", BondBone.Chest, 0f, 0.065f, 0.165f, false, 0f, 0.55f, Breath),
+                P("bond_hob_back", BondBone.Chest, 0f, 0.100f, -0.130f, false, 0f, 0.55f, Breath),
                 P("bond_hob_shoulder", BondBone.UpperArm, 0.030f, -0.020f, 0f, true, 0.20f, 0.80f, Still),
                 P("bond_hob_arm", BondBone.Forearm, 0.020f, -0.120f, 0f, true, 0.40f, 1f, Still)
             },

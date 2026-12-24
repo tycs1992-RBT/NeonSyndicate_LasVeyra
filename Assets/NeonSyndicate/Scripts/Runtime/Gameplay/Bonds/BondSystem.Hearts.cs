@@ -38,12 +38,17 @@ namespace NeonSyndicate
             ResonanceSystem.PlayerMarked += OnPlayerMarked;
             ResonanceSystem.BurstFired += OnBurstForLink;
             BattleHooks.SetOff += OnSetOffForLink;
+            BattleHooks.Hit += OnFormHit;
+            PlayerDamageHooks.Register("pet_step_in", 20, StepIn);
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
             DebugPages.Register(new MenuPage { Title = "Pets", Order = 57, Draw = PetDebug.Draw });
-            MoveBook.Add("pet.assist", "Pets", "Pet attack", "C (or U)", "Y in a fight", "Your pet leaps at the enemy you look at, bites and leaves its mark. Set the mark off with a gauntlet, a power or a gun.");
+            MoveBook.Add("pet.assist", "Pets", "Tag move", "C (or U)", "Y in a fight", "One press in the middle of your combo and the pet does its big move: lances hold an enemy in the air, a taunt draws them all, or lightning runs through them.");
             MoveBook.Add("pet.heart", "Pets", "Crystal hearts", "Hold C (or U)", "Hold LB + D-pad up", "Pick another heart. It changes the pet's colours, the mark it leaves and what its bite does.");
             MoveBook.Add("pet.link", "Pets", "Link Strike", "Hit with any power", "Hit with any power", "Mark an enemy with a power. If your pet carries another crystal, it dives at him and both burst.");
-            MoveBook.Add("pet.together", "Pets", "Strike together", "C when the link is full", "Y when the link is full", "Marks, bursts and pet attacks fill the link. When it is full, you and your pet strike as one.");
+            MoveBook.Add("pet.together", "Pets", "Strike together", "C when the bond is full", "Y when the bond is full", "Good answers, marks and pet attacks fill the bond. When it is full, a tap lets you and your pet strike at the same moment.");
+            MoveBook.Add("pet.form", "Pets", "Bond Form", "Hold C when the bond is full", "Hold Y when the bond is full", "Your pet melts into your gauntlets for 15 seconds: Glint gives you wings and lances, Hob kiln armour and eruptions, Skein a storm coil that carries you from enemy to enemy.");
+            MoveBook.Add("pet.guard", "Pets", "It steps in", "By itself", "By itself", "Once in a while your pet throws itself in front of a blow that would knock you down. A stronger bond lets it do that more often.");
+            MoveBook.Add("pet.up", "Pets", "Help it up", "Stand by it", "Stand by it", "A fallen pet gets up by itself after a while. Stand close to it for a moment and it is up at once.");
         }
 
         private void CloseHearts()
@@ -52,6 +57,9 @@ namespace NeonSyndicate
             ResonanceSystem.PlayerMarked -= OnPlayerMarked;
             ResonanceSystem.BurstFired -= OnBurstForLink;
             BattleHooks.SetOff -= OnSetOffForLink;
+            BattleHooks.Hit -= OnFormHit;
+            PlayerDamageHooks.Unregister("pet_step_in");
+            ClearFight();
             HudOverlays.Unregister("pet_hearts");
             CloseTaming();
             if (_heartLook != null) _heartLook.Clear();
@@ -65,6 +73,7 @@ namespace NeonSyndicate
             TickHeartEffects(dt);
             TickHeartLook(dt);
             TickTaming(dt);
+            TickFight(dt);
             _heartScan -= Time.unscaledDeltaTime;
             if (_heartScan > 0f || Game.State != GameState.Playing) return;
             _heartScan = 1.5f;

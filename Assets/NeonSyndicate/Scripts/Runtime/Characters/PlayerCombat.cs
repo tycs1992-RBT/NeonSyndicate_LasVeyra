@@ -29,7 +29,7 @@ namespace NeonSyndicate
         /// <summary>Facing requested by attacks and rolls (degrees).</summary>
         public float Facing { get; private set; }
         public bool OverridesMovement { get { return State == Phase.Attacking || State == Phase.Dodging || State == Phase.Staggered || Clashing; } }
-        public bool Invulnerable { get { return Finishing || (State == Phase.Dodging && _dodgeT >= _iStart && _dodgeT <= _iEnd); } }
+        public bool Invulnerable { get { return Finishing || (Game.Bonds != null && Game.Bonds.AirSafe) || (State == Phase.Dodging && _dodgeT >= _iStart && _dodgeT <= _iEnd); } }
         public float GuardWeight { get; private set; }
 
         public float SpeedScale
@@ -580,7 +580,16 @@ namespace NeonSyndicate
 
         private void TryDodge(Vector3 wish)
         {
-            if (P.InVehicle || !P.IsGroundedPublic) return;
+            if (P.InVehicle) return;
+            if (!P.IsGroundedPublic)
+            {
+                // In the air only the wings of the Bond Form carry him aside.
+                if (State != Phase.Free && (State != Phase.Attacking || _move == null || !CombatResponse04G.CanDefend(_move, _t, _moveClass))) return;
+                if (Game.Bonds == null || !Game.Bonds.AirDash(P, wish)) return;
+                _dodgeBufferedUntil04G = -1f;
+                if (State == Phase.Attacking) EndAttack04G();
+                return;
+            }
             if (State == Phase.Attacking)
             {
                 // Rolls cancel an attack only once its hit has gone out.
@@ -671,6 +680,8 @@ namespace NeonSyndicate
         {
             if (State == Phase.Dodging) return;
             if (Time.time < _poiseUntil) return;
+            // In Hob's kiln armour nothing shakes him.
+            if (Game.Bonds != null && Game.Bonds.FormKind == 1) return;
             // Anti-stunlock: the third stagger in a row grants a moment of poise.
             if (Time.time - _lastStagger < 1.6f) _staggerChain++;
             else _staggerChain = 1;

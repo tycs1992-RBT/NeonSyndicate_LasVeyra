@@ -1,6 +1,6 @@
 """Look Revamp: the Bond Form: the crystals of a pet grown over Malik, after the owner's pictures 5 to 10 (built by arm_forms.py).
 
-Glint, the quartz drakeling: bond_glint_wing, _shoulder, _crest. Hob, the kiln golem: bond_hob_shoulder, _chest, _arm.
+Glint, the quartz drakeling: bond_glint_wing, _shoulder, _crest. Hob, the kiln golem: bond_hob_shoulder, _chest, _back, _arm.
 Skein, the storm wyvern: bond_skein_coil, _shoulder, _arm.
 
 Pieces for the chest stand in their own axes with the pivot on the body: x to his right, y ahead, z up (in the game x, z, y).
@@ -91,6 +91,30 @@ def hob_chest(s):
     for i in range(5): a = PI * (.18 + .16 * i); crystal(s, 'ember', ring(.118, .004)(a), A(math.cos(a), .55, math.sin(a)), AHEAD, .058 if i % 2 else .078, i % 2 == 0, 1)
 
 
+def hob_back(s):
+    """the kiln itself on his back: a bowed wall of bricks with fire in every joint, the furnace mouth low between the shoulder blades (below
+    the dreadlocks), and a short chimney behind each shoulder that burns at ear height. The middle above the neck stays free."""
+    BEHIND = A(0, -1, 0); s.way = BEHIND; bow = lambda x: -.050 + .85 * x * x; half = lambda z: .168 + .20 * min(z, 0) - 1.6 * max(z - .02, 0) ** 2; mouth = .072
+    for j, z in enumerate((-.004, -.066, -.128, -.190, -.248)):
+        h = half(z); at = lambda x, l=0., z=z: A(x, bow(x) - l, z); runs = ((-h, -mouth - .012), (mouth + .012, h)) if j in (1, 2) else ((-h, h),)
+        s.loft('hot', [at(x, -.014) for x in np.linspace(-h + .006, h - .006, 7)], BEHIND, (.0330,) * 2, (.0080,) * 2, 'dia', 6, .02, .001, keep=1)
+        for a, b in runs: n = max(1, int(round((b - a) / .078))); bricks(s, at, a, b, n, .0238, .0175, .0065, .5 * (j % 2) if len(runs) == 1 and n > 1 else 0., 2)
+    c = A(0, bow(0) + .012, -.097)                                                      # the mouth: a burning heart, coal, an arch and two bars of brass
+    s.shard('hot', c + A(0, .016, 0), BEHIND, (0, 0, 1), mouth * .98, .072, .050, CHUNK, 6, 2, 0, .06); s.shard('coal', c + A(0, -.006, -.022), BEHIND, (0, 0, 1), .036, .030, .046, CHUNK, 6, 1, 0, .08)
+    arch = [c + A(mouth * 1.08, -.030, -.066)] + [c + A(mouth * 1.08 * math.cos(q), -.030, .066 * math.sin(q)) for q in np.linspace(0, PI, 9)] + [c + A(-mouth * 1.08, -.030, -.066)]
+    s.loft('brass', arch, BEHIND, (.0100,) * 2, (.0095,) * 2, 'dia', 13, .0, .0, keep=1)
+    for x in (-.036, 0, .036): s.cord('brass', [c + A(x, -.026 - .012 * math.cos(q), .064 * math.sqrt(1 - (x / .080) ** 2) * math.sin(q)) for q in np.linspace(-PI / 2, PI / 2, 5)], (.0058, .0058), 5, 6, keep=0)
+    for sx in (-1, 1):
+        a, b = A(sx * .150, -.092, -.050), A(sx * .214, -.118, .292); d = U(b - a); out = lambda p, a=a, d=d: (p - a) - d * ((p - a) @ d); ring = lambda f, r, a=a, b=b, d=d, sx=sx: [a + (b - a) * f + (U(np.cross(d, BEHIND)) * math.cos(q) + np.cross(d, U(np.cross(d, BEHIND))) * math.sin(q)) * r for q in np.linspace(0, 2 * PI, 9)]
+        s.loft('hot', [a + (b - a) * .03, b + d * .012], BEHIND, (.0480, .0440), (.0480, .0440), 'hex', 3, .0, .0, keep=2)                 # the fire inside shows in the joints
+        for i, (f0, f1) in enumerate(((0., .285), (.345, .625), (.685, .97))): r = .0590 - .0030 * i; s.loft('brick', [a + (b - a) * f0, a + (b - a) * f1], BEHIND, (r, r * .97), (r, r * .97), 'hex', 3, .035, .002, keep=2)
+        s.loft('brass', ring(.93, .0590), out, (.0090,) * 2, (.0080,) * 2, 'dia', 9, .0, .0, keep=1, cap=False); s.loft('brass', ring(.315, .0630), out, (.0075,) * 2, (.0070,) * 2, 'dia', 9, .0, .0, keep=0, cap=False)
+        s.shard('hot', b - d * .020, d, BEHIND, .0450, .0450, .085, CHUNK, 6, 2, 0, .06); s.shard('coal', b - d * .010, d + A(0, -.3, 0), BEHIND, .0210, .0210, .050, CHUNK, 5, 0)
+        for i, (e, h) in enumerate(((A(sx * .10, -.05, 1), .185), (A(sx * .62, -.20, 1), .130), (A(-sx * .30, -.45, 1), .105))): crystal(s, 'ember', b + U(e * A(1, 1, 0)) * .020, e, BEHIND, h, i == 0, 2 if i == 0 else 1)
+        for i, (z, e, h) in enumerate(((-.030, A(sx * .95, -.62, .42), .170), (-.105, A(sx * 1., -.62, -.05), .215), (-.200, A(sx * .90, -.60, -.60), .175))):        # the fan: out, back and down, clear of the arms
+            p = A(sx * (half(z) - .012), bow(half(z)) - .010, z); crystal(s, 'ember', p, e, BEHIND, h, i in (1, 2), 2 if i == 1 else 1); s.shard('coal', p, e + A(0, 0, .5), BEHIND, .0170, .0150, .040, CHUNK, 5, 0)
+
+
 def hob_arm(s):
     s.way = away
     for j in range(3):
@@ -147,9 +171,9 @@ def skein_arm(s):
 # ---------------------------------------------------------------- tables: pivot of the arm pieces, the bone and place of all of them
 
 PIVOT = {'bond_glint_shoulder': A(.002, 0, .050), 'bond_hob_shoulder': A(.020, 0, .030), 'bond_hob_arm': A(.120, 0, .020), 'bond_skein_shoulder': A(.020, 0, .040), 'bond_skein_arm': A(.120, 0, .020)}
-PARTS = {'bond_glint_wing': glint_wing, 'bond_glint_shoulder': glint_shoulder, 'bond_glint_crest': glint_crest, 'bond_hob_shoulder': hob_shoulder, 'bond_hob_chest': hob_chest, 'bond_hob_arm': hob_arm,
+PARTS = {'bond_glint_wing': glint_wing, 'bond_glint_shoulder': glint_shoulder, 'bond_glint_crest': glint_crest, 'bond_hob_shoulder': hob_shoulder, 'bond_hob_chest': hob_chest, 'bond_hob_back': hob_back, 'bond_hob_arm': hob_arm,
          'bond_skein_coil': skein_coil, 'bond_skein_ring': skein_ring, 'bond_skein_shoulder': skein_shoulder, 'bond_skein_arm': skein_arm}
 GROUPS = {'glint': 'bond_glint_', 'hob': 'bond_hob_', 'skein': 'bond_skein_'}
 # bone (0 upper arm, 1 forearm, 3 chest), place from the bone (x right, y ahead, z up; None: from the pivot), on both sides
-HANG = {'bond_glint_wing': (3, (.065, -.125, .130), True), 'bond_glint_shoulder': (0, None, True), 'bond_glint_crest': (3, (0, -.100, .215), False), 'bond_hob_shoulder': (0, None, True), 'bond_hob_chest': (3, (0, .165, .065), False), 'bond_hob_arm': (1, None, True),
+HANG = {'bond_glint_wing': (3, (.065, -.125, .130), True), 'bond_glint_shoulder': (0, None, True), 'bond_glint_crest': (3, (0, -.100, .215), False), 'bond_hob_shoulder': (0, None, True), 'bond_hob_chest': (3, (0, .165, .065), False), 'bond_hob_back': (3, (0, -.130, .100), False), 'bond_hob_arm': (1, None, True),
         'bond_skein_coil': (3, (0, -.115, .110), False), 'bond_skein_ring': (3, (0, -.200, .180), False), 'bond_skein_shoulder': (0, None, True), 'bond_skein_arm': (1, None, True)}

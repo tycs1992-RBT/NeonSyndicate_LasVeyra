@@ -112,11 +112,11 @@ namespace NeonSyndicate
             _cardModeH8S = CompanionCardRulesH8S.ModeOf(r.State, riding, _separationGrace > 0f, _body != null, sheltering);
             float max = MaxHealthOf(r);
             _cardHpH8S = CompanionCardRulesH8S.HealthPoints(r.Health01, max) + "/" + Mathf.CeilToInt(max);
-            _cardRankH8S = prof.Title + "  " + BondRules.RankName(r.Rank);
+            _cardRankH8S = BondRules.RankName(r.Rank) + "  LEVEL " + PetLevelOf(r);
             _cardDetailWarnH8S = false;
             switch (_cardModeH8S)
             {
-                case CompanionModeH8S.Downed: _cardDetailH8S = "back in " + BondRules.Clock(r.RecoverIn) + ", or at a care station"; break;
+                case CompanionModeH8S.Downed: _cardDetailH8S = _standBy > 0f ? "getting up..." : "up in " + Mathf.CeilToInt(r.RecoverIn) + " s, sooner if you stand by it"; break;
                 case CompanionModeH8S.Resting: _cardDetailH8S = "summon it from the BONDS page"; break;
                 case CompanionModeH8S.Fused: _cardDetailH8S = FusionIds.Title(FusionIds.FormFor(r.Archetype)); break;
                 case CompanionModeH8S.Waiting: _cardDetailH8S = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + "+Down calls it on" : "tap N to call it on"; break;
@@ -134,11 +134,16 @@ namespace NeonSyndicate
                     else _cardDetailH8S = _body != null && _body.YieldingH8S ? "making way for you" : (CombatDirector.InCombat ? "close by, alert" : "");
                     break;
             }
+            if (_formOn)
+            {
+                _cardDetailH8S = "one with you: " + Mathf.CeilToInt(_formLeft) + " s";
+                _cardDetailWarnH8S = false;
+            }
             float e = ExploreCooldownLeft(r.Uid);
             _cardExploreH8S = prof.ExploreTitle;
             _cardExploreStateH8S = e > 0f ? Mathf.CeilToInt(e) + "s" : "READY";
             _cardExploreFillH8S = CompanionCardRulesH8S.CooldownFill(e, BondRules.ExploreCooldown(r.Archetype, r.Specialization));
-            _cardCombatH8S = prof.CombatTitle;
+            _cardCombatH8S = PetBattleRules.TagName(r.Archetype);
             _cardCombatLockedH8S = !BondRules.CanCombatAssist(r.Rank);
             if (_cardCombatLockedH8S)
             {
@@ -148,7 +153,7 @@ namespace NeonSyndicate
             else
             {
                 float c = CombatCooldownLeft(r.Uid);
-                float total = BondRules.CombatCooldown(r.Archetype, r.Rank, r.Specialization) * CompanionMotion04G.SupportRecovery(r.Rank, r.Tuning);
+                float total = PetBattleRules.TagCooldown(r.Archetype, r.Rank, PetLevelOf(r));
                 _cardCombatStateH8S = c > 0f ? Mathf.CeilToInt(c) + "s" : "READY";
                 _cardCombatFillH8S = CompanionCardRulesH8S.CooldownFill(c, total);
             }
@@ -162,6 +167,8 @@ namespace NeonSyndicate
                 case AssistKind.Snare:
                 case AssistKind.Brace: return prof.CombatTitle;
                 case AssistKind.Link: return _together ? "Strike together" : "Link Strike";
+                case AssistKind.Own: return "fighting beside you";
+                case AssistKind.Tag: return Active != null ? PetBattleRules.TagName(Active.Archetype) : prof.CombatTitle;
                 case AssistKind.None: return "";
                 default: return prof.ExploreTitle;
             }

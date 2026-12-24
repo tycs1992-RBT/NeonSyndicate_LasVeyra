@@ -15,6 +15,8 @@ namespace NeonSyndicate
             if (p == null || p.IsDead) return;
             DrawChampionPlates(w, h);
             DrawWeaponBars(w, h, p);
+            // A fight with the gauntlets keeps the screen free: the card waits until it is over.
+            if (Act.BareFight) return;
             Drop d = FocusedDrop();
             if (d != null && d.Gun != null && !p.InVehicle) DrawPickupCard(w, h, d.Gun);
         }

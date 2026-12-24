@@ -683,6 +683,13 @@ namespace NeonSyndicate
                 near = _crewRay[i].distance;
                 hit = c;
             }
+            PetStandIn pet = Target as PetStandIn;
+            float at;
+            if (pet != null && PetInLine(pet, from, way, open, m.Size * 0.6f, out at) && at < near)
+            {
+                near = at;
+                hit = pet;
+            }
             if (hit != null) end = from + way * Mathf.Max(0.4f, near);
             if (_crewBeam != null) _crewBeam.Set(from, end, m.Size * 0.55f);
             _crewTick -= dt;
@@ -709,11 +716,33 @@ namespace NeonSyndicate
                 _crewHurt.Add(c);
                 Strike(m, c, push);
             }
+            // The pet has no collider of its own: whoever goes for it asks by place.
+            if (Target is PetStandIn && !Target.IsDead && !_crewHurt.Contains(Target) && Inside(m, Target))
+            {
+                _crewHurt.Add(Target);
+                Strike(m, Target, push);
+            }
             if (Target != null && Target.IsPlayer) SlipCheck(m);
+        }
+
+        /// <summary>True when the pet he goes for stands in the way of a beam or a bolt.</summary>
+        internal static bool PetInLine(PetStandIn pet, Vector3 from, Vector3 way, float reach, float wide, out float at)
+        {
+            at = 0f;
+            if (pet == null || pet.IsDead) return false;
+            Vector3 to = pet.ChestPosition - from;
+            at = Vector3.Dot(to, way);
+            return at > 0f && at < reach && (to - way * at).magnitude < wide + 0.6f;
         }
 
         private void HurtNear(CrewMove m, float reach)
         {
+            if (Target is PetStandIn && !Target.IsDead && !_crewHurt.Contains(Target) && (Target.ChestPosition - ChestPosition).magnitude < reach + 0.4f)
+            {
+                _crewHurt.Add(Target);
+                Strike(m, Target, Vector3.zero);
+                if (_crewNow < 0) return;
+            }
             int n = Physics.OverlapSphereNonAlloc(ChestPosition, reach, _crewNearBy, 1 << Layers.Characters, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
@@ -913,7 +942,9 @@ namespace NeonSyndicate
                 _crewBeast.Health.Heal(_crewBeast.Health.MaxHealth * 0.2f);
                 BattleFx.Impact(_crewBeast.ChestPosition, Vector3.up, CrewFamily, 1f);
                 Creature c = _crewBeast as Creature;
-                if (c != null && Target != null) c.Provoke(Target);
+                // The pet at the player's side first, then whoever he fights himself.
+                if (c != null && PetStandIn.Active != null) c.Provoke(PetStandIn.Active);
+                else if (c != null && Target != null) c.Provoke(Target);
                 return;
             }
             if (_crewBeast != null && _crewBeast.IsDead) return;
@@ -924,6 +955,8 @@ namespace NeonSyndicate
             {
                 Tag = MissionTag, Hostile = true, HealthScale = 0.7f, DamageScale = 0.7f, NoRewards = false
             });
+            Creature fresh = _crewBeast as Creature;
+            if (fresh != null && PetStandIn.Active != null) fresh.Provoke(PetStandIn.Active);
             BattleFx.Impact(at + Vector3.up * 0.6f, Vector3.up, CrewFamily, 1.8f);
             BattleSounds.Play(BattleSounds.Clip.Zone, CrewFamily, at, 0.7f, 1.2f);
         }

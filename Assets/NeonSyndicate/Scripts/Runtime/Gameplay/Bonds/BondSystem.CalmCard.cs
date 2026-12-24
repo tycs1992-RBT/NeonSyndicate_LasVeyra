@@ -55,7 +55,7 @@ namespace NeonSyndicate
             float x = box.x + 54f, w = box.width - 64f;
             UIKit.Text(new Rect(x, box.y + 6f, w, 22f), NameOf(r), 16, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             // The link strike is ready: its button, in gold.
-            if (full) UIKit.Text(new Rect(x, box.y + 6f, w, 22f), Pad.Connected && Pad.LastUsed ? "LB + UP" : "U", 14, UIKit.Gold, TextAnchor.UpperRight, FontStyle.Bold);
+            if (full) UIKit.Text(new Rect(x, box.y + 6f, w, 22f), Act.Bare ? AssistKeyName() : Pad.Connected && Pad.LastUsed ? "LB + UP" : "U", 14, UIKit.Gold, TextAnchor.UpperRight, FontStyle.Bold);
             UIKit.Bar(new Rect(x, box.y + 31f, w, 5f), r.Health01, CompanionCardRulesH8S.LowHealth(r.Health01) ? new Color(1f, 0.36f, 0.3f) : UIKit.Health, new Color(1f, 1f, 1f, 0.16f));
         }
     }

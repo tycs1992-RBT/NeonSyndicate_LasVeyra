@@ -85,6 +85,9 @@ namespace NeonSyndicate
             y += 46f;
             if (UIKit.Button(new Rect(x, y, w, 36f), "Weak wild jackal", false, 18)) _said = SpawnTameable();
             _said = TamingDebug.Buttons(x + w + 10f, y, w, _said);
+            y += 46f;
+            if (UIKit.Button(new Rect(x, y, w, 36f), "Bond Form now", false, 18)) _said = b.DebugForm();
+            if (UIKit.Button(new Rect(x + w + 10f, y, w, 36f), "Tag move now", false, 18)) _said = b.DebugTag();
             y += 50f;
             UIKit.Text(new Rect(x, y, r.width - 40f, 26f), _said, 17, UIKit.Cyan, TextAnchor.UpperLeft);
         }

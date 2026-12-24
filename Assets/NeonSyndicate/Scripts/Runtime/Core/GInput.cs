@@ -596,10 +596,12 @@ namespace NeonSyndicate
         public static string Prompt(string text)
         {
             if (string.IsNullOrEmpty(text) || !Pad.LastUsed || !Pad.Connected) return text;
+            // In a fight with the gauntlets a tap of that button calls the pet, holding it uses things.
+            string use = Act.BareFight ? "Hold " : "Press ";
             return text
                 .Replace("Press Enter to retry", "Hold " + Pad.Tag(PadButton.South) + " to retry")
-                .Replace("Press E ", "Press " + Pad.Tag(PadButton.North) + " ")
-                .Replace("Press F ", "Press " + Pad.Tag(PadButton.North) + " ")
+                .Replace("Press E ", use + Pad.Tag(PadButton.North) + " ")
+                .Replace("Press F ", use + Pad.Tag(PadButton.North) + " ")
                 .Replace("Press J ", "Hold " + Pad.Tag(PadButton.DUp) + " ")
                 .Replace("Press Enter", "Press " + Pad.Tag(PadButton.South))
                 .Replace("[B] ", Pad.Tag(PadButton.LB) + "+" + Pad.Tag(PadButton.RT) + " ")
@@ -643,7 +645,7 @@ namespace NeonSyndicate
         public static bool InteractKey { get { return Free && GInput.Down(Keys.Interact); } }
         public static bool VehicleKey { get { return Free && GInput.Down(Keys.Vehicle); } }
         /// <summary>The pad's one context button: talk, use, open, or get into the nearest car.</summary>
-        public static bool PadUse { get { return PadFree && (BareFight ? Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
+        public static bool PadUse { get { return PadFree && (BareFight ? (Game.Bonds == null || !Game.Bonds.FormReady) && Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
 
         // ------------------------------------------------------------------ on foot: combat
 

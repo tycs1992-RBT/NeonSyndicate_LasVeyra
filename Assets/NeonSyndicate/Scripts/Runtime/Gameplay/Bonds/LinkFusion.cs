@@ -41,13 +41,20 @@ namespace NeonSyndicate
         /// One hit of the pet's side on an enemy, credited to the player. False for anyone who must not be hurt: only living
         /// enemies of the player count, never children, protected people, allies or the player.
         /// </summary>
-        public static bool Hit(CharacterBase c, Vector3 from, float amount, GameObject source, float poise)
+        public static bool Hit(CharacterBase c, Vector3 from, float amount, GameObject source, float poise) { return Hit(c, from, amount, source, poise, false, WarFamily.Ember); }
+
+        /// <summary>The same with the crystal family of the pet: wards and balance answer to it.</summary>
+        public static bool Hit(CharacterBase c, Vector3 from, float amount, GameObject source, float poise, WarFamily family) { return Hit(c, from, amount, source, poise, true, family); }
+
+        private static bool Hit(CharacterBase c, Vector3 from, float amount, GameObject source, float poise, bool hasFamily, WarFamily family)
         {
             if (c == null || c.NeverHarmed || c.Health == null || amount <= 0f || source == null || !BondSystem.IsHostileTarget(c)) return false;
             Vector3 at = c.ChestPosition;
             Vector3 dir = at - from;
             DamageInfo info = DamageInfo.Make(amount, at, dir.sqrMagnitude > 0.01f ? dir : Vector3.up, source, DamageType.Power);
             info.Origin = DamageOrigin.Companion;
+            info.HasFamily = hasFamily;
+            info.Family = family;
             // Bosses take the damage and nothing else: a pet never staggers them.
             info.Poise = ResonanceSystem.IsBossLike(c) ? 0f : poise;
             info.Force = 3f;

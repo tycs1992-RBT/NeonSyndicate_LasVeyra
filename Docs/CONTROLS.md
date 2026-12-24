@@ -26,7 +26,10 @@ button below means this then. Nothing in a fight needs more than two buttons at 
 | Clash with a great blow (elites, captains, bosses) | Hold left mouse until it lands, then press left mouse again and again | Hold RT (R2) until it lands, then press RB (R1) again and again |
 | Swap main and off hand, also in the middle of a chain | R | Tap X (Square) |
 | Special of the off hand | X, or the front mouse side button | LB + RT (L1 + R2) |
-| Pet attack | C (or U) | Y (Triangle) in a fight, or LB + D-pad up |
+| Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
+| Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |
+| Air dash in Glint's Bond Form | Dodge while in the air | The same |
+| Wheel of crystal hearts, when the Bond bar is not full | Hold C | Hold LB + D-pad up |
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
 | Second part of a power (the facets Night Door and Shellbreak) | Press the same power again | The same |
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |

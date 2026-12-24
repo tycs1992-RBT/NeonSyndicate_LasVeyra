@@ -133,6 +133,9 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>Y held on a controller in a fight: with a full bond the pet and he become one.</summary>
+        public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.FormReady && PadFree && BareFight && Pad.HoldStarted(PadButton.North); } }
+
         /// <summary>Y on a controller in a fight ends a dazed enemy at once.</summary>
         public static bool PadFinish { get { return PadFree && BareFight && Pad.Down(PadButton.North); } }
     }

@@ -11,8 +11,8 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class BondSystem
     {
-        /// <summary>A mark waits this long for a busy pet; with the longest leap the hit still lands inside 1.5 s.</summary>
-        private const float MarkWaits = 0.5f;
+        /// <summary>A mark waits this long for the pet. Malik himself comes first (PetBattleRules.HeroFirst), then a busy pet has a moment more.</summary>
+        private const float MarkWaits = PetBattleRules.HeroFirst + 1.6f;
         /// <summary>The same mark on the same enemy again fills the meter only after this time (a beam marks every moment).</summary>
         private const float SameMarkRest = 4f;
 
@@ -37,6 +37,7 @@ namespace NeonSyndicate
         {
             if (c == null || s == ResonanceState.None) return;
             _lastMark = s;
+            NoteHeroMark(c);
             // One power that marks six enemies fills the meter once, and the first (nearest) enemy is the pet's.
             bool sameCast = Time.time - _castAt < 0.25f;
             if (!sameCast)
@@ -73,15 +74,15 @@ namespace NeonSyndicate
         private void FillLink(float add)
         {
             CompanionRecord r = Active;
-            if (r == null || !BondRules.CanCombatAssist(r.Rank)) return;
+            if (r == null || _formOn || !BondRules.CanCombatAssist(r.Rank)) return;
             bool was = PetHeartRules.Full(_linkMeter);
             _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
             if (was || !PetHeartRules.Full(_linkMeter)) return;
             PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.6f, 1f);
             if (_body != null) _body.Glow(1.8f);
             if (_heartLook != null) _heartLook.Flare(1f);
-            Say("The link is full: tap " + AssistKeyName() + " near an enemy to strike together.", 5f, false);
-            MoveBook.Teach("pet.together");
+            Say("The bond is full: hold " + AssistKeyName() + " and you become one, or tap it to strike together.", 6f, false);
+            MoveBook.Teach(MoveBook.Known("pet.form") ? "pet.together" : "pet.form");
         }
 
         private void ClearLink()
@@ -108,12 +109,12 @@ namespace NeonSyndicate
                 _togetherOpen = false;
             }
             if (_markTarget == null) return;
-            if (_markTarget.IsDead || Time.time - _markAt > MarkWaits)
+            if (_markTarget.IsDead || Time.time - _markAt > MarkWaits || ResonanceSystem.StateOf(_markTarget) != _markState)
             {
                 _markTarget = null;
                 return;
             }
-            if (dt <= 0f) return;
+            if (dt <= 0f || _formOn || Time.time - _markAt < PetBattleRules.HeroFirst) return;
             CompanionRecord r = Active;
             LinkBlock block = PetHeartRules.Link(LinkNow(r, pl, _markTarget, _markState));
             if (block == LinkBlock.Busy) return;
@@ -130,7 +131,7 @@ namespace NeonSyndicate
             if (r != null) c.State = r.State;
             if (!c.HasPet || target == null) return c;
             c.PlayerBusy = pl.IsDead || pl.InVehicle || pl.IsRagdolled;
-            c.PetBusy = AssistBusy || _body.Leaping || _riding;
+            c.PetBusy = _riding || ((AssistBusy || _body.Leaping) && _ak != AssistKind.Own);
             c.Sneaking = pl.Crouched;
             c.Carrying = pl.HeldPerson != null || pl.HeldVehicle != null;
             c.PetDistance = (_body.transform.position - pl.transform.position).magnitude;
@@ -165,6 +166,7 @@ namespace NeonSyndicate
         private bool Dive(CompanionRecord r, CharacterBase target, IDamageable boss, Vector3 bossPoint, float pitch)
         {
             Vector3 aim = target != null ? target.ChestPosition : bossPoint;
+            if (_ak == AssistKind.Own) StopOwn();
             BeginAssist(r, AssistKind.Link);
             _stage = 1;
             _linkStruck = false;
@@ -234,7 +236,7 @@ namespace NeonSyndicate
             float own = fused ? dmg : dmg * 1.4f;
             if (target != null)
             {
-                LinkFusion.Hit(target, from, own, pl.gameObject, 24f);
+                LinkFusion.Hit(target, from, own, pl.gameObject, 24f, HeartOf(r));
                 HeartEffect(heart, r, target, dmg * 0.5f, at);
             }
             else DealDamage(_bossTarget, at, own, from, 24f);
@@ -308,7 +310,7 @@ namespace NeonSyndicate
             PetSounds.Play(PetSounds.Clip.Together, at, 1f, 1f);
             Streak(pl.ChestPosition, at, PetHeartRules.Crystal(mine));
             CharacterBase main = _target;
-            if (main != null) LinkFusion.Hit(main, pl.ChestPosition, dmg, pl.gameObject, 40f);
+            if (main != null) LinkFusion.Hit(main, pl.ChestPosition, dmg, pl.gameObject, 40f, HeartOf(r));
             else if (live) DealDamage(_bossTarget, at, dmg, pl.ChestPosition, 40f);
             _heartFoes.Clear();
             _heartFoes.AddRange(LootCombat.FoesAround(at, PetHeartRules.FinisherRadius, pl.gameObject));
@@ -317,7 +319,7 @@ namespace NeonSyndicate
                 CharacterBase c = _heartFoes[i];
                 if (c == null) continue;
                 float far = (c.ChestPosition - at).magnitude;
-                if (c != main && !LinkFusion.Hit(c, at, dmg * PetHeartRules.FinisherShare(far), pl.gameObject, 26f)) continue;
+                if (c != main && !LinkFusion.Hit(c, at, dmg * PetHeartRules.FinisherShare(far), pl.gameObject, 26f, HeartOf(r))) continue;
                 if (c.IsDead || c.NeverHarmed || ResonanceSystem.IsBossLike(c)) continue;
                 ResonanceSystem.Prime(c, PetHeartRules.MarkOf(heart));
                 Creature cr = c as Creature;
@@ -333,6 +335,7 @@ namespace NeonSyndicate
             Pad.Rumble(1f, 0.8f, 0.3f);
             if (Game.Hud != null) Game.Hud.CombatText("Struck together", UIKit.Gold);
             MoveBook.Used("pet.together");
+            BattleHooks.RaisePetTagged(main);
         }
 
         /// <summary>Malik's casting arm while both strike: up fast, held until the blow, then down.</summary>
@@ -388,6 +391,23 @@ namespace NeonSyndicate
             _body.StopLeap();
             FillLink(1f);
             return TryTogether() ? "Both strike." : "No enemy in sight and in reach.";
+        }
+
+        /// <summary>Debug: fills the link meter and melts the pet into the gauntlets.</summary>
+        public string DebugForm()
+        {
+            if (Active == null || _body == null || _body.Hidden) return "No pet is out.";
+            CombatDirector.MarkCombat();
+            FillLink(1f);
+            return TryForm() ? PetBattleRules.FormNames[_formKind] : "Not possible here.";
+        }
+
+        /// <summary>Debug: the tag move, whatever its cooldown says.</summary>
+        public string DebugTag()
+        {
+            if (Active == null || _body == null) return "No pet is out.";
+            _cooldowns.Remove(Active.Uid);
+            return TryTag() ? PetBattleRules.TagName(Active.Archetype) : "No enemy in reach.";
         }
 
         /// <summary>Debug: fills the link meter.</summary>

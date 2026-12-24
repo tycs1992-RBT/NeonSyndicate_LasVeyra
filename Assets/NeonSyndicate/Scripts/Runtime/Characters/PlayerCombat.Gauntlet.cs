@@ -64,7 +64,7 @@ namespace NeonSyndicate
             get
             {
                 CrystalWarSystem war = CrystalWarSystem.Instance;
-                return war != null && war.Book != null ? 1f + 0.04f * Mathf.Max(0, war.Book.CoreLevel - 1) : 1f;
+                return (war != null && war.Book != null ? 1f + 0.04f * Mathf.Max(0, war.Book.CoreLevel - 1) : 1f) * BondSystem.FormWorth;
             }
         }
 

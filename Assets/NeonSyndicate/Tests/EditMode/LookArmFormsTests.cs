@@ -170,7 +170,8 @@ namespace NeonSyndicate.Tests
                     if (p.Life != LookBondRules.Still) alive = true;
                 }
                 Assert.IsTrue(alive, LookBondRules.Names[pet] + " has a piece that lives");
-                Assert.LessOrEqual(near, 9000, LookBondRules.Names[pet] + " triangles near");
+                // Only Malik wears one, and only for 15 seconds. Hob's kiln has a back piece, because the camera sees his back.
+                Assert.LessOrEqual(near, 11500, LookBondRules.Names[pet] + " triangles near");
             }
             Assert.AreEqual(0f, LookBondRules.Ease(0f));
             Assert.AreEqual(1f, LookBondRules.Ease(LookBondRules.GrowSeconds));

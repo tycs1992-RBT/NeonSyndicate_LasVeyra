@@ -71,9 +71,9 @@ namespace NeonSyndicate
         public const float ContractTrustCooldown = 600f;
 
         /// <summary>A downed companion lies down this long, then retreats to rest out of sight.</summary>
-        public const float DownedRetreatSeconds = 4f;
+        public const float DownedRetreatSeconds = 600f;
         /// <summary>Gameplay seconds a downed companion rests before it comes back by itself (care brings it back at once).</summary>
-        public const float RecoverSeconds = 75f;
+        public const float RecoverSeconds = PetBattleRules.GetUpSeconds;
         /// <summary>Health share a companion comes back with after resting it off.</summary>
         public const float RecoverHealth = 0.5f;
         /// <summary>Out of combat a companion mends this share of its health per second after RegenDelay without harm.</summary>

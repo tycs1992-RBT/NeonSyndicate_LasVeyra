@@ -164,7 +164,7 @@ namespace NeonSyndicate
             switch (f)
             {
                 case WarFamily.Ember:
-                    if (!target.IsDead && target.Health != null) target.Health.Burning = Mathf.Max(target.Health.Burning, PetHeartRules.BurnSeconds);
+                    if (!target.IsDead && target.Health != null) target.Health.Burning = Mathf.Max(target.Health.Burning, PetHeartRules.BurnSeconds * PetBattleRules.HeartReach(HeartLevelOf(f)));
                     break;
                 case WarFamily.Storm:
                     Jump(r, target, Mathf.Max(6f, damage * PetHeartRules.JumpShare), at, pl);
@@ -189,11 +189,27 @@ namespace NeonSyndicate
                 if (taken != null) _heartSkip.Add(taken);
             }
             CharacterBase second = LootCombat.NearestFoe(at, PetHeartRules.JumpRadius, pl.gameObject, first, _heartSkip);
-            _heartSkip.Clear();
-            if (second == null || !IsHostileTarget(second) || !LineClear(at, second.ChestPosition)) return;
+            if (second == null || !IsHostileTarget(second) || !LineClear(at, second.ChestPosition))
+            {
+                _heartSkip.Clear();
+                return;
+            }
+            _heartSkip.Add(first);
+            _heartSkip.Add(second);
             Vector3 to = second.ChestPosition;
             Arc(at, to, PetHeartRules.Crystal(WarFamily.Storm));
-            if (LinkFusion.Hit(second, at, damage, pl.gameObject, 12f) && !second.IsDead) ResonanceSystem.Prime(second, ResonanceState.Stormlit);
+            if (LinkFusion.Hit(second, at, damage, pl.gameObject, 12f, WarFamily.Storm) && !second.IsDead) ResonanceSystem.Prime(second, ResonanceState.Stormlit);
+            // A grown Storm heart runs on to one or two more.
+            for (int hop = PetBattleRules.StormHops(HeartLevelOf(WarFamily.Storm)); hop > 1; hop--)
+            {
+                CharacterBase next = LootCombat.NearestFoe(to, PetHeartRules.JumpRadius, pl.gameObject, second, _heartSkip);
+                if (next == null || !IsHostileTarget(next) || !LineClear(to, next.ChestPosition)) break;
+                Arc(to, next.ChestPosition, PetHeartRules.Crystal(WarFamily.Storm));
+                if (LinkFusion.Hit(next, to, damage, pl.gameObject, 12f, WarFamily.Storm) && !next.IsDead) ResonanceSystem.Prime(next, ResonanceState.Stormlit);
+                _heartSkip.Add(next);
+                to = next.ChestPosition;
+            }
+            _heartSkip.Clear();
         }
 
         /// <summary>Drags an enemy a step toward the player, never into him.</summary>
@@ -201,12 +217,14 @@ namespace NeonSyndicate
         {
             if (c.IsRagdolled || c.InVehicle || c.NeverHarmed) return;
             Vector3 to = MathUtil.Flat(pl.transform.position - c.transform.position);
-            float metres = Mathf.Min(PetHeartRules.PullMetres, to.magnitude - 2f);
+            float metres = Mathf.Min(PetHeartRules.PullMetres * PetBattleRules.HeartReach(HeartLevelOf(WarFamily.Void)), to.magnitude - 2f);
             if (metres < 0.2f) return;
             for (int i = 0; i < _drags.Count; i++)
                 if (_drags[i].Who == c) { _drags.RemoveAt(i); break; }
             _drags.Add(new Drag { Who = c, Velocity = to.normalized * (metres / DragSeconds), Left = DragSeconds });
         }
+
+        private static float FrostSeconds { get { return PetHeartRules.SlowSeconds * PetBattleRules.HeartReach(HeartLevelOf(WarFamily.Glass)); } }
 
         /// <summary>Frost: the enemy walks and runs slower for a few seconds.</summary>
         private void Freeze(CharacterBase c)
@@ -214,7 +232,7 @@ namespace NeonSyndicate
             Creature cr = c as Creature;
             if (cr != null)
             {
-                cr.Frost(PetHeartRules.SlowFactor, PetHeartRules.SlowSeconds);
+                cr.Frost(PetHeartRules.SlowFactor, FrostSeconds);
                 return;
             }
             NpcController n = c as NpcController;
@@ -223,11 +241,11 @@ namespace NeonSyndicate
                 if (_frosted[i].Who == n)
                 {
                     Frosted again = _frosted[i];
-                    again.Until = Time.time + PetHeartRules.SlowSeconds;
+                    again.Until = Time.time + FrostSeconds;
                     _frosted[i] = again;
                     return;
                 }
-            Frosted f = new Frosted { Who = n, Until = Time.time + PetHeartRules.SlowSeconds, WalkWas = n.WalkSpeed, RunWas = n.RunSpeed };
+            Frosted f = new Frosted { Who = n, Until = Time.time + FrostSeconds, WalkWas = n.WalkSpeed, RunWas = n.RunSpeed };
             f.Walk = n.WalkSpeed = f.WalkWas * PetHeartRules.SlowFactor;
             f.Run = n.RunSpeed = f.RunWas * PetHeartRules.SlowFactor;
             _frosted.Add(f);
@@ -250,7 +268,7 @@ namespace NeonSyndicate
             if (Game.Fx != null) Game.Fx.GroundDust(feet, 1.2f, 14);
             if (Game.Cam != null) Game.Cam.Shake(0.12f);
             FillLink(PetHeartRules.AssistFill);
-            float dmg = 12f * BondRules.RankPower(r.Rank) * BondRules.TuningPower(r.Tuning);
+            float dmg = OwnWorth(r);
             _heartFoes.Clear();
             _heartFoes.AddRange(LootCombat.FoesAround(at, 3.4f, pl.gameObject));
             CharacterBase aimed = _target;
@@ -269,13 +287,13 @@ namespace NeonSyndicate
             for (int i = 0; i < _heartFoes.Count && struck < 5; i++)
             {
                 CharacterBase c = _heartFoes[i];
-                if (!LinkFusion.Hit(c, at, dmg, pl.gameObject, 14f)) continue;
+                if (!PetBlow(r, c, dmg, 3f, at, 26f, c == aimed, BattleSource.Pet)) continue;
                 struck++;
                 if (c.IsDead) continue;
-                ResonanceSystem.Prime(c, PetHeartRules.MarkOf(f));
                 if (f != WarFamily.Storm || c == aimed || struck == 1) HeartEffect(f, r, c, dmg, c.ChestPosition);
             }
             _heartFoes.Clear();
+            Taunt(r, pl, feet);
         }
 
         // ------------------------------------------------------------------ what goes on after the hit

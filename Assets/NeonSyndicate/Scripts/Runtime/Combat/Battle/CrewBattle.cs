@@ -115,6 +115,17 @@ namespace NeonSyndicate
                 point = h.distance > 0f ? h.point : s.At;
                 normal = h.distance > 0f ? h.normal : -s.Way;
             }
+            PetStandIn pet = s.Owner.Target as PetStandIn;
+            float along;
+            if (pet != null && NpcController.PetInLine(pet, s.At, s.Way, step + 0.2f, s.Radius, out along) && along < near)
+            {
+                near = along;
+                who = pet;
+                wall = false;
+                thing = null;
+                point = s.At + s.Way * along;
+                normal = -s.Way;
+            }
             if (near < float.MaxValue)
             {
                 if (who != null) s.Owner.CrewHurt(who, s.Damage, point, s.Way, s.Best, true, false);

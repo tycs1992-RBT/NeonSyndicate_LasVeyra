@@ -74,6 +74,34 @@ away when the fight starts; about one in three leaves it behind when he falls. S
 - **How long they last** (measured with the test bot, `Builds/LookTools/run3/xchg.cs`): ordinary 3 to 9 seconds, an elite about
   16, a champion about 38 for the bot, which hits more often than a person does.
 
+## 6. The pet is a partner
+
+The pet fights the whole fight beside Malik with the crystal of its heart (`PetBattleRules`, `BondSystem.Fight`).
+
+- **By itself** it leaps or throws a lance every few seconds. Its hits leave its mark, and it sets a mark off that you have left
+  alone for a moment (you always come first). Every enemy who strikes at it goes for a real target: it takes hits, and a
+  handler's beast hunts it first.
+- **Tag move** (one press, also in the middle of a chain, 6 to 14 seconds apart):
+
+| Pet | Tag move | What it does |
+|---|---|---|
+| Glint | Lance dance | Pins an enemy, lifts a light one into the air and juggles it with lances |
+| Hob | Kiln taunt | Everyone near turns to Hob for 5 seconds, he takes 35 percent of it, and you share his armour |
+| Skein | Storm chain | Lightning runs over the marked enemies, and you are pulled to your target |
+| Neon Jackal | Pack run | It bites its way from one enemy to the next |
+| Violet Wyvern | Talon lift | It takes a light enemy up and drops it on the others |
+
+- **Stepping in:** it throws itself in front of a blow that would knock you down, or that would take most of what you have left.
+  Then it rests 40 seconds, down to 22 with an Awakened bond.
+- **A full Bond bar, tapped:** both strike together, as before. **Held:** the **Bond Form** for 15 seconds. The pet melts into the
+  gauntlets, the bar runs down as the clock, and every blow is a quarter stronger.
+  - Glint, Wings of Quartz: a dash through the air (dodge while you jump), slow falling, volleys of lances with your hits.
+  - Hob, Kiln Armour: nothing shakes you, hits do less than half, and every heavy blow erupts.
+  - Skein, Storm Coil: strike at somebody out of reach and you are there; every third hit sends lightning on.
+- **Growing:** each pet earns its own experience in fights (levels 1 to 5: faster and stronger, more lances and bites). Each
+  crystal heart has levels 1 to 5 as well: stronger, wider, longer burning, more hops of lightning. Pause > BONDS shows both.
+- **Falling:** a pet that falls gets up after 20 seconds, or after 2 when you stand beside it. It never ends a fight.
+
 ## Where the code is
 
 | What | Files |
@@ -85,6 +113,7 @@ away when the fight starts; about one in three leaves it behind when he falls. S
 | Marks | `Combat/Battle/GauntletMarks`, `Combat/ResonanceSystem.Battle` |
 | Crystal fighters: rules, wards, bolts, clash | `Combat/Battle/CrewRules`, `CrewWard`, `CrewBattle`, `AI/NpcController.Crystal` |
 | The five answers and their signs | `Characters/PlayerCombat.Answers`, `UI/Hud.Answers` |
+| The pet: rules, own attacks, tag moves, stepping in, Bond Form, levels, loan | `Gameplay/Bonds/PetBattleRules`, `BondSystem.Fight`, `.Tag`, `.StepIn`, `.Form`, `.Growth`, `.Loan`, `Creatures/PetStandIn`, `Core/Look/BondFormParts` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
-| Tests | `GauntletBattleTests`, `CrewRulesTests`, `LookArmTests` |
+| Tests | `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `LookArmTests` |

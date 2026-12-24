@@ -30,7 +30,9 @@ namespace NeonSyndicate
             HeatSense,
             RelayHop,
             Scout,
-            Link
+            Link,
+            Own,
+            Tag
         }
 
         /// <summary>Underheart anchors a guide can reveal: hidden cool routes, side paths and caches.</summary>
@@ -179,6 +181,8 @@ namespace NeonSyndicate
                 Refuse(_rescue != null ? AssistRefusal.Rescue : AssistRefusal.NoCompanion, null, 0f);
                 return;
             }
+            // An order goes before what it was just doing on its own.
+            if (_ak == AssistKind.Own) StopOwn();
             CharacterBase locked = pl.Combat != null ? pl.Combat.LockTarget : null;
             CharacterBase aimed = pl.AimTarget;
             // H8S: the player's current target, in order: the lock, the aim, the aimed boss body, lure or vent, then (when
@@ -232,7 +236,9 @@ namespace NeonSyndicate
                 }
                 NoteCommandH8S(false);
                 BracketTargetH8S(target, boss != null);
-                if(!TrySynergy04N(r,target))StartCombat(r, target, boss, bossPoint);
+                if (TrySynergy04N(r,target)) return;
+                if (target != null) StartTag(r, pl, target);
+                else StartCombat(r, null, boss, bossPoint);
             }
             else
             {
@@ -366,7 +372,9 @@ namespace NeonSyndicate
             switch (_ak)
             {
                 case AssistKind.Synergy04N: TickSynergy04N(r,dt);break;
-                case AssistKind.Link: TickLinkStrike(); break;
+                case AssistKind.Link:
+                case AssistKind.Own: TickLinkStrike(); break;
+                case AssistKind.Tag: TickTag(); break;
                 case AssistKind.Lance:
                 case AssistKind.Snare:
                     TickStrike(r);

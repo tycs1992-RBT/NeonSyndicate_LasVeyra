@@ -455,7 +455,8 @@ namespace NeonSyndicate
             }
             // Health, stamina and energy live in the top-left vitals; the selected power sits under the map.
             float by = y + mh + 6f;
-            if (Game.Abilities != null && Game.Abilities.AnyUnlocked)
+            // With bare hands LB and RT are the special of the off hand, so the pad has no button to name here.
+            if (Game.Abilities != null && Game.Abilities.AnyUnlocked && !(Act.Bare && Pad.Connected && Pad.LastUsed))
             {
                 Spell s = Abilities.Spells[Game.Abilities.Selected];
                 float cd = Game.Abilities.CooldownOf(Game.Abilities.Selected);

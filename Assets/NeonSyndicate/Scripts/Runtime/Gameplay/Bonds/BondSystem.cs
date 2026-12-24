@@ -59,14 +59,14 @@ namespace NeonSyndicate
 
         // ================================================================== roster
 
-        public CompanionRecord Active { get { return BondRoster.Active(_data); } }
+        public CompanionRecord Active { get { return _loan ?? BondRoster.Active(_data); } }
         public IList<CompanionRecord> Roster { get { return _rosterView ?? (_rosterView = _data.Companions.AsReadOnly()); } }
 
         /// <summary>The live body of the active companion (null while resting, fused or not summoned).</summary>
         public Transform ActiveBody { get { return _body != null && !_body.Hidden ? _body.transform : null; } }
 
         public bool Owns(string archetype) { return BondRoster.FindArchetype(_data, archetype) != null; }
-        public CompanionRecord Find(int uid) { return BondRoster.Find(_data, uid); }
+        public CompanionRecord Find(int uid) { return _loan != null && _loan.Uid == uid ? _loan : BondRoster.Find(_data, uid); }
         public CompanionRecord FindArchetype(string archetype) { return BondRoster.FindArchetype(_data, archetype); }
 
         /// <summary>Adds a companion (one per archetype; granting an owned archetype returns the existing record).</summary>
@@ -200,7 +200,11 @@ namespace NeonSyndicate
             HookQuests();
             float dt = Time.deltaTime;
             bool playing = Game.State == GameState.Playing;
-            if (playing && dt > 0f) TickRecords(dt);
+            if (playing && dt > 0f)
+            {
+                TickRecords(dt);
+                TickLoan(dt);
+            }
             RecordTrail();
             ManageBody(dt);
             if (playing) ReadInput();
@@ -248,11 +252,11 @@ namespace NeonSyndicate
                 CompanionRecord r = list[i];
                 if (r == null || !BondIds.Has(r.Archetype)) continue;
                 bool recovered = BondRules.TickTimers(r, dt);
-                if (recovered && r != active) r.State = (int)CompanionState.Resting;
+                if (recovered && r != active && _loan == null) r.State = (int)CompanionState.Resting;
                 if (recovered && r == active)
                 {
-                    _revealT = 0f;
-                    Say(NameOf(r) + " has rested and is back on its feet.", 4f, false);
+                    StandUp(r);
+                    Say(NameOf(r) + " is back on its feet.", 3f, false);
                     Bark(CompanionBarkH8S.Recovered);
                     ReportStatus();
                 }
@@ -305,7 +309,8 @@ namespace NeonSyndicate
                 _body.PlayAction(CreatureAction.Death, 1.4f, 0.3f, 0.6f, null);
                 Underheart04ESounds.Play(UhSfx.CompanionDowned, _body.ChestPosition, 0.9f, 1f);
             }
-            Say(NameOf(r) + " is down. It will rest and recover in " + BondRules.Clock(r.RecoverIn) + ", or at once at a care station.", 5f, true);
+            Say(NameOf(r) + " is down. Stand by it to help it up, or it gets up by itself in " + Mathf.CeilToInt(r.RecoverIn) + " seconds.", 5f, true);
+            MoveBook.Teach("pet.up");
             Bark(CompanionBarkH8S.Downed);
             ReportStatus();
         }
@@ -345,6 +350,12 @@ namespace NeonSyndicate
             if (_body != null && _body.Uid != r.Uid) DespawnBody();
             if (QaTools.Busy || Game.State == GameState.Cutscene)
             {
+                if (_body != null && !_body.Hidden) _body.SetHidden(true);
+                return;
+            }
+            if (_formOn)
+            {
+                // The pet is in his gauntlets now; it comes back beside him when the Bond Form ends.
                 if (_body != null && !_body.Hidden) _body.SetHidden(true);
                 return;
             }
@@ -633,6 +644,9 @@ namespace NeonSyndicate
             _call.Reset();
             ClearBehaviourH8S();
             ClearHearts();
+            _loan = null;
+            _loanIndex = -1;
+            ClearFight();
         }
 
         /// <summary>Keeps the STATUS page row honest: what is bonded and active, or how to get the first companion.</summary>
