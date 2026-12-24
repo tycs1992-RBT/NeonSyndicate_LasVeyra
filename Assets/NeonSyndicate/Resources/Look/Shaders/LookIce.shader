@@ -122,7 +122,7 @@ Shader "NeonSyndicate/Look Ice"
                 // The sun on one facet.
                 float glint = pow(saturate(dot(n, normalize(sun.direction + v))), 180.0) * (1.0 - back);
                 // A lit crystal glows through its whole body; clear ice only in its cracks. Less at night, when the eye is wide open.
-                float shine = lerp(1.0, 0.42, night);
+                float shine = LookEyeDim(0.85);
                 float3 glow = _GlowColor.rgb * (shine * _Glow);
                 col = lerp(col, glow * (0.55 + 0.45 * tone), _Lit * 0.72);
                 col = lerp(col, glow, crack * saturate(0.55 + 0.45 * _Glow) * (1.0 - _Lit * 0.5));

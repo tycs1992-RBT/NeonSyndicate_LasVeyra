@@ -25,7 +25,25 @@ namespace NeonSyndicate
         public const float PopMetres = 25f;
 
         /// <summary>The most loose pieces alive at once, the triangles of one piece, the most stumps and crystals of a stump.</summary>
-        public const int ShardCap = 600, ShardTriangles = 12, StumpCap = 24, StumpCrystals = 5;
+        public const int ShardCap = 600, ShardTriangles = 12, StumpCap = 24, StumpCrystals = 6;
+
+        /// <summary>
+        /// The times of a full break: crystal creeps over the body from the hit, the statue holds one breath, then it
+        /// breaks. A quick body has no hold.
+        /// </summary>
+        public const float TurnSeconds = 0.22f, HoldSeconds = 0.12f;
+
+        /// <summary>A body breaks into this many pieces cut from its own outline; each piece has this many triangles.</summary>
+        public const int PiecesMin = 14, PiecesMax = 24, PieceTriangles = 20;
+
+        /// <summary>The most cut pieces alive at once, and the most triangles and draw calls one full break may cost.</summary>
+        public const int CutCap = 192, FullTriangleBudget = 2500, DrawCallBudget = 4;
+
+        /// <summary>Crystals that stand off a turning body (needles on shoulders and arms for Storm, none for Void).</summary>
+        public const int SproutsMax = 14;
+
+        /// <summary>Void pieces are pulled to the middle of the body within this time, shrink to this share and drop as grit.</summary>
+        public const float InwardSeconds = 0.20f, InwardShrink = 0.3f;
 
         /// <summary>The most crystals on their way to the gauntlet at once.</summary>
         public const int GemCap = 48;
@@ -43,7 +61,7 @@ namespace NeonSyndicate
         public const float VoidShrink = 0.7f, VoidShrinkSeconds = 0.08f;
 
         /// <summary>A stump comes out of the ground, stays, and sinks.</summary>
-        public const float StumpRiseSeconds = 0.22f, StumpSeconds = 20f, StumpSinkSeconds = 1f;
+        public const float StumpRiseSeconds = 0.22f, StumpSeconds = 8f, StumpSinkSeconds = 1f;
 
         /// <summary>A crystal for the gauntlet arcs out, waits, and flies home.</summary>
         public const float GemOutSeconds = 0.35f, GemWaitSeconds = 0.4f, GemHomeSeconds = 0.3f;
@@ -68,18 +86,108 @@ namespace NeonSyndicate
             return size >= 1.4f ? 2 : size >= 1.15f ? 1 : 0;
         }
 
-        /// <summary>How many loose pieces a fall throws: 30, 12 or 6, half of it with calmer effects.</summary>
+        /// <summary>
+        /// How many small loose pieces a fall throws beside the pieces cut from the body: 16 crumbs for a full break
+        /// (the cut pieces carry the show), 12 for a quick one, 6 for a pop, half of it with calmer effects.
+        /// </summary>
         public static int Shards(ShatterTier tier, bool calm)
         {
-            int n = tier == ShatterTier.Pop ? 6 : tier == ShatterTier.Quick ? 12 : 30;
+            int n = tier == ShatterTier.Pop ? 6 : tier == ShatterTier.Quick ? 12 : 16;
             return calm ? n / 2 : n;
         }
 
-        /// <summary>How many crystals the stump has: 3 to 5, more for a bigger body.</summary>
+        /// <summary>
+        /// How many pieces a full break cuts out of the body: 16 for an ordinary fighter, 20 for an elite, 24 for a
+        /// captain, 14 with calmer effects. Glass breaks into fewer, larger panes (14 to 17).
+        /// </summary>
+        public static int Pieces(WarFamily f, float size, bool calm)
+        {
+            int n = calm ? PiecesMin : 16 + 4 * RankOf(size);
+            if (f == WarFamily.Glass) n = PiecesMin + (n - PiecesMin) / 3;
+            return Mathf.Clamp(n, PiecesMin, PiecesMax);
+        }
+
+        /// <summary>How many crystals stand off a turning body of a family.</summary>
+        public static int Sprouts(WarFamily f, bool calm)
+        {
+            int n = f == WarFamily.Storm ? SproutsMax : f == WarFamily.Void ? 0 : f == WarFamily.Ember ? 5 : 4;
+            return calm ? n / 2 : n;
+        }
+
+        /// <summary>
+        /// The most triangles one full break draws beside the body itself: the cut pieces, the crumbs, the crystals
+        /// that stood off the body and the stump.
+        /// </summary>
+        public static int FullTriangles(WarFamily f, float size, bool calm)
+        {
+            return Pieces(f, size, calm) * PieceTriangles + (Shards(ShatterTier.Full, calm) + Sprouts(f, calm) + StumpCrystals + 3) * ShardTriangles;
+        }
+
+        /// <summary>The seconds from the last hit to the break: turn and hold for a full one, a blink for a quick one, none for a pop.</summary>
+        public static float BreakSeconds(ShatterTier tier)
+        {
+            return tier == ShatterTier.Pop ? 0f : tier == ShatterTier.Quick ? QuickStoneSeconds : TurnSeconds + HoldSeconds;
+        }
+
+        /// <summary>How far crystal has crept over the body (0 at the hit, 1 everywhere): fast at first, then slower.</summary>
+        public static float Front(float age)
+        {
+            float t = Mathf.Clamp01(age / TurnSeconds);
+            return 1f - (1f - t) * (1f - t);
+        }
+
+        /// <summary>How many blades the stump has: 3 to 6, more for a bigger body. A Storm bush always has at least 5.</summary>
         public static int StumpCount(float size, float roll)
         {
-            int n = 3 + (int)(Mathf.Clamp01(roll) * 1.999f) + (size >= 1.4f ? 1 : 0);
+            int n = 3 + (int)(Mathf.Clamp01(roll) * 2.999f) + (size >= 1.4f ? 1 : 0);
             return Mathf.Clamp(n, 3, StumpCrystals);
+        }
+
+        /// <summary>The same for a family: Storm grows a bush of five or six needles.</summary>
+        public static int StumpCount(WarFamily f, float size, float roll)
+        {
+            int n = StumpCount(size, roll);
+            return f == WarFamily.Storm ? Mathf.Max(n, StumpCrystals - 1) : n;
+        }
+
+        /// <summary>
+        /// How long blade k of a stump is as a share of the tallest (blade 0 is 1): every blade is shorter than the one
+        /// before, down to about a third, so no two are alike.
+        /// </summary>
+        public static float StumpBlade(int k, int count, float roll)
+        {
+            if (k <= 0) return 1f;
+            float step = 0.62f / Mathf.Max(1, count - 1);
+            return Mathf.Clamp(1f - step * (k - 0.35f + 0.5f * Mathf.Clamp01(roll)), 0.3f, 0.95f);
+        }
+
+        /// <summary>
+        /// The light left in a stump at this age: 1 while it rises, going out evenly until it stands dark when it sinks.
+        /// The shader lets the light leave from the top down.
+        /// </summary>
+        public static float StumpGlow(float age)
+        {
+            return Mathf.Clamp01(1f - (age - StumpRiseSeconds) / (StumpSeconds - StumpRiseSeconds - 0.5f));
+        }
+
+        /// <summary>The light left in a loose Ember piece: it leaves the body glowing and cools to black before it is gone.</summary>
+        public static float Cool(float age, float life)
+        {
+            if (life <= 0.0001f) return 0f;
+            float t = Mathf.Clamp01(age / (life * 0.8f));
+            return (1f - t) * (1f - t);
+        }
+
+        /// <summary>
+        /// Where a Void piece is on its way inward at this age, as the share of the way from its place to the middle
+        /// of the body, and its size. False when it has arrived and drops as grit.
+        /// </summary>
+        public static bool Inward(float age, out float share, out float size)
+        {
+            float t = Mathf.Clamp01(age / InwardSeconds);
+            share = 0.88f * t * t;
+            size = Mathf.Lerp(1f, InwardShrink, t);
+            return age < InwardSeconds;
         }
 
         /// <summary>How tall the tallest crystal of a stump is in metres: 0.3 to 0.5.</summary>
@@ -211,7 +319,7 @@ namespace NeonSyndicate
 
         /// <summary>
         /// How deep a stump is in the ground at this age, as a share of its height: 1 buried, 0 standing. It shoots up,
-        /// stands for twenty seconds and sinks within one.
+        /// stands for eight seconds and sinks within one.
         /// </summary>
         public static float StumpBuried(float age)
         {

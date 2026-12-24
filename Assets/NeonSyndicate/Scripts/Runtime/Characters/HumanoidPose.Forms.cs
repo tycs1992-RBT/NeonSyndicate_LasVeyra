@@ -276,6 +276,57 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>
+        /// The body of an answer (guard, parry, catch, clash), set from outside by whoever shows the answer (BattleFx): the kind
+        /// as (int)AnswerPose, how much of it shows (0 to 1) and which of its two poses (0 to 1). 0 kind or 0 weight: nothing.
+        /// </summary>
+        public int AnswerKind;
+        public float AnswerWeight, AnswerPhase;
+
+        /// <summary>The off hand is open, palm to the enemy, by this share right now (the reach of a Catch); the grip code may read it.</summary>
+        public float AnswerOpenPalm { get { return AnswerKind > 0 ? AnswerPoseRules.OpenPalm((AnswerPose)AnswerKind, AnswerPhase) * Mathf.Clamp01(AnswerWeight) : 0f; } }
+
+        /// <summary>
+        /// Lays the body of an answer over everything else he does. Standing on the ground it takes the whole body, feet
+        /// planted; in the air the legs stay. The loaded arm of a Catch is the off arm alone, so he walks and strikes with it.
+        /// </summary>
+        private void FormAnswer(ref PoseInput p, ref Body b)
+        {
+            if (AnswerKind <= 0 || AnswerKind >= (int)AnswerPose.Count || AnswerWeight <= 0.001f) return;
+            AnswerPose kind = (AnswerPose)AnswerKind;
+            float w = Mathf.Clamp01(AnswerWeight), phase = Mathf.Clamp01(AnswerPhase);
+            FormKey k = FormPoseBook.Answer(kind, phase);
+            float armOnly = AnswerPoseRules.ArmOnly(kind, phase), whole = w * (1f - armOnly);
+            // While he walks (a guard on the move) the legs belong to the gait and the answer only takes the upper body;
+            // a clash and its ends always plant him.
+            bool planted = p.Grounded && (b.Plant >= 0.999f || kind >= AnswerPose.Clash);
+            if (whole > 0.001f)
+            {
+                Body a = FormBody(ref b, ref k, planted, planted ? 1f : 0.6f);
+                a.Urgency = 1f;
+                if (!planted) { a.Plant = b.Plant; a.LL = b.LL; a.LR = b.LR; }
+                float open = AnswerPoseRules.OpenPalm(kind, phase);
+                if (open > 0.01f)
+                {
+                    // Fingers up, palm to the enemy.
+                    a.AL.Blade = Vector3.up;
+                    a.AL.Edge = Vector3.right;
+                    a.AL.HandW = open;
+                }
+                Blend(ref b, ref a, whole);
+            }
+            if (armOnly > 0.001f)
+            {
+                // The off arm alone, on the body as it stands now.
+                float s = _s;
+                Vector3 off = new Vector3(b.Pelvis.x, b.Pelvis.y - _h0 + (k.Drop + 0.02f) * s, b.Pelvis.z);
+                Body a = b;
+                a.AL = IkArm(ref a, -1, new Vector3(k.L.x * s, k.L.y * s, k.L.z * s) + off, k.LPole);
+                a.AL.Wrist = QMath.AX(-12f);
+                Blend(ref b, ref a, w * armOnly);
+            }
+        }
+
         /// <summary>How he stands in a fight with the form of his main hand (the Rest row of the form), by the weight of the stance.</summary>
         private void FormRest(ref PoseInput p, ref Body b, float w)
         {

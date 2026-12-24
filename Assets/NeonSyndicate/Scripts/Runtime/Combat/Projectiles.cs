@@ -400,7 +400,7 @@ namespace NeonSyndicate
         private float _fxTimer;
         private Light _light;
         private AudioSource _loop;
-        private readonly Collider[] _buf = new Collider[48];
+        private readonly Collider[] _buf = new Collider[160];
         private readonly System.Collections.Generic.HashSet<IDamageable> _burned = new System.Collections.Generic.HashSet<IDamageable>();
         private static int _active;
         public static int ActiveCount { get { return _active; } }

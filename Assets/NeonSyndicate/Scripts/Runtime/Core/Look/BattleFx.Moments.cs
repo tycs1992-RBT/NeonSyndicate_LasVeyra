@@ -7,17 +7,19 @@ namespace NeonSyndicate
     /// The three moments of a fight nobody may miss, and the small ones beside them. Catch: the bolt stops in front of the
     /// off hand, winds into it in three turns, and the arm wears a crystal of the caught colour with three shards circling
     /// it until the charge is spent. Slip: a ghost of glass panes stays where he stood, the blow goes through it and breaks
-    /// it. Clash: the picture of its end. Parry: one small check mark of light. Every moment is one painted sheet (one draw
-    /// call) plus at most three pooled crystals, runs on real time and is gone within its seconds.
+    /// it, three more hang along the way of his dodge and the world loses its colour. Clash: the picture of its end, the bar
+    /// that shoots into the loser. Parry: a hard white line on the enemy's weapon, a sharp star, his shards falling. Every
+    /// moment is one painted sheet (one draw call) plus at most three pooled crystals, runs on real time and is gone within
+    /// its seconds. The bodies of the answers are in BattleFx.Moments.Poses.cs, the pane of the guard in BattleFx.Moments.Guard.cs.
     /// </summary>
     public static partial class BattleFx
     {
-        private const int MomentCap = 6, SheetQuads = 320;
+        private const int MomentCap = 6, SheetQuads = 420;
         private const int MomentCatch = 0, MomentSlip = 1, MomentParry = 2, MomentClashEnd = 3, MomentClashArc = 4, MomentClashDemo = 5;
 
         private static readonly MomentBody[] _moments = new MomentBody[MomentCap];
         private static int[] _sheetTris;
-        private static MomentBody _caught;
+        private static MomentBody _caught, _lastParry;
         private static int _debugTurn;
         private static float _clashEndedAt = -9f;
 
@@ -27,9 +29,14 @@ namespace NeonSyndicate
             for (int i = 0; i < MomentCap; i++) _moments[i] = null;
             _sheetTris = null;
             _caught = null;
+            _lastParry = null;
             _debugTurn = 0;
             _clashEndedAt = -9f;
             ResetFlash();
+            ResetAnswerPoses();
+            ResetGuard();
+            ResetGhosts();
+            ResetClashRows();
         }
 
         private static int[] SheetTris
@@ -81,6 +88,12 @@ namespace NeonSyndicate
             m.OnPlayer = player != null && player.Rig != null && player.Rig.HandL == hand;
             if (_caught != null && _caught != m && _caught.Live) _caught.Free();
             _caught = m;
+            // The body: the off arm reaches for the bolt, then holds its load away from him.
+            if (m.OnPlayer)
+            {
+                m.Who = player;
+                PoseBegin(player, AnswerPose.Catch);
+            }
         }
 
         /// <summary>The caught bolt goes into a blow: the crystal on the arm bursts and its shards fly that way.</summary>
@@ -90,37 +103,94 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// Plays one moment at the player for a picture: 0 Catch, 1 Slip, 2 Clash won, 3 Clash lost, 4 Parry, 5 Guard. Each
-        /// call takes the next family, Ember, Storm, Void, Glass.
+        /// Plays one moment at the player for a picture: 0 Catch with hold, 1 Slip, 2 Clash won, 3 Clash lost, 4 Parry,
+        /// 5 Guard. Each call takes the next family, Ember, Storm, Void, Glass. Malik takes the pose of the answer, and so does
+        /// an enemy who stands within four metres in front of him.
         /// </summary>
         public static void DebugMoment(int what)
+        {
+            PlayerController player = Game.Player;
+            DebugMomentOn(player != null ? FoeInFront(player, 4f) : null, what);
+        }
+
+        /// <summary>The same with the enemy named (null: nobody, the answer is shown on Malik alone).</summary>
+        public static void DebugMomentOn(NpcController foe, int what)
         {
             PlayerController player = Game.Player;
             if (player == null || Root == null) return;
             WarFamily f = (WarFamily)(_debugTurn & 3);
             _debugTurn++;
             Vector3 ahead = new Vector3(player.transform.forward.x, 0f, player.transform.forward.z).normalized, chest = player.ChestPosition;
+            Vector3 side = new Vector3(-ahead.z, 0f, ahead.x);
+            Vector3 them = foe != null ? foe.ChestPosition : chest + ahead * 2f;
             Transform arm = player.Rig != null ? player.Rig.ForearmL : null, hand = player.Rig != null ? player.Rig.HandL : null;
             switch (what)
             {
                 case 0:
                     if (hand != null)
                     {
-                        Catch(arm, hand, hand.position + ahead * 4f, f, 3f, 1f);
-                        if (_caught != null) _caught.OnPlayer = false;
+                        Catch(arm, hand, foe != null ? them : hand.position + ahead * 4f, f, 3f, 1f);
+                        if (_caught != null)
+                        {
+                            _caught.OnPlayer = false;
+                            _caught.Who = player;
+                            PoseBegin(player, AnswerPose.Catch);
+                        }
                         ScreenVignette(Tint(f), AnswerFeel.Of(BattleAnswer.Catch, Calm).Vignette, 0.3f);
                     }
                     else Answer(BattleAnswer.Catch, chest + ahead * 0.5f, chest + ahead * 4f, f, 1f);
                     break;
-                case 1: Answer(BattleAnswer.Slip, chest, chest + ahead * 2f, f, 1f); break;
+                case 1:
+                    // He stands still for the picture, so the ghosts are laid out to his left as if he had come from there.
+                    MomentBody ghost = PutMoment(MomentSlip, f, Mine, chest + side * (AnswerFeel.SlipGhostGap * AnswerFeel.SlipGhosts), them - chest, 1f);
+                    if (ghost != null)
+                    {
+                        ghost.OnPlayer = true;
+                        ghost.Lay = -side * AnswerFeel.SlipGhostGap;
+                    }
+                    AnswerFeelRow slip = AnswerFeel.Of(BattleAnswer.Slip, Calm);
+                    ScreenDim(slip.Dim, slip.SlowSeconds + 0.1f);
+                    SlipGrey(slip.SlowSeconds);
+                    break;
                 case 2:
                 case 3:
-                    MomentBody m = PutMoment(MomentClashDemo, Mine, f == Mine ? (WarFamily)(((int)f + 1) & 3) : f, chest + ahead * 0.5f, ahead, 1f);
-                    if (m != null) m.Won = what == 2;
+                    MomentBody m = PutMoment(MomentClashDemo, Mine, foe != null && foe.CrewFamily != Mine ? foe.CrewFamily : f == Mine ? (WarFamily)(((int)f + 1) & 3) : f, chest + ahead * 0.5f, ahead, 1f);
+                    if (m != null)
+                    {
+                        m.Won = what == 2;
+                        m.Who = player;
+                        m.Foe = foe;
+                    }
                     break;
-                case 4: Answer(BattleAnswer.Parry, chest + ahead * 0.5f, chest + ahead * 2f, f, 1f); break;
-                default: Answer(BattleAnswer.Guard, chest + ahead * 0.5f, chest + ahead * 2f, f, 1f); break;
+                case 4:
+                    Answer(BattleAnswer.Parry, chest + ahead * 0.6f, them, f, 1f);
+                    PoseBegin(player, AnswerPose.Parry);
+                    OnAnswered(BattleAnswer.Parry, foe, f);
+                    break;
+                default:
+                    GuardDemo(f, 1.6f, 0.5f);
+                    break;
             }
+        }
+
+        /// <summary>The nearest living fighter in front of the player within reach metres, or null.</summary>
+        private static NpcController FoeInFront(PlayerController player, float reach)
+        {
+            NpcController best = null;
+            float bestD = reach * reach;
+            Vector3 at = player.transform.position, ahead = player.transform.forward;
+            for (int i = 0; i < NpcController.All.Count; i++)
+            {
+                NpcController n = NpcController.All[i];
+                if (n == null || n.IsDead) continue;
+                Vector3 to = n.transform.position - at;
+                to.y = 0f;
+                float d = to.sqrMagnitude;
+                if (d >= bestD || d < 0.04f || Vector3.Dot(to.normalized, ahead) < 0.3f) continue;
+                best = n;
+                bestD = d;
+            }
+            return best;
         }
 
         // ------------------------------------------------------------------ the pool
@@ -152,11 +222,15 @@ namespace NeonSyndicate
         {
             if (GameTime.Paused) return;
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            HookAnswered();
             for (int i = 0; i < MomentCap; i++)
             {
                 MomentBody m = _moments[i];
                 if (m != null && m.Live) m.Step(dt);
             }
+            StepGuard(dt);
+            StepSlipGrey();
+            StepPoses(dt);
         }
 
         // ------------------------------------------------------------------ the crystals of the loaded arm
@@ -184,19 +258,23 @@ namespace NeonSyndicate
             });
         }
 
-        /// <summary>One to three shards on a circle of radius one around the y axis, a third of a turn apart, tips towards the hand.</summary>
+        /// <summary>
+        /// One to three shards on a circle of radius one around the y axis, a third of a turn apart, tips towards the hand.
+        /// The circle is drawn at AnswerFeel.CatchOrbit metres, so a shard is CatchShardLong long there.
+        /// </summary>
         private static Mesh OrbitMesh(WarFamily f, int shards)
         {
             shards = Mathf.Clamp(shards, 1, AnswerFeel.CatchShards);
-            return Kept("orbit " + f + shards, () =>
+            return Kept("orbit2 " + f + shards, () =>
             {
                 List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
                 List<int> t = new List<int>();
-                float thick = f == WarFamily.Ember ? 0.16f : f == WarFamily.Storm ? 0.11f : f == WarFamily.Void ? 0.22f : 0.14f;
+                float thick = f == WarFamily.Ember ? 0.26f : f == WarFamily.Storm ? 0.18f : f == WarFamily.Void ? 0.32f : 0.22f;
+                float tall = AnswerFeel.CatchShardLong / AnswerFeel.CatchOrbit;
                 for (int k = 0; k < shards; k++)
                 {
                     float a = k * Mathf.PI * 2f / AnswerFeel.CatchShards;
-                    LookGear.Shard(p, n, t, new Vector3(Mathf.Cos(a), 0.42f, Mathf.Sin(a)), Vector3.down, thick, 0.84f, a);
+                    LookGear.Shard(p, n, t, new Vector3(Mathf.Cos(a), tall * 0.5f, Mathf.Sin(a)), Vector3.down, thick, tall, a);
                 }
                 return Bake(p, n, t);
             });
@@ -265,12 +343,35 @@ namespace NeonSyndicate
 
             public void Hide() { Render.enabled = false; }
 
-            /// <summary>A colour for a corner. bright 1 glows fully, alpha is how much it covers what lies behind.</summary>
+            /// <summary>
+            /// The brightest a painted colour may be, the brightness of pure white, and the most a colour's weakest channel
+            /// may keep, all before the paint's strength of 2.2: a colour 0.8 by day and still a colour when the night eye
+            /// multiplies it by 1.45, white 1.1.
+            /// </summary>
+            private const float InkTop = 0.36f, InkWhite = 0.5f, InkFloor = 0.1f;
+
+            /// <summary>
+            /// A colour for a corner. bright 1 is as bright as paint may be, alpha is how much it covers what lies behind.
+            /// Every colour is brought to full saturation and kept under white (after the strength of the paint no channel is
+            /// over 1 and the weakest is under 0.12), or at night, when the eye of the picture opens, it burns out to white.
+            /// Pure white stays white: use it only for cores thinner than 3 cm.
+            /// </summary>
             public Color32 Ink(Color c, float bright, float alpha)
             {
-                float k = Mathf.Max(0f, bright) * _light;
+                float k = Mathf.Clamp01(bright) * _light;
                 if (_plain) return new Color(c.r, c.g, c.b, Mathf.Clamp01(alpha * Mathf.Min(1f, k)));
-                return new Color(Mathf.Clamp01(c.r * k), Mathf.Clamp01(c.g * k), Mathf.Clamp01(c.b * k), Mathf.Clamp01(alpha));
+                float max = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+                if (max <= 0.0001f) return new Color(0f, 0f, 0f, Mathf.Clamp01(alpha));
+                float r = c.r / max, g = c.g / max, b = c.b / max, min = Mathf.Min(r, Mathf.Min(g, b));
+                if (min > InkFloor && min < 0.98f)
+                {
+                    float s = (1f - InkFloor) / (1f - min);
+                    r = InkFloor + (r - min) * s;
+                    g = InkFloor + (g - min) * s;
+                    b = InkFloor + (b - min) * s;
+                }
+                k *= min >= 0.98f ? InkWhite : InkTop;
+                return new Color(r * k, g * k, b * k, Mathf.Clamp01(alpha));
             }
 
             /// <summary>Black that covers: the heart of everything Void.</summary>
@@ -324,7 +425,9 @@ namespace NeonSyndicate
                     Glow(a - s * wa * 0.7f, b - s * wb * 0.7f, wa * 0.42f, wb * 0.42f, violet, BattleFx.Tint(f), bright, alphaA, alphaB);
                     return;
                 }
-                Glow(a, b, wa, wb, BattleFx.Hot(f), BattleFx.Tint(f), bright, alphaA, alphaB);
+                // A dark body under the light, and a heart that keeps its colour: by day a bare hot bar is only cream.
+                Line(a, b, wa * 0.6f, wb * 0.6f, Dark(0.5f * alphaA), Dark(0.5f * alphaB));
+                Glow(a, b, wa, wb, Color.Lerp(BattleFx.Tint(f), BattleFx.Hot(f), 0.35f), BattleFx.Tint(f), bright, alphaA, alphaB);
             }
 
             /// <summary>A flat crystal: a kite from its tail at a point to its tip, widest a third of the way.</summary>
@@ -346,6 +449,35 @@ namespace NeonSyndicate
                     return;
                 }
                 Kite(at, dir, length, width, Ink(BattleFx.Tint(f), bright * 0.9f, alpha * 0.85f), Ink(BattleFx.Hot(f), bright, alpha));
+            }
+
+            /// <summary>A hard line with a dark body under it, so it reads against a bright sky as well as at night.</summary>
+            public void Hard(Vector3 a, Vector3 b, float w, Color c, float bright, float alpha)
+            {
+                Color32 under = Dark(0.8f * alpha), ink = Ink(c, bright, alpha);
+                Line(a, b, w * 2.4f, w * 2.4f, under, under);
+                Line(a, b, w, w, ink, ink);
+            }
+
+            /// <summary>A flat crystal with a dark body under it: a splinter that reads by day too.</summary>
+            public void Splinter(WarFamily f, Vector3 at, Vector3 dir, float length, float width, float bright, float alpha)
+            {
+                if (f != WarFamily.Void)
+                {
+                    Color32 under = Dark(0.75f * alpha);
+                    Kite(at - dir * (length * 0.08f), dir, length * 1.16f, width * 1.9f, under, under);
+                }
+                Crystal(f, at, dir, length, width, bright, alpha);
+            }
+
+            /// <summary>A band that lies flat on the ground (it does not turn to the camera).</summary>
+            public void Flat(Vector3 a, Vector3 b, float wa, float wb, Color32 ca, Color32 cb)
+            {
+                Vector3 s = new Vector3(b.z - a.z, 0f, a.x - b.x);
+                float m = s.magnitude;
+                if (m < 1e-6f) return;
+                s /= m;
+                Quad(a - s * wa, a + s * wa, b + s * wb, b - s * wb, ca, ca, cb, cb);
             }
 
             /// <summary>Part of a circle that faces the camera, from angle a0 to a1 in radians (0 is the camera's right, a quarter turn its up).</summary>
@@ -377,29 +509,24 @@ namespace NeonSyndicate
             public WarFamily Family, Other;
             public float Age, Life, Size, Hold;
             public Vector3 At, Back;
+            /// <summary>Catch: the forearm and the hand that drink. Parry: the forearm and the hand of the enemy's weapon arm.</summary>
             public Transform Arm, Hand;
+            /// <summary>The end of a clash: the winner's fist and the loser's chest.</summary>
+            public Vector3 From, To;
+            /// <summary>Slip: the step from one ghost to the next when they are laid out for a picture (zero: they follow his dodge).</summary>
+            public Vector3 Lay;
+            /// <summary>Whose body takes the pose of this moment, and the enemy of a clash shown for a picture.</summary>
+            public CharacterBase Who, Foe;
 
             private readonly MomentSheet _sheet;
             private readonly MeshRenderer _a, _b, _c;
             private readonly MeshFilter _am, _bm, _cm;
             private float _spentAt, _spin, _press;
-            private int _mark, _orbit;
-            private Vector3 _toward;
+            private int _mark, _orbit, _frames, _ghosts;
+            private Vector3 _toward, _w0, _w1;
+            private readonly Vector3[] _ghostAt = new Vector3[AnswerFeel.SlipGhosts];
+            private readonly float[] _ghostBorn = new float[AnswerFeel.SlipGhosts];
             private ClashLook _demo;
-
-            // The ghost of the Slip: eight panes of a standing figure. x in metres from its middle, y as a share of its height.
-            private static readonly float[] GhostX =
-            {
-                -0.12f, 0.12f, 0.16f, -0.14f,   -0.34f, 0.00f, -0.04f, -0.30f,   0.00f, 0.36f, 0.30f, -0.04f,   -0.30f, 0.30f, 0.24f, -0.26f,
-                -0.26f, -0.02f, -0.10f, -0.30f,   -0.02f, 0.24f, 0.32f, 0.08f,   -0.34f, -0.30f, -0.44f, -0.50f,   0.36f, 0.52f, 0.46f, 0.30f
-            };
-            private static readonly float[] GhostY =
-            {
-                1.00f, 1.00f, 0.84f, 0.86f,   0.84f, 0.86f, 0.50f, 0.54f,   0.86f, 0.83f, 0.52f, 0.50f,   0.54f, 0.52f, 0.36f, 0.38f,
-                0.38f, 0.37f, 0.00f, 0.00f,   0.37f, 0.36f, 0.00f, 0.00f,   0.84f, 0.54f, 0.42f, 0.70f,   0.83f, 0.68f, 0.40f, 0.52f
-            };
-            private const int GhostPanes = 8;
-            private const float GhostTall = 1.85f, GhostChest = 0.66f;
 
             /// <summary>Seconds this moment still has; the loaded arm counts as long.</summary>
             public float Left { get { return Life - Age; } }
@@ -444,10 +571,21 @@ namespace NeonSyndicate
                 _orbit = 0;
                 _demo = null;
                 _toward = -Back;
+                From = at;
+                To = at + Back;
+                Lay = Vector3.zero;
+                Who = null;
+                Foe = null;
+                _frames = 0;
+                _w0 = at;
+                _w1 = at + Back;
+                _ghosts = 1;
+                _ghostAt[0] = at;
+                _ghostBorn[0] = 0f;
                 switch (kind)
                 {
                     case MomentCatch: Life = 99f; break;
-                    case MomentSlip: Life = AnswerFeel.SlipGone + 0.04f; break;
+                    case MomentSlip: Life = AnswerFeel.SlipGone + 0.55f; break;
                     case MomentParry: Life = AnswerFeel.Of(BattleAnswer.Parry, false).Seconds; break;
                     case MomentClashEnd: Life = AnswerFeel.ClashEndSeconds; break;
                     case MomentClashArc: Life = 0.3f; break;
@@ -461,6 +599,10 @@ namespace NeonSyndicate
                 Live = false;
                 if (_demo != null) _demo.End(Won);
                 _demo = null;
+                if (Kind == MomentCatch && Who != null) PoseRelease(Who, AnswerPose.Catch);
+                if (Kind == MomentSlip && OnPlayer) GhostsHide();
+                Who = null;
+                Foe = null;
                 Arm = null;
                 Hand = null;
                 if (_caught == this) _caught = null;
@@ -564,26 +706,41 @@ namespace NeonSyndicate
                 }
                 else if (t < AnswerFeel.CatchDrunk)
                 {
-                    // Three turns into the hand: the whole way shows faintly, a bright band runs along it, the bolt rides its head.
+                    // Two turns into the hand, narrowing: the whole way shows faintly, a bright band runs along it, the bolt
+                    // rides its head. The half of each turn that is nearer to the camera is wide and bright, the far half thin
+                    // and dim, so it reads as a spiral in depth and not as a wave.
                     float u = (t - AnswerFeel.CatchStop) / (AnswerFeel.CatchDrunk - AnswerFeel.CatchStop), head = u * 1.2f, tail = head - 0.5f;
                     Vector3 start = palm + Back * (AnswerFeel.CatchGap + 0.9f * Size), was = Spiral(start, palm, side, up, 0f);
-                    float wasLit = 0f;
                     const int steps = 42;
-                    for (int i = 1; i <= steps; i++)
+                    // Painted twice along the way: first the halves of the turns that lie behind the line into the palm,
+                    // then the halves before it, so the near side crosses over the far side as a real spiral does.
+                    for (int pass = 0; pass < 2; pass++)
                     {
-                        float q = i / (float)steps, lit = q <= head && q >= tail ? (q - tail) / 0.5f : 0f;
-                        Vector3 p = Spiral(start, palm, side, up, q);
-                        float a0 = q <= head ? 0.22f + 0.78f * wasLit : 0.12f, a1 = q <= head ? 0.22f + 0.78f * lit : 0.12f;
-                        _sheet.Bar(f, was, p, Mathf.Lerp(0.035f, 0.13f, wasLit) * Size, Mathf.Lerp(0.035f, 0.13f, lit) * Size, 1f, a0, a1);
-                        was = p;
-                        wasLit = lit;
+                        float wasLit = 0f, wasThick = 1f, wasSeen = 1f, wasDepth = 0.5f;
+                        was = Spiral(start, palm, side, up, 0f);
+                        for (int i = 1; i <= steps; i++)
+                        {
+                            float q = i / (float)steps, lit = q <= head && q >= tail ? (q - tail) / 0.5f : 0f;
+                            Vector3 p = Spiral(start, palm, side, up, q);
+                            float a0 = q <= head ? 0.55f + 0.45f * wasLit : 0.4f, a1 = q <= head ? 0.55f + 0.45f * lit : 0.4f;
+                            Vector3 off = p - Vector3.Lerp(start, palm, q);
+                            float near = off.sqrMagnitude > 1e-8f ? Vector3.Dot(off.normalized, (_sheet.Eye - p).normalized) : 0f;
+                            float depth = 0.5f + 0.5f * near, thick = Mathf.Lerp(0.3f, 1.3f, depth) * Mathf.Lerp(1f, 0.5f, q), seen = Mathf.Lerp(0.3f, 1f, depth);
+                            if ((wasDepth + depth >= 1f) == (pass == 1))
+                                _sheet.Bar(f, was, p, Mathf.Lerp(0.04f, 0.1f, wasLit) * wasThick * Size, Mathf.Lerp(0.04f, 0.1f, lit) * thick * Size, 1f, a0 * wasSeen, a1 * seen);
+                            was = p;
+                            wasLit = lit;
+                            wasThick = thick;
+                            wasSeen = seen;
+                            wasDepth = depth;
+                        }
                     }
                     if (head < 1f)
                     {
                         Vector3 at = Spiral(start, palm, side, up, head), next = Spiral(start, palm, side, up, Mathf.Min(1f, head + 0.02f));
                         Vector3 way = next - at;
                         if (way.sqrMagnitude < 1e-8f) way = -Back;
-                        Place(_a, _am, BoltMesh(f), stone, at, Quaternion.LookRotation(way), Vector3.one * (Mathf.Lerp(1.1f, 0.3f, u) * Size));
+                        Place(_a, _am, BoltMesh(f), stone, at, Quaternion.LookRotation(way), new Vector3(Mathf.Lerp(1f, 0.18f, u), Mathf.Lerp(1f, 0.18f, u), Mathf.Lerp(1.1f, 1.9f, u)) * Size);
                     }
                     else _a.enabled = false;
                 }
@@ -598,7 +755,10 @@ namespace NeonSyndicate
                 {
                     Glint(palm, f, 3f, 5f, 0.2f);
                     Motes(f, palm, -fore, 3f, 0.9f, 0.05f * Size, 0.35f, Calm ? 3 : 8);
+                    // The reach is over: the arm is loaded and he holds it clear of his body.
+                    if (Who != null) PoseTurn(Who, AnswerPose.Catch, 1f, 0.22f, 0f);
                 }
+                else if (Who != null && t > AnswerFeel.CatchSettled && _spentAt < 0f) PoseHold(Who, AnswerPose.Catch, 1f);
 
                 if (t >= AnswerFeel.CatchDrunk && !arm)
                 {
@@ -633,7 +793,7 @@ namespace NeonSyndicate
                     Place(_b, _bm, SheathMesh(f), Lit(f), Arm.position, Arm.rotation, new Vector3(wide, len * 1.08f, wide));
                     int shards = AnswerFeel.ShardsLeft(Mathf.Max(left, 0.01f));
                     _spin = Mathf.Repeat(_spin + dt * 320f, 360f);
-                    float ring = len * 1.5f * Size * Mathf.Min(1f, grown);
+                    float ring = AnswerFeel.CatchOrbit * Size * Mathf.Min(1f, grown);
                     Place(_c, _cm, OrbitMesh(f, shards), Lit(f), Arm.position + fore * (len * 0.55f), Arm.rotation * Quaternion.AngleAxis(_spin, Vector3.up), Vector3.one * Mathf.Max(0.001f, ring));
                     if (shards < _orbit) Shards(f, Arm.position + fore * (len * 0.55f), Vector3.up, 2.5f, 1f, 0.07f * Size, 0.4f, 2);
                     _orbit = shards;
@@ -680,7 +840,10 @@ namespace NeonSyndicate
                         for (int k = 0; k < 3; k++)
                         {
                             Vector3 off = (_sheet.Up * (k - 1) * 0.12f + _sheet.Right * (Hash(k, 3) - 0.5f) * 0.1f) * Size;
-                            _sheet.Bar(f, Hand.position + off + _toward * (1.6f * gone), Hand.position + off + _toward * (0.3f + 2.2f * gone), 0.05f * Size, 0.012f, 1f, 1f - gone, 1f - gone);
+                            Vector3 head = Hand.position + off + _toward * (0.3f + 2.2f * gone);
+                            _sheet.Bar(f, Hand.position + off + _toward * (1.6f * gone), head, 0.05f * Size, 0.012f, 1f, 1f - gone, 1f - gone);
+                            // The three shards themselves fly with the blow.
+                            _sheet.Splinter(f, head, _toward, AnswerFeel.CatchShardLong * 1.6f * Size, 0.06f * Size, 1f, 1f - gone * gone);
                         }
                 }
                 _sheet.End();
@@ -688,155 +851,196 @@ namespace NeonSyndicate
 
             // ---------------------------------------------------------------- the Slip
 
+            /// <summary>
+            /// The Slip: up to four ghosts of his own body stay where he was, each frozen in the pose of its moment, 0.7 m
+            /// apart along his way, an edge of light in the colour of his crystal around a body that is all but clear, gone
+            /// in half a second (BattleFx.Moments.Ghost.cs). The blow goes through the first of them.
+            /// </summary>
             private void StepSlip()
             {
-                float t = Age, apart = AnswerFeel.GhostApart(t), tall = GhostTall * Size;
-                WarFamily glass = WarFamily.Glass;
+                float t = Age;
+                PlayerController player = OnPlayer ? Game.Player : null;
+                bool laid = Lay.sqrMagnitude > 1e-6f;
+                if (player != null)
+                {
+                    if (_frames == 0)
+                    {
+                        GhostTake(player, 0, laid ? At - player.ChestPosition : Vector3.zero, Other);
+                        _ghostAt[0] = player.transform.position;
+                        _ghostBorn[0] = t;
+                        _ghosts = 1;
+                    }
+                    else if (_ghosts < AnswerFeel.SlipGhosts)
+                    {
+                        bool next;
+                        if (laid) next = t >= _ghosts * 0.05f;
+                        else
+                        {
+                            Vector3 gone = player.transform.position - _ghostAt[_ghosts - 1];
+                            gone.y = 0f;
+                            next = t < 0.6f && gone.sqrMagnitude >= AnswerFeel.SlipGhostGap * AnswerFeel.SlipGhostGap;
+                        }
+                        if (next)
+                        {
+                            GhostTake(player, _ghosts, laid ? At + Lay * _ghosts - player.ChestPosition : Vector3.zero, Other);
+                            _ghostAt[_ghosts] = player.transform.position;
+                            _ghostBorn[_ghosts] = t;
+                            _ghosts++;
+                        }
+                    }
+                    for (int g = 0; g < _ghosts; g++) GhostFade(g, 1f - (t - _ghostBorn[g]) / AnswerFeel.SlipGhostFade);
+                }
+                _frames++;
                 _sheet.Begin(At);
-                // The panes stand upright and face the camera; the blow comes from where the attacker stood.
                 Vector3 right = new Vector3(_sheet.Right.x, 0f, _sheet.Right.z);
                 if (right.sqrMagnitude < 1e-4f) right = Vector3.right;
                 right.Normalize();
-                Vector3 feet = At - Vector3.up * (tall * GhostChest), blow = -Back;
-                float bx = Vector3.Dot(blow, right), by = blow.y * 0.5f, bm = Mathf.Sqrt(bx * bx + by * by);
-                if (bm < 0.15f) { bx = 1f; by = 0f; } else { bx /= bm; by /= bm; }
-                Color pale = BattleFx.Tint(glass);
-                float fade = (1f - apart) * (1f - apart);
-                // Whole, it shimmers in; broken, the pieces drift the way of the blow, tip and sink.
-                float whole = t < AnswerFeel.SlipBreak ? Mathf.Clamp01(t / 0.03f) : 1f;
-                for (int i = 0; i < GhostPanes; i++)
-                {
-                    int o = i * 4;
-                    float cx = (GhostX[o] + GhostX[o + 1] + GhostX[o + 2] + GhostX[o + 3]) * 0.25f, cy = (GhostY[o] + GhostY[o + 1] + GhostY[o + 2] + GhostY[o + 3]) * 0.25f;
-                    float drift = apart * (0.5f + 0.9f * Hash(i, 1)), spin = apart * (Hash(i, 2) - 0.5f) * 2.6f, shrink = 0.94f - 0.3f * apart;
-                    float ox = bx * drift * 0.9f + (cx * 1.2f) * apart * 0.6f, oy = (by * drift * 0.9f + (cy - 0.5f) * apart * 0.3f - 0.55f * apart * apart) / tall;
-                    float cs = Mathf.Cos(spin), sn = Mathf.Sin(spin);
-                    Vector3 p0 = Vector3.zero, p1 = Vector3.zero, p2 = Vector3.zero, p3 = Vector3.zero;
-                    for (int k = 0; k < 4; k++)
-                    {
-                        float dx = (GhostX[o + k] - cx) * shrink, dy = (GhostY[o + k] - cy) * tall * shrink;
-                        float rx = dx * cs - dy * sn, ry = dx * sn + dy * cs;
-                        Vector3 p = feet + right * ((cx + ox + rx) * Size) + Vector3.up * ((cy + oy) * tall + ry);
-                        if (k == 0) p0 = p; else if (k == 1) p1 = p; else if (k == 2) p2 = p; else p3 = p;
-                    }
-                    Color32 fill = _sheet.Ink(pale, 0.75f, 0.34f * fade * whole), lit = _sheet.Ink(Color.white, 0.9f, 0.5f * fade * whole);
-                    _sheet.Quad(p0, p1, p2, p3, lit, fill, fill, fill);
-                    Color32 edge = _sheet.Ink(Color.white, 1f, 0.95f * fade * whole);
-                    float w = 0.011f * Size;
-                    _sheet.Line(p0, p1, w, w, edge, edge);
-                    _sheet.Line(p1, p2, w, w, edge, edge);
-                    _sheet.Line(p2, p3, w, w, edge, edge);
-                    _sheet.Line(p3, p0, w, w, edge, edge);
-                }
-                // The blow goes through the ghost: three streaks in the colour of the attack, right at the break.
+                Vector3 blow = -Back;
+                // The blow goes through the first ghost: three streaks in the colour of the attack, right at the break.
                 float through = (t - (AnswerFeel.SlipBreak - 0.04f)) / 0.2f;
                 if (through > 0f && through < 1f)
                     for (int k = 0; k < 3; k++)
                     {
                         Vector3 o = At + Vector3.up * ((k - 1) * 0.28f * Size) + right * ((Hash(k, 5) - 0.5f) * 0.2f);
                         float a = Mathf.Sin(Mathf.PI * through);
-                        _sheet.Bar(Family, o + Back * (1.5f - 3f * through), o + Back * (-0.1f - 3f * through), 0.012f, 0.055f * Size, 1f, 0f, a);
+                        _sheet.Bar(Family, o + Back * (1.5f - 3f * through), o + Back * (-0.1f - 3f * through), 0.012f, 0.05f * Size, 1f, 0f, a);
                     }
-                // He himself stands in a thin white edge while time is slow, and so does nobody else.
-                PlayerController player = OnPlayer ? Game.Player : null;
-                if (player != null && t >= AnswerFeel.SlipBreak * 0.5f)
-                {
-                    Vector3 chest = player.ChestPosition, ground = chest - Vector3.up * (tall * GhostChest);
-                    Color32 rim = _sheet.Ink(Color.white, 1f, 0.75f * fade);
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        Vector3 was = ground + right * (s * 0.34f * Size);
-                        for (int i = 1; i <= 8; i++)
-                        {
-                            float u = i / 8f;
-                            Vector3 p = ground + right * (s * (0.34f + 0.13f * Mathf.Sin(Mathf.PI * u)) * Size) + Vector3.up * (tall * u);
-                            _sheet.Line(was, p, 0.012f * Size, 0.012f * Size, rim, rim);
-                            was = p;
-                        }
-                    }
-                }
                 if (Passed(1, AnswerFeel.SlipBreak))
                 {
-                    Shards(glass, At, blow + Vector3.up * 0.2f, 4f, 0.9f, 0.09f * Size, 0.6f, 8);
-                    Motes(glass, At, blow, 2.5f, 0.8f, 0.04f * Size, 0.4f, Calm ? 3 : 8);
-                    Glint(At, glass, 2.5f, 5f, 0.12f);
+                    Shards(Other, At, blow + Vector3.up * 0.2f, 4f, 0.9f, 0.09f * Size, 0.6f, 8);
+                    Motes(Other, At, blow, 2.5f, 0.8f, 0.04f * Size, 0.4f, Calm ? 3 : 8);
+                    Glint(At, Other, 2.5f, 5f, 0.12f);
                 }
                 _sheet.End();
             }
 
             // ---------------------------------------------------------------- the Parry
 
+            /// <summary>
+            /// Short, hard, sharp: one white line along the enemy's weapon for two frames, a thin four pointed star in the
+            /// colour of his crystal with a white heart, and then his shards fall off the weapon.
+            /// </summary>
             private void StepParry()
             {
-                float u = Age / Life, left = 1f - u, eased = 1f - left * left;
+                float t = Age;
+                _frames++;
                 _sheet.Begin(At);
-                // A check mark of light: the blow comes in, and leaves bent upward and aside. Small on purpose.
-                Vector3 aside = (Back * 0.25f + _sheet.Up * 0.9f + _sheet.Right * 0.4f).normalized;
-                _sheet.Bar(Family, At + Back * (0.4f * Size), At, 0.012f, 0.045f * Size, 1f, 0f, left);
-                _sheet.Glow(At, At + aside * (0.5f * Size * eased), 0.05f * Size, 0.006f, Color.white, BattleFx.Hot(Family), 1f, left, left);
-                for (int k = 0; k < 4; k++)
+                // Where his weapon is: it rides his forearm. Without him the line lies where the blow came from.
+                if (_frames <= 3 || t < AnswerFeel.ParryLine)
                 {
-                    float a = k * 1.5708f + 0.785f;
-                    Vector3 d = _sheet.Right * Mathf.Cos(a) + _sheet.Up * Mathf.Sin(a);
-                    _sheet.Kite(At, d, 0.2f * Size * (0.5f + 0.5f * eased), 0.05f * Size, _sheet.Ink(Color.white, 1f, left), _sheet.Ink(BattleFx.Hot(Family), 1f, left));
+                    Vector3 fore = Arm != null && Hand != null ? Hand.position - Arm.position : Vector3.zero;
+                    if (fore.sqrMagnitude > 1e-6f)
+                    {
+                        _w0 = Hand.position;
+                        _w1 = _w0 + fore.normalized * (0.85f * Size);
+                    }
+                    else
+                    {
+                        _w0 = At + Back * (0.08f * Size);
+                        _w1 = At + Back * (0.93f * Size);
+                    }
                 }
-                for (int k = 0; k < 3; k++)
+                if (_frames <= 2 || t < AnswerFeel.ParryLine) _sheet.Hard(_w0, _w1, 0.013f * Size, Color.white, 1f, 1f);
+                float su = t / AnswerFeel.ParryStarSeconds;
+                if (su < 1f)
                 {
-                    float a = k * 2.094f + 0.3f;
-                    Vector3 d = _sheet.Right * Mathf.Cos(a) + _sheet.Up * Mathf.Sin(a);
-                    _sheet.Crystal(Other, At + d * (0.1f * Size + 0.16f * Size * eased), d, 0.12f * Size, 0.04f * Size, 1f, left);
+                    float grow = 0.55f + 0.45f * (1f - (1f - su) * (1f - su)), a = 1f - su * su, reach = AnswerFeel.ParryStar * Size * grow;
+                    Color tint = BattleFx.Tint(Family), hot = BattleFx.Hot(Family);
+                    Color32 body = Family == WarFamily.Void ? _sheet.Dark(a) : _sheet.Ink(tint, 0.9f, a), dark = _sheet.Dark(0.7f * a);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float ang = k * 1.5708f + 0.785f;
+                        Vector3 d = _sheet.Right * Mathf.Cos(ang) + _sheet.Up * Mathf.Sin(ang);
+                        _sheet.Kite(At - d * 0.03f, d, reach * 1.1f, 0.17f * Size, dark, dark);
+                        _sheet.Kite(At - d * 0.02f, d, reach * 1.04f, 0.12f * Size, body, body);
+                        _sheet.Kite(At, d, reach * 0.9f, 0.028f * Size, _sheet.Ink(Color.white, 1f, a), _sheet.Ink(hot, 1f, a));
+                    }
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float ang = k * 1.5708f;
+                        Vector3 d = _sheet.Right * Mathf.Cos(ang) + _sheet.Up * Mathf.Sin(ang);
+                        _sheet.Kite(At, d, reach * 0.42f, 0.07f * Size, body, body);
+                    }
                 }
+                float fu = (t - AnswerFeel.ParryLine) / AnswerFeel.ParryFall;
+                if (fu > 0f && fu < 1f)
+                {
+                    float fell = fu * AnswerFeel.ParryFall;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        Vector3 o = Vector3.Lerp(_w0, _w1, (k + 0.5f) / 8f);
+                        Vector3 drift = _sheet.Right * ((Hash(k, 11) - 0.5f) * 1.6f) + Back * 0.5f + Vector3.up * (0.9f * Hash(k, 13));
+                        Vector3 p = o + drift * fell + Vector3.down * (4.5f * fell * fell);
+                        Vector3 dir = (Vector3.down * (0.3f + fu) + drift * (1f - fu)).normalized;
+                        _sheet.Splinter(Family, p, dir, (0.22f + 0.12f * Hash(k, 12)) * Size, 0.09f * Size, 1f, 1f - fu * fu);
+                    }
+                }
+                if (Passed(1, AnswerFeel.ParryLine)) Shards(Family, (_w0 + _w1) * 0.5f, Vector3.down + Back * 0.4f, 2.5f, 0.8f, 0.07f * Size, 0.5f, Calm ? 3 : 6);
                 _sheet.End();
             }
 
             // ---------------------------------------------------------------- the Clash
 
-            /// <summary>The first touch: each side throws a blade of an arc into the air behind it, in its own colour.</summary>
+            /// <summary>The first touch: each side throws one short blade of an arc behind it, in its own colour. Small on purpose.</summary>
             private void StepClashArc()
             {
-                float u = Age / Life, left = 1f - u, radius = Mathf.Lerp(0.5f, 1.5f, 1f - left * left) * Size;
+                float u = Age / Life, left = 1f - u, radius = Mathf.Lerp(0.25f, 0.6f, 1f - left * left) * Size;
                 _sheet.Begin(At);
                 float toThem = _sheet.Angle(Back);
-                _sheet.Arc(Other, At, radius, toThem - 1.2f, toThem + 1.2f, 0.09f * Size * left, 1f, left, 12);
-                _sheet.Arc(Family, At, radius, toThem + Mathf.PI - 1.2f, toThem + Mathf.PI + 1.2f, 0.09f * Size * left, 1f, left, 12);
+                _sheet.Arc(Other, At, radius, toThem - 0.9f, toThem + 0.9f, 0.05f * Size * left, 1f, left, 8);
+                _sheet.Arc(Family, At, radius, toThem + Mathf.PI - 0.9f, toThem + Mathf.PI + 0.9f, 0.05f * Size * left, 1f, left, 8);
                 _sheet.End();
             }
 
             /// <summary>
-            /// The end. The winner's light goes through the loser as one lance, a wide blade of an arc opens over him and
-            /// flat crystals fly his way; the loser's own crystals fall, grey. Family is the winner, Back points at the loser.
+            /// The end. The winner's row of crystal runs from his fist through the loser (From to To) and bursts out behind
+            /// him in a crown of splinters; then it thins away. The loser's own crystals fall, dull. Lost: the same the other
+            /// way round, smaller and without the flash.
             /// </summary>
             private void StepClashEnd()
             {
-                float u = Age / Life, left = 1f - u, eased = 1f - left * left;
-                _sheet.Begin(At);
-                float reach = 2.6f * Mathf.Clamp01(Age / 0.08f) * Mathf.Min(1.4f, Size);
-                _sheet.Bar(Family, At - Back * 0.3f, At + Back * reach, 0.2f * left, 0.05f * left, 1f, left, left);
-                float toLoser = _sheet.Angle(Back), radius = Mathf.Lerp(0.8f, 3f, eased) * Mathf.Min(1.2f, Size);
-                _sheet.Arc(Family, At, radius, toLoser - 1.4f, toLoser + 1.4f, 0.16f * left, 1f, left, 16);
-                _sheet.Arc(Other, At, radius * 0.7f, toLoser - 0.95f, toLoser + 0.95f, 0.07f * left, Won ? 0.9f : 0.4f, left * 0.9f, 10);
-                for (int k = 0; k < 9; k++)
+                float t = Age, rush = Mathf.Clamp01(t / 0.08f), left = 1f - Mathf.Clamp01((t - 0.2f) / (Life - 0.2f));
+                Vector3 way = To - From;
+                float span = way.magnitude;
+                if (span < 0.05f) { way = Back; span = 0.05f; } else way /= span;
+                float reach = Mathf.Lerp(Mathf.Max(0.2f, Vector3.Dot(At - From, way)), span + 0.55f, rush);
+                Quaternion along = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up);
+                Place(_a, _am, ClashRowMesh(Family, ClashRowMax), Stone(Family), From, along, new Vector3(left, left, reach / (ClashRowMax * ClashRowStep)));
+                Vector3 behind = From + way * (span + 0.45f);
+                float burst = (t - 0.06f) / 0.3f;
+                _sheet.Begin(behind);
+                if (burst > 0f && burst < 1f)
                 {
-                    float a = toLoser + (k - 4) * 0.23f, far = radius * (0.3f + 0.6f * Hash(k, 7));
-                    Vector3 d = _sheet.Right * Mathf.Cos(a) + _sheet.Up * Mathf.Sin(a);
-                    _sheet.Crystal(Family, At + d * (far * eased), d, (0.42f + 0.3f * Hash(k, 8)) * (1f - 0.5f * u), 0.15f, 1f, left);
+                    float eased = 1f - (1f - burst) * (1f - burst), wide = Won ? 1f : 0.6f;
+                    Place(_b, _bm, FlareMesh(Family), Family == WarFamily.Void ? Stone(Family) : Lit(Family), behind, along * Quaternion.AngleAxis(t * 200f, Vector3.forward), Vector3.one * (0.7f * wide * eased * (1f - 0.5f * burst)));
+                    // A thin hot seam where the row breaks through, for the first frames only.
+                    if (burst < 0.25f)
+                    {
+                        Vector3 across = Vector3.Cross(way, _sheet.Eye - behind);
+                        across = across.sqrMagnitude < 1e-6f ? Vector3.up : across.normalized;
+                        _sheet.Hard(behind - across * (0.3f * wide), behind + across * (0.3f * wide), 0.011f, Color.white, 1f, 1f);
+                    }
                 }
-                for (int k = 0; k < 6; k++)
+                else _b.enabled = false;
+                // The loser's own crystals drop, dull.
+                float u = t / Life;
+                for (int k = 0; k < 5; k++)
                 {
-                    float a = toLoser + (k - 2.5f) * 0.5f;
-                    Vector3 d = _sheet.Right * Mathf.Cos(a) + _sheet.Up * Mathf.Sin(a);
-                    Vector3 at = At + Back * 0.4f + d * (0.5f + 0.8f * u) - Vector3.up * (1.3f * u * u);
-                    _sheet.Crystal(Other, at, (d - Vector3.up * u).normalized, 0.3f, 0.11f, 0.35f, left * 0.9f);
+                    float a = k * 1.2566f + 0.7f;
+                    Vector3 d = _sheet.Right * Mathf.Cos(a) + _sheet.Up * (0.4f + 0.6f * Mathf.Abs(Mathf.Sin(a)));
+                    Vector3 at = To + d * (0.2f + 0.5f * u) - Vector3.up * (1.5f * u * u);
+                    _sheet.Splinter(Other, at, (d - Vector3.up * (2f * u)).normalized, 0.2f, 0.08f, 0.4f, (1f - u) * 0.9f);
                 }
                 if (Passed(1, 0f))
                 {
                     if (Won)
                     {
                         ScreenFlash(BattleFx.Hot(Family), BattleFx.Tint(Family), AnswerFeel.ClashFlash);
-                        Glint(At, Family, 5f, 9f, 0.22f);
+                        Glint(To, Family, 5f, 9f, 0.22f);
                     }
                     else ScreenVignette(BattleFx.Tint(Family), AnswerFeel.ClashEnd(false, Calm).Vignette, 0.4f);
                 }
+                if (Passed(2, 0.07f)) Shards(Family, behind, way + Vector3.up * 0.3f, 6f, 0.8f, 0.1f, 0.7f, Won ? 10 : 5);
                 _sheet.End();
             }
 
@@ -845,9 +1049,14 @@ namespace NeonSyndicate
             {
                 _sheet.Hide();
                 PlayerController p = Game.Player;
-                Vector3 from = p != null && p.Rig != null && p.Rig.HandR != null ? p.Rig.HandR.position : At;
+                Vector3 from = p != null && p.Rig != null && p.Rig.HandR != null ? p.Rig.HandR.position + p.transform.forward * 0.25f : At;
                 Vector3 to = At + Back * 2.2f;
-                if (_demo == null && Passed(1, 0f)) _demo = Clash(Family, Other);
+                if (Foe != null) to = Foe.Rig != null && Foe.Rig.HandR != null ? Foe.Rig.HandR.position + Foe.transform.forward * 0.25f : Foe.ChestPosition;
+                if (_demo == null && Passed(1, 0f))
+                {
+                    _demo = Clash(Family, Other);
+                    _demo.Fighters(Who, Foe);
+                }
                 if (_demo == null) return;
                 float share = Mathf.Clamp01(Age / 1.25f);
                 _demo.Set(from, to, (Won ? 1f : -1f) * share * share + 0.15f * Mathf.Sin(Age * 9f) * (1f - share));

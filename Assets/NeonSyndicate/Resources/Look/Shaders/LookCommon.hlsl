@@ -12,6 +12,9 @@ float4 _LookRegionST;    // xy scale, zw offset from world xz to the region map
 #ifndef NS_LOOK_WEATHER_DECLARED
 float4 _LookWeather;     // x wetness, y night, z ripples (rain falling now), w game time in seconds
 #endif
+float _LookEye;          // how far the eye is open: 1 by day, about 3.5 on a dark night (NeonUrpPost)
+// Lights that carry their own glow go down as the eye opens, so they keep their colour (share 0: not at all, 1: wholly).
+float LookEyeDim(float share) { return pow(max(_LookEye, 1.0), -share); }
 float4 _LookAir;         // rgb haze tint towards the sun, w strength
 float4 _LookMist;        // x ground mist density, y how fast it thins with height, z the height it lies on
 float _LookInside;       // 1 while the camera is under a roof: rooms near it stay dry and unmossed

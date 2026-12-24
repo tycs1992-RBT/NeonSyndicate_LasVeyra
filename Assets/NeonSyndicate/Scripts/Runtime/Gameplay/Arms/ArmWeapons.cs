@@ -54,6 +54,11 @@ namespace NeonSyndicate
             GauntletMarks.ResetStatics();
             BattleFx.ResetStatics();
             CrewBattle.ResetStatics();
+            LootGauntlets.ResetStatics();
+            HordeSwarm.ResetStatics();
+            SwarmDraw.ResetStatics();
+            SwarmFx.ResetStatics();
+            SwarmKit.ResetStatics();
             ResonanceSystem.ResetBattle();
         }
 

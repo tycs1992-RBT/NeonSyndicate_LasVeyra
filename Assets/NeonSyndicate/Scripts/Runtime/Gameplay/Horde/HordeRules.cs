@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>The parts of the map a breach can open in. Saves keep the number, so new ones go to the end.</summary>
+    public enum HordeRegion { Core, GlassHeights, Strip, OldSilver, Brass, Ash, Sunken, Grave, Skyrail, Redspire, Dunes, Barrens, Steppe, Frost }
+
+    /// <summary>One tier of breach: how many come, how tough they are, and who leads them.</summary>
+    public sealed class HordeTier
+    {
+        public string Name, Boss;
+        /// <summary>Waves before the boss, and the swarmers of the first and the last wave.</summary>
+        public int Waves, FirstWave, LastWave;
+        /// <summary>The most swarmers alive at once.</summary>
+        public int AtOnce;
+        /// <summary>A swarmer's health as a share of one light hit of a beginner's ember blade, and the damage of its bite.</summary>
+        public float Health, Bite;
+        /// <summary>Full enemies in each wave from the second on; whether one of them is an elite; whether a captain comes.</summary>
+        public int FullLeast, FullMost;
+        public bool Elite, Captain;
+        public WarFamily BossFamily;
+    }
+
+    /// <summary>One full enemy that steps out among the swarm.</summary>
+    public struct HordeFoe
+    {
+        public CrewKind Kind;
+        /// <summary>0 ordinary, 1 elite, 2 captain.</summary>
+        public int Rank;
+    }
+
+    /// <summary>
+    /// The rules of breaches, free of the engine: tiers and waves, which region has which tier, which kinds come, what they
+    /// drop and what the chest holds. HordeSystem runs them.
+    /// </summary>
+    public static class HordeRules
+    {
+        public const int Tiers = 5, Regions = 14, MostMarks = 3, MostFull = 4;
+        /// <summary>A mark opens this far from him, this far from the next mark, from home, and from doors, keeps, chests and quest places.</summary>
+        public const float MarkNear = 250f, MarkFar = 900f, MarkApart = 400f, HomeClear = 150f, PlaceClear = 60f;
+        /// <summary>The open ground a breach needs: this radius, with at most this difference in height.</summary>
+        public const float SiteRadius = 22f, SiteStep = 1.5f;
+        /// <summary>Beyond this many metres for this many seconds the breach folds; he may come back after the last number of seconds.</summary>
+        public const float LeaveAt = 70f, LeaveSeconds = 20f, ComeBackAfter = 60f;
+        /// <summary>The time from one breach to the next that keeps the streak, how long a mark waits in game days, and seconds until a new one opens.</summary>
+        public const float StreakSeconds = 240f, NextMarkAfter = 90f;
+        public const int MarkDays = 2, TopStreak = 5;
+        /// <summary>A wave is won when this share of it fell or after this many seconds; then a pause that gives this share of health back.</summary>
+        public const float WaveDone = 0.9f, WaveLongest = 75f, Breath = 6f, BreathHeals = 0.15f;
+        /// <summary>Swarmers that pour out in a second.</summary>
+        public const float PourPerSecond = 8f;
+        /// <summary>Share of a wave that is of the family the breach's own family beats, and the chance that a swarmer drops a crystal.</summary>
+        public const float OtherShare = 0.3f, CrystalChance = 0.12f;
+        /// <summary>Beyond this distance from the middle of the map on either axis the wild lands count as the outer lands.</summary>
+        public const float OuterFrom = 1250f;
+
+        private static readonly HordeTier[] Table =
+        {
+            new HordeTier { Name = "Trickle", Boss = "Gleaner", Waves = 3, FirstWave = 24, LastWave = 36, AtOnce = 40, Health = 0.5f, Bite = 4f, FullLeast = 1, FullMost = 1, BossFamily = WarFamily.Ember },
+            new HordeTier { Name = "Spill", Boss = "Static Brood", Waves = 4, FirstWave = 30, LastWave = 45, AtOnce = 46, Health = 0.6f, Bite = 6f, FullLeast = 1, FullMost = 2, BossFamily = WarFamily.Storm },
+            new HordeTier { Name = "Flood", Boss = "Hollow Maw", Waves = 5, FirstWave = 36, LastWave = 54, AtOnce = 52, Health = 0.9f, Bite = 8f, FullLeast = 2, FullMost = 2, Elite = true, BossFamily = WarFamily.Void },
+            new HordeTier { Name = "Torrent", Boss = "Mirror Matron", Waves = 5, FirstWave = 42, LastWave = 60, AtOnce = 56, Health = 1.2f, Bite = 11f, FullLeast = 2, FullMost = 3, Elite = true, BossFamily = WarFamily.Glass },
+            new HordeTier { Name = "Deluge", Boss = "The Tear Itself", Waves = 6, FirstWave = 48, LastWave = 72, AtOnce = 60, Health = 1.5f, Bite = 14f, FullLeast = 3, FullMost = 3, Elite = true, Captain = true, BossFamily = WarFamily.Void }
+        };
+
+        private static readonly string[] RegionNames =
+        {
+            "Las Veyra Core", "Glass Heights", "Mirage Strip", "Old Silver", "Brass Projects", "Ash Underpass", "Sunken Row", "Grave Frequency",
+            "Skyrail Orbit", "Redspire Badlands", "Whispering Dune Sea", "Glasslight Barrens", "Saltbrush Steppe", "Rimewood"
+        };
+
+        private static readonly int[] RegionTier = { 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4 };
+
+        /// <summary>The numbers of a tier, 1 to 5.</summary>
+        public static HordeTier Tier(int tier) { return Table[Mathf.Clamp(tier, 1, Tiers) - 1]; }
+
+        public static string RegionName(HordeRegion r) { return RegionNames[Mathf.Clamp((int)r, 0, Regions - 1)]; }
+
+        /// <summary>The region of a point of the map.</summary>
+        public static HordeRegion RegionAt(float x, float z)
+        {
+            if (WildsLayout.InWilds(x, z) || CityLayout.IsFrostline(x, z))
+            {
+                switch (WildsLayout.BiomeAt(x, z))
+                {
+                    case WildBiome.HoodooBadlands: return HordeRegion.Redspire;
+                    case WildBiome.DuneSea: return HordeRegion.Dunes;
+                    case WildBiome.CrystalBarrens: return HordeRegion.Barrens;
+                    case WildBiome.FrostTaiga: return HordeRegion.Frost;
+                    default: return HordeRegion.Steppe;
+                }
+            }
+            switch (CityLayout.DistrictAt(x, z))
+            {
+                case District.LasVeyraCore: return HordeRegion.Core;
+                case District.GlassHeights: return HordeRegion.GlassHeights;
+                case District.MirageStrip: return HordeRegion.Strip;
+                case District.OldSilver: return HordeRegion.OldSilver;
+                case District.BrassProjects: return HordeRegion.Brass;
+                case District.AshUnderpass: return HordeRegion.Ash;
+                case District.SunkenRow: return HordeRegion.Sunken;
+                case District.GraveFrequency: return HordeRegion.Grave;
+                case District.SkyrailOrbit: return HordeRegion.Skyrail;
+                case District.Frostline: return HordeRegion.Frost;
+                default: return HordeRegion.Steppe;
+            }
+        }
+
+        /// <summary>The tier of a breach at this point: the region's own, one more far out, one more from city tier 4 on.</summary>
+        public static int TierAt(float x, float z, int cityTier)
+        {
+            int t = RegionTier[(int)RegionAt(x, z)];
+            if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) >= OuterFrom) t++;
+            if (cityTier >= 4) t++;
+            return Mathf.Clamp(t, 1, Tiers);
+        }
+
+        /// <summary>The swarmers of a wave (1 is the first).</summary>
+        public static int Bodies(int tier, int wave)
+        {
+            HordeTier t = Tier(tier);
+            return Mathf.RoundToInt(Mathf.Lerp(t.FirstWave, t.LastWave, t.Waves <= 1 ? 1f : (wave - 1f) / (t.Waves - 1f)));
+        }
+
+        /// <summary>The most swarmers alive at once in this tier, never above the cap the PC can hold.</summary>
+        public static int AtOnce(int tier, int cap) { return Mathf.Clamp(Mathf.Min(Tier(tier).AtOnce, cap), 8, SwarmMesh.Most); }
+
+        /// <summary>A swarmer's health. The hit is one light hit of a beginner's ember blade.</summary>
+        public static float SwarmHealth(int tier, float hit, float cityHealth) { return Mathf.Max(1f, Tier(tier).Health * hit * Mathf.Max(0.1f, cityHealth)); }
+
+        public static float BossHealth(int tier, float hit, float cityHealth) { return SwarmHealth(tier, hit, cityHealth) * 60f * Mathf.Clamp(tier, 1, Tiers); }
+
+        /// <summary>The kind of the next swarmer: mostly the breach's own family, some of the family that one beats.</summary>
+        public static int KindFor(WarFamily breach, GRand r) { return (int)(r.Chance(OtherShare) ? GauntletRules.Beats(breach) : breach); }
+
+        /// <summary>Fills the list with the full enemies of a wave: none in the first, then more and stronger ones.</summary>
+        public static void Foes(int tier, int wave, GRand r, List<HordeFoe> into)
+        {
+            into.Clear();
+            HordeTier t = Tier(tier);
+            if (wave < 2) return;
+            int n = Mathf.Min(MostFull, r.Range(t.FullLeast, t.FullMost + 1));
+            for (int i = 0; i < n; i++)
+            {
+                // The first tier only sends strikers, the second a caster too, the others every kind.
+                int kinds = tier <= 1 ? 1 : tier == 2 ? 2 : 4;
+                HordeFoe f = new HordeFoe { Kind = (CrewKind)r.Range(0, kinds), Rank = 0 };
+                if (i == 0 && t.Captain && wave >= t.Waves - 1) f = new HordeFoe { Kind = CrewKind.Striker, Rank = 2 };
+                else if (i == 0 && t.Elite) f.Rank = 1;
+                into.Add(f);
+            }
+        }
+
+        // ------------------------------------------------------------------ what it pays
+
+        /// <summary>Crystals after a wave: many of the breach's own family, a few of each other one.</summary>
+        public static int WaveCrystals(int tier, bool own, int streak) { return Mathf.RoundToInt((own ? 3 : 1) * Mathf.Clamp(tier, 1, Tiers) * StreakCrystals(streak)); }
+
+        public static int BossCrystals(int tier, int streak) { return Mathf.RoundToInt(10 * Mathf.Clamp(tier, 1, Tiers) * StreakCrystals(streak)); }
+
+        /// <summary>Fifteen percent more crystals for each breach of the streak, up to five.</summary>
+        public static float StreakCrystals(int streak) { return 1f + 0.15f * Mathf.Clamp(streak, 0, TopStreak); }
+
+        /// <summary>The rarity of the chest's prize. The streak can lift it one step; the fifth breach in a row is Epic at least.</summary>
+        public static Rarity ChestRarity(GRand r, int tier, int streak)
+        {
+            float v = r.Value();
+            Rarity found;
+            switch (Mathf.Clamp(tier, 1, Tiers))
+            {
+                case 1: found = v < 0.7f ? Rarity.Uncommon : Rarity.Rare; break;
+                case 2: found = v < 0.85f ? Rarity.Rare : Rarity.Epic; break;
+                case 3: found = v < 0.6f ? Rarity.Rare : Rarity.Epic; break;
+                case 4: found = v < 0.85f ? Rarity.Epic : Rarity.Legendary; break;
+                default: found = v < 0.04f ? Rarity.Mythic : v < 0.36f ? Rarity.Legendary : Rarity.Epic; break;
+            }
+            if (found < Rarity.Legendary && r.Chance(0.08f * Mathf.Clamp(streak, 0, TopStreak))) found++;
+            if (streak >= TopStreak && found < Rarity.Epic) found = Rarity.Epic;
+            return found;
+        }
+
+        /// <summary>Six chests in ten hold a loot gauntlet, the others a gear piece. The third breach in a row pays two things.</summary>
+        public static bool ChestHoldsShell(GRand r) { return r.Chance(0.6f); }
+        public static int ChestThings(int streak) { return streak >= 3 ? 2 : 1; }
+
+        // ------------------------------------------------------------------ the endless breach in the Proving Ring
+
+        public static int EndlessBodies(int wave, int cap) { return Mathf.Clamp(16 + 4 * Mathf.Max(1, wave), 8, Mathf.Clamp(cap, 8, SwarmMesh.Most)); }
+        public static int EndlessTier(int wave) { return Mathf.Clamp(1 + (Mathf.Max(1, wave) - 1) / 5, 1, Tiers); }
+        public static bool EndlessFull(int wave) { return wave > 0 && wave % 3 == 0; }
+        public static bool EndlessBoss(int wave) { return wave > 0 && wave % 10 == 0; }
+
+        // ------------------------------------------------------------------ where one may open
+
+        /// <summary>True when the ground heights of a site differ little enough to fight on.</summary>
+        public static bool Flat(IList<float> heights)
+        {
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < heights.Count; i++)
+            {
+                if (float.IsNaN(heights[i])) return false;
+                lo = Mathf.Min(lo, heights[i]);
+                hi = Mathf.Max(hi, heights[i]);
+            }
+            return heights.Count > 0 && hi - lo <= SiteStep;
+        }
+
+        /// <summary>Which region opens next: the one that waited longest among those offered, or -1 when none is.</summary>
+        public static int NextRegion(IList<int> offered, IList<int> lastIn)
+        {
+            int best = -1, least = int.MaxValue;
+            for (int i = 0; i < offered.Count; i++)
+            {
+                int r = offered[i], last = r >= 0 && r < lastIn.Count ? lastIn[r] : 0;
+                if (last < least) { least = last; best = r; }
+            }
+            return best;
+        }
+    }
+}

@@ -452,6 +452,7 @@ namespace NeonSyndicate
             LookLandmarks.ResetStatics();
             LookConduits.ResetStatics();
             LookSkyDrift.ResetStatics();
+            LookIcons.ResetStatics();
         }
     }
 }

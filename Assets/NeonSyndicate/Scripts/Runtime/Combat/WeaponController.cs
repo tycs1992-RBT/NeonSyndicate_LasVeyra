@@ -45,7 +45,7 @@ namespace NeonSyndicate
         private Vector3 _shotEnd;
         private bool _shotAtCreature;
         private readonly RaycastHit[] _hits = new RaycastHit[16];
-        private readonly Collider[] _overlap = new Collider[24];
+        private readonly Collider[] _overlap = new Collider[64];
         public float LastShotTime { get; private set; }
         public bool InVehicle;
         /// <summary>The shooter's own vehicle (drive-bys must not hit it).</summary>

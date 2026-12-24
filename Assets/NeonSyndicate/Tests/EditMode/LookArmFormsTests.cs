@@ -76,7 +76,8 @@ namespace NeonSyndicate.Tests
                     Assert.Less(p.From, p.To, p.Part);
                     Assert.GreaterOrEqual(p.From, 0f, p.Part);
                     Assert.LessOrEqual(p.To, 1f, p.Part);
-                    Assert.Less(p.At.magnitude, 0.6f, p.Part + " hangs near its bone");
+                    // The head of the maul sits at the end of its haft, everything else on the arm itself.
+                    Assert.Less(p.At.magnitude, p.Part.StartsWith("arm_maul") ? 0.75f : 0.6f, p.Part + " hangs near its bone");
                     if (p.From <= 0f) roots = true;
                     if (p.To >= 0.99f) full = true;
                     Assert.AreEqual(Vector3.zero, LookArmRules.Size(p, p.From), p.Part + " is gone before its start");
@@ -99,7 +100,7 @@ namespace NeonSyndicate.Tests
                 else if (k >= 4) Assert.AreNotSame(LookArmRules.Pieces((ArmKind)(k % 4)), LookArmRules.Pieces(kind));
             }
             Assert.AreEqual("arm_ember_roots", LookArmRules.Pieces(ArmKind.Ember)[0].Part);
-            Assert.AreEqual("arm_glass_cracks", LookArmRules.Pieces(ArmKind.Glass)[8].Part);
+            Assert.AreEqual("arm_glass_cracks", LookArmRules.Pieces(ArmKind.Glass)[9].Part, "behind the kite pane on the forearm");
             Assert.AreEqual(LookArmRules.BladeTip, LookArmRules.Tip(ArmKind.Ember));
             Assert.AreEqual((int)ArmBone.Stand + 1, (int)ArmBone.UpperArm, "the upper arm was added at the end");
             for (int k = 4; k < GauntletRules.Forms; k++) Assert.IsTrue(LookArmRules.Own((ArmKind)k), GauntletRules.Names[k] + " has parts of its own");

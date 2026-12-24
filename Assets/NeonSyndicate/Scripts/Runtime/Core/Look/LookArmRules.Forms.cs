@@ -186,14 +186,12 @@ namespace NeonSyndicate
         {
             return new[]
             {
-                // Ember claws: three talons on the knuckles.
+                // Ember claws: four talons on the knuckles, one part (F1).
                 new[]
                 {
                     Arm("arm_claws_roots", 0.050f, -0.147f, 0f, 0f, 0.34f, false, 0f),
                     Arm("arm_claws_spikes", 0.030f, -0.230f, 0f, 0.16f, 0.50f, false, 0f),
-                    Fist("arm_claws_claw_0", 0.030f, -0.020f, -0.026f, 0.46f, 0.86f, true, 0f),
-                    Fist("arm_claws_claw_1", 0.030f, -0.020f, 0f, 0.52f, 0.93f, true, 0f),
-                    Fist("arm_claws_claw_2", 0.030f, -0.020f, 0.026f, 0.58f, 1f, true, 0f)
+                    Fist("arm_claws_talons", 0.030f, -0.085f, 0f, 0.30f, 1.00f, true, 0f)
                 },
                 // Storm whip: a coil on the arm and a cage on the fist; the chain itself is LookWhip.
                 new[]
@@ -220,12 +218,13 @@ namespace NeonSyndicate
                     Arm("arm_bow_limb_a", 0.080f, -0.205f, 0.018f, 0.55f, 1f, false, 0f),
                     Arm("arm_bow_limb_b", 0.080f, -0.205f, -0.018f, 0.55f, 1f, false, 0f)
                 },
-                // Ember maul: a block of burning rock across the fist. While he walks about (growth 0.55) it is only half its size.
+                // Ember maul (F1): a haft along the back of the forearm with a counterweight behind the elbow, the head a hand past the fist.
                 new[]
                 {
                     Arm("arm_maul_roots", 0.050f, -0.147f, 0f, 0f, 0.40f, false, 0f),
-                    Fist("arm_maul_head", 0f, -0.062f, 0f, 0.48f, 0.92f, false, 0f),
-                    Fist("arm_maul_crown", 0f, -0.062f, 0f, 0.70f, 1f, false, 0f),
+                    Arm("arm_maul_haft", 0.100f, -0.241f, 0f, 0.14f, 0.50f, true, 0f),
+                    Arm("arm_maul_head", 0.100f, -0.700f, 0f, 0.24f, 0.54f, false, 0f),
+                    Arm("arm_maul_crown", 0.100f, -0.700f, 0f, 0.60f, 1f, false, 0f),
                     Fist("arm_maul_cinders", 0f, -0.062f, 0f, 0.74f, 1f, false, 35f)
                 },
                 // Storm spear: the shaft shoots out of the fist; thrown, it is the loose part and this one grows again.
@@ -243,13 +242,12 @@ namespace NeonSyndicate
                     Fist("arm_hook_fist", 0f, -0.062f, 0f, 0.30f, 0.76f, false, 0f),
                     Fist("arm_hook_spool", 0f, -0.062f, 0f, 0.60f, 1f, false, 45f)
                 },
-                // Glass fans: one fan opens at the fist, its twin lies back over the forearm.
+                // Glass fans (F1): a half disc of nine blades at the fist; its twin is LookArmShape.Twin, in the other palm.
                 new[]
                 {
                     Arm("arm_fans_grip", 0.050f, -0.134f, 0f, 0f, 0.50f, false, 0f),
                     Fist("arm_fans_front_a", 0f, -0.062f, 0f, 0.48f, 0.90f, true, 0f),
-                    Fist("arm_fans_front_b", 0f, -0.062f, 0f, 0.58f, 1f, true, 0f),
-                    Arm("arm_fans_back", 0.030f, -0.214f, 0f, 0.56f, 0.96f, false, 0f)
+                    Fist("arm_fans_front_b", 0f, -0.062f, 0f, 0.58f, 1f, true, 0f)
                 }
             };
         }

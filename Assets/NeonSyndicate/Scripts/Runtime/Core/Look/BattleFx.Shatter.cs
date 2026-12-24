@@ -70,7 +70,7 @@ namespace NeonSyndicate
         private static readonly List<Vector3> _sn = new List<Vector3>(4096);
         private static readonly int[] _bandCount = new int[Bands + 1];
         private static int[] _sorted = new int[0];
-        private static MaterialPropertyBlock _block;
+        private static MaterialPropertyBlock _block, _spreadBlock;
 
         private static void ResetShatter()
         {
@@ -80,13 +80,15 @@ namespace NeonSyndicate
             _si.Clear();
             _sn.Clear();
             _block = null;
+            _spreadBlock = null;
+            ResetShatterCut();
             ResetShatterQuick();
             ResetStumps();
         }
 
         /// <summary>
-        /// A beaten enemy turns to crystal of the family, from its chest outward, within about a third of a second, holds
-        /// for a blink and breaks the way its family breaks. The drawn body is hidden; the corpse object, its ragdoll
+        /// A beaten enemy turns to crystal of the family, from its chest outward, within about a fifth of a second, holds
+        /// for one breath and breaks the way its family breaks. The drawn body is hidden; the corpse object, its ragdoll
         /// and its loot stay as they are. Works for people (also with a live cast body) and for creatures. The rules
         /// choose how much show it gets (ShatterRules.Tier). This older call makes no sound: its callers play their own.
         /// </summary>
@@ -104,9 +106,10 @@ namespace NeonSyndicate
 
         /// <summary>
         /// The whole of it: the crystal spreads from the hit point, the body breaks away from the blow (hitDir is the way
-        /// the last hit travelled), a stump stays for twenty seconds and one to three crystals fly to the main gauntlet.
-        /// Ember breaks upward, Storm outward and flat, Void shrinks and drops as blocks, Glass falls apart in panes that
-        /// tip and slide. Tier Auto lets the rules choose between the full show, the quick one and a pop. This call
+        /// the last hit travelled), a stump stays for eight seconds and one to three crystals fly to the main gauntlet.
+        /// The pieces are cut from the body's own outline. Ember bursts upward in wedges that trail sparks and cool,
+        /// Storm flies apart flat in needles, Void is pulled to its middle and drops as grit, Glass falls apart in
+        /// panes that tip and slide. Tier Auto lets the rules choose between the full show, the quick one and a pop. This call
         /// also plays the sounds (at most four shatter sounds in a tenth of a second), so the caller plays none.
         /// A ring echo leaves no stump and no crystals.
         /// </summary>
@@ -182,9 +185,11 @@ namespace NeonSyndicate
         private static void StepShatter(float dt)
         {
             for (int i = 0; i < _shatters.Count; i++) if (_shatters[i].Busy) _shatters[i].Step(dt);
+            StepCut(dt);
             StepShatterQuick(dt);
             StepStumps(dt);
             DrawShatter();
+            DrawCut();
         }
 
         /// <summary>One body turning to crystal: frozen copies of its skinned meshes, and its loose parts repainted one by one.</summary>
@@ -208,7 +213,13 @@ namespace NeonSyndicate
             private WarFamily _family;
             private Material _crystal;
             private Vector3 _mid;
-            private readonly Vector3[] _home = new Vector3[StatueCap];
+            private readonly Vector3[] _home = new Vector3[StatueCap], _hit = new Vector3[StatueCap];
+            private readonly float[] _far = new float[StatueCap];
+            private readonly SkinnedMeshRenderer[] _skin = new SkinnedMeshRenderer[StatueCap];
+            private readonly Vector3[][] _corners = new Vector3[StatueCap][];
+            private readonly int[] _groups = new int[StatueCap], _points = new int[StatueCap];
+            private Vector3 _hitAt;
+            private float _height;
             private Vector3 _blow, _feet;
             private float _age, _size, _spark;
             private int _statues;
@@ -253,6 +264,8 @@ namespace NeonSyndicate
                 _statues = 0;
                 _mid = who.ChestPosition;
                 _crystal = ShatterStone(f);
+                _hitAt = hitAt;
+                _height = Mathf.Max(0.6f, who.BodyHeight > 0.2f ? who.BodyHeight : (_mid.y - feet.y) * 1.45f);
                 _loose.Clear();
                 _looseAt.Clear();
                 _looseDone.Clear();
@@ -287,8 +300,41 @@ namespace NeonSyndicate
                     }
                 }
                 _found.Clear();
+                Plan();
                 Root.gameObject.SetActive(true);
                 Step(0f);
+            }
+
+            /// <summary>
+            /// Plans the pieces every frozen part breaks into, shared out by the number of corners each part has (a body
+            /// gets most of them, hair or a coat of its own a few).
+            /// </summary>
+            private void Plan()
+            {
+                for (int k = 0; k < StatueCap; k++) _groups[k] = 0;
+                if (_statues == 0 || !CutReady) return;
+                int all = 0;
+                for (int k = 0; k < _statues; k++) all += _points[k];
+                if (all <= 0) return;
+                int want = ShatterRules.Pieces(_family, _size, Calm), left = want;
+                for (int k = 0; k < _statues; k++)
+                {
+                    int share = k == _statues - 1 ? left : Mathf.Clamp(Mathf.RoundToInt(want * (float)_points[k] / all), 1, left - (_statues - 1 - k));
+                    left -= share;
+                    if (share <= 0) continue;
+                    if (_corners[k] == null) _corners[k] = new Vector3[ShatterRules.PiecesMax * ShatterCut.Corners];
+                    try
+                    {
+                        _mesh[k].GetVertices(_sv);
+                        _groups[k] = CutPlan(_sv, _skin[k], share, _corners[k]);
+                    }
+                    catch (System.Exception e)
+                    {
+                        Log.Warn("Battle effects: a body could not be cut into pieces (" + e.Message + ").");
+                        _groups[k] = 0;
+                    }
+                }
+                _sv.Clear();
             }
 
             /// <summary>Bakes a skinned body into a still mesh whose triangles are sorted by their distance from the hit.</summary>
@@ -309,7 +355,11 @@ namespace NeonSyndicate
                 float far = 0.01f;
                 for (int i = 0; i < _sv.Count; i++) far = Mathf.Max(far, (_sv[i] - hit).sqrMagnitude);
                 far = Mathf.Sqrt(far);
-                Sprout(mesh, st, hit, far, k == 0 ? (Calm ? 5 : 10) : 3);
+                _hit[k] = hit;
+                _far[k] = far;
+                _skin[k] = skin;
+                _points[k] = _sv.Count;
+                Sprout(mesh, st, hit, far, k == 0 ? ShatterRules.Sprouts(_family, Calm) : 0);
                 int total = 0;
                 for (int s = 0; s < subs; s++) total += (int)mesh.GetIndexCount(s);
                 if (_sorted.Length < total) _sorted = new int[Mathf.NextPowerOfTwo(total)];
@@ -381,24 +431,32 @@ namespace NeonSyndicate
                 int all = _sv.Count;
                 if (all < 8 || count <= 0) return;
                 bool normals = _sn.Count == all;
-                float end = BattleFxMath.SpreadSeconds + BattleFxMath.HoldSeconds, s = Mathf.Lerp(1f, _size, 0.7f);
-                int step = Mathf.Max(1, all / count);
-                for (int i = step / 2, made = 0; i < all && made < count; i += step, made++)
+                float end = ShatterRules.TurnSeconds + ShatterRules.HoldSeconds, s = Mathf.Lerp(1f, _size, 0.7f);
+                // Storm needles stand off the shoulders and the arms: points high on the body and away from its middle.
+                bool storm = _family == WarFamily.Storm;
+                int step = Mathf.Max(1, all / (storm ? count * 24 : count));
+                for (int i = step / 2, made = 0; i < all && made < count; i += step)
                 {
                     Vector3 at = st.TransformPoint(_sv[i]);
+                    if (storm)
+                    {
+                        float high = (at.y - _feet.y) / _height, dx = at.x - _mid.x, dz = at.z - _mid.z;
+                        if (high < 0.45f || high > 0.93f || dx * dx + dz * dz < 0.13f * 0.13f * s * s) continue;
+                    }
+                    made++;
                     Vector3 outward = normals ? st.TransformDirection(_sn[i]) : (at - _mid).normalized;
-                    float share = Mathf.Clamp01((_sv[i] - hit).magnitude / far), wait = BattleFxMath.SpreadSeconds * (1f - Mathf.Sqrt(1f - share));
+                    float share = Mathf.Clamp01((_sv[i] - hit).magnitude / far), wait = ShatterRules.TurnSeconds * (1f - Mathf.Sqrt(1f - share));
                     float r = Random.value;
                     Vector3 dir;
                     float length;
                     switch (_family)
                     {
-                        case WarFamily.Ember: dir = outward * 0.7f + Vector3.up; length = (0.22f + 0.14f * r) * s; break;
-                        case WarFamily.Storm: dir = outward + Vector3.up * 0.15f; length = (0.30f + 0.18f * r) * s; break;
+                        case WarFamily.Ember: dir = outward * 0.7f + Vector3.up; length = (0.20f + 0.12f * r) * s; break;
+                        case WarFamily.Storm: dir = outward + Vector3.up * (0.25f + 0.5f * r); length = (0.26f + 0.22f * r) * s; break;
                         case WarFamily.Void: dir = outward; length = (0.13f + 0.07f * r) * s; break;
-                        default: dir = outward + Vector3.up * 0.5f; length = (0.24f + 0.14f * r) * s; break;
+                        default: dir = outward + Vector3.up * 0.5f; length = (0.22f + 0.12f * r) * s; break;
                     }
-                    Grow(_family, at - outward * 0.03f, dir, length, Mathf.Min(wait, end - 0.14f), end);
+                    Grow(_family, at - outward * 0.03f, dir, length, Mathf.Min(wait, end - 0.12f), end);
                 }
                 _sn.Clear();
             }
@@ -422,6 +480,14 @@ namespace NeonSyndicate
                         _mesh[k].SetSubMesh(s * 2, new SubMeshDescriptor(_start[k][s], done), MeshUpdateFlags.DontRecalculateBounds);
                         _mesh[k].SetSubMesh(s * 2 + 1, new SubMeshDescriptor(_start[k][s] + done, _count[k][s] - done), MeshUpdateFlags.DontRecalculateBounds);
                     }
+                // The edge of the crystal glows while it creeps over the body.
+                if (_spreadBlock == null) _spreadBlock = new MaterialPropertyBlock();
+                for (int k = 0; k < _statues; k++)
+                {
+                    bool creeping = front < 1f;
+                    if (creeping) _spreadBlock.SetVector(IdStoneSpread, new Vector4(_hitAt.x, _hitAt.y, _hitAt.z, Mathf.Max(0.02f, front * _far[k])));
+                    for (int s = 0; s < _subs[k]; s++) _statue[k].SetPropertyBlock(creeping ? _spreadBlock : null, s * 2);
+                }
                 for (int i = 0; i < _loose.Count; i++)
                 {
                     Renderer r = _loose[i];
@@ -436,16 +502,30 @@ namespace NeonSyndicate
 
             private void Burst()
             {
-                int budget = ShatterRules.Shards(ShatterTier.Full, Calm), made = 0;
+                // The body breaks into pieces of its own outline; a few crumbs fall beside them.
+                int cut = 0, made = 0;
+                for (int k = 0; k < _statues; k++)
+                    if (_groups[k] > 0) cut += CutLoose(_family, _statue[k].transform, _corners[k], _groups[k], _mid, _blow, _size, _feet.y);
+                int budget = cut > 0 ? (_family == WarFamily.Void ? 0 : ShatterRules.Shards(ShatterTier.Full, Calm)) : (Calm ? 15 : 30);
+                float small = cut > 0 ? 0.55f : 1f;
                 for (int k = 0; k < _statues; k++)
                 {
-                    _mesh[k].GetVertices(_sv);
                     Transform st = _statue[k].transform;
-                    int step = Mathf.Max(1, _sv.Count / Mathf.Max(1, budget / _statues));
-                    for (int i = step / 2; i < _sv.Count && made < budget; i += step, made++)
-                        Piece(_family, st.TransformPoint(_sv[i]), _mid, _blow, _size, _feet.y);
+                    if (budget > 0)
+                    {
+                        _mesh[k].GetVertices(_sv);
+                        int step = Mathf.Max(1, _sv.Count / Mathf.Max(1, budget / _statues));
+                        for (int i = step / 2; i < _sv.Count && made < budget; i += step, made++)
+                            Piece(_family, st.TransformPoint(_sv[i]), _mid, _blow, _size, _feet.y, small);
+                    }
                     _statue[k].enabled = false;
                     st.localScale = Vector3.one;
+                }
+                if (cut > 0 && _family == WarFamily.Storm && !Calm)
+                {
+                    // Two arcs jump between the needles as they part.
+                    int a, b;
+                    for (int nth = 0; nth < 2; nth++) if (CutPair(nth, out a, out b)) ArcBetween(a, b);
                 }
                 for (int i = 0; i < _loose.Count; i++)
                 {
@@ -453,7 +533,7 @@ namespace NeonSyndicate
                     if (r == null) continue;
                     if (made < budget + 8)
                     {
-                        Piece(_family, r.bounds.center, _mid, _blow, _size, _feet.y);
+                        Piece(_family, r.bounds.center, _mid, _blow, _size, _feet.y, 1f);
                         made++;
                     }
                     // It goes back into its own materials before it is hidden, so a body that is used again looks as it did.
@@ -466,7 +546,7 @@ namespace NeonSyndicate
                     }
                     if (_mark != null) _mark.Hide(r);
                 }
-                if (made < budget) PiecesFromSpace(_family, _feet, _mid, _blow, Mathf.Max(0.6f, (_mid.y - _feet.y) * 1.45f), _size, budget - made);
+                if (made < budget) PiecesFromSpace(_family, _feet, _mid, _blow, Mathf.Max(0.6f, (_mid.y - _feet.y) * 1.45f), _size, budget - made, small);
                 Aftermath(_family, ShatterTier.Full, _feet, _mid, _blow, _size, _leaves, _leaves, _sound);
                 _sv.Clear();
             }
@@ -475,12 +555,12 @@ namespace NeonSyndicate
             {
                 if (Root == null) { Busy = false; return; }
                 _age += dt;
-                float breakAt = BattleFxMath.SpreadSeconds + BattleFxMath.HoldSeconds;
+                float breakAt = ShatterRules.TurnSeconds + ShatterRules.HoldSeconds;
                 if (_age < breakAt)
                 {
-                    float front = BattleFxMath.Spread(_age);
+                    float front = ShatterRules.Front(_age);
                     Cover(front);
-                    if (!_turned && _age >= BattleFxMath.SpreadSeconds)
+                    if (!_turned && _age >= ShatterRules.TurnSeconds)
                     {
                         // The whole body is stone: one glint, and the sound of it.
                         _turned = true;

@@ -37,6 +37,8 @@ namespace NeonSyndicate
             _faults = 0;
             _meshes.Clear();
             for (int i = 0; i < Families; i++) _glow[i] = null;
+            _light = null;
+            _lightTried = false;
             for (int i = 0; i < Lights; i++) { _lights[i] = null; _lightLife[i] = 0f; }
             ResetTells();
             ResetBolts();
@@ -119,6 +121,35 @@ namespace NeonSyndicate
             return LookArmShape.Skin(f == WarFamily.Ember ? "hot" : f == WarFamily.Storm ? "spark" : f == WarFamily.Void ? "voidlit" : "crack");
         }
 
+        private static Shader _light;
+        private static bool _lightTried;
+
+        /// <summary>
+        /// The material of a light the battle paints: as Mats.Additive, but it goes down as the eye opens at night
+        /// (LookLight.shader), so an orange stays an orange. Without that shader the plain additive one is kept.
+        /// </summary>
+        internal static Material LightMat(string name, Color color, Texture2D tex)
+        {
+            Material m = Mats.Additive(name, color, tex);
+            if (!_lightTried)
+            {
+                _lightTried = true;
+                _light = null;
+                if (RenderPath.IsURP)
+                {
+                    try { _light = Resources.Load<Shader>("Look/Shaders/LookLight"); } catch (System.Exception) { _light = null; }
+                    if (_light == null || !_light.isSupported) { _light = null; Log.Warn("Look shader NeonSyndicate/Look Light is missing or not supported: battle light keeps the plain glow."); }
+                }
+            }
+            if (_light != null && m != null)
+            {
+                int queue = m.renderQueue;
+                m.shader = _light;
+                m.renderQueue = queue;
+            }
+            return m;
+        }
+
         /// <summary>A soft round glow in the light of a family.</summary>
         internal static Material Glow(WarFamily f)
         {
@@ -126,7 +157,7 @@ namespace NeonSyndicate
             if (_glow[i] == null)
             {
                 Color c = Tint(f);
-                _glow[i] = Mats.Additive("Battle glow " + f, new Color(c.r * 1.3f, c.g * 1.3f, c.b * 1.3f, 1f), Tex.SoftDot());
+                _glow[i] = LightMat("Battle glow " + f, new Color(c.r * 1.3f, c.g * 1.3f, c.b * 1.3f, 1f), Tex.SoftDot());
             }
             return _glow[i];
         }
@@ -136,7 +167,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_line == null) _line = Mats.Additive("Battle line", new Color(1.5f, 1.5f, 1.5f, 1f), null);
+                if (_line == null) _line = LightMat("Battle line", new Color(1.5f, 1.5f, 1.5f, 1f), null);
                 return _line;
             }
         }
@@ -156,7 +187,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_dot == null) _dot = Mats.Additive("Battle dot", new Color(1.5f, 1.5f, 1.5f, 1f), Tex.SoftDot());
+                if (_dot == null) _dot = LightMat("Battle dot", new Color(1.5f, 1.5f, 1.5f, 1f), Tex.SoftDot());
                 return _dot;
             }
         }

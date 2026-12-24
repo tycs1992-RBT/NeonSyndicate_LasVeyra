@@ -17,7 +17,7 @@ namespace NeonSyndicate
 
         private readonly List<CharacterBase> _foes = new List<CharacterBase>(32);
         private readonly HashSet<IDamageable> _struck = new HashSet<IDamageable>();
-        private readonly Collider[] _around = new Collider[96];
+        private readonly Collider[] _around = new Collider[256];
         private readonly CharacterBase[] _needleFoe = new CharacterBase[NeedleMemory];
         private readonly int[] _needleCast = new int[NeedleMemory], _needleHits = new int[NeedleMemory];
         private CrystalRanks _ranks;

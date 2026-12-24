@@ -32,9 +32,9 @@ namespace NeonSyndicate
             public Transform Visual;
             public MeshFilter Filter;
             public MeshRenderer Model, Glow;
+            public Transform GlowTurn;
             public LookPart Part;
             public Material Crystal, GlowMat;
-            public Color Heart, GlowColor;
             public int Level;
             public float Pull = 1f;
             public bool Shadow;
@@ -44,7 +44,6 @@ namespace NeonSyndicate
         private static readonly Vector3[] _at = new Vector3[LandmarkRules.Count];
         private static readonly One[] _ones = new One[LandmarkRules.Count];
         private static bool _ready;
-        private static readonly int HeartId = Shader.PropertyToID("_HeartColor");
 
         private CityLayout _layout;
         private List<Vector3> _reserved;
@@ -205,23 +204,19 @@ namespace NeonSyndicate
             one.Model.shadowCastingMode = ShadowCastingMode.Off;
             one.Model.receiveShadows = true;
 
-            Color tint = BattleFx.Tint(spec.Family);
-            one.GlowColor = new Color(tint.r, tint.g, tint.b, 1f);
-            one.GlowMat = Mats.Additive("Landmark glow " + spec.Name, one.GlowColor, Tex.SoftDot());
+            one.GlowMat = GlowMaterial(land, spec);
             if (one.GlowMat != null)
             {
-                // The material's own start colour carries the pipeline's gain; the night share scales it later.
-                one.GlowColor = one.GlowMat.color;
                 GameObject glow = new GameObject("Glow");
                 glow.transform.SetParent(visual.transform, false);
-                glow.AddComponent<MeshFilter>().sharedMesh = GlowMesh(land, spec, high - low + 0.15f);
+                glow.AddComponent<MeshFilter>().sharedMesh = GlowMesh(land, spec, high - low + 0.2f);
+                one.GlowTurn = glow.transform;
                 one.Glow = glow.AddComponent<MeshRenderer>();
                 one.Glow.sharedMaterial = one.GlowMat;
                 one.Glow.shadowCastingMode = ShadowCastingMode.Off;
                 one.Glow.receiveShadows = false;
                 one.Glow.enabled = false;
             }
-            one.Heart = crystal.GetColor(HeartId);
             _ones[land] = one;
             _at[land] = at;
             _night = -1f;
@@ -232,6 +227,7 @@ namespace NeonSyndicate
 
         private static Color C(float r, float g, float b) { return new Color(r, g, b, 1f); }
 
+        /// <summary>The rock style of the foot, by the family of the land.</summary>
         private static string RockStyle(int land)
         {
             switch (land)
@@ -244,43 +240,74 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>The look of one landmark (the proof pictures in tools/look/blender/kit_landmarks.py mirror this table).</summary>
+        private struct Look
+        {
+            public Color Body, Deep, Glow, Rim;
+            public float CoreHeight, CoreReach;
+        }
+
+        private static Look LookOf(int land)
+        {
+            switch (land)
+            {
+                case 0: return new Look { Body = C(0.10f, 0.26f, 0.66f), Deep = C(0.02f, 0.05f, 0.16f), Glow = C(0.25f, 0.55f, 1.0f), Rim = C(0.55f, 0.75f, 1f), CoreHeight = 0.62f, CoreReach = 0.42f };
+                case 1: return new Look { Body = C(0.62f, 0.10f, 0.04f), Deep = C(0.10f, 0.01f, 0.01f), Glow = C(1.0f, 0.32f, 0.06f), Rim = C(1f, 0.50f, 0.20f), CoreHeight = 0.30f, CoreReach = 0.40f };
+                case 2: return new Look { Body = C(0.30f, 0.10f, 0.52f), Deep = C(0.03f, 0.01f, 0.08f), Glow = C(0.62f, 0.18f, 1.0f), Rim = C(0.80f, 0.45f, 1f), CoreHeight = 0.50f, CoreReach = 0.45f };
+                case 3: return new Look { Body = C(0.06f, 0.42f, 0.44f), Deep = C(0.01f, 0.07f, 0.10f), Glow = C(0.12f, 0.85f, 0.90f), Rim = C(0.50f, 1f, 0.95f), CoreHeight = 0.40f, CoreReach = 0.45f };
+                case 4: return new Look { Body = C(0.20f, 0.22f, 0.70f), Deep = C(0.04f, 0.04f, 0.18f), Glow = C(0.45f, 0.50f, 1.0f), Rim = C(0.70f, 0.75f, 1f), CoreHeight = 0.50f, CoreReach = 0.50f };
+                case 5: return new Look { Body = C(0.70f, 0.36f, 0.05f), Deep = C(0.12f, 0.04f, 0.01f), Glow = C(1.0f, 0.55f, 0.08f), Rim = C(1f, 0.75f, 0.30f), CoreHeight = 0.72f, CoreReach = 0.35f };
+                default: return new Look { Body = C(0.34f, 0.62f, 0.78f), Deep = C(0.04f, 0.10f, 0.18f), Glow = C(0.45f, 0.85f, 1.0f), Rim = C(0.80f, 0.95f, 1f), CoreHeight = 0.45f, CoreReach = 0.50f };
+            }
+        }
+
         /// <summary>
-        /// The crystal of one landmark: a dark, strong body colour that reads against a bright sky, light held in the heart,
-        /// and a night glow whose strongest channel stays under white (0.24 of the inner light times one plus the night gain).
+        /// The crystal of one landmark, drawn by its own shader (Look Landmark): a dark strong body with big facets, growth
+        /// lines and inner fractures sized for a hundred metres, and at night light only in the clefts round the core, in the
+        /// fractures, along edges and at the tips. No colour channel of that light goes over 1.5.
         /// </summary>
         private static Material Crystal(int land, LandmarkSpec spec)
         {
-            Color body, deep, glow, heart, hot, arc = C(0.8f, 2.0f, 2.4f);
-            Vector4 shape;
-            float cloudy, night;
-            switch (land)
-            {
-                case 0: body = C(0.13f, 0.34f, 0.62f); deep = C(0.015f, 0.06f, 0.16f); glow = C(0.20f, 0.50f, 0.95f); cloudy = 0.10f; heart = C(0.18f, 0.42f, 0.80f); hot = C(0.35f, 0.60f, 0.90f); shape = new Vector4(0.46f, 0.13f, 0.35f, 0.3f); night = 2.2f; break;
-                case 1: body = C(0.44f, 0.04f, 0.02f); deep = C(0.07f, 0.005f, 0.006f); glow = C(0.95f, 0.30f, 0.04f); cloudy = 0.05f; heart = C(1.3f, 0.34f, 0.03f); hot = C(1.6f, 0.80f, 0.14f); shape = new Vector4(0.20f, 0.24f, 0.9f, 1f); night = 1.8f; break;
-                case 2: body = C(0.07f, 0.03f, 0.14f); deep = C(0.008f, 0.004f, 0.016f); glow = C(0.20f, 0.06f, 0.40f); cloudy = 0f; heart = C(0.36f, 0.06f, 0.95f); hot = C(0.8f, 0.3f, 1.6f); shape = new Vector4(0.5f, 0.34f, 1.3f, 0.6f); night = 0.35f; break;
-                case 3: body = C(0.04f, 0.40f, 0.40f); deep = C(0.01f, 0.12f, 0.14f); glow = C(0.10f, 0.75f, 0.80f); cloudy = 0.35f; heart = C(0.03f, 0.36f, 0.38f); hot = C(0.05f, 0.30f, 0.34f); shape = new Vector4(0.35f, 0.40f, 0f, 0.4f); night = 2.0f; break;
-                case 4: body = C(0.24f, 0.26f, 0.66f); deep = C(0.03f, 0.03f, 0.18f); glow = C(0.35f, 0.40f, 0.95f); cloudy = 0.08f; heart = C(0.16f, 0.20f, 0.55f); hot = C(0.30f, 0.40f, 0.80f); shape = new Vector4(0.5f, 0.55f, 0.3f, 0.2f); night = 2.0f; break;
-                case 5: body = C(0.52f, 0.22f, 0.03f); deep = C(0.10f, 0.03f, 0.004f); glow = C(0.95f, 0.50f, 0.06f); cloudy = 0.08f; heart = C(1.1f, 0.50f, 0.05f); hot = C(1.4f, 0.90f, 0.20f); shape = new Vector4(0.74f, 0.34f, 0.5f, 0.6f); night = 1.8f; break;
-                default: body = C(0.16f, 0.40f, 0.56f); deep = C(0.03f, 0.10f, 0.18f); glow = C(0.70f, 0.85f, 0.95f); cloudy = 0.5f; heart = C(0.12f, 0.20f, 0.26f); hot = C(0.10f, 0.14f, 0.18f); shape = new Vector4(0.5f, 0.40f, 0.3f, 0f); night = 1.6f; break;
-            }
-            Material m = LookMats.Crystal("Look landmark " + spec.Name, body, deep, glow, cloudy);
-            if (m == null) return null;
-            m.SetColor(HeartId, heart);
-            m.SetColor("_HotColor", hot);
-            m.SetVector("_Heart", shape);
-            m.SetColor("_ArcColor", arc);
-            m.SetFloat("_NightGlow", night);
-            // Growth bands as wide as a house, so the giant does not look like a small crystal seen close.
-            m.SetFloat("_Scale", spec.Height * 0.07f);
+            if (!LookMats.On) return null;
+            Shader shader = LookMats.LoadShader("LookLandmark", "NeonSyndicate/Look Landmark");
+            if (shader == null) return null;
+            LookWorld.Ensure();
+            Look look = LookOf(land);
+            Material m = new Material(shader);
+            m.name = "Look landmark " + spec.Name;
+            m.SetColor("_BaseColor", look.Body);
+            m.SetColor("_DeepColor", look.Deep);
+            m.SetColor("_GlowColor", look.Glow);
+            m.SetColor("_RimColor", look.Rim);
+            m.SetColor("_CrustColor", land == 6 ? C(0.46f, 0.50f, 0.56f) : land == 2 ? C(0.26f, 0.15f, 0.11f) : C(0.21f, 0.19f, 0.17f));
+            m.SetColor("_ArcColor", C(0.5f, 1.4f, 1.5f));
+            m.SetVector("_Heart", new Vector4(look.CoreHeight, look.CoreReach, 1f, land == 6 ? 0f : 0.6f));
+            m.SetFloat("_Crust", spec.Height * 0.10f);
+            m.SetFloat("_Smoothness", land == 6 ? 0.50f : 0.62f);
             m.SetFloat("_Kit", 1f);
+            m.enableInstancing = true;
             return m;
         }
 
-        // ------------------------------------------------------------------ glow and beam
+        // ------------------------------------------------------------------ the light at night
+
+        /// <summary>The material of the pool and the beam: laid over the picture in the landmark's colour, never plain added light.</summary>
+        private static Material GlowMaterial(int land, LandmarkSpec spec)
+        {
+            Shader shader = LookMats.LoadShader("LookLandmarkGlow", "NeonSyndicate/Look Landmark Glow");
+            if (shader == null) return null;
+            Material m = new Material(shader);
+            m.name = "Landmark glow " + spec.Name;
+            m.SetColor("_BaseColor", LookOf(land).Glow);
+            m.SetFloat("_Strength", land == 2 ? 0.7f : 1f);
+            m.SetFloat("_Cover", 0.45f);
+            return m;
+        }
 
         /// <summary>
-        /// One mesh for the night: a soft pool of light round the foot, a thin beam over the top (none over the Hollow
-        /// Tusk, which stays dark) and, for the Prism Gate, a line of all colours through the ring.
+        /// One mesh for the night. A round soft pool lying on the ground, a low haze standing in it (it ends at the ground, so
+        /// no line shows where it meets it) and a wide faint beam that starts inside the tip and widens as it fades. The haze and
+        /// the beam lie in one upright plane that LateUpdate turns to the eye. Texture coordinates are a soft round spot.
         /// </summary>
         private static Mesh GlowMesh(int land, LandmarkSpec spec, float lift)
         {
@@ -288,31 +315,23 @@ namespace NeonSyndicate
             List<Vector2> uv = new List<Vector2>();
             List<Color> c = new List<Color>();
             List<int> t = new List<int>();
-            Color tint = Color.white;
-            float pool = land == 2 ? 0.22f : 0.34f, r = spec.Room * 2.3f;
-            Quad(v, uv, c, t, new Vector3(-r, lift, -r), new Vector3(r, lift, -r), new Vector3(r, lift, r), new Vector3(-r, lift, r), new Vector2(0f, 0f), new Vector2(1f, 1f), Fade(tint, pool), Fade(tint, pool));
-            float beam = land == 0 ? 0.75f : land == 2 ? 0f : 0.42f;
-            if (beam > 0f)
+            float r = spec.Room * 2.6f, h = spec.Height;
+            Spot(v, uv, c, t, new Vector3(-r, lift, -r), new Vector3(2f * r, 0f, 0f), new Vector3(0f, 0f, 2f * r), 0.32f);
+            Spot(v, uv, c, t, new Vector3(-r * 1.05f, 0f, 0f), new Vector3(r * 2.1f, 0f, 0f), new Vector3(0f, h * 0.52f, 0f), 0.30f);
+            float y0 = h * 0.80f, y1 = h + 320f;
+            for (int k = 0; k < BeamAt.Length; k++)
             {
-                float y0 = spec.Height * 0.92f, y1 = spec.Height + 380f, w = 2.4f;
-                for (int k = 0; k < 2; k++)
+                float y = Mathf.Lerp(y0, y1, BeamAt[k]), w = 7f + 26f * BeamAt[k];
+                Color a = new Color(1f, 1f, 1f, BeamLight[k]);
+                v.Add(new Vector3(-w, y, 0f)); v.Add(new Vector3(0f, y, 0f)); v.Add(new Vector3(w, y, 0f));
+                uv.Add(new Vector2(0f, 0.5f)); uv.Add(new Vector2(0.5f, 0.5f)); uv.Add(new Vector2(1f, 0.5f));
+                c.Add(a); c.Add(a); c.Add(a);
+                if (k == 0) continue;
+                int n = v.Count - 6;
+                for (int j = 0; j < 2; j++)
                 {
-                    Vector3 side = k == 0 ? Vector3.right * w : Vector3.forward * w;
-                    // The middle row of the soft dot: bright in the middle of the beam, nothing at its sides.
-                    Quad(v, uv, c, t, new Vector3(0f, y0, 0f) - side, new Vector3(0f, y0, 0f) + side, new Vector3(0f, y1, 0f) + side, new Vector3(0f, y1, 0f) - side, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), Fade(tint, beam), Fade(tint, 0f));
-                }
-            }
-            if (land == 4)
-            {
-                const int parts = 6;
-                float reach = 75f, w = 3f;
-                for (int k = 0; k < parts; k++)
-                {
-                    float z0 = Mathf.Lerp(-reach, reach, k / (float)parts), z1 = Mathf.Lerp(-reach, reach, (k + 1) / (float)parts);
-                    Color a = Rainbow(k / (float)parts), b = Rainbow((k + 1) / (float)parts);
-                    a.a = 0.5f * Mathf.Sin(Mathf.PI * k / parts);
-                    b.a = 0.5f * Mathf.Sin(Mathf.PI * (k + 1) / parts);
-                    Quad(v, uv, c, t, new Vector3(-w, lift + 0.05f, z0), new Vector3(w, lift + 0.05f, z0), new Vector3(w, lift + 0.05f, z1), new Vector3(-w, lift + 0.05f, z1), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), a, b);
+                    t.Add(n + j); t.Add(n + j + 3); t.Add(n + j + 4);
+                    t.Add(n + j); t.Add(n + j + 4); t.Add(n + j + 1);
                 }
             }
             Mesh mesh = new Mesh { name = "Landmark glow " + spec.Name };
@@ -324,24 +343,19 @@ namespace NeonSyndicate
             return mesh;
         }
 
-        private static Color Fade(Color c, float a) { c.a = a; return c; }
+        // The beam along its length (0 inside the tip, 1 at its end 320 m over it): where a row lies and how strong it is.
+        private static readonly float[] BeamAt = { 0f, 0.07f, 0.16f, 0.40f, 1f };
+        private static readonly float[] BeamLight = { 0f, 0.50f, 0.42f, 0.16f, 0f };
 
-        private static Color Rainbow(float k)
-        {
-            Color c = Color.HSVToRGB(Mathf.Lerp(0f, 0.78f, k), 0.75f, 1f);
-            return c;
-        }
-
-        /// <summary>A quad seen from both sides; the first two corners take the first colour, the last two the second.</summary>
-        private static void Quad(List<Vector3> v, List<Vector2> uv, List<Color> c, List<int> t, Vector3 a, Vector3 b, Vector3 d, Vector3 e, Vector2 uv0, Vector2 uv1, Color first, Color second)
+        /// <summary>A quad from a corner along two sides whose texture coordinates run 0 to 1: one soft round spot.</summary>
+        private static void Spot(List<Vector3> v, List<Vector2> uv, List<Color> c, List<int> t, Vector3 corner, Vector3 side, Vector3 up, float strength)
         {
             int n = v.Count;
-            v.Add(a); v.Add(b); v.Add(d); v.Add(e);
-            bool flat = Mathf.Approximately(uv0.y, uv1.y);
-            uv.Add(new Vector2(uv0.x, uv0.y)); uv.Add(new Vector2(uv1.x, uv0.y)); uv.Add(new Vector2(uv1.x, flat ? uv0.y : uv1.y)); uv.Add(new Vector2(uv0.x, flat ? uv0.y : uv1.y));
-            c.Add(first); c.Add(first); c.Add(second); c.Add(second);
+            Color a = new Color(1f, 1f, 1f, strength);
+            v.Add(corner); v.Add(corner + side); v.Add(corner + side + up); v.Add(corner + up);
+            uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f)); uv.Add(new Vector2(1f, 1f)); uv.Add(new Vector2(0f, 1f));
+            c.Add(a); c.Add(a); c.Add(a); c.Add(a);
             t.Add(n); t.Add(n + 2); t.Add(n + 1); t.Add(n); t.Add(n + 3); t.Add(n + 2);
-            t.Add(n); t.Add(n + 1); t.Add(n + 2); t.Add(n); t.Add(n + 2); t.Add(n + 3);
         }
 
         // ------------------------------------------------------------------ every frame (a few numbers, no garbage)
@@ -356,8 +370,8 @@ namespace NeonSyndicate
             float night = Game.Atmo != null ? Mathf.Clamp01(Game.Atmo.NightFactor) : 0f;
             bool relight = Mathf.Abs(night - _night) > 0.02f;
             if (relight) _night = night;
-            // The lights come on at dusk; by day nothing is added to the picture.
-            float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.8f, night));
+            // The lights come on at dusk (the glow shader fades them in with the night); by day nothing is drawn.
+            bool lit = night > 0.19f;
             for (int i = 0; i < LandmarkRules.Count; i++)
             {
                 One one = _ones[i];
@@ -388,15 +402,13 @@ namespace NeonSyndicate
                     one.Visual.localScale = Vector3.one;
                     one.Pull = 1f;
                 }
-                if (!relight) continue;
-                one.Crystal.SetColor(HeartId, Dim(one.Heart, Mathf.Lerp(0.45f, 1f, night)));
                 if (one.Glow == null) continue;
-                one.Glow.enabled = lit > 0.01f;
-                one.GlowMat.color = Dim(one.GlowColor, lit);
+                if (relight) one.Glow.enabled = lit;
+                // The haze and the beam stand in one plane; it turns round the upright axis to face the eye.
+                if (lit && dx * dx + dz * dz > 1f) one.GlowTurn.rotation = Quaternion.LookRotation(new Vector3(dx, 0f, dz), Vector3.up);
             }
         }
 
-        private static Color Dim(Color c, float k) { return new Color(c.r * k, c.g * k, c.b * k, c.a); }
 
         // ------------------------------------------------------------------ debug
 

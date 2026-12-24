@@ -75,7 +75,7 @@ namespace NeonSyndicate
         private float _ghostTimer;
         private float _mendTimer;
         private GameObject _wardFx;
-        private readonly Collider[] _buf = new Collider[48];
+        private readonly Collider[] _buf = new Collider[256];
         private readonly List<LineRenderer> _beams = new List<LineRenderer>();
         private float _beamTimer;
         private Vector3 _gravityPoint;

@@ -101,14 +101,17 @@ namespace NeonSyndicate
         }
 
         /// <summary>Marks a living hostile with a power's state (the newest mark replaces the old one).</summary>
-        public static void Prime(CharacterBase c, ResonanceState s)
+        public static void Prime(CharacterBase c, ResonanceState s) { Prime(c, s, false); }
+
+        /// <summary>The same; quiet leaves out the flash and the sound (several marks at once in a crowd).</summary>
+        public static void Prime(CharacterBase c, ResonanceState s, bool quiet)
         {
             if (c == null || c.IsDead || c.IsPlayer || s == ResonanceState.None || !(c.IsHostileTo() || UnderBossMarkable(c))) return;
             int id = c.GetInstanceID();
             bool fresh = _book.StateOf(id, Time.time) != s;
             _book.Prime(id, s, Time.time, ResonanceRules.MarkDuration(IsBossLike(c)));
             _bodies[id] = c;
-            if (fresh)
+            if (fresh && !quiet)
             {
                 Color col = ResonanceRules.StateColor(s);
                 if (Game.Fx != null) Game.Fx.Flash(c.ChestPosition, col, 2f, 4f, 0.2f);
@@ -191,6 +194,16 @@ namespace NeonSyndicate
                     catch (Exception e) { Log.Exception("Resonance burst listener", e); }
                 }
             }
+        }
+
+        /// <summary>Everything about a body that is used again for another enemy (HordeSwarm).</summary>
+        public static void Forget(CharacterBase c)
+        {
+            if (c == null) return;
+            int id = c.GetInstanceID();
+            _book.Remove(id);
+            _bodies.Remove(id);
+            PowerMarks.Remove(id);
         }
 
         /// <summary>Uses up the mark on a character without a burst (a fusion that was not set off by a gun).</summary>

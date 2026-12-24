@@ -30,6 +30,15 @@ namespace NeonSyndicate
             _cleanAt = 0f;
         }
 
+        /// <summary>Everything about a body that is used again for another enemy (HordeSwarm).</summary>
+        public static void Forget(CharacterBase c)
+        {
+            if (c == null) return;
+            int id = c.GetInstanceID();
+            Fills.Remove(id);
+            SpentUntil.Remove(id);
+        }
+
         /// <summary>How full the next mark on this enemy is, 0 to 1, and its family (the sign over the enemy draws it).</summary>
         public static float Filled(CharacterBase c, out WarFamily family)
         {
@@ -46,7 +55,7 @@ namespace NeonSyndicate
         public static List<CharacterBase> UnderWay()
         {
             Working.Clear();
-            foreach (KeyValuePair<int, Fill> f in Fills) if (f.Value.Who != null && Time.time - f.Value.At <= MarkRules.Keep) Working.Add(f.Value.Who);
+            foreach (KeyValuePair<int, Fill> f in Fills) if (f.Value.Who != null && Time.time - f.Value.At <= MarkRules.Keep && !Creature.InSwarm(f.Value.Who)) Working.Add(f.Value.Who);
             return Working;
         }
 

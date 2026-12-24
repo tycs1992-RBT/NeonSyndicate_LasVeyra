@@ -38,7 +38,7 @@ namespace NeonSyndicate
             Color light = LookPower.Light(family);
             if (family == "storm" && !calm)
             {
-                Material m = Mats.Additive("Look bolt", new Color(light.r * 3.6f, light.g * 3.6f, light.b * 3.6f, 1f), null);
+                Material m = BattleFx.LightMat("Look bolt", new Color(light.r * 3.6f, light.g * 3.6f, light.b * 3.6f, 1f), null);
                 for (int i = 0; i < 7; i++)
                 {
                     GameObject go = new GameObject("Bolt");

@@ -50,6 +50,7 @@ namespace NeonSyndicate
             b._hand = hand;
             b._over = over;
             b._clash = BattleFx.Clash(b._mine, theirs);
+            if (b._clash != null) b._clash.Fighters(p, with);
             p.Combat.HoldClash(with);
             BattleSounds.Play(BattleSounds.Clip.ClashStart, theirs, Middle(p, with), 1f, 1f);
             AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Clash, BattleFx.Calm);
@@ -130,7 +131,7 @@ namespace NeonSyndicate
         private void CancelClash()
         {
             if (_with == null && _clash == null) return;
-            if (_clash != null) _clash.End(true);
+            if (_clash != null) _clash.Cancel();
             NpcController n = _with as NpcController;
             Forget();
             if (n != null) n.ClashFellApart();

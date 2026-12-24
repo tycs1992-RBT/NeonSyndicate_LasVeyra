@@ -54,7 +54,8 @@ namespace NeonSyndicate
             for (int i = 0; i < _visIds.Count; i++)
             {
                 CharacterBase c;
-                if (!_bodies.TryGetValue(_visIds[i], out c) || c == null || c.IsDead) continue;
+                // The swarm shows a mark on the body itself.
+                if (!_bodies.TryGetValue(_visIds[i], out c) || c == null || c.IsDead || Creature.InSwarm(c)) continue;
                 ResonanceState s = _book.StateOf(_visIds[i], Time.time);
                 if (s == ResonanceState.None) continue;
                 MarkVisual v = VisualAt(used++);
@@ -162,7 +163,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _visIds.Count; i++)
             {
                 CharacterBase c;
-                if (!_bodies.TryGetValue(_visIds[i], out c) || c == null || c.IsDead) continue;
+                if (!_bodies.TryGetValue(_visIds[i], out c) || c == null || c.IsDead || Creature.InSwarm(c)) continue;
                 ResonanceState s = _book.StateOf(_visIds[i], Time.time);
                 if (s == ResonanceState.None) continue;
                 Vector3 sp = cam.WorldToScreenPoint(c.HeadPosition + Vector3.up * 0.95f);

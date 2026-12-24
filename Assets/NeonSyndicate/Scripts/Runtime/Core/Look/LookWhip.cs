@@ -9,11 +9,13 @@ namespace NeonSyndicate
     /// </summary>
     public sealed class LookWhip
     {
-        /// <summary>How many links hang from the fist between blows, and how big they are there.</summary>
-        public const int RestLinks = 4;
-        public const float RestSize = 0.70f;
-        /// <summary>The growth of the arm at which the chain starts to show.</summary>
-        public const float ShowsFrom = 0.62f;
+        /// <summary>How many links hang from the fist between blows, and how big they are there (F1: a lash down to the floor).</summary>
+        public const int RestLinks = 8;
+        public const float RestSize = 1f;
+        /// <summary>The growth of the arm at which the chain starts to show (F1: below the growth he walks about with).</summary>
+        public const float ShowsFrom = 0.34f;
+        /// <summary>How hard the part of the lash that lies on the floor is pushed around, so it curls slowly and never lies dead.</summary>
+        public const float Curl = 1.6f;
         /// <summary>How far the chain may stretch past its own length to reach a target.</summary>
         public const float Stretch = 1.5f;
 
@@ -101,6 +103,12 @@ namespace NeonSyndicate
                 Vector3 v = (_p[i] - _old[i]) * 0.955f;
                 _old[i] = _p[i];
                 Vector3 sway = new Vector3(Mathf.PerlinNoise(time * 0.9f, i * 0.37f) - 0.5f, 0f, Mathf.PerlinNoise(i * 0.53f, time * 0.8f) - 0.5f) * 2.4f;
+                // What lies on the floor curls: each point is pushed across its own link, first one way, then the other.
+                if (_p[i].y < ground + 0.06f)
+                {
+                    Vector3 d = _p[i] - _p[i - 1];
+                    sway += new Vector3(-d.z, 0f, d.x).normalized * (Curl * Mathf.Sin(time * 0.55f + i * 0.45f));
+                }
                 _p[i] += v + (Physics.gravity * 0.8f + sway) * (dt * dt);
             }
             // The first link leaves the fist along the arm, so the chain grows out of the cage and does not hinge on a point.

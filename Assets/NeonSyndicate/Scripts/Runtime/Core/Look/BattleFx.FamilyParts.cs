@@ -91,7 +91,7 @@ namespace NeonSyndicate
             Tables();
             // Laid over the picture instead of added to it: an added orange turns cream against a bright sky, a laid one stays
             // orange by day and still glows at night.
-            _fLight = Mats.Additive("Battle family light", Color.white, null);
+            _fLight = LightMat("Battle family light", Color.white, null);
             if (_fLight.HasProperty("_DstBlend"))
             {
                 _fLight.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);

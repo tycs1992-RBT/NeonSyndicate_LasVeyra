@@ -62,7 +62,7 @@ namespace NeonSyndicate
             {
                 Color c = family == WarFamily.Ember ? new Color(1.7f, 0.42f, 0.08f, 1f) : family == WarFamily.Storm ? new Color(0.30f, 1.55f, 1.70f, 1f)
                     : family == WarFamily.Void ? new Color(0.85f, 0.26f, 1.90f, 1f) : new Color(0.70f, 1.25f, 1.70f, 1f);
-                Streaks[i] = Mats.Additive("Look arm streak " + family, c, Tex.SoftDot());
+                Streaks[i] = BattleFx.LightMat("Look arm streak " + family, c, Tex.SoftDot());
             }
             return Streaks[i];
         }
@@ -70,7 +70,7 @@ namespace NeonSyndicate
         /// <summary>A thin line of lightning with this many points.</summary>
         public static LineRenderer Line(Transform parent, int points)
         {
-            if (_bolt == null) _bolt = Mats.Additive("Look arm bolt", new Color(1.5f, 3.2f, 3.9f, 1f), null);
+            if (_bolt == null) _bolt = BattleFx.LightMat("Look arm bolt", new Color(0.22f, 1.25f, 1.55f, 1f), null);
             GameObject go = new GameObject("Bolt");
             go.transform.SetParent(parent, false);
             LineRenderer line = go.AddComponent<LineRenderer>();

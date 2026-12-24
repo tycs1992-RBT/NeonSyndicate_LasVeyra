@@ -16,7 +16,7 @@ namespace NeonSyndicate
     /// <summary>Explosions with falloff damage, physics impulses, ragdolls, chain reactions, camera shake and crime reports.</summary>
     public sealed class Explosions : MonoBehaviour
     {
-        private readonly Collider[] _buf = new Collider[192];
+        private readonly Collider[] _buf = new Collider[384];
         private readonly HashSet<IDamageable> _hitTargets = new HashSet<IDamageable>();
         private readonly HashSet<Rigidbody> _hitBodies = new HashSet<Rigidbody>();
 

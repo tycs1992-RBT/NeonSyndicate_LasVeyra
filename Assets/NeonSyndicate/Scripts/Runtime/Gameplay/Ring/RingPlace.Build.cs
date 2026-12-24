@@ -44,8 +44,9 @@ namespace NeonSyndicate
             if (mark == null) return false;
             _mark = Crystal("glass", new Vector4(0.36f, 0.34f, 0.55f, 0.4f), out _markHeart, out _markHot);
             // The landmark holds a warm white light, so it reads as the heart of the ring and not as one of the four.
-            _markHeart = new Color(0.95f, 0.72f, 0.42f);
-            _markHot = new Color(1.5f, 1.25f, 0.9f);
+            _markHeart = new Color(0.20f, 0.10f, 0.025f);
+            _markHot = new Color(0.62f, 0.34f, 0.09f);
+            if (_mark.HasProperty("_BaseColor")) _mark.SetColor("_BaseColor", new Color(0.36f, 0.26f, 0.15f));
             Place(mark, "Ring landmark", RingLayout.Mark, Quaternion.Euler(0f, 25f, 0f), RingLayout.MarkTall, true, delegate { return _mark; });
             MakeSolids();
             MakeCurtain();
@@ -118,8 +119,21 @@ namespace NeonSyndicate
                 light = m.GetColor("_HeartColor");
                 hot = m.GetColor("_HotColor");
                 // Storm and Glass are pale by nature: at the ring their gates hold a clear light of their own.
-                if (family == "storm") { light = new Color(0.10f, 0.95f, 0.98f); hot = new Color(0.30f, 1.3f, 1.4f); }
-                if (family == "glass") { light = new Color(0.42f, 0.66f, 0.95f); hot = new Color(0.75f, 1.0f, 1.3f); }
+                if (family == "storm") { light = new Color(0.02f, 0.34f, 0.38f); hot = new Color(0.06f, 0.70f, 0.78f); }
+                // Void is black stone with violet in its cracks, never a lilac lamp.
+                if (family == "void")
+                {
+                    light = new Color(0.07f, 0.012f, 0.24f);
+                    hot = new Color(0.42f, 0.10f, 0.95f);
+                    m.SetFloat("_NightDark", 1f);
+                }
+                // Glass stays a dark clear blue with light only in its heart: pale it burned out white against the sky.
+                if (family == "glass")
+                {
+                    light = new Color(0.05f, 0.32f, 0.50f);
+                    hot = new Color(0.16f, 0.62f, 0.80f);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.10f, 0.27f, 0.38f));
+                }
             }
             return m;
         }

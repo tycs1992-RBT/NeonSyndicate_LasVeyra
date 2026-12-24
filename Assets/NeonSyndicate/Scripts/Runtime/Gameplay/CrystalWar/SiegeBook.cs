@@ -138,9 +138,13 @@ namespace NeonSyndicate
         /// <summary>What the crystal battle remembers: the forms in both hands, mastery, quick powers, facets and the pets' experience.</summary>
         public BattleSave Battle { get; private set; } = new BattleSave();
 
+        /// <summary>What the breaches remember: wins, the marks that stand on the map, streaks.</summary>
+        public HordeSave Horde { get; private set; } = new HordeSave();
+
         public void Reset()
         {
             Battle = new BattleSave();
+            Horde = new HordeSave();
             _keeps.Clear();
             for (int i = 0; i < _catalog.keeps.Count; i++)
             {
@@ -653,6 +657,7 @@ namespace NeonSyndicate
             s.Sockets.AddRange(_sockets);
             s.PendingEchoes.AddRange(_pending);
             s.Battle = BattleSave.Fixed(Battle);
+            s.Horde = HordeSave.Fixed(Horde);
             s.Battle.Version = 1;
             return s;
         }
@@ -708,6 +713,7 @@ namespace NeonSyndicate
                 }
             _serial = Math.Max(0, save.Serial);
             Battle = BattleSave.Fixed(save.Battle);
+            Horde = HordeSave.Fixed(save.Horde);
             _lastNow = -1f;
             Changed();
         }

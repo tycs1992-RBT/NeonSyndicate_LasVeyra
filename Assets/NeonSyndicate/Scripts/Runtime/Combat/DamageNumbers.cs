@@ -36,6 +36,12 @@ namespace NeonSyndicate
         public static void Report(CharacterBase target, DamageInfo info, float health, float armor, bool burst)
         {
             if (target == null) return;
+            if (Creature.InSwarm(target))
+            {
+                // A crowd gets no numbers and no reeling of its own: SwarmFx shows every hit. The hit still counts for the chain.
+                if (info.Type == DamageType.Melee && Game.Player != null && Game.Player.Combat != null) Game.Player.Combat.CountHit();
+                return;
+            }
             CombatFeedbackH8S.OnPlayerHit(target, info, health, armor, burst);
             if (!Settings.DamageNumbers) return;
             bool killed = target.Health != null && !target.Health.IsAlive;

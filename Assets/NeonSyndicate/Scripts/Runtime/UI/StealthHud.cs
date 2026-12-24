@@ -57,7 +57,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == null || !c.Ready || c.IsDead) continue;
+                if (c == null || !c.Ready || c.IsDead || c.IsSwarmer) continue;
                 float d = Vector3.Distance(c.transform.position, pp);
                 if (d > IndicatorRange) continue;
                 if (c.IsEngaged) anyAlarmed = true;
@@ -123,7 +123,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == null || !c.Ready || c.IsDead || !c.Targetable) continue;
+                if (c == null || !c.Ready || c.IsDead || c.IsSwarmer || !c.Targetable) continue;
                 float d = Vector3.Distance(c.transform.position, o);
                 if (d > StealthRules.PulseRange || !StealthRules.PulseReached(age, d)) continue;
                 Mark(cam, c.ChestPosition, d, new Color(1f, 0.55f, 0.25f), alpha, W, H);

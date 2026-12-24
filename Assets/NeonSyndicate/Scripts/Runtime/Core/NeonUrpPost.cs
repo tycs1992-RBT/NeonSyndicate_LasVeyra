@@ -174,13 +174,18 @@ namespace NeonSyndicate
             }
         }
 
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
+
         private void UpdateGrade(GraphicsPreset q, float night)
         {
             PostGrade.Indoors = LookMats.On && Game.Atmo != null ? Game.Atmo.InteriorShelter : 0f;
             PostGrade.Values g = PostGrade.Compute(night, q);
             bool blur = Settings.Bloom && Settings.MotionBlur && q >= GraphicsPreset.Medium;
             float fpsScale = Mathf.Clamp(Time.unscaledDeltaTime * 60f, 0.5f, 1.5f);
-            UrpGradeMapping.Result r = UrpGradeMapping.Compute(g, q, night, EyeAdaptationEv(g), blur ? 0.45f / fpsScale : 0f);
+            float eye = EyeAdaptationEv(g);
+            // How far the eye is open (1 by day, up to about 3.5 on a dark night): lights that carry their own glow go down with it.
+            Shader.SetGlobalFloat(EyeId, Mathf.Pow(2f, Mathf.Max(0f, eye)));
+            UrpGradeMapping.Result r = UrpGradeMapping.Compute(g, q, night, eye, blur ? 0.45f / fpsScale : 0f);
 
             _bloom.threshold.value = r.BloomThreshold;
             _bloom.intensity.value = r.BloomIntensity;

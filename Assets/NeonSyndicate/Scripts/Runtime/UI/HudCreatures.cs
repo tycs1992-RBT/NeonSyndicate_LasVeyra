@@ -43,7 +43,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == null || !c.Ready || c.IsDead) continue;
+                if (c == null || !c.Ready || c.IsDead || c.IsSwarmer) continue;
                 float d = Vector3.Distance(c.transform.position, pp);
                 if (d > 60f) continue;
                 if (c != locked) Bar(cam, c, d, W, H);

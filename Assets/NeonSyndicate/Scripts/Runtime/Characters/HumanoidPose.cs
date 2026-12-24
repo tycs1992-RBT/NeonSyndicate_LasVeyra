@@ -593,6 +593,7 @@ namespace NeonSyndicate
                 if (p.Backstep) Backstep(ref b, p.DodgeT);
                 else Roll(ref b, p.DodgeT, p.DodgeDir);
             }
+            FormAnswer(ref p, ref b);
             if (_float) Hover(ref b);
             AuthoredBodyH8(ref p,ref b,dt);
             // An action that ends with the feet planted hands them back planted, instead of to a gait that still

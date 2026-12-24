@@ -280,7 +280,8 @@ namespace NeonSyndicate
                 return;
             }
             _poiseUntil = 0f;
-            Stagger(0.9f, away * 2.6f);
+            // Thrown as far as the picture says: he brakes with 12 metres a second for each second.
+            Stagger(0.9f, away * Mathf.Sqrt(24f * AnswerFeel.ClashEnd(false, BattleFx.Calm).Throw));
             DamageInfo hurt = DamageInfo.Make(15f, P.ChestPosition, away, with.gameObject, DamageType.Power);
             hurt.Crew = true;
             hurt.HasFamily = true;

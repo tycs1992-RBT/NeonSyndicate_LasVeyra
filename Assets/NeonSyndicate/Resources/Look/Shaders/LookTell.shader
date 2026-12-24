@@ -29,6 +29,7 @@ Shader "NeonSyndicate/Look Tell"
             float4 _BaseColor, _BaseMap_ST;
             float _Strength;
             CBUFFER_END
+            float _LookEye;
             struct A { float4 p : POSITION; float4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 pos : SV_POSITION; float4 c : COLOR; };
             V Vert(A i)
@@ -42,7 +43,8 @@ Shader "NeonSyndicate/Look Tell"
             half4 Frag(V i) : SV_Target
             {
                 // Cover by alpha, light by colour: a dark corner darkens the ground, a bright one adds its light on top.
-                return half4(i.c.rgb * i.c.a * _Strength, i.c.a);
+                // The eye opens at night: the light goes down with it, or every sign would burn out white.
+                return half4(i.c.rgb * i.c.a * (_Strength * pow(max(_LookEye, 1.0), -0.7)), i.c.a);
             }
             ENDHLSL
         }

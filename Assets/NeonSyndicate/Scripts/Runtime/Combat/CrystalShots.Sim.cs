@@ -12,7 +12,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class CrystalShots
     {
-        private static readonly Collider[] _area = new Collider[48];
+        private static readonly Collider[] _area = new Collider[160];
         private static readonly List<IDamageable> _areaTargets = new List<IDamageable>();
         private static readonly List<Collider> _areaColliders = new List<Collider>();
         private static readonly List<float> _areaDistances = new List<float>();

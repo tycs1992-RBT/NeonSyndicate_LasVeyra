@@ -598,6 +598,13 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/UI/HudZones.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): bodies break into stone, answers with real bodies, weapon outlines, landmarks round two, icons, base of the hordes",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidPose.Weapons.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/Explosions.cs"
+   ]
   }
  ],
  "new_in": [

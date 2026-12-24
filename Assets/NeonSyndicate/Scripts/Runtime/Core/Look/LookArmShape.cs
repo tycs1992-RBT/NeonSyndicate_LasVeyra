@@ -116,6 +116,7 @@ namespace NeonSyndicate
         public void Remove()
         {
             for (int i = 0; i < _parts.Length; i++) if (_parts[i] != null) UnityEngine.Object.Destroy(_parts[i].gameObject);
+            RemoveTwin();
         }
 
         /// <summary>The surface of a slot: lit crystal with the new look, a plain glowing stone without it.</summary>
@@ -140,7 +141,8 @@ namespace NeonSyndicate
                 case "storm": return Stone(slot, new Color(0.34f, 0.80f, 0.80f), new Color(0.05f, 0.30f, 0.34f), new Color(0.10f, 0.56f, 0.62f), 0.50f, new Color(0.05f, 0.55f, 0.58f), new Color(0.12f, 0.60f, 0.66f), new Vector4(0.42f, 0.36f, 0.20f, 0.6f));
                 case "void": return Stone(slot, new Color(0.034f, 0.022f, 0.058f), new Color(0.006f, 0.004f, 0.012f), new Color(0.14f, 0.045f, 0.28f), 0f, new Color(0.30f, 0.05f, 0.85f), new Color(0.80f, 0.26f, 1.8f), new Vector4(0.20f, 0.12f, 0.30f, 0.7f));
                 case "voidlit": return Stone(slot, new Color(0.16f, 0.05f, 0.34f), new Color(0.05f, 0.012f, 0.12f), new Color(0.72f, 0.22f, 1.65f), 0.05f, new Color(0.95f, 0.26f, 2.3f), new Color(1.6f, 0.70f, 3.2f), new Vector4(0.40f, 0.40f, 0.60f, 1f));
-                case "spark": return Mats.Emissive(new Color(0.80f, 0.88f, 1f), 3.2f);
+                // Storm light is a clear blue green; near white it burned out to a plain lamp, by night above all.
+                case "spark": return LookMats.GearGlow(new Color(0.10f, 0.80f, 1f), 1.5f) ?? Mats.Emissive(new Color(0.10f, 0.80f, 1f), 1.4f);
                 // The Glass family is clear ice (LookIce.shader); without that shader it keeps the older emissive and glass.
                 case "crack": return LookIce.Lit(1) ?? Mats.Emissive(new Color(0.70f, 0.93f, 1f), 1.5f);
                 case "glass": return LookIce.Pane ?? Clear(slot, new Color(0.62f, 0.87f, 1f, 0.36f));

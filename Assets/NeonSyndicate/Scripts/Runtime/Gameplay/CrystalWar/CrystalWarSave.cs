@@ -40,6 +40,8 @@ namespace NeonSyndicate
         /** <summary>The Resonator's core level, 1 to 10 (ResonatorRules says how many sockets that opens).</summary> */ public int CoreLevel = 1;
         /// <summary>Run 3: the two gauntlets, their forms and mastery, quick powers, facets, pet experience and trials.</summary>
         public BattleSave Battle = new BattleSave();
+        /// <summary>The breaches: wins, the open marks on the map, the best of the endless one.</summary>
+        public HordeSave Horde = new HordeSave();
     }
 
     /// <summary>One keep's lasting state. Clocks are absolute in-game hours; -1 means not set.</summary>

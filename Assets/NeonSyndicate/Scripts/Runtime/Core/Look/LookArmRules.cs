@@ -60,8 +60,9 @@ namespace NeonSyndicate
             new[]
             {
                 On("arm_storm_roots", ArmLength * 0.55f, 0.050f, 0f, 0.50f, false, 0f),
-                On("arm_storm_crown_a", ArmLength * 0.62f, 0f, 0.24f, 0.80f, true, 0f),
-                On("arm_storm_crown_b", ArmLength * 0.70f, 0f, 0.36f, 0.90f, true, 0f),
+                // F1: three long prongs around an open muzzle take the place of the first crown, which closed it.
+                On("arm_storm_crown_b", ArmLength * 0.70f, 0f, 0.24f, 0.80f, true, 0f),
+                On("arm_storm_prongs", ArmLength * 0.80f, 0f, 0.36f, 0.90f, true, 0f),
                 On("arm_storm_ring", ArmLength + 0.16f, 0f, 0.52f, 1f, false, 70f)
             },
             new[]
@@ -73,6 +74,8 @@ namespace NeonSyndicate
             new[]
             {
                 On("arm_glass_grip", ArmLength * 0.50f, 0.050f, 0f, 0.60f, false, 0f),
+                // F1: the kite pane on the forearm is there whenever the shield is worn; the petals below still open for the guard.
+                On("arm_glass_kite", ArmLength * 0.55f, 0f, 0.20f, 0.80f, false, 0f),
                 Pane("arm_glass_core", 0f, 0.50f),
                 Pane("arm_glass_petal_0", 0.20f, 0.70f),
                 Pane("arm_glass_petal_1", 0.26f, 0.76f),

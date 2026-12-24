@@ -381,6 +381,7 @@ namespace NeonSyndicate
             GripL = p.PairedBlades && p.Hold == HoldType.Melee ? HandHold.Handle :
                 unarmed && fighting ? HandHold.Fist : HandHold.Relaxed;
             if (_guard > 0.5f && p.EnergyGuard) GripL = HandHold.Open;
+            if (AnswerOpenPalm > 0.5f) GripL = HandHold.Open;
             if (p.DrinkT >= 0f) GripL = HandHold.Support;
         }
     }

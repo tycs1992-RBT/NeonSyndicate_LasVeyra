@@ -15,6 +15,7 @@ namespace NeonSyndicate
         public const float Rest = 0.55f, Roots = 0.30f;
 
         private static LookArms _live;
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
 
         /// <summary>The charge of the cannon or the bow, and how cracked the shield is (both 0 to 1).</summary>
         public float Charge, Cracks;
@@ -45,6 +46,8 @@ namespace NeonSyndicate
             public int Level = 1;
             public float Growth, Pane, Kick;
             public Light Lamp;
+            /// <summary>The Glass fans whose twin still lies in the other hand.</summary>
+            public LookArmShape Fans;
             public Transform Stand;
             public readonly int[] Built = new int[GauntletRules.Forms];
             public LookWhip Whip, Chain;
@@ -279,6 +282,17 @@ namespace NeonSyndicate
                 LookArmShape shape = Shape(s, s.Kind);
                 bool away = (s.Kind == ArmKind.StormSpear && SpearOut) || (s.Kind == ArmKind.GlassFans && FansOut);
                 shape.Pose(away ? Mathf.Min(s.Growth, 0.45f) : s.Growth, s.Pane, 1f + Charge * 9f + s.Kick * 4f, dt);
+                if (s.Kind == ArmKind.GlassFans)
+                {
+                    shape.Twin(s.Left ? _rig.HandR : _rig.HandL, Want > 0.9f && !FansOut ? s.Growth : 0f);
+                    s.Fans = shape;
+                }
+                else if (s.Fans != null)
+                {
+                    // Another form came on this arm: the second fan leaves the other hand with it.
+                    s.Fans.Twin(null, 0f);
+                    s.Fans = null;
+                }
                 Extras(s);
                 if (s.Kind == ArmKind.Glass) shape.Crack(Cracks);
                 if (s.Kind == ArmKind.Storm) cannon = s;
@@ -402,7 +416,9 @@ namespace NeonSyndicate
             s.Lamp.enabled = s.Growth > 0.05f;
             s.Lamp.color = LookPower.Light(ArmRules.Family(s.Kind));
             float push = s.Left ? 0f : Charge;
-            s.Lamp.intensity = s.Growth * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
+            // On a dark night the picture opens up to three times: the lamp goes down with it, or his face burns white.
+            float eye = Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.7f);
+            s.Lamp.intensity = eye * BattleFx.OwnLight * s.Growth * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
             s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f);
         }
 

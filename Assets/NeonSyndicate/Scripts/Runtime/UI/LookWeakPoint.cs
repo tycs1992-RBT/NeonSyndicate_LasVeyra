@@ -53,7 +53,7 @@ namespace NeonSyndicate
 
         private static void Nearer(CharacterBase c, Transform cam, ref CharacterBase best, ref float least)
         {
-            if (c == null || c.IsDead || c.Health == null || WeaponController.CrystalProtected(c)) return;
+            if (c == null || c.IsDead || c.Health == null || Creature.InSwarm(c) || WeaponController.CrystalProtected(c)) return;
             Vector3 to = c.transform.position + Vector3.up - cam.position;
             if (to.magnitude >= least || Vector3.Angle(cam.forward, to) > 28f) return;
             least = to.magnitude;

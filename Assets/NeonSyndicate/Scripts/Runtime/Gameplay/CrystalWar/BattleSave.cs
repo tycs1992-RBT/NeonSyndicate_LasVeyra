@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace NeonSyndicate
 {
@@ -39,6 +40,14 @@ namespace NeonSyndicate
         /// <summary>The Proving Ring: the best medal of each trial (0 none, 1 bronze, 2 silver, 3 gold) and what happened there once (bit 1: the first bout was finished, bit 2: the keeper called).</summary>
         public int[] TrialMedal = new int[12];
         public int Ring;
+        /// <summary>
+        /// The loot gauntlets he carries, the one he wears on each form (its Uid, 0 for none, twelve entries), the last Uid given
+        /// out, and a bit for each named one he has found.
+        /// </summary>
+        public List<LootGauntletSave> Shells = new List<LootGauntletSave>();
+        public int[] Worn = new int[12];
+        public int ShellSerial;
+        public int NamedFound;
 
         /// <summary>A copy with every list at its right length and every number in its range; a missing block gives a fresh one.</summary>
         public static BattleSave Fixed(BattleSave from)
@@ -65,6 +74,14 @@ namespace NeonSyndicate
             Fill(s.Answers, from.Answers, 0, 10000000);
             Fill(s.TrialMedal, from.TrialMedal, 0, 3);
             s.Ring = Math.Max(0, from.Ring);
+            for (int i = 0; from.Shells != null && i < from.Shells.Count && s.Shells.Count < LootGauntletRules.MostInBag; i++)
+            {
+                LootGauntletSave shell = LootGauntletRules.Fixed(from.Shells[i]);
+                if (shell != null) s.Shells.Add(shell);
+            }
+            Fill(s.Worn, from.Worn, 0, int.MaxValue);
+            s.ShellSerial = Math.Max(0, from.ShellSerial);
+            s.NamedFound = from.NamedFound & 0xfff;
             return s;
         }
 

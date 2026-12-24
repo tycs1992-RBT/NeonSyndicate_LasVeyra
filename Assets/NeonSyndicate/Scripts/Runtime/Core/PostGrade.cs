@@ -26,6 +26,13 @@ namespace NeonSyndicate
         public static float Underground;
         /// <summary>0 outdoors, 1 under a roof: the eye opens up further in a dim room (Look Revamp).</summary>
         public static float Indoors;
+        /// <summary>
+        /// 0 as always, 1 in the slow moment of a Slip: the world keeps only SlipSaturation of its colour (set by BattleFx on
+        /// real time, eased in and out there). Both render paths read it through Compute.
+        /// </summary>
+        public static float Slip;
+        /// <summary>The share of its colour the world keeps at Slip 1.</summary>
+        public const float SlipSaturation = 0.35f;
 
         /// <summary>
         /// Linear scene colour is multiplied by this before the ACES curve. The fitted ACES curve (RRT and ODT) puts
@@ -42,6 +49,7 @@ namespace NeonSyndicate
             Rift = 0f;
             Underground = 0f;
             Indoors = 0f;
+            Slip = 0f;
         }
 
         public struct Values
@@ -141,6 +149,9 @@ namespace NeonSyndicate
                 v.Vignette = Mathf.Max(v.Vignette, Mathf.Lerp(v.Vignette, 0.36f, rift));
                 v.ShadowTint = Color.Lerp(v.ShadowTint, new Color(0.01f, 0f, 0.028f), rift * 0.6f);
             }
+            // A Slip takes the colour out of the world last of all, whatever mood it is in.
+            float slip = Mathf.Clamp01(Slip);
+            if (slip > 0f) v.Saturation = Mathf.Lerp(v.Saturation, v.Saturation * SlipSaturation, slip);
             return v;
         }
 

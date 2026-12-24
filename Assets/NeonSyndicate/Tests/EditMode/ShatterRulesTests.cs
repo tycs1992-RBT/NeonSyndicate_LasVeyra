@@ -180,21 +180,22 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void AStumpHasThreeToFiveCrystalsRisesStandsTwentySecondsAndSinks()
+        public void AStumpHasThreeToSixBladesRisesStandsEightSecondsAndSinks()
         {
             for (int i = 0; i <= 10; i++)
             {
                 float roll = i / 10f;
-                Assert.That(ShatterRules.StumpCount(1f, roll), Is.InRange(3, 4));
+                Assert.That(ShatterRules.StumpCount(1f, roll), Is.InRange(3, 5));
+                Assert.That(ShatterRules.StumpCount(WarFamily.Storm, 1f, roll), Is.InRange(5, 6), "Storm grows a bush");
                 Assert.That(ShatterRules.StumpCount(1.5f, roll), Is.InRange(4, ShatterRules.StumpCrystals));
                 Assert.That(ShatterRules.StumpHeight(0.8f + roll, roll), Is.InRange(0.3f, 0.5f));
             }
             Assert.AreEqual(1f, ShatterRules.StumpBuried(0f), 1e-5f);
             Assert.AreEqual(0f, ShatterRules.StumpBuried(ShatterRules.StumpRiseSeconds), 1e-5f);
-            Assert.AreEqual(0f, ShatterRules.StumpBuried(19.9f), 1e-5f);
-            Assert.AreEqual(0.5f, ShatterRules.StumpBuried(20.5f), 1e-4f);
-            Assert.IsFalse(ShatterRules.StumpGone(20.9f));
-            Assert.IsTrue(ShatterRules.StumpGone(21f));
+            Assert.AreEqual(0f, ShatterRules.StumpBuried(7.9f), 1e-5f);
+            Assert.AreEqual(0.5f, ShatterRules.StumpBuried(8.5f), 1e-4f);
+            Assert.IsFalse(ShatterRules.StumpGone(8.9f));
+            Assert.IsTrue(ShatterRules.StumpGone(9f));
             Assert.LessOrEqual(ShatterRules.StumpCap * ShatterRules.StumpCrystals + ShatterRules.ShardCap + ShatterRules.GemCap, 1023, "all of one family fit one instanced call even in the worst case");
         }
 
@@ -231,13 +232,14 @@ namespace NeonSyndicate.Tests
         [Test]
         public void TheTimeLineOfTheDesignHolds()
         {
-            Assert.AreEqual(0.35f, BattleFxMath.SpreadSeconds, 1e-5f);
-            Assert.AreEqual(0.47f, BattleFxMath.SpreadSeconds + BattleFxMath.HoldSeconds, 1e-5f);
+            Assert.That(ShatterRules.TurnSeconds, Is.InRange(0.18f, 0.25f));
+            Assert.AreEqual(0.12f, ShatterRules.HoldSeconds, 1e-5f);
+            Assert.AreEqual(ShatterRules.TurnSeconds + ShatterRules.HoldSeconds, ShatterRules.BreakSeconds(ShatterTier.Full), 1e-5f);
             Assert.AreEqual(0.4f, ShatterRules.GemWaitSeconds, 1e-5f);
             Assert.AreEqual(0.08f, ShatterRules.VoidShrinkSeconds, 1e-5f);
             Assert.AreEqual(0.7f, ShatterRules.VoidShrink, 1e-5f);
             Assert.AreEqual(0.15f, ShatterRules.QuickStoneSeconds, 1e-5f);
-            Assert.AreEqual(20f, ShatterRules.StumpSeconds, 1e-5f);
+            Assert.AreEqual(8f, ShatterRules.StumpSeconds, 1e-5f);
             Assert.AreEqual(1f, ShatterRules.StumpSinkSeconds, 1e-5f);
         }
 

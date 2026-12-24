@@ -83,6 +83,7 @@ namespace NeonSyndicate
         /// <summary>The counter of a Slip landed: the colour of the world snaps back at once, with one thin white blink on the edge.</summary>
         public static void SlipEnd()
         {
+            SlipGreyEnd();
             if (Time.unscaledTime - _dimAt >= _dimFor) return;
             _dimFor = 0f;
             ScreenVignette(Color.white, 0.12f, 0.1f);

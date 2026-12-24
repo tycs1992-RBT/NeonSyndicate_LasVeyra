@@ -51,6 +51,7 @@ namespace NeonSyndicate
             LookPower.ResetStatics();
             LookFlesh.ResetStatics();
             LookRift.ResetStatics();
+            BreachLook.ResetStatics();
         }
 
         /// <summary>True when the scanned surfaces are in use (Medium and up on URP, with the shader available).</summary>

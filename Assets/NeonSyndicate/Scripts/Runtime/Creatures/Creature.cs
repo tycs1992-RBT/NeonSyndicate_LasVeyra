@@ -213,7 +213,7 @@ namespace NeonSyndicate
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0f || !Ready) return;
+            if (dt <= 0f || !Ready || Swarm != null) return;
             if (_dead)
             {
                 UpdateDeath(dt);
@@ -252,6 +252,7 @@ namespace NeonSyndicate
         /// </summary>
         public bool FilterDamage(ref DamageInfo info)
         {
+            if (Swarm != null) return SwarmFilter(ref info);
             if (_dead || !Ready) return false;
             if (PracticeDefeated || KneelGuard) return false;
             // The optional trial has one opponent. Stray area effects must not turn its spectators into a pack.
@@ -310,6 +311,7 @@ namespace NeonSyndicate
 
         private void OnHurt(DamageInfo info)
         {
+            if (Swarm != null) { SwarmHurt(info); return; }
             float amount = Health.LastApplied;
             if (amount <= 0f) return;
             InterruptCantor04N(info,amount);
@@ -378,6 +380,7 @@ namespace NeonSyndicate
         public void Stagger(float seconds)
         {
             if (_dead) return;
+            if (Swarm != null) { Swarm.Stunned(SwarmIndex, seconds); return; }
             CancelAttack();
             _staggerStart = Time.time;
             _staggerUntil = Mathf.Max(_staggerUntil, Time.time + seconds);
@@ -388,6 +391,7 @@ namespace NeonSyndicate
         /// <summary>A parried creature reels (bosses recover sooner).</summary>
         public void OnParried(PlayerController by)
         {
+            if (Swarm != null) { Swarm.Parried(SwarmIndex); return; }
             CancelAttack();
             Stagger(IsBossLike ? 1.4f : 2f);
             Poise = MaxPoise;
@@ -397,6 +401,7 @@ namespace NeonSyndicate
         /// <summary>Takes poise straight away (frost procs, set bonuses).</summary>
         public void DrainPoise(float amount)
         {
+            if (Swarm != null) return;
             Poise -= amount * BossShow.PoiseShare(this);
             _poiseRegenAt = Time.time + 2.5f;
             if (Poise <= 0f && !_dead)
@@ -408,6 +413,7 @@ namespace NeonSyndicate
 
         public override void KnockdownWithVelocity(Vector3 inherited, Vector3 velocityChange, Vector3 point, float minSeconds)
         {
+            if (Swarm != null) { Swarm.Thrown(SwarmIndex, inherited + velocityChange); return; }
             // No ragdolls for creatures: small bodies are shoved, big ones barely move; a strong blow staggers.
             if (_dead || !Ready || BossShow.IsBoss(this)) return;
             float mass = Mathf.Clamp(Size * Size, 0.05f, 30f);
@@ -439,7 +445,7 @@ namespace NeonSyndicate
         /// <summary>Starts a fight with an attacker (and alerts its pack).</summary>
         public void Provoke(CharacterBase by)
         {
-            if (_dead || PracticeDefeated || by == null || by == this) return;
+            if (_dead || PracticeDefeated || by == null || by == this || Swarm != null) return;
             Provoked = true;
             if (Mode != CreatureMode.Hunt) BeginHunt(by);
             else Target = by;
@@ -450,6 +456,7 @@ namespace NeonSyndicate
 
         protected override void OnDied(DamageInfo info)
         {
+            if (Swarm != null) { SwarmDied(info); return; }
             if (_dead) return;
             _dead = true;
             // A flyer killed in the air falls to the real ground under it (its ground cache dates from its take-off).
@@ -507,6 +514,8 @@ namespace NeonSyndicate
         /// <summary>Removes the creature at once (far away, mission cleanup, the Veil closing); an optional puff of smoke.</summary>
         public void Despawn(bool puff)
         {
+            // A body of the swarm is kept and used again.
+            if (Swarm != null) { Swarm.Lose(SwarmIndex); return; }
             if (puff && Game.Fx != null && Ready)
             {
                 if (Health.Surface == ImpactSurface.Shadow) Game.Fx.ShadowBurst(ChestPosition, Health.SurfaceTint, 8, Mathf.Clamp(Size * 0.4f, 0.3f, 2f));

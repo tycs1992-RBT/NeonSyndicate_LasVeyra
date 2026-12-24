@@ -14,8 +14,14 @@ namespace NeonSyndicate
         /// <summary>The player pressed: sparks of both lights fly off sideways and the meeting point kicks.</summary>
         public void Press() { if (Body != null) Body.Press(); }
 
-        /// <summary>The clash is decided: the winner's light goes through the loser and the loser's crystal breaks.</summary>
+        /// <summary>The clash is decided: the bar shoots into the loser and the loser's crystal breaks.</summary>
         public void End(bool iWon) { if (Body != null) Body.Decide(iWon); }
+
+        /// <summary>Who the two are, so both take the braced pose and the end shows on their bodies. A real clash of the player finds them by itself.</summary>
+        public void Fighters(CharacterBase mine, CharacterBase theirs) { if (Body != null) Body.Fighters(mine, theirs); }
+
+        /// <summary>The clash falls apart without a winner: the bar goes out, nobody is thrown.</summary>
+        public void Cancel() { if (Body != null) Body.Cancel(); }
     }
 
     public static partial class BattleFx
@@ -79,7 +85,8 @@ namespace NeonSyndicate
         /// attack came from, f the family of the attack. Three of them are moments nobody may miss, each its own picture:
         /// Catch (the bolt stops, winds into the off hand, the arm wears its crystal), Slip (a ghost of glass stays behind
         /// and the blow breaks it), Clash (the end of a clash, when no ClashLook showed it already). Guard and Parry stay
-        /// small: a pane with a few chips, a check mark of light. Sizes and seconds come from AnswerFeel.
+        /// small: cracks on the pane he holds (BattleFx.Moments.Guard.cs), a hard line and a sharp star. Sizes and seconds come
+        /// from AnswerFeel.
         /// </summary>
         public static void Answer(BattleAnswer a, Vector3 at, Vector3 from, WarFamily f, float size)
         {
@@ -93,13 +100,26 @@ namespace NeonSyndicate
             switch (a)
             {
                 case BattleAnswer.Guard:
-                    float pane = AnswerFeel.Of(a, false).Size * s;
-                    PutPane(PlateMesh(Mine), Lit(Mine), back, at, pane * 1.1f, AnswerFeel.Of(a, false).Seconds);
-                    Shards(f, at + back * 0.1f, back + Vector3.up * 0.3f, 4f, 0.9f, 0.07f * s, 0.45f, 4);
-                    Motes(f, at + back * 0.1f, back, 3f, 1f, 0.04f * s, 0.3f, 3);
+                    GuardHit(at, back, f, s);
                     break;
                 case BattleAnswer.Parry:
-                    PutMoment(MomentParry, f, Mine, at, back, s);
+                    if (mine)
+                    {
+                        // The star stands where the weapons met: at the point of the blow when that lies before his chest,
+                        // and otherwise (a point at his feet, or none) 0.6 m before his chest towards the attacker.
+                        Vector3 chest = player.ChestPosition, off = at - chest;
+                        if (Mathf.Abs(off.y) > 0.45f || off.sqrMagnitude > 1f || off.sqrMagnitude < 0.04f)
+                        {
+                            Vector3 flat = new Vector3(from.x - chest.x, 0f, from.z - chest.z);
+                            flat = flat.sqrMagnitude < 1e-4f ? player.transform.forward : flat.normalized;
+                            at = chest + flat * 0.6f;
+                            back = from - at;
+                            back.y = 0f;
+                            back = back.sqrMagnitude < 1e-4f ? flat : back.normalized;
+                        }
+                    }
+                    _lastParry = PutMoment(MomentParry, f, Mine, at, back, s);
+                    if (mine) PoseBegin(player, AnswerPose.Parry);
                     Motes(f, at, back + Vector3.up, 5f, 0.8f, 0.045f * s, 0.22f, Calm ? 3 : 6);
                     Glint(at, f, 2.5f, 4f, 0.1f);
                     break;
@@ -117,25 +137,34 @@ namespace NeonSyndicate
                     if (ghost != null) ghost.OnPlayer = true;
                     AnswerFeelRow slip = AnswerFeel.Of(a, Calm);
                     ScreenDim(slip.Dim, slip.SlowSeconds + 0.1f);
+                    SlipGrey(slip.SlowSeconds);
                     if (Game.Fx != null && player.Rig != null && player.Rig.Body != null) Game.Fx.TravelAfterimage(player.Rig.Body, 0.38f);
                     break;
                 default:
                     // The clash itself shows its own end (ClashBody.Decide); this is for a clash that had no look.
                     if (Time.unscaledTime - _clashEndedAt < 0.5f) break;
-                    ClashEnded(at, back, Mine, f, true, s);
+                    ClashEnded(at, at - back * 0.8f, at + back * 0.8f, Mine, f, true, s);
                     break;
             }
         }
 
-        /// <summary>The picture of a decided clash at the point where the two met. toLoser points at the one who lost.</summary>
-        private static void ClashEnded(Vector3 meet, Vector3 toLoser, WarFamily winner, WarFamily loser, bool iWon, float size)
+        /// <summary>The picture of a decided clash: the bar runs from the winner's fist through the point where the two met into the loser's chest.</summary>
+        private static void ClashEnded(Vector3 meet, Vector3 winnerFist, Vector3 loserChest, WarFamily winner, WarFamily loser, bool iWon, float size)
         {
             _clashEndedAt = Time.unscaledTime;
+            Vector3 toLoser = loserChest - meet;
+            toLoser = toLoser.sqrMagnitude < 1e-5f ? Vector3.forward : toLoser.normalized;
             MomentBody end = PutMoment(MomentClashEnd, winner, loser, meet, toLoser, size);
-            if (end != null) end.Won = iWon;
-            Shards(loser, meet, toLoser + Vector3.up * 0.3f, 7f, 0.7f, 0.12f, 0.8f, 12);
-            Shards(winner, meet, toLoser, 4f, 1f, 0.09f, 0.6f, 5);
-            Motes(winner, meet, toLoser, 6f, 1f, 0.06f, 0.5f, Calm ? 5 : 12);
+            if (end != null)
+            {
+                end.Won = iWon;
+                end.From = winnerFist;
+                end.To = loserChest;
+            }
+            if (!iWon) _lostAt = Time.unscaledTime;
+            Shards(loser, loserChest, toLoser + Vector3.up * 0.3f, 6f, 0.7f, 0.1f, 0.8f, iWon ? 10 : 5);
+            Shards(winner, loserChest, toLoser, 4f, 1f, 0.08f, 0.6f, 4);
+            Motes(winner, loserChest, toLoser, 6f, 1f, 0.06f, 0.5f, Calm ? 4 : 10);
         }
 
         private static void StepProp(int i, float dt)
@@ -164,9 +193,12 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ the clash
 
         /// <summary>
-        /// Two forces pressing against each other: one bar of both lights from fist to fist, two crystals grinding where
-        /// they meet, marks on the bar that march towards the one who is losing, and sparks that fly off sideways on every
-        /// press. The first touch flashes the whole screen in both colours. Call Set every frame and End when it is decided.
+        /// Two fighters braced against each other: out of each fist grows a row of real crystal splinters in the colour of
+        /// its family, leaning forward and overlapping like scales, round and a forearm thick, with a crown around the fist
+        /// and a small star at its head. The two rows push against each other; the stronger one eats the other splinter by
+        /// splinter as the balance moves. A thin hot seam where they meet, sparks sideways on every press, and the ground
+        /// cracking under both. The first touch flashes the whole screen in both colours. Call Set every frame and End when
+        /// it is decided. Three draw calls.
         /// </summary>
         public static ClashLook Clash(WarFamily mine, WarFamily theirs)
         {
@@ -198,9 +230,11 @@ namespace NeonSyndicate
             private readonly MeshFilter _am, _bm;
             private readonly MomentSheet _sheet;
             private WarFamily _mine, _theirs;
-            private Vector3 _from, _to, _meet;
+            private Vector3 _from, _to, _meet, _groundA, _groundB;
             private float _balance, _age, _idle, _tick, _turn, _kick;
+            private int _countA, _countB;
             private bool _set;
+            private CharacterBase _me, _foe;
 
             public ClashBody()
             {
@@ -227,10 +261,24 @@ namespace NeonSyndicate
                 _tick = 0f;
                 _kick = 0f;
                 _set = false;
-                _am.sharedMesh = FlareMesh(mine);
-                _bm.sharedMesh = FlareMesh(theirs);
-                _a.sharedMaterial = Lit(mine);
-                _b.sharedMaterial = theirs == WarFamily.Void ? Stone(theirs) : Lit(theirs);
+                _me = null;
+                _foe = null;
+                _countA = 0;
+                _countB = 0;
+                _a.sharedMaterial = Stone(mine);
+                _b.sharedMaterial = Stone(theirs);
+                _a.enabled = false;
+                _b.enabled = false;
+                Root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+
+            public void Fighters(CharacterBase mine, CharacterBase theirs)
+            {
+                _me = mine;
+                _foe = theirs;
+                if (!_set) return;
+                PoseBegin(_me, AnswerPose.Clash);
+                PoseBegin(_foe, AnswerPose.Clash);
             }
 
             public void Set(Vector3 mineAt, Vector3 theirsAt, float balance)
@@ -245,7 +293,21 @@ namespace NeonSyndicate
                 Root.gameObject.SetActive(true);
                 Vector3 way = theirsAt - mineAt;
                 way = way.sqrMagnitude < 1e-5f ? Vector3.forward : way.normalized;
-                // The first touch: one flash of the whole screen in both colours, and a blade of an arc behind each side.
+                // The clash of the player with a crew fighter knows its two bodies by itself.
+                if (_me == null && _foe == null && CrewBattle.Clashing)
+                {
+                    _me = Game.Player;
+                    _foe = CrewBattle.With;
+                }
+                PoseBegin(_me, AnswerPose.Clash);
+                PoseBegin(_foe, AnswerPose.Clash);
+                // The ground under each of them, found once: it cracks while they push.
+                Vector3 normal;
+                Vector3 flat = new Vector3(way.x, 0f, way.z);
+                flat = flat.sqrMagnitude < 1e-5f ? Vector3.forward : flat.normalized;
+                _groundA = Ground(_me != null ? _me.transform.position + Vector3.up * 0.3f : mineAt - flat * 0.4f, out normal);
+                _groundB = Ground(_foe != null ? _foe.transform.position + Vector3.up * 0.3f : theirsAt + flat * 0.4f, out normal);
+                // The first touch: one flash of the whole screen in both colours, and a short blade of an arc behind each side.
                 ScreenFlash(Tint(_mine), Tint(_theirs), AnswerFeel.ClashFlash);
                 PutMoment(MomentClashArc, _mine, _theirs, _meet, way, 1f);
                 Shards(_mine, _meet, -way + Vector3.up * 0.4f, 5f, 0.8f, 0.09f, 0.6f, 5);
@@ -254,7 +316,7 @@ namespace NeonSyndicate
                 Pose(0f);
             }
 
-            /// <summary>One press of the player: the crystals kick and sparks of both lights leave sideways.</summary>
+            /// <summary>One press of the player: the star kicks and sparks of both lights leave sideways.</summary>
             public void Press()
             {
                 if (!_set) return;
@@ -264,8 +326,28 @@ namespace NeonSyndicate
                 Vector3 side = Vector3.Cross(way, Vector3.up);
                 side = side.sqrMagnitude < 1e-5f ? Vector3.right : side.normalized;
                 int n = Calm ? 2 : 4;
+                // The light of the stronger crystal falls on both of them for a blink.
+                Glint(_meet, _balance >= 0f ? _mine : _theirs, 2.5f, 5f, 0.12f);
                 if (_mine == WarFamily.Void) Inward(_mine, _meet, 0.7f, n, 0.06f); else Motes(_mine, _meet, side + Vector3.up * 0.3f, 7f, 0.4f, 0.06f, 0.3f, n);
                 if (_theirs == WarFamily.Void) Inward(_theirs, _meet, 0.7f, n, 0.06f); else Motes(_theirs, _meet, -side + Vector3.up * 0.3f, 7f, 0.4f, 0.06f, 0.3f, n);
+            }
+
+            /// <summary>One row of splinters from a fist to the place where the rows meet.</summary>
+            private static int Row(MeshRenderer r, MeshFilter mf, WarFamily f, Vector3 fist, Vector3 meet, float grown, float strong, float roll)
+            {
+                Vector3 way = meet - fist;
+                float span = way.magnitude;
+                if (span < 0.02f || grown <= 0.01f) { r.enabled = false; return 0; }
+                way /= span;
+                int count = Mathf.Clamp(Mathf.RoundToInt(span / ClashRowStep), 1, ClashRowMax);
+                Mesh mesh = ClashRowMesh(f, count);
+                if (mf.sharedMesh != mesh) mf.sharedMesh = mesh;
+                Quaternion along = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up) * Quaternion.AngleAxis(roll, Vector3.forward);
+                r.transform.SetPositionAndRotation(fist, along);
+                float wide = grown * strong;
+                r.transform.localScale = new Vector3(wide, wide, grown * span / (count * ClashRowStep));
+                r.enabled = true;
+                return count;
             }
 
             private void Pose(float dt)
@@ -273,79 +355,82 @@ namespace NeonSyndicate
                 Vector3 way = _to - _from;
                 float span = way.magnitude;
                 if (span < 1e-3f) { way = Vector3.forward; span = 1e-3f; } else way /= span;
-                _turn = Mathf.Repeat(_turn + dt * 300f, 360f);
+                _turn = Mathf.Repeat(_turn + dt * 50f, 360f);
                 _kick = Mathf.Max(0f, _kick - dt / 0.12f);
-                // The two crystals grind: the winner's is bigger and the pair shudders, more the closer the fight is.
-                float shake = 0.03f * (1f - Mathf.Abs(_balance) * 0.5f);
-                Root.position = _meet + Random.insideUnitSphere * shake;
-                Quaternion along = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up);
-                _a.transform.localPosition = along * new Vector3(0f, 0f, -0.2f);
-                _b.transform.localPosition = along * new Vector3(0f, 0f, 0.2f);
-                _a.transform.localRotation = along * Quaternion.Euler(0f, 0f, _turn);
-                _b.transform.localRotation = along * Quaternion.Euler(0f, 0f, -_turn);
-                float scale = (Calm ? 0.65f : 0.8f) * (1f + 0.2f * _kick);
-                _a.transform.localScale = Vector3.one * (scale * (1f + 0.4f * _balance));
-                _b.transform.localScale = Vector3.one * (scale * (1f - 0.4f * _balance));
+                // The rows grow out of the fists in the first moment and then grind against each other; a press kicks
+                // them thicker for a blink, and the losing one is a little thinner.
+                float grown = Mathf.Clamp01(_age / 0.15f);
+                grown = 1f - (1f - grown) * (1f - grown);
+                Vector3 shake = Random.insideUnitSphere * (0.012f * (1f - Mathf.Abs(_balance) * 0.5f));
+                int countA = Row(_a, _am, _mine, _from, _meet + shake, grown, (1f + 0.15f * _balance) * (1f + 0.12f * _kick), _turn);
+                int countB = Row(_b, _bm, _theirs, _to, _meet + shake, grown, (1f - 0.15f * _balance) * (1f + 0.12f * _kick), -_turn);
+                // A splinter that is eaten breaks off where the rows meet.
+                if (grown >= 1f && countA < _countA) Shards(_mine, _meet, -way + Vector3.up * 0.5f, 3f, 0.8f, 0.09f, 0.5f, 1);
+                if (grown >= 1f && countB < _countB) Shards(_theirs, _meet, way + Vector3.up * 0.5f, 3f, 0.8f, 0.09f, 0.5f, 1);
+                _countA = countA;
+                _countB = countB;
 
                 _sheet.Begin(_meet);
                 Vector3 across = Vector3.Cross(way, _sheet.Eye - _meet);
                 across = across.sqrMagnitude < 1e-6f ? Vector3.up : across.normalized;
-                int beat = Mathf.FloorToInt(_age * 30f);
-                // My light dims when I am losing; theirs never does (the enemy does not get the comfort).
-                float mineLit = _balance < 0f ? 1f + 0.55f * _balance : 1f;
-                Half(_mine, _from, _meet, across, 0.10f * (1f + 0.45f * _balance), mineLit, beat, 1);
-                Half(_theirs, _to, _meet, across, 0.10f * (1f - 0.45f * _balance), 1f, beat, 2);
-                // The marks on the bar march towards the meeting point from both sides: the bigger ones are winning.
-                Marks(_mine, _from, way, span * BattleFxMath.Meet(_balance), across, 0.15f * (1f + 0.6f * _balance), mineLit);
-                Marks(_theirs, _to, -way, span * (1f - BattleFxMath.Meet(_balance)), across, 0.15f * (1f - 0.6f * _balance), 1f);
-                // Where they meet: a fan of flat crystals of both colours that bends over the loser and jumps on a press.
-                for (int k = 0; k < 10; k++)
-                {
-                    float sign = (k & 1) == 0 ? 1f : -1f, lean = (k / 2 - 2) * 0.34f + _balance * 0.5f;
-                    Vector3 d = (across * sign + way * lean).normalized;
-                    float len = (0.7f + 0.5f * Hash(k, beat)) * (1f + 0.7f * _kick);
-                    _sheet.Crystal((k & 2) == 0 ? _mine : _theirs, _meet, d, len, 0.16f, (k & 2) == 0 ? mineLit : 1f, 0.95f);
-                }
-                WarFamily ahead = _balance >= 0f ? _mine : _theirs;
-                float front = 0.55f + 0.4f * Mathf.Abs(_balance) + 0.25f * _kick;
-                _sheet.Glow(_meet - across * front, _meet + across * front, 0.07f, 0.07f, Color.white, Hot(ahead), 1f, 1f, 1f);
+                // My crystal dims when I am losing; theirs never does (the enemy does not get the comfort).
+                float mineLit = _balance < 0f ? 1f + 0.8f * _balance : 1f;
+                Cracks(_mine, _groundA, way, mineLit, 3);
+                Cracks(_theirs, _groundB, -way, 1f, 7);
+                // The seam: one thin hot line across where the rows meet, longer for a blink on a press.
+                float front = (0.16f + 0.08f * _kick) * grown;
+                _sheet.Hard(_meet - across * front, _meet + across * front, 0.01f, Color.white, 1f, 1f);
                 _sheet.End();
             }
 
-            /// <summary>One half of the bar, from a fist to the meeting point: restless, thicker at the fist.</summary>
-            private void Half(WarFamily f, Vector3 fist, Vector3 meet, Vector3 across, float width, float lit, int beat, int salt)
+            /// <summary>Cracks that run out over the ground from under a fighter, dark with the light of his crystal in them.</summary>
+            private void Cracks(WarFamily f, Vector3 ground, Vector3 way, float lit, int salt)
             {
-                const int steps = 6;
-                float jag = f == WarFamily.Storm ? 0.09f : f == WarFamily.Ember ? 0.05f : f == WarFamily.Void ? 0.02f : 0.012f;
-                Vector3 was = fist;
-                for (int i = 1; i <= steps; i++)
+                float grow = Mathf.Clamp01(_age / 0.35f);
+                if (grow <= 0.01f) return;
+                Vector3 flat = new Vector3(way.x, 0f, way.z);
+                flat = flat.sqrMagnitude < 1e-5f ? Vector3.forward : flat.normalized;
+                Vector3 perp = new Vector3(flat.z, 0f, -flat.x), lift = Vector3.up * 0.025f;
+                Color32 dark = _sheet.Dark(0.88f), glow = f == WarFamily.Void ? _sheet.Ink(Hot(f), lit, 0.95f) : _sheet.Ink(Tint(f), lit, 0.95f);
+                for (int k = 0; k < 5; k++)
                 {
-                    float u = i / (float)steps;
-                    Vector3 p = Vector3.Lerp(fist, meet, u);
-                    if (i < steps) p += across * ((Hash(i + salt * 16, beat) - 0.5f) * 2f * jag);
-                    _sheet.Bar(f, was, p, width * (1.15f - 0.3f * (i - 1) / steps), width * (1.15f - 0.3f * u), lit, 1f, 1f);
-                    was = p;
-                }
-            }
-
-            private void Marks(WarFamily f, Vector3 fist, Vector3 way, float span, Vector3 across, float size, float lit)
-            {
-                if (span < 0.3f || size < 0.03f) return;
-                for (int k = 0; k < 3; k++)
-                {
-                    float q = Mathf.Repeat(_age * 1.6f + k / 3f, 1f), a = Mathf.Sin(Mathf.PI * q);
-                    Vector3 tip = fist + way * (span * q);
-                    _sheet.Glow(tip - way * size + across * (size * 1.3f), tip, 0.035f, 0.035f, Color.white, Hot(f), lit, a, a);
-                    _sheet.Glow(tip - way * size - across * (size * 1.3f), tip, 0.035f, 0.035f, Color.white, Hot(f), lit, a, a);
+                    float a = k * 1.2566f + (Hash(k, salt) - 0.5f) * 0.5f, cs = Mathf.Cos(a), sn = Mathf.Sin(a);
+                    Vector3 d = flat * cs + perp * sn, side = perp * cs - flat * sn;
+                    float length = (0.5f + 0.5f * Hash(k, salt + 1)) * grow;
+                    Vector3 was = ground + lift + d * 0.08f;
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        float u = s / 3f;
+                        Vector3 p = ground + lift + d * (0.08f + length * u) + side * ((Hash(k * 3 + s, salt + 2) - 0.5f) * 0.22f * length);
+                        float w0 = 0.045f * (1f - (s - 1) / 3f) + 0.008f, w1 = 0.045f * (1f - u) + 0.008f;
+                        _sheet.Flat(was, p, w0, w1, dark, dark);
+                        _sheet.Flat(was, p, w0 * 0.35f, w1 * 0.35f, glow, glow);
+                        was = p;
+                    }
                 }
             }
 
             public void Decide(bool iWon)
             {
                 WarFamily winner = iWon ? _mine : _theirs, loser = iWon ? _theirs : _mine;
-                Vector3 toLoser = (iWon ? _to : _from) - _meet;
-                toLoser = toLoser.sqrMagnitude < 1e-5f ? Vector3.forward : toLoser.normalized;
-                if (_set) ClashEnded(_meet, toLoser, winner, loser, iWon, 1f);
+                CharacterBase lost = iWon ? _foe : _me;
+                Vector3 fist = iWon ? _from : _to, chest = lost != null ? lost.ChestPosition : iWon ? _to : _from;
+                if (_set)
+                {
+                    ClashEnded(_meet, fist, chest, winner, loser, iWon, 1f);
+                    // The bodies: the winner drives through; Malik, beaten, skids back low on one hand; an enemy is thrown open.
+                    PoseTurn(iWon ? _me : _foe, AnswerPose.Clash, 1f, 0.1f, 0.4f);
+                    if (iWon) PoseTurn(_foe, AnswerPose.ClashThrown, 1f, 0.12f, 0.55f);
+                    else PoseTurn(_me, AnswerPose.ClashSkid, 1f, 0.18f, AnswerFeel.ClashLostSeconds - 0.2f);
+                }
+                Free();
+            }
+
+            /// <summary>Nobody won: the look goes and both stand up again.</summary>
+            public void Cancel()
+            {
+                PoseRelease(_me, AnswerPose.Clash);
+                PoseRelease(_foe, AnswerPose.Clash);
                 Free();
             }
 
@@ -353,6 +438,8 @@ namespace NeonSyndicate
             {
                 if (Owner != null) Owner.Body = null;
                 Owner = null;
+                _me = null;
+                _foe = null;
                 _sheet.Hide();
                 if (Root != null) Root.gameObject.SetActive(false);
             }
@@ -364,7 +451,7 @@ namespace NeonSyndicate
                 float real = GameTime.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime);
                 _age += real;
                 _idle += real;
-                if (_idle > (_set ? 0.6f : 5f)) { Free(); return; }
+                if (_idle > (_set ? 0.6f : 5f)) { Cancel(); return; }
                 if (!_set) return;
                 Pose(real);
                 _tick -= real;

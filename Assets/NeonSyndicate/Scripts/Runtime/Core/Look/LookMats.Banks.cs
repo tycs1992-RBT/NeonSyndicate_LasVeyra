@@ -215,6 +215,8 @@ namespace NeonSyndicate
                     return Heart(m, new Color(0.10f, 0.17f, 0.21f), new Color(0.08f, 0.12f, 0.14f), new Vector4(0.16f, 0.30f, 0.35f, 0f));
                 default:
                     m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.034f, 0.020f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.16f, 0.05f, 0.32f), 0.0f);
+                    // At night Void is dark stone with a light at its heart, not a purple lamp (LookCrystal.shader, _NightDark).
+                    if (m != null && style != "veil") { m.SetFloat("_NightDark", 1f); m.SetFloat("_NightGlow", 0.6f); }
                     return Heart(m, style == "veil" ? new Color(1.35f, 0.16f, 1.60f) : new Color(0.34f, 0.05f, 0.95f), style == "veil" ? new Color(2.4f, 0.8f, 2.6f) : new Color(0.95f, 0.30f, 2.1f), new Vector4(0.30f, 0.15f, 0.42f, 0.7f));
             }
         }

@@ -312,8 +312,8 @@ GROUPS = {'claws': 'arm_claws_', 'whip': 'arm_whip_', 'scythe': 'arm_scythe_', '
 
 
 def main():
-    import arm_ranks, bond_parts, arm_more, crew_parts
-    ap.Part = Form; ap.PARTS = {**PARTS, **arm_more.PARTS, **arm_ranks.PARTS, **bond_parts.PARTS, **crew_parts.PARTS}; ap.PIVOT.clear(); ap.PIVOT.update({**PIVOT, **arm_more.PIVOT, **arm_ranks.PIVOT, **bond_parts.PIVOT, **crew_parts.PIVOT}); groups = {**GROUPS, **arm_more.GROUPS, **arm_ranks.GROUPS, **bond_parts.GROUPS, **crew_parts.GROUPS}
+    import arm_ranks, bond_parts, arm_more, crew_parts, arm_f1          # arm_f1 comes last: it redraws some parts of the files before it
+    ap.Part = Form; ap.PARTS = {**PARTS, **arm_more.PARTS, **arm_ranks.PARTS, **bond_parts.PARTS, **crew_parts.PARTS, **arm_f1.PARTS}; ap.PIVOT.clear(); ap.PIVOT.update({**PIVOT, **arm_more.PIVOT, **arm_ranks.PIVOT, **bond_parts.PIVOT, **crew_parts.PIVOT, **arm_f1.PIVOT}); groups = {**GROUPS, **arm_more.GROUPS, **arm_ranks.GROUPS, **bond_parts.GROUPS, **crew_parts.GROUPS}
     a = [x for x in sys.argv[sys.argv.index('--') + 1:] if not x.startswith('+')]; os.makedirs(a[0], exist_ok=True); done = {}; wear = next((q[6:] for q in sys.argv if q.startswith('+wear=')), None)
     for kind in a[2:] or list(groups):
         res = {n: ap.make(n, a[0]) for n in ap.PARTS if n.startswith(groups.get(kind, kind))}; done[kind] = res; print('DONE', kind, 'near', sum(len(r[1]) for r in res.values()), flush=True)

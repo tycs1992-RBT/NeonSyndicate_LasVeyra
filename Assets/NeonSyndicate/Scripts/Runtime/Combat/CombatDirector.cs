@@ -14,7 +14,8 @@ namespace NeonSyndicate
         private static readonly List<NpcController> _melee = new List<NpcController>();
         private static readonly List<NpcController> _shooters = new List<NpcController>();
         private static readonly Dictionary<NpcController, float> _shotSince = new Dictionary<NpcController, float>();
-        private static readonly Collider[] _overlap = new Collider[128];
+        // Room for a horde of 60, the full enemies with their many hit volumes and the bodies on the ground.
+        private static readonly Collider[] _overlap = new Collider[512];
         private static readonly List<CharacterBase> _hitScratch = new List<CharacterBase>();
         // Creatures share the melee limit with NPCs (a whole swarm holds one token through its first living mite).
         private static readonly List<Creature> _creatureMelee = new List<Creature>();

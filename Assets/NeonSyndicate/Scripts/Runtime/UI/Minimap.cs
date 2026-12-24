@@ -349,6 +349,8 @@ namespace NeonSyndicate
             {
                 Creature c = Creature.All[i];
                 if (c == null || c.IsDead || !c.Ready) continue;
+                // A horde is one mark on the map; only its last few show, so that nobody has to search for them.
+                if (c.IsSwarmer && c.Swarm.Alive > HordeSwarm.ShownAlone) continue;
                 if (c.Group != null && c.Group.Swarm && c.Group.FirstAlive() != c) continue;
                 float d = MathUtil.FlatDistance(c.transform.position, p);
                 bool engaged = c.IsEngaged;

@@ -37,6 +37,7 @@ namespace NeonSyndicate
             get
             {
                 if (State == Phase.Drinking) return 0.42f;
+                if (IsHeld) return HeldSpeed;
                 if (Guarding) return 0.55f;
                 return 1f;
             }
@@ -566,7 +567,7 @@ namespace NeonSyndicate
                     Game.CrystalCombat!=null&&Game.CrystalCombat.ReducedEffects?1:3,.22f);
             // A charged hit or the ending of a chain that kills: the one short slow moment of a big move.
             bool reducedFx = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
-            if (killed && !reducedFx && (_ender || (m.ChargeMax > 0f && _charge / m.ChargeMax >= FightFeelRules.ChargedFrom))) CombatDirector.BigMoment();
+            if (killed && !reducedFx && !OnlySmallFry() && (_ender || (m.ChargeMax > 0f && _charge / m.ChargeMax >= FightFeelRules.ChargedFrom))) CombatDirector.BigMoment();
             MeleeImpact.Landed(P, m, killed, _hits.Count > 0 ? _hits[_hits.Count - 1] : null, Weapons.Get(_moveWeapon), P.Anim != null && P.Anim.AttackMirror, _ender);
             if (Game.Gear != null) Game.Gear.OnMeleeHit(_hits.Count > 0 ? _hits[_hits.Count - 1] : null, m);
             Stamina = Mathf.Min(MaxStamina, Stamina + 2f);
@@ -923,7 +924,8 @@ namespace NeonSyndicate
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == from || !c.Targetable) continue;
+                // The lock is for enemies worth a duel; the small ones of a horde fall to a sweep.
+                if (c == from || !c.Targetable || c.IsSwarmer) continue;
                 Vector3 to = c.transform.position - p;
                 float dist = Mathf.Max(0f, to.magnitude - c.BodyRadius);
                 if (dist > range + Mathf.Min(10f, c.BodyRadius)) continue;
@@ -1045,7 +1047,7 @@ namespace NeonSyndicate
             {
                 bool armor = State == Phase.Attacking && _move != null && _move.HyperArmor && _t < _move.Windup + _move.Active;
                 // A nibble (a Glass Mite's bite) stings without a flinch, so a swarm can never stun-lock the dodge.
-                bool nibble = CreatureFightRules.IsNibble(info.Force, info.Flags, info.Amount);
+                bool nibble = HordeSwarm.Biting || CreatureFightRules.IsNibble(info.Force, info.Flags, info.Amount);
                 if (!armor && !nibble)
                 {
                     bool big = info.Force > 6f || (info.Flags & DamageFlags.Heavy) != 0;

@@ -4,8 +4,9 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// What is left where a crystal body broke: a stump of three to five crystals that stands for twenty seconds and
-    /// sinks, and one to three crystals that arc out, wait and fly into the main gauntlet (looks only: the crystals are
+    /// What is left where a crystal body broke: a stump of three to six blades in the growth of its family (thick Ember
+    /// wedges, a bush of Storm needles, stacked black Void slabs, a thin fan of Glass) that stands for eight seconds
+    /// while its light goes out from the top down, and sinks, and one to three crystals that arc out, wait and fly into the main gauntlet (looks only: the crystals are
     /// counted the moment the enemy falls). Also the one small shape of each family that all of this is made of.
     /// </summary>
     public static partial class BattleFx
@@ -35,6 +36,7 @@ namespace NeonSyndicate
             public LineRenderer Line;
             public float Left, Jag;
             public Vector3 A, B;
+            public int FromPiece = -1, ToPiece = -1;
         }
 
         private static readonly StumpData[] _stStump = new StumpData[ShatterRules.StumpCap];
@@ -119,17 +121,21 @@ namespace NeonSyndicate
                         break;
                     }
             }
-            List<Vector2> uv = new List<Vector2>(p.Count);
+            // Every face has three corners of its own, so each corner can say how far the edges of its face are
+            // (the battle stone draws light or shade along them) and that the shape is lit.
+            List<Vector4> uv = new List<Vector4>(p.Count), edge = new List<Vector4>(p.Count);
             List<Color> white = new List<Color>(p.Count);
             for (int k = 0; k < p.Count; k++)
             {
-                uv.Add(new Vector2(p[k].x + 0.5f, p[k].y + 0.5f));
+                uv.Add(new Vector4(p[k].x + 0.5f, p[k].y + 0.5f, 0f, 0f));
+                edge.Add(new Vector4(k % 3 == 0 ? 1f : 0f, k % 3 == 1 ? 1f : 0f, 1f, 0f));
                 white.Add(Color.white);
             }
             Mesh mesh = new Mesh { name = "Battle shatter " + f };
             mesh.SetVertices(p);
             mesh.SetNormals(n);
             mesh.SetUVs(0, uv);
+            mesh.SetUVs(1, edge);
             mesh.SetColors(white);
             mesh.SetTriangles(t, 0);
             mesh.RecalculateBounds();
@@ -208,32 +214,64 @@ namespace NeonSyndicate
             s.Seed = seed;
             s.Extra = extra;
             s.Height = ShatterRules.StumpHeight(size, ShatterRules.Roll(seed, 1));
-            s.Count = (byte)ShatterRules.StumpCount(size, ShatterRules.Roll(seed, 2));
+            s.Count = (byte)ShatterRules.StumpCount(f, size, ShatterRules.Roll(seed, 2));
             float start = ShatterRules.Roll(seed, 3) * 6.28f, wide = Mathf.Lerp(1f, size, 0.5f);
             Vector3 tipA = at + Vector3.up * s.Height, tipB = at;
+            Vector3 fan = new Vector3(Mathf.Cos(start), 0f, Mathf.Sin(start));
             for (int k = 0; k < s.Count; k++)
             {
                 float turn = start + k * 2.4f, r1 = ShatterRules.Roll(seed, 10 + k), r2 = ShatterRules.Roll(seed, 20 + k);
                 Vector3 side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
-                float h = k == 0 ? s.Height : s.Height * (0.5f + 0.38f * r1), sink;
+                float h = s.Height * ShatterRules.StumpBlade(k, s.Count, r1), sink, length;
                 Quaternion rot;
-                Vector3 pos, scale;
-                if (f == WarFamily.Glass && k >= 3)
+                Vector3 pos, scale, foot;
+                switch (f)
                 {
-                    // Slivers that stay lying where the panes slid to.
-                    rot = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up) * Quaternion.AngleAxis(90f, Vector3.right);
-                    scale = new Vector3(0.30f + 0.14f * r1, 0.34f + 0.16f * r2, 1f);
-                    pos = at + side * ((0.30f + 0.22f * r2) * wide) + Vector3.up * 0.03f;
+                    case WarFamily.Ember:
+                        // Thick wedges that lean away from the tallest one.
+                        sink = 0.30f;
+                        length = h / (1f - sink);
+                        rot = Quaternion.AngleAxis(k == 0 ? 3f + 5f * r2 : 15f + 17f * r2, new Vector3(side.z, 0f, -side.x)) * Quaternion.AngleAxis(r1 * 360f, Vector3.up);
+                        scale = new Vector3(length * 1.3f, length, length * 1.1f);
+                        foot = at + side * (k == 0 ? 0f : (0.11f + 0.07f * r2) * wide);
+                        pos = foot + rot * new Vector3(0f, scale.y * (0.5f - sink), 0f);
+                        break;
+                    case WarFamily.Storm:
+                        // A bush of needles from one root, each its own way.
+                        sink = 0.12f;
+                        length = h / (1f - sink);
+                        rot = Quaternion.AngleAxis(k == 0 ? 5f + 5f * r2 : 20f + 32f * r2, new Vector3(side.z, 0f, -side.x)) * Quaternion.AngleAxis(r1 * 360f, Vector3.up);
+                        scale = new Vector3(length * 1.5f, length, length * 1.5f);
+                        foot = at + side * (k == 0 ? 0f : (0.04f + 0.06f * r2) * wide);
+                        pos = foot + rot * new Vector3(0f, scale.y * (0.5f - sink), 0f);
+                        break;
+                    case WarFamily.Void:
+                        {
+                            // Black slabs one on the other, each smaller and turned against the one below.
+                            float each = s.Height / s.Count, thick = each * 1.12f;
+                            float across = (0.46f - 0.25f * k / s.Count) * wide * (0.85f + 0.3f * r1);
+                            sink = 0f;
+                            rot = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up) * Quaternion.AngleAxis(3f + 7f * r2, Vector3.right);
+                            scale = new Vector3(across / 0.62f, thick, across * (0.7f + 0.3f * r2) / 0.54f);
+                            foot = at + side * (0.035f * k * wide) + Vector3.up * (each * k);
+                            pos = foot + Vector3.up * (thick * 0.5f - (k == 0 ? thick * 0.15f : 0f));
+                            break;
+                        }
+                    default:
+                        {
+                            // A thin fan: panes from one root line, spread in their own plane like the fingers of a hand.
+                            float across = k - (s.Count - 1) * 0.5f;
+                            sink = 0.15f;
+                            length = h / (1f - sink);
+                            rot = Quaternion.LookRotation(new Vector3(-fan.z, 0f, fan.x), Vector3.up) * Quaternion.AngleAxis(across * 9f, Vector3.up)
+                                * Quaternion.AngleAxis(-across * 24f + (r2 - 0.5f) * 8f, Vector3.forward);
+                            scale = new Vector3(length * 0.62f, length, 0.75f);
+                            foot = at + fan * (across * 0.045f * wide);
+                            pos = foot + rot * new Vector3(0f, scale.y * (0.5f - sink), 0f);
+                            break;
+                        }
                 }
-                else
-                {
-                    float lean = k == 0 ? 3f + 5f * r2 : f == WarFamily.Storm ? 26f + 22f * r2 : f == WarFamily.Void ? 6f + 10f * r2 : 13f + 15f * r2;
-                    rot = Quaternion.AngleAxis(lean, new Vector3(side.z, 0f, -side.x)) * Quaternion.AngleAxis(r1 * 360f, Vector3.up);
-                    scale = StumpScale(f, h, k, r1, r2, out sink);
-                    Vector3 foot = at + side * (k == 0 ? 0f : (0.12f + 0.08f * r2) * wide);
-                    pos = foot + rot * new Vector3(0f, scale.y * (0.5f - sink), 0f);
-                    if (k == 1) tipB = foot + rot * new Vector3(0f, scale.y * (1f - sink), 0f);
-                }
+                if (k == 1) tipB = foot + rot * new Vector3(0f, scale.y * (1f - sink), 0f);
                 _stBase[slot * ShatterRules.StumpCrystals + k] = Matrix4x4.TRS(pos, rot, scale);
             }
             _stStump[slot] = s;
@@ -246,35 +284,17 @@ namespace NeonSyndicate
             else if (f == WarFamily.Glass) Motes(f, at + Vector3.up * 0.2f, Vector3.down, 0.5f, 1f, 0.04f, 0.9f, 4);
         }
 
-        /// <summary>
-        /// The size of one crystal of a stump that stands this tall above the ground, and the share of it below the
-        /// ground. Stump crystals are stout: a cluster of faceted points, thick needles, heavy blocks, clear prisms.
-        /// </summary>
-        private static Vector3 StumpScale(WarFamily f, float tall, int k, float r1, float r2, out float sink)
+        /// <summary>An arc that jumps between two cut pieces of Storm for a third of a second and follows them.</summary>
+        private static void ArcBetween(int from, int to)
         {
-            float length;
-            switch (f)
-            {
-                case WarFamily.Ember:
-                    sink = 0.30f;
-                    length = tall / (1f - sink);
-                    return new Vector3(length * 1.45f, length, length * 1.25f);
-                case WarFamily.Storm:
-                    sink = 0.12f;
-                    length = tall / (1f - sink);
-                    return new Vector3(length * 2f, length, length * 2f);
-                case WarFamily.Void:
-                    sink = 0.20f;
-                    length = tall / (1f - sink);
-                    return new Vector3(length * (1f + 0.3f * r2), length * (k == 0 ? 1f : 0.75f), length * (0.9f + 0.3f * r1));
-                default:
-                    sink = 0.15f;
-                    length = tall / (1f - sink);
-                    return new Vector3(length * 1.1f, length, Mathf.Clamp(length * 6f, 1.5f, 3.5f));
-            }
+            StumpArc arc = Arc(_cut[from].Pos, _cut[to].Pos);
+            if (arc == null) return;
+            arc.FromPiece = from;
+            arc.ToPiece = to;
+            arc.Left = 0.32f;
         }
 
-        private static void Arc(Vector3 a, Vector3 b)
+        private static StumpArc Arc(Vector3 a, Vector3 b)
         {
             for (int i = 0; i < ArcCap; i++)
             {
@@ -286,14 +306,15 @@ namespace NeonSyndicate
                     go.transform.SetParent(Root, false);
                     LineRenderer l = go.AddComponent<LineRenderer>();
                     l.useWorldSpace = true;
-                    l.sharedMaterial = LineMat;
+                    // Laid over the picture, not added to it: added light turns white before a bright sky.
+                    l.sharedMaterial = DarkMat;
                     l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     l.receiveShadows = false;
                     l.positionCount = ArcPoints;
-                    l.startWidth = 0.035f;
-                    l.endWidth = 0.012f;
-                    l.startColor = Hot(WarFamily.Storm);
-                    l.endColor = Tint(WarFamily.Storm);
+                    l.startWidth = 0.05f;
+                    l.endWidth = 0.022f;
+                    l.startColor = new Color(0.55f, 1f, 0.97f, 1f);
+                    l.endColor = new Color(0.04f, 0.86f, 0.80f, 1f);
                     arc = new StumpArc { Line = l };
                     _stArc[i] = arc;
                 }
@@ -301,8 +322,11 @@ namespace NeonSyndicate
                 arc.B = b;
                 arc.Left = StumpExtraSeconds;
                 arc.Jag = 0f;
-                return;
+                arc.FromPiece = -1;
+                arc.ToPiece = -1;
+                return arc;
             }
+            return null;
         }
 
         private static void StepStumps(float dt)
@@ -313,11 +337,18 @@ namespace NeonSyndicate
                 if (arc == null || arc.Line == null || arc.Left <= 0f) continue;
                 arc.Left -= dt;
                 if (arc.Left <= 0f) { arc.Line.enabled = false; continue; }
+                bool follows = arc.FromPiece >= 0 && arc.ToPiece >= 0;
+                if (follows)
+                {
+                    if (!_cut[arc.FromPiece].On || !_cut[arc.ToPiece].On) { arc.Left = 0f; arc.Line.enabled = false; continue; }
+                    arc.A = _cut[arc.FromPiece].Pos;
+                    arc.B = _cut[arc.ToPiece].Pos;
+                }
                 arc.Jag -= dt;
-                if (arc.Jag > 0f) continue;
-                arc.Jag = 0.05f;
+                if (arc.Jag > 0f && !follows) continue;
+                if (arc.Jag <= 0f) arc.Jag = 0.05f;
                 // It flickers: on for most blinks, off for some.
-                arc.Line.enabled = Random.value > 0.3f;
+                arc.Line.enabled = follows || Random.value > 0.3f;
                 for (int k = 0; k < ArcPoints; k++)
                 {
                     float u = k / (ArcPoints - 1f);
@@ -333,12 +364,15 @@ namespace NeonSyndicate
                 _stStump[i].Age = age;
                 if (ShatterRules.StumpGone(age)) { _stStump[i].On = false; continue; }
                 int family = _stStump[i].Family;
-                float down = ShatterRules.StumpBuried(age) * (_stStump[i].Height + 0.12f);
-                for (int k = 0; k < _stStump[i].Count; k++)
+                float down = ShatterRules.StumpBuried(age) * (_stStump[i].Height + 0.12f), glow = ShatterRules.StumpGlow(age);
+                int count = _stStump[i].Count;
+                for (int k = 0; k < count; k++)
                 {
                     Matrix4x4 m = _stBase[i * ShatterRules.StumpCrystals + k];
                     m.m13 -= down;
-                    PutWhole(family, ref m);
+                    // The light leaves from the top down: within each blade, and for stacked slabs the top slab first.
+                    if (family == (int)WarFamily.Void) PutWhole(family, ref m, Mathf.Clamp01(glow * count - (count - 1 - k)), 0f, k * 1.7f + (_stStump[i].Seed & 7));
+                    else PutWhole(family, ref m, glow, 1f, k * 1.7f + (_stStump[i].Seed & 7));
                 }
                 if (age > StumpExtraSeconds + 0.6f) continue;
                 Vector3 at = _stStump[i].At;

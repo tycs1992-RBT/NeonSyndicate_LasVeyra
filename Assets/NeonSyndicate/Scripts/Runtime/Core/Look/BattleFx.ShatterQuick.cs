@@ -20,7 +20,7 @@ namespace NeonSyndicate
         {
             public Vector3 Pos, Vel, Axis, Scale;
             public Quaternion Rot;
-            public float Angle, Spin, Age, Life, Floor;
+            public float Angle, Spin, Age, Life, Floor, Seed;
             public byte Family;
             public bool Down;
         }
@@ -60,6 +60,12 @@ namespace NeonSyndicate
         private static readonly Fall[] _sqFall = new Fall[FallCap];
         private static readonly QuickBody[] _sqQuick = new QuickBody[QuickCap];
         private static readonly Matrix4x4[][] _sqM = new Matrix4x4[Families][];
+        private static readonly Vector4[][] _sqInst = new Vector4[Families][];
+        private static readonly MaterialPropertyBlock[] _sqBlock = new MaterialPropertyBlock[Families];
+        private static readonly NpcController[] _sqRow = new NpcController[Families];
+        private static float _sqRowClock = -1f;
+        private static int _sqRowDone;
+        private static bool _sqRowFrozen;
         private static readonly int[] _sqCount = new int[Families];
         private static readonly Mesh[] _sqMesh = new Mesh[Families];
         private static readonly Material[] _sqMat = new Material[Families], _sqStone = new Material[Families];
@@ -88,7 +94,10 @@ namespace NeonSyndicate
             System.Array.Clear(_sqSprout, 0, _sqSprout.Length);
             System.Array.Clear(_sqFall, 0, _sqFall.Length);
             for (int i = 0; i < QuickCap; i++) _sqQuick[i] = null;
-            for (int i = 0; i < Families; i++) { _sqMesh[i] = null; _sqMat[i] = null; _sqStone[i] = null; _sqCount[i] = 0; }
+            for (int i = 0; i < Families; i++) { _sqMesh[i] = null; _sqMat[i] = null; _sqStone[i] = null; _sqCount[i] = 0; _sqBlock[i] = null; _sqRow[i] = null; }
+            _sqRowClock = -1f;
+            _sqRowDone = 0;
+            _sqRowFrozen = false;
             for (int i = 0; i < _sqBroke.Length; i++) _sqBroke[i] = -100f;
             for (int i = 0; i < _sqVoice.Length; i++) _sqVoice[i] = -100f;
             _sqMats.Clear();
@@ -101,7 +110,7 @@ namespace NeonSyndicate
         private static Material ShatterStone(WarFamily f)
         {
             int i = (int)f & 3;
-            if (_sqStone[i] == null) _sqStone[i] = Stone(f);
+            if (_sqStone[i] == null) _sqStone[i] = BodyStone(f);
             return _sqStone[i];
         }
 
@@ -109,14 +118,7 @@ namespace NeonSyndicate
         private static Material ShatterMat(WarFamily f)
         {
             int i = (int)f & 3;
-            if (_sqMat[i] == null)
-            {
-                Material from = ShatterStone(f);
-                if (from == null) return null;
-                Material m = new Material(from) { name = "Battle shatter " + f };
-                m.enableInstancing = true;
-                _sqMat[i] = m;
-            }
+            if (_sqMat[i] == null) _sqMat[i] = ManyStone(f);
             return _sqMat[i];
         }
 
@@ -162,10 +164,16 @@ namespace NeonSyndicate
         /// <summary>One loose piece of a family leaves a body. Mid is the middle of the body, blow the way of the last hit.</summary>
         internal static void Piece(WarFamily f, Vector3 at, Vector3 mid, Vector3 blow, float size, float floor)
         {
+            Piece(f, at, mid, blow, size, floor, 1f);
+        }
+
+        /// <summary>The same with its size as a share of a usual piece (crumbs beside the cut pieces, Void grit).</summary>
+        internal static void Piece(WarFamily f, Vector3 at, Vector3 mid, Vector3 blow, float size, float floor, float small)
+        {
             int slot = _sqShardNext;
             _sqShardNext = (slot + 1) % ShatterRules.ShardCap;
             if (slot >= _sqShardTop) _sqShardTop = slot + 1;
-            float a = Random.value, b = Random.value, r = Random.value, s = Mathf.Lerp(1f, size, 0.6f);
+            float a = Random.value, b = Random.value, r = Random.value, s = Mathf.Lerp(1f, size, 0.6f) * small;
             Vector3 away = at - mid;
             Vector3 vel = ShatterRules.Launch(f, away, blow, size, a, b);
             Shard p = new Shard();
@@ -174,6 +182,7 @@ namespace NeonSyndicate
             p.Vel = vel;
             p.Age = 0f;
             p.Angle = 0f;
+            p.Seed = Random.value * 9f;
             p.Floor = floor + 0.03f;
             p.Life = BattleFxMath.ShardSeconds * Random.Range(0.8f, 1.12f);
             switch (f)
@@ -225,12 +234,17 @@ namespace NeonSyndicate
         /// <summary>Loose pieces out of the space a body stands in, for a body that was not copied.</summary>
         private static void PiecesFromSpace(WarFamily f, Vector3 feet, Vector3 mid, Vector3 blow, float height, float size, int count)
         {
+            PiecesFromSpace(f, feet, mid, blow, height, size, count, 1f);
+        }
+
+        private static void PiecesFromSpace(WarFamily f, Vector3 feet, Vector3 mid, Vector3 blow, float height, float size, int count, float small)
+        {
             float wide = 0.2f * Mathf.Lerp(1f, size, 0.5f);
             for (int i = 0; i < count; i++)
             {
                 float turn = Random.value * Mathf.PI * 2f, up = height * (0.12f + 0.85f * ((i + Random.value) / count));
                 Vector3 at = new Vector3(feet.x + Mathf.Cos(turn) * wide, feet.y + up, feet.z + Mathf.Sin(turn) * wide);
-                Piece(f, at, mid, blow, size, feet.y);
+                Piece(f, at, mid, blow, size, feet.y, small);
             }
         }
 
@@ -405,7 +419,7 @@ namespace NeonSyndicate
             fall.Stump = stump;
             fall.Gems = gems;
             fall.Sound = sound;
-            fall.Left = tier == ShatterTier.Pop ? 0f : tier == ShatterTier.Quick ? ShatterRules.QuickStoneSeconds : BattleFxMath.SpreadSeconds + BattleFxMath.HoldSeconds;
+            fall.Left = ShatterRules.BreakSeconds(tier);
             if (fall.Left <= 0f || _sqFalls >= FallCap)
             {
                 EndFall(ref fall);
@@ -465,19 +479,18 @@ namespace NeonSyndicate
 
         private static void Put(int family, Vector3 pos, Quaternion rot, Vector3 scale)
         {
-            int n = _sqCount[family];
-            if (n >= PieceCap) return;
-            Matrix4x4[] list = _sqM[family];
-            if (list == null)
-            {
-                list = new Matrix4x4[PieceCap];
-                _sqM[family] = list;
-            }
-            list[n] = Matrix4x4.TRS(pos, rot, scale);
-            _sqCount[family] = n + 1;
+            Put(family, pos, rot, scale, 1f, 0f);
         }
 
-        private static void PutWhole(int family, ref Matrix4x4 m)
+        /// <summary>Puts one shape down for this frame. Heat is its light (1 lit, 0 gone out), seed makes its cracks its own.</summary>
+        private static void Put(int family, Vector3 pos, Quaternion rot, Vector3 scale, float heat, float seed)
+        {
+            Matrix4x4 m = Matrix4x4.TRS(pos, rot, scale);
+            PutWhole(family, ref m, heat, 0f, seed);
+        }
+
+        /// <summary>The same from a finished matrix. With topDown the light leaves the shape from its tip to its root (a stump).</summary>
+        private static void PutWhole(int family, ref Matrix4x4 m, float heat, float topDown, float seed)
         {
             int n = _sqCount[family];
             if (n >= PieceCap) return;
@@ -486,8 +499,10 @@ namespace NeonSyndicate
             {
                 list = new Matrix4x4[PieceCap];
                 _sqM[family] = list;
+                _sqInst[family] = new Vector4[PieceCap];
             }
             list[n] = m;
+            _sqInst[family][n] = new Vector4(heat, topDown, seed, 0f);
             _sqCount[family] = n + 1;
         }
 
@@ -551,7 +566,7 @@ namespace NeonSyndicate
                 _sqShard[i].Down = down;
                 float k = Mathf.Clamp01((life - age) / 0.22f);
                 Quaternion rot = Quaternion.AngleAxis(_sqShard[i].Angle, _sqShard[i].Axis) * _sqShard[i].Rot;
-                Put(_sqShard[i].Family, _sqShard[i].Pos, rot, _sqShard[i].Scale * k);
+                Put(_sqShard[i].Family, _sqShard[i].Pos, rot, _sqShard[i].Scale * k, f == WarFamily.Ember ? ShatterRules.Cool(age, life) : 1f, _sqShard[i].Seed);
             }
             _sqShardTop = top;
             _sqAlive = alive;
@@ -570,7 +585,15 @@ namespace NeonSyndicate
                 Material mat = ShatterMat(f);
                 Mesh mesh = ShatterMesh(f);
                 if (mat == null || mesh == null) continue;
-                Graphics.DrawMeshInstanced(mesh, 0, mat, _sqM[i], n, null, ShadowCastingMode.Off, false, 0, null, LightProbeUsage.Off, null);
+                MaterialPropertyBlock block = _sqBlock[i];
+                if (block == null)
+                {
+                    block = new MaterialPropertyBlock();
+                    _sqBlock[i] = block;
+                }
+                // Heat and seed of every shape, always the whole list (the first call fixes its length).
+                block.SetVectorArray(IdStoneInst, _sqInst[i]);
+                Graphics.DrawMeshInstanced(mesh, 0, mat, _sqM[i], n, block, ShadowCastingMode.Off, false, 0, null, LightProbeUsage.Off, null);
                 drawn++;
             }
             _sqDrawn = drawn;
@@ -593,16 +616,91 @@ namespace NeonSyndicate
             _sqDebugClock = 0f;
         }
 
-        /// <summary>Breaks one full stand-in of each family side by side, five metres ahead: Ember, Storm, Void, Glass.</summary>
+        private static readonly int[] RowCrew = { 0, 4, 2, 5 };
+
+        /// <summary>
+        /// Four real crew fighters, one of each family (Ember, Storm, Void, Glass from left to right), three metres in
+        /// front of the player and 1.4 m apart, facing the player. They stand still, are frozen in their pose after
+        /// 0.4 s, and break one after the other: fighter i starts to turn at 0.6 + 0.6 i seconds after this call, is
+        /// all stone 0.22 s later, breaks at 0.34 s and leaves its stump. For pictures of turn, hold, break and stump.
+        /// Where a fighter cannot be made, a stand-in crystal breaks in its place.
+        /// </summary>
         public static void DebugShatterRow()
         {
             if (Root == null) return;
-            DebugFrame();
+            DebugRowClear();
+            Transform t = Game.Player != null ? Game.Player.transform : Game.Cam != null ? Game.Cam.transform : null;
+            Vector3 from = t != null ? t.position : Vector3.zero;
+            _sqDebugAhead = t != null ? ShatterRules.Flat(t.forward) : Vector3.forward;
+            _sqDebugRight = new Vector3(_sqDebugAhead.z, 0f, -_sqDebugAhead.x);
+            _sqDebugBase = from + _sqDebugAhead * 3f;
+            System.Random rand = new System.Random(1717);
+            float yaw = MathUtil.YawOf(-_sqDebugAhead);
             for (int i = 0; i < Families; i++)
             {
-                Vector3 normal, at = Ground(_sqDebugBase + _sqDebugRight * ((i - 1.5f) * 2.4f) - _sqDebugAhead, out normal);
-                ShatterAt(at, 1.8f, (WarFamily)i, 1.2f, _sqDebugAhead, ShatterTier.Full);
+                Vector3 normal, at = Ground(_sqDebugBase + _sqDebugRight * ((i - 1.5f) * 1.4f) + Vector3.up * 0.5f, out normal);
+                try
+                {
+                    GangDef g = Gangs.Get(RowCrew[i]);
+                    Appearance look = g != null ? Gangs.Look(g, rand) : Appearance.Random(rand);
+                    NpcController n = NpcController.Spawn(at + Vector3.up * 0.05f, yaw, NpcRole.Enemy, look, -1);
+                    if (n == null) continue;
+                    _sqRow[i] = n;
+                    n.Persistent = true;
+                    n.DropsLoot = false;
+                    n.CashDrop = 0;
+                    n.FightAs(i == 1 ? CrewKind.Caster : i == 2 ? CrewKind.Warder : CrewKind.Striker, (WarFamily)i, 1);
+                    n.DisplayName = "Shatter row " + (WarFamily)i;
+                }
+                catch (System.Exception e) { Log.Warn("Battle effects: a fighter for the shatter row could not be made (" + e.Message + ")."); }
             }
+            _sqRowClock = 0f;
+            _sqRowDone = 0;
+            _sqRowFrozen = false;
+        }
+
+        private static void DebugRowClear()
+        {
+            for (int i = 0; i < Families; i++)
+            {
+                if (_sqRow[i] != null) Object.Destroy(_sqRow[i].gameObject);
+                _sqRow[i] = null;
+            }
+            _sqRowClock = -1f;
+        }
+
+        private static void StepShatterRow(float dt)
+        {
+            if (_sqRowClock < 0f) return;
+            _sqRowClock += dt;
+            if (!_sqRowFrozen && _sqRowClock >= 0.4f)
+            {
+                // They hold whatever pose they are in from here on, and do nothing else.
+                _sqRowFrozen = true;
+                for (int i = 0; i < Families; i++)
+                {
+                    NpcController n = _sqRow[i];
+                    if (n == null) continue;
+                    if (n.Anim != null) n.Anim.Frozen = true;
+                    n.enabled = false;
+                }
+            }
+            while (_sqRowDone < Families && _sqRowClock >= 0.6f + 0.6f * _sqRowDone)
+            {
+                int i = _sqRowDone++;
+                NpcController n = _sqRow[i];
+                Vector3 normal, feet = Ground(_sqDebugBase + _sqDebugRight * ((i - 1.5f) * 1.4f) + Vector3.up * 0.5f, out normal);
+                if (n != null)
+                {
+                    Vector3 chest = n.ChestPosition;
+                    Shatter(n, (WarFamily)i, 1.2f, chest - _sqDebugAhead * 0.2f + _sqDebugRight * 0.12f, _sqDebugAhead, ShatterTier.Full);
+                    // The fighter itself is only a prop: it goes when its stump has sunk.
+                    Object.Destroy(n.gameObject, ShatterRules.StumpSeconds + ShatterRules.StumpSinkSeconds + 3f);
+                    _sqRow[i] = null;
+                }
+                else ShatterAt(feet, 1.8f, (WarFamily)i, 1.2f, _sqDebugAhead, ShatterTier.Full);
+            }
+            if (_sqRowDone >= Families) _sqRowClock = -1f;
         }
 
         /// <summary>What the shatter pool holds and draws right now, for the debug page.</summary>
@@ -610,8 +708,8 @@ namespace NeonSyndicate
         {
             int pieces = 0;
             for (int i = 0; i < Families; i++) pieces += _sqCount[i];
-            return "Shatter: " + _sqAlive + " loose pieces, " + pieces + " shapes (" + pieces * ShatterRules.ShardTriangles + " triangles) in " + _sqDrawn
-                + " draw calls, " + FullBusy() + " full, " + _sqFalls + " waiting, " + StumpsAlive() + " stumps, " + BrokenLastSecond() + " broke in the last second";
+            return "Shatter: " + _cutAlive + " cut pieces (" + _cutTris + " triangles) in " + _cutDrawn + " draw calls, " + _sqAlive + " loose pieces, "
+                + pieces + " small shapes (" + pieces * ShatterRules.ShardTriangles + " triangles) in " + _sqDrawn + " draw calls, " + FullBusy() + " full, " + _sqFalls + " waiting, " + StumpsAlive() + " stumps, " + BrokenLastSecond() + " broke in the last second";
         }
 
         private static void DebugFrame()
@@ -626,6 +724,7 @@ namespace NeonSyndicate
 
         private static void StepShatterDebug(float dt)
         {
+            StepShatterRow(dt);
             if (_sqDebugLeft <= 0) return;
             _sqDebugClock += dt;
             while (_sqDebugLeft > 0 && _sqDebugClock >= 0f)

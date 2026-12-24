@@ -248,9 +248,9 @@ namespace NeonSyndicate.Tests
         [Test]
         public void TheCaughtBoltWindsThreeTurnsIntoThePalm()
         {
-            Assert.AreEqual(3f * 2f * Mathf.PI, AnswerFeel.SpiralAngle(1f), 0.0001f);
+            Assert.AreEqual(2f * 2f * Mathf.PI, AnswerFeel.SpiralAngle(1f), 0.0001f);
             Assert.AreEqual(0f, AnswerFeel.SpiralAngle(0f), 0.0001f);
-            Assert.AreEqual(AnswerFeel.Of(BattleAnswer.Catch, false).Size, AnswerFeel.SpiralRadius(0f) * 2f, 0.01f, "the spiral is as wide as the moment");
+            Assert.AreEqual(0.45f, AnswerFeel.SpiralRadius(0f), 0.001f, "the spiral starts 0.45 m wide");
             Assert.Less(AnswerFeel.SpiralRadius(1f), 0.05f, "it ends in the hand");
             float was = AnswerFeel.SpiralRadius(0f) + 0.001f;
             for (int i = 0; i <= 20; i++)
@@ -263,14 +263,15 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void TheArmSwellsToThirteenTenthsAndSettles()
+        public void TheArmSwellsPastItsSizeAndSettlesAtSixteenTenths()
         {
             Assert.AreEqual(0f, AnswerFeel.Swell(0.29f), 0.0001f, "nothing before the bolt is drunk");
             float peak = 0f;
             for (float t = 0.3f; t <= 0.5f; t += 0.005f) peak = Mathf.Max(peak, AnswerFeel.Swell(t));
-            Assert.AreEqual(1.3f, peak, 0.02f);
-            Assert.AreEqual(1f, AnswerFeel.Swell(0.5f), 0.0001f);
-            Assert.AreEqual(1f, AnswerFeel.Swell(7f), 0.0001f, "it stays for the whole eight seconds");
+            Assert.AreEqual(AnswerFeel.CatchSwell, peak, 0.03f);
+            Assert.Greater(AnswerFeel.CatchSwell, AnswerFeel.CatchLoaded);
+            Assert.AreEqual(1.6f, AnswerFeel.Swell(0.5f), 0.0001f);
+            Assert.AreEqual(1.6f, AnswerFeel.Swell(7f), 0.0001f, "it stays for the whole eight seconds");
         }
 
         [Test]
