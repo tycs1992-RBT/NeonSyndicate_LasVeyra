@@ -69,3 +69,13 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 11:30 Sets round 2 in the game (GEAR2): every set reads as its own armour from both sides. Biggest gaps: Revenant's flat star crystal, Frostline beige in the sun with straw for fur, Rift too blue, round knees and elbows, dashes through the belly plates, skin showing beside three visors, Vanta nearly black.
 - 14:47 Sets round 3 in the game (GEAR3), all nine opened from both sides: facet cut crystals, worn metal with dents, fur in locks, Frostline steel blue, Vanta with folds and a visible mask. Left: Longsight's coat hides the leg plates, Stoneward's back is plain under the belt, Alley Saint's legs are plain.
 - 14:47 Gadgets round 1 in the game (GEAR3_gadget_*), opened beside picture 25: brass and dark steel, one glowing part each, the shield is hexagons of hard light over a brass rail. Left: the scanner's brass is a little flat, the shield is bright white in the sun.
+
+### Whole Game Run 2 (2026-12-23, from 14:52)
+
+- 15:40 The garden in place of the giant (Builds/Look/GIANT): from the home court the sky and the avenue are open now. Biggest gaps: the beds are a little even, few people sit there.
+- 18:40 Seventeen street scenes on the wide avenues (AVEN sheets): market, benches, repair, music. Biggest gaps: small black wedges at some paving edges, not seen at night.
+- 18:44 Children close up (KIDS): still the old bodies in neon clothes. New ones are being made in Blender.
+- 18:54 Trucks, vans, coach and ambulance (FLEET1): real bodies with canvas, rivets and wear. Biggest gaps: light bars and taxi sign are simple blocks.
+- 18:55 Quest objects and pickups, eight pages (PROPS1): every one reads as a real thing. Not seen at night.
+- 19:00 Contact shading (AO2): dark blots around things in the shade are gone, corners still sit in the light.
+- 19:03 Name signs, first Blender pass (Builds/Look/SIGN): oak board, iron, lantern and crystals instead of a black board with a green neon frame.

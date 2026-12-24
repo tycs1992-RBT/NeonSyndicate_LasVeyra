@@ -26,7 +26,7 @@ namespace NeonSyndicate
             _check = 2f;
             BondSystem bonds = Game.Bonds;
             PlayerController p = Game.Player;
-            if (bonds == null || p == null || Game.Root == null) return;
+            if (bonds == null || p == null || Game.Root == null || !NewPlayerGate.Allows("companions")) return;
             bool mission = Game.Missions != null && Game.Missions.Active != null;
             int story = Game.Missions != null ? Game.Missions.StoryProgress : 0;
             if (!Due(Game.State == GameState.Playing, Game.Root.FreeRoam, story, mission, bonds.Owns(BondIds.QuartzGuide), !p.IsDead)) return;
@@ -34,7 +34,7 @@ namespace NeonSyndicate
             if (r == null) return;
             string message;
             bonds.Summon(r.Uid, out message);
-            if (Game.Hud != null) Game.Hud.Banner("A NEW BOND", r.Name + " the quartz drakeling follows you now. It reveals routes and marks targets for a Resonance Burst.", UIKit.Cyan, 6f);
+            if (Game.Hud != null && Game.Root.FreeRoam) Game.Hud.Banner("A NEW BOND", r.Name + " the quartz drakeling follows you now. It reveals routes and marks targets for a Resonance Burst.", UIKit.Cyan, 6f);
             Log.Info("Starter companion: " + r.Name + " bonded and summoned (" + message + ").");
         }
     }

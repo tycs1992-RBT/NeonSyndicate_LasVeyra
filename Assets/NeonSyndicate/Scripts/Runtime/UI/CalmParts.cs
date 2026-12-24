@@ -76,7 +76,7 @@ namespace NeonSyndicate
             int tenths = Mathf.CeilToInt(left * 10f), pad = Pad.Connected && Pad.LastUsed ? 1 + (int)Pad.Family : 0;
             if (_wordArmWait.New(tenths)) _wordArmWait.Text = (tenths * 0.1f).ToString("0.0");
             if (left > 0f) UIKit.Text(r, _wordArmWait.Text, 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            if (_wordArmKey.New(pad)) _wordArmKey.Text = pad > 0 ? Pad.Tag(PadButton.LB) + " " + Pad.Tag(PadButton.DRight) : "Y";
+            if (_wordArmKey.New(pad)) _wordArmKey.Text = pad > 0 ? Pad.Tag(PadButton.LB).Trim('[', ']') + " + Right" : "Y";
             UIKit.Text(CalmLayout.ArmLabel(h), _wordArmKey.Text, 13, poor ? new Color(1f, 0.45f, 0.4f) : new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleCenter, FontStyle.Bold);
             CalmHud.Part(CalmBlock.World);
         }

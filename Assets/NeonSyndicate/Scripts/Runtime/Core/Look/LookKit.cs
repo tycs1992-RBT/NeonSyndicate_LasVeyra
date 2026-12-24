@@ -193,6 +193,8 @@ namespace NeonSyndicate
                     if (m != null && style == "peak") m.SetFloat("_SnowLine", 62f);
                     return m;
                 case "crystal": return LookMats.FamilyCrystal(style);
+                case "gild": return LookMats.Make("Look kit gild", new LookRow { Map = "MetalPlate2", Tile = 0.7f, Desat = 1f, Tint = C(0.86f, 0.60f, 0.26f), Metal = 0.85f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.6f });
+                case "lamp": return LookMats.GearGlow(LookSign.Lamp(style), 1.9f);
                 case "bark":
                     if (style == "palm") return LookMats.Make("Look kit palm trunk", new LookRow { Map = "BarkPalm", Tile = 1.2f, Tint = C(0.80f, 0.76f, 0.70f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.35f });
                     if (style == "dead") return LookMats.Make("Look kit dead wood", new LookRow { Map = "Bark", Tile = 1.0f, Desat = 0.6f, Tint = C(1.45f, 1.38f, 1.32f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.3f });

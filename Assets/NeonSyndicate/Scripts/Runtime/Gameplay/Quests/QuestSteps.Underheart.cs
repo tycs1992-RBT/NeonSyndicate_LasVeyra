@@ -145,7 +145,7 @@ namespace NeonSyndicate
                 {
                     refresh = 0.5f;
                     bool owns = OwnsFocus();
-                    string o = owns ? "Equip your crystal focus: open the weapon wheel (Tab, or hold LB) and pick it." : Obj(s, "Take a crystal focus from the gold resonance case by the Veyra Lofts door.");
+                    string o = owns ? "Equip your crystal focus: open the weapon wheel (Tab, or hold LB and View) and pick it." : Obj(s, "Take a crystal focus from the gold resonance case by the Veyra Lofts door.");
                     if (r.C.ObjectiveText != o) r.C.Objective(o);
                     if (!owns)
                     {

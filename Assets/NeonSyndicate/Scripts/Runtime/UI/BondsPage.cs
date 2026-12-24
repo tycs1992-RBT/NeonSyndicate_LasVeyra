@@ -72,7 +72,7 @@ namespace NeonSyndicate
         {
             if (Pad.Connected && Pad.LastUsed)
                 return "On foot: " + Pad.Tag(PadButton.LB) + " + D-pad down to make it follow or wait (hold to call it), " + Pad.Tag(PadButton.LB) + " + D-pad up for its assist.";
-            return "On foot: tap N to make it follow or wait, hold N to call it to your side, U for its assist.";
+            return PadWords.Now("On foot: tap N to make it follow or wait, hold N to call it to your side, U for its assist.");
         }
 
         private static void DrawEmpty(Rect r, BondSystem b)

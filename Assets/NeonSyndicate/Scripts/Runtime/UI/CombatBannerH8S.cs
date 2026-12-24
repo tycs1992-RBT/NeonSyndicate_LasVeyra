@@ -47,13 +47,14 @@ namespace NeonSyndicate
         }
 
         /// <summary>True while the banner is on screen.</summary>
-        public static bool Showing { get { return BossPhaseRulesH8S.BannerAlpha(Time.unscaledTime - _shownAt, _life) > 0f; } }
+        public static bool Showing { get { return BossPhaseRulesH8S.BannerAlpha(Time.unscaledTime - _shownAt, _life) > 0f || BossShow.CardShowing; } }
 
         /// <summary>The title shown last (the offline checks and the debug page read it).</summary>
         public static string Title { get { return _title; } }
 
         private static void Draw(float w, float h)
         {
+            if (BossShow.DrawCard(w, h)) return;
             if (_title.Length == 0) return;
             float a = BossPhaseRulesH8S.BannerAlpha(Time.unscaledTime - _shownAt, _life);
             if (a <= 0f) return;

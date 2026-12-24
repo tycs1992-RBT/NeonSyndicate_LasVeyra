@@ -122,11 +122,12 @@ namespace NeonSyndicate
             if (venue == null || !venue.Available) return;
             Vector3 at = venue.Point(QuietSignal04C.AnchorFor(s.VenueId, s.ActionId));
             Beat(run, at, 25f, age);
-            if (!Near(at, 2.4f) || Mathf.Abs(Game.PlayerPosition.y - at.y) > 1.2f)
+            // The station answers within two meters: closer than that, always.
+            if (!Near(at, 1.85f) || Mathf.Abs(Game.PlayerPosition.y - at.y) > 1.2f)
             {
                 // The room may need a moment to wake up: only a place that stays blocked is a remark.
                 Vector3 spot;
-                if (!Beside(at, 2.2f, true, out spot) && _misses++ > 4) Note("nobody can stand beside the station " + s.VenueId + ":" + s.ActionId + " at " + Place(at) + " with an open line to it");
+                if (!Beside(at, 1.9f, true, out spot) && _misses++ > 4) Note("nobody can stand beside the station " + s.VenueId + ":" + s.ActionId + " at " + Place(at) + " with an open line to it");
                 Game.Player.Teleport(spot, MathUtil.YawOf(MathUtil.Flat(at - spot)));
                 return;
             }

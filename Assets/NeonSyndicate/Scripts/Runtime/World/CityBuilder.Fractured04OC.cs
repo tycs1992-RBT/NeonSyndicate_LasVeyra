@@ -8,11 +8,16 @@ namespace NeonSyndicate
         {
             if(!L.Fractured04OC)return;
             // Terrain and static solids share existing render chunks and one bounded exact collision mesh per chunk.
+            Timed("wild ground", () =>
+            {
             foreach(WildPatch04OC patch in L.WildPatches04OC)
             {
                 MeshBuilder terrain=new MeshBuilder(1);GothicRealmGeometry04OB.WildTerrain04OC(terrain,L,patch);
                 EmitWildMesh04OC(patch.Area.Center(0f),terrain,patch.Region==1?Mats.Grass:GothicRealmMaterials04OB.For("stone"),true,"WR02/terrain",patch.Seed);
             }
+            });
+            Timed("wild scenery", () =>
+            {
             foreach(WildScenery04OC item in L.WildScenery04OC)
             {
                 MeshBuilder stone=new MeshBuilder(1),color=new MeshBuilder(1);Vector3 p=item.Position;
@@ -31,6 +36,7 @@ namespace NeonSyndicate
                     EmitWildMesh04OC(p,color,GothicRealmMaterials04OB.For(item.Region==1?"teal":"crystal"),true);
                 }
             }
+            });
             // Geologically connected mineral trails run beside, not across, the real foot routes.
             foreach(RealmRoute04OB route in L.RealmRoutes04OB)
             {
@@ -47,9 +53,12 @@ namespace NeonSyndicate
             Vector3 observation;L.ResolveRealmAnchor04OC("Realm:observation",out observation);
             MeshBuilder growth=new MeshBuilder(1);for(int i=0;i<3;i++)GothicRealmGeometry04OB.Crystal(growth,observation+new Vector3(-3f,0,(i-1)*1.4f),new Vector3(.9f,2.5f+i*.6f,1f),-.07f,71+i);
             EmitWildMesh04OC(observation,growth,GothicRealmMaterials04OB.For("crystal"),true);
-            BuildRealms04OD();
-            foreach(System.Collections.Generic.KeyValuePair<long,MeshBuilder> chunk in _wildCollision04OC)
-                FlushWildCollision04OC(chunk.Value);
+            Timed("realms", BuildRealms04OD);
+            Timed("wild collision", () =>
+            {
+                foreach(System.Collections.Generic.KeyValuePair<long,MeshBuilder> chunk in _wildCollision04OC)
+                    FlushWildCollision04OC(chunk.Value);
+            });
             _wildCollision04OC.Clear();
         }
         private void EmitWildMesh04OC(Vector3 at,MeshBuilder mesh,Material material,bool collision,string roleWR02="",int seedWR02=0)

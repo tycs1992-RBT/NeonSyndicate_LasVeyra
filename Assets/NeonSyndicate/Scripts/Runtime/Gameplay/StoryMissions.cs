@@ -379,7 +379,8 @@ namespace NeonSyndicate
             yield return c.Talk("Third Eye", "VESSEL RECOGNIZED. FATHER-BOND DETECTED. SIGNAL BLOOMING.",
                 "Malik", "I can feel every streetlight. Every heartbeat. Luma, get behind me.",
                 "Luma", "Dad... they heard it.");
-            if (Game.Hud != null) Game.Hud.Notify("Hold Right Mouse to aim, Left Mouse to fire. B casts Sunbolt. Caps Lock: tap for slow motion, hold to step into the Veil.", 9f);
+            if (Game.Hud != null) Game.Hud.Notify(PadWords.Pick("Hold Right Mouse to aim, Left Mouse to fire. B casts Sunbolt. Caps Lock: tap for slow motion, hold to step into the Veil.",
+                "Hold " + Pad.Tag(PadButton.LT) + " to aim, " + Pad.Tag(PadButton.RT) + " to fire. " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.RT) + " casts Sunbolt. " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.RB) + ": tap for slow motion, hold to step into the Veil."), 9f);
 
             List<NpcController> hunters = Squad(c, PrologueLayout.HunterCenter(manor), 5, PrologueLayout.HunterRadius,
                 new[] { WeaponId.Switchblade, WeaponId.VectorSidearm, WeaponId.TireIron, WeaponId.VectorSidearm, WeaponId.SluggerBat }, 70f, HunterLook, 11);

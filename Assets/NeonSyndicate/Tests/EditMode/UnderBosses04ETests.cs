@@ -46,9 +46,9 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void PrincipalBossesHaveThreePhasesAndTheMinibossTwo()
+        public void PrincipalBossesAndTheMinibossHaveThreePhases()
         {
-            Assert.That(UnderBossProfiles.For(UnderBossIds.ValveGuardian).PhaseCount, Is.EqualTo(2));
+            Assert.That(UnderBossProfiles.For(UnderBossIds.ValveGuardian).PhaseCount, Is.EqualTo(3));
             Assert.That(UnderBossProfiles.For(UnderBossIds.ValveGuardian).Principal, Is.False);
             foreach (string id in new[] { UnderBossIds.CinderMatron, UnderBossIds.Vaultbreaker, UnderBossIds.KilnRegent })
             {
@@ -87,15 +87,17 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void TheMinibossLatchOpensItsSecondPhaseAtHalfHealth()
+        public void TheMinibossLatchOpensItsPhasesAtTwoThirdsAndOneThird()
         {
             UnderBossProfile p = UnderBossProfiles.For(UnderBossIds.ValveGuardian);
             BossPhaseLatch04D latch = new BossPhaseLatch04D(p.PhaseThresholds);
             int skipped;
-            Assert.That(latch.Evaluate(0.51f, out skipped), Is.EqualTo(0));
-            Assert.That(latch.Evaluate(0.49f, out skipped), Is.EqualTo(1));
-            Assert.That(UnderBossProfiles.PhaseOf(p, 0.49f), Is.EqualTo(1));
-            Assert.That(UnderBossProfiles.PhaseOf(p, 0.51f), Is.EqualTo(0));
+            Assert.That(latch.Evaluate(0.67f, out skipped), Is.EqualTo(0));
+            Assert.That(latch.Evaluate(0.65f, out skipped), Is.EqualTo(1));
+            Assert.That(latch.Evaluate(0.32f, out skipped), Is.EqualTo(2));
+            Assert.That(UnderBossProfiles.PhaseOf(p, 0.65f), Is.EqualTo(1));
+            Assert.That(UnderBossProfiles.PhaseOf(p, 0.67f), Is.EqualTo(0));
+            Assert.That(UnderBossProfiles.PhaseOf(p, 0.32f), Is.EqualTo(2));
         }
 
         [Test]

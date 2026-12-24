@@ -27,13 +27,13 @@ namespace NeonSyndicate
             if (Time.unscaledTime - _statusBuiltAt > 0.5f) BuildStatusText();
             float x = r.x + 24f, y = r.y + 14f;
             float colW = (r.width - 72f) * 0.5f;
-            UIKit.Text(new Rect(x, y, r.width - 48f, 36f), ModuleStatus.Label.ToUpperInvariant(), 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x, y, r.width - 48f, 36f), "STATE OF THE GAME", 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 4f, r.width - 48f, 30f), Game.Version, 16, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperRight);
             y += 44f;
             UIKit.Text(new Rect(x, y, colW, r.yMax - y - 70f), _statusLeft, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             // Modules, paged.
             float rx = x + colW + 24f;
-            UIKit.Text(new Rect(rx, y, colW, 26f), "MODULES (live runtime registration)", 19, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(rx, y, colW, 26f), "PARTS OF THE GAME AND HOW THEY STARTED", 19, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Bold);
             int pages = Mathf.Max(1, (_statusRows.Count + StatusRowsPerPage - 1) / StatusRowsPerPage);
             _statusPage = Mathf.Clamp(_statusPage, 0, pages - 1);
             float ry = y + 32f;
@@ -50,7 +50,7 @@ namespace NeonSyndicate
                 if (UIKit.Button(new Rect(rx + 180f, by, 170f, 44f), "Next page", false, 18)) _statusPage = (_statusPage + 1) % pages;
                 UIKit.Text(new Rect(rx + 360f, by + 10f, 200f, 26f), "Page " + (_statusPage + 1) + " of " + pages, 17, Color.white, TextAnchor.UpperLeft);
             }
-            if (UIKit.Button(new Rect(x, by, 320f, 44f), "Track opening lead", false, 19))
+            if (UIKit.Button(new Rect(x, by, 320f, 44f), "Show the next campaign quest", false, 19))
             {
                 string id = MainLeadQuest();
                 if (id.Length == 0) Notify(Game.Quests == null || Game.Quests.Find(QuestIds04E.Main[0]) == null

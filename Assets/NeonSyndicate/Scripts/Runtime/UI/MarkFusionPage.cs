@@ -68,6 +68,7 @@ namespace NeonSyndicate
         public static void Draw(Rect body)
         {
             Texts();
+            UIKit.Rect(new Rect(body.x - 14f, body.y - 10f, body.width + 28f, body.height + 20f), UIKit.Panel);
             float width = Mathf.Min(body.width, 1560f), x = body.x, y = body.y;
             UIKit.Text(new Rect(x, y, 420f, 34f), "FUSIONS", 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x + 170f, y + 4f, 300f, 28f), FoundCount + " of " + MarkFusionRules.Recipes + " found", 19, Color.white, TextAnchor.MiddleLeft);

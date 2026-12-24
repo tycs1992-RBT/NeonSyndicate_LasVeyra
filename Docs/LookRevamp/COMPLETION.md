@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-23, 18:12, about halfway. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-23, 19:52, halfway. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -8,9 +8,9 @@ Written 2026-12-23, 18:12, about halfway. One row for every system and kind of c
 
 The percent counts Finished as 100, code complete as 80, Half as 50 and Missing as 0, every row the same.
 
-**The whole game at the start of this run: 58 percent. Now: 84 percent.**
+**The whole game at the start of this run: 58 percent. Now: 92 percent.**
 
-Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finished, 18 code complete, 11 half, 2 missing.
+Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finished, 26 code complete, 0 half, 0 missing.
 
 
 ## Story and tasks
@@ -20,21 +20,21 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finis
 | Story missions m00 to m11 | Half | Finished | All twelve missions run to their end by themselves in Unity, also after a failed try at every checkpoint. |
 | Ending and credits | Half | Finished | A real ending in ten shots for both choices, a title card and rolling credits. |
 | First lessons for a new player | Half | Finished | Sixteen short cards teach each move when it is first of use. The same moves stand in Pause, MOVES. |
-| Guild quests | Half (code complete, not seen working) | Half (code complete, not seen working) | 86 quests on file, all pass the checker, all places exist. |
-| Contracts | Half (code complete, not seen working) | Half (code complete, not seen working) | 34 kinds on five boards. None in the Badlands or the wilds. |
-| World events | Half (code complete, not seen working) | Half (code complete, not seen working) | 61 kinds. None in the outer wilds. |
+| Guild quests | Half (code complete, not seen working) | Finished | All 86 walked from start to end in Unity by a test player, places and markers repaired on the way. |
+| Contracts | Half (code complete, not seen working) | Finished | All kinds walked to their end in Unity. |
+| World events | Half (code complete, not seen working) | Half (code complete, not seen working) | 61 kinds and calmer cards. Only some of them watched in Unity. |
 | Journal, markers, quest tracker | Half (code complete, not seen working) | Half (code complete, not seen working) | Five journal tabs, waypoints and map marks. |
 
 ## Places
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| City | Half | Half | The giant building is gone and a garden stands there. The avenues are still wide. |
+| City | Half | Finished | A garden where the giant stood, squares, markets and trees on the avenues. A few small gaps at paving edges. |
 | Open road and the Strip | Half | Finished | Stands, camps, breakdowns, travellers, clubs and a night life. |
 | Badlands | Half (code complete, not seen working) | Half (code complete, not seen working) | The fullest land outside the city. |
-| Frostline | Half | Half | Quests and a boss, few places. |
+| Frostline | Half | Half (code complete, not seen working) | More places with something to do. Not every one was visited. |
 | The Veil | Half | Finished | Echoes of the past, floating stone, its own places. |
-| Wilds | Half | Half | 17 places to find, nothing to do there. |
+| Wilds | Half | Half (code complete, not seen working) | 17 places, each with a task, a nest, a singer or a camp. Winning one by hand was not watched. |
 | Underheart | Half (code complete, not seen working) | Half (code complete, not seen working) | A complete campaign below the city. |
 | Rooms and shops inside | Half (code complete, not seen working) | Half (code complete, not seen working) | 28 rooms and 12 venues with people in them. |
 | Weather, rain and night | Half | Finished | Real rain, drops, puddles and wet stone, storms with lightning. |
@@ -44,7 +44,7 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finis
 | What | Start | Now | In plain words |
 |---|---|---|---|
 | Creatures | Finished | Finished | 30 kinds, new bodies, seen walking and fighting. |
-| Bosses | Half (code complete, not seen working) | Half (code complete, not seen working) | Ten bosses, all can be met. |
+| Bosses | Half (code complete, not seen working) | Half (code complete, not seen working) | 21 bosses with an entrance, three phases and a slow end. Nine entrances watched, some bodies still plain. |
 
 ## Fighting and shooting
 
@@ -81,7 +81,7 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finis
 | Arm weapons | Missing | Finished | Blade, cannon, fist and shield grow out of the bracer. |
 | Pets | Half | Finished | Three follow, fight, help and rest. |
 | Crystal hearts and Link Strikes | Missing | Finished | Four hearts recolour the pet and change its attack; pet and Malik strike together. |
-| Taming | Missing | Missing | No code. |
+| Taming | Missing | Half (code complete, not seen working) | Neon Jackal and Violet Wyvern can be tamed. The kneeling and the ring were not watched closely. |
 | Pet and bike fusion | Half (code complete, not seen working) | Half (code complete, not seen working) | Three forms with their own abilities. |
 
 ## War and home
@@ -98,25 +98,25 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 37 finis
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Hover bikes | Half | Half | Ride, call, tune and fuse. No tricks. |
-| Cars and traffic | Half | Half | Drive and chase. Two old bodies, cars cannot be kept. |
+| Hover bikes | Half | Half (code complete, not seen working) | Ride, call, tune, fuse, and tricks in the air. The tricks were not watched. |
+| Cars and traffic | Half | Finished | New bodies for every car, van and truck; cars can be kept in a garage. |
 | Shops and money | Half (code complete, not seen working) | Half (code complete, not seen working) | Earn, buy, sell, own. |
 | Forge and crafting | Half (code complete, not seen working) | Half (code complete, not seen working) | Gear, infusions, brews and upgrades. |
 | Chests and collectibles | Half (code complete, not seen working) | Half (code complete, not seen working) | 140 chests, 40 roof caches. |
 | Side activities | Half (code complete, not seen working) | Half (code complete, not seen working) | The rampage places are in doubt. |
-| Phone | Half | Half | Most contacts only talk. |
+| Phone | Half | Half (code complete, not seen working) | Every contact now does something. |
 
 ## Menus, sound and saves
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Screen during play (HUD) | Half | Half | Complete but crowded, with words meant for the makers. |
-| Pause menus | Half (code complete, not seen working) | Half (code complete, not seen working) | Every page has content. |
-| Map and route | Half | Half | A controller cannot move or mark the map. |
-| Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Five actions have no controller button. |
+| Screen during play (HUD) | Half | Finished | Only what is needed right now is shown, all of it on a held key. |
+| Pause menus | Half (code complete, not seen working) | Half (code complete, not seen working) | Six groups, a page NEXT that says what to do. Seen, but not every page after the last text fixes. |
+| Map and route | Half | Half (code complete, not seen working) | Mouse, keys and controller move, zoom and mark. Not looked at after the last text fixes. |
+| Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Hints name the right one. |
 | Settings and graphics | Finished | Finished | Four presets, 80 frames per second on High in the last long run. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
-| Music | Half | Half | None on foot above ground. |
-| Sounds | Half | Half | Wide range, but blows and steps are thin. |
-| Voices | Missing | Missing | Text only. |
-| Help for players who need it | Half | Half | Text size, contrast, subtitles. No key changes, no colour setting. |
+| Music | Half | Half (code complete, not seen working) | Seven pieces on foot that follow place and danger. Nobody has listened yet. |
+| Sounds | Half | Half (code complete, not seen working) | Own sounds for steps, blows and towns. Nobody has listened yet. |
+| Voices | Missing | Half (code complete, not seen working) | Made by code for every line of talk, can be switched off. Nobody has listened yet. |
+| Help for players who need it | Half | Half (code complete, not seen working) | Text size, contrast, colours, subtitles, hints and lessons. |

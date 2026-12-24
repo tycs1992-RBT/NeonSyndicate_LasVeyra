@@ -23,7 +23,7 @@ namespace NeonSyndicate
                 UIKit.Rect(new Rect(0f, h - bar, w, bar + 1f), Color.black);
             }
             if (_stage == 1) DrawFilm(w, h);
-            if (_nextAge >= 0f) DrawNext(w, h);
+            if (_nextAge >= 0f && !NextStepSystem.TellsEnding) DrawNext(w, h);
         }
 
         private static float Smooth(float t)

@@ -39,6 +39,8 @@ namespace NeonSyndicate
             Step("Outer lands", () => Add<OutlandSystem>(systems, "Outer lands").Init());
             Step("Voices", () => Add<VoicePlayer>(systems, "Voices").Init());
             Step("Avenues", () => Add<Avenues>(systems, "Avenues").Init(layout));
+            Step("Boss show", () => Add<BossShow>(systems, "Boss show").Init());
+            Step("Next steps", () => Add<NextStepSystem>(systems, "Next steps").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
@@ -82,6 +84,10 @@ namespace NeonSyndicate
             VoicePlayer.ResetStatics();
             Avenues.ResetStatics();
             LookProps.ResetStatics();
+            BossShow.ResetStatics();
+            NextStepSystem.ResetStatics();
+            NewPlayerGate.ResetStatics();
+            UIHead.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>
@@ -94,8 +100,11 @@ namespace NeonSyndicate
 
         private static void Step(string what, Action a)
         {
+            float from = Time.realtimeSinceStartup;
             try { a(); }
             catch (Exception e) { Log.Exception("Extra system: " + what, e); }
+            from = Time.realtimeSinceStartup - from;
+            if (from >= 0.15f) Log.Info("[LOAD] extra system " + what + " took " + from.ToString("0.00") + " s.");
         }
     }
 }

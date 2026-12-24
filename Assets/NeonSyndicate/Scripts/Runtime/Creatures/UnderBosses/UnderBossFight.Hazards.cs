@@ -445,7 +445,7 @@ namespace NeonSyndicate
                 p.CurrentVehicle.ApplyDamage(Profile.BaseDamage * mul * 2f, src);
                 return true;
             }
-            float raw = CreatureBrainLogic.CapHit(Profile.BaseDamage * mul, p.Health.MaxHealth, (int)Settings.Difficulty, CombatDirector.PlayerDamageTaken);
+            float raw = CreatureBrainLogic.CapHit(Profile.BaseDamage * mul * BossShow.UnderDamage, p.Health.MaxHealth, (int)Settings.Difficulty, CombatDirector.PlayerDamageTaken);
             Vector3 dir = p.ChestPosition - from;
             DamageInfo info = DamageInfo.Make(raw, p.ChestPosition, dir.sqrMagnitude > 0.01f ? dir : Vector3.up, src, type);
             info.Force = force;
@@ -461,7 +461,7 @@ namespace NeonSyndicate
         {
             PlayerController p = Game.Player;
             float max = p != null && p.Health != null ? p.Health.MaxHealth : 100f;
-            return CreatureBrainLogic.CapHit(Profile.BaseDamage * mul, max, (int)Settings.Difficulty, CombatDirector.PlayerDamageTaken);
+            return CreatureBrainLogic.CapHit(Profile.BaseDamage * mul * BossShow.UnderDamage, max, (int)Settings.Difficulty, CombatDirector.PlayerDamageTaken);
         }
 
         /// <summary>

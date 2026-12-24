@@ -84,6 +84,7 @@ namespace NeonSyndicate
                 CharacterHealth hp = _bossFoe.Body.Health;
                 UIKit.Text(new Rect(x, y, w, 26f), _boss.Name.ToUpperInvariant(), 18, UIKit.Pink, TextAnchor.MiddleLeft, FontStyle.Bold);
                 UIKit.Bar(new Rect(x + 170f, y + 6f, w - 170f, 14f), hp.MaxHealth > 0f ? hp.Health / hp.MaxHealth : 0f, UIKit.Pink, Dark);
+                BossShow.DrawBar(new Rect(x + 170f, y + 6f, w - 170f, 14f), new Rect(x, y, 0f, 0f), _bossFoe.Body, "");
                 y += 30f;
             }
             string line;

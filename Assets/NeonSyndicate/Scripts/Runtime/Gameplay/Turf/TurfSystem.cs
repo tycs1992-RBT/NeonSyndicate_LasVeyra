@@ -89,8 +89,8 @@ namespace NeonSyndicate
 
         // ================================================================== state of the game
 
-        /// <summary>The streets are open in Free Roam at once and in the story after the first mission.</summary>
-        public static bool Open { get { return Instance != null && CrystalWarSystem.WarOpen; } }
+        /// <summary>The streets are open in Free Roam at once and in the story once their card was shown (NewPlayerGate).</summary>
+        public static bool Open { get { return Instance != null && CrystalWarSystem.WarOpen && NewPlayerGate.Allows("streets"); } }
 
         /// <summary>True while something bigger runs: the clock of the streets stands still and no turf fight starts.</summary>
         public static bool Waits

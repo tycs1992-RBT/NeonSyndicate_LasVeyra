@@ -43,14 +43,17 @@ namespace NeonSyndicate
         public static void WildTerrain04OC(MeshBuilder mesh,CityLayout layout,WildPatch04OC patch)
         {
             const int cells=6;
+            // Each corner is worked out once and shared by the squares around it.
+            Vector3[,] corner=new Vector3[cells+1,cells+1];
+            for(int x=0;x<=cells;x++)for(int z=0;z<=cells;z++)
+            {
+                Vector3 p=new Vector3(Mathf.Lerp(patch.Area.X0,patch.Area.X1,x/(float)cells),0f,Mathf.Lerp(patch.Area.Z0,patch.Area.Z1,z/(float)cells));
+                p.y=.018f+layout.WildHeight04OC(patch,p);corner[x,z]=p;
+            }
+            Vector3[] v=new Vector3[4];
             for(int x=0;x<cells;x++)for(int z=0;z<cells;z++)
             {
-                Vector3[] v=new Vector3[4];int[] dx={0,0,1,1},dz={0,1,1,0};
-                for(int i=0;i<4;i++)
-                {
-                    Vector3 p=new Vector3(Mathf.Lerp(patch.Area.X0,patch.Area.X1,(x+dx[i])/(float)cells),0f,Mathf.Lerp(patch.Area.Z0,patch.Area.Z1,(z+dz[i])/(float)cells));
-                    p.y=.018f+layout.WildHeight04OC(patch,p);v[i]=p;
-                }
+                v[0]=corner[x,z];v[1]=corner[x,z+1];v[2]=corner[x+1,z+1];v[3]=corner[x+1,z];
                 // Native collision and visuals use these same two triangles, no solid box over the terrain.
                 for(int i=0;i<2;i++)
                 {

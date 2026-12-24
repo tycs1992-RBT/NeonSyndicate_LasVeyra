@@ -328,7 +328,7 @@ namespace NeonSyndicate
                 case DamageType.Vehicle: poise = amount; break;
                 default: poise = amount * 0.22f; break;
             }
-            Poise -= poise;
+            Poise -= poise * BossShow.PoiseShare(this);
             _poiseRegenAt = Time.time + 2.5f;
             if (Poise <= 0f && Health.IsAlive)
             {
@@ -397,7 +397,7 @@ namespace NeonSyndicate
         /// <summary>Takes poise straight away (frost procs, set bonuses).</summary>
         public void DrainPoise(float amount)
         {
-            Poise -= amount;
+            Poise -= amount * BossShow.PoiseShare(this);
             _poiseRegenAt = Time.time + 2.5f;
             if (Poise <= 0f && !_dead)
             {
@@ -409,7 +409,7 @@ namespace NeonSyndicate
         public override void KnockdownWithVelocity(Vector3 inherited, Vector3 velocityChange, Vector3 point, float minSeconds)
         {
             // No ragdolls for creatures: small bodies are shoved, big ones barely move; a strong blow staggers.
-            if (_dead || !Ready) return;
+            if (_dead || !Ready || BossShow.IsBoss(this)) return;
             float mass = Mathf.Clamp(Size * Size, 0.05f, 30f);
             _push += velocityChange / Mathf.Max(1f, mass);
             if (velocityChange.magnitude > 3f * Mathf.Sqrt(mass)) Stagger(Mathf.Min(1.2f, minSeconds * 0.5f));

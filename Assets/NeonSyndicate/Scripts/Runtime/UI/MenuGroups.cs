@@ -25,7 +25,7 @@ namespace NeonSyndicate
 
         private static readonly string[][] Table =
         {
-            new[] { "MAP", "BRIEF", "JOURNAL", "PLACES" },
+            new[] { "MAP", "NEXT", "BRIEF", "JOURNAL", "PLACES" },
             new[] { "GEAR", "SKILLS", "BUILD", "MOVES", "STATS" },
             new[] { "ARSENAL", "GADGETS", "FUSIONS", "COMBAT", "RESONANCE" },
             new[] { "WAR", "FACTIONS", "TERRITORIES", "STRONGHOLDS", "EXPLORE", "DISCOVERY", "FIELDWORK" },

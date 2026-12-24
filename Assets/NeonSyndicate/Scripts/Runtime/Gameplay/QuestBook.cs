@@ -584,10 +584,22 @@ namespace NeonSyndicate
             if (Game.Missions != null && Game.Missions.Active != null) return;
             if (Time.time < _quietUntil || !Game.IsPlaying) return;
             QuestProgress p = Progress();
-            foreach (QuestDef q in Quests)
+            List<QuestDef> fresh = null;
+            foreach (QuestDef q in Quests) if (!_announced.Contains(q.Id) && WhyLocked(q, p) == null) (fresh ??= new List<QuestDef>()).Add(q);
+            // Until the guilds were introduced nothing is said: their card speaks for all of these.
+            bool silent = !NewPlayerGate.Allows("quests");
+            if (fresh == null || (!silent && !NewPlayerGate.Turn("quests"))) return;
+            foreach (QuestDef q in fresh) _announced.Add(q.Id);
+            if (silent) return;
+            if (fresh.Count > 1)
             {
-                if (_announced.Contains(q.Id) || WhyLocked(q, p) != null) continue;
-                _announced.Add(q.Id);
+                // Several at once are one line.
+                if (Game.Hud != null) Game.Hud.Notify(fresh.Count + " new quests are open. Look for a Q on the map, or open Pause, NEXT.", 6f);
+                _quietUntil = Time.time + 7f;
+                return;
+            }
+            foreach (QuestDef q in fresh)
+            {
                 if (Game.Hud != null)
                 {
                     VenueBinding04C venue = Game.Inhabited != null ? Game.Inhabited.FindVenue(q.VenueGiver) : null;

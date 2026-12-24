@@ -436,6 +436,32 @@
     "Docs/WILDS.md",
     "Docs/ZONES.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Whole Game Run 2: halfway parts (guide page, boss show, signs, loading picture, quick start)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.Creature.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureDirector.Bosses.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureDirector.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/StarterHabitat.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossFight.Hazards.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossFight.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossHud.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossRules04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/ValveGuardianFight.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Abilities.HeroH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/StarterCompanion.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Discovery/CityDiscoverySystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/CombatBannerH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout.Fractured04OC.Scenery.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CreatureLogicTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/FantasyProofV1Tests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/Guidance04ETests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/SurfaceNativeWR02Tests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/UnderBosses04ETests.cs"
+   ]
   }
  ],
  "new_in": [

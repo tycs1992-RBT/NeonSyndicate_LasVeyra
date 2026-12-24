@@ -72,6 +72,15 @@ namespace NeonSyndicate
             if (wide > width) text.characterSize *= width / wide;
         }
 
+        /// <summary>Makes a line narrower until it fits its board, without breaking it.</summary>
+        public static void Narrow(GameObject words, float width)
+        {
+            TextMesh text = words != null ? words.GetComponent<TextMesh>() : null;
+            if (!On || text == null || text.font == null || string.IsNullOrEmpty(text.text)) return;
+            float wide = Widest(text);
+            if (wide > width) text.characterSize *= width / wide;
+        }
+
         private static float Widest(TextMesh text)
         {
             float best = 0f, line = 0f;

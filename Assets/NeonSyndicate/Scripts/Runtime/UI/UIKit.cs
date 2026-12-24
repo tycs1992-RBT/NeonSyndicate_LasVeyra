@@ -222,7 +222,8 @@ namespace NeonSyndicate
             GUIStyle s;
             if (_styles.TryGetValue(key, out s) && s != null) return s;
             s = new GUIStyle(GUI.skin != null ? GUI.skin.label : GUIStyle.none);
-            if (Mats.UIFont != null) s.font = Mats.UIFont;
+            Font letters = size >= UIHead.From ? UIHead.Font : Mats.UIFont;
+            if (letters != null) s.font = letters;
             s.fontSize = size;
             s.fontStyle = fs;
             s.alignment = anchor;
@@ -286,6 +287,16 @@ namespace NeonSyndicate
         {
             return Style(size, fs, TextAnchor.UpperLeft).CalcSize(new GUIContent(text));
         }
+
+        /// <summary>How tall a text becomes when it is broken into lines of this width.</summary>
+        public static float TextHeight(string text, int size, float width)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            Measured.text = text;
+            return Style(size, FontStyle.Normal, TextAnchor.UpperLeft, true).CalcHeight(Measured, width);
+        }
+
+        private static readonly GUIContent Measured = new GUIContent();
 
         public static void Bar(Rect r, float fill, Color fg, Color bg)
         {

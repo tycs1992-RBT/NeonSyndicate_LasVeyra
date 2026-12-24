@@ -34,7 +34,7 @@ namespace NeonSyndicate
             if (HasActiveEncounter)
                 return Book.Remaining > 0 ? Book.Remaining + " wardens left. Stay near the relay, or the fight ends." :
                     Book.ChannelArmed ? "Claiming the core: " + Book.Channel.ToString("0.0") + " / 6 s. Stay beside it. A hit stops it." :
-                    "All wardens are down. Go back to the core and press E.";
+                    PadWords.Now("All wardens are down. Go back to the core and press E.");
             if (Book == null || Game.Player == null || (Game.Events != null && Game.Events.TerritoryEventActive)) return null;
             Site closest = null; float distance = 55f * 55f;
             foreach (Site site in _sites)

@@ -368,7 +368,7 @@ namespace NeonSyndicate
             else if (!IsDead && !InVehicle && info.Type == DamageType.Melee)
             {
                 // Poise: every melee hit wears it down; at zero they stagger. Light hits interrupt a non-elite wind-up.
-                Poise -= info.Poise > 0f ? info.Poise : info.Amount * 0.5f;
+                Poise -= (info.Poise > 0f ? info.Poise : info.Amount * 0.5f) * BossShow.PoiseShare(this);
                 _poiseRegenAt = Time.time + 2.5f;
                 if (Poise <= 0f)
                 {

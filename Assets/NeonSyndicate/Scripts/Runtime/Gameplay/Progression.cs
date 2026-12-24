@@ -132,6 +132,7 @@ namespace NeonSyndicate
             GameObject ring = Shapes.MeshObject("Ring", ShrineMeshes.Ring, new[] { Mats.Emissive(new Color(0.3f, 0.9f, 1f), 1.6f) }, root.transform, false);
             ring.transform.localPosition = new Vector3(0f, 3.1f, 0f);
             s.Ring = ring.transform;
+            LookProps.Resonance(root.transform, s.Crystal, s.Ring);
             Interactable it = root.AddComponent<Interactable>();
             it.Radius = 2.4f;
             it.Prompt = "Press E to rest at the shrine";
@@ -403,6 +404,7 @@ namespace NeonSyndicate
             crystal.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             crystal.transform.localScale = Vector3.one * 0.6f;
             _echoCrystal = crystal.transform;
+            LookProps.Echo(_echoCrystal);
             _echoBlip = Blip.Add(BlipKind.Objective, null, EchoPosition, new Color(0.75f, 0.45f, 1f), "!", "Your echo (" + EchoLumen + " Lumen)", true);
         }
 

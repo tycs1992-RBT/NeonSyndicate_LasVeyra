@@ -162,6 +162,7 @@ namespace NeonSyndicate
 
         private void AddToast(RepChange c, string reason, bool rankMoved)
         {
+            if (!NewPlayerGate.Allows("streets")) return;
             int delta = c.New - c.Old;
             for (int i = _toasts.Count - 1; i >= 0; i--)
             {

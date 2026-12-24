@@ -478,7 +478,7 @@ namespace NeonSyndicate.Tests
             string[] frozen =
             {
                 "Seen:List<String>", "Scanned:List<String>", "KillIds:List<String>", "KillCounts:List<Int32>", "BossesDefeated:List<String>",
-                "ArenasFound:List<String>"
+                "ArenasFound:List<String>", "PartsBroken:List<String>", "BossesMet:List<String>", "BossLossIds:List<String>", "BossLossCounts:List<Int32>"
             };
             Dictionary<string, string> now = new Dictionary<string, string>();
             foreach (FieldInfo f in typeof(CreatureSave).GetFields(BindingFlags.Public | BindingFlags.Instance))
@@ -496,7 +496,7 @@ namespace NeonSyndicate.Tests
             }
             Assert.That(Attribute.IsDefined(typeof(CreatureSave), typeof(SerializableAttribute)), Is.True, "CreatureSave stays [Serializable]");
             CreatureSave fresh = new CreatureSave();
-            Assert.That(fresh.Seen != null && fresh.Scanned != null && fresh.KillIds != null && fresh.KillCounts != null && fresh.BossesDefeated != null && fresh.ArenasFound != null, Is.True, "every list starts empty, never null");
+            Assert.That(fresh.Seen != null && fresh.Scanned != null && fresh.KillIds != null && fresh.KillCounts != null && fresh.BossesDefeated != null && fresh.ArenasFound != null && fresh.BossesMet != null && fresh.BossLossIds != null && fresh.BossLossCounts != null, Is.True, "every list starts empty, never null");
         }
     }
 }

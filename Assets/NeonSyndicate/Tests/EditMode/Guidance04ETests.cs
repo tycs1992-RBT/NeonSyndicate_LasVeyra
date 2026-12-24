@@ -20,7 +20,9 @@ namespace NeonSyndicate.Tests
 
         private static readonly string[] GuidanceSaveFields =
         {
-            "Version:Int32", "UpdateCardSeen:Boolean", "OpeningLeadOffered:Boolean", "TrackedLead:String", "Met:List<String>"
+            "Version:Int32", "UpdateCardSeen:Boolean", "OpeningLeadOffered:Boolean", "TrackedLead:String", "Met:List<String>",
+            "NextVersion:Int32", "NextAreas:List<String>", "NextPlayed:Single", "NextCardAt:Single", "NextShown:List<String>",
+            "NextShownAt:List<Single>", "NextRested:List<String>", "NextCityCard:Boolean"
         };
 
         [Test]

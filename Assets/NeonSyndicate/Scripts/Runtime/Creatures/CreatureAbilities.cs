@@ -464,7 +464,7 @@ namespace NeonSyndicate
             d._npc = n;
             d._style = style;
             d._tint = tint;
-            d._burstAt = style == CreatureDeath.BossBurst ? 2.2f : 0.15f;
+            d._burstAt = style == CreatureDeath.BossBurst ? BossShowRules.BreakAfter : 0.15f;
             if (style == CreatureDeath.BossBurst)
             {
                 CombatDirector.Slow(0.9f, 0.4f);

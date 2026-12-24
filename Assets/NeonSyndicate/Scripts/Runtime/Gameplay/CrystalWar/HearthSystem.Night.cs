@@ -230,7 +230,7 @@ namespace NeonSyndicate
             Enter(Part.Boss);
             _bossFoe = SpawnFoe(_boss.Role, true);
             HearthSounds.Play(HearthSounds.Clip.Horn, At(0f, 6f, _riftZ), 1f, 0.8f, 260f);
-            Banner(_boss.Name.ToUpperInvariant(), _boss.Hint, Violet, 5f);
+            if (!BossShow.Takes(_boss.Name.ToLowerInvariant())) Banner(_boss.Name.ToUpperInvariant(), _boss.Hint, Violet, 5f);
             if (Game.Cam != null) Game.Cam.Shake(0.4f);
         }
 

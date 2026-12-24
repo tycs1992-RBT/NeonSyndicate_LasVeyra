@@ -59,15 +59,15 @@ namespace NeonSyndicate
                     _calloutBearingAt = now + EventInstance.StatusInterval;
                     _calloutBearing = Bearing(c.FocusPos);
                 }
-                Rect r = new Rect(W * 0.5f - w * 0.5f, y, w, 86f);
+                string line = string.IsNullOrEmpty(c.T.Callout) ? c.T.Objective : c.T.Callout;
+                Rect r = new Rect(W * 0.5f - w * 0.5f, y, w, Mathf.Max(86f, 64f + UIKit.TextHeight(line, 17, w - 40f)));
                 UIKit.Rect(r, new Color(0f, 0f, 0f, 0.62f * a));
                 UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), new Color(k.r, k.g, k.b, 0.95f * a));
                 UIKit.Text(new Rect(r.x + 20f, r.y + 6f, w - 40f, 20f), "WORLD EVENT", 15, new Color(k.r, k.g, k.b, a), TextAnchor.UpperLeft, FontStyle.Bold);
                 UIKit.Text(new Rect(r.x + 20f, r.y + 6f, w - 40f, 20f), _calloutBearing, 15, new Color(0.85f, 0.85f, 0.85f, a), TextAnchor.UpperRight);
                 UIKit.Text(new Rect(r.x + 20f, r.y + 24f, w - 40f, 30f), c.T.Title, 25, new Color(1f, 1f, 1f, a), TextAnchor.UpperLeft, FontStyle.Bold);
-                string line = string.IsNullOrEmpty(c.T.Callout) ? c.T.Objective : c.T.Callout;
-                UIKit.Text(new Rect(r.x + 20f, r.y + 55f, w - 40f, 26f), line, 17, new Color(0.88f, 0.88f, 0.88f, a), TextAnchor.UpperLeft);
-                y += 94f;
+                UIKit.Text(new Rect(r.x + 20f, r.y + 55f, w - 40f, r.height - 58f), line, 17, new Color(0.88f, 0.88f, 0.88f, a), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                y += r.height + 8f;
             }
             int shown = 0;
             foreach (EventInstance e in _active)

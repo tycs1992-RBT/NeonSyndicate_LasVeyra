@@ -87,7 +87,7 @@ namespace NeonSyndicate
                     CacheSnapshots();
                 }
             }
-            if (_built && !_welcomed && _sites.Count > 0)
+            if (_built && !_welcomed && _sites.Count > 0 && NewPlayerGate.Welcome("wilds"))
             {
                 _welcomed = true;
                 Note("Crystal Discovery: D marks ground shrines. Read the core, touch three runes, then claim the memory. Details in Pause > DISCOVERY.", 8f);

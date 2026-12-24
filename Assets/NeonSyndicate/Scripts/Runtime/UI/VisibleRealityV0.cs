@@ -49,7 +49,7 @@ namespace NeonSyndicate
             if (!_welcomed)
             {
                 _welcomed = true;
-                if (_offer && Game.Hud != null) Game.Hud.Notify("Places to see: Pause > EXPLORE marks the way to the Forge, a wild place and calm creatures.", 7f);
+                if (_offer && Game.Hud != null && NewPlayerGate.Allows("wilds")) Game.Hud.Notify("Places to see: Pause > EXPLORE marks the way to the Forge, a wild place and calm creatures.", 7f);
                 DismissOffer();
                 if (!Settings.RealisticPeople)
                     LiveCastNotice.AssetProblem("Crowd setting", "Realistic people is OFF in your saved preferences.", "Pause > ACCESS > Realistic people turns it on when you choose. Your off-switch has been kept.");

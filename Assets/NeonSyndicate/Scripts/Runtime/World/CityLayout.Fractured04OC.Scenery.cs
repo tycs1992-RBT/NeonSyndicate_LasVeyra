@@ -64,7 +64,9 @@ namespace NeonSyndicate
             float u=Mathf.Clamp01((p.x-patch.Area.X0)/patch.Area.Width),v=Mathf.Clamp01((p.z-patch.Area.Z0)/patch.Area.Depth);
             float bell=Mathf.Sin(u*Mathf.PI)*Mathf.Sin(v*Mathf.PI);
             float height=Mathf.Min(patch.Height,Mathf.Min(patch.Area.Width,patch.Area.Depth)*.16f)*bell*bell;
-            return Mathf.Min(height,WildClearance04OC(p)*.22f);
+            // The rim of a patch lies flat whatever stands near; hills within reach of the grid take the quick answer.
+            if(height<=1e-6f)return 0f;
+            return Mathf.Min(height,(height<=WildReach*.22f?WildClearanceNear(p):WildClearance04OC(p))*.22f);
         }
     }
 }

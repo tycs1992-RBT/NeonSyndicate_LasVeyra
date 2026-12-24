@@ -164,7 +164,7 @@ namespace NeonSyndicate
         {
             int day = Today();
             if (day == _bountyDay) return;
-            bool announce = _bountyDay >= 0 && Game.IsPlaying;
+            bool announce = _bountyDay >= 0 && Game.IsPlaying && NewPlayerGate.Allows("wilds");
             PostBounties(day);
             if (announce && Game.Hud != null) Game.Hud.Notify("The bounty board has new crews: look for the red B on your map.", 4f);
         }

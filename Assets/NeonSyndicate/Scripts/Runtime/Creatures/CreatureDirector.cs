@@ -60,6 +60,11 @@ namespace NeonSyndicate
         public List<string> ArenasFound = new List<string>();
         /// <summary>Breakable parts the player has broken, as "species:part" (the bestiary lists them). Old saves: empty.</summary>
         public List<string> PartsBroken = new List<string>();
+        /// <summary>Bosses whose full entrance the player has seen (BossShow). Old saves: empty.</summary>
+        public List<string> BossesMet = new List<string>();
+        /// <summary>Bosses the player has lost against since the last win, and how often (same order). Old saves: empty.</summary>
+        public List<string> BossLossIds = new List<string>();
+        public List<int> BossLossCounts = new List<int>();
     }
 
     /// <summary>

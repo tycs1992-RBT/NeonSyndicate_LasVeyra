@@ -233,6 +233,7 @@ namespace NeonSyndicate
                 TrackedLead = _save.TrackedLead ?? "",
                 CityChoicesOffered04F = _save.CityChoicesOffered04F
             };
+            NextStepSave.Copy(_save, s);
             if (_save.Met != null) s.Met.AddRange(_save.Met);
             d.Guidance04E = s;
         }
@@ -246,6 +247,7 @@ namespace NeonSyndicate
             _save.UpdateCardSeen = s.UpdateCardSeen;
             _save.OpeningLeadOffered = s.OpeningLeadOffered;
             _save.CityChoicesOffered04F = s.CityChoicesOffered04F;
+            NextStepSave.Copy(s, _save);
             _save.TrackedLead = s.TrackedLead ?? "";
             if (s.Met != null) foreach (string id in s.Met) if (CastIds04E.Has(id) && !_save.Met.Contains(id)) _save.Met.Add(id);
         }
@@ -298,6 +300,19 @@ namespace NeonSyndicate
         public List<string> Met = new List<string>();
         /// <summary>The optional routes after the first successful 04F city encounter were offered once for this save.</summary>
         public bool CityChoicesOffered04F;
+        /// <summary>The page NEXT: 1 once this save has the fields below (0 in saves from before).</summary>
+        public int NextVersion;
+        /// <summary>The areas of the game that were introduced with their card (keys of NewPlayerGateRules.Cards).</summary>
+        public List<string> NextAreas = new List<string>();
+        /// <summary>Seconds played, and the second of the last such card (-1: none yet).</summary>
+        public float NextPlayed;
+        public float NextCardAt = -1f;
+        /// <summary>The steps shown now, since when, and those that had their turn and rest.</summary>
+        public List<string> NextShown = new List<string>();
+        public List<float> NextShownAt = new List<float>();
+        public List<string> NextRested = new List<string>();
+        /// <summary>The card after the story was shown.</summary>
+        public bool NextCityCard;
     }
 
     /// <summary>Reset hub for every static the GUIDANCE work stream adds.</summary>

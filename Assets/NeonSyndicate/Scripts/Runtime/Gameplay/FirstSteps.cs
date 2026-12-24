@@ -78,7 +78,7 @@ namespace NeonSyndicate
         /// <summary>Moments that belong to something else: talks, bosses, scenes, and the tools that take pictures.</summary>
         private static bool Held(PlayerController p)
         {
-            if (p.IsDead || p.IsRagdolled || LookShots.Busy || QaTools.Busy || StoryWalk.Busy || StoryEnding.Busy) return true;
+            if (p.IsDead || p.IsRagdolled || LookShots.Busy || QaTools.Busy || StoryWalk.Busy || StoryEnding.Busy || NextStepSystem.CardShows) return true;
             if (Game.Hud != null && (Game.Hud.Hidden || Game.Hud.WheelOpen)) return true;
             if (Game.Phone != null && Game.Phone.IsOpen) return true;
             if (Game.Cam != null && Game.Cam.InCinematic) return true;

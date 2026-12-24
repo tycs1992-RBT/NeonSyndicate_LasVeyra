@@ -172,7 +172,7 @@ namespace NeonSyndicate
             bool visible=Game.Inner==null || !Game.Inner.IsInner;
             Transform viewer=Game.Cam!=null?Game.Cam.transform:null;
             foreach(StrongholdView v in _views)v.Tick(_snapshots[v.Definition.id],viewer,visible,Game.IsPlaying?Time.deltaTime:0f,Book.Tier);
-            if(_built && CityGameplay && !_welcomed && _views.Count>0 && Game.Hud!=null)
+            if(_built && CityGameplay && !_welcomed && _views.Count>0 && Game.Hud!=null && NewPlayerGate.Welcome("home"))
             {_welcomed=true;Note("Crystal strongholds: K on the map is a keep you can claim. Pause > STRONGHOLDS marks the way. R is a rival fort you can raid.",9f);}
             if(Book.ActiveRaid==null)return;
             // Pause freezes the raid; it never resolves a win, failure or timer in the background.

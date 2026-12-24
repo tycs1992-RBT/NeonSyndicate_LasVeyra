@@ -85,6 +85,7 @@ namespace NeonSyndicate
         public void Notify(string text, float seconds)
         {
             if (string.IsNullOrEmpty(text)) return;
+            text = PadWords.Now(text);
             foreach (Note n in _notes) if (n.Text == text) { n.Time = Mathf.Max(n.Time, seconds); return; }
             _notes.Add(new Note { Text = text, Time = seconds });
             if (_notes.Count > 7) _notes.RemoveAt(0);
@@ -116,7 +117,7 @@ namespace NeonSyndicate
 
         public void Banner(string title, string sub, Color color, float seconds)
         {
-            CalmBanner(title, sub, color, seconds);
+            CalmBanner(title, PadWords.Now(sub), color, seconds);
         }
 
         public void BigMessage(string text, string sub, Color color, float seconds)
@@ -134,6 +135,7 @@ namespace NeonSyndicate
 
         public void SetObjective(string text)
         {
+            text = PadWords.Now(text);
             if (_objective != text) _objectiveFlash = 1f;
             _objective = text;
         }

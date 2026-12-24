@@ -206,6 +206,7 @@ namespace NeonSyndicate
                 case "grassfar": return new Reach(0f, 42f, 1000f, 84f, 0f) { From = 20f };
                 case "tuft": case "reeds": return new Reach(8f, 24f, 1000f, 95f, 16f);
                 case "kerb": return new Reach(7f, 20f, 1000f, 80f, 0f);
+                case "sign": return new Reach(10f, 1000f, 1000f, -150f, 40f);
                 case "cornice": case "plinth": case "quoin": return new Reach(9f, 27f, 1000f, 170f, 40f);
                 case "hall": return part == "hall_pier" ? new Reach(9f, 28f, 1000f, 260f, 60f) : new Reach(11f, 34f, 1000f, 320f, 45f);
                 case "rail": return new Reach(8f, 24f, 1000f, 130f, 35f);

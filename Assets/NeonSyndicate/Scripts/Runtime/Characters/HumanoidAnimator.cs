@@ -116,6 +116,8 @@ namespace NeonSyndicate
         private float _handsUpW, _cowerW, _phoneW;
         private float _greetT = -1f, _inspectW, _pointW, _lookW, _lookYaw, _lookPitch;
         private int _lastFrame = -10;
+        /// <summary>The last frame in which this animator left the bones as they were (far away or off screen).</summary>
+        public int RestFrame { get; private set; } = -10;
         private float _lastSolve = -1f;
         private float _glowShown = -1f;
         /// <summary>How fast the glow may fall per second: a wind-up flare still lights instantly (the warning cue is
@@ -186,10 +188,14 @@ namespace NeonSyndicate
             // so a character never pops into view in a stale or bind pose; the first frames after spawning always run.
             bool visible = AlwaysAnimate || Rig.Body == null || Rig.Body.isVisible || _spawnFrames > 0;
             if (_spawnFrames > 0) _spawnFrames--;
-            if (!visible && ((Time.frameCount + (GetInstanceID() & 7)) & 7) != 0) return;
+            if (!visible && ((Time.frameCount + (GetInstanceID() & 7)) & 7) != 0) { RestFrame = Time.frameCount; return; }
+            Camera eye = Game.Cam != null ? Game.Cam.Cam : null;
+            int every = eye == null ? 1 : PoseRate.Every((eye.transform.position - transform.position).sqrMagnitude, eye.fieldOfView,
+                AlwaysAnimate || _spawnFrames > 0 || Game.Player != null && Game.Player.Anim == this);
+            if (visible && !PoseRate.Turn(Time.frameCount, GetInstanceID(), every)) { RestFrame = Time.frameCount; return; }
             EnsurePose();
             // Skipped frames leave planted feet stale.
-            if (Time.frameCount - _lastFrame > 2) Pose.ResetFeet();
+            if (Time.frameCount - _lastFrame > 3) Pose.ResetFeet();
             _lastFrame = Time.frameCount;
             float dt = _lastSolve < 0f ? Time.deltaTime : Time.time - _lastSolve;
             _lastSolve = Time.time;

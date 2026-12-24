@@ -58,7 +58,7 @@ namespace NeonSyndicate
             }
             if (_fightInTown != null && _fightInTown.Over) _fightInTown = null;
             if (_surge != null && _surge.Over) _surge = null;
-            if (!calm || !CrystalWarSystem.WarOpen) return;
+            if (!calm || !CrystalWarSystem.WarOpen || !NewPlayerGate.Allows("streets")) return;
             // One thing at a time: a street fight and a surge never run together, nor beside a call home.
             if (TurfSystem.FightOn || _fightInTown != null || _surge != null || _book.Stage == NightStage.Calling || Time.time < _streetAgain) return;
             if (WarRepeatRules.SkirmishDue(Day, Hour, _book.LastSkirmishDay)) StartSkirmish(false);

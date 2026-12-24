@@ -269,6 +269,7 @@ namespace NeonSyndicate
             Shapes.Cyl("Pole", stand.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.14f, 1f, 0.14f), dark, false);
             Shapes.Cyl("Ring", stand.transform, new Vector3(0f, 1.06f, 0f), new Vector3(0.24f, 0.05f, 0.24f), light, false);
             Shapes.Ball("Stone", stand.transform, new Vector3(0f, 1.24f, 0f), new Vector3(0.2f, 0.32f, 0.2f), light, false);
+            LookProps.RideStone(stand.transform, Blue);
             Interactable use = Interactable.Create("Garage post " + d.Name, post, 1.5f, "", OpenList, d.Root);
             use.HeightTolerance = 1.6f;
             use.Priority = 1;

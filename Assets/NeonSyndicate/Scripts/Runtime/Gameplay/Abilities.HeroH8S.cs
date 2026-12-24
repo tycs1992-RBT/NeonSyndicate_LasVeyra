@@ -24,7 +24,7 @@ namespace NeonSyndicate
             if (Game.Travel == null || !Game.Travel.LeapUnlocked) return;
             Unlocked[ShardGazeIndex] = true;
             if (!Unlocked[Mathf.Clamp(Selected, 0, Unlocked.Length - 1)]) Selected = ShardGazeIndex;
-            if (Game.Hud != null) Game.Hud.Notify("New power: Shard Gaze (select it with [ and ], hold B to fire)", 4f);
+            if (Game.Hud != null) Game.Hud.Notify(PadWords.Pick("New power: Shard Gaze. Hold O and choose it, then hold B to fire.", "New power: Shard Gaze. Hold " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.DLeft) + " and choose it, then hold " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.RT) + " to fire."), 5f);
         }
 
         /// <summary>Draws the beam for one frame (the renderer switches off a quarter second after the last call).</summary>

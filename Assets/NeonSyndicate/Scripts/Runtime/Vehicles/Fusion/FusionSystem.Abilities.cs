@@ -238,7 +238,7 @@ namespace NeonSyndicate
             info.Poise = stagger > 0f ? 60f : 0f;
             c.Health.TakeDamage(info);
             Creature cr = c as Creature;
-            if (cr != null && stagger > 0f && !c.IsDead) cr.Stagger(cr.IsBossLike ? bossStagger : stagger);
+            if (cr != null && stagger > 0f && !c.IsDead) cr.Stagger(ResonanceSystem.IsBossLike(cr) ? bossStagger : stagger);
             if (knock && cr == null && !c.IsDead) c.Knockdown(dir.normalized * 5f + Vector3.up * 2f, c.ChestPosition, 1.1f);
         }
 

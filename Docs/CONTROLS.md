@@ -231,6 +231,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Pause menu: map, brief, gear, skills, factions, stats, settings, controls, save | Esc | Start/Menu (Options) |
 | Pause menu: page of the group | Q and E, or click | LB and RB (L1 and R1) |
 | Pause menu: group (NOW, MALIK, WEAPONS, WORLD, BONDS, SYSTEM) | 1 to 6, or click | LT and RT (L2 and R2) |
+| What to do next, and the whole game with its percent | Esc, then the NEXT page | Start, then the NEXT page |
 | Map: move, zoom | Arrow keys, Page Up and Page Down (or drag and wheel) | Left stick, right stick |
 | Map: waypoint on or off at the cross | Enter (or click, right click) | A (Cross) |
 | Map: to Malik, next mark, next kind of mark | Home, N, Shift + N | X (Square), Y (Triangle), hold Y |
@@ -238,6 +239,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Next line of dialogue | Enter | A (Cross) |
 | Skip the rest of a conversation or a whole story scene | Backspace | B (Circle) |
 | Skip the ending | Hold Backspace | Hold B (Circle) |
+| Skip the entrance of a boss | Any key | Any button |
 | Credits: faster / leave | Hold Space or left mouse / Backspace or Esc | Hold RT (R2) / B (Circle) or Start |
 | Go on from the last part after a failed long mission | Enter | Hold A (Cross) |
 | Go on, start again or leave the running mission | Esc > BRIEF | Menu > BRIEF |

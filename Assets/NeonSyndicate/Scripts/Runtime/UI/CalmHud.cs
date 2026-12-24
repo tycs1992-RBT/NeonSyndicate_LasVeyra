@@ -144,7 +144,7 @@ namespace NeonSyndicate
             Middle.Step(Bit(MidBig, big) | Bit(MidPhase, CombatBannerH8S.Showing) | Bit(MidBanner, banner && !menu), dt);
             Overlay before = _site, site = PickSite();
             if (site != null && site != before) Facts.Note(CalmBlock.SiteHint);
-            Right.Step(Bit(RightPickup, Facts.Pickup) | Bit(RightGear, gear) | Bit(RightToast, Time.frameCount - _toastFrame <= 2) | Bit(RightSite, site != null && Alpha(CalmBlock.SiteHint) > 0f) | Bit(RightCard, MoveBook.Busy), dt);
+            Right.Step(Bit(RightPickup, Facts.Pickup) | Bit(RightGear, gear) | Bit(RightToast, Time.frameCount - _toastFrame <= 2) | Bit(RightSite, site != null && Alpha(CalmBlock.SiteHint) > 0f) | Bit(RightCard, MoveBook.Busy || NextStepSystem.CardShows), dt);
             Low.Step(Bit(LowLink, Shows(Role.Link)) | Bit(LowPrompt, prompt) | Bit(LowChain, Shows(Role.Chain)), dt);
             Foot.Step(Bit(FootCover, Facts.InCover) | Bit(FootTravel, Shows(Role.Travel)) | Bit(FootLine, Shows(Role.Line)) | Bit(FootWarn, warn), dt);
             _foot = Mathf.MoveTowards(_foot, Foot.Holder < 0 ? 0f : Foot.Holder == FootCover && Facts.CoverHint ? CalmLayout.TallFoot : 1f, dt / CalmRules.FadeSeconds);
@@ -235,6 +235,8 @@ namespace NeonSyndicate
         /// <summary>True when a new move card may open now.</summary>
         internal static bool CardMay()
         {
+            // The card of a new area has the place, and the next move card keeps its distance to it.
+            if (NextStepSystem.CardShows) { _sinceCard = 0f; return false; }
             if (!On) return true;
             bool free = Game.Root != null && Game.Root.FreeRoam;
             if (!CalmCards.May(_sinceCard, Facts.Busy, _sinceFight, free, _played, Right.Holder == RightCard && !MenuOpen)) return false;

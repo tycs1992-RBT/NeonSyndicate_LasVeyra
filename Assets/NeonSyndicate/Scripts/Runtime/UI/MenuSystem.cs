@@ -322,9 +322,8 @@ namespace NeonSyndicate
         private void DrawTitle(float W, float H)
         {
             UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0f, 0f, 0f, 0.85f));
-            UIKit.Text(new Rect(0f, H * 0.12f, W, 110f), "NEON SYNDICATE", 104, UIKit.Pink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(0f, H * 0.12f + 100f, W, 60f), "L A S   V E Y R A", 44, UIKit.Cyan, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(0f, H * 0.12f + 160f, W, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
+            UIHead.GameTitle(W, H * 0.085f, 1f);
+            UIKit.Text(new Rect(0f, H * 0.085f + 184f, W, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
             if (_titleSettings)
             {
                 Rect r = new Rect(W * 0.5f - 520f, H * 0.36f, 1040f, H * 0.56f);
@@ -435,7 +434,7 @@ namespace NeonSyndicate
         private void DrawPause(float W, float H)
         {
             UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.55f));
-            UIKit.Text(new Rect(60f, 30f, 800f, 60f), "NEON SYNDICATE: LAS VEYRA", 40, UIKit.Pink, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(60f, 30f, 800f, 60f), "NEON SYNDICATE: LAS VEYRA", 38, new Color(0.95f, 0.76f, 0.42f), TextAnchor.UpperLeft, FontStyle.Bold);
             BuildTabs();
             int current = CurrentTab();
             float top = DrawTabStrip(W, current);
@@ -768,7 +767,7 @@ namespace NeonSyndicate
                 Settings.MouseSensitivity = SettingSlider(ref y, x, lw, sw, "Mouse sensitivity", Settings.MouseSensitivity, 0.2f, 8f, Settings.MouseSensitivity.ToString("0.0"));
                 Settings.FieldOfView = SettingSlider(ref y, x, lw, sw, "Field of view", Settings.FieldOfView, 45f, 90f, Mathf.RoundToInt(Settings.FieldOfView).ToString());
                 Settings.MasterVolume = SettingSlider(ref y, x, lw, sw, "Master volume", Settings.MasterVolume, 0f, 1f, Mathf.RoundToInt(Settings.MasterVolume * 100f) + "%");
-                Settings.MusicVolume = SettingSlider(ref y, x, lw, sw, "Radio volume", Settings.MusicVolume, 0f, 1f, Mathf.RoundToInt(Settings.MusicVolume * 100f) + "%");
+                Settings.MusicVolume = SettingSlider(ref y, x, lw, sw, "Music volume", Settings.MusicVolume, 0f, 1f, Mathf.RoundToInt(Settings.MusicVolume * 100f) + "%");
                 Settings.SfxVolume = SettingSlider(ref y, x, lw, sw, "Effects volume", Settings.SfxVolume, 0f, 1f, Mathf.RoundToInt(Settings.SfxVolume * 100f) + "%");
                 Settings.VoiceVolume = SettingSlider(ref y, x, lw, sw, "Voices", Settings.VoiceVolume, 0f, 1f, Settings.VoiceVolume < 0.005f ? "off" : Mathf.RoundToInt(Settings.VoiceVolume * 100f) + "%");
                 Settings.TrafficDensity = SettingSlider(ref y, x, lw, sw, "Traffic density", Settings.TrafficDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.TrafficDensity * 100f) + "%");

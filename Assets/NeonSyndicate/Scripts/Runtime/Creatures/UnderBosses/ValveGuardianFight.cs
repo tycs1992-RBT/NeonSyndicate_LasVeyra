@@ -4,12 +4,13 @@ using System.Collections.Generic;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The Valve Guardian, miniboss of The First Descent (two phases). A boiler construct that keeps a middle
+    /// The Valve Guardian, miniboss of The First Descent (three phases). A boiler construct that keeps a middle
     /// distance and teaches ward direction: its steam jet is a frontal lane locked when the wind-up starts (step aside,
     /// or catch it on a raised ward), and after every jet the valve wheel on its back spins and glows: the punish window,
-    /// strike the wheel. It stomps when crowded, sprays scalding rings, and lances a flyer with an aimed beam. At half
-    /// health the room goes into overpressure (vents burst at marked rings) and two ember scavengers pour out of the
-    /// pipes (announced, the whole budget). Its first win grants uh_descent_piece.
+    /// strike the wheel. It stomps when crowded, sprays scalding rings, and lances a flyer with an aimed beam. At two
+    /// thirds of its health the room goes into overpressure (vents burst at marked rings) and two ember scavengers pour out
+    /// of the pipes (announced, the whole budget). In the last third every second burst is lanes of steam across the room.
+    /// Its first win grants uh_descent_piece.
     /// </summary>
     public sealed class ValveGuardianFight : UnderBossFight
     {
@@ -59,7 +60,7 @@ namespace NeonSyndicate
             if (phase >= 1)
             {
                 _ventAt = Time.time + 3f;
-                Callout("OVERPRESSURE: THE ROOM VENTS, WATCH THE RINGS");
+                Callout(phase >= 2 ? "THE PIPES BURST" : "OVERPRESSURE: THE ROOM VENTS, WATCH THE RINGS");
             }
         }
 
@@ -89,6 +90,7 @@ namespace NeonSyndicate
         /// <summary>Overpressure: two vents burst at marked rings somewhere in the room (never under the boss).</summary>
         private void VentBurst()
         {
+            if (ShowSteamLanes()) return;
             int saved = MoveSerial;
             MoveSerial = 0;
             for (int i = 0; i < 2; i++)
@@ -178,6 +180,7 @@ namespace NeonSyndicate
         {
             get
             {
+                if (Phase >= 2) return "Steam lanes cross the room: stand between them. The valve still vents after each jet.";
                 if (Phase >= 1) return "Overpressure: vents burst at the marked rings. The valve still vents after each jet.";
                 return "Its valve wheel vents after every steam jet: get behind it.";
             }

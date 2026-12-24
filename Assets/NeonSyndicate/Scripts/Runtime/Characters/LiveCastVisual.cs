@@ -219,6 +219,8 @@ namespace NeonSyndicate
             if (_complete && !review && !KeepSkinWeights()) return;
             ApplyPresentation(LiveCastRules.Present(review || LiveCastNotice.CompareLegacy, _body != null && _body.enabled, _body != null ? _body.shadowCastingMode : ShadowCastingMode.On));
             if (!_appliedShow || (GameTime.Paused && !_needPose)) return;
+            // The bones rest this frame: this body hangs on the same person and moves along by itself.
+            if (!_needPose && _owner.Anim != null && _owner.Anim.RestFrame == Time.frameCount) return;
             if (!CopyPose()) return;
             _needPose = false;
             CopyProperties();

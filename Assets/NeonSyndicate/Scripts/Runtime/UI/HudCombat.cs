@@ -290,9 +290,12 @@ namespace NeonSyndicate
                 if (!string.IsNullOrEmpty(cLabel)) UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cLabel, 18, new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
                 UIKit.Rect(new Rect(bx - 3f, by - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
                 UIKit.Rect(new Rect(bx, by, bw * Mathf.Clamp01(cb.Health.Health / Mathf.Max(1f, cb.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
-                // Phase marks at two thirds and one third.
-                UIKit.Rect(new Rect(bx + bw * 0.33f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
-                UIKit.Rect(new Rect(bx + bw * 0.66f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
+                // Phase marks at two thirds and one third (the boss show draws its own, with what hurts the boss most).
+                if (!BossShow.DrawBar(new Rect(bx, by, bw, 14f), new Rect(bx, by - 30f, bw, 28f), cb, cLabel))
+                {
+                    UIKit.Rect(new Rect(bx + bw * 0.33f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
+                    UIKit.Rect(new Rect(bx + bw * 0.66f - 1f, by, 2f, 14f), new Color(1f, 1f, 1f, 0.45f));
+                }
                 // H8S: the boss's poise strip pulses when one more solid hit staggers it.
                 PoiseHudH8S.Draw(new Rect(bx, by + 15f, bw, 3f), cPoise, 1f);
                 return;
@@ -316,6 +319,7 @@ namespace NeonSyndicate
             UIKit.Rect(new Rect(x - 3f, y - 3f, w + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
             UIKit.Rect(new Rect(x, y, w * Mathf.Clamp01(boss.Health.Health / Mathf.Max(1f, boss.Health.MaxHealth)), 14f), MarkColors.Enemy(new Color(0.7f, 0.08f, 0.1f)));
             PoiseHudH8S.Draw(new Rect(x, y + 15f, w, 3f), boss.Poise, boss.MaxPoise);
+            BossShow.DrawBar(new Rect(x, y, w, 14f), new Rect(x, y - 30f, w, 28f), boss, "");
         }
 
         private void DrawNumbers(float W, float H)

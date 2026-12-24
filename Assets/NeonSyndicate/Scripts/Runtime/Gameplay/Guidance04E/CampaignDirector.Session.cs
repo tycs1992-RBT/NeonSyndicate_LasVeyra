@@ -161,7 +161,7 @@ namespace NeonSyndicate
                 string next = MainLeadQuest();
                 if (next.Length == 0)
                 {
-                    if (announce) Notify("Every main quest of " + ModuleStatus.Label + " is complete.", 4f);
+                    if (announce) Notify("Every main quest of the Underheart is complete.", 4f);
                     ClearLeadRoute();
                     _save.TrackedLead = "";
                     return false;

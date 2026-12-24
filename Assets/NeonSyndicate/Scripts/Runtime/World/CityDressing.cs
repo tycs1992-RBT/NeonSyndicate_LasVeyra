@@ -745,9 +745,13 @@ namespace NeonSyndicate
                 Vector3 facing = p.Facing;
                 Vector3 pos = p.Position - facing * (CityLayout.SidewalkWidth * 0.5f + 0.4f) + Vector3.up * 5.2f;
                 Quaternion rot = Quaternion.LookRotation(-facing, Vector3.up);
-                MakeText(label, pos + facing * 0.12f, rot, label.Length > 12 ? 0.1f : 0.14f, col, signRoot);
+                float wide = Mathf.Clamp(label.Length * 0.62f, 2f, 9f);
+                int lamps = LookSign.Nearest(col);
+                bool made = LookSign.Put(pos, facing, wide, 1.25f, lamps);
+                LookMats.Narrow(MakeText(label, pos + facing * (made ? LookSign.Face(1.25f) : 0.12f), rot, label.Length > 12 ? 0.1f : 0.14f, made ? LookSign.Letters(lamps) : col, signRoot), wide * 0.92f);
                 Vector3 board = pos;
-                Get(board, Mats.DarkMetal, 1f).Box(0, board, new Vector3(Mathf.Clamp(label.Length * 0.62f, 2f, 9f), 1.1f, 0.15f), rot, UVMode.Unit);
+                // Behind the oak a thin dark board stays: it is what one sees from very far away.
+                Get(board, Mats.DarkMetal, 1f).Box(0, board, new Vector3(wide, 1.1f, made ? 0.05f : 0.15f), rot, UVMode.Unit);
                 if (p.Type == PoiType.Hospital || p.Type == PoiType.Clinic)
                 {
                     Vector3 cross = pos + Vector3.up * 1.6f + facing * 0.1f;
@@ -775,13 +779,19 @@ namespace NeonSyndicate
             Material neon = Mats.Neon(bld.NeonColor);
             float width = Mathf.Clamp(bld.Sign.Length * (big ? 1.5f : 0.75f), 3f, Mathf.Max(3f, (Mathf.Abs(facing.x) > 0.5f ? fp.Depth : fp.Width) * 0.95f));
             float height = big ? 3.4f : 1.4f;
+            float charSize = big ? Mathf.Min(0.42f, width / Mathf.Max(1, bld.Sign.Length) * 0.38f) : Mathf.Min(0.17f, width / Mathf.Max(1, bld.Sign.Length) * 0.3f);
+            if (LookSign.Put(pos, facing, width, height, bld.NeonColor))
+            {
+                Get(pos, Surface02E(pos, "roof", Mats.DarkMetal), 1f).Box(0, pos - facing * 0.15f, new Vector3(width, height * 0.9f, 0.25f), rot, UVMode.Unit);
+                LookMats.Narrow(MakeText(bld.Sign, pos + facing * LookSign.Face(height), rot, charSize, LookSign.Letters(bld.NeonColor), signRoot), width * 0.92f);
+                return;
+            }
             Get(pos, Surface02E(pos, "roof", Mats.DarkMetal), 1f).Box(0, pos - facing * 0.15f, new Vector3(width, height, 0.25f), rot, UVMode.Unit);
             Vector3 right = rot * Vector3.right;
             Get(pos, neon, 1f).Box(0, pos + Vector3.up * (height * 0.5f), new Vector3(width + 0.2f, 0.12f, 0.12f), rot, UVMode.Unit);
             Get(pos, neon, 1f).Box(0, pos - Vector3.up * (height * 0.5f), new Vector3(width + 0.2f, 0.12f, 0.12f), rot, UVMode.Unit);
             Get(pos, neon, 1f).Box(0, pos + right * (width * 0.5f), new Vector3(0.12f, height, 0.12f), rot, UVMode.Unit);
             Get(pos, neon, 1f).Box(0, pos - right * (width * 0.5f), new Vector3(0.12f, height, 0.12f), rot, UVMode.Unit);
-            float charSize = big ? Mathf.Min(0.42f, width / Mathf.Max(1, bld.Sign.Length) * 0.38f) : Mathf.Min(0.17f, width / Mathf.Max(1, bld.Sign.Length) * 0.3f);
             MakeText(bld.Sign, pos + facing * 0.05f, rot, charSize, Color.Lerp(Mats.NeonColors[bld.NeonColor % Mats.NeonColors.Length], Color.white, 0.35f), signRoot);
         }
 

@@ -181,8 +181,8 @@ namespace NeonSyndicate
                 new UnderBossProfile
                 {
                     Id = UnderBossIds.ValveGuardian, Title = UnderBossIds.Title(UnderBossIds.ValveGuardian), Principal = false,
-                    BaseHealth = 1300f, BaseDamage = 16f, PhaseThresholds = new[] { 0.5f },
-                    PhaseNames = new[] { "PHASE 1 / 2: PRESSURE", "PHASE 2 / 2: OVERPRESSURE" },
+                    BaseHealth = 1300f, BaseDamage = 16f, PhaseThresholds = new[] { PhaseTwoAt, PhaseThreeAt },
+                    PhaseNames = new[] { "PHASE 1 / 3: PRESSURE", "PHASE 2 / 3: OVERPRESSURE", "PHASE 3 / 3: BURSTING PIPES" },
                     Batches = new[] { new UBossAddBatch { Phase = 1, Species = EnemyIds04E.EmberScavenger, Count = 2, Announce = "The pipes burst: 2 ember scavengers pour out" } },
                     MaxAddsAlive = 2, Weakness = Element.Frost, Resists = Element.Ember,
                     Lesson = "A frontal steam jet you can step aside from or catch on your ward; the valve wheel on its back vents after every jet.",

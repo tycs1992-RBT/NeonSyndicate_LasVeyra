@@ -290,7 +290,7 @@ namespace NeonSyndicate
             _introUntil = Time.time + IntroSeconds;
             NoteEntry(PlayerFeet);
             Underheart04ESounds.Play(UhSfx.BossPhase, BodyCenter, 1f, 0.85f);
-            if (Game.Hud != null) Game.Hud.Banner(Profile.Title.ToUpper(), Profile.Lesson, Profile.Theme, 4.5f);
+            if (Game.Hud != null && !BossShow.Takes(Profile.Id)) Game.Hud.Banner(Profile.Title.ToUpper(), Profile.Lesson, Profile.Theme, 4.5f);
             if (Game.Cam != null) Game.Cam.Shake(0.5f);
             Handle.Status = "Defeat " + Profile.Title + ".";
             OnWake();
@@ -703,7 +703,7 @@ namespace NeonSyndicate
                 Handle.Status = Profile.Title + " is defeated. " + _rewardLine;
             }
             Underheart04ESounds.Play(UhSfx.BossDefeat, BodyCenter, 1f, 1f);
-            if (Game.Hud != null) Game.Hud.Banner(Profile.Title.ToUpper() + " DEFEATED", _rewardLine, new Color(1f, 0.85f, 0.4f), 6f);
+            if (Game.Hud != null && !BossShow.Takes(Profile.Id)) Game.Hud.Banner(Profile.Title.ToUpper() + " DEFEATED", _rewardLine, new Color(1f, 0.85f, 0.4f), 6f);
             if (Game.Cam != null) Game.Cam.Shake(0.6f);
             Log.Info("UBOSS04E " + Profile.Id + " VICTORY: hazards cancelled " + hazards + ", loops stopped " + loops + ", reinforcements dismissed " + adds
                 + " (admitted " + Squad.Ledger.Spawned + "/" + Squad.Ledger.Declared + ", confirmed dead " + Squad.Ledger.Dead + "), windows opened " + Window.Count

@@ -114,6 +114,9 @@ namespace NeonSyndicate.Tests
             bool hadHeart = UnityEngine.PlayerPrefs.HasKey(heartKey), hadLiving = UnityEngine.PlayerPrefs.HasKey(livingKey);
             int heartValue = UnityEngine.PlayerPrefs.GetInt(heartKey, 0), livingValue = UnityEngine.PlayerPrefs.GetInt(livingKey, 0);
             UnityEngine.GameObject owner = new UnityEngine.GameObject("Fantasy preview no-write acceptance");
+            // The preview belongs to the older look: with the scanned surfaces on it always stays away.
+            GraphicsPreset graphics = Settings.Graphics;
+            Settings.Graphics = GraphicsPreset.Low;
             try
             {
                 HeartPresentationFR01 presentation = new HeartPresentationFR01(null, owner.transform);
@@ -129,7 +132,7 @@ namespace NeonSyndicate.Tests
                 Assert.AreEqual(hadHeart, UnityEngine.PlayerPrefs.HasKey(heartKey)); Assert.AreEqual(hadLiving, UnityEngine.PlayerPrefs.HasKey(livingKey));
                 Assert.AreEqual(heartValue, UnityEngine.PlayerPrefs.GetInt(heartKey, 0)); Assert.AreEqual(livingValue, UnityEngine.PlayerPrefs.GetInt(livingKey, 0));
             }
-            finally { UnityEngine.Object.DestroyImmediate(owner); }
+            finally { Settings.Graphics = graphics; UnityEngine.Object.DestroyImmediate(owner); }
         }
         [Test] public void DiagnosticTextIsBounded()
         {

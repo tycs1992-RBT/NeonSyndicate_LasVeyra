@@ -200,7 +200,7 @@ namespace NeonSyndicate
                 _debugFire = null;
                 if (!Spawn(t, true) && Game.Hud != null) Game.Hud.Notify("Could not place " + t.Title + " here.", 3f);
             }
-            if (DirectorEnabled && !QuestLease04I && !TrySpawnCrystal04F() && _clock >= _nextSpawn) TrySpawnRandom();
+            if (NewPlayerGate.Allows("events") && DirectorEnabled && !QuestLease04I && !TrySpawnCrystal04F() && _clock >= _nextSpawn) TrySpawnRandom();
             if (_citySavePending04F)
             {
                 _citySavePending04F = false;

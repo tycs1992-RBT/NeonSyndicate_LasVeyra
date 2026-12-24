@@ -408,6 +408,7 @@ namespace NeonSyndicate
 
         public override void KnockdownWithVelocity(Vector3 inherited, Vector3 velocityChange, Vector3 point, float minSeconds)
         {
+            if (!IsDead && BossShow.IsBoss(this)) return;
             if (IsCreature)
             {
                 // Creatures never become ragdolls when they die; heavy ones stagger instead of falling over.
@@ -437,7 +438,7 @@ namespace NeonSyndicate
                     case DamageType.Power: poise = applied * 0.6f + info.Poise; break;
                     default: poise = applied * 0.2f; break;
                 }
-                Poise -= poise;
+                Poise -= poise * BossShow.PoiseShare(this);
                 _poiseRegenAt = Time.time + 2.5f;
                 if (Poise <= 0f)
                 {

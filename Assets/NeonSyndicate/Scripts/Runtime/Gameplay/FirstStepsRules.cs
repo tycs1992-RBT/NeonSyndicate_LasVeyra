@@ -162,8 +162,8 @@ namespace NeonSyndicate
             },
             new FirstLesson
             {
-                Id = "first.journal", Title = "What to do next", Keys = "Esc, then JOURNAL", Pad = "Start, then JOURNAL",
-                Text = "All your open tasks. The yellow marker leads to the next part of the story.",
+                Id = "first.journal", Title = "What to do next", Keys = "Esc, then NEXT", Pad = "Start, then NEXT",
+                Text = "Three good things to do now, and the way to each. The yellow marker is the story.",
                 Fits = s => Quiet(s, 8f) && s.Played > 15f
             },
             new FirstLesson

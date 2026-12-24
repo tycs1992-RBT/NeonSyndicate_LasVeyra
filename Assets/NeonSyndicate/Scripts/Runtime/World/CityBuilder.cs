@@ -242,15 +242,12 @@ namespace NeonSyndicate
             yield return null;
             yield return BuildFrostline(progress);
 
+            if (progress != null) progress(0.865f, "Placing the landmarks");
             // 02F composes bounded imported landmarks on the approved world; no manual scene setup.
             yield return CrystalCity02FWorld.Build(L, _root);
-            BuildSpine04O();
-            BuildRealmLandscape04OB();
-            BuildGothicHeartH3();
-            BuildFracturedWilds04OC();
-            SealSurfaceSourcesWR02();
+            yield return BuildRealms(progress);
             yield return EmitAll(progress);
-            LookSolid.Build(false);
+            Timed("solid stone", () => LookSolid.Build(false));
             ReportCoverage02E();
             ReportCoverage04A();
             if (progress != null) progress(1f, "Las Veyra ready");

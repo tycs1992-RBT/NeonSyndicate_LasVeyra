@@ -80,7 +80,7 @@ namespace NeonSyndicate
         public static bool IsBossLike(CharacterBase c)
         {
             // 04E: an Underheart boss is marked through its lock-on stand-in (ResonanceSystem.UnderBoss04E).
-            if (c is UBossLockProxy04E) return true;
+            if (c is UBossLockProxy04E || BossShow.IsBoss(c)) return true;
             Creature cr = c as Creature;
             if (cr != null) return cr.IsBossLike;
             NpcController n = c as NpcController;

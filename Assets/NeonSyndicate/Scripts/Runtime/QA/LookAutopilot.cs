@@ -252,7 +252,7 @@ namespace NeonSyndicate
             System.Random rnd = new System.Random(91);
             if (leg.Do == Kind.Drive)
             {
-                _car = Vehicle.Spawn(VehicleDb.FirstOfClass(VehicleClass.Sports) ?? VehicleDb.Get(0), GameRoot.FindGround(o - r * 6f + f * 4f + Vector3.up), leg.Yaw, null, false);
+                _car = Vehicle.Spawn(VehicleDb.FirstOfClass(VehicleClass.Sports) ?? VehicleDb.Get(0), GameRoot.FindGround(o + f * 4f + Vector3.up), leg.Yaw, null, false);
                 if (_car != null) Game.Player.EnterVehicleImmediate(_car, 0);
             }
             else if (leg.Do == Kind.Fight)

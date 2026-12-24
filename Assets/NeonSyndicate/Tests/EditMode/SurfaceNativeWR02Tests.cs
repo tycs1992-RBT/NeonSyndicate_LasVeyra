@@ -43,6 +43,9 @@ namespace NeonSyndicate.Tests
         public void MissingCatalogActivationKeepsOriginalSourceVisible()
         {
             GameObject root = new GameObject("WR02 missing catalog"); Material material = new Material(Shader.Find("Standard"));
+            // The preview belongs to the older look: with the scanned surfaces on it always stays away.
+            GraphicsPreset graphics = Settings.Graphics;
+            Settings.Graphics = GraphicsPreset.Low;
             try
             {
                 HeartPresentationFR01 heart = new HeartPresentationFR01(new CityLayout(61724), root.transform);
@@ -55,7 +58,7 @@ namespace NeonSyndicate.Tests
                 Assert.That(root.GetComponentInChildren<MeshRenderer>().gameObject.activeInHierarchy, Is.True);
                 Assert.That(heart.SurfaceStatusWR02, Does.Contain("1 refused"));
             }
-            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(material); }
+            finally { Settings.Graphics = graphics; Object.DestroyImmediate(root); Object.DestroyImmediate(material); }
         }
     }
 }

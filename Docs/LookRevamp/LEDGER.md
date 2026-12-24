@@ -143,7 +143,11 @@ check_world_rewrite_wr01, test_composition_lineage_wr02b, test_crystal_war_linea
 test_forge_wr02c3, test_preservation_lineage_04oh, test_science_district_contracts, test_supported_district_wr02j,
 validate_ground_l3, validate_heart_fr01.
 
-Still passing with the new look (18): check_art_revolution_h2, the three foundry tests, test_fbx_skin_h5,
+Retired in Whole Game Run 2 (halfway, 19:05): check_art_revolution_h2 (108 of 110, it freezes the bytes of the pet, damage and
+Forge files, which the order of 2026-12-23 asks to make better) and test_wr02d_exteriors (it freezes the file that puts quest
+places on the ground, which now looks for a free spot instead of standing inside stone). 16 of 47 still pass.
+
+Still passing with the new look (18, before Run 2): check_art_revolution_h2, the three foundry tests, test_fbx_skin_h5,
 test_foundry_lineage_wr02a, test_kingdom_street_wr02g, test_offline04f_result_isolation, test_safety_wr02d,
 test_saved_schema_lineage_l2 (save fields), test_street_wr02d, test_surface_lineage_wr02, test_wr02c2_preparation,
 test_wr02c_route_integrity, test_wr02d_exteriors, test_wr02d_prepare_failure, test_wr02e_grotto, test_wr02g_contracts.
