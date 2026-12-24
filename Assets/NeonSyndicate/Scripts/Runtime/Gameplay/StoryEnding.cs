@@ -266,6 +266,16 @@ namespace NeonSyndicate
         private void Update()
         {
             float dt = Dt;
+            if (_stage == 0 && !_fromTitle && (Game.State == GameState.Title || Game.State == GameState.Loading))
+            {
+                // It still waited for a quiet moment: another game gets no film.
+                Tell("left before it began");
+                Remember();
+                StopAllCoroutines();
+                StoryTune.FadeOut(0.6f);
+                Destroy(gameObject);
+                return;
+            }
             if (_film && (Game.State == GameState.Title || Game.State == GameState.Loading || (!GameTime.Paused && Game.State != GameState.Cutscene)))
             {
                 // Another game was loaded, or something took the scene over: give everything back and stop.

@@ -326,7 +326,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(0f, H * 0.085f + 184f, W, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
             if (_titleSettings)
             {
-                Rect r = new Rect(W * 0.5f - 520f, H * 0.36f, 1040f, H * 0.56f);
+                Rect r = new Rect(W * 0.5f - 520f, H * 0.295f, 1040f, H * 0.63f);
                 UIKit.Rect(r, UIKit.Panel);
                 DrawSettings(r);
                 if (UIKit.Button(new Rect(W * 0.5f - 120f, r.yMax + 10f, 240f, 50f), "Back", false)) { Settings.Save(); _titleSettings = false; }

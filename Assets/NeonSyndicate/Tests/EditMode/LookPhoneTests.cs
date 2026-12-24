@@ -66,9 +66,9 @@ namespace NeonSyndicate.Tests
         public void TheListKeepsTheNewestOnTopAndForgetsTheOldest()
         {
             List<PhoneNote> list = new List<PhoneNote>();
-            for (int i = 0; i < 30; i++) PhoneRules.Add(list, new PhoneNote { Who = "A", Text = "Message " + i, Day = 1, Hour = i * 0.5f });
+            for (int i = 0; i < 80; i++) PhoneRules.Add(list, new PhoneNote { Who = "A", Text = "Message " + i, Day = 1, Hour = i * 0.5f });
             Assert.That(list.Count, Is.EqualTo(PhoneRules.MaxNotes));
-            Assert.That(list[0].Text, Is.EqualTo("Message 29"));
+            Assert.That(list[0].Text, Is.EqualTo("Message 79"));
             Assert.That(PhoneRules.Unread(list), Is.EqualTo(PhoneRules.MaxNotes));
             list[0].Read = true;
             Assert.That(PhoneRules.Unread(list), Is.EqualTo(PhoneRules.MaxNotes - 1));

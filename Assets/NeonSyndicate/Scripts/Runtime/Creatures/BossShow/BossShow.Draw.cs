@@ -147,6 +147,14 @@ namespace NeonSyndicate
 
         // ================================================================== the boss bar
 
+        /// <summary>The words at the right of a boss bar: while nothing hurts the boss they only name the phase.</summary>
+        public static string Words(CharacterBase boss, string label)
+        {
+            Fight f = Instance != null ? Instance._fight : null;
+            if (f == null || boss == null || f.Body != boss || !f.Shield) return label;
+            return f.Phase <= 0 ? "PHASE 1 / 3" : f.Phase == 1 ? "PHASE 2 / 3" : "PHASE 3 / 3";
+        }
+
         /// <summary>
         /// Adds the show's marks to a boss bar that is already drawn: bar is the filled strip, row the line with the name and
         /// label over it (no width when there is none), label the words at its right. False when this is not the boss

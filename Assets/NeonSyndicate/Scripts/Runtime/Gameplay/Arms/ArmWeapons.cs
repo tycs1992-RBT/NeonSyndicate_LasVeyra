@@ -123,7 +123,7 @@ namespace NeonSyndicate
             if (p.IsDead || p.IsRagdolled || p.InVehicle || p.Entering || p.Climbing || !p.ControlsEnabled || GInput.Broken) return false;
             if (p.TravelState != TravelMode.None || p.Gliding || p.FreeRunState != FreeRunState.None || p.InCover) return false;
             if (Game.Cam != null && Game.Cam.InCinematic) return false;
-            return (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Phone == null || !Game.Phone.IsOpen);
+            return (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Phone == null || !Game.Phone.IsOpen) && (Game.Hud == null || !Game.Hud.WheelOpen);
         }
 
         // ================================================================== the button
@@ -235,7 +235,7 @@ namespace NeonSyndicate
             _combo = 0;
             LookArms look = LookArms.Of(p);
             if (look != null) look.Fold();
-            if (p != null && p.Weapons != null && !p.InVehicle && !p.IsDead && !p.IsRagdolled && !p.Climbing && p.FreeRunState == FreeRunState.None) p.Weapons.SetHidden(false);
+            if (p != null && p.Weapons != null && !p.InVehicle && !p.IsDead && !p.IsRagdolled && !p.HandsBusy) p.Weapons.SetHidden(false);
         }
 
         private void Begin(Move m, PlayerController p, float yaw)

@@ -8,7 +8,7 @@ namespace NeonSyndicate
     /// difficulty tuning, hit-stop and slow-motion beats, the shared melee hit resolution used by the player and
     /// enemies, and whether the player is "in combat" (camera pull-back, HUD).
     /// </summary>
-    public sealed class CombatDirector : MonoBehaviour
+    public sealed partial class CombatDirector : MonoBehaviour
     {
         private static CombatDirector _instance;
         private static readonly List<NpcController> _melee = new List<NpcController>();
@@ -27,6 +27,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             _instance = null;
+            EndParley();
             _melee.Clear();
             _shooters.Clear();
             _shotSince.Clear();
@@ -95,6 +96,7 @@ namespace NeonSyndicate
         /// <summary>An enemy asks for permission to start a melee attack on the player.</summary>
         public static bool TryMeleeToken(NpcController n)
         {
+            if (Parley) { _melee.Remove(n); return false; }
             Prune(_melee);
             if (_melee.Contains(n)) return true;
             if (_melee.Count + CreatureMeleeCount >= MaxMeleeAttackers) return false;
@@ -116,6 +118,7 @@ namespace NeonSyndicate
         public static bool TryShotToken(NpcController n)
         {
             if (n == null) return false;
+            if (Parley) { ReleaseShotToken(n); return false; }
             Prune(_shooters);
             Prune(_creatureRanged);
             if (_shooters.Contains(n))

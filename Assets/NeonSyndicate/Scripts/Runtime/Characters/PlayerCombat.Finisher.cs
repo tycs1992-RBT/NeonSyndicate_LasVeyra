@@ -66,7 +66,7 @@ namespace NeonSyndicate
             if (!canControl || Finishing || P.InVehicle || (State != Phase.Free && State != Phase.Attacking)) return;
             CharacterBase t = FinishTarget;
             if (t == null) return;
-            bool use = Act.Hands && P.Focus == null && P.EnterCandidate == null;
+            bool use = Act.Hands;
             bool heavy = P.Weapons.Current.Fire == FireKind.Melee && _hasQueue && _queued == MoveKind.Heavy && State == Phase.Attacking && _move != null && _t >= _move.Windup + _move.Active;
             if (use || heavy) BeginFinisher(t);
         }

@@ -634,7 +634,7 @@ namespace NeonSyndicate
             else if (p.EnterCandidate != null && !p.InVehicle && !p.Entering)
             {
                 Vehicle v = p.EnterCandidate;
-                string verb = v.Driver != null && !v.Driver.IsPlayer ? "carjack the " : "enter the ";
+                string verb = v.Driver != null && !v.Driver.IsPlayer ? "carjack the " : v.Def.IsBike ? "ride the " : "enter the ";
                 lines.Add(GInput.Prompt("Press F to " + verb + v.Def.Name));
             }
             else if (!p.InVehicle)

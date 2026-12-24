@@ -67,6 +67,7 @@ namespace NeonSyndicate
             GameObject root=new GameObject("04L " + kind);
             root.transform.SetParent(c.M.transform,false);
             root.transform.position=at;root.transform.rotation=QMath.AY(yaw);
+            if(LookProps.Stage(root.transform,kind)){c.Objects.Add(root);return root;}
             Color glow=kind==SagaSet04L.Clinic?new Color(1f,.65f,.24f):kind==SagaSet04L.Ashline?new Color(.9f,.25f,.08f):new Color(.24f,.7f,.9f);
             Shapes.MeshObject("04L staged geometry",OwnedMeshes.Track(root,Geometry(kind).ToMesh("04L "+kind)),
                 new[]{Mats.Concrete,Mats.Emissive(glow,1.15f)},root.transform,false);
@@ -75,6 +76,7 @@ namespace NeonSyndicate
         }
         public static void Lantern(GameObject root)
         {
+            if(LookProps.Carried(root.transform))return;
             MeshBuilder b=new MeshBuilder(2);
             for(int s=-1;s<=1;s+=2) b.Box(0,new Vector3(s*.06f,0,0),new Vector3(.015f,.18f,.1f),QMath.Identity,UVMode.World);
             b.Box(0,new Vector3(0,.1f,0),new Vector3(.15f,.02f,.12f),QMath.Identity,UVMode.World);

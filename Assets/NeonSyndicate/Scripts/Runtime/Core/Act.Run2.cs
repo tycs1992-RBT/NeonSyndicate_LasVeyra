@@ -18,7 +18,7 @@ namespace NeonSyndicate
         public static bool ArmHeldRaw { get { return GInput.Held(ArmKey) || Side(true, false) || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DRight)); } }
 
         /// <summary>The power wheel button went down (O, the back side button of a mouse, or LB with D-pad left).</summary>
-        public static bool PowerWheelDown { get { return Free && (GInput.Down(PowerWheelKey) || Side(false, true) || PadChordDown(PadButton.DLeft)); } }
+        public static bool PowerWheelDown { get { return Free && (GInput.Down(PowerWheelKey) || Side(false, true) || ((Game.Player == null || !Game.Player.InVehicle) && PadChordDown(PadButton.DLeft))); } }
 
         /// <summary>The power wheel button is held, also while the wheel owns the input.</summary>
         public static bool PowerWheelHeldRaw { get { return GInput.Held(PowerWheelKey) || Side(false, false) || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DLeft)); } }

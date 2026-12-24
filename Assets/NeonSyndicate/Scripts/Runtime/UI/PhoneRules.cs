@@ -83,7 +83,7 @@ namespace NeonSyndicate
         /// <summary>Seconds between two messages.</summary>
         public const float NewsGap = 180f;
         /// <summary>The most messages the phone keeps.</summary>
-        public const int MaxNotes = 20;
+        public const int MaxNotes = 60;
         /// <summary>Seconds Dante's helpers stay.</summary>
         public const float HelperSeconds = 90f;
         /// <summary>What a runner takes for one tonic.</summary>
@@ -144,6 +144,7 @@ namespace NeonSyndicate
         public static void Add(List<PhoneNote> list, PhoneNote note)
         {
             if (list == null || note == null || string.IsNullOrEmpty(note.Text)) return;
+            list.RemoveAll(n => n == null || n.Text == note.Text);
             list.Insert(0, note);
             while (list.Count > MaxNotes) list.RemoveAt(list.Count - 1);
         }

@@ -236,7 +236,7 @@ namespace NeonSyndicate
             _leadTimer -= dt;
             if (_leadTimer > 0f) return;
             _leadTimer = 1f;
-            if (_leadQuest.Length == 0 || Game.Gps == null || Game.Quests == null) return;
+            if (_leadQuest.Length == 0 || Game.Gps == null || Game.Quests == null || Game.Gps.LeadKey == "home.night") return;
             QuestDef q = Game.Quests.Find(_leadQuest);
             if (q == null || Game.Quests.IsDone(q.Id))
             {

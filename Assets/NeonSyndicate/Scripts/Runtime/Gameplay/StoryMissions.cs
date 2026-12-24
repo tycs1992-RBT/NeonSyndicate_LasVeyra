@@ -351,11 +351,20 @@ namespace NeonSyndicate
             lantern.transform.SetParent(luma.Rig.HandL, false);
             lantern.transform.localPosition = new Vector3(0f, -.12f, .02f);
             StoryStage04L.Lantern(lantern);
-            Light lamp = lantern.AddComponent<Light>();
+            GameObject shine = lantern;
+            if (LookMats.On)
+            {
+                // The light stands an arm's length beside her: inside her hand it would burn her own body white.
+                shine = new GameObject("Luma Lantern light");
+                shine.transform.SetParent(luma.transform, false);
+                shine.transform.localPosition = new Vector3(-0.95f, 1.1f, 0.25f);
+                c.Objects.Add(shine);
+            }
+            Light lamp = shine.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(0.55f, 0.9f, 1f);
             lamp.range = 16f;
-            lamp.intensity = 1.8f;
+            lamp.intensity = LookMats.On ? 0.85f : 1.8f;
             lamp.shadows = LightShadows.None;
             lamp.renderMode = LightRenderMode.ForcePixel;
             c.Objects.Add(lantern);
@@ -379,7 +388,8 @@ namespace NeonSyndicate
             yield return c.Talk("Third Eye", "VESSEL RECOGNIZED. FATHER-BOND DETECTED. SIGNAL BLOOMING.",
                 "Malik", "I can feel every streetlight. Every heartbeat. Luma, get behind me.",
                 "Luma", "Dad... they heard it.");
-            if (Game.Hud != null) Game.Hud.Notify(PadWords.Pick("Hold Right Mouse to aim, Left Mouse to fire. B casts Sunbolt. Caps Lock: tap for slow motion, hold to step into the Veil.",
+            // The lesson cards (FirstSteps) explain aiming, powers and the Third Eye at the moment each of them is needed.
+            if (Game.Hud != null && !CalmHud.On) Game.Hud.Notify(PadWords.Pick("Hold Right Mouse to aim, Left Mouse to fire. B casts Sunbolt. Caps Lock: tap for slow motion, hold to step into the Veil.",
                 "Hold " + Pad.Tag(PadButton.LT) + " to aim, " + Pad.Tag(PadButton.RT) + " to fire. " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.RT) + " casts Sunbolt. " + Pad.Tag(PadButton.LB) + " + " + Pad.Tag(PadButton.RB) + ": tap for slow motion, hold to step into the Veil."), 9f);
 
             List<NpcController> hunters = Squad(c, PrologueLayout.HunterCenter(manor), 5, PrologueLayout.HunterRadius,
@@ -425,7 +435,6 @@ namespace NeonSyndicate
             yield return c.KillAll(blockers, "Break the blockade.", "Hunters");
 
             Vector3 clinic = MissionManager.PoiPos("Mara Solane Street Clinic", new Vector3(0f, 0f, -450f));
-            StoryStage04L.Place(c, PedManager.Ground(clinic), SagaSet04L.Clinic);
             StoryStage04L.Place(c, PedManager.Ground(clinic), SagaSet04L.Clinic);
             Vector3 maraSpot = MissionManager.PoiPos("Mara Solane", clinic + new Vector3(3f, 0f, 0f));
             NpcController mara = c.Civilian(maraSpot, 0f, MaraLook());
@@ -766,7 +775,6 @@ namespace NeonSyndicate
         {
             Vector3 clinic = MissionManager.PoiPos("Mara Solane Street Clinic", new Vector3(0f, 0f, -450f));
             StoryStage04L.Place(c, PedManager.Ground(clinic), SagaSet04L.Clinic);
-            StoryStage04L.Place(c, PedManager.Ground(clinic), SagaSet04L.Clinic);
             yield return c.Talk("Mara Solane", "A red tear opened over the Sunken Row bridges and something with wings hit my crystal courier. Two of my people are in the canal.",
                 "Mara Solane", "Take the ambulance. Bring them back alive. The canal ramps are at both ends of the channel.");
             Vector3 ambPos = MissionManager.RoadNear(clinic + new Vector3(0f, 0f, 8f));
@@ -1079,7 +1087,7 @@ namespace NeonSyndicate
             luma.Pacifist = true;
             luma.EnterVehicleImmediate(van, 1);
             luma.SetState(NpcState.Seated);
-            c.FailIf(() => luma != null && luma.InVehicle && (van == null || van.IsDestroyed), "Luma was in that van!");
+            c.FailIf(() => luma != null && van != null && van.IsDestroyed && luma.CurrentVehicle == van, "Luma was in that van!");
             c.FailIfDead(luma, "Luma was hurt.");
             TrafficDriver ai = van.GetComponent<TrafficDriver>();
             Vector3 air = MissionManager.SitePos("Airstrip", new Vector3(1340f, 0f, 750f));

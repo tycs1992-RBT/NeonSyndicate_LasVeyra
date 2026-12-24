@@ -79,3 +79,7 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 18:55 Quest objects and pickups, eight pages (PROPS1): every one reads as a real thing. Not seen at night.
 - 19:00 Contact shading (AO2): dark blots around things in the shade are gone, corners still sit in the light.
 - 19:03 Name signs, first Blender pass (Builds/Look/SIGN): oak board, iron, lantern and crystals instead of a black board with a green neon frame.
+- 19:46 Shrine, echo and garage stone as carved objects (HOME2): good. Loading picture (LOAD2): gold title, arches and crystals, good.
+- 20:02 The rift (RIFT): a torn hole with stars and a hot rim in place of a flat pink sheet; at night a little calmer since. Biggest gap: no light falls on the ground under it.
+- 20:15 Opening scene of a New Game (NEWG4): broken gate, crystals in two colours, a real lantern; the light no longer burns Luma white. Biggest gap: Luma's own body, a new one is being made in Blender.
+- 20:16 Story scenery (STAGES): braziers, market stalls, crates with a radio, lanterns in place of plain boxes.

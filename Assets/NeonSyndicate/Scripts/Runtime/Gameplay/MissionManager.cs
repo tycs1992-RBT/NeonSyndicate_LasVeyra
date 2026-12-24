@@ -248,6 +248,8 @@ namespace NeonSyndicate
         {
             Waits(StepKind.Talk);
             BeginPerformance04L(pairs);
+            // Foes who speak first strike when the talk is over, or as soon as the player attacks.
+            CombatDirector.BeginParley();
             try
             {
                 for (int i = 0; pairs != null && i + 1 < pairs.Length; i += 2)
@@ -260,6 +262,7 @@ namespace NeonSyndicate
             }
             finally
             {
+                CombatDirector.EndParley();
                 EndPerformance04L();
                 if (Game.Hud != null) Game.Hud.ClearSubtitle();
             }
@@ -578,6 +581,7 @@ namespace NeonSyndicate
             _startMarker = WorldMarker.Create(pos, new Color(1f, 0.85f, 0.2f), 1.4f, transform, true);
             _startTrigger = Interactable.Create("Mission start", pos, 1.6f, def.Title, () => BeginWithIntro(def), transform);
             _startTrigger.AutoTrigger = true;
+            if (MathUtil.FlatDistance(Game.PlayerPosition, pos) < 3f) _startTrigger.WaitForLeave();
             _startBlip = Blip.Add(BlipKind.Contact, null, pos, new Color(1f, 0.85f, 0.2f), def.ContactLetter, def.Chapter + ": " + def.Title + " (" + def.Contact + ")", true);
             _startBlip.Size = 1.5f;
         }

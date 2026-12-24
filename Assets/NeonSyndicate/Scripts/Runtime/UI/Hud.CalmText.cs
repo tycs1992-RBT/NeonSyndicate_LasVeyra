@@ -8,7 +8,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class Hud
     {
-        private string _calmPrompt = "", _calmPromptRaw;
+        private string _calmPrompt = "", _calmPromptRaw, _calmWhy = "";
         private int _calmPromptPad = -1;
         private float _calmPromptWide;
         private Vehicle _calmRide;
@@ -37,10 +37,11 @@ namespace NeonSyndicate
                 {
                     _calmRide = v;
                     _calmRideDriven = driven;
-                    _calmRideText = "Press F to " + (driven ? "carjack the " : "enter the ") + v.Def.Name;
+                    _calmRideText = "Press F to " + (driven ? "carjack the " : v.Def.IsBike ? "ride the " : "enter the ") + v.Def.Name;
                 }
                 CalmAsk(_calmRideText);
             }
+            else if (_calmWhy.Length > 0) CalmAsk(_calmWhy);
             if (CalmHud.PromptAlpha > 0f && !string.IsNullOrEmpty(_calmPrompt))
             {
                 CalmFade.Set(CalmHud.PromptAlpha);
@@ -186,7 +187,7 @@ namespace NeonSyndicate
         /// <summary>The banner: a title and one or two short lines on a soft dark plate.</summary>
         private void DrawCalmBanner(float W, float H)
         {
-            if (_bannerTime <= 0f || string.IsNullOrEmpty(_bannerTitle)) return;
+            if (_bannerTime <= 0f || string.IsNullOrEmpty(_bannerTitle) || BannerWaits) return;
             Rect r = CalmLayout.Banner(W, H, 1);
             string sub = _bannerSub ?? "";
             if (!ReferenceEquals(_calmBannerFitFor, sub) || _calmBannerFitWidth != r.width)

@@ -94,6 +94,7 @@ namespace NeonSyndicate
             _light.range = 20f;
             _light.intensity = 3f;
             _light.shadows = LightShadows.None;
+            LookRift.Dress(_tear, _core, _shards);
         }
 
         /// <summary>A vertical lens shape (double sided), height h, half width w at the middle, standing at height y0.</summary>

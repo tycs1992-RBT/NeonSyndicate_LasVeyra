@@ -50,6 +50,10 @@ namespace NeonSyndicate
         private float _diveHeight;
         private bool _slamArmed;
         private bool _handsBusy;
+
+        /// <summary>True while a hands-only move keeps the held weapon away (it gives it back itself).</summary>
+        public bool HandsBusy { get { return _handsBusy; } }
+
         private float _vaultProbeTimer;
         private readonly DoubleTap _crouchTaps = new DoubleTap();
 
@@ -156,7 +160,7 @@ namespace NeonSyndicate
         {
             // The use button on a person who has not noticed Malik: the silent takedown (PlayerController.Stealth.cs);
             // on one who has, or crouched beside a light empty vehicle: the super-strength grab (PlayerController.Grab.cs).
-            if (Act.Hands && (TryStartTakedown() || TryStartGrab())) return true;
+            if (Act.Hands && Combat.FinishTarget == null && (TryStartTakedown() || TryStartGrab())) return true;
             bool jump = Act.Jump;
             Vector3 flat = _vel;
             float speed = flat.magnitude;

@@ -462,6 +462,14 @@
     "Assets/NeonSyndicate/Tests/EditMode/SurfaceNativeWR02Tests.cs",
     "Assets/NeonSyndicate/Tests/EditMode/UnderBosses04ETests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Opening scene, story scenery and fifteen bug fixes from the two bug hunts",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController.FreeRun.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/RiftTear.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/StoryStage04L.cs"
+   ]
   }
  ],
  "new_in": [

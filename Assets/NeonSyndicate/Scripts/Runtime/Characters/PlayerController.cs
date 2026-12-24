@@ -689,7 +689,7 @@ namespace NeonSyndicate
             {
                 EnterCandidate = FindVehicleToEnter();
                 bool padUse = canControl && Act.PadUse;
-                if (Focus != null && canControl && (Act.InteractKey || padUse))
+                if (Focus != null && canControl && !Combat.Finishing && (Act.InteractKey || padUse))
                 {
                     Focus.Activate();
                     padUse = false;

@@ -65,7 +65,7 @@ namespace NeonSyndicate
         {
             if (Game.Creatures == null || Over) return null;
             _spawned++;
-            CreatureSpawnOptions o = new CreatureSpawnOptions { Tag = Tag, Hostile = true, Persistent = true, HealthScale = 0.8f + 0.12f * GearScore.Tier, NoRewards = _spawned > 12 };
+            CreatureSpawnOptions o = new CreatureSpawnOptions { Tag = Tag, Hostile = true, Persistent = false, HealthScale = 0.8f + 0.12f * GearScore.Tier, NoRewards = _spawned > 12 };
             return Game.Creatures.Spawn(_spawned % 3 == 0 ? "hollow" : "glass_mite", at, 0f, o);
         }
 

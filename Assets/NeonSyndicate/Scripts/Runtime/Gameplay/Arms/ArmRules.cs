@@ -75,7 +75,7 @@ namespace NeonSyndicate
             "Tap to grow a burning blade and slash. Tap again for the next cut. The third one throws fire.",
             "Tap for a quick bolt. While the cannon is out, hold to charge and let go. A full bolt jumps to three more enemies.",
             "Tap to punch forward and throw enemies into walls. Tap again at once to slam the ground and pull them in.",
-            "Tap or hold to raise the shield. A hit in the first moment flies back. Let go to throw the front pane."
+            "Tap to raise the shield for a moment and throw its front pane. While it is out, hold to stay behind it. A hit in the first moment flies back."
         };
 
         /// <summary>The three slashes: left, right, overhead.</summary>

@@ -35,7 +35,7 @@ namespace NeonSyndicate
         {
             _wheel = false;
             GameTime.Release(WheelKey);
-            bool menu = (Game.Menus != null && Game.Menus.IsOpen) || (Game.Phone != null && Game.Phone.IsOpen);
+            bool menu = (Game.Menus != null && Game.Menus.IsOpen) || (Game.Phone != null && Game.Phone.IsOpen) || (Game.Hud != null && Game.Hud.WheelOpen) || GameTime.Paused || Game.State == GameState.Loading || Game.State == GameState.Title;
             if (!menu) GInput.GameplayBlocked = false;
             if (!take) return;
             _idle = 0f;
@@ -213,9 +213,9 @@ namespace NeonSyndicate
             string[] wake =
             {
                 "Your bracer wakes. Tap " + key + " and a burning blade grows out of it.",
-                "Lightning answers the bracer. Tap " + key + " to shoot, hold it to charge.",
+                "Lightning answers the bracer. Tap " + key + " to shoot. While the cannon is out, hold it to charge.",
                 "The bracer grows heavy. Tap " + key + " to punch, tap again to slam.",
-                "The bracer turns to ice. Hold " + key + " to stand behind it, let go to throw it."
+                "The bracer turns to ice. Tap " + key + " to throw a pane of it. While the shield is out, hold it to stand behind it."
             };
             Game.Hud.Banner("ARM WEAPON: " + ArmRules.Names[from].ToUpperInvariant(), wake[from], LookPower.Light(ArmRules.Family(_kind)), 6.5f);
             MoveBook.Teach(Lesson(_kind));

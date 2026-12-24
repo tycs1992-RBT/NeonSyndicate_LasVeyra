@@ -26,6 +26,9 @@ namespace NeonSyndicate
         /// <summary>True while the camera is on a boss.</summary>
         private bool Running { get { return _age >= 0f; } }
 
+        /// <summary>True while an entrance is on the screen: banners and big messages wait until it is over.</summary>
+        public static bool OnStage { get { return Instance != null && Instance.Running; } }
+
         /// <summary>Decides how a fight that has just begun is introduced; waits for scenes and for a beast under the ground.</summary>
         private void Introduce(Fight f, float dt)
         {
@@ -138,7 +141,7 @@ namespace NeonSyndicate
         private void FrameBoss(Fight f, float t)
         {
             if (Game.Cam == null) return;
-            float tall = TallOf(f), size = Mathf.Max(tall, WideOf(f) * 2.2f), k = Mathf.SmoothStep(0f, 1f, t);
+            float tall = TallOf(f), size = SizeOf(f), k = Mathf.SmoothStep(0f, 1f, t);
             Vector3 look = FeetOf(f) + Vector3.up * (tall * 0.6f);
             Vector3 pos = Eye(f, _side, Mathf.Lerp(size * 1.75f + 2.2f, size * 1.4f + 1.7f, k));
             float g;
@@ -164,10 +167,16 @@ namespace NeonSyndicate
             return FeetOf(f) + dir * away + Vector3.up * (tall * 0.3f + 0.3f);
         }
 
+        /// <summary>How much room the picture needs. The bosses below the city are longer than they are tall.</summary>
+        private static float SizeOf(Fight f)
+        {
+            return f.Under != null ? TallOf(f) * 1.25f : Mathf.Max(TallOf(f) + 0.45f, WideOf(f) * 2.2f);
+        }
+
         /// <summary>The free metres from the boss toward the camera's place on one side.</summary>
         private float Room(Fight f, float side)
         {
-            float tall = TallOf(f), size = Mathf.Max(tall, WideOf(f) * 2.2f);
+            float tall = TallOf(f), size = SizeOf(f);
             Vector3 from = FeetOf(f) + Vector3.up * (tall * 0.6f), to = Eye(f, side, size * 1.75f + 2.2f) - from;
             float far = to.magnitude;
             RaycastHit hit;

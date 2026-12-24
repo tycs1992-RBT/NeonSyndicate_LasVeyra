@@ -50,6 +50,7 @@ namespace NeonSyndicate
             LookGear.ResetStatics();
             LookPower.ResetStatics();
             LookFlesh.ResetStatics();
+            LookRift.ResetStatics();
         }
 
         /// <summary>True when the scanned surfaces are in use (Medium and up on URP, with the shader available).</summary>
@@ -67,7 +68,7 @@ namespace NeonSyndicate
             }
         }
 
-        private static Shader LoadShader(string file, string name)
+        internal static Shader LoadShader(string file, string name)
         {
             Shader s = Resources.Load<Shader>("Look/Shaders/" + file);
             if (s == null) s = Shader.Find(name);

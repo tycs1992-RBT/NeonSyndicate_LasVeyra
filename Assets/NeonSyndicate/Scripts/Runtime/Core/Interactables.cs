@@ -108,10 +108,20 @@ namespace NeonSyndicate
             catch (Exception e) { Log.Exception("Interactable " + name, e); }
         }
 
+        private bool _waitForLeave;
+
+        /// <summary>A trigger made under the player's feet waits until the player has walked out of it once.</summary>
+        public void WaitForLeave() { _waitForLeave = true; }
+
         private void Update()
         {
             if (_cooldown > 0f) _cooldown -= Time.unscaledDeltaTime;
             if (!AutoTrigger || Game.Player == null || !Game.IsPlaying) return;
+            if (_waitForLeave)
+            {
+                if (InReach(Game.PlayerPosition, Game.Player.InVehicle)) return;
+                _waitForLeave = false;
+            }
             bool now = Available(Game.PlayerPosition, Game.Player.InVehicle);
             if (now && !_inside) Activate();
             _inside = now;

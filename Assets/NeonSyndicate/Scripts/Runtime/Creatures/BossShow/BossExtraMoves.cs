@@ -126,6 +126,8 @@ namespace NeonSyndicate
                 _live.RemoveAt(i);
                 _spare.Add(l);
                 Land(s);
+                // A blow that came back from the Glass shield can end the boss, and with it all strikes that were still to come.
+                if (i > _live.Count) i = _live.Count;
             }
             return _live.Count == 0;
         }

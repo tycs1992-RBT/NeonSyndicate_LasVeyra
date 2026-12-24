@@ -25,6 +25,13 @@ namespace NeonSyndicate
                 return;
             }
             PlayerController p = Game.Player;
+            // Words of the last game do not belong into the next one.
+            if (Game.State == GameState.Loading || Game.State == GameState.Title)
+            {
+                _bannerTime = 0f;
+                _calmLine.Clear();
+                _notes.Clear();
+            }
             CalmFacts f = CalmHud.Facts;
             f.Tick(dt);
             if (p != null && Game.IsPlaying && !CalmHud.Forced) ReadCalm(f, p);
@@ -34,10 +41,18 @@ namespace NeonSyndicate
             if (_bannerTime <= 0f && _calmLine.Count > 0 && !CalmHud.MenuOpen && _calmLine.Next(Time.unscaledTime, out next)) ShowBanner(next.Title, next.Sub, next.Color, next.Seconds);
             bool foot = p != null && !p.InVehicle;
             bool prompt = foot && (p.Focus != null || (p.EnterCandidate != null && !p.Entering));
+            // A closed place says why, in the same box.
+            _calmWhy = foot && !prompt ? Interactable.ReasonNear(p.transform.position, false) : "";
+            prompt |= _calmWhy.Length > 0;
             bool warn = foot && CombatDirector.InCombat && p.Combat != null && p.Combat.CurrentMove == null && p.Combat.Stamina < 15f;
-            CalmHud.Step(dt, _bigTime > 0f && !string.IsNullOrEmpty(_bigText) && !CalmHud.MenuOpen, _bannerTime > 0f && !string.IsNullOrEmpty(_bannerTitle), _loot.Count > 0, prompt, warn);
+            // The entrance of a boss and a talk scene have the screen for themselves; a banner waits for their end.
+            bool stage = BannerWaits;
+            CalmHud.Step(dt, _bigTime > 0f && !string.IsNullOrEmpty(_bigText) && !CalmHud.MenuOpen && !stage, _bannerTime > 0f && !string.IsNullOrEmpty(_bannerTitle) && !stage, _loot.Count > 0, prompt, warn);
             UpdateCalmNotes(dt);
         }
+
+        /// <summary>True while something else owns the picture: the entrance of a boss or a scene with a story camera.</summary>
+        private static bool BannerWaits { get { return BossShow.OnStage || (Game.State == GameState.Cutscene && !StoryEnding.Busy); } }
 
         /// <summary>A banner in the calm screen: at once when nothing is shown, else after the one on the screen.</summary>
         private void CalmBanner(string title, string sub, Color color, float seconds)

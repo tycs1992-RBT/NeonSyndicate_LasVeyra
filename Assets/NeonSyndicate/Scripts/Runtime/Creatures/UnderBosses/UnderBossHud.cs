@@ -83,12 +83,13 @@ namespace NeonSyndicate
             Rect bar = HudLayout04E.BossBar(w, h);
             float bw = bar.width, bx = bar.x, top = slot.y;
             UIKit.Text(new Rect(bx, top, bw, 28f), f.Profile.Title, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(bx, top, bw, 28f), f.PhaseLabel, 18, f.WindowOpen ? Open : new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
+            string words = BossShow.Words(f.LockProxy, f.PhaseLabel);
+            UIKit.Text(new Rect(bx, top, bw, 28f), words, 18, f.WindowOpen ? Open : new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
             UIKit.Rect(new Rect(bx - 3f, bar.y - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
             UIKit.Rect(new Rect(bx, bar.y, bw * f.Health01, bar.height), f.WindowOpen ? new Color(0.95f, 0.55f, 0.12f) : new Color(0.7f, 0.08f, 0.1f));
             float[] marks = f.Profile.PhaseThresholds;
             if (marks != null) for (int i = 0; i < marks.Length; i++) UIKit.Rect(new Rect(bx + bw * marks[i] - 1f, bar.y, 2f, bar.height), new Color(1f, 1f, 1f, 0.5f));
-            BossShow.DrawBar(bar, new Rect(bx, top, bw, 28f), f.LockProxy, f.PhaseLabel);
+            BossShow.DrawBar(bar, new Rect(bx, top, bw, 28f), f.LockProxy, words);
             Rect line = new Rect(bx, bar.yMax + 4f, bw, 24f);
             float wp = f.WithdrawProgress;
             if (f.LeavingWarning)

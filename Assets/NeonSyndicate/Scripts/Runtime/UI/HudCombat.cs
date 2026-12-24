@@ -286,6 +286,7 @@ namespace NeonSyndicate
             {
                 float bw = CalmBossWidth(W);
                 float bx = W * 0.5f - bw * 0.5f, by = BossBarTop(H);
+                cLabel = BossShow.Words(cb, cLabel);
                 UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cb.DisplayName, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
                 if (!string.IsNullOrEmpty(cLabel)) UIKit.Text(new Rect(bx, by - 30f, bw, 28f), cLabel, 18, new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
                 UIKit.Rect(new Rect(bx - 3f, by - 3f, bw + 6f, 20f), new Color(0f, 0f, 0f, 0.7f));
