@@ -388,7 +388,7 @@ namespace NeonSyndicate
                 }
                 float floor = _hasGround ? _groundY : Mathf.Min(pos.y, target.y);
                 float wantY;
-                if (Profile.Locomotion == CompanionLocomotion.Hover) wantY = CompanionFollowRules.HoverY(floor, _ceilingY, CompanionSpacingRulesH8S.HoverFor(Profile.HoverHeight, _tightH8S && Mode == CompanionMode.Follow, Profile.BodyHeight), Profile.BodyHeight);
+                if (Profile.Locomotion == CompanionLocomotion.Hover) wantY = CompanionFollowRules.HoverY(floor, _ceilingY, CompanionSpacingRulesH8S.HoverFor(HoverR2, _tightH8S && Mode == CompanionMode.Follow, Profile.BodyHeight), Profile.BodyHeight);
                 else wantY = CompanionFollowRules.HoverY(floor, _ceilingY, Mathf.Max(0.6f, target.y - floor + 0.3f), Profile.BodyHeight);
                 if (Mode == CompanionMode.Goal && _goalFly) wantY = Mathf.Min(_goal.y, float.IsInfinity(_ceilingY) ? _goal.y : _ceilingY - Profile.BodyHeight - 0.35f);
                 float climb = Mathf.Max(2f, Profile.FlySpeed * 0.6f);

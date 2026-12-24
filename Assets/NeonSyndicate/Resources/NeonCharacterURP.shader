@@ -33,6 +33,7 @@ Shader "NeonSyndicate/Character URP"
         _LookWing ("Own wing colour", Color) = (0, 0, 0, 0)
         _LookHeart ("Crystal heart colour (a: how much)", Color) = (0, 0, 0, 0)
         _LookStain ("Crystal heart hide (a: how much)", Color) = (0, 0, 0, 0)
+        _LookFade ("Dissolved in front of the camera", Range(0, 1)) = 0
     }
 
     SubShader
@@ -72,7 +73,14 @@ Shader "NeonSyndicate/Character URP"
             half4 _LookWing;
             half4 _LookHeart;
             half4 _LookStain;
+            half _LookFade;
         CBUFFER_END
+
+        // A body that hangs in front of the camera dissolves grain by grain, so the player keeps seeing.
+        void LookNear(float2 pixel)
+        {
+            if (_LookFade > 0.01) clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - _LookFade);
+        }
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
         TEXTURE2D(_MGTex);      SAMPLER(sampler_MGTex);
@@ -295,6 +303,7 @@ Shader "NeonSyndicate/Character URP"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                LookNear(input.positionCS.xy);
 
                 // ---- the surface, exactly as NeonCharacter.shader's surf()
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv.xy);
@@ -473,9 +482,10 @@ Shader "NeonSyndicate/Character URP"
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex DepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment LookDepthOnly
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            half LookDepthOnly(Varyings input) : SV_Target { LookNear(input.positionCS.xy); return DepthOnlyFragment(input); }
             ENDHLSL
         }
 
@@ -492,10 +502,11 @@ Shader "NeonSyndicate/Character URP"
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex DepthNormalsVertex
-            #pragma fragment DepthNormalsFragment
+            #pragma fragment LookDepthNormals
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthNormalsPass.hlsl"
+            void LookDepthNormals(Varyings input, out half4 outNormalWS : SV_Target0) { LookNear(input.positionCS.xy); DepthNormalsFragment(input, outNormalWS); }
             ENDHLSL
         }
 

@@ -85,7 +85,7 @@ namespace NeonSyndicate
             }
             Vector3 to = MathUtil.Flat(p.transform.position - transform.position);
             float angle = to.sqrMagnitude > 0.01f ? Vector3.Angle(transform.forward, to) : 0f;
-            float cone = StealthRules.ConeFactor(playerDist, angle, range);
+            float cone = StealthRules.Felt(StealthRules.ConeFactor(playerDist, angle, range), angle, p.Crouched);
             float rate = 0f;
             float ceiling = StealthRules.Alert;
             if (cone > 0f && !Physics.Linecast(HeadPosition, p.ChestPosition, Layers.WorldMask, QueryTriggerInteraction.Ignore))

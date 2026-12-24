@@ -157,7 +157,7 @@ namespace NeonSyndicate
             new FirstLesson
             {
                 Id = "first.takedown", Title = "Silent takedown", Keys = "E", Pad = "Y",
-                Text = "This one has not seen you. Walk up slowly from behind, then press it.",
+                Text = "This one has not seen you. Crouch, walk up from behind, then press it.",
                 Fits = s => s.OnFoot && s.Unaware < 14f && s.Foe > 30f
             },
             new FirstLesson

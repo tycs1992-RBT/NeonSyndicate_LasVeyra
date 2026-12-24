@@ -373,6 +373,10 @@ namespace NeonSyndicate
             float x = left.x, y = left.y, w = left.width;
             RecipeDef selected = ForgeDb.Get(_recipe);
             if (selected != null && selected.Kind != kind) selected = null;
+            // A long list gets lower rows, so that the last brew still stands inside the panel.
+            int rows = 0;
+            foreach (RecipeDef r in ForgeDb.All) if (r.Kind == kind) rows++;
+            float step = Mathf.Min(58f, left.height / Mathf.Max(1, rows)), high = step - Mathf.Min(8f, step * 0.14f);
             foreach (RecipeDef r in ForgeDb.All)
             {
                 if (r.Kind != kind) continue;
@@ -384,8 +388,8 @@ namespace NeonSyndicate
                 if (kind == RecipeKind.Brew && c.BuffLeft(r.Id) > 0f) label += "  " + CraftingSystem.Clock(c.BuffLeft(r.Id));
                 if (kind == RecipeKind.Infusion) label = ProgressionUI.Colored(r.Name, GearSystem.ElementColor(r.Element));
                 if (!known || !here) label = ProgressionUI.Gray(r.Name + (known ? " (other forge)" : " (locked)"));
-                if (UIKit.Button(new Rect(x, y, w, 50f), label, selected == r, 19)) _recipe = r.Id;
-                y += 58f;
+                if (UIKit.Button(new Rect(x, y, w, high), label, selected == r, high < 40f ? 17 : 19)) _recipe = r.Id;
+                y += step;
             }
             if (kind == RecipeKind.Infusion)
             {

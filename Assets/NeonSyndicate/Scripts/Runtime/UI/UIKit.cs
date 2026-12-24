@@ -327,7 +327,7 @@ namespace NeonSyndicate
             bool hover = r.Contains(e.mousePosition) || focused;
             Rect(r, selected ? new Color(1f, 0.82f, 0.3f, 0.95f) : (hover ? new Color(1f, 1f, 1f, 0.22f) : new Color(0f, 0f, 0f, 0.55f)));
             if (focused) Frame(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Cyan, 3f);
-            Text(r, label, size, selected ? Color.black : Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, !selected);
+            Text(r, selected ? PlainText(label) : label, size, selected ? Color.black : Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, !selected);
             if ((e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition)) || (focused && PadNav.TakeClick()))
             {
                 if (e.type == EventType.MouseDown) e.Use();
@@ -335,6 +335,20 @@ namespace NeonSyndicate
                 return true;
             }
             return false;
+        }
+
+        /// <summary>A label without its colour marks: on the gold of a chosen button only black can be read.</summary>
+        public static string PlainText(string label)
+        {
+            if (string.IsNullOrEmpty(label) || label.IndexOf("<color", System.StringComparison.Ordinal) < 0) return label;
+            int at;
+            while ((at = label.IndexOf("<color", System.StringComparison.Ordinal)) >= 0)
+            {
+                int end = label.IndexOf('>', at);
+                if (end < 0) break;
+                label = label.Remove(at, end - at + 1);
+            }
+            return label.Replace("</color>", "");
         }
 
         /// <summary>Horizontal slider drawn with the toolkit. Returns the new value. The pad nudges it with left/right.</summary>

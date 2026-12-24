@@ -470,6 +470,17 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/RiftTear.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/StoryStage04L.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: children, rooms, sneaking, climbing and the flying pet (owner order of 2026-12-23, points 3e and 3g)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/CoverDirector.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.StealthH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/StealthRules.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveCrowd.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.SpacingH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/ForgeScreen.cs"
+   ]
   }
  ],
  "new_in": [

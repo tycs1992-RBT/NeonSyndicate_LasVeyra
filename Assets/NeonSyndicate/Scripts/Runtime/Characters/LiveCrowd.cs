@@ -127,6 +127,10 @@ namespace NeonSyndicate
         private static readonly List<Pending> _pending = new List<Pending>(64);
         private static Transform _poolRoot;
         private static float _nextTick;
+        /// <summary>Decisions still to be made frame by frame after somebody new has come (a full budget changes one body at a time).</summary>
+        private static int _quick;
+        /// <summary>How many frames in a row bodies are handed out after somebody new has come.</summary>
+        private const int QuickTicks = 8;
         private static int _tickFrame = -1;
         private static int _fallbackLogs;
         private static bool _noticed;
@@ -151,6 +155,7 @@ namespace NeonSyndicate
             _pending.Clear();
             _poolRoot = null;
             _nextTick = 0f;
+            _quick = 0;
             _tickFrame = -1;
             _fallbackLogs = 0;
             _noticed = false;
@@ -162,6 +167,8 @@ namespace NeonSyndicate
             if (visual == null || _candidates.Contains(visual)) return;
             _candidates.Add(visual);
             Candidates = _candidates.Count;
+            // Decide from this very frame on, so nobody is seen in the plain old body before the real one arrives.
+            _quick = QuickTicks;
         }
 
         /// <summary>A crowd adapter is destroyed.</summary>
@@ -182,7 +189,8 @@ namespace NeonSyndicate
             int frame = Time.frameCount;
             if (frame == _tickFrame) return;
             float now = Time.unscaledTime;
-            if (now < _nextTick) return;
+            if (_quick > 0) _quick--;
+            else if (now < _nextTick) return;
             _tickFrame = frame;
             _nextTick = now + LiveCrowdRules.TickSeconds;
             float started = Time.realtimeSinceStartup;

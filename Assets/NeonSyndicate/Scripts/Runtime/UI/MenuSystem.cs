@@ -1044,9 +1044,10 @@ namespace NeonSyndicate
                 bool locked = d.UnlockRank > rank;
                 UIKit.Rect(new Rect(x, y, r.width - 340f, 92f), new Color(1f, 1f, 1f, 0.06f));
                 UIKit.Text(new Rect(x + 16f, y + 8f, 600f, 34f), d.Name + (owned ? "  <color=#60ff80>(owned)</color>" : ""), 26, locked ? new Color(0.55f, 0.55f, 0.55f) : Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-                string stats = d.Blurb + (d.IsGun ? "   DMG " + Mathf.RoundToInt(d.Damage * Mathf.Max(1, d.Pellets)) + "  RATE " + Mathf.RoundToInt(60f / Mathf.Max(0.01f, d.Interval)) + "/min  CLIP " + d.ClipSize : "");
-                UIKit.Text(new Rect(x + 16f, y + 44f, r.width - 760f, 40f), locked ? "Unlocks after story mission " + d.UnlockRank : stats, 18, new Color(0.75f, 0.75f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
                 float bx = r.xMax - 410f;
+                UIKit.Text(new Rect(x + 16f, y + 42f, bx - x - 36f, 46f), locked ? "Unlocks after story mission " + d.UnlockRank : d.Blurb, 17, new Color(0.75f, 0.75f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
+                if (d.IsGun)
+                    UIKit.Text(new Rect(bx - 340f, y + 13f, 320f, 26f), "DMG " + Mathf.RoundToInt(d.Damage * Mathf.Max(1, d.Pellets)) + "   RATE " + Mathf.RoundToInt(60f / Mathf.Max(0.01f, d.Interval)) + "/min" + (d.ClipSize > 0 ? "   CLIP " + d.ClipSize : ""), 17, new Color(0.62f, 0.86f, 0.95f), TextAnchor.UpperRight);
                 if (!locked)
                 {
                     if (!owned && d.Price > 0)

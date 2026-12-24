@@ -83,3 +83,11 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 20:02 The rift (RIFT): a torn hole with stars and a hot rim in place of a flat pink sheet; at night a little calmer since. Biggest gap: no light falls on the ground under it.
 - 20:15 Opening scene of a New Game (NEWG4): broken gate, crystals in two colours, a real lantern; the light no longer burns Luma white. Biggest gap: Luma's own body, a new one is being made in Blender.
 - 20:16 Story scenery (STAGES): braziers, market stalls, crates with a radio, lanterns in place of plain boxes.
+- 20:21 bosses 20 and 2 (BOSSES7.jpg): Mirror Wraith Queen threw 3,618 bone errors: 47 names against 17 bones; all nine person-shaped beasts now find their bones, 0 errors.
+- 20:31 rooms, shops, Forge (SHOPB.jpg): camera looks into the room, chosen buttons no longer print colour codes, long lists show their lower rows.
+- 20:36 race, rampage, three bike forms (FUSE0.jpg, FUSE1.jpg): all start, run and end; wings and plates of the forms still look like flat strips.
+- 20:39 six focus weapons (FOC1 to FOC6.jpg): all fire and look good.
+- 20:47 Skein while aiming (SKN2.jpg, SKN3.jpg): her wings hid half the view: she now rises in a fight and dissolves grain by grain when she comes near the camera.
+- 20:52 five children (KIDS1.jpg): own Blender faces, hair and clothes instead of the old shapes; small lines on one jaw are left.
+- 20:56 sneaking and takedown (SNK3 to SNK6.jpg): works, looks strong; guards felt a crouched Malik behind them after half a second, now about four times later.
+- 20:57 climbing (CLM1.jpg): works from the street; from cover the jump button did nothing at a high wall, now it climbs.

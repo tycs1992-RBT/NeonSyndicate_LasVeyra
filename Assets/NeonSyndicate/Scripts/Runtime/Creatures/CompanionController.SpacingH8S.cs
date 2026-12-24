@@ -39,7 +39,7 @@ namespace NeonSyndicate
         private float CentreHeightH8S()
         {
             if (Profile.Locomotion == CompanionLocomotion.Hover)
-                return CompanionSpacingRulesH8S.HoverFor(Profile.HoverHeight, _tightH8S, Profile.BodyHeight) + Profile.BodyHeight * 0.4f;
+                return CompanionSpacingRulesH8S.HoverFor(HoverR2, _tightH8S, Profile.BodyHeight) + Profile.BodyHeight * 0.4f;
             return Mathf.Max(0.2f, Profile.BodyHeight * 0.55f);
         }
 
@@ -66,7 +66,7 @@ namespace NeonSyndicate
                 _tightH8S = false;
                 Vector3 camPos = cam.transform.position;
                 Vector3 chest = pl.ChestPosition;
-                float r = Mathf.Max(0.15f, Profile.BodyRadius);
+                float r = ViewRadiusR2();
                 if (CompanionSpacingRulesH8S.OccludesView(camPos, chest, target + Vector3.up * CentreHeightH8S(), r))
                 {
                     Vector3 f = MathUtil.Flat(pl.transform.forward);

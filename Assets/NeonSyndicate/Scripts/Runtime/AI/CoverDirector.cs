@@ -190,7 +190,7 @@ namespace NeonSyndicate
             string cover = Key(PadButton.South, "X");
             string leave = Key(PadButton.East, "X");
             string s = "COVER. Pop out to shoot: " + aim + ". Blind fire: " + fire + ". Dash to the cover you look at: hold " + cover + ". Leave: " + leave + ", or pull away.";
-            s += (low ? " Vault over: " : " Climb it (if low enough): ") + Key(PadButton.South, "Space") + ".";
+            s += (low ? " Vault over: " : " Climb it: ") + Key(PadButton.South, "Space") + ".";
             return s;
         }
 

@@ -88,6 +88,8 @@ namespace NeonSyndicate
             NextStepSystem.ResetStatics();
             NewPlayerGate.ResetStatics();
             UIHead.ResetStatics();
+            LookKids.ResetStatics();
+            InteriorPalette.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

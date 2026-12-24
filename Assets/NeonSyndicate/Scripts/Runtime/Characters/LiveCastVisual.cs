@@ -56,6 +56,8 @@ namespace NeonSyndicate
         public static void Attach(CharacterBase owner)
         {
             if (owner == null || owner is Creature) return;
+            // Look Revamp: the children of the town have their own bodies (LookKids); without them everything goes on as before.
+            if (LookKids.Attach(owner)) return;
             LiveCastRegistry registry = LiveCastRegistry.Loaded;
             if (owner.IsPlayer) LiveCastNotice.CheckPlayer(registry);
             LiveCrowdPage.EnsureRegistered();
@@ -89,6 +91,7 @@ namespace NeonSyndicate
             if (actor == null) return false;
             HumanoidRig rig = actor.Rig;
             if (rig != null && rig.Body != null && rig.Body.isVisible) return true;
+            if (LookKids.Seen(actor)) return true;
             LiveCastVisual live;
             if (!actor.TryGetComponent(out live) || !live._ready || live._renderers == null) return false;
             for (int i = 0; i < live._renderers.Length; i++)

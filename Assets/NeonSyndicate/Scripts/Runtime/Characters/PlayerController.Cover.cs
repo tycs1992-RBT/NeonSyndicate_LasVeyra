@@ -148,6 +148,7 @@ namespace NeonSyndicate
             }
             _promptTimer = 0.1f;
             _hasPrompt = false;
+            if (Game.Interiors != null && Game.Interiors.Inside) return; // no shooting in a tea house
             if (!_grounded || !canControl || Combat.State != PlayerCombat.Phase.Free || Weapons == null) return;
             Vector3 feet = transform.position;
             Vector3 camFwd = Game.Cam != null ? Game.Cam.FlatForward : transform.forward;
@@ -452,13 +453,21 @@ namespace NeonSyndicate
             return TryClimb();
         }
 
-        /// <summary>High cover that is low enough to climb (up to about 2.3 m): climb onto it, like Jump outside cover.</summary>
+        /// <summary>High cover: climb onto it when it is low enough (up to about 2.3 m), else climb the wall itself, like Jump outside cover.</summary>
         private bool TryCoverClimb()
         {
             _yaw = MathUtil.YawOf(-_cs.Normal);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
-            if (!TryClimb()) return false;
+            if (TryClimb())
+            {
+                ExitCover();
+                return true;
+            }
+            RaycastHit wall;
+            if (!TallWallAhead(out wall)) return false;
             ExitCover();
+            Crouched = false;
+            TryStartWallClimb();
             return true;
         }
 

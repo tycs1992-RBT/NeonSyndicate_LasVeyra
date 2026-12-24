@@ -1165,47 +1165,49 @@ namespace NeonSyndicate
             t.Spine = QMath.AX(guard ? 8f : 5f) * QMath.AY(-yaw * 0.4f) * b.Spine;
             t.Chest = QMath.AX(guard ? 4f : 2f) * QMath.AY(-yaw * 0.35f) * b.Chest;
             t.Head = QMath.AX(guard ? 6f : 2f) * QMath.AY(-yaw * 0.3f) * b.Head;
+            // The hands stay in front of the chest and the face when he crouches, instead of being left hanging in the air above him.
+            Vector3 sink = new Vector3(0f, Mathf.Min(0f, b.Pelvis.y - (_h0 - 0.06f * _s)), 0.12f * _s * _crouch);
             bool unarmed = !p.Blade && !p.TwoHanded && (p.Hold == HoldType.None || p.Hold == HoldType.Melee);
             bool gun = p.Hold == HoldType.Pistol || p.Hold == HoldType.Rifle || p.Hold == HoldType.Heavy;
             if (guard && p.EnergyGuard)
             {
                 // Left palm thrust forward to hold the energy barrier, the other hand ready.
-                Arm l = IkArm(ref t, -1, S(-0.06f, 1.4f, 0.47f), new Vector3(-0.8f, -0.6f, -0.2f));
+                Arm l = IkArm(ref t, -1, S(-0.06f, 1.4f, 0.47f) + sink, new Vector3(-0.8f, -0.6f, -0.2f));
                 // Fingers up, palm (+X for the left hand) facing forward.
                 l.Blade = Vector3.up;
                 l.Edge = Vector3.right;
                 l.HandW = 1f;
                 t.AL = l;
-                if (unarmed) t.AR = IkArm(ref t, 1, S(0.14f, 1.4f, 0.22f), new Vector3(0.5f, -1f, -0.3f));
+                if (unarmed) t.AR = IkArm(ref t, 1, S(0.14f, 1.4f, 0.22f) + sink, new Vector3(0.5f, -1f, -0.3f));
             }
             else if (p.TwoHanded)
             {
                 Vector3 blade = guard ? new Vector3(-0.86f, 0.42f, 0.28f) : new Vector3(-0.3f, 0.55f, 0.78f);
-                t.AR = IkArm(ref t, 1, guard ? S(0.18f, 1.3f, 0.3f) : S(0.13f, 1.1f, 0.3f), new Vector3(0.8f, -0.6f, -0.2f), blade, Vector3.up, 1f);
+                t.AR = IkArm(ref t, 1, (guard ? S(0.18f, 1.3f, 0.3f) : S(0.13f, 1.1f, 0.3f)) + sink, new Vector3(0.8f, -0.6f, -0.2f), blade, Vector3.up, 1f);
             }
             else if (p.Blade)
             {
                 Vector3 blade = guard ? new Vector3(-0.58f, 0.74f, 0.34f) : new Vector3(-0.12f, 0.5f, 0.86f);
-                t.AR = IkArm(ref t, 1, guard ? S(0.14f, 1.3f, 0.32f) : S(0.2f, 1.14f, 0.3f), new Vector3(0.7f, -0.7f, -0.2f), blade, guard ? new Vector3(0.3f, 0f, 1f) : Vector3.up, 1f);
-                t.AL = IkArm(ref t, -1, guard ? S(-0.13f, 1.22f, 0.22f) : S(-0.18f, 1.16f, 0.12f), new Vector3(-0.7f, -0.7f, -0.3f));
+                t.AR = IkArm(ref t, 1, (guard ? S(0.14f, 1.3f, 0.32f) : S(0.2f, 1.14f, 0.3f)) + sink, new Vector3(0.7f, -0.7f, -0.2f), blade, guard ? new Vector3(0.3f, 0f, 1f) : Vector3.up, 1f);
+                t.AL = IkArm(ref t, -1, (guard ? S(-0.13f, 1.22f, 0.22f) : S(-0.18f, 1.16f, 0.12f)) + sink, new Vector3(-0.7f, -0.7f, -0.3f));
             }
             else if (unarmed)
             {
                 if (guard)
                 {
-                    t.AR = IkArm(ref t, 1, S(0.1f, 1.5f, 0.21f), new Vector3(0.3f, -1f, -0.1f));
-                    t.AL = IkArm(ref t, -1, S(-0.09f, 1.52f, 0.23f), new Vector3(-0.3f, -1f, -0.1f));
+                    t.AR = IkArm(ref t, 1, S(0.1f, 1.5f, 0.21f) + sink, new Vector3(0.3f, -1f, -0.1f));
+                    t.AL = IkArm(ref t, -1, S(-0.09f, 1.52f, 0.23f) + sink, new Vector3(-0.3f, -1f, -0.1f));
                 }
                 else
                 {
-                    t.AR = IkArm(ref t, 1, S(0.15f, 1.37f, 0.23f), new Vector3(0.4f, -1f, -0.25f));
-                    t.AL = IkArm(ref t, -1, S(-0.12f, 1.42f, 0.3f), new Vector3(-0.4f, -1f, -0.25f));
+                    t.AR = IkArm(ref t, 1, S(0.15f, 1.37f, 0.23f) + sink, new Vector3(0.4f, -1f, -0.25f));
+                    t.AL = IkArm(ref t, -1, S(-0.12f, 1.42f, 0.3f) + sink, new Vector3(-0.4f, -1f, -0.25f));
                 }
                 t.AR.Wrist = t.AL.Wrist = QMath.AX(-15f);
             }
             else if (gun && !p.Aiming && guard)
             {
-                t.AL = IkArm(ref t, -1, S(-0.06f, 1.42f, 0.44f), new Vector3(-0.8f, -0.6f, -0.2f));
+                t.AL = IkArm(ref t, -1, S(-0.06f, 1.42f, 0.44f) + sink, new Vector3(-0.8f, -0.6f, -0.2f));
             }
             // Staggered feet: lead foot forward, rear foot back, a little wider. They only become the pose's feet once the
             // feet are fully planted, so the planted feet step into the stance instead of being dragged into it; while

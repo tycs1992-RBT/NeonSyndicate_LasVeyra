@@ -68,6 +68,15 @@ namespace NeonSyndicate
             return distance <= PresenceDistance ? 0.5f : 0f;
         }
 
+        /// <summary>What is left of that feeling when Malik comes crouched: time enough to act, not to dawdle.</summary>
+        public const float SoftStep = 0.2f;
+
+        /// <summary>The attention for somebody at this angle, with a crouched Malik behind the back hardly felt at all.</summary>
+        public static float Felt(float cone, float angle, bool crouched)
+        {
+            return crouched && Mathf.Abs(angle) > PeripheralHalfAngle ? cone * SoftStep : cone;
+        }
+
         /// <summary>
         /// Awareness gained per second by sight with a clear line: quick up close, slow at the edge of the range; a
         /// crouched or still Malik is harder to notice, a sprinting one easier, and darkness hides him at a distance.

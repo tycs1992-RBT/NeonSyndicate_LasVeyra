@@ -276,12 +276,18 @@ namespace NeonSyndicate
         {
             Rect line = new Rect(r.x + 12f, r.y + 58f, r.width - 24f, 20f);
             Gps g = Game.Gps;
+            if (goal && Game.Interiors != null && Game.Interiors.Inside)
+            {
+                UIKit.Text(line, "First back out to the street", 15, new Color(1f, 0.8f, 0.45f), TextAnchor.MiddleLeft);
+                return;
+            }
             if (goal && (g.RouteVertical != 0 || !string.IsNullOrEmpty(g.RouteFloorLabel)))
             {
                 if (_wordFloor.New(g.RouteVertical) || !ReferenceEquals(_wordFloorOf, g.RouteFloorLabel))
                 {
                     _wordFloorOf = g.RouteFloorLabel;
-                    _wordFloor.Text = (g.RouteVertical > 0 ? "Go up: " : g.RouteVertical < 0 ? "Go down: " : "") + g.RouteFloorLabel;
+                    string way = g.RouteVertical > 0 ? "Go up" : g.RouteVertical < 0 ? "Go down" : "";
+                    _wordFloor.Text = string.IsNullOrEmpty(g.RouteFloorLabel) ? way : (way.Length > 0 ? way + ": " : "") + g.RouteFloorLabel;
                 }
                 UIKit.Text(line, _wordFloor.Text, 15, new Color(1f, 0.8f, 0.45f), TextAnchor.MiddleLeft);
                 return;

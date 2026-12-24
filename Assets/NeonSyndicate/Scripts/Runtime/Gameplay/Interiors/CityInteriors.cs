@@ -209,6 +209,7 @@ namespace NeonSyndicate
                 _current = site;
                 Vector3 entry = RoomPoint(site, _plan.Entry);
                 if (Game.Player != null) Game.Player.Teleport(entry, site.Yaw);
+                if (Game.Cam != null) Game.Cam.SnapBehindPlayer(); // you see the room, not the door behind you
                 FirstVisit(site);
             }
             catch (Exception e)
@@ -235,6 +236,7 @@ namespace NeonSyndicate
             if (Game.Hud != null) Game.Hud.FadeTo(1f, 0.25f);
             yield return new WaitForSecondsRealtime(0.3f);
             if (Game.Player != null && site != null) Game.Player.Teleport(site.Outside, site.Yaw + 180f);
+            if (Game.Cam != null) Game.Cam.SnapBehindPlayer();
             ClearRoom();
             _current = null;
             if (Game.Hud != null) Game.Hud.FadeTo(0f, 0.35f);

@@ -31,6 +31,7 @@ namespace NeonSyndicate
             Transform t = _room.transform;
             Color wall = WallColor(site.Kind, site.Seed);
             InteriorGoods.Dress(t, _plan.Pieces);
+            bool dressed = InteriorShell.Dress(t, _plan, site.Kind, site.Seed, wall);
             foreach (InteriorPiece piece in _plan.Pieces)
             {
                 if (InteriorGoods.Takes(piece)) continue;
@@ -47,15 +48,16 @@ namespace NeonSyndicate
                     if (Mathf.Abs(piece.Yaw) > 0.01f) go.transform.localRotation = Quaternion.Euler(0f, piece.Yaw, 0f);
                 }
                 go.layer = Layers.World;
+                if (dressed) InteriorShell.Hide(go, piece);
             }
             bool first = LookMats.On;
             foreach (InteriorLight l in _plan.Lights)
             {
                 Light light = new GameObject("Room light").AddComponent<Light>();
                 light.transform.SetParent(t, false);
-                light.transform.localPosition = l.Position;
+                light.transform.localPosition = dressed ? InteriorShell.LampPoint(l, _plan) : l.Position;
                 light.type = LightType.Point;
-                light.color = l.Color;
+                light.color = dressed ? InteriorShell.LampColor(l.Color) : l.Color;
                 light.range = l.Range * (LookMats.On ? 1.3f : 1f);
                 light.intensity = l.Intensity * (LookMats.On ? 1.5f : 1f); // scanned wood and stone drink more light than painted boxes
                 light.shadows = first ? LightShadows.Soft : LightShadows.None;
