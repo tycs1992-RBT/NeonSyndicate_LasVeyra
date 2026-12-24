@@ -50,7 +50,7 @@ namespace NeonSyndicate
             Spec("Dawnneedle", "landmark_dawnneedle", "Core", WarFamily.Glass, -42f, 754f, 140f, 16f, 16f, false),
             Spec("Emberbloom", "landmark_emberbloom", "Mirage Strip", WarFamily.Ember, 506f, 180f, 90f, 17f, 17f, false),
             Spec("Hollow Tusk", "landmark_hollow_tusk", "Redspire Badlands", WarFamily.Void, -1380f, 80f, 120f, 36f, 14f, true),
-            Spec("Stormcomb", "landmark_stormcomb", "Whispering Dune Sea", WarFamily.Storm, 120f, -1320f, 110f, 15f, 12f, true),
+            Spec("Stormcomb", "landmark_stormcomb", "Whispering Dune Sea", WarFamily.Storm, 120f, -1320f, 110f, 22f, 13f, true),
             Spec("Prism Gate", "landmark_prism_gate", "Glasslight Barrens", WarFamily.Glass, 1380f, 120f, 100f, 24f, 12f, true),
             Spec("Skyroot", "landmark_skyroot", "Saltbrush Steppe", WarFamily.Ember, 820f, 1350f, 100f, 13f, 13f, false),
             Spec("Rime Crown", "landmark_rime_crown", "Rimewood", WarFamily.Glass, -814f, 1446f, 130f, 36f, 36f, false)

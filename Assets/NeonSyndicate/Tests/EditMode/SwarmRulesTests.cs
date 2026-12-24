@@ -32,10 +32,10 @@ namespace NeonSyndicate.Tests
         public void FewAttackAtOnceAndMoreInHigherTiers()
         {
             Assert.AreEqual(2, SwarmRules.BitesAtOnce(1));
-            Assert.AreEqual(4, SwarmRules.BitesAtOnce(5));
+            Assert.AreEqual(5, SwarmRules.BitesAtOnce(5));
             Assert.AreEqual(2, SwarmRules.BitesAtOnce(-1));
-            Assert.AreEqual(4, SwarmRules.BitesAtOnce(12));
-            for (int t = 2; t <= HordeRules.Tiers; t++) Assert.GreaterOrEqual(SwarmRules.BitesAtOnce(t), SwarmRules.BitesAtOnce(t - 1));
+            Assert.AreEqual(5, SwarmRules.BitesAtOnce(12));
+            for (int t = 2; t <= HordeRules.Tiers; t++) { Assert.GreaterOrEqual(SwarmRules.BitesAtOnce(t), SwarmRules.BitesAtOnce(t - 1)); Assert.Less(SwarmRules.BetweenBites(t), SwarmRules.BetweenBites(t - 1)); }
         }
 
         [Test]

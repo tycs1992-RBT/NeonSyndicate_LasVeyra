@@ -113,6 +113,9 @@ Shader "NeonSyndicate/Look Conduit"
                 float fog = InitializeInputDataFog(float4(i.ws, 1.0), i.fog);
                 float3 c = 0;
                 float alpha = 1;
+                // Seen from the air: past 120 m the lit seam grows to three times its width and gets somewhat brighter,
+                // and its quick sparkle is replaced by its mean, so a thin line neither vanishes nor shimmers.
+                float farSeam = smoothstep(120.0, 320.0, dist);
 
                 if (part < 0.5)
                 {
@@ -141,6 +144,11 @@ Shader "NeonSyndicate/Look Conduit"
                     c = albedo * (amb + sun * ndl) + sun * pow(saturate(dot(N, H)), 48.0) * (0.05 + 0.45 * wet);
                     // Only the stone right beside the seam catches its light; the stones that bridge it stay dark against it.
                     c += fam * glow * _Night * 0.20 * exp(-max(abs(i.uv.x) - 0.085, 0.0) * 55.0) * (0.45 + pulse) * step(i.uv.w, 0.5);
+                    float halfFar = 0.06 * (1.0 + 2.0 * farSeam), aaFar = max(fwidth(i.uv.x), 0.002);
+                    float wideSeam = farSeam * (1.0 - smoothstep(halfFar - aaFar, halfFar + aaFar, abs(i.uv.x))) * step(i.uv.w, 0.5);
+                    float calm = lerp(pulse, 0.35, farSeam);
+                    float3 farLight = fam * (amb * 0.9 + sun * 0.6) * 0.62 + fam * _Day * (0.9 + 1.6 * calm) + fam * glow * _Night * 0.9 * (0.55 + 0.90 * calm);
+                    c = lerp(c, farLight * 1.3, wideSeam);
                 }
                 else if (part < 2.5)
                 {
@@ -149,17 +157,18 @@ Shader "NeonSyndicate/Look Conduit"
                     float under = _Depth / max(dot(Vd, N), 0.22);
                     float u = i.uv.x - dot(Vd, S) * under, v = i.uv.y - dot(Vd, T) * under;
                     float pulse = CPulse(v, i.c.a, t);
-                    float halfSeam = 0.06;
+                    float halfSeam = 0.06 * (1.0 + 2.0 * farSeam);
                     float slot = 1.0 - smoothstep(halfSeam, halfSeam + 0.005, abs(i.uv.x));
                     float inLight = 1.0 - smoothstep(halfSeam - 0.006, halfSeam, abs(u));
                     float core = saturate(1.0 - abs(u) / halfSeam);
                     core = core * core * (3.0 - 2.0 * core);
                     float streak = CNoise(float2(u * 70.0, v * 2.4 - t * 1.5)), swirl = CNoise(float2(u * 26.0 + t * 0.3, v * 7.0 - t * 2.6));
-                    float liquid = 0.5 + 0.5 * (0.6 * streak + 0.4 * swirl);
+                    float liquid = lerp(0.5 + 0.5 * (0.6 * streak + 0.4 * swirl), 0.75, farSeam);
+                    pulse = lerp(pulse, 0.35, farSeam);
                     float3 day = fam * (amb * 0.9 + sun * 0.6) * (0.30 + 0.70 * core) * liquid + fam * _Day * (0.4 + 0.6 * core) * (1.0 + 1.6 * pulse);
-                    day += sun * step(0.972, CNoise(float2(u * 95.0, v * 42.0 - t * 0.7))) * 0.3 * core;
+                    day += sun * step(0.972, CNoise(float2(u * 95.0, v * 42.0 - t * 0.7))) * 0.3 * core * (1.0 - farSeam);
                     float3 lit = fam * _Night * (0.30 + 0.70 * core) * (0.40 + 0.60 * liquid) * (0.55 + 0.90 * pulse);
-                    float3 light = day + lit * glow;
+                    float3 light = (day + lit * glow) * (1.0 + 0.3 * farSeam);
                     float3 wall = _Stone.rgb * 0.3 * (amb + sun * 0.3) + fam * (_Day * 0.25 + glow * _Night * 0.2 * (0.5 + pulse));
                     float3 stone = CStone(i.ws, i.uv.xy, 3.0, _Stone.rgb * 0.75, wet) * (amb * 0.8 + sun * ndl * 0.7);
                     stone += fam * glow * _Night * 0.35 * exp(-(abs(i.uv.x) - halfSeam) * 34.0) * (0.45 + pulse);

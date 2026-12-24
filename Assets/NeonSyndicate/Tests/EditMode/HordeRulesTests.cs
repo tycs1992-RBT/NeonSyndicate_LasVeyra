@@ -248,8 +248,8 @@ namespace NeonSyndicate.Tests
         [Test]
         public void TheEndlessBreachGrowsWithoutEnd()
         {
-            Assert.AreEqual(30, HordeRules.EndlessBodies(1));
-            Assert.AreEqual(84, HordeRules.EndlessBodies(10));
+            Assert.AreEqual(44, HordeRules.EndlessBodies(1));
+            Assert.AreEqual(116, HordeRules.EndlessBodies(10));
             Assert.Greater(HordeRules.EndlessBodies(40), HordeRules.EndlessBodies(39));
             Assert.AreEqual(1, HordeRules.EndlessTier(5));
             Assert.AreEqual(2, HordeRules.EndlessTier(6));

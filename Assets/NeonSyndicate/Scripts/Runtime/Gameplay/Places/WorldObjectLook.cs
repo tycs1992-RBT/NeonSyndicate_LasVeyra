@@ -238,6 +238,8 @@ namespace NeonSyndicate
                 if (!Shown(ref groups[i], family)) continue;
                 GameObject child = new GameObject(groups[i].Name);
                 child.transform.SetParent(root.transform, false);
+                // The light of an awake beacon turns; the child is switched off while the beacon is dead, so that costs nothing then.
+                if (k == ObjKind.DeadBeacon && groups[i].Name == "Light") child.AddComponent<WorldObjectTurn>();
                 LookPart part = groups[i].Part != null ? LookKit.Get(groups[i].Part) : null;
                 if (part != null) { Hang(child.transform, null, part, SkinOf(part, family, open)); drawn++; }
                 for (int j = 0; j < keys.Length; j++)

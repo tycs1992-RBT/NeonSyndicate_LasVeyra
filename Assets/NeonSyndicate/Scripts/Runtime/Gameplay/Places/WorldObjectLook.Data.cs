@@ -7,12 +7,12 @@ namespace NeonSyndicate
     public static partial class WorldObjectLook
     {
         /// <summary>Width, height and depth of every kind while shut, in metres.</summary>
-        private static readonly Vector3[] Sizes = { new Vector3(4.6f, 6.7f, 1f), new Vector3(1.4f, 2.6f, 1.4f), new Vector3(3.4f, 3f, 3.4f), new Vector3(4.4f, 2.4f, 1.2f), new Vector3(1.7f, 2.7f, 0.9f), new Vector3(4.4f, 2.6f, 4.4f), new Vector3(5.4f, 6.6f, 1f), new Vector3(1.9f, 7.6f, 1.9f), new Vector3(5.2f, 2.9f, 0.8f), new Vector3(3.6f, 3.9f, 3.2f), new Vector3(5.4f, 3.8f, 1f), new Vector3(5f, 2.3f, 5f), new Vector3(5.8f, 7.9f, 9.6f), new Vector3(3.2f, 2.6f, 2.8f), new Vector3(1.4f, 2.9f, 1.7f), new Vector3(2.8f, 1.8f, 1.4f), new Vector3(1.3f, 3.1f, 1.1f), new Vector3(2.9f, 2.5f, 0.8f), new Vector3(3.4f, 5f, 0.7f), new Vector3(2.8f, 3.3f, 2.8f), new Vector3(2.2f, 3.7f, 0.9f), new Vector3(1.2f, 1.35f, 1.2f), new Vector3(1.6f, 2.9f, 0.9f), new Vector3(1f, 1.3f, 1f), new Vector3(1.6f, 1.15f, 1f) };
+        private static readonly Vector3[] Sizes = { new Vector3(4.6f, 6.7f, 1f), new Vector3(1.4f, 2.6f, 1.4f), new Vector3(3.4f, 3f, 3.4f), new Vector3(4.4f, 2.4f, 1.2f), new Vector3(1.7f, 2.7f, 0.9f), new Vector3(4.4f, 4.3f, 4.4f), new Vector3(5.4f, 6.6f, 1f), new Vector3(1.9f, 6.4f, 1.9f), new Vector3(5.2f, 2.9f, 0.8f), new Vector3(3.6f, 3.9f, 3.2f), new Vector3(5.4f, 3.8f, 1f), new Vector3(5f, 2.3f, 5f), new Vector3(5.8f, 7.9f, 9.6f), new Vector3(3.2f, 2.6f, 2.8f), new Vector3(1.4f, 2.9f, 1.7f), new Vector3(2.8f, 1.8f, 1.4f), new Vector3(1.3f, 3.1f, 1.1f), new Vector3(2.9f, 2.5f, 0.8f), new Vector3(3.4f, 5f, 0.7f), new Vector3(2.8f, 3.3f, 2.8f), new Vector3(2.2f, 2.9f, 0.9f), new Vector3(1.2f, 1.35f, 1.2f), new Vector3(1.6f, 2.9f, 0.9f), new Vector3(1f, 1.3f, 1f), new Vector3(1.6f, 1.15f, 1f) };
         /// <summary>The family that opens a kind (0 Ember, 1 Storm, 2 Void, 3 Glass), or -1 when the object itself says it.</summary>
         private static readonly int[] Usual = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, -1, -1, -1, -1, -1 };
         /// <summary>Triangles of every kind, shut and open (the largest family).</summary>
-        private static readonly int[] TrisShut = { 790, 448, 1124, 1015, 587, 1476, 1382, 1076, 955, 1090, 956, 692, 920, 488, 520, 366, 363, 468, 448, 756, 1075, 920, 356, 568, 589 };
-        private static readonly int[] TrisOpen = { 839, 798, 660, 700, 447, 1476, 1382, 1076, 955, 1090, 656, 692, 700, 564, 520, 870, 363, 468, 1482, 532, 1075, 779, 356, 400, 823 };
+        private static readonly int[] TrisShut = { 790, 448, 1124, 1015, 587, 2292, 1382, 1276, 955, 1090, 956, 1832, 920, 488, 1142, 694, 363, 468, 448, 1212, 2329, 920, 356, 862, 1581 };
+        private static readonly int[] TrisOpen = { 839, 798, 660, 700, 447, 2292, 1382, 1348, 955, 1090, 656, 1832, 700, 564, 1142, 1582, 363, 468, 1482, 996, 2329, 779, 356, 783, 2103 };
         /// <summary>The named children of every kind: name, part, when it shows, family variant, mover, family motion, pose shut, pose open.</summary>
         private static readonly Grp[][] Groups =
         {
@@ -57,6 +57,7 @@ namespace NeonSyndicate
             new Grp[] // DeadBeacon
             {
                 G("Body", "obj_deadbeacon_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
+                G("Light", "obj_deadbeacon_light", 2, -1, false, true, false, 0f, 5.45f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 5.45f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
             },
             new Grp[] // ChainPosts
             {
@@ -75,6 +76,7 @@ namespace NeonSyndicate
             },
             new Grp[] // PullSlab
             {
+                G("Body", "obj_pullslab_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
                 G("Slab", "obj_pullslab_slab", 0, -1, true, false, false, 0f, -0.3f, 0f, -5f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
             },
             new Grp[] // Keystone
@@ -97,8 +99,8 @@ namespace NeonSyndicate
             new Grp[] // BridgeSeed
             {
                 G("Body", "obj_bridgeseed_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
-                G("Bud", null, 1, -1, false, false, true, 0f, 0.05f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.05f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f),
-                G("Bloom", null, 2, -1, false, true, false, 0f, 0.05f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.05f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f),
+                G("Bud", "obj_bridgeseed_bud", 1, -1, false, false, true, 0f, 0.6f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.6f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f),
+                G("Bloom", "obj_bridgeseed_bloom", 2, -1, false, true, false, 0f, 0.6f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.6f, -0.55f, 0f, 0f, 0f, 1f, 1f, 1f),
                 G("Bridge", "obj_bridgeseed_bridge", 2, -1, true, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 0.02f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
             },
             new Grp[] // Prism
@@ -121,12 +123,18 @@ namespace NeonSyndicate
             new Grp[] // LightCage
             {
                 G("Body", "obj_lightcage_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
+                G("Combs", "obj_lightcage_combs", 0, -1, false, false, false, 0f, 0.22f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.22f, 0f, 0f, 0f, 0f, 1f, 0.09f, 1f),
                 G("Bars", "obj_lightcage_bars", 1, -1, true, false, true, 0f, 0.2f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.2f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
             },
             new Grp[] // WheelLock
             {
                 G("Body", "obj_wheellock_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
                 G("Wheel", "obj_wheellock_wheel", 0, -1, true, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, -45f, 1f, 1f, 1f),
+                G("Bolts", "obj_wheellock_bolts", 0, -1, false, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1.32f, 1f, 1f),
+                G("Gems", null, 0, 0, false, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, -45f, 1f, 1f, 1f),
+                G("Gems", null, 0, 1, false, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, -45f, 1f, 1f, 1f),
+                G("Gems", null, 0, 2, false, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, -45f, 1f, 1f, 1f),
+                G("Gems", null, 0, 3, false, false, false, 0f, 1.95f, 0.1f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 1.95f, 0.1f, 0f, 0f, -45f, 1f, 1f, 1f),
             },
             new Grp[] // Node
             {
@@ -152,8 +160,8 @@ namespace NeonSyndicate
             new Grp[] // EchoChest
             {
                 G("Body", "obj_echochest_body", 0, -1, false, false, false, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
-                G("Lid", "obj_echochest_lid", 0, -1, true, false, false, 0f, 0.66f, -0.44f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.66f, -0.44f, -68f, 0f, 0f, 1f, 1f, 1f),
-                G("Echo", null, 2, -1, false, true, false, 0f, 0.5f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.5f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
+                G("Lid", "obj_echochest_lid", 0, -1, true, false, false, 0f, 0.66f, -0.44f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.66f, -0.44f, -105f, 0f, 0f, 1f, 1f, 1f),
+                G("Echo", "obj_echochest_echo", 2, -1, false, true, false, 0f, 0.4f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 0f, 0.4f, 0f, 0f, 0f, 0f, 1f, 1f, 1f),
             },
         };
         /// <summary>The key crystals of every kind: group, shape, family (-1 the object's own), lit when open, place, turn, size.</summary>
@@ -188,10 +196,7 @@ namespace NeonSyndicate
             },
             new Key[] // DeadLift
             {
-                K(1, 2, -1, true, -1.88f, 1.33f, -1.88f, 0f, 0f, 0f, 0.9f, 0.9f, 0.9f),
-                K(1, 2, -1, true, -1.88f, 1.33f, 1.88f, 0f, 0f, 0f, 0.9f, 0.9f, 0.9f),
-                K(1, 2, -1, true, 1.88f, 1.33f, -1.88f, 0f, 0f, 0f, 0.9f, 0.9f, 0.9f),
-                K(1, 2, -1, true, 1.88f, 1.33f, 1.88f, 0f, 0f, 0f, 0.9f, 0.9f, 0.9f),
+                K(1, 1, -1, true, 0f, 3.47f, 0f, -180f, 0f, 0f, 1f, 1f, 1f),
             },
             new Key[] // DeadGate
             {
@@ -199,7 +204,7 @@ namespace NeonSyndicate
             },
             new Key[] // DeadBeacon
             {
-                K(0, 0, -1, true, 0f, 5.78f, 0f, 0f, 0f, 0f, 0.95f, 0.95f, 0.95f),
+                K(0, 0, -1, true, 0f, 4.7f, 0f, 0f, 0f, 0f, 1.3f, 1.3f, 1.3f),
             },
             new Key[] // ChainPosts
             {
@@ -219,9 +224,7 @@ namespace NeonSyndicate
             },
             new Key[] // PullSlab
             {
-                K(0, 0, -1, true, 0f, -0.55f, 0f, -180f, 0f, 0f, 1.55f, 1.55f, 1.55f),
-                K(0, 2, -1, true, 1.4f, -0.55f, 0.9f, -160f, -40f, 0f, 0.9f, 0.9f, 0.9f),
-                K(0, 2, -1, true, -1.3f, -0.55f, -1.1f, -200f, -10f, 0f, 0.8f, 0.8f, 0.8f),
+                K(1, 0, -1, true, 0f, -0.55f, 0f, -180f, 0f, 0f, 1.3f, 1.3f, 1.3f),
             },
             new Key[] // Keystone
             {
@@ -238,14 +241,10 @@ namespace NeonSyndicate
             },
             new Key[] // AnchorRing
             {
-                K(0, 1, -1, true, 0f, 1.34f, 0.75f, 0f, 0f, 0f, 0.75f, 0.75f, 0.75f),
-                K(0, 2, -1, true, 0.3f, 1.34f, 1.2f, -25f, 140f, 0f, 0.4f, 0.4f, 0.4f),
+                K(0, 2, -1, true, 0f, 1.19f, 1.36f, 90f, 0f, 0f, 0.4f, 0.4f, 0.4f),
             },
             new Key[] // BridgeSeed
             {
-                K(1, 1, -1, true, 0f, 0f, 0f, 0f, 0f, 0f, 1.15f, 1.15f, 1.15f),
-                K(1, 2, -1, true, 0.12f, 0f, 0.15f, -14f, -200f, 0f, 0.6f, 0.6f, 0.6f),
-                K(2, 0, -1, true, 0f, 0f, 0f, 0f, 0f, 0f, 1.5f, 1.5f, 1.5f),
             },
             new Key[] // Prism
             {
@@ -262,12 +261,26 @@ namespace NeonSyndicate
             },
             new Key[] // LightCage
             {
-                K(0, 2, -1, true, 0f, 2.86f, 0f, 0f, 0f, 0f, 0.45f, 0.45f, 0.45f),
+                K(0, 2, -1, true, 0f, 0.12f, 1.36f, 38f, 0f, 0f, 0.5f, 0.5f, 0.5f),
             },
             new Key[] // WheelLock
             {
-                K(1, 1, -1, true, 0f, 0.98f, 0.02f, 0f, 0f, 0f, 0.75f, 0.75f, 0.75f),
-                K(1, 2, -1, true, 0f, 0f, 0.16f, 72f, 0f, 0f, 0.5f, 0.5f, 0.5f),
+                K(3, 0, -1, true, 0f, 0.5f, 0.1f, 90f, 0f, 0f, 0.46f, 0.46f, 0.46f),
+                K(3, 2, 1, true, 0f, -0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(3, 2, 2, true, 0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(3, 2, 3, true, -0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(4, 2, 0, true, 0f, 0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(4, 0, -1, true, 0f, -0.5f, 0.1f, 90f, 0f, 0f, 0.46f, 0.46f, 0.46f),
+                K(4, 2, 2, true, 0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(4, 2, 3, true, -0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(5, 2, 0, true, 0f, 0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(5, 2, 1, true, 0f, -0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(5, 0, -1, true, 0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.46f, 0.46f, 0.46f),
+                K(5, 2, 3, true, -0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(6, 2, 0, true, 0f, 0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(6, 2, 1, true, 0f, -0.5f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(6, 2, 2, true, 0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.3f, 0.3f, 0.3f),
+                K(6, 0, -1, true, -0.5f, 0f, 0.1f, 90f, 0f, 0f, 0.46f, 0.46f, 0.46f),
             },
             new Key[] // Node
             {
@@ -281,9 +294,6 @@ namespace NeonSyndicate
             },
             new Key[] // Breakable
             {
-                K(0, 2, -1, true, 0f, 0.98f, 0f, 0f, 0f, 0f, 0.36f, 0.36f, 0.36f),
-                K(2, 2, -1, true, 0f, 0.98f, 0f, 0f, 0f, 0f, 0.3f, 0.3f, 0.3f),
-                K(4, 2, -1, true, 0f, 1.12f, 0f, 0f, 0f, 0f, 0.36f, 0.36f, 0.36f),
                 K(6, 2, -1, true, 0.193f, 0.3f, 0.105f, -30f, -118.648f, 0f, 0.5f, 0.5f, 0.5f),
                 K(6, 2, -1, true, -0.111f, 0.3f, 0.19f, -42f, -210.321f, 0f, 0.62f, 0.62f, 0.62f),
                 K(6, 2, -1, true, -0.187f, 0.3f, -0.117f, -54f, -301.994f, 0f, 0.5f, 0.5f, 0.5f),
@@ -291,8 +301,7 @@ namespace NeonSyndicate
             },
             new Key[] // EchoChest
             {
-                K(0, 2, -1, true, 0f, 0.5f, 0.48f, 58f, 0f, 0f, 0.36f, 0.36f, 0.36f),
-                K(2, 1, -1, true, 0f, 0f, 0f, 0f, 0f, 0f, 0.55f, 0.55f, 0.55f),
+                K(0, 2, -1, true, 0f, 0.4f, 0.46f, 90f, 0f, 0f, 0.34f, 0.34f, 0.34f),
             },
         };
         /// <summary>Boxes that block the way while shut: centre and size, six numbers each.</summary>
@@ -332,26 +341,26 @@ namespace NeonSyndicate
             new float[] { 0f, 1.05f, 0f, 2.2f, 2.1f, 2f, 3, 1f, 0f, 0.07f, 0f, 3.4f, 0.14f, 3.4f, 0, 1f, 1.3f, 0.725f, 1.3f, 0.5f, 1.25f, 0.5f, 2, 0.1f, -1.3f, 0.725f, -1.3f, 0.5f, 1.25f, 0.5f, 2, 0.1f }, // IcePlug
             new float[] { 0f, 1.2f, 0f, 3.9f, 2f, 0.9f, 1, 1f, 0f, 0.1f, 0f, 4.2f, 0.2f, 1.1f, 0, 1f, -2.05f, 0.525f, 0f, 0.4f, 0.65f, 0.4f, 2, 0.1f, 2.05f, 0.525f, 0f, 0.4f, 0.65f, 0.4f, 2, 0.1f }, // ThornHedge
             new float[] { 0f, 1f, 0f, 1.6f, 2f, 0.84f, 0, 1f, 0f, 2.3f, -0.01f, 1.72f, 0.6f, 0.82f, 0, 0.05f, 0f, 1.25f, 0.43f, 1f, 1f, 0.14f, 2, 1f }, // WaxSeal
-            new float[] { 0f, 0.2f, 0f, 4f, 0.3f, 4f, 0, 1f, 1.88f, 1.325f, 1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, -1.88f, 1.325f, 1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, 1.88f, 1.325f, -1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, -1.88f, 1.325f, -1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f }, // DeadLift
+            new float[] { 0f, 0.2f, 0f, 4f, 0.3f, 4f, 0, 1f, 1.8f, 1.775f, 1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, -1.8f, 1.775f, 1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, 1.8f, 1.775f, -1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, -1.8f, 1.775f, -1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f }, // DeadLift
             new float[] { -2.085f, 2.1f, 0f, 0.73f, 4.2f, 0.84f, 0, 1f, 2.085f, 2.1f, 0f, 0.73f, 4.2f, 0.84f, 0, 1f, 0f, 4.475f, 0f, 5.4f, 0.55f, 1f, 0, 1f, 0f, 1.85f, 0f, 3.2f, 3.7f, 0.1f, 1, 1f, 0f, 5.975f, 0f, 0.5f, 1.15f, 0.5f, 2, 0.2f }, // DeadGate
-            new float[] { 0f, 0.375f, 0f, 1.5f, 0.75f, 1.5f, 0, 1f, 0f, 3.225f, 0f, 0.24f, 4.95f, 0.24f, 1, 1f, 0f, 4.56f, 0f, 1.6f, 0.12f, 0.1f, 1, 1f, 0f, 6.55f, 0f, 0.8f, 1.7f, 0.8f, 2, 0.25f }, // DeadBeacon
+            new float[] { 0f, 0.425f, 0f, 1.5f, 0.85f, 1.5f, 0, 1f, 0f, 2.775f, 0f, 0.68f, 3.85f, 0.68f, 0, 0.55f, 0f, 5.45f, 0f, 1f, 1.5f, 1f, 2, 0.25f }, // DeadBeacon
             new float[] { -2.2f, 0.725f, 0f, 0.44f, 1.45f, 0.44f, 0, 1f, 0f, 0.95f, 0f, 0.44f, 1.9f, 0.44f, 0, 1f, 2.2f, 0.725f, 0f, 0.44f, 1.45f, 0.44f, 0, 1f, 0f, 2.4f, 0f, 0.2f, 1f, 0.2f, 2, 0.3f, 2.2f, 1.95f, 0f, 0.2f, 1f, 0.2f, 2, 0.3f }, // ChainPosts
             new float[] { 0f, 0.225f, 0f, 3f, 0.45f, 3f, 0, 1f, 0f, 0.335f, 0f, 2.1f, 0.27f, 2.1f, 2, 1f, 0f, 2.5f, 0f, 3.2f, 0.16f, 0.16f, 1, 1f, 0f, 1.475f, 0f, 0.18f, 2.05f, 0.18f, 1, 1f, 0f, 3.275f, 0f, 0.5f, 1.15f, 0.5f, 2, 0.2f }, // DeadPump
             new float[] { -2.35f, 2.1f, 0f, 0.7f, 4.2f, 0.96f, 0, 1f, 2.35f, 1.3f, 0f, 0.7f, 2.6f, 0.96f, 0, 1f, 0f, 1.6f, 0f, 4f, 3.2f, 0.68f, 0, 1f, 0.1f, 1.7f, 0.45f, 0.7f, 2.4f, 0.3f, 2, 1f, -2.35f, 4.575f, 0f, 0.4f, 0.75f, 0.4f, 2, 1f }, // CrackedWall
-            new float[] { 0f, -0.3f, 0f, 5f, 0.6f, 5f, 0, 1f, 0f, -1.35f, 0f, 0.9f, 1.5f, 0.9f, 2, 0.45f, 2.34f, 0.16f, 2.34f, 0.4f, 0.32f, 0.4f, 1, 1f, -2.34f, 0.16f, -2.34f, 0.4f, 0.32f, 0.4f, 1, 1f, 2.34f, 0.16f, -2.34f, 0.4f, 0.32f, 0.4f, 1, 1f }, // PullSlab
+            new float[] { 0f, -0.3f, 0f, 5f, 0.6f, 5f, 0, 1f, 0f, -1.25f, 0f, 0.9f, 1.3f, 0.9f, 2, 0.45f, -1.3f, -1.375f, 0f, 0.6f, 0.45f, 5.4f, 0, 1f, 1.3f, -1.375f, 0f, 0.6f, 0.45f, 5.4f, 0, 1f, 0f, -0.17f, 2.66f, 0.8f, 0.86f, 0.2f, 2, 1f }, // PullSlab
             new float[] { -2.425f, 2.5f, 0f, 0.85f, 5f, 1.1f, 0, 1f, 2.425f, 2.5f, 0f, 0.85f, 5f, 1.1f, 0, 1f, 0f, 6.95f, 0f, 4.8f, 1.5f, 0.92f, 0, 1f, 0f, 6.525f, 0f, 0.6f, 0.85f, 0.6f, 2, 1f }, // Keystone
             new float[] { 0f, 1f, 0f, 2.6f, 2f, 2.2f, 0, 1f, 0.325f, 2.225f, 0.3f, 0.45f, 0.65f, 0.4f, 2, 1f, 0.75f, 1.25f, 1.2f, 0.5f, 0.5f, 0.6f, 2, 1f }, // HollowBoulder
-            new float[] { 0f, 0.68f, 0.7f, 0.92f, 1.36f, 1.4f, 0, 1f, 0f, 1f, 0.1f, 1.24f, 2f, 0.2f, 0, 1f, 0f, 0f, 1.12f, 1.32f, 1.32f, 0.12f, 1, 1f, 0f, 1.73f, 0.75f, 0.4f, 0.74f, 0.4f, 2, 0.6f }, // AnchorRing
-            new float[] { 0f, -0.3f, -0.65f, 2.7f, 0.6f, 1.3f, 0, 1f, 0f, 0.6f, -0.55f, 0.6f, 1.2f, 0.6f, 2, 0.2f, 1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f, -1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f }, // BridgeSeed
+            new float[] { 0f, 0.68f, 0.7f, 0.92f, 1.36f, 1.4f, 0, 1f, 0f, 1f, 0.1f, 1.24f, 2f, 0.2f, 0, 1f, 0f, 0f, 1.12f, 1.44f, 1.44f, 0.2f, 1, 1f, 0f, 1.19f, 1.4f, 0.4f, 0.34f, 0.2f, 2, 1f }, // AnchorRing
+            new float[] { 0f, -0.3f, -0.65f, 2.7f, 0.6f, 1.3f, 0, 1f, 0f, 0.875f, -0.55f, 0.8f, 1.75f, 0.8f, 2, 0.2f, 1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f, -1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f }, // BridgeSeed
             new float[] { 0f, 0.12f, 0f, 1f, 0.24f, 1f, 0, 1f, 0f, 0.77f, 0f, 0.52f, 1.06f, 0.52f, 0, 1f, 0f, 2f, 0f, 0.72f, 1f, 0.6f, 2, 1f, -0.59f, 1.95f, 0f, 0.1f, 1.1f, 0.1f, 1, 1f, 0.59f, 1.95f, 0f, 0.1f, 1.1f, 0.1f, 1, 1f }, // Prism
             new float[] { -0.9f, 0.45f, 0f, 0.4f, 0.9f, 0.6f, 0, 1f, 0.9f, 0.45f, 0f, 0.4f, 0.9f, 0.6f, 0, 1f, 0f, 1.65f, -0.02f, 3f, 1.4f, 0.36f, 0, 0.55f, 0f, 1.65f, 0.23f, 1f, 0.9f, 0.14f, 1, 1f }, // BeamLock
             new float[] { 0f, 0.2f, 0.25f, 3.3f, 0.4f, 0.5f, 0, 1f, 0f, 2.425f, 0.07f, 2.56f, 4.05f, 0.14f, 0, 0.5f, 0f, 2.35f, 0.17f, 2.1f, 3.7f, 0.06f, 2, 0.5f }, // MirrorStair
-            new float[] { 0f, 1.25f, 0f, 2.2f, 2.5f, 2.2f, 2, 0.42f, 0f, 0.11f, 0f, 2.6f, 0.22f, 2.6f, 0, 1f, 0f, 2.9f, 0f, 0.5f, 0.8f, 0.5f, 1, 0.3f }, // LightCage
-            new float[] { 0f, 0.15f, 0f, 1.4f, 0.3f, 0.9f, 0, 1f, 0f, 0.65f, -0.18f, 0.6f, 0.7f, 0.24f, 0, 1f, 0f, 1.95f, 0.1f, 1.48f, 1.48f, 0.32f, 0, 1f, 0f, 3.3f, 0f, 0.5f, 0.8f, 0.4f, 2, 0.2f, 0f, 1.95f, 0.38f, 0.4f, 0.4f, 0.24f, 2, 1f }, // WheelLock
+            new float[] { 0f, 1.25f, 0f, 2.2f, 2.5f, 2.2f, 2, 0.9f, 0f, 0.11f, 0f, 2.6f, 0.22f, 2.6f, 0, 1f, 0f, 2.89f, 0f, 1.4f, 0.78f, 1.4f, 2, 0.1f }, // LightCage
+            new float[] { 0f, 0.15f, 0f, 1.4f, 0.3f, 0.9f, 0, 1f, 0f, 1.95f, 0.1f, 1.6f, 1.6f, 0.3f, 0, 1f, 0f, 1.95f, 0.4f, 0.5f, 0.5f, 0.3f, 2, 1f, -0.98f, 1.73f, 0f, 0.26f, 1.66f, 0.26f, 0, 1f, 0.98f, 1.73f, 0f, 0.26f, 1.66f, 0.26f, 0, 1f }, // WheelLock
             new float[] { 0f, 0.16f, 0f, 1f, 0.32f, 1f, 0, 1f, 0f, 0.81f, 0f, 0.6f, 1.02f, 0.6f, 2, 0.15f, -0.26f, 0.565f, 0f, 0.32f, 0.57f, 0.4f, 2, 0.15f, 0.26f, 0.54f, 0f, 0.32f, 0.52f, 0.4f, 2, 0.15f }, // Node
             new float[] { 0f, 0.2f, 0f, 1.6f, 0.4f, 0.9f, 0, 1f, 0f, 1.625f, 0f, 0.96f, 2.45f, 0.34f, 0, 0.6f, 0f, 1.275f, 0.19f, 0.52f, 1.15f, 0.04f, 2, 1f }, // Stele
             new float[] { 0f, 0.475f, 0f, 0.72f, 0.95f, 0.72f, 0, 0.6f, 0f, 1.125f, 0f, 0.2f, 0.35f, 0.2f, 2, 0.2f }, // Breakable
-            new float[] { 0f, 0.38f, 0f, 1.4f, 0.56f, 0.88f, 0, 1f, 0f, 0.83f, 0f, 1.4f, 0.34f, 0.88f, 0, 0.7f, 0f, 0.38f, 0f, 0.12f, 0.58f, 0.92f, 1, 1f }, // EchoChest
+            new float[] { 0f, 0.38f, 0f, 1.4f, 0.56f, 0.88f, 0, 1f, 0f, 0.83f, 0f, 1.4f, 0.34f, 0.88f, 0, 0.7f, -0.45f, 0.38f, 0f, 0.14f, 0.58f, 0.92f, 1, 1f }, // EchoChest
         };
         /// <summary>Boxes that block the way while open: centre and size, six numbers each.</summary>
         private static readonly float[][] SolidOpen =
@@ -390,26 +399,26 @@ namespace NeonSyndicate
             new float[] { 0f, 0.07f, 0f, 3.4f, 0.14f, 3.4f, 0, 1f, 1.3f, 0.725f, 1.3f, 0.5f, 1.25f, 0.5f, 2, 0.1f, -1.3f, 0.725f, -1.3f, 0.5f, 1.25f, 0.5f, 2, 0.1f }, // IcePlug
             new float[] { 0f, 0.1f, 0f, 4.2f, 0.2f, 1.1f, 0, 1f, -2.05f, 0.525f, 0f, 0.4f, 0.65f, 0.4f, 2, 0.1f, 2.05f, 0.525f, 0f, 0.4f, 0.65f, 0.4f, 2, 0.1f, 0f, 0.375f, 0f, 3.8f, 0.35f, 0.4f, 1, 1f }, // ThornHedge
             new float[] { 0f, 1f, 0f, 1.6f, 2f, 0.84f, 0, 1f, 0f, 2.3f, -0.01f, 1.72f, 0.6f, 0.82f, 0, 0.05f, 0f, 0.65f, 0.38f, 0.6f, 0.3f, 0.16f, 2, 1f }, // WaxSeal
-            new float[] { 0f, 0.675f, 0f, 4f, 0.35f, 4f, 0, 1f, 1.88f, 1.325f, 1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, -1.88f, 1.325f, 1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, 1.88f, 1.325f, -1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f, -1.88f, 1.325f, -1.88f, 0.2f, 1.95f, 0.2f, 2, 0.3f }, // DeadLift
+            new float[] { 0f, 0.675f, 0f, 4f, 0.35f, 4f, 0, 1f, 1.8f, 1.775f, 1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, -1.8f, 1.775f, 1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, 1.8f, 1.775f, -1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f, -1.8f, 1.775f, -1.8f, 0.32f, 2.85f, 0.32f, 0, 0.7f }, // DeadLift
             new float[] { -2.085f, 2.1f, 0f, 0.73f, 4.2f, 0.84f, 0, 1f, 2.085f, 2.1f, 0f, 0.73f, 4.2f, 0.84f, 0, 1f, 0f, 4.475f, 0f, 5.4f, 0.55f, 1f, 0, 1f, 0f, 4.75f, 0f, 3.2f, 3.7f, 0.1f, 1, 1f, 0f, 5.975f, 0f, 0.5f, 1.15f, 0.5f, 2, 0.2f }, // DeadGate
-            new float[] { 0f, 0.375f, 0f, 1.5f, 0.75f, 1.5f, 0, 1f, 0f, 3.225f, 0f, 0.24f, 4.95f, 0.24f, 1, 1f, 0f, 4.56f, 0f, 1.6f, 0.12f, 0.1f, 1, 1f, 0f, 6.55f, 0f, 0.8f, 1.7f, 0.8f, 2, 0.25f }, // DeadBeacon
+            new float[] { 0f, 0.425f, 0f, 1.5f, 0.85f, 1.5f, 0, 1f, 0f, 2.775f, 0f, 0.68f, 3.85f, 0.68f, 0, 0.55f, 0f, 5.45f, 0f, 1f, 1.5f, 1f, 2, 0.25f, 0f, 5.46f, 0f, 6.4f, 0.2f, 0.14f, 2, 1f }, // DeadBeacon
             new float[] { -2.2f, 0.725f, 0f, 0.44f, 1.45f, 0.44f, 0, 1f, 0f, 0.95f, 0f, 0.44f, 1.9f, 0.44f, 0, 1f, 2.2f, 0.725f, 0f, 0.44f, 1.45f, 0.44f, 0, 1f, 0f, 2.4f, 0f, 0.2f, 1f, 0.2f, 2, 0.3f, 2.2f, 1.95f, 0f, 0.2f, 1f, 0.2f, 2, 0.3f }, // ChainPosts
             new float[] { 0f, 0.225f, 0f, 3f, 0.45f, 3f, 0, 1f, 0f, 2.5f, 0f, 3.2f, 0.16f, 0.16f, 1, 1f, 0f, 1.475f, 0f, 0.18f, 2.05f, 0.18f, 1, 1f, 0f, 3.275f, 0f, 0.5f, 1.15f, 0.5f, 2, 0.2f }, // DeadPump
             new float[] { -2.35f, 2.1f, 0f, 0.7f, 4.2f, 0.96f, 0, 1f, 2.35f, 1.3f, 0f, 0.7f, 2.6f, 0.96f, 0, 1f, 0f, 0.15f, -1.6f, 3.6f, 0.3f, 2f, 0, 1f, -2.35f, 4.575f, 0f, 0.4f, 0.75f, 0.4f, 2, 1f }, // CrackedWall
-            new float[] { 0f, -0.3f, 0f, 5f, 0.6f, 5f, 0, 1f, 0f, -1.35f, 0f, 0.9f, 1.5f, 0.9f, 2, 0.45f, 2.34f, 0.16f, 2.34f, 0.4f, 0.32f, 0.4f, 1, 1f, -2.34f, 0.16f, -2.34f, 0.4f, 0.32f, 0.4f, 1, 1f, 2.34f, 0.16f, -2.34f, 0.4f, 0.32f, 0.4f, 1, 1f }, // PullSlab
+            new float[] { 0f, -0.3f, 0f, 5f, 0.6f, 5f, 0, 1f, 0f, -1.25f, 0f, 0.9f, 1.3f, 0.9f, 2, 0.45f, -1.3f, -1.375f, 0f, 0.6f, 0.45f, 5.4f, 0, 1f, 1.3f, -1.375f, 0f, 0.6f, 0.45f, 5.4f, 0, 1f, 0f, -0.17f, 2.66f, 0.8f, 0.86f, 0.2f, 2, 1f }, // PullSlab
             new float[] { -2.425f, 0.6f, 0f, 0.85f, 1.2f, 1.1f, 0, 1f, 2.425f, 0.6f, 0f, 0.85f, 1.2f, 1.1f, 0, 1f, 0f, 0.7f, 3.2f, 3.2f, 1.4f, 3.2f, 0, 1f, 0f, 1.75f, 0f, 3.2f, 3.5f, 3.2f, 0, 1f, 0f, 2.8f, -3.2f, 3.2f, 5.6f, 3.2f, 0, 1f }, // Keystone
             new float[] { 1.433f, 0.25f, 0.443f, 0.9f, 0.5f, 0.8f, 0, 1f, -1.106f, 0.25f, 1.013f, 0.9f, 0.5f, 0.8f, 0, 1f, -0.316f, 0.25f, -1.466f, 0.9f, 0.5f, 0.8f, 0, 1f }, // HollowBoulder
-            new float[] { 0f, 0.68f, 0.7f, 0.92f, 1.36f, 1.4f, 0, 1f, 0f, 1f, 0.1f, 1.24f, 2f, 0.2f, 0, 1f, 0f, 0f, 1.12f, 1.32f, 1.32f, 0.12f, 1, 1f, 0f, 1.73f, 0.75f, 0.4f, 0.74f, 0.4f, 2, 0.6f }, // AnchorRing
-            new float[] { 0f, -0.3f, -0.65f, 2.7f, 0.6f, 1.3f, 0, 1f, 0f, -0.07f, 6f, 2.4f, 0.14f, 12f, 2, 1f, 0f, 0.775f, -0.55f, 1f, 1.55f, 1f, 2, 0.15f, 1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f, -1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f }, // BridgeSeed
+            new float[] { 0f, 0.68f, 0.7f, 0.92f, 1.36f, 1.4f, 0, 1f, 0f, 1f, 0.1f, 1.24f, 2f, 0.2f, 0, 1f, 0f, 0f, 1.12f, 1.44f, 1.44f, 0.2f, 1, 1f, 0f, 1.19f, 1.4f, 0.4f, 0.34f, 0.2f, 2, 1f }, // AnchorRing
+            new float[] { 0f, -0.3f, -0.65f, 2.7f, 0.6f, 1.3f, 0, 1f, 0f, -0.07f, 6f, 2.4f, 0.14f, 12f, 2, 1f, 0f, 0.775f, -0.55f, 1.8f, 0.45f, 1.5f, 2, 0.6f, 1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f, -1.15f, 0.55f, -0.475f, 0.4f, 1.1f, 0.55f, 0, 1f }, // BridgeSeed
             new float[] { 0f, 0.12f, 0f, 1f, 0.24f, 1f, 0, 1f, 0f, 0.77f, 0f, 0.52f, 1.06f, 0.52f, 0, 1f, 0f, 2f, 0f, 0.72f, 1f, 0.6f, 2, 1f, -0.59f, 1.95f, 0f, 0.1f, 1.1f, 0.1f, 1, 1f, 0.59f, 1.95f, 0f, 0.1f, 1.1f, 0.1f, 1, 1f }, // Prism
             new float[] { -0.9f, 0.45f, 0f, 0.4f, 0.9f, 0.6f, 0, 1f, 0.9f, 0.45f, 0f, 0.4f, 0.9f, 0.6f, 0, 1f, 0f, 1.65f, -0.02f, 3f, 1.4f, 0.36f, 0, 0.55f, 0f, 1.65f, 0.25f, 0.84f, 0.8f, 0.18f, 2, 1f }, // BeamLock
             new float[] { 0f, 0.2f, 0.25f, 3.3f, 0.4f, 0.5f, 0, 1f, 0f, 2.425f, 0.07f, 2.56f, 4.05f, 0.14f, 0, 0.5f, 0f, 2.35f, 0.17f, 2.1f, 3.7f, 0.06f, 2, 0.5f, 4.1f, 2.4f, 0.75f, 5f, 4.4f, 1.5f, 2, 1f, 9.1f, 6.8f, 0.75f, 5f, 4.4f, 1.5f, 2, 1f }, // MirrorStair
-            new float[] { 0f, 0.11f, 0f, 2.6f, 0.22f, 2.6f, 0, 1f, 0f, 2.9f, 0f, 0.5f, 0.8f, 0.5f, 1, 0.3f }, // LightCage
-            new float[] { 0f, 0.15f, 0f, 1.4f, 0.3f, 0.9f, 0, 1f, 0f, 0.65f, -0.18f, 0.6f, 0.7f, 0.24f, 0, 1f, 0f, 1.95f, 0.1f, 1.48f, 1.48f, 0.32f, 0, 1f, 0f, 3.3f, 0f, 0.5f, 0.8f, 0.4f, 2, 0.2f, 0f, 1.95f, 0.38f, 0.4f, 0.4f, 0.24f, 2, 1f }, // WheelLock
+            new float[] { 0f, 0.11f, 0f, 2.6f, 0.22f, 2.6f, 0, 1f, 0f, 0.36f, 0f, 2.36f, 0.28f, 2.36f, 2, 1f }, // LightCage
+            new float[] { 0f, 0.15f, 0f, 1.4f, 0.3f, 0.9f, 0, 1f, 0f, 1.95f, 0.1f, 1.6f, 1.6f, 0.3f, 0, 1f, 0f, 1.95f, 0.4f, 0.5f, 0.5f, 0.3f, 2, 1f, -0.98f, 1.73f, 0f, 0.26f, 1.66f, 0.26f, 0, 1f, 0.98f, 1.73f, 0f, 0.26f, 1.66f, 0.26f, 0, 1f }, // WheelLock
             new float[] { 0f, 0.16f, 0f, 1f, 0.32f, 1f, 0, 1f }, // Node
             new float[] { 0f, 0.2f, 0f, 1.6f, 0.4f, 0.9f, 0, 1f, 0f, 1.625f, 0f, 0.96f, 2.45f, 0.34f, 0, 0.6f, 0f, 1.275f, 0.19f, 0.52f, 1.15f, 0.04f, 2, 1f }, // Stele
             new float[] { 0f, 0.075f, 0f, 1f, 0.15f, 1f, 0, 1f }, // Breakable
-            new float[] { 0f, 0.38f, 0f, 1.4f, 0.56f, 0.88f, 0, 1f, 0f, 1.08f, -0.52f, 1.4f, 0.84f, 0.16f, 0, 1f, 0f, 0.38f, 0f, 0.12f, 0.58f, 0.92f, 1, 1f, 0f, 0.85f, 0f, 0.3f, 0.5f, 0.3f, 2, 0.2f }, // EchoChest
+            new float[] { 0f, 0.38f, 0f, 1.4f, 0.56f, 0.88f, 0, 1f, 0f, 1f, -0.63f, 1.4f, 1f, 0.38f, 0, 1f, -0.45f, 0.38f, 0f, 0.14f, 0.58f, 0.92f, 1, 1f, 0f, 1.05f, 0f, 1.5f, 1.1f, 0.12f, 2, 1f }, // EchoChest
         };
     }
 }

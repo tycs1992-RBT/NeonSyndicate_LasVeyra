@@ -14,7 +14,7 @@ namespace NeonSyndicate
     {
         private const float DoorTime = 1.2f, NearRange = 250f;
         private const int Doors = 5;
-        private static readonly Color Violet = new Color(0.56f, 0.22f, 1f), Calm = new Color(0.86f, 0.78f, 1f), Pale = new Color(0.80f, 0.76f, 1f), SandLight = new Color(0.60f, 0.47f, 0.33f);
+        private static readonly Color Violet = new Color(0.56f, 0.22f, 1f), Vein = new Color(0.40f, 0.10f, 0.92f), Calm = new Color(0.62f, 0.50f, 1f), Pale = new Color(0.80f, 0.76f, 1f), SandLight = new Color(0.60f, 0.47f, 0.33f);
 
         private readonly List<Object> _owned = new List<Object>();
         private readonly List<MeshRenderer> _veined = new List<MeshRenderer>();
@@ -146,8 +146,8 @@ namespace NeonSyndicate
             if (_basaltIn == null) _basaltIn = Mats.Solid(C(0.11f, 0.105f, 0.13f), 0.4f);
             if (_pale == null) _pale = Mats.Solid(C(0.60f, 0.56f, 0.52f), 0.2f);
             if (_sand == null) _sand = Mats.Solid(C(0.62f, 0.49f, 0.32f), 0.05f);
-            _veinHot = Lit("Tide vein", Violet, 1.5f);
-            _veinCalm = Lit("Tide vein calm", Calm, 1.1f);
+            _veinHot = Lit("Tide vein", Vein, 0.85f);
+            _veinCalm = Lit("Tide vein calm", Calm, 0.8f);
             // The grown crystal of the Void: cut stone with depth, not a lamp. In here it keeps its light by night too.
             Material grown = LookKit.On ? LookMats.FamilyCrystal("void") : null;
             _crystal = Kit(grown != null ? Own(new Material(grown) { name = "Tide crystal" }) : _veinHot);

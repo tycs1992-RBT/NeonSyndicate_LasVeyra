@@ -15,7 +15,7 @@ namespace NeonSyndicate
     {
         private const string ShaderFile = "Look/Shaders/LookConduit", ShaderName = "NeonSyndicate/Look Conduit";
         /// <summary>A square is drawn while its nearest edge is closer than this, and until it is this far away again.</summary>
-        public const float DrawNear = 230f, DrawFar = 250f;
+        public const float DrawNear = 380f, DrawFar = 410f;
 
         private static GameObject _root;
         private static Material _material;

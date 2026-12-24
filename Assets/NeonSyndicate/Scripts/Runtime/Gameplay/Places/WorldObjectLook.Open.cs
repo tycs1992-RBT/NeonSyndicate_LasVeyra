@@ -273,4 +273,13 @@ namespace NeonSyndicate
             Step(1f);
         }
     }
+
+    /// <summary>
+    /// Turns the forks of light of an awake beacon slowly about the upright (one turn in 15 seconds). It sits on a child that is
+    /// only active while the beacon is awake, so a dead beacon runs nothing.
+    /// </summary>
+    public sealed class WorldObjectTurn : MonoBehaviour
+    {
+        private void Update() { transform.localRotation = Quaternion.Euler(0f, (Time.time * 24f) % 360f, 0f); }
+    }
 }

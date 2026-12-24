@@ -3,6 +3,16 @@ namespace NeonSyndicate
 {
     public sealed partial class UnderheartBuilder
     {
+        /// <summary>The bulges (0) and teeth (1) of a cave in the rock and crystal of its own region; null keeps the city's cut stone and glass.</summary>
+        private Material CaveSurface(UhCell cell, int part)
+        {
+            if (!StoneOn) return null;
+            UhStoneStyle s = UnderheartStonePlan.StyleOf(cell.Region, cell.Theme);
+            if (part == 0) return UnderheartStone.Shell(s, 0);
+            string family = UnderheartStone.Crystal(s);
+            return family == "void" ? UnderheartStone.Grown(family) : Mats.UhCrystal(family == "storm" ? 1 : 0);
+        }
+
         private void GothicCavern04OB(UhCell cell)
         {
             if(Game.Layout==null || !Game.Layout.Gothic04OB || !(cell.Kind==UhCellKind.Cavern || cell.Id=="service.tunnel2"))return;
@@ -31,7 +41,7 @@ namespace NeonSyndicate
             for(int i=0;i<2;i++)
             {
                 if(meshes[i].VertexCount==0)continue;
-                Get(GothicRealmMaterials04OB.For(roles[i]),2f).Append(meshes[i]);
+                Get(CaveSurface(cell,i)??GothicRealmMaterials04OB.For(roles[i]),2f).Append(meshes[i]);
                 Mesh mesh=meshes[i].ToMesh("04O-B natural cavern / "+cell.Id+" / "+roles[i]);OwnedMeshes.Add(mesh);
                 GameObject collision=new GameObject("04O-B exact cavern solid");collision.transform.SetParent(ColliderRoot,false);collision.layer=Layers.World;collision.isStatic=true;
                 collision.AddComponent<MeshCollider>().sharedMesh=mesh;ColliderCount++;

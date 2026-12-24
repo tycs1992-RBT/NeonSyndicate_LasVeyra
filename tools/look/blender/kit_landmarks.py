@@ -13,7 +13,7 @@ import kitlib
 from kitlib import fbm
 
 # name: height in metres, half size of the rock foot along x and along y (mirror of LandmarkRules.Specs)
-SPEC = {'dawnneedle': (140., 16., 16.), 'emberbloom': (90., 17., 17.), 'hollow_tusk': (120., 36., 14.), 'stormcomb': (110., 15., 12.),
+SPEC = {'dawnneedle': (140., 16., 16.), 'emberbloom': (90., 17., 17.), 'hollow_tusk': (120., 36., 14.), 'stormcomb': (110., 22., 13.),
         'prism_gate': (100., 24., 12.), 'skyroot': (100., 13., 13.), 'rime_crown': (130., 36., 36.)}
 SINK = 3.0      # the rock goes this far under the ground, so uneven ground never shows its lower rim
 EDGE = 0.55     # width of the bright bevel on a facet, metres
@@ -207,17 +207,18 @@ def dawnneedle(b):
     b.cluster(0, 0, 14, 14, 8, 7, 16, lean=.75)
 
 def emberbloom(b):
-    """Mirage Strip, Ember, 90 m: an open flower of seven curved petals round a low heart"""
+    """Mirage Strip, Ember, 90 m: an open flower of seven curved plates round a low dark heart, a broken arch at its foot"""
     g = b.g; b.foot(17, 17, 8, 7); b.boulders(17, 17, 6); b.fallen(17, 17, 7)
     for i in range(7):
         a = i * 2 * math.pi / 7 + .2; k = (1., .86, .93, .80, .97, .84, .90)[i]; d = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-d[1], d[0], 0])
         u = np.linspace(0, 1, 6); r = 5.5 + 37 * np.sin(u * 1.85) * k ** .5; z = 3 + 85 * k * u ** 1.55
-        P = d * r[:, None] + np.array([0, 0, 1.]) * z[:, None]; w = 2.6 + 7.6 * np.sin(math.pi * u ** .75); w[-1] = 2.2
+        P = d * r[:, None] + np.array([0, 0, 1.]) * z[:, None]; w = 3.2 + 9.6 * np.sin(math.pi * u ** .75); w[-1] = 2.4
         b.grown(P, w, 6, wide=1., thin=.52, a0=.0, a1=.9, hint=t, sats=1, over=.22, broken=.3)
     for i in range(5):   # the heart: stout crystals in the bowl
         a = i * 1.257 + .9; h = (30, 22, 26, 18, 24)[i]; d = unit([math.cos(a) * .35, math.sin(a) * .35, 1.]); p = np.array([math.cos(a) * 3.5, math.sin(a) * 3.5, 3.])
-        b.prism(p, p + d * h * .72, h * .15, h * .13, 6, rot=a, a0=.2, a1=1., tip='broken' if i == 3 else 'point')
+        b.prism(p, p + d * h * .72, h * .17, h * .14, 6, rot=a, a0=0., a1=.30, tip='broken' if i == 3 else 'point')   # dark: the heart of the flower
     b.cluster(0, 0, 15, 15, 7, 6, 13, lean=.9)
+    arch_ruin(b, 13.5, -14.5, -.5)
 
 def hollow_tusk(b):
     """Redspire Badlands, Void, 120 m: two horns bent to each other, rubble hanging in the gap"""
@@ -235,21 +236,70 @@ def hollow_tusk(b):
         elif b.lod == 0 or i % 2: b.lump(p, [r, r * .8, r * g.uniform(.8, 1.4)], 'crystal' if i % 2 else 'rock', .78)
     b.cluster(-24, 0, 12, 11, 5, 6, 15, lean=.8); b.cluster(24, 0, 12, 11, 5, 6, 15, lean=.8, start=1.)
 
+def block(b, c, half, yaw=0., tilt=0., slot='rock', a=1.):
+    """a dressed stone: a box turned about the up axis and tipped along its own length"""
+    c = np.asarray(c, float); cy, sy = math.cos(yaw), math.sin(yaw); ct, st = math.cos(tilt), math.sin(tilt)
+    X = np.array([cy, sy, 0.]); Y = np.array([-sy, cy, 0.]); Z = np.array([0, 0, 1.]); X2 = X * ct + Z * st; Z2 = Z * ct - X * st
+    ax = (X2 * half[0], Y * half[1], Z2 * half[2]); rnd = b.g.random()
+    for i in range(3):
+        j, k = (i + 1) % 3, (i + 2) % 3
+        for sg in (-1, 1):
+            o = c + sg * ax[i]; b.facet([o - ax[j] - ax[k], o + ax[j] - ax[k], o + ax[j] + ax[k], o - ax[j] + ax[k]], a, rnd, c, slot, bevel=False)
+
+def arch_ruin(b, cx, cy, yaw, span=3.2, h=7., w=1.5, upto=118., slot='rock', low=.5):
+    """a broken arch of dressed stone, as tall as a small house: the thing beside a landmark whose size the eye knows.
+    One pier stands whole and carries the arch stones past the crown, the other is a stump."""
+    X = np.array([math.cos(yaw), math.sin(yaw), 0.]); c0 = np.array([cx, cy, 0.])
+    block(b, c0 - X * span + [0, 0, h / 2 - .5], (w / 2, w / 2, h / 2 + .5), yaw, slot=slot)
+    block(b, c0 + X * span + [0, 0, h * low / 2 - .5], (w / 2, w / 2, h * low / 2 + .5), yaw + .12, slot=slot)
+    if b.lod > 0: return
+    block(b, c0 - X * span + [0, 0, h + .2], (w * .62, w * .62, .2), yaw, slot=slot)
+    for t in np.arange(9., upto, 18.):
+        q = math.radians(t); p = c0 + X * (-span * math.cos(q)) + [0, 0, h + .4 + span * math.sin(q)]
+        block(b, p, (span * .165, w * .42, w * .30), yaw, math.pi / 2 - q, slot=slot)
+    for i in range(3):
+        p = c0 + X * (span * (.2 + .5 * i)) + [math.sin(i * 2.1) * 1.4, math.cos(i * 1.7) * 1.6, .35]
+        block(b, p, (.75, .5, .42), yaw + i * 1.1, .2 * i, slot=slot)
+
+def grow(b, p0, p1, r0, r1=None, keep=1, **k):
+    """B.prism, but a piece left out of the far level still uses up its random numbers, so near and far stay one shape"""
+    if b.lod > keep:
+        b.g.random(); b.g.uniform(0, 6.3)
+        if k.get('tip') == 'broken': b.g.uniform(.5, 1.1)
+        return
+    b.prism(p0, p1, r0, r1, keep=keep, **k)
+
 def stormcomb(b):
-    """Whispering Dune Sea, Storm, 110 m: a leaning fan of thin spines"""
-    g = b.g; b.foot(15, 12, 8, 6); b.boulders(15, 12, 6); b.fallen(15, 12, 7)
-    lean = math.radians(15); n = 9; tips = []
-    for i in range(n):
-        f = i / (n - 1.) * 2 - 1; th = lean + math.radians(41) * f; L = (.62, .80, .93, 1.0, .88, .97, .78, .86, .58)[i] * 107
-        d = unit([math.sin(th), .10 * math.sin(i * 2.3), math.cos(th)]); p = np.array([math.sin(th) * 5.5, 0, 2.]); r0 = 3.6 if abs(f) < .6 else 3.0
-        k2 = unit(d + np.array([.06 * (-1) ** i, 0, 0]))
-        b.grown([p - d * 3, p + d * L * .30, p + d * L * .30 + k2 * L * .26, p + d * L * .56 + k2 * L * .22, p + d * L], [r0 * 1.15, r0 * .84, r0 * .58, r0 * .40, r0 * .26], 6, a0=.0, a1=.95, sats=0, over=.16, broken=.6); tips.append(p + d * L); mids = locals().get('mids', []); mids.append(p + d * L * .62)
-        side = unit(np.cross(d, (0, 1, 0)))
-        for k in range(4):   # whorls of small crystals up the spine
-            q = p + d * L * (.20 + .14 * k); o = unit(d * .75 + side * (1 if k % 2 else -1) * .8 + np.array([0, .5 * (-1) ** (k // 2), 0])); h = L * (.125 - .014 * k)
-            b.prism(q, q + o * h * .7, h * .16, h * .12, 5, rot=k, a0=.3, a1=1., keep=1 if k == 0 and i % 2 == 0 else 0)
-    b.arc(tips[2], mids[3], 2.6, 1.1, 0); b.arc(tips[4], tips[5], 2.4, 1.2, 1); b.arc(tips[7], mids[6], 2.6, 1.1, 2)
-    b.cluster(0, 0, 12, 10, 7, 6, 13, lean=.7)
+    """Whispering Dune Sea, Storm, 110 m: a comb of seven thick storm crystals in a row on dark rock, the tallest in the
+    middle, one leaning far out, two broken with their tops lying at the foot; thin spikes fork off the upper thirds and
+    three arcs jump between the tips. A broken arch, rocks and small shards at the foot give the eye its scale."""
+    # x at the foot, lean along the comb, length, root radius, tip
+    rows = [(-18., -.16, 56, 6.5, 'point'), (-11.5, -.06, 82, 8.0, 'point'), (-5., .02, 60, 8.6, 'broken'), (1.5, -.02, 102, 10.5, 'point'),
+            (8., .07, 90, 9.0, 'point'), (14., .15, 46, 7.6, 'broken'), (19., .40, 72, 6.6, 'point')]
+    tips = []
+    for i, (x, lean, L, r0, tip) in enumerate(rows):
+        d = unit([math.sin(lean), (.05, -.06, .08, 0., -.05, .07, -.03)[i], math.cos(lean)]); p = np.array([x, (-1.5, 1.2, -.8, 0, 1.0, -1.2, .6)[i], 1.])
+        k = .44 + .09 * math.sin(i * 1.7); m = p + d * L * k; r1 = r0 * .80; r2 = r0 * .62; top = p + d * L; side = unit(np.cross(d, (0, 1, 0)))
+        # a stout lower crystal with a shoulder, and a thinner clear one grown out of it
+        grow(b, p - d * 4, m, r0, r1, sides=6, wide=1.12, thin=.80, rot=i * .5, a0=0., a1=k * .8, tl=.9)
+        if tip == 'broken': grow(b, m - d * 3 + side * r0 * .12, top, r2 * 1.15, r2 * 1.05, sides=6, wide=1.12, thin=.80, rot=i * .5 + .2, a0=k * .7, a1=.80, tip='broken')
+        else: grow(b, m - d * 3 + side * r0 * .12, top - d * r2 * .55 * 2.4, r2 * 1.15, r2 * .55, sides=6, wide=1.12, thin=.80, rot=i * .5 + .2, a0=k * .7, a1=1., tl=2.4)
+        tips.append(top)
+        # a smaller crystal fused to the flank
+        o = side * (1 if i % 2 else -1) * r0 * .85 + np.array([0, (-1) ** i * r0 * .45, 0]); h = L * (.30 + .06 * (i % 3))
+        grow(b, p + o - d * 3, p + o + unit(d + o / r0 * .10) * h, r0 * .46, r0 * .36, sides=5, rot=i, a0=0., a1=.7, tip='broken' if i % 3 == 1 else 'point', tl=2., keep=1 if i % 2 == 0 else 0)
+        # thin spikes fork off the upper part (the Storm language)
+        for j in range(2):
+            if tip == 'broken' and j == 1: continue
+            q = p + d * L * (.56 + .16 * j); e = unit(d * .8 + side * (1 if (i + j) % 2 else -1) * .62 + np.array([0, .28 * (-1) ** j, 0])); h = L * (.20 - .05 * j)
+            grow(b, q, q + e * h, r0 * .30, r0 * .20, sides=5, rot=j, a0=.55, a1=1., tl=3., keep=1 if j == 0 and i in (1, 3, 4) else 0) if (j == 0 and i in (0, 1, 3, 4, 6)) else None
+    # the broken tops lie at the foot
+    grow(b, [-12., -17., 4.2], [10., -21., 3.6], 4.6, 3.8, sides=6, wide=1.12, thin=.80, rot=.4, a0=.5, a1=.9, tl=2.2, hint=(0, 0, 1))
+    grow(b, [22., -13., 3.6], [35., -20., 3.2], 4.0, 3.5, sides=6, wide=1.12, thin=.80, rot=1.1, a0=.5, a1=.85, tip='broken', hint=(0, 0, 1))
+    b.arc(tips[1], tips[3], 2.4, .75, 0); b.arc(tips[3], tips[4], 2.2, .75, 1); b.arc(tips[4], tips[6], 2.6, .75, 2)
+    arch_ruin(b, -27., -21., .35)
+    b.g = np.random.default_rng(4711 + b.lod)
+    b.foot(22, 13, 9, 7); b.boulders(22, 13, 10, 1.0, 2.5); b.fallen(23, 15, 10, 2.5, 7.); b.cluster(0, 0, 20, 11, 9, 5, 11, lean=.7)
 
 def prism_gate(b):
     """Glasslight Barrens, Glass, 100 m: a ring standing on its edge, grown from straight crystals"""

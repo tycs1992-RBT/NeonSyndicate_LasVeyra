@@ -18,6 +18,7 @@ namespace NeonSyndicate
 
         private static readonly Dictionary<int, Fill> Fills = new Dictionary<int, Fill>(64);
         private static readonly Dictionary<int, float> SpentUntil = new Dictionary<int, float>(64);
+        private static int _swarmBlows;
         private static readonly List<int> Old = new List<int>(32);
         private static float _heroNext, _cleanAt;
 
@@ -31,6 +32,7 @@ namespace NeonSyndicate
             Working.Clear();
             _heroNext = 0f;
             _cleanAt = 0f;
+            _swarmBlows = 0;
             Blow = 0f;
         }
 
@@ -127,7 +129,8 @@ namespace NeonSyndicate
             bool dead = c.IsDead;
             Blow = damage;
             BattleHooks.RaiseHit(c, form, hit, dead);
-            Gauntlets.Practise(form, MarkRules.Practice(hit));
+            // Every third blow on a swarmer counts as practice: a breach has hundreds of them and would teach a form in one go.
+            if (!Creature.InSwarm(c) || ++_swarmBlows % 3 == 0) Gauntlets.Practise(form, MarkRules.Practice(hit));
             if (dead) return false;
             if (setsOff && ResonanceSystem.StateOf(c) != ResonanceState.None && MaySetOff(c))
             {

@@ -47,7 +47,37 @@ namespace NeonSyndicate
         private static readonly Vector3[] _beamPts = new Vector3[BeamPoints];
 
         private static void ResetBeams() { _beams.Clear(); }
-        private static void ResetZones() { _zones.Clear(); }
+        private static void ResetZones()
+        {
+            _zones.Clear();
+            _fieldLine = null;
+            for (int i = 0; i < _fieldLight.Length; i++) _fieldLight[i] = null;
+        }
+
+        private static readonly Material[] _fieldLight = new Material[4];
+        private static Material _fieldLine;
+
+        /// <summary>The light under a field: cut rays in the deep colour of its family, laid over the ground (added light turned cream on pale sand).</summary>
+        private static Material FieldLight(WarFamily f)
+        {
+            int i = (int)f & 3;
+            if (_fieldLight[i] == null)
+            {
+                Color c = PowerFlareRules.Deepen(Tint(f));
+                _fieldLight[i] = PowerFx.Laid(LightMat("Battle field light " + f, new Color(c.r * 1.3f, c.g * 1.3f, c.b * 1.3f, 0.66f), Tex.PowerFlare(f)));
+            }
+            return _fieldLight[i];
+        }
+
+        /// <summary>The rim of a field, laid over the ground for the same reason. Its colour comes from the line itself.</summary>
+        private static Material FieldLine
+        {
+            get
+            {
+                if (_fieldLine == null) _fieldLine = PowerFx.Laid(LightMat("Battle field rim", new Color(1.35f, 1.35f, 1.35f, 1f), null));
+                return _fieldLine;
+            }
+        }
 
         /// <summary>
         /// A beam of a family: a burning lance, forked lightning, a black bar with a violet rim that pulls light in, or a
@@ -111,7 +141,46 @@ namespace NeonSyndicate
         /// <summary>A cluster of crystals over a disc one unit wide and one unit tall, the way each family grows.</summary>
         private static Mesh FieldMesh(WarFamily f)
         {
-            return Kept("field " + f, () =>
+            return Kept("field " + f, () => GrownField(f) ?? PlainField(f));
+        }
+
+        /// <summary>A field is far wider than tall and its mesh is stretched to that: this makes every crystal slim enough to end up in its natural shape.</summary>
+        private const float FieldSlim = 0.42f;
+        /// <summary>The first grown crystal of the kit for each family.</summary>
+        private static readonly int[] FieldFirst = { 8, 4, 1, 6 };
+
+        /// <summary>The field from the kit's grown crystals of the family, one mesh; null when a part is missing.</summary>
+        private static Mesh GrownField(WarFamily f)
+        {
+            if (!LookMats.On) return null;
+            int kinds = f == WarFamily.Void ? 3 : 2, count = f == WarFamily.Void ? 12 : f == WarFamily.Storm ? 24 : 20;
+            List<CombineInstance> pieces = new List<CombineInstance>();
+            for (int k = 0; k < count; k++)
+            {
+                LookPart part = LookKit.Get("solo_" + (FieldFirst[(int)f & 3] + k % kinds));
+                if (part == null || part.Levels.Length == 0) return null;
+                int level = Mathf.Min(1, part.Levels.Length - 1), slot = System.Array.IndexOf(part.Slots[level], "crystal");
+                if (slot < 0) return null;
+                float share = (k + 0.5f) / count, r = Mathf.Sqrt(share) * 0.88f, a = k * 2.39996f;
+                float tall = Mathf.Lerp(1f, 0.42f, share) * (0.78f + 0.22f * ((k * 5) % 4) / 3f);
+                float lean = f == WarFamily.Void ? -14f * r : f == WarFamily.Glass ? 34f * r : 24f * r;
+                Quaternion q = Quaternion.Euler(0f, 90f - a * Mathf.Rad2Deg, 0f) * Quaternion.Euler(lean, 0f, 0f) * Quaternion.Euler(0f, k * 77f, 0f);
+                Vector3 foot = new Vector3(Mathf.Cos(a) * r, -0.05f, Mathf.Sin(a) * r);
+                CombineInstance one = new CombineInstance { mesh = part.Levels[level], subMeshIndex = slot };
+                one.transform = Matrix4x4.Translate(foot) * Matrix4x4.Scale(new Vector3(FieldSlim, 1f, FieldSlim)) * Matrix4x4.Rotate(q) * Matrix4x4.Scale(Vector3.one * (tall / Mathf.Max(0.05f, part.Bounds.max.y)));
+                pieces.Add(one);
+            }
+            return LookJoin.Pieces("field " + f, pieces);
+        }
+
+        private static Material FieldCrystal(WarFamily f)
+        {
+            string style = f == WarFamily.Ember ? "ember" : f == WarFamily.Storm ? "storm" : f == WarFamily.Void ? "void" : "glass";
+            return LookMats.On && LookKit.Get("solo_" + FieldFirst[(int)f & 3]) != null ? LookMats.FightSurface("solo_" + FieldFirst[(int)f & 3], "crystal", style) : null;
+        }
+
+        private static Mesh PlainField(WarFamily f)
+        {
             {
                 List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
                 List<int> t = new List<int>();
@@ -139,7 +208,7 @@ namespace NeonSyndicate
                     }
                 }
                 return Bake(p, n, t);
-            });
+            }
         }
 
         // ------------------------------------------------------------------ one pooled beam
@@ -337,7 +406,7 @@ namespace NeonSyndicate
                 _rim.useWorldSpace = false;
                 _rim.loop = true;
                 _rim.alignment = LineAlignment.TransformZ;
-                _rim.sharedMaterial = LineMat;
+                _rim.sharedMaterial = FieldLine;
                 _rim.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _rim.receiveShadows = false;
                 go.SetActive(false);
@@ -357,13 +426,14 @@ namespace NeonSyndicate
                 Vector3 ground = Ground(at, out normal);
                 Root.SetPositionAndRotation(ground, Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0f, Random.value * 360f, 0f));
                 _fieldMesh.sharedMesh = FieldMesh(f);
-                _field.sharedMaterial = f == WarFamily.Ember ? Lit(f) : Stone(f);
-                _veins.sharedMaterial = Glow(f);
+                _field.sharedMaterial = FieldCrystal(f) ?? (f == WarFamily.Ember ? Lit(f) : Stone(f));
+                _veins.sharedMaterial = FieldLight(f);
                 _veins.transform.localPosition = Vector3.up * (f == WarFamily.Void ? 0.10f : 0.06f);
                 _veins.transform.localScale = Vector3.one * (radius * (f == WarFamily.Void ? 1.5f : 2.2f));
                 _rim.positionCount = PulseShape(f).Length;
                 _rim.SetPositions(Scaled(f, radius));
-                Color c = Tint(f);
+                Color c = PowerFlareRules.Deepen(Tint(f));
+                c.a = 0.9f;
                 _rim.startColor = _rim.endColor = c;
                 Root.gameObject.SetActive(true);
                 Shards(f, ground + Vector3.up * 0.2f, Vector3.up, 4.5f, 0.8f, 0.09f, 0.7f, 8);

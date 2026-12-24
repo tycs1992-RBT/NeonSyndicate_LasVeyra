@@ -3,7 +3,8 @@ Old worked stone and dark brass carry a crystal; the crystal says the family tha
 Ember spikes, Storm rods, Void blocks, Glass panes. This script is the one source of truth: it writes the parts
 (obj_*.bytes, read by LookKit), the table the game assembles them from (WorldObjectLook.Data.cs) and the proof pictures.
 
-blender -b --factory-startup -t 4 -P kit_objects.py -- <kit folder> <cs folder or -> <picture folder or -> [+parts] [+cs] [+day] [+night] [+out] [+open] [Kind ...]
+blender -b --factory-startup -t 4 -P kit_objects.py -- <kit folder> <cs folder or -> <picture folder or -> [+parts] [+cs] [+day] [+night] [+out] [+open] [+nine] [+sheet9x] [Kind ...]
+(+nine writes only the parts of the nine kinds of kit_objects2.py; +sheet9<name> draws their contact sheet <name>.jpg)
 
 Space while modelling: x right, y to the FRONT (the game's +z), z up, metres. An object stands on z = 0 with its front to +y.
 Slots: stone, rock, gild (dark brass), crystal (the family that opens it), ice (pale glass crystal that is not the key)."""
@@ -308,21 +309,6 @@ def WaxSeal(o):
     o.sol((-.8, -.42, 0), (.8, .42, 2.1)); o.far((-.8, -.42, 0), (.8, .42, 2.0), 'stone'); o.far((-.86, -.42, 2.0), (.86, .4, 2.6), 'stone', taper=.05)
     o.far((-.5, .36, .75), (.5, .5, 1.75), 'crystal', 'shut'); o.far((-.3, .3, .5), (.3, .46, .8), 'crystal', 'open')
 
-def DeadLift(o):
-    o.fam = S; o.size = (4.4, 2.6, 4.4); o.g('Body')
-    for sx in (-1, 1):
-        for sy in (-1, 1): o.bx((sx * 1.75, sy * 1.75, 0), (sx * 2.25, sy * 2.25, .22), b=.05)
-    o.la((0, 0, 0), [(.5, 0), (.5, .12), (.34, .16), (.34, .26), (.001, .26)], 8, 'gild')
-    o.g('Lift', mover=True, pivot=(0, 0, .05), open=dict(p=(0, 0, .5)), ground=False)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            o.bx((sx * .01, sy * .01, .05), (sx * 2.0, sy * 2.0, .35), b=.04)
-            o.tu([(sx * 1.88, sy * 1.88, .35), (sx * 1.88, sy * 1.88, 1.25)], .07, 5); o.la((sx * 1.88, sy * 1.88, 1.2), [(.07, 0), (.16, .06), (.16, .14), (.09, .2), (.001, .2)], 6, 'gild')
-            o.key('one', (sx * 1.88, sy * 1.88, 1.38), .9)
-    for a in range(4): o.bx((-2.04, 1.96, .1), (2.04, 2.06, .3), 'gild', b=.02, R=rot('z', a * 90), about=(0, 0, .2))
-    o.sol((-2, -2, 0), (2, 2, .35), 'shut'); o.sol((-2, -2, .5), (2, 2, .85), 'open'); o.far((-2, -2, .05), (2, 2, .35), 'stone', 'shut'); o.far((-2, -2, .5), (2, 2, .85), 'stone', 'open')
-    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)): o.far((sx * 1.88 - .1, sy * 1.88 - .1, .35), (sx * 1.88 + .1, sy * 1.88 + .1, 2.3), 'crystal', taper=.3)
-
 def DeadGate(o):
     o.fam = S; o.size = (5.4, 6.6, 1.0); o.g('Body')
     for sx in (-1, 1):
@@ -336,20 +322,6 @@ def DeadGate(o):
     for sx in (-1, 1): o.sf((sx * 1.72, -.42, 0), (sx * 2.45, .42, 4.2))
     o.sf((-2.7, -.5, 4.2), (2.7, .5, 4.75)); o.sol((-1.66, -.07, 0), (1.66, .07, 3.7), 'shut'); o.far((-1.6, -.05, 0), (1.6, .05, 3.7), 'gild', 'shut'); o.far((-1.6, -.05, 2.9), (1.6, .05, 6.6), 'gild', 'open')
     o.far((-.25, -.25, 5.4), (.25, .25, 6.55), 'crystal', taper=.2)
-
-def DeadBeacon(o):
-    o.fam = S; o.size = (1.9, 7.6, 1.9); o.g('Body')
-    o.la((0, 0, 0), [(.9, 0), (.9, .28), (.62, .34), (.62, .7), (.3, .82), (.001, .82)], 8, sq=.4, turn=PI / 8)
-    o.tu([(0, 0, .8), (0, 0, 3.2), (0, 0, 5.7)], (.15, .11, .08), 6)
-    o.bx((-.8, -.05, 4.5), (.8, .05, 4.62), 'gild', b=.02)
-    for sx in (-1, 1): o.tu([(sx * .74, 0, 4.5), (sx * .74, 0, 4.1)], .03, 4); o.la((sx * .74, 0, 3.9), [(.001, 0), (.1, .06), (.1, .2), (.001, .22)], 5, 'gild')
-    o.la((0, 0, 5.6), [(.1, 0), (.34, .1), (.36, .18), (.001, .18)], 8, 'gild')
-    for i in range(4):
-        a = i * PI / 2 + PI / 4; c, q = math.cos(a), math.sin(a); o.tu([(c * .32, q * .32, 5.75), (c * .44, q * .44, 6.3), (c * .3, q * .3, 6.85), (0, 0, 7.15)], .03, 4)
-    o.la((0, 0, 7.1), [(.07, 0), (.11, .08), (.03, .2), (.08, .28), (.001, .42)], 6, 'gild')
-    o.key('cluster', (0, 0, 5.78), .95)
-    o.sol((-.62, -.62, 0), (.62, .62, .8)); o.sol((-.15, -.15, .8), (.15, .15, 5.7)); o.far((-.75, -.75, 0), (.75, .75, .75), 'stone'); o.far((-.12, -.12, .75), (.12, .12, 5.7), 'gild')
-    o.far((-.8, -.05, 4.5), (.8, .05, 4.62), 'gild'); o.far((-.4, -.4, 5.7), (.4, .4, 7.4), 'crystal', taper=.25)
 
 def ChainPosts(o):
     o.fam = S; o.size = (5.2, 2.9, .8); o.g('Body')
@@ -396,18 +368,6 @@ def CrackedWall(o):
     for sx, h in ((-1, 4.2), (1, 2.6)): o.sf((sx * 2.0, -.48, 0), (sx * 2.7, .48, h))
     o.sf((-2, -.34, 0), (2, .34, 3.2), 'stone', 'shut'); o.far((-.25, .3, .5), (.45, .6, 2.9), 'crystal', 'shut'); o.far((-1.8, -2.6, 0), (1.8, -.6, .3), 'stone', 'open'); o.far((-2.55, -.2, 4.2), (-2.15, .2, 4.95), 'crystal')
 
-def PullSlab(o):
-    o.fam = V_; o.size = (5.0, 2.3, 5.0); o.stage = 'pit'
-    o.g('Slab', mover=True, shut=dict(p=(0, 0, -.3), r=('x', 5)), ground=False)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            o.bx((sx * .01, sy * .01, -.6), (sx * 2.5, sy * 2.5, 0), b=.05)
-            o.bx((sx * 2.12, sy * 2.12, -.66), (sx * 2.56, sy * 2.56, .32), 'gild', b=.04)
-    o.to((0, 2.56, -.3), .22, .045, 'gild', 'y', 8, 4)
-    o.key('cluster', (0, 0, -.55), 1.55, ('x', 180)); o.key('one', (1.4, .9, -.55), .9, ('xz', 160, 40)); o.key('one', (-1.3, -1.1, -.55), .8, ('xz', 200, 10))
-    o.sf((-2.5, -2.5, -.6), (2.5, 2.5, 0)); o.far((-.45, -.45, -2.1), (.45, .45, -.6), 'crystal', taper=.45)
-    for sx, sy in ((1, 1), (-1, -1), (1, -1)): o.far((sx * 2.34 - .2, sy * 2.34 - .2, 0), (sx * 2.34 + .2, sy * 2.34 + .2, .32), 'gild')
-
 def Keystone(o):
     o.fam = V_; o.size = (5.8, 7.9, 9.6); o.g('Body')
     for sx in (-1, 1): o.bx((sx * 2.0, -.55, 0), (sx * 2.85, .55, 1.2), b=.07)
@@ -441,33 +401,6 @@ def HollowBoulder(o):
     o.key('one', (math.cos(.3) * 1.45, math.sin(.3) * 1.45 + .1, .3), .5, ('xz', 35, 100)); o.key('one', (-1.3, .9, .25), .42, ('xz', 30, 230))
     o.sf((-1.3, -1.1, 0), (1.3, 1.1, 2.0), 'rock', 'shut'); o.far((.1, .1, 1.9), (.55, .5, 2.55), 'crystal', 'shut'); o.far((.5, .9, 1.0), (1.0, 1.5, 1.5), 'crystal', 'shut')
     for i in range(3): a = i * 2.1 + .3; o.far((math.cos(a) * 1.5 - .45, math.sin(a) * 1.5 - .4, 0), (math.cos(a) * 1.5 + .45, math.sin(a) * 1.5 + .4, .5), 'rock', 'open')
-
-def AnchorRing(o):
-    o.fam = V_; o.size = (1.4, 2.9, 1.7); o.stage = 'wall'; o.g('Body')
-    o.bx((-.62, 0, 0), (.62, .2, 2.0), b=.05); o.bx((-.34, .2, .1), (.34, .6, .6)); o.bx((-.4, .2, .6), (.4, 1.0, 1.02)); o.bx((-.46, .2, 1.02), (.46, 1.4, 1.36), b=.05)
-    o.tu([(0, 1.12, 1.05), (0, 1.12, .78)], .06, 5); o.to((0, 1.12, .72), .1, .035, 'gild', 'x', 8, 4)
-    o.key('spray', (0, .75, 1.34), .75); o.key('one', (.3, 1.2, 1.34), .4, ('xz', 25, -140))
-    o.g('Ring', mover=True, pivot=(0, 1.12, .66), open=dict(r=('x', -62)), ground=False); o.to((0, 1.12, .0), .62, .075, 'gild', 'y', 14, 5)
-    o.sf((-.46, 0, 0), (.46, 1.4, 1.36)); o.far((-.62, 0, 0), (.62, .2, 2.0), 'stone'); o.far((-.66, 1.06, -.66), (.66, 1.18, .66), 'gild'); o.far((-.2, .55, 1.36), (.2, .95, 2.1), 'crystal', taper=.6)
-
-def BridgeSeed(o):
-    o.fam = G_; o.size = (2.8, 1.8, 1.4); o.stage = 'edge'; o.g('Body')
-    o.bx((-1.35, -1.3, -.6), (1.35, 0, 0), b=.06)
-    for sx in (-1, 1): o.bx((sx * .95, -.75, 0), (sx * 1.35, -.2, .85), b=.05); o.la((sx * 1.15, -.47, .85), [(.2, 0), (.26, .05), (.26, .13), (.001, .26)], 6, 'gild')
-    for i in range(3): a = i * 2 * PI / 3 + PI / 2; c, q = math.cos(a), math.sin(a); o.tu([(c * .5, -.55 + q * .4, 0), (c * .6, -.55 + q * .5, .45), (c * .3, -.55 + q * .26, .95)], (.06, .05, .025), 4)
-    o.g('Bud', 'shut', pivot=(0, -.55, .05)); o.key('spray', (0, -.55, .05), 1.15); o.key('one', (.12, -.4, .05), .6, ('xz', 14, 200))
-    o.g('Bloom', 'open', pivot=(0, -.55, .05)); o.key('cluster', (0, -.55, .05), 1.5)
-    o.g('Bridge', 'open', mover=True, shut=dict(s=(1, .02, 1)), ground=False)
-    for i in range(12):
-        y0 = i * 1.0; w = 1.2 - .08 * ((i * 5) % 3); sk = .12 * ((i % 2) * 2 - 1)
-        o.ex([(-w, -.14), (w, -.14), (w + .05, 0), (-w - .05, 0)], y0 + .02, y0 + .98, 'crystal'); V = o.cur.pieces[-1][0]; V[:, 1] += V[:, 0] * sk; o.cur.pieces[-1] = (V,) + o.cur.pieces[-1][1:3] + (np.full(len(V), .86),)
-    for i in range(6):
-        y = 1.0 + i * 2.0
-        for sx in (-1, 1): o.pr((sx * 1.18, y, -.1), (sx * (1.5 + .1 * (i % 2)), y + .25, .75 + .2 * ((i * 3) % 2)), .34, 6, PAN, flat=.3, wide=(0, 1, 0))
-    for sx in (-1, 0, 1): o.pr((sx * .7, .1, -.12), (sx * .7, 11.9, -.12), .13, 4, ((0, .3), (.5, 1.), (1, .3)), cap=True)
-    o.sf((-1.35, -1.3, -.6), (1.35, 0, 0)); o.sol((-1.2, 0, -.14), (1.2, 12, 0), 'open'); o.far((-1.2, 0, -.14), (1.2, 12, 0), 'crystal', 'open')
-    for sx in (-1, 1): o.sol((sx * .95, -.75, 0), (sx * 1.35, -.2, .85))
-    o.far((-.3, -.85, 0), (.3, -.25, 1.2), 'crystal', 'shut', .2); o.far((-.5, -1.05, 0), (.5, -.05, 1.55), 'crystal', 'open', .15); o.far((.95, -.75, 0), (1.35, -.2, 1.1), 'stone'); o.far((-1.35, -.75, 0), (-.95, -.2, 1.1), 'stone')
 
 def Prism(o):
     o.fam = G_; o.size = (1.3, 3.1, 1.1); o.g('Body')
@@ -512,30 +445,6 @@ def MirrorStair(o):
     o.sf((-1.65, 0, 0), (1.65, .5, .4)); o.sol((-1.28, 0, .4), (1.28, .26, 4.4)); o.far((-1.28, 0, .4), (1.28, .14, 4.45), 'stone', taper=.5); o.far((-1.05, .14, .5), (1.05, .2, 4.2), 'crystal', taper=.5)
     for i in range(2): x = 1.6 + i * 5.; o.far((x, 0, i * 4.4 + .2), (x + 5., 1.5, i * 4.4 + 4.6), 'crystal', 'open')
 
-def LightCage(o):
-    o.fam = G_; o.size = (2.8, 3.3, 2.8); o.g('Body')
-    o.la((0, 0, 0), [(1.4, 0), (1.4, .16), (1.25, .22), (.001, .22)], 8, sq=.3, turn=PI / 8)
-    for i in range(8): a = i * PI / 4; o.la((math.cos(a) * 1.12, math.sin(a) * 1.12, .2), [(.14, 0), (.16, .05), (.08, .1), (.001, .1)], 5, 'gild')
-    for i in range(4): a = i * PI / 2 + PI / 4; c, q = math.cos(a), math.sin(a); o.tu([(c * 1.2, q * 1.2, .2), (c * 1.0, q * 1.0, 1.6), (c * .45, q * .45, 2.5)], .035, 4)
-    o.to((0, 0, 2.5), .46, .05, 'gild', 'z', 8, 4); o.la((0, 0, 2.5), [(.2, 0), (.26, .08), (.1, .2), (.14, .3), (.001, .42)], 6, 'gild'); o.key('one', (0, 0, 2.86), .45)
-    o.g('Bars', 'shut', mover=True, pivot=(0, 0, .2))
-    for i in range(8):
-        a = i * PI / 4; c, q = math.cos(a), math.sin(a); o.pr((c * 1.12, q * 1.12, .2), (c * .5, q * .5, 2.52), .16, 6, ((0, .9), (.9, 1.), (1, .3)), flat=.25, wide=(-q, c, 0), cap=True)
-    o.sf((-1.1, -1.1, 0), (1.1, 1.1, 2.5), 'crystal', 'shut'); o.sol((-1.3, -1.3, 0), (1.3, 1.3, .22)); o.far((-1.3, -1.3, 0), (1.3, 1.3, .22), 'stone')
-    o.far((-.25, -.25, 2.5), (.25, .25, 3.3), 'gild', taper=.3)
-    o.fars[0] = o.fars[0][:4] + (.42,)
-
-def WheelLock(o):
-    o.fam = -1; o.size = (2.2, 3.7, .9); o.g('Body')
-    o.bx((-.7, -.45, 0), (.7, .45, .3), b=.05); o.bx((-.32, -.32, .3), (.32, -.06, 1.95), b=.05); o.tu([(0, -.3, 1.95), (0, .26, 1.95)], .12, 6)
-    o.g('Wheel', mover=True, pivot=(0, .1, 1.95), open=dict(r=('y', 45)), ground=False)
-    for i in range(8): o.bx((-.38, -.06, .72), (.38, .26, 1.05), b=.04, R=rot('y', i * 45), about=(0, .1, 0)); o.cur.pieces[-1] = (o.cur.pieces[-1][0] + (0, 0, 1.95),) + o.cur.pieces[-1][1:]
-    for i in range(4): o.bx((-.05, .04, .2), (.05, .18, .76), 'gild', b=.015, R=rot('y', 45 + i * 90), about=(0, .1, 0)); o.cur.pieces[-1] = (o.cur.pieces[-1][0] + (0, 0, 1.95),) + o.cur.pieces[-1][1:]
-    o.la((0, .16, 1.95), [(.3, 0), (.3, .1), (.2, .14), (.001, .1)], 8, 'gild', R=rot('x', -90))
-    o.key('spray', (0, .12, 2.93), .75); o.key('one', (0, .26, 1.95), .5, ('x', -72))
-    o.sol((-.7, -.45, 0), (.7, .45, .3)); o.sol((-1.05, -.3, .9), (1.05, .36, 3.0)); o.far((-.7, -.45, 0), (.7, .45, .3), 'stone'); o.far((-.3, -.3, .3), (.3, -.06, 1.0), 'stone')
-    o.far((-.74, -.06, 1.21), (.74, .26, 2.69), 'stone'); o.far((-.25, -.2, 2.9), (.25, .2, 3.7), 'crystal', taper=.2); o.far((-.2, .26, 1.75), (.2, .5, 2.15), 'crystal')
-
 def Node(o):
     o.fam = -1; o.size = (1.2, 1.35, 1.2); o.g('Body'); o.ro((0, 0, .08), (.56, .52, .3), 5, 'rock', 2, .22)
     o.g('Crystals', 'shut', pivot=(0, 0, .22)); o.key('cluster', (0, 0, .22), 1.1)
@@ -552,46 +461,10 @@ def Stele(o):
     o.pr((0, .15, 2.42), (0, .3, 2.42), .15, 4, ((0, 1.), (1, 0)))
     o.sol((-.62, -.34, 0), (.62, .34, 2.85)); o.far((-.8, -.45, 0), (.8, .45, .4), 'stone'); o.far((-.48, -.17, .4), (.48, .17, 2.85), 'stone', taper=.6); o.far((-.26, .17, .7), (.26, .21, 1.85), 'crystal')
 
-def Breakable(o):
-    o.fam = -1; o.size = (1.0, 1.3, 1.0)
-    urn = [(.2, 0), (.24, .05), (.4, .35), (.44, .6), (.36, .85), (.2, 1.0), (.26, 1.1), (.2, 1.1), (.16, 1.0), (.001, .95)]
-    cask = [(.34, 0), (.42, .25), (.45, .5), (.42, .78), (.34, 1.0), (.28, 1.0), (.28, .94), (.001, .94)]
-    for v in (0, 1, 3):
-        o.g('Whole', 'shut', variant=v, pivot=(0, 0, 0))
-        if v == 1:
-            o.la((0, 0, 0), cask, 10)
-            for z, r_ in ((.2, .41), (.5, .455), (.8, .42)): o.to((0, 0, z), r_, .03, 'gild', 'z', 10, 4)
-        else:
-            sc = 1.0 if v == 0 else 1.18; o.la((0, 0, 0), [(r_ * (1 if v == 0 else .8), z * sc) for r_, z in urn], 10); o.to((0, 0, .6 * sc), .44 * (1 if v == 0 else .8), .03, 'gild', 'z', 10, 4)
-            if v == 3:
-                for sx in (-1, 1): o.tu([(sx * .2, 0, 1.12), (sx * .42, 0, 1.05), (sx * .4, 0, .8)], .03, 4)
-        o.key('one', (0, 0, (.98 if v != 3 else 1.12)), .36 if v != 1 else .3)
-        o.g('Pieces', 'open', variant=v, pivot=(0, 0, 0))
-        o.la((0, 0, 0), (cask if v == 1 else urn)[:3] + [(.3, .2), (.001, .12)], 10)
-        for i in range(5): a = i * 1.26 + v; d = .55 + .12 * (i % 2); o.bx((-.16, -.03, 0), (.16, .03, .26), b=.012, R=rot('z', math.degrees(a)) @ rot('x', 70 + 6 * i)); o.cur.pieces[-1] = (o.cur.pieces[-1][0] + (math.cos(a) * d, math.sin(a) * d, .05),) + o.cur.pieces[-1][1:]
-        if v == 1: o.to((.5, .3, .04), .4, .03, 'gild', 'z', 10, 4)
-    o.g('Whole', 'shut', variant=2)
-    for i in range(5): a = i * 1.26; d = .0 if i == 0 else .32; o.ro((math.cos(a) * d, math.sin(a) * d, .16 + (.2 if i == 0 else 0)), (.3, .26, .2), 40 + i, 'rock', 1, .25)
-    for i in range(4): a = i * 1.6 + .5; o.key('one', (math.cos(a) * .22, math.sin(a) * .22, .3), .5 + .12 * (i % 2), ('xz', 30 + 12 * i, math.degrees(a) + 90))
-    o.g('Pieces', 'open', variant=2)
-    for i in range(5): a = i * 1.26 + .4; d = .5 + .1 * (i % 2); o.ro((math.cos(a) * d, math.sin(a) * d, .08), (.2, .17, .1), 50 + i, 'rock', 1, .25)
-    o.sol((-.4, -.4, 0), (.4, .4, 1.1), 'shut'); o.far((-.36, -.36, 0), (.36, .36, .95), 'stone', 'shut', .6); o.far((-.1, -.1, .95), (.1, .1, 1.3), 'crystal', 'shut', .2); o.far((-.5, -.5, 0), (.5, .5, .15), 'stone', 'open')
-
-def EchoChest(o):
-    o.fam = -1; o.size = (1.6, 1.15, 1.0); o.g('Body')
-    o.bx((-.7, -.44, .1), (.7, .44, .66), b=.04)
-    for sx in (-1, 1):
-        for sy in (-1, 1): o.la((sx * .6, sy * .34, 0), [(.1, 0), (.12, .06), (.08, .12), (.001, .12)], 5, 'gild')
-    for x in (-.52, 0, .52): o.bx((x - .06, -.46, .09), (x + .06, .46, .67), 'gild', b=.015)
-    o.bx((-.14, .44, .36), (.14, .5, .62), 'gild', b=.02); o.key('one', (0, .48, .5), .36, ('x', -58))
-    o.g('Lid', mover=True, pivot=(0, -.44, .66), open=dict(r=('x', 68)), ground=False)
-    arc = [(-.7, .66)] + [(-.7 * math.cos(t), .66 + .34 * math.sin(t)) for t in np.linspace(0, PI, 7)[1:-1]] + [(.7, .66)]
-    V, F = extrude([(y, z) for y, z in [(p[0] * .44 / .7, p[1]) for p in arc]], -.7, .7); o.add(V[:, [1, 0, 2]], F[:, ::-1], 'stone')
-    for x in (-.52, 0, .52):
-        V, F = extrude([(p[0] * .46 / .7, .66 + (p[1] - .66) * 1.06) for p in arc], x - .06, x + .06); o.add(V[:, [1, 0, 2]], F[:, ::-1], 'gild')
-    o.g('Echo', 'open', pivot=(0, 0, .5)); o.key('spray', (0, 0, .5), .55)
-    o.sol((-.7, -.44, 0), (.7, .44, 1.0)); o.far((-.7, -.44, .1), (.7, .44, .66), 'stone'); o.far((-.7, -.44, .66), (.7, .44, 1.0), 'stone', 'shut', .7); o.far((-.7, -.6, .66), (.7, -.44, 1.5), 'stone', 'open')
-    o.far((-.06, -.46, .09), (.06, .46, .67), 'gild'); o.far((-.15, -.15, .6), (.15, .15, 1.1), 'crystal', 'open', .2)
+# nine kinds live in a second file (kit_objects2.py); it shares the helpers above
+import kit_objects2
+kit_objects2.bind(globals())
+for _k in kit_objects2.KINDS2: globals()[_k] = getattr(kit_objects2, _k)
 
 # ------------------------------------------------------------------ building, writing
 
@@ -602,16 +475,17 @@ def build(kinds):
 
 def part_name(o, g): return 'obj_%s_%s%s' % (o.kind.lower(), g.name.lower(), '' if g.variant < 0 else '_%d' % g.variant)
 
-def bake_parts(objs, outdir, write=True):
+def bake_parts(objs, outdir, write=True, only=None):
     """every group with a shape becomes one part; the crystals of the four habits are twelve parts of their own"""
-    tmp = outdir if write else os.path.join(os.environ.get('TEMP', '.'), 'kit_objects_tmp')
+    side = os.path.join(os.environ.get('TEMP', '.'), 'kit_objects_tmp'); tmp = outdir if write and only is None else side
     for o in objs.values():
+        here = outdir if write and (only is None or o.kind in only) else side
         for g in o.groups:
             if not g.pieces: continue
             g.part = part_name(o, g)
             def fn(k, g=g):
                 for V, F, slot, free in g.pieces: k.add(V - g.pivot, F, None, False, slot, free=free)
-            g.res = kitlib.make(g.part, fn, tmp, seed=KINDS.index(o.kind) + 3, lods=1, ao=1.3, samples=16, ground=g.ground)[0]
+            g.res = kitlib.make(g.part, fn, here, seed=KINDS.index(o.kind) + 3, lods=1, ao=1.3, samples=16, ground=g.ground)[0]
     xt = {}
     for fi, fam in enumerate(FAMS):
         for si, shape in enumerate(SHAPES):
@@ -894,7 +768,10 @@ if __name__ == '__main__':
     objs = build(KINDS)
     for k, o in objs.items():
         for st in ('shut', 'open'): assert sum(1 for b in o.fars if b[3] in ('both', st)) <= 5, (k, st)
-    xt = bake_parts(objs, kit, '+parts' in flags); rows = count(objs, xt)
+    nine = '+nine' in flags
+    if nine and len(kinds) == len(KINDS): kinds = list(kit_objects2.KINDS2)
+    kit_objects2.check(objs)
+    xt = bake_parts(objs, kit, '+parts' in flags, kit_objects2.KINDS2 if nine else None); rows = count(objs, xt); kit_objects2.surfaces(objs)
     for k, a, b in rows: print('TRIS %-14s shut %5d open %5d' % (k, a, b), flush=True)
     if '+cs' in flags and csdir != '-': write_cs(objs, rows, os.path.join(csdir, 'WorldObjectLook.Data.cs'))
     if pics != '-':
@@ -903,3 +780,5 @@ if __name__ == '__main__':
         if '+day' in flags: sheet(objs, xt, pics, False, kinds)
         if '+night' in flags: sheet(objs, xt, pics, True, kinds)
         if '+open' in flags: openings(objs, xt, pics)
+        for a in flags:
+            if a.startswith('+sheet9'): kit_objects2.sheet9(objs, xt, pics, a[1:] + '.jpg')

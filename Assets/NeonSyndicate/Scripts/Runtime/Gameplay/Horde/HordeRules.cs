@@ -56,8 +56,11 @@ namespace NeonSyndicate
         /// after LullMost seconds when more waves follow, never before the last full enemy fell in the last wave.
         /// </summary>
         public static bool WaveOver(int fullAlive, float lull, bool more) { return lull > 0f && (fullAlive <= 0 || (more && lull >= LullMost)); }
-        /// <summary>Swarmers that pour out in a second at the first tier, and how many more with every tier: a trickle, then a flood.</summary>
-        public const float PourPerSecond = 15f, PourPerTier = 5f;
+        /// <summary>
+        /// Swarmers that pour out in a second at the first tier, and how many more with every tier. Measured in play (24
+        /// December 2026): he fells six to eight a second, and with fifteen a second a wave was gone before forty of them stood.
+        /// </summary>
+        public const float PourPerSecond = 22f, PourPerTier = 4f;
 
         /// <summary>Swarmers that pour out in a second at this tier (a good fighter fells about ten a second, so a flood has to be faster).</summary>
         public static float Pour(int tier) { return PourPerSecond + PourPerTier * Mathf.Clamp(tier - 1, 0, 4); }
@@ -65,17 +68,17 @@ namespace NeonSyndicate
         /// <summary>Share of a wave that breaks out of the ground around him instead of running out of the tear, and how near and far.</summary>
         public const float GroundShare = 0.70f, GroundNear = 4f, GroundFar = 9f;
         /// <summary>Share of a wave that is of the family the breach's own family beats, and the chance that a swarmer drops a crystal.</summary>
-        public const float OtherShare = 0.3f, CrystalChance = 0.15f;
+        public const float OtherShare = 0.3f, CrystalChance = 0.08f;
         /// <summary>Beyond this distance from the middle of the map on either axis the wild lands count as the outer lands.</summary>
         public const float OuterFrom = 1250f;
 
         private static readonly HordeTier[] Table =
         {
-            new HordeTier { Name = "Trickle", Boss = "Gleaner", Waves = 3, FirstWave = 42, LastWave = 62, AtOnce = 44, Health = 0.5f, Bite = 7f, FullLeast = 1, FullMost = 1, BossFamily = WarFamily.Ember },
-            new HordeTier { Name = "Spill", Boss = "Static Brood", Waves = 4, FirstWave = 48, LastWave = 72, AtOnce = 50, Health = 0.6f, Bite = 9f, FullLeast = 1, FullMost = 2, BossFamily = WarFamily.Storm },
-            new HordeTier { Name = "Flood", Boss = "Hollow Maw", Waves = 5, FirstWave = 54, LastWave = 80, AtOnce = 56, Health = 0.9f, Bite = 10f, FullLeast = 2, FullMost = 2, Elite = true, BossFamily = WarFamily.Void },
-            new HordeTier { Name = "Torrent", Boss = "Mirror Matron", Waves = 5, FirstWave = 58, LastWave = 88, AtOnce = 60, Health = 1.2f, Bite = 11.5f, FullLeast = 2, FullMost = 3, Elite = true, BossFamily = WarFamily.Glass },
-            new HordeTier { Name = "Deluge", Boss = "The Tear Itself", Waves = 6, FirstWave = 64, LastWave = 100, AtOnce = 60, Health = 1.5f, Bite = 14f, FullLeast = 3, FullMost = 3, Elite = true, Captain = true, BossFamily = WarFamily.Void }
+            new HordeTier { Name = "Trickle", Boss = "Gleaner", Waves = 3, FirstWave = 78, LastWave = 118, AtOnce = 46, Health = 0.5f, Bite = 7f, FullLeast = 1, FullMost = 1, BossFamily = WarFamily.Ember },
+            new HordeTier { Name = "Spill", Boss = "Static Brood", Waves = 4, FirstWave = 88, LastWave = 136, AtOnce = 52, Health = 0.65f, Bite = 9f, FullLeast = 1, FullMost = 2, BossFamily = WarFamily.Storm },
+            new HordeTier { Name = "Flood", Boss = "Hollow Maw", Waves = 5, FirstWave = 98, LastWave = 150, AtOnce = 58, Health = 0.95f, Bite = 11f, FullLeast = 2, FullMost = 2, Elite = true, BossFamily = WarFamily.Void },
+            new HordeTier { Name = "Torrent", Boss = "Mirror Matron", Waves = 5, FirstWave = 106, LastWave = 164, AtOnce = 60, Health = 1.2f, Bite = 12.5f, FullLeast = 2, FullMost = 3, Elite = true, BossFamily = WarFamily.Glass },
+            new HordeTier { Name = "Deluge", Boss = "The Tear Itself", Waves = 6, FirstWave = 114, LastWave = 180, AtOnce = 60, Health = 1.5f, Bite = 14f, FullLeast = 3, FullMost = 3, Elite = true, Captain = true, BossFamily = WarFamily.Void }
         };
 
         private static readonly string[] RegionNames =
@@ -148,7 +151,7 @@ namespace NeonSyndicate
         /// work of ten light hits a second on it, heavy hits, powers and marks counted, and a boss worth sixty of them for
         /// each tier fell in seven to twenty seconds, before it had shown its second move.
         /// </summary>
-        private static readonly float[] Worth = { 420f, 400f, 355f, 335f, 320f };
+        private static readonly float[] Worth = { 420f, 440f, 400f, 335f, 320f };
 
         public static float BossWorth(int tier) { return Worth[Mathf.Clamp(tier, 1, Tiers) - 1]; }
 
@@ -245,8 +248,8 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the endless breach in the Proving Ring
 
-        /// <summary>The swarmers of an endless wave: thirty, then six more each time. How many of them stand at once is the business of the cap.</summary>
-        public static int EndlessBodies(int wave) { return 24 + 6 * Mathf.Max(1, wave); }
+        /// <summary>The swarmers of an endless wave: forty four, then eight more each time. How many of them stand at once is the business of the cap.</summary>
+        public static int EndlessBodies(int wave) { return 36 + 8 * Mathf.Max(1, wave); }
         public static int EndlessTier(int wave) { return Mathf.Clamp(1 + (Mathf.Max(1, wave) - 1) / 5, 1, Tiers); }
         public static bool EndlessFull(int wave) { return wave > 0 && wave % 3 == 0; }
         public static bool EndlessBoss(int wave) { return wave > 0 && wave % 10 == 0; }

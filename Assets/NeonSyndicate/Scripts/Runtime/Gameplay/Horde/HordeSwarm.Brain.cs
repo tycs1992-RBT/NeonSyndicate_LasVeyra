@@ -136,7 +136,7 @@ namespace NeonSyndicate
             bool may = Angry && !p.IsDead && !p.InVehicle && now >= _mind[i].Next && dist < strikes && dist > 0.4f && Mathf.Abs(him.y - Agents[i].Pos.y) < 2.2f;
             if (may && (eye ? Attacking(true) < 2 && FreeShard() >= 0 : now >= _nextBite && Attacking(false) < SwarmRules.BitesAtOnce(_tier)))
             {
-                if (!eye) _nextBite = now + SwarmRules.BetweenBites;
+                if (!eye) _nextBite = now + SwarmRules.BetweenBites(_tier);
                 Do(i, SwarmDeed.Wind, SwarmRules.WindUp[kind]);
                 return;
             }

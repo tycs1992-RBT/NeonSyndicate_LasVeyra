@@ -61,6 +61,7 @@ namespace NeonSyndicate
             _self = null;
             _ready = false;
             PullFar = true;
+            LookStripField.ResetStatics();
             for (int i = 0; i < LandmarkRules.Count; i++) { _at[i] = Vector3.zero; _ones[i] = null; }
         }
 
@@ -145,6 +146,9 @@ namespace NeonSyndicate
                 }
                 catch (Exception e) { Log.Exception("Landmark " + spec.Name, e); }
             }
+            // The Strip field leads from the road to the Emberbloom, so it is planned once the Emberbloom stands.
+            try { LookStripField.Build(_layout, wilds, places, _ones[1] != null ? _at[1] : LandmarkRules.Get(1).Target, LandmarkRules.Get(1).Room); }
+            catch (Exception e) { Log.Exception("Strip field", e); }
             Log.Info("Landmarks built: " + built + " of " + LandmarkRules.Count);
         }
 

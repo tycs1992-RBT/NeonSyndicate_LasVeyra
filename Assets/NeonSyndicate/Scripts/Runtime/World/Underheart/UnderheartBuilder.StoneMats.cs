@@ -143,6 +143,16 @@ namespace NeonSyndicate
             return m;
         }
 
+        /// <summary>The grown crystal of a family for meshes without corner colours.</summary>
+        public static Material Grown(string family)
+        {
+            Material m;
+            if (Cache.TryGetValue("grown " + family, out m) && m != null) return m;
+            m = LookMats.NightFamily(LookMats.FamilyCrystal(family), family);
+            Cache["grown " + family] = m;
+            return m;
+        }
+
         /// <summary>The crystal family of a region.</summary>
         public static string Crystal(UhStoneStyle s) { return s.Index == 0 ? "storm" : (s.Index == 5 ? "void" : "ember"); }
 

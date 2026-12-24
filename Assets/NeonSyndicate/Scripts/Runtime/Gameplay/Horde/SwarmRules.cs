@@ -26,8 +26,8 @@ namespace NeonSyndicate
         /// <summary>How near the middle of the body must pass for a bite to land.</summary>
         public const float BiteReach = 1.15f;
         /// <summary>Attacks at once by tier, and the pause between two of them.</summary>
-        private static readonly int[] AtOnce = { 2, 2, 3, 3, 4 };
-        public const float BetweenBites = 0.55f;
+        private static readonly int[] AtOnce = { 2, 3, 4, 4, 5 };
+        private static readonly float[] Between = { 0.55f, 0.48f, 0.40f, 0.36f, 0.32f };
         /// <summary>Seconds it climbs out of the tear, and how fast it runs clear of it.</summary>
         public const float RiseTime = 0.55f, RiseSpeed = 4.5f;
         /// <summary>Seconds a hit that does not kill throws it back, and how long frozen, burning and floating ones stay so.</summary>
@@ -46,6 +46,9 @@ namespace NeonSyndicate
         public const float ChainReach = 5f, ChainStep = 0.05f, ChainBlow = 1.2f;
 
         public static int BitesAtOnce(int tier) { return AtOnce[Mathf.Clamp(tier, 1, AtOnce.Length) - 1]; }
+
+        /// <summary>Seconds from the start of one attack to the next one, by tier.</summary>
+        public static float BetweenBites(int tier) { return Between[Mathf.Clamp(tier, 1, Between.Length) - 1]; }
 
         /// <summary>The place in its ring where a waiting swarmer walks: each has its own angle that slowly turns.</summary>
         public static Vector3 RingPoint(Vector3 round, int index, int kind, float clock)

@@ -355,10 +355,14 @@ namespace NeonSyndicate
             // The bed: a mat, a blanket thrown back and a roll for the head.
             Quaternion turn = Quaternion.Euler(0f, rest.Yaw, 0f);
             Vector3 bed = rest.Pos + MathUtil.DirFromYaw(rest.Yaw + 90f) * 1.2f;
-            PBox(Mats.UhCloth(0), bed + Vector3.up * 0.04f, new Vector3(0.94f, 0.07f, 1.86f), rest.Yaw);
-            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.09f, -0.28f), new Vector3(1.0f, 0.06f, 1.16f), rest.Yaw);
-            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.13f, 0.27f), new Vector3(1.0f, 0.05f, 0.24f), rest.Yaw);
-            PBox(Mats.UhWeave, bed + turn * new Vector3(0f, 0.15f, 0.76f), new Vector3(0.80f, 0.17f, 0.22f), rest.Yaw);
+            Quaternion across = turn * Quaternion.Euler(0f, 0f, -90f);
+            PBox(Mats.UhConcrete, bed + Vector3.up * 0.05f, new Vector3(1.16f, 0.10f, 2.08f), rest.Yaw);
+            PBox(Mats.UhCloth(2), bed + Vector3.up * 0.14f, new Vector3(0.92f, 0.09f, 1.88f), rest.Yaw);
+            PBox(Mats.UhCloth(1), bed + turn * new Vector3(0.02f, 0.20f, -0.36f), new Vector3(1.00f, 0.06f, 1.02f), rest.Yaw + 1.5f);
+            // The blanket's edge is rolled back, the head rests on a tied roll.
+            PCyl(Mats.UhCloth(1), bed + turn * new Vector3(-0.51f, 0.235f, 0.17f), 0.065f, 0.055f, 1.02f, 8, across);
+            PCyl(Mats.UhWeave, bed + turn * new Vector3(-0.40f, 0.28f, 0.72f), 0.12f, 0.12f, 0.80f, 10, across);
+            for (int k = -1; k <= 1; k += 2) PCyl(Mats.UhIron, bed + turn * new Vector3(k * 0.24f - 0.02f, 0.28f, 0.72f), 0.128f, 0.128f, 0.04f, 10, across);
             AddLight(at + Vector3.up * 2.0f, new Color(0.45f, 1f, 0.90f), 6f, 0.8f);
         }
 
@@ -1002,7 +1006,9 @@ namespace NeonSyndicate
                             for (int i = 0; i <= n; i++)
                             {
                                 Vector3 at = Vector3.Lerp(e0.Pos, e1.Pos, i / (float)n);
-                                PBox(Mats.Emissive(new Color(0.45f, 0.95f, 0.85f), 1.4f), at + Vector3.up * 0.015f, new Vector3(1.2f, 0.02f, 1.2f), YawOf(d));
+                                // A dark stone set on its corner with a small light at its heart (a plain lit plate of 1.2 m lay here).
+                                PBox(Mats.UhBlackStone, at + Vector3.up * 0.012f, new Vector3(0.80f, 0.024f, 0.80f), YawOf(d) + 45f);
+                                PBox(Mats.Emissive(new Color(0.45f, 0.95f, 0.85f), 1.4f), at + Vector3.up * 0.026f, new Vector3(0.26f, 0.02f, 0.26f), YawOf(d) + 45f);
                             }
                         }
                         for (int i = 0; i < 6; i++)
