@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-23, 19:52, halfway. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-23, 22:50, end of the run. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -8,9 +8,11 @@ Written 2026-12-23, 19:52, halfway. One row for every system and kind of content
 
 The percent counts Finished as 100, code complete as 80, Half as 50 and Missing as 0, every row the same.
 
-**The whole game at the start of this run: 58 percent. Now: 92 percent.**
+It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finished, 26 code complete, 0 half, 0 missing.
+**The whole game at the start of this run: 58 percent. Now: 97 percent.**
+
+Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finished, 8 code complete, 1 half, 0 missing.
 
 
 ## Story and tasks
@@ -20,10 +22,10 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 | Story missions m00 to m11 | Half | Finished | All twelve missions run to their end by themselves in Unity, also after a failed try at every checkpoint. |
 | Ending and credits | Half | Finished | A real ending in ten shots for both choices, a title card and rolling credits. |
 | First lessons for a new player | Half | Finished | Sixteen short cards teach each move when it is first of use. The same moves stand in Pause, MOVES. |
-| Guild quests | Half (code complete, not seen working) | Finished | All 86 walked from start to end in Unity by a test player, places and markers repaired on the way. |
+| Guild quests | Half (code complete, not seen working) | Finished | All 109, from the guilds to the Underheart, walked from start to end in Unity by a test player, places and markers repaired on the way. |
 | Contracts | Half (code complete, not seen working) | Finished | All kinds walked to their end in Unity. |
-| World events | Half (code complete, not seen working) | Half (code complete, not seen working) | 61 kinds and calmer cards. Only some of them watched in Unity. |
-| Journal, markers, quest tracker | Half (code complete, not seen working) | Half (code complete, not seen working) | Five journal tabs, waypoints and map marks. |
+| World events | Half (code complete, not seen working) | Finished | 81 kinds, all tried in Unity without an error: 71 ran, two left at once because they need their own district, eight belong to one post or one map. |
+| Journal, markers, quest tracker | Half (code complete, not seen working) | Finished | All five tabs seen in Unity with a quest running. The line at the bottom of the screen and an arrow show the way. |
 
 ## Places
 
@@ -31,12 +33,13 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 |---|---|---|---|
 | City | Half | Finished | A garden where the giant stood, squares, markets and trees on the avenues. A few small gaps at paving edges. |
 | Open road and the Strip | Half | Finished | Stands, camps, breakdowns, travellers, clubs and a night life. |
-| Badlands | Half (code complete, not seen working) | Half (code complete, not seen working) | The fullest land outside the city. |
-| Frostline | Half | Half (code complete, not seen working) | More places with something to do. Not every one was visited. |
+| Badlands | Half (code complete, not seen working) | Finished | Red rock towers, camps, ruins, a temple and a maze, seen by day and at night. |
+| Frostline | Half | Finished | The outpost, the camps and the great ice beast seen in Unity; its quests were walked by a test player. |
 | The Veil | Half | Finished | Echoes of the past, floating stone, its own places. |
-| Wilds | Half | Half (code complete, not seen working) | 17 places, each with a task, a nest, a singer or a camp. Winning one by hand was not watched. |
-| Underheart | Half (code complete, not seen working) | Half (code complete, not seen working) | A complete campaign below the city. |
-| Rooms and shops inside | Half (code complete, not seen working) | Half (code complete, not seen working) | 28 rooms and 12 venues with people in them. |
+| Wilds | Half | Half (code complete, not seen working) | 17 places, each with a task, a nest, a singer or a camp. Two tasks seen starting and paying in Unity; nobody has won one by hand yet. |
+| Underheart | Half (code complete, not seen working) | Finished | Seven regions below the city with light, real rock and crystals. Its campaign was walked to the end by a test player, which beat some of the bosses by code. |
+| Rooms and shops inside | Half (code complete, not seen working) | Finished | 14 rooms behind street doors, every one entered in Unity, and 12 open houses. |
+| Walls match what you see | Half | Half | Stone, rocks and trunks stop Malik now, and all 651 points checked on paved ways are free. The wall check counts 21,454 marks where he still stops at nothing or slips into a drawn edge; before this run 90,897. |
 | Weather, rain and night | Half | Finished | Real rain, drops, puddles and wet stone, storms with lightning. |
 
 ## Creatures and bosses
@@ -44,7 +47,7 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 | What | Start | Now | In plain words |
 |---|---|---|---|
 | Creatures | Finished | Finished | 30 kinds, new bodies, seen walking and fighting. |
-| Bosses | Half (code complete, not seen working) | Half (code complete, not seen working) | 21 bosses with an entrance, three phases and a slow end. Nine entrances watched, some bodies still plain. |
+| Bosses | Half (code complete, not seen working) | Finished | All 21 fought in Unity: an entrance, three phases, a slow end. Five got new Blender bodies today. Six still have no new attack. |
 
 ## Fighting and shooting
 
@@ -61,11 +64,11 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 | Muzzle flash, tracers, marks on walls | Half | Finished | By crystal family, with light, trails and marks that stay. |
 | Reloads | Missing | Finished | A move of its own, and a perfect moment that rewards. |
 | Loot guns | Half | Finished | All 15 traits and 17 named guns do what their card says. |
-| Crystal focus weapons | Half (code complete, not seen working) | Half (code complete, not seen working) | Six kinds with their own behavior. |
+| Crystal focus weapons | Half (code complete, not seen working) | Finished | All six fired in Unity, each with its own behavior. |
 | Cover | Half | Finished | Leaning, firing over the edge and moving from cover to cover. |
 | Armour plates on enemies | Finished | Finished | Fly off piece by piece, seen in Unity. |
-| Stealth | Half (code complete, not seen working) | Half (code complete, not seen working) | Awareness, view, noise and silent takedowns. |
-| Climbing and free running | Half (code complete, not seen working) | Half (code complete, not seen working) | Walls, ledges, wall runs, rolls. |
+| Stealth | Half (code complete, not seen working) | Finished | Sneak up, the word HIDDEN, guards who notice slowly, a silent takedown: seen in Unity. |
+| Climbing and free running | Half (code complete, not seen working) | Finished | Up a wall, sideways, off again, and out of cover: seen in Unity. |
 
 ## Gear, powers and pets
 
@@ -81,8 +84,8 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 | Arm weapons | Missing | Finished | Blade, cannon, fist and shield grow out of the bracer. |
 | Pets | Half | Finished | Three follow, fight, help and rest. |
 | Crystal hearts and Link Strikes | Missing | Finished | Four hearts recolour the pet and change its attack; pet and Malik strike together. |
-| Taming | Missing | Half (code complete, not seen working) | Neon Jackal and Violet Wyvern can be tamed. The kneeling and the ring were not watched closely. |
-| Pet and bike fusion | Half (code complete, not seen working) | Half (code complete, not seen working) | Three forms with their own abilities. |
+| Taming | Missing | Half (code complete, not seen working) | A Neon Jackal kneels, the heart shows, it joins and gets a name: seen in Unity. The ring itself was won by code, not by hand. |
+| Pet and bike fusion | Half (code complete, not seen working) | Finished | Three forms with Blender parts and their own abilities, fused and ridden in Unity. |
 
 ## War and home
 
@@ -98,22 +101,22 @@ Rows: 68. Start: 7 finished, 19 code complete, 34 half, 8 missing. Now: 42 finis
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
-| Hover bikes | Half | Half (code complete, not seen working) | Ride, call, tune, fuse, and tricks in the air. The tricks were not watched. |
+| Hover bikes | Half | Finished | Ride, call, tune, fuse. A back flip and a barrel roll landed in Unity for points and money. |
 | Cars and traffic | Half | Finished | New bodies for every car, van and truck; cars can be kept in a garage. |
-| Shops and money | Half (code complete, not seen working) | Half (code complete, not seen working) | Earn, buy, sell, own. |
-| Forge and crafting | Half (code complete, not seen working) | Half (code complete, not seen working) | Gear, infusions, brews and upgrades. |
-| Chests and collectibles | Half (code complete, not seen working) | Half (code complete, not seen working) | 140 chests, 40 roof caches. |
-| Side activities | Half (code complete, not seen working) | Half (code complete, not seen working) | The rampage places are in doubt. |
-| Phone | Half | Half (code complete, not seen working) | Every contact now does something. |
+| Shops and money | Half (code complete, not seen working) | Finished | All shop screens opened in Unity; prices and rows read well. |
+| Forge and crafting | Half (code complete, not seen working) | Finished | All Forge screens opened in Unity. |
+| Chests and collectibles | Half (code complete, not seen working) | Half (code complete, not seen working) | 140 chests: one of each kind opened in Unity. The 40 roof caches were not tried. |
+| Side activities | Half (code complete, not seen working) | Finished | Four races and three rampages start in Unity; one race was driven to the end by a test driver and paid. |
+| Phone | Half | Finished | All 12 services of the contacts called in Unity: each answers and does its job. |
 
 ## Menus, sound and saves
 
 | What | Start | Now | In plain words |
 |---|---|---|---|
 | Screen during play (HUD) | Half | Finished | Only what is needed right now is shown, all of it on a held key. |
-| Pause menus | Half (code complete, not seen working) | Half (code complete, not seen working) | Six groups, a page NEXT that says what to do. Seen, but not every page after the last text fixes. |
-| Map and route | Half | Half (code complete, not seen working) | Mouse, keys and controller move, zoom and mark. Not looked at after the last text fixes. |
-| Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Hints name the right one. |
+| Pause menus | Half (code complete, not seen working) | Finished | Six groups, about 30 pages, a page NEXT that says what to do. Seen in Unity. |
+| Map and route | Half | Finished | Mouse, keys and controller move, zoom and mark. Seen in Unity. |
+| Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Many were pressed with a test controller in Unity, not every one. |
 | Settings and graphics | Finished | Finished | Four presets, 80 frames per second on High in the last long run. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
 | Music | Half | Half (code complete, not seen working) | Seven pieces on foot that follow place and danger. Nobody has listened yet. |

@@ -23,6 +23,7 @@ namespace NeonSyndicate
             public int[] Indices;
         }
         private const string Root = "VisualRebirth04A/";
+        // An entry may point at an object Unity has thrown away, so a new one replaces the old one under the same name.
         private static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Source> Sources = new Dictionary<string, Source>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>(StringComparer.Ordinal);
@@ -47,7 +48,7 @@ namespace NeonSyndicate
                 result.name = "Visual Rebirth 04A / " + key;
                 // Sources remain readable solely for the spatial material batches. Final outputs release CPU data.
                 result.RecalculateTangents();
-                Meshes.Add(key, result);
+                Meshes[key] = result;
                 return result;
             }
             catch { Release(result); throw; }
@@ -66,7 +67,7 @@ namespace NeonSyndicate
             if (!Surfaces.TryGetValue(key, out surface)) throw new InvalidDataException("Unknown 04A surface: " + key);
             // Look Revamp: the kit's stone, slate, metal, bark, leaf and cloth as scans, leaning towards the style's own colour.
             Material look = role == "cloth" ? LookMats.BankTo("a_cloth", ColorOf(surface.tint)) : LookMats.Bank("a_" + role, LookMats.Lean(ColorOf(surface.tint), 0.45f));
-            if (look != null) { look.name = "Visual Rebirth 04A / " + key; Materials.Add(key, look); return look; }
+            if (look != null) { look.name = "Visual Rebirth 04A / " + key; Materials[key] = look; return look; }
             Shader shader = Mats.StandardShader;
             if (shader == null) throw new InvalidOperationException("04A requires the existing Lit shader.");
             Material material = new Material(shader) { name = "Visual Rebirth 04A / " + key, enableInstancing = true };
@@ -103,7 +104,7 @@ namespace NeonSyndicate
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 // H8S realism: weathered Gothic Heart stone and paving, calmer crystal (RealismMaterialsH8S).
                 RealismMaterialsH8S.UpgradeRebirth04A(material, style, role);
-                Materials.Add(key, material);
+                Materials[key] = material;
                 return material;
             }
             catch { Release(material); throw; }
@@ -144,7 +145,7 @@ namespace NeonSyndicate
             if (Textures.TryGetValue(key, out texture) && texture != null) return texture;
             texture = Resources.Load<Texture2D>(Root + "Textures/" + key);
             if (texture == null) throw new FileNotFoundException("04A surface map missing: " + key);
-            Textures.Add(key, texture);
+            Textures[key] = texture;
             return texture;
         }
 
