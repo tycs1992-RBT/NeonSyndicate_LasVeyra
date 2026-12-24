@@ -223,6 +223,7 @@ pets, story, world, closing checks. After any interruption: read this part, then
 | 21:39 | 22 fixes from a last bug hunt: bounty crews come again and always pay, lit braziers and finished relays lose their prompt, events wait while Malik is in a room, Jax's car finds a free place or costs nothing, the journal and STATS show everything, B no longer makes him dodge after closing a page. Tests 193 of 194 (one old failure). The whole story walked again with a planned failure at every checkpoint: 12 of 12, 0 problems | carved bike fusions, police lights and helicopter from the last helper, then the closing checks at 22:07 | seen, not changed: a chest measures its ground once; Go down shows while flying; guild quest cards ignore B and Esc |
 | 21:53 | Blender parts for the three fused bikes, police and ambulance light bars, taxi sign and helicopter, all seen in the game. Bike thruster rebuilt, glass crystals recoloured, friends no longer stand in front of the camera, street fights always pay a player who helps, Esc and B turn down any offer card, plain words in street events, FIELDWORK, TERRITORIES and PLACES. Seen: all 12 phone services, taming, bike tricks, two outer land tasks. Tests 238, 35 and 37, all passed | the whole story once more on this code, then the closing checks at 22:07 | the helicopter has no burnt look when it is shot down |
 | 22:09 | Mission 10 could fail in its first second when its van appeared inside another car; every mission car now gets its spot cleared, tried six times. Seen: a real New Game with the new Luma, the journal with all five tabs. The whole story passed again, 12 of 12, on this code | stopped adding; closing checks: whole suite, Windows build, guard checks, autopilot, copy of an old save | none new |
+| 22:50 | Closing checks: whole suite, Windows build, 10 minute speed run, old save copy, saves compared. One new fault found by the suite and fixed (a shared list of shapes that did not renew itself). Pictures of the three next-biggest buildings | the owner plays and says what feels wrong | nobody has judged feel and sound; the rest is parked below |
 
 Notes of this run:
 - 14:15: the PC restarted by itself while files were being written (Windows log: Kernel-Power 41, then "A fatal hardware error
@@ -234,11 +235,39 @@ Notes of this run:
 - Why this building: measured from the start and 104 points on the main roads. CINDER ROYALE is seen from 93 of 104 points and
   stands on 17,058 square metres, the most of all; view share times ground is the highest. Nearly as bad and left standing:
   THE GLASS SAINT (163 m high, 11,825 square metres, 83 of 104 points), EMBER COURT HOTEL (136 m, 16,879) and LOTUS CASINO
-  (91 m, 7,315, but the largest share of the view, 1.28 percent). Pictures: `Builds/Look/GIANT` (BEFORE_sky_east, road_b).
+  (91 m, 7,315, but the largest share of the view, 1.28 percent). Pictures for the owner to judge:
+  `Builds/Look/GIANT/NEXT_overview.jpg` (taken at 22:33).
 - No quest, story or event file names the giant. Its casino, slots, payphone and data chip kept their exact places; all 140
   chests and 40 satchels are where they were, so old saves count the same.
 - Helpers write new parts in `Builds/LookTools/stage/<name>` and check them without Unity (`stage.py`); only the main session
   brings them into the game, compiles, plays and commits.
+
+### Closing checks of Whole Game Run 2 (2026-12-23 evening)
+
+- WHOLE SUITE: 3,529 of 3,541 passed on `4e62cacc` (22:25, 966 seconds). 12 failed: 8 old known ones and 4 with one new
+  cause, a shared list that kept shapes Unity had thrown away. Fixed in `e266880d`; those four and the new guard test pass
+  (20 of 20 in the five classes run). The whole suite was not run again after that small fix.
+- WINDOWS BUILD: `e266880d`, 22:30, 0 errors, 12 warnings, 1.7 GB, `Builds/Windows/NeonSyndicate.exe`.
+- AUTOPILOT: 10 minutes, 21 stops, High, 1920x1080: 78 frames per second on average (12.80 ms, p95 19.31, p99 22.41, worst
+  109.5 ms), 0 errors. Slowest stop: a big fight by day, 20.2 ms, 50 frames per second. Halfway 74, before the run 80. 27
+  seconds from the start of the game to play, before 69.
+- COPY OF AN OLD SAVE: a copy of lasveyra_civic_h5_save_0 (written 2026-10-25) loaded from slot 3 and played 3 minutes on
+  Medium: 105 frames per second, 0 errors. The copy is deleted again.
+- THE OWNER'S SAVES: 4 of 4 files byte for byte the same as the copy made before the run (compared at 22:49, after the
+  last game had closed).
+- STORY: m00 to m11 walked at 22:08 with one planned failure at every checkpoint, 12 of 12 to their end. A real New Game
+  from the title at 21:57, 0 errors.
+- GUARD CHECKS: the 47 older checks on `4e62cacc` (22:13): 16 pass, 31 fail, exactly the same ones as halfway.
+  `check_look_revamp.py` on the final code: 7 of 7.
+  The 31: 27 freeze old files byte by byte and are retired on this branch with their reasons above (25 plus
+  check_art_revolution_h2 and test_wr02d_exteriors), 4 cannot run fully on this PC (check_visual_rebirth_04a_syntax,
+  check_unity_metadata_04c, test_art_drop_04oh, test_check_world_rewrite_wr01). `check_look_revamp.py` still freezes
+  Game.cs, GameRoot.cs, the input files, the save files, the wilds layout, the older quest and event files, the credits, the
+  licenses and the archive. Its list was opened in this run for enemy behaviour, quest steps, story missions, player controls
+  and the drawing of the city, because the order changes them.
+- COMPLETION: 58 percent at the start, 97 at the end. 69 rows: 60 finished, 8 code complete but not seen or heard, 1 half.
+- LOCAL ART: 184 pictures in the local branch look-revamp-art-local, all of them also on disk. Not pushed (budget full).
+- Pictures of the run with plain names: `Builds/Look/RUN2_BEST` (00_overview.jpg first).
 
 ### Left over from this run (parked, worst first)
 
@@ -277,4 +306,5 @@ Notes of this run:
 
 ## Hours worked
 
-6.7 at 21:42, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all
+6.7 at 21:42 on 2026-12-22, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all.
+Gear and gadgets on 2026-12-23 before the PC restart. Whole Game Run 2: 14:52 to 22:55, about 8 hours.

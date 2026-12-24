@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-23, 22:50, end of the run. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-23, 22:52, end of the run. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -117,7 +117,7 @@ Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finis
 | Pause menus | Half (code complete, not seen working) | Finished | Six groups, about 30 pages, a page NEXT that says what to do. Seen in Unity. |
 | Map and route | Half | Finished | Mouse, keys and controller move, zoom and mark. Seen in Unity. |
 | Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Many were pressed with a test controller in Unity, not every one. |
-| Settings and graphics | Finished | Finished | Four presets, 80 frames per second on High in the last long run. |
+| Settings and graphics | Finished | Finished | Four presets. High at 1920x1080 ran at 78 frames per second on average in the last 10 minute run, a big fight in daylight at 50. The game is in play 27 seconds after its start. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
 | Music | Half | Half (code complete, not seen working) | Seven pieces on foot that follow place and danger. Nobody has listened yet. |
 | Sounds | Half | Half (code complete, not seen working) | Own sounds for steps, blows and towns. Nobody has listened yet. |
