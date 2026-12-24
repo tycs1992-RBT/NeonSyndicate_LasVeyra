@@ -75,14 +75,14 @@ Shader "NeonSyndicate/Look Flame"
                 float3 smoke = paint * light * lerp(0.72, 1.12, saturate(0.5 + rough));
                 // Fire: hot in the middle and when young, soot at the torn edge and when old.
                 float heat = saturate(dens * 1.05 + rough * 0.40 - age * 1.05 - r2 * 0.22) * _Hot;
-                float3 deep = paint * paint * float3(1.0, 0.45, 0.40), mid = paint * 1.15, core = lerp(paint, 1.0, 0.30) * 1.7;
+                float3 deep = paint * paint * float3(1.0, 0.45, 0.40), mid = paint * 1.15, core = lerp(paint, paint * float3(1.0, 1.55, 2.3), 0.62) * 1.75;
                 float3 fire = lerp(deep * 0.6, mid, smoothstep(0.10, 0.48, heat));
-                fire = lerp(fire, core, smoothstep(0.48, 0.95, heat)) * _Bright * smoothstep(0.02, 0.22, heat);
+                fire = lerp(fire, core, smoothstep(0.48, 0.95, heat)) * _Bright * smoothstep(0.02, 0.22, heat) * LookEyeDim(0.5);
                 float3 soot = float3(0.045, 0.040, 0.038) * (light + 0.25);
                 float3 col = lerp(smoke, soot + fire, _Hot);
                 col = LookFog(col, i.ws, i.fog);
-                // Fire is light, not cloth: only its soot covers what is behind it.
-                float cover = alpha * lerp(1.0, 0.22 + 0.5 * saturate(1.0 - heat * 2.2), _Hot);
+                // The hot middle covers what is behind it almost whole: over pale stone and a bright sky a thin fire came out as cream.
+                float cover = alpha * lerp(1.0, lerp(0.70, 0.90, saturate(heat * 1.6)), _Hot);
                 return half4(col * alpha, cover);
             }
             ENDHLSL

@@ -47,7 +47,7 @@ namespace NeonSyndicate
                 {
                     _lunge -= step;
                     Step(p, _lungeWay * step);
-                    if (Game.Fx != null && !Calm) Game.Fx.GroundDust(p.transform.position - _lungeWay * 0.3f, 0.5f, 2);
+                    if (Game.Fx != null && !Calm) Game.Fx.CrystalDust(WarFamily.Void, p.transform.position - _lungeWay * 0.3f, 0.5f, 2);
                 }
             }
             if (_t >= from && _t <= to + 0.10f) Knock(p);
@@ -79,7 +79,8 @@ namespace NeonSyndicate
                 ArmSounds.Play(ArmSounds.Clip.Punch, at, 1f, 1f, 90f);
                 if (Game.Fx == null) continue;
                 Game.Fx.ShadowBurst(at, LookPower.Light("void"), Calm ? 6 : 16, 1f);
-                Game.Fx.RockBurst(at, new Color(0.05f, 0.04f, 0.08f), Calm ? 5 : 12, 4f);
+                BattleFx.Shards(WarFamily.Void, at, Vector3.up, 5f, 0.8f, 0.15f, 0.9f, Calm ? 5 : 12);
+                Game.Fx.CrystalDust(WarFamily.Void, at, 0.9f, 6);
                 if (!Calm) Game.Fx.Flash(at, LookPower.Light("void"), 7f, 9f, 0.16f);
             }
         }
@@ -106,7 +107,7 @@ namespace NeonSyndicate
                 Jolt(0.22f, 0.6f, 0.2f, 0.12f);
                 if (Game.Hud != null) Game.Hud.CombatText("Wall hit", LookPower.Light("void"));
                 if (Game.Fx == null) continue;
-                Game.Fx.GroundDust(wall.point, 0.8f, 5);
+                Game.Fx.CrystalDust(WarFamily.Void, wall.point, 0.8f, 5);
                 Game.Fx.RockBurst(wall.point, new Color(0.35f, 0.32f, 0.30f), Calm ? 5 : 12, 3f);
                 Game.Fx.Decal(wall.point, wall.normal, Mats.Scorch, 1.3f);
             }
@@ -141,7 +142,7 @@ namespace NeonSyndicate
             ArmSounds.Play(ArmSounds.Clip.Slam, centre, 1f, 1f, 120f);
             Alarm(p);
             if (Game.Fx == null) return;
-            Game.Fx.GroundDust(centre, 1.5f, Calm ? 6 : 14);
+            Game.Fx.CrystalDust(WarFamily.Void, centre, 1.5f, Calm ? 6 : 14);
             Game.Fx.ShadowBurst(middle, LookPower.Light("void"), Calm ? 8 : 22, 1.4f);
             Game.Fx.Decal(centre + Vector3.up * 0.02f, Vector3.up, Mats.Scorch, 4.2f);
         }

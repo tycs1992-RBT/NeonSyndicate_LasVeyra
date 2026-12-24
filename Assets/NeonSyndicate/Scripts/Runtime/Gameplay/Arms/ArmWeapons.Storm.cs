@@ -57,11 +57,11 @@ namespace NeonSyndicate
             _hit.Clear();
             Vector3 eye = Game.Cam != null ? Game.Cam.transform.position : p.ChestPosition, way = (p.AimPoint - p.ChestPosition).normalized;
             Vector3 look3 = Game.Cam != null ? Game.Cam.transform.forward : way;
-            CharacterBase target = InSight(p, eye, look3, charge > 0.3f ? 5.5f : 3.5f);
+            CharacterBase target = InSight(p, eye, look3, charge > 0.3f ? 9f : 7f);
             Vector3 end = target != null ? target.ChestPosition : Scenery(p, way, charge);
             BattleHooks.RaiseSwung(_kind, GauntletHit.Far, end, 0.7f);
-            float thick = Mathf.Lerp(0.09f, 0.34f, charge);
-            LookArmFx.Strike(muzzle, end, thick, Mathf.Lerp(0.20f, 0.42f, charge));
+            float thick = Mathf.Lerp(0.20f, 0.46f, charge);
+            LookArmFx.Strike(muzzle, end, thick, Mathf.Lerp(0.32f, 0.52f, charge));
             LookArmFx.Strike(muzzle, end, thick * 0.4f, Mathf.Lerp(0.16f, 0.50f, charge));
             bool split = charge >= 0.98f && LootGauntlets.Named(ArmKind.Storm);
             if (target != null)
@@ -71,7 +71,11 @@ namespace NeonSyndicate
                 if (split) SplitBolts(p, muzzle, end, target);
                 Jump(p, target, charge);
             }
-            else if (split) SplitBolts(p, muzzle, end, null);
+            else
+            {
+                if (split) SplitBolts(p, muzzle, end, null);
+                BattleFx.Impact(end, -way, WarFamily.Storm, 0.5f + 0.5f * charge);
+            }
             ArmSounds.Play(charge > 0.3f ? ArmSounds.Clip.BigBolt : ArmSounds.Clip.Bolt, muzzle, charge > 0.3f ? 1f : 0.7f, 1.06f - 0.12f * charge, 140f);
             Jolt(0.12f + 0.42f * charge, 0.3f + 0.6f * charge, 0.5f, 0.12f + 0.14f * charge);
             p.AddExternalVelocity(-Flat(way).normalized * (2.6f * charge));
@@ -87,6 +91,9 @@ namespace NeonSyndicate
         private CharacterBase InSight(PlayerController p, Vector3 eye, Vector3 look, float help)
         {
             if (_gift > 0f && Fair(_giftWho) && Seen(p.ChestPosition, _giftWho)) return _giftWho;
+            // The fight camera keeps a locked enemy beside the middle of the screen, so whatever he aims goes for that one.
+            CharacterBase locked = p.Combat != null ? p.Combat.LockTarget : null;
+            if (Fair(locked) && (locked.ChestPosition - p.ChestPosition).magnitude < ArmRules.BoltRange && Seen(p.ChestPosition, locked)) return locked;
             CharacterBase best = null;
             float least = float.MaxValue;
             List<CharacterBase> foes = Foes(p, p.ChestPosition, ArmRules.BoltRange);

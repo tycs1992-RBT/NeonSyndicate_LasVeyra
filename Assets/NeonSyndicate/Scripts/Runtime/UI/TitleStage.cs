@@ -16,7 +16,7 @@ namespace NeonSyndicate
         /// <summary>Where the eye stands (the brief of the sprint: by the home court) and the hour it holds.</summary>
         private static readonly Vector3 Eye = new Vector3(9f, 3f, -20f);
         private const float Dusk = 19.3f, Fov = 46f;
-        private const float FrontAhead = 1.45f, FrontAside = 0.52f, FrontBelow = 0.40f;
+        private const float FrontAhead = 1.15f, FrontAside = 0.40f, FrontBelow = 0.33f;
 
         private static TitleStage _live;
         private static bool _debug;
@@ -163,7 +163,7 @@ namespace NeonSyndicate
             cam.Cam.fieldOfView = Fov;
             Side(cam.Cam.aspect);
             // The lamp over the gauntlets goes down as the eye opens to the night (the share of a lit body).
-            if (_lamp != null) _lamp.intensity = 1.6f * Mathf.Lerp(1f, 1f / Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), 0.45f);
+            if (_lamp != null) _lamp.intensity = 2.8f * Mathf.Lerp(1f, 1f / Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), 0.45f);
         }
 
         /// <summary>Keeps the near front in the right part of the picture whatever the shape of the window is.</summary>
@@ -189,7 +189,7 @@ namespace NeonSyndicate
             Put(root, "stage_bed", "violet", new Vector3(0f, 0f, 0f), new Vector3(0f, 25f, 0f), 0.85f);
             Put(root, "stage_gauntlet", "violet", new Vector3(-0.16f, 0f, -0.10f), new Vector3(-4f, 12f, 9f), 0.95f);
             Put(root, "stage_gauntlet", "violet", new Vector3(0.24f, 0f, 0.02f), new Vector3(-4f, -16f, -9f), 0.95f).localScale = new Vector3(-0.95f, 0.95f, 0.95f);
-            Put(root, "cluster_1", "violet", new Vector3(-0.62f, 0f, 0.30f), new Vector3(0f, 40f, 0f), 0.62f);
+            Put(root, "cluster_1", "violet", new Vector3(1.05f, 0f, 0.66f), new Vector3(0f, 40f, 0f), 0.62f);
             Put(root, "cluster_3", "storm", new Vector3(0.66f, 0f, 0.42f), new Vector3(0f, 150f, 0f), 0.44f);
             GameObject go = new GameObject("Title lamp");
             go.transform.SetParent(root, false);
@@ -198,7 +198,7 @@ namespace NeonSyndicate
             _lamp.type = LightType.Point;
             _lamp.color = new Color(0.72f, 0.50f, 1f);
             _lamp.range = 2.4f;
-            _lamp.intensity = 1.6f;
+            _lamp.intensity = 3.8f;
             _lamp.shadows = LightShadows.None;
         }
 

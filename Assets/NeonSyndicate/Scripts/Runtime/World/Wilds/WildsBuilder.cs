@@ -72,6 +72,7 @@ namespace NeonSyndicate
             LiveWildsBatchL2 live=new LiveWildsBatchL2();
             result.LastArtL2=live.Metrics;
             Chunk c = new Chunk { Big = new MeshBuilder(WildsShapes.MatCount), Small = new MeshBuilder(WildsShapes.MatCount), Collider = new MeshBuilder(1) };
+            MeshBuilder skins = null;
             foreach (int index in indices)
             {
                 if (excluded.Contains(index)){if(LiveWildsRulesL2.Eligible(plan.Pieces[index]))live.Metrics.Excluded++;continue;}
@@ -87,7 +88,12 @@ namespace NeonSyndicate
                         try{replaced=live.Append(p,original);}catch(System.Exception error){live.Metrics.Reason="Native variant refused: "+error.Message;}
                         if(!replaced)(IsSmall(p)?c.Small:c.Big).Append(original);
                     }
-                    else WildsShapes.Build(p,IsSmall(p)?c.Small:c.Big,c.Collider);
+                    else
+                    {
+                        bool skin = WildsShapes.HasSkin(p.Kind) && WildsMaterials.Skin(WildsShapes.SkinOf(p)) != null;
+                        if (skin) WildsShapes.Skin(skins ?? (skins = new MeshBuilder(WildsShapes.MatCount)), p);
+                        if (!skin || p.Kind != WildPieceKind.GroundPatch) WildsShapes.Build(p, IsSmall(p) ? c.Small : c.Big, c.Collider);
+                    }
                 }
                 catch (System.Exception e) { Log.Exception("Wilds piece " + p.Kind, e); }
             }
@@ -96,6 +102,7 @@ namespace NeonSyndicate
             c.Small = LookBuild.Draw(c.Small, null, null, root);
             Cull(Emit(root, "Landforms", c.Big, true, result), BigCull);
             Cull(Emit(root, "Scatter", c.Small, false, result), SmallCull);
+            Cull(Emit(root, "Ground skins", skins, false, result, true), BigCull);
             live.Emit(root,result);
             if (collision && c.Collider.VertexCount > 0)
             {
@@ -108,9 +115,9 @@ namespace NeonSyndicate
             }
         }
 
-        private static Renderer Emit(Transform parent, string name, MeshBuilder b, bool shadows, Result result)
+        private static Renderer Emit(Transform parent, string name, MeshBuilder b, bool shadows, Result result, bool skins = false)
         {
-            if (b.VertexCount == 0) return null;
+            if (b == null || b.VertexCount == 0) return null;
             int[] slots;
             Mesh mesh = Pack(b, "Wilds " + name, out slots);
             GameObject go = new GameObject(name);
@@ -123,6 +130,11 @@ namespace NeonSyndicate
             for (int i = 0; i < slots.Length; i++)
             {
                 WildMat slot = (WildMat)slots[i];
+                if (skins)
+                {
+                    mats[i] = WildsMaterials.Skin(slot);
+                    continue;
+                }
                 Material original = WildsMaterials.Get(slot);
                 mats[i] = LiveGroundRulesL3.GroundSlot(slot) ? LiveGroundMaterialsL3.Wrap(original) : original;
             }

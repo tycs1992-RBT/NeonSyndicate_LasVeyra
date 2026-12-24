@@ -10,12 +10,21 @@ namespace NeonSyndicate
     /// </summary>
     public static class WildsMaterials
     {
+        private const string SkinShaderName = "NeonSyndicate/Look Patch";
+
         private static readonly Dictionary<WildMat, Material> Cache = new Dictionary<WildMat, Material>();
+        private static readonly Dictionary<WildMat, Material> Skins = new Dictionary<WildMat, Material>();
+        private static Shader _skin;
+        private static bool _skinTried;
 
         public static void ResetStatics()
         {
             LiveGroundMaterialsL3.ResetStatics();
             Cache.Clear();
+            Skins.Clear();
+            Hems.Clear();
+            _skin = null;
+            _skinTried = false;
             LiveWildsRegistryL2.ResetStatics();
             LiveWildsStateL2.ResetStatics();
         }
@@ -33,6 +42,46 @@ namespace NeonSyndicate
             }
             if (m == null) m = Mats.Solid(new Color(0.5f, 0.5f, 0.5f), 0.2f);
             Cache[slot] = m;
+            return m;
+        }
+
+        /// <summary>The same ground as a thin skin with a soft edge, or null where the plain shape has to do.</summary>
+        public static Material Skin(WildMat slot)
+        {
+            Material m;
+            if (Skins.TryGetValue(slot, out m) && m != null) return m;
+            Material from = SkinReady() ? Get(slot) : null;
+            if (from == null || from.shader == null || from.shader.name != LookMats.SurfaceShaderName) return null;
+            m = new Material(from) { name = from.name + " skin" };
+            m.shader = _skin;
+            m.renderQueue = -1;
+            Skins[slot] = m;
+            return m;
+        }
+
+        private static readonly Dictionary<Material, Material> Hems = new Dictionary<Material, Material>();
+
+        private static bool SkinReady()
+        {
+            if (!_skinTried)
+            {
+                _skinTried = true;
+                _skin = LookMats.On ? LookMats.LoadShader("LookPatch", SkinShaderName) : null;
+            }
+            return _skin != null;
+        }
+
+        /// <summary>Any ground of the look as a thin skin with a soft edge, or null where another shader draws it.</summary>
+        internal static Material SkinFrom(Material from)
+        {
+            Material m;
+            if (from == null) return null;
+            if (Hems.TryGetValue(from, out m) && m != null) return m;
+            if (!SkinReady() || from.shader == null || from.shader.name != LookMats.SurfaceShaderName) return null;
+            m = new Material(from) { name = from.name + " skin" };
+            m.shader = _skin;
+            m.renderQueue = -1;
+            Hems[from] = m;
             return m;
         }
 

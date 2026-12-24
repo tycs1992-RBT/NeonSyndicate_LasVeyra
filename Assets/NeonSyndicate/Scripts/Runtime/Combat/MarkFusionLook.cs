@@ -361,7 +361,7 @@ namespace NeonSyndicate
             int level = Mathf.Min(1, part.Levels.Length - 1);
             string[] slots = part.Slots[level];
             Material[] mats = new Material[slots.Length];
-            for (int i = 0; i < mats.Length; i++) mats[i] = LookKit.Surface(name, slots[i], style);
+            for (int i = 0; i < mats.Length; i++) mats[i] = LookMats.FightSurface(name, slots[i], style);
             return new MarkFusionPart(Shapes.MeshObject(name, part.Levels[level], mats, T, false).transform, 1f / Mathf.Max(0.05f, part.Bounds.max.y));
         }
 

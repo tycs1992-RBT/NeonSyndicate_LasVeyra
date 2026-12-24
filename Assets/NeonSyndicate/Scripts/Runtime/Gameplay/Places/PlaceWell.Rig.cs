@@ -15,7 +15,7 @@ namespace NeonSyndicate
     {
         private const float DoorTime = 1.2f, NearRange = 250f;
         private const int Doors = 5, Stairs = PlaceWellPlan.Stairs, Sockets = PlaceWellRules.Sockets;
-        private static readonly Color VeilLight = new Color(1f, 0.18f, 0.85f), Calm = new Color(0.96f, 0.84f, 0.96f), Day = new Color(1f, 0.93f, 0.84f);
+        private static readonly Color VeilLight = new Color(0.70f, 0.26f, 1f), Calm = new Color(0.96f, 0.84f, 0.96f), Day = new Color(1f, 0.93f, 0.84f);
         private static readonly string[] Style = { "ember", "storm", "glass", "void" };
 
         private readonly List<Object> _owned = new List<Object>();

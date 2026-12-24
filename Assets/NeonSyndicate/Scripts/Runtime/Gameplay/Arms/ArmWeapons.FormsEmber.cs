@@ -127,7 +127,7 @@ namespace NeonSyndicate
             Jolt(0.75f, 1f, 0.6f, 0.3f);
             if (LootGauntlets.Named(ArmKind.EmberMaul)) Melt(centre);
             if (Game.Fx == null) return;
-            Game.Fx.GroundDust(centre, 1.6f, Calm ? 6 : 14);
+            Game.Fx.CrystalDust(WarFamily.Ember, centre, 1.6f, Calm ? 6 : 14);
             Game.Fx.FirePuff(middle, 1.2f);
             Game.Fx.Decal(centre + Vector3.up * 0.02f, Vector3.up, Mats.Scorch, 4f);
         }

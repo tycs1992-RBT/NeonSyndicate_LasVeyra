@@ -523,6 +523,41 @@ namespace NeonSyndicate
             return CityLayout.FrostDepth(x0, z1) + CityLayout.SnowNoiseMax + 1f >= 0f;
         }
 
+        /// <summary>How many metres outside its line a cover of snow may fray.</summary>
+        public const float Fray = 11f;
+
+        /// <summary>How much of a snow cover lies at a value of the field (for the patch shader: whole from about 0.43 up, gone below 0.2).</summary>
+        public static float HemShare(float field, float level) { return Mathf.Clamp01(0.5f + (field - level) / (2f * Fray)); }
+
+        /// <summary>
+        /// A skin over the edge of one snow band (level 0: where the dusting begins, SnowThinBand: where the deep snow begins).
+        /// It is whole on the line itself and frays a few metres outside it, so the edge breaks up between sand and stones
+        /// instead of following the four metre grid. False when the edge does not touch the tile.
+        /// </summary>
+        public static bool Hem(float x0, float z0, float x1, float z1, float y, float level, MeshBuilder into)
+        {
+            int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / Step - 0.001f)), nz = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / Step - 0.001f));
+            float sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
+            float[,] f = new float[nx + 1, nz + 1];
+            for (int i = 0; i <= nx; i++)
+                for (int j = 0; j <= nz; j++) f[i, j] = CityLayout.SnowCover(x0 + i * sx, z0 + j * sz);
+            bool any = false;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    float a = f[i, j], b = f[i, j + 1], c = f[i + 1, j + 1], d = f[i + 1, j];
+                    float least = Mathf.Min(Mathf.Min(a, b), Mathf.Min(c, d)), most = Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d));
+                    if (least >= level + Step || most <= level - Fray) continue;
+                    float xa = x0 + i * sx, xb = x0 + (i + 1) * sx, za = z0 + j * sz, zb = z0 + (j + 1) * sz;
+                    Vector3 pa = new Vector3(xa, y, za), pb = new Vector3(xa, y, zb), pc = new Vector3(xb, y, zb), pd = new Vector3(xb, y, za);
+                    Vector2 ua = new Vector2(HemShare(a, level), 0.37f), ub = new Vector2(HemShare(b, level), 0.37f), uc = new Vector2(HemShare(c, level), 0.37f), ud = new Vector2(HemShare(d, level), 0.37f);
+                    into.Triangle(0, pa, pb, pc, Vector3.up, ua, ub, uc);
+                    into.Triangle(0, pa, pc, pd, Vector3.up, ua, uc, ud);
+                    any = true;
+                }
+            return any;
+        }
+
         /// <summary>
         /// Emits the tile [x0,x1] x [z0,z1] at height y into three builders (sand, frost-dusted, deep snow), with world UVs
         /// (metres / tile). Returns false (and emits nothing) when the whole tile is bare sand, so callers can keep their

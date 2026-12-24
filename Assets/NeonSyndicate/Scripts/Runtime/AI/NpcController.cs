@@ -329,9 +329,10 @@ namespace NeonSyndicate
 
         private void OnDisable()
         {
+            // First of all: a fault in the tidy up below must never leave a gone person on the list, it would break every fight.
+            All.Remove(this);
             ClearResidence04C();
             LeaveCrew();
-            All.Remove(this);
         }
 
         public void Arm(WeaponId id)

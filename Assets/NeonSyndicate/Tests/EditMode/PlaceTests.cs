@@ -325,6 +325,33 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void ADuneOverTheTidegraveGoesAndWhatStoodOnItComesDown()
+        {
+            WildsPlan own = new WildsPlan();
+            own.Sites.AddRange(LookKeepsWorld.Wilds.Sites);
+            own.Pieces.AddRange(LookKeepsWorld.Wilds.Pieces);
+            own.Swells.AddRange(LookKeepsWorld.Wilds.Swells);
+            PlacePlanner.Level(own);
+            Vector3 w = PlacePlanner.Wishes[(int)PlaceId.Tide];
+            WildPiece dune = new WildPiece { Kind = WildPieceKind.Swell, Position = new Vector3(w.x, 0f, w.y), Size = new Vector3(60f, 3f, 50f), Seed = 4711, Solid = true, Site = -1 };
+            WildPiece far = dune;
+            far.Position = new Vector3(w.x + 9000f, 0f, w.y);
+            far.Seed = 4712;
+            foreach (WildPiece s in new[] { dune, far }) { own.Pieces.Add(s); own.Swells.Add(s); }
+            Vector3 at = new Vector3(w.x + 2f, WildsLayout.SurfaceAt(own, w.x + 2f, w.y), w.y);
+            Assert.That(at.y, Is.GreaterThan(2f), "the dune lifts what stands on it");
+            own.Pieces.Add(new WildPiece { Kind = WildPieceKind.Boulder, Position = at, Size = Vector3.one, Seed = 99, Solid = true, Site = -1 });
+            Assert.That(PlacePlanner.Plan(LookKeepsWorld.City, own, Kept).Sites[(int)PlaceId.Tide], Is.Null, "a dune of this height takes its ground");
+            Assert.That(PlacePlanner.Level(own), Is.EqualTo(1));
+            Assert.That(WildsLayout.SurfaceAt(own, w.x, w.y), Is.EqualTo(0f));
+            Assert.That(own.Pieces.Exists(p => p.Seed == 4711), Is.False, "the dune is gone from the drawn land too");
+            Assert.That(own.Pieces.Exists(p => p.Seed == 4712) && own.Swells.Exists(p => p.Seed == 4712), Is.True, "a far dune stays");
+            Assert.That(own.Pieces.Find(p => p.Seed == 99 && p.Kind == WildPieceKind.Boulder).Position.y, Is.EqualTo(0f).Within(0.01f), "the stone came down");
+            Assert.That(PlacePlanner.Plan(LookKeepsWorld.City, own, Kept).Sites[(int)PlaceId.Tide], Is.Not.Null, "and the Tidegrave stands");
+            Assert.That(PlacePlanner.Level(own), Is.EqualTo(0), "nothing left to take away");
+        }
+
+        [Test]
         public void AFightNeedsHimWellInsideTheRoom()
         {
             Vector3 centre = new Vector3(10f, -12f, 60f);

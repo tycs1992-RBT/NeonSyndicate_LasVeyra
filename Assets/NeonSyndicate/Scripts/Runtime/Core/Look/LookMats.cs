@@ -36,6 +36,7 @@ namespace NeonSyndicate
             _surface = null;
             _goods = null;
             ResetGlow();
+            ResetFight();
             _tried = false;
             _rows = null;
             Textures.Clear();

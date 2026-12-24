@@ -55,7 +55,8 @@ namespace NeonSyndicate
             range = 0.6f;
             pauseMenu = false;
             if (!Settings.Bloom || !Settings.DepthOfField || Settings.Graphics < GraphicsPreset.Medium) return false;
-            if (QaTools.Busy) return false;
+            // The gauntlets of the title stand right before the eye and must stay sharp.
+            if (QaTools.Busy || TitleStage.Active) return false;
             PlayerCamera pc = Game.Cam;
             if (pc == null) return false;
             if (pc.InCinematic || pc.InFlyover)

@@ -146,8 +146,8 @@ namespace NeonSyndicate
                 _stoneIn = Kit(Own(LookMats.Make("Rime stone inside", slate, LookMats.TintTo(slate, C(0.135f, 0.150f, 0.185f)))));
                 LookRow pale = new LookRow { Map = "StoneTrim", Tile = 1.8f, Desat = 0.6f, Bump = 1f, Smooth = 0.7f, Grime = 0.3f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0f };
                 _pale = Kit(Own(LookMats.Make("Rime pale stone", pale, LookMats.TintTo(pale, C(0.50f, 0.54f, 0.60f)))));
-                LookRow snow = new LookRow { Map = "RockDry", Tile = 4.5f, Desat = 1f, Bump = 0.35f, Smooth = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
-                _snow = Kit(Own(LookMats.Make("Rime snow", snow, LookMats.TintTo(snow, C(0.74f, 0.80f, 0.88f)))));
+                LookRow snow = new LookRow { Map = "RockDry", Tile = 3.4f, Desat = 1f, Bump = 1.15f, Smooth = 0.45f, Grime = 0.05f, Moss = 0f, Dust = 0f, Snow = 0.45f, Wet = 0f };
+                _snow = Kit(Own(LookMats.Make("Rime snow", snow, LookMats.TintTo(snow, C(0.52f, 0.60f, 0.72f)))));
                 // Ice with depth: a deep blue body for the massive ice, a clearer one for columns, blades and icicles. Never white.
                 _iceDeep = Kit(Own(LookMats.Crystal("Rime deep ice", C(0.10f, 0.24f, 0.44f), C(0.010f, 0.035f, 0.10f), C(0.004f, 0.020f, 0.060f), 0.45f)));
                 _iceClear = Kit(Own(LookMats.Crystal("Rime ice", C(0.20f, 0.42f, 0.66f), C(0.020f, 0.080f, 0.20f), C(0.015f, 0.060f, 0.15f), 0.14f)));
@@ -157,7 +157,7 @@ namespace NeonSyndicate
             if (_stoneOut == null) _stoneOut = Mats.Solid(C(0.26f, 0.27f, 0.30f), 0.2f);
             if (_stoneIn == null) _stoneIn = Mats.Solid(C(0.13f, 0.145f, 0.18f), 0.35f);
             if (_pale == null) _pale = Mats.Solid(C(0.50f, 0.54f, 0.60f), 0.2f);
-            if (_snow == null) _snow = Mats.Solid(C(0.74f, 0.80f, 0.88f), 0.1f);
+            if (_snow == null) _snow = Mats.Solid(C(0.56f, 0.64f, 0.76f), 0.1f);
             if (_iceDeep == null) _iceDeep = Mats.Solid(C(0.05f, 0.14f, 0.30f), 0.85f);
             if (_iceClear == null) _iceClear = Mats.Solid(C(0.12f, 0.30f, 0.52f), 0.9f);
             if (_void == null) _void = Mats.Solid(C(0.034f, 0.020f, 0.058f), 0.8f);

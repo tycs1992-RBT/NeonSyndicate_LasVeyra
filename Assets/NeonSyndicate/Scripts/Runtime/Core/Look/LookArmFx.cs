@@ -73,7 +73,7 @@ namespace NeonSyndicate
             if (_bolt == null)
             {
                 // Laid over the picture at about twice a white wall, deep teal: added light came out plain white by day.
-                _bolt = BattleFx.LightMat("Look arm bolt", new Color(0.12f, 1.9f, 1.75f, 1f), null);
+                _bolt = BattleFx.LightMat("Look arm bolt", new Color(0.05f, 1.4f, 1.26f, 1f), null);
                 if (_bolt.HasProperty("_DstBlend")) _bolt.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             }
             GameObject go = new GameObject("Bolt");
@@ -135,7 +135,7 @@ namespace NeonSyndicate
             if (!Skins.TryGetValue(name, out mats) || mats.Length == 0 || mats[0] == null)
             {
                 mats = new Material[part.Slots[level].Length];
-                for (int s = 0; s < mats.Length; s++) mats[s] = LookKit.Surface(name, part.Slots[level][s], family);
+                for (int s = 0; s < mats.Length; s++) mats[s] = LookMats.FightSurface(name, part.Slots[level][s], family);
                 Skins[name] = mats;
             }
             LookArmFx fx = Live;

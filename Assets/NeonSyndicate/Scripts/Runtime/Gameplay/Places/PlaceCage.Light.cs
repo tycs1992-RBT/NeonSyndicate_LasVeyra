@@ -72,6 +72,13 @@ namespace NeonSyndicate
             MakeSkyMeshes();
         }
 
+        /// <summary>A painted line is narrow and brightest in its middle: in the full colour of the storm it comes out white.</summary>
+        private Color LineTone(int colour, float alpha)
+        {
+            Color c = Tone(colour, alpha);
+            return colour == 1 || _done ? c : new Color(c.r * 0.24f, c.g * 0.78f, c.b * 0.74f, c.a);
+        }
+
         private Color Tone(int colour, float alpha)
         {
             Color c = colour == 1 ? Pale : _done ? Calm : Storm;
@@ -158,7 +165,7 @@ namespace NeonSyndicate
             for (int k = 0; k + 11 < g.Length; k += 12)
             {
                 Vector3 c = new Vector3(g[k], g[k + 1], g[k + 2]), across = new Vector3(g[k + 3], g[k + 4], g[k + 5]), along = new Vector3(g[k + 6], g[k + 7], g[k + 8]);
-                Quad(v, uv, col, tri, c, across, along, Tone(Mathf.RoundToInt(g[k + 10]), g[k + 9]), g[k + 11] > 0.5f);
+                Quad(v, uv, col, tri, c, across, along, g[k + 11] > 0.5f ? LineTone(Mathf.RoundToInt(g[k + 10]), g[k + 9]) : Tone(Mathf.RoundToInt(g[k + 10]), g[k + 9]), g[k + 11] > 0.5f);
             }
             Fill(_glow, v, uv, col, tri);
         }

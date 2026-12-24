@@ -135,17 +135,17 @@ namespace NeonSyndicate
             if (LookKit.On)
             {
                 // Dead iron: dark, riveted plate with a dull sheen. Rust for the straps and the rivet bands, glass sand at the foot.
-                LookRow iron = new LookRow { Map = "MetalPlate2", Tile = 1.6f, Desat = 1f, Bump = 1.1f, Metal = 0.8f, Smooth = 0.85f, SmoothAdd = 0.04f, Grime = 0.5f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0f };
-                _iron = Kit(Own(LookMats.Make("Cage iron", iron, LookMats.TintTo(iron, C(0.125f, 0.132f, 0.150f)))));
+                LookRow iron = new LookRow { Map = "MetalPlate2", Tile = 1.6f, Desat = 1f, Bump = 1.4f, Metal = 0.45f, Smooth = 0.75f, SmoothAdd = 0.04f, Grime = 0.5f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0f };
+                _iron = Kit(Own(LookMats.Make("Cage iron", iron, LookMats.TintTo(iron, C(0.235f, 0.250f, 0.280f)))));
                 LookRow red = new LookRow { Map = "MetalRust", Tile = 1.4f, Bump = 1.2f, Metal = 0.3f, Smooth = 0.5f, Grime = 0.45f, Moss = 0f, Dust = 0.25f, Snow = 0f, Wet = 0f };
                 rust = Kit(Own(LookMats.Make("Cage rust", red, LookMats.TintTo(red, C(0.24f, 0.115f, 0.065f)))));
                 LookRow glass = new LookRow { Map = "Sand", Tile = 3.2f, Bump = 0.7f, Smooth = 0.75f, SmoothAdd = 0.1f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-                sand = Kit(Own(LookMats.Make("Cage glass sand", glass, LookMats.TintTo(glass, C(0.60f, 0.64f, 0.60f)))));
+                sand = Kit(Own(LookMats.Make("Cage glass sand", glass, LookMats.TintTo(glass, C(0.36f, 0.39f, 0.37f)))));
                 crystal = LookMats.FamilyCrystal("storm");
             }
-            if (_iron == null) _iron = Mats.Solid(C(0.115f, 0.12f, 0.135f), 0.5f);
+            if (_iron == null) _iron = Mats.Solid(C(0.20f, 0.215f, 0.24f), 0.4f);
             if (rust == null) rust = Mats.Solid(C(0.22f, 0.11f, 0.06f), 0.2f);
-            if (sand == null) sand = Mats.Solid(C(0.60f, 0.64f, 0.60f), 0.5f);
+            if (sand == null) sand = Mats.Solid(C(0.36f, 0.39f, 0.37f), 0.5f);
             if (crystal == null) crystal = Lit("Cage crystal", Storm, 1.4f);
             _surface[0] = _iron;
             _surface[1] = rust;

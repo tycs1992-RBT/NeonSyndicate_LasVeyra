@@ -302,7 +302,7 @@ namespace NeonSyndicate
                     break;
                 case ArmKind.EmberMaul:
                     LookArmFx.Rise(ground, j.Step * 0.25f, family, Random.Range(0.9f, 1.3f), 0.7f);
-                    if (Game.Fx != null) { Game.Fx.FirePuff(middle, 0.9f); Game.Fx.GroundDust(ground, 1f, Calm ? 3 : 7); }
+                    if (Game.Fx != null) { Game.Fx.FirePuff(middle, 0.9f); Game.Fx.CrystalDust(GauntletRules.Family(j.Kind), ground, 1f, Calm ? 3 : 7); }
                     ArmSounds.Play(ArmSounds.Clip.Wall, ground, 0.8f, 0.8f, 80f);
                     Jolt(0.3f, 0.7f, 0.3f, 0.1f);
                     break;
@@ -320,7 +320,7 @@ namespace NeonSyndicate
                     break;
                 default:
                     LookPower.Burst(ground, middle, ArmRules.Mark(j.Kind), 1.1f);
-                    if (Game.Fx != null) Game.Fx.GroundDust(ground, 1.3f, Calm ? 5 : 12);
+                    if (Game.Fx != null) Game.Fx.CrystalDust(GauntletRules.Family(j.Kind), ground, 1.3f, Calm ? 5 : 12);
                     ArmSounds.Play(ArmSounds.Clip.Wall, ground, 0.95f, 0.75f, 90f);
                     Jolt(0.5f, 0.9f, 0.4f, 0.2f);
                     break;
@@ -392,7 +392,7 @@ namespace NeonSyndicate
             {
                 string part = body == BodyArrow ? LookArmRules.BowArrow : body == BodySpear ? LookArmRules.SpearLoose : LookArmRules.FanLoose;
                 f.Bodies[body] = LookArmShape.Hang(part, transform, false);
-                if (f.Bodies[body] != null) f.Bodies[body].transform.localScale = Vector3.one * (BodyScale(p) * (body == BodyArrow ? 1.5f : 1f));
+                if (f.Bodies[body] != null) f.Bodies[body].transform.localScale = Vector3.one * (BodyScale(p) * (body == BodyArrow ? 1.9f : 1.25f));
             }
             f.Body = f.Bodies[body];
             if (f.Body != null) f.Body.SetActive(true);

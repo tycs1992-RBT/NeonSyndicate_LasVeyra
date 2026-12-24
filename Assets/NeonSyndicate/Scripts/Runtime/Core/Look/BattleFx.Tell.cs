@@ -28,6 +28,7 @@ namespace NeonSyndicate
 
         private static readonly List<TellBody> _tells = new List<TellBody>();
         private static readonly Mesh[] _flareMesh = new Mesh[Families];
+        private static readonly Material[] _flareLight = new Material[Families];
         private static Material _signMat;
         private static int _signCount;
 
@@ -36,7 +37,11 @@ namespace NeonSyndicate
             _tells.Clear();
             _signMat = null;
             _signCount = 0;
-            for (int i = 0; i < Families; i++) _flareMesh[i] = null;
+            for (int i = 0; i < Families; i++)
+            {
+                _flareMesh[i] = null;
+                _flareLight[i] = null;
+            }
             ResetTellBuild();
         }
 
@@ -124,6 +129,18 @@ namespace NeonSyndicate
         private static void StepTells(float dt)
         {
             for (int i = 0; i < _tells.Count; i++) if (_tells[i].Owner != null) _tells[i].Step(dt);
+        }
+
+        /// <summary>The light around the crystal in a hand: cut rays in the deep colour of the family, laid over the picture.</summary>
+        private static Material FlareLight(WarFamily f)
+        {
+            int i = (int)f & 3;
+            if (_flareLight[i] == null)
+            {
+                Color c = PowerFlareRules.Deepen(Tint(f));
+                _flareLight[i] = PowerFx.Laid(LightMat("Battle hand light " + f, new Color(c.r * 1.7f, c.g * 1.7f, c.b * 1.7f, 0.8f), Tex.PowerFlare(f)));
+            }
+            return _flareLight[i];
         }
 
         internal static Mesh FlareMesh(WarFamily f)
@@ -223,7 +240,7 @@ namespace NeonSyndicate
             {
                 _filter.sharedMesh = FlareMesh(_family);
                 _render.sharedMaterial = Lit(_family);
-                _halo.sharedMaterial = Glow(_family);
+                _halo.sharedMaterial = FlareLight(_family);
                 Root.gameObject.SetActive(true);
                 Step(0f);
             }

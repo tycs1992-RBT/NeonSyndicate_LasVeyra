@@ -111,7 +111,7 @@ namespace NeonSyndicate
             LookPower.Burst(centre, middle, ResonanceState.Unmoored, 1.1f);
             ArmSounds.Form(_kind, 3, middle, 1f);
             Boom(p, foes.Count, WarFamily.Void);
-            if (Game.Fx != null) Game.Fx.GroundDust(centre, 1.4f, Calm ? 5 : 12);
+            if (Game.Fx != null) Game.Fx.CrystalDust(WarFamily.Void, centre, 1.4f, Calm ? 5 : 12);
         }
 
         // ------------------------------------------------------------------ hook
@@ -179,7 +179,7 @@ namespace NeonSyndicate
                 {
                     p.HangAt(0f);
                     Step(p, to.normalized * Mathf.Min(to.magnitude - keep + 0.05f, FormMoveRules.HookSpeed * dt));
-                    if (Game.Fx != null && !Calm && p.IsGroundedPublic) Game.Fx.GroundDust(p.transform.position, 0.4f, 1);
+                    if (Game.Fx != null && !Calm && p.IsGroundedPublic) Game.Fx.CrystalDust(WarFamily.Void, p.transform.position, 0.4f, 1);
                 }
             }
             else

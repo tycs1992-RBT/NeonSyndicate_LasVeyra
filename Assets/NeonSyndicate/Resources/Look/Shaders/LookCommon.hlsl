@@ -261,9 +261,11 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
     if (sn > 0.01)
     {
         float k = smoothstep(0.32, 0.62, up * 0.9 + s.n.y * 0.25 + a.g * 0.22 + sn * 0.35 - 0.42);
-        s.col = lerp(s.col, float3(0.80, 0.85, 0.92) * (0.92 + 0.10 * a.a), k);
-        s.n = normalize(lerp(s.n, normalize(ng + float3(a.a, 0, b.a) * 0.16), k * 0.85));
-        s.smooth = lerp(s.smooth, 0.34, k);
+        // Drifts: white on their backs, blue in their hollows, with a grain that shows close by. One flat white has no ground in it.
+        float drift = saturate(0.55 + 0.50 * a.a + 0.34 * b.r + 0.16 * f.g);
+        s.col = lerp(s.col, lerp(float3(0.44, 0.54, 0.70), float3(0.79, 0.83, 0.89), drift), k);
+        s.n = normalize(lerp(s.n, normalize(ng + float3(a.a * 0.34 + f.r * 0.09, 0, b.a * 0.34 + f.b * 0.09)), k * 0.85));
+        s.smooth = lerp(s.smooth, 0.30 + 0.22 * saturate(f.a), k);
         s.metal *= 1.0 - k;
         s.ao = lerp(s.ao, 1.0, k * 0.7);
     }

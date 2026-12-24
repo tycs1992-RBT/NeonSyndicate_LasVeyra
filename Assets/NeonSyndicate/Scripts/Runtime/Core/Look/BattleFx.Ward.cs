@@ -36,7 +36,48 @@ namespace NeonSyndicate
         private static void ResetWards()
         {
             _wards.Clear();
-            for (int i = 0; i < Families; i++) _wardStone[i] = null;
+            for (int i = 0; i < Families; i++) { _wardStone[i] = null; _wardCrystal[i] = null; }
+        }
+
+        private static readonly WardCrystal[] _wardCrystal = new WardCrystal[Families];
+
+        /// <summary>A grown crystal as it floats in a ward: its mesh, how tall that is, and its stone at rest and struck.</summary>
+        internal sealed class WardCrystal
+        {
+            public Mesh Mesh;
+            public float High;
+            public Material[] Calm, Hot;
+        }
+
+        /// <summary>
+        /// The crystal the wards of a family are made of, out of the Blender kit: broad smooth plates read as barrels round the
+        /// body. Null without the kit, then the cut plates stand in.
+        /// </summary>
+        private static WardCrystal Grown(WarFamily f)
+        {
+            int at = (int)f & 3;
+            if (_wardCrystal[at] == null)
+            {
+                WardCrystal w = new WardCrystal();
+                string name = f == WarFamily.Ember ? "solo_8" : f == WarFamily.Storm ? "solo_4" : f == WarFamily.Glass ? "solo_6" : "solo_1";
+                LookPart part = LookKit.On ? LookKit.Get(name) : null;
+                if (part != null && part.Levels != null && part.Levels.Length > 0 && part.Bounds.max.y > 0.05f)
+                {
+                    int level = Mathf.Min(1, part.Levels.Length - 1);
+                    string[] slots = part.Slots[level];
+                    w.Calm = new Material[slots.Length];
+                    w.Hot = new Material[slots.Length];
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        w.Calm[i] = LookMats.FightSurface(name, slots[i], MarkFusionRules.StyleOf(f));
+                        w.Hot[i] = Lit(f);
+                    }
+                    w.High = part.Bounds.max.y;
+                    w.Mesh = part.Levels[level];
+                }
+                _wardCrystal[at] = w;
+            }
+            return _wardCrystal[at].Mesh != null ? _wardCrystal[at] : null;
         }
 
         /// <summary>The stone of a ward's plates: grown crystal as in the world around. The fine skin of the weapons looks like felt at this size.</summary>
@@ -206,6 +247,8 @@ namespace NeonSyndicate
             private readonly MeshRenderer[] _render = new MeshRenderer[Plates], _crack = new MeshRenderer[Plates];
             private readonly MeshFilter[] _filter = new MeshFilter[Plates];
             private readonly float[] _flash = new float[Plates];
+            private readonly bool[] _weak = new bool[Plates], _hot = new bool[Plates];
+            private WardCrystal _grown;
             private CharacterBase _who;
             private WarFamily _family;
             private float _turn, _age, _scale, _radius, _height;
@@ -238,12 +281,14 @@ namespace NeonSyndicate
                 _radius = Mathf.Max(0.55f, (who.BodyRadius > 0.05f ? who.BodyRadius : 0.3f) * 1.6f + 0.30f);
                 // Beside a giant the plates stay smaller than he is: big ones read as boards.
                 _scale = Mathf.Clamp(_height / 1.8f, 0.5f, 1.7f) * (Calm ? 0.85f : 1f);
-                Mesh mesh = PlateMesh(f);
-                Material stone = WardStone(f), lit = Lit(f);
+                _grown = Grown(f);
+                Mesh mesh = _grown != null ? _grown.Mesh : PlateMesh(f);
+                Material lit = Lit(f);
                 for (int i = 0; i < Plates; i++)
                 {
                     _filter[i].sharedMesh = mesh;
-                    _render[i].sharedMaterial = stone;
+                    Paint(i, false);
+                    _weak[i] = false;
                     _crack[i].sharedMaterial = lit;
                     _crack[i].enabled = false;
                     _render[i].enabled = true;
@@ -252,6 +297,19 @@ namespace NeonSyndicate
                 _shown = Plates;
                 Root.gameObject.SetActive(true);
                 Step(0f);
+            }
+
+            private void Paint(int i, bool hot)
+            {
+                _hot[i] = hot;
+                if (_grown != null) _render[i].sharedMaterials = hot ? _grown.Hot : _grown.Calm;
+                else _render[i].sharedMaterial = hot ? Lit(_family) : WardStone(_family);
+            }
+
+            /// <summary>The middle of a plate or crystal in the world (a grown crystal has its zero at its foot).</summary>
+            private Vector3 Middle(int i)
+            {
+                return _grown == null ? _plate[i].position : _plate[i].position + _plate[i].up * (_plate[i].localScale.y * _grown.High * 0.5f);
             }
 
             public void Free()
@@ -270,14 +328,16 @@ namespace NeonSyndicate
                     bool on = i < shown;
                     if (!on && i < _shown) Lose(i, 0.6f);
                     _render[i].enabled = on;
-                    _crack[i].enabled = on && BattleFxMath.PlateCracked(i, share, Plates);
+                    bool cracked = on && BattleFxMath.PlateCracked(i, share, Plates);
+                    _crack[i].enabled = cracked && _grown == null;
+                    _weak[i] = cracked && _grown != null;
                 }
                 _shown = shown;
             }
 
             private void Lose(int i, float power)
             {
-                Vector3 at = _plate[i].position, away = (at - Root.position).normalized;
+                Vector3 at = Middle(i), away = (at - Root.position).normalized;
                 Shards(_family, at, away + Vector3.up * 0.4f, 3.5f * power + 1.5f, 0.7f, 0.10f * _scale, 0.7f, 5);
                 if (_family == WarFamily.Void) Inward(_family, at, 0.5f * _scale, 4, 0.06f);
                 else Motes(_family, at, away, 2.5f, 0.9f, 0.05f, 0.5f, 5);
@@ -289,13 +349,13 @@ namespace NeonSyndicate
                 float near = float.MaxValue;
                 for (int i = 0; i < _shown; i++)
                 {
-                    float d = (_plate[i].position - at).sqrMagnitude;
+                    float d = (Middle(i) - at).sqrMagnitude;
                     if (d < near) { near = d; best = i; }
                 }
                 if (best < 0) return;
                 _flash[best] = 0.16f;
-                _render[best].sharedMaterial = Lit(_family);
-                Vector3 spot = _plate[best].position;
+                Paint(best, true);
+                Vector3 spot = Middle(best);
                 BattleFx.Ring(_family, spot, spot - Root.position - Vector3.up * (spot.y - Root.position.y), _family == WarFamily.Void ? 0.5f * _scale : 0.08f, _family == WarFamily.Void ? 0.06f : 0.5f * _scale, 0.05f, 0.2f, true);
                 Motes(_family, spot, (spot - Root.position).normalized, 3f, 1f, 0.045f, 0.3f, 4);
             }
@@ -325,10 +385,21 @@ namespace NeonSyndicate
                     {
                         _flash[i] -= dt;
                         push = Mathf.Max(0f, _flash[i]) / 0.16f;
-                        if (_flash[i] <= 0f) _render[i].sharedMaterial = WardStone(_family);
                     }
+                    // Struck, or the last one left and about to break: its light jumps.
+                    bool hot = _flash[i] > 0f || (_weak[i] && Mathf.Repeat(_age * 3.1f + i * 0.37f, 1f) < 0.22f);
+                    if (hot != _hot[i]) Paint(i, hot);
                     at.y += 0.04f * _scale * Mathf.Sin(_age * 1.7f + i * 1.1f);
                     Vector3 flat = new Vector3(at.x, 0f, at.z);
+                    if (_grown != null)
+                    {
+                        float tall = 0.60f * _scale * (0.80f + 0.10f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
+                        Quaternion lean = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-7f, 0f, (i & 1) == 0 ? 9f : -9f) * Quaternion.Euler(0f, i * 73f, 0f);
+                        _plate[i].localRotation = lean;
+                        _plate[i].localPosition = at - flat.normalized * (0.14f * push) - lean * Vector3.up * (tall * 0.5f);
+                        _plate[i].localScale = Vector3.one * Mathf.Max(0.001f, tall / _grown.High);
+                        continue;
+                    }
                     _plate[i].localPosition = at - flat.normalized * (0.14f * push);
                     _plate[i].localRotation = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-8f, 0f, (i & 1) == 0 ? 5f : -5f);
                     _plate[i].localScale = Vector3.one * (0.42f * _scale * grown * (1f + 0.12f * push));

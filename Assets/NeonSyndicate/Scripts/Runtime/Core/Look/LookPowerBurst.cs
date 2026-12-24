@@ -15,7 +15,6 @@ namespace NeonSyndicate
         private readonly List<float> _full = new List<float>();
         private readonly List<LineRenderer> _bolts = new List<LineRenderer>();
         private readonly List<Vector3> _ends = new List<Vector3>();
-        private readonly List<Transform> _rings = new List<Transform>();
         private Transform _shell, _core;
         private float _age, _size, _next;
         private bool _counted;
@@ -30,7 +29,28 @@ namespace NeonSyndicate
         }
 
         /// <summary>Clears the shared lightning material (Enter Play Mode without a domain reload).</summary>
-        public static void ResetStatics() { _boltMat = null; }
+        public static void ResetStatics()
+        {
+            _boltMat = null;
+            for (int i = 0; i < Light.Length; i++) Light[i] = null;
+        }
+
+        private static readonly Material[] Light = new Material[4];
+
+        /// <summary>
+        /// The light behind the crystals of a family: cut rays in its deep colour, laid over the picture. A plain added glow grew
+        /// into a white ball at night, when the eye of the picture stands open, and hid the enemy.
+        /// </summary>
+        private static Material LightOf(string family)
+        {
+            int i = family == "ember" ? 0 : family == "storm" ? 1 : family == "glass" ? 3 : 2;
+            if (Light[i] == null)
+            {
+                Color c = PowerFlareRules.Deepen(LookPower.Light(family));
+                Light[i] = PowerFx.Laid(BattleFx.LightMat("Look burst " + family, new Color(c.r * 1.5f, c.g * 1.5f, c.b * 1.5f, 0.62f), Tex.PowerFlare((WarFamily)i)));
+            }
+            return Light[i];
+        }
 
         public void Play(string family, float size, bool calm)
         {
@@ -70,21 +90,15 @@ namespace NeonSyndicate
             {
                 bool dark = family == "void";
                 if (dark) _core = Ball(Mats.Solid(new Color(0.010f, 0.008f, 0.020f), 0.9f));
-                _shell = Halo(new Color(light.r, light.g, light.b, dark ? 0.85f : 0.40f));
-                for (int i = 0; i < 3; i++)
-                {
-                    GameObject ring = Shapes.MeshObject("Ring", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(light.r, light.g, light.b, 0.13f)) }, transform, false);
-                    ring.transform.localPosition = Vector3.up * (0.03f + 0.012f * i);
-                    _rings.Add(ring.transform);
-                }
+                _shell = Halo(LightOf(family));
             }
             Pose(0f);
         }
 
-        /// <summary>A soft round light that always faces the camera (a plain ball of glow looks like a balloon).</summary>
-        private Transform Halo(Color c)
+        /// <summary>A light with cut rays that always faces the camera (a plain ball of glow looks like a balloon).</summary>
+        private Transform Halo(Material light)
         {
-            GameObject go = Shapes.MeshObject("Halo", Shapes.QuadMesh, new[] { Mats.Glow(c) }, transform, false);
+            GameObject go = Shapes.MeshObject("Halo", Shapes.QuadMesh, new[] { light }, transform, false);
             go.transform.localPosition = Vector3.up * (0.95f * _size);
             return go.transform;
         }
@@ -103,7 +117,7 @@ namespace NeonSyndicate
             int level = Mathf.Min(1, part.Levels.Length - 1);
             string[] slots = part.Slots[level];
             Material[] mats = new Material[slots.Length];
-            for (int i = 0; i < mats.Length; i++) mats[i] = LookKit.Surface(name, slots[i], family);
+            for (int i = 0; i < mats.Length; i++) mats[i] = LookMats.FightSurface(name, slots[i], family);
             GameObject go = Shapes.MeshObject(name, part.Levels[level], mats, transform, false);
             go.transform.localPosition = at;
             go.transform.localRotation = turn;
@@ -127,12 +141,6 @@ namespace NeonSyndicate
             float up = Mathf.Clamp01(age / Rise), gone = Mathf.Clamp01((age - Hold) / (End - Hold));
             float grow = (1f - (1f - up) * (1f - up)) * (1f + 0.16f * Mathf.Sin(up * Mathf.PI)) * (1f - gone * gone);
             for (int i = 0; i < _crystals.Count; i++) _crystals[i].localScale = Vector3.one * Mathf.Max(0.001f, _full[i] * grow);
-            float wide = Mathf.Sqrt(Mathf.Clamp01(age / End));
-            for (int i = 0; i < _rings.Count; i++)
-            {
-                float r = Mathf.Lerp(0.3f, 2.6f + 1.1f * i, wide) * _size * (1f - gone * 0.15f);
-                _rings[i].localScale = new Vector3(r, 0.004f * (1f - gone), r);
-            }
             if (_core != null) _core.localScale = Vector3.one * Mathf.Max(0.001f, 0.62f * _size * grow);
             if (_shell != null)
             {

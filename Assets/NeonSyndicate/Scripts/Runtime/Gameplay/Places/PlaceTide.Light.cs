@@ -60,7 +60,7 @@ namespace NeonSyndicate
             atlas.SetPixels32(px);
             atlas.Apply(false, true);
             _glowMat = Over(Own(BattleFx.LightMat("Tide light", new Color(1.9f, 1.9f, 1.9f, 1f), atlas)), 0.7f);
-            _dustMat = Over(Own(BattleFx.LightMat("Tide dust", new Color(SandLight.r, SandLight.g, SandLight.b, 0.2f), Tex.SoftDot())), 0.45f);
+            _dustMat = Over(Own(BattleFx.LightMat("Tide dust", new Color(SandLight.r, SandLight.g, SandLight.b, 0.16f), Tex.SoftDot())), 1f);
         }
 
         private static Material Over(Material m, float eyeShare)

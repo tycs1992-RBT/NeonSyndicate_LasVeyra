@@ -81,11 +81,19 @@ namespace NeonSyndicate
             bool look = LookKit.On;
             Material m = look ? LookKit.Surface("place_choir_rock", "rock", "glass") : null;
             _surface[0] = m != null ? m : Mats.Solid(new Color(0.16f, 0.17f, 0.21f), 0.3f);
-            m = look ? LookKit.Surface("place_choir_works", "stone", "pale") : null;
-            _surface[1] = m != null ? m : Mats.Concrete;
+            _surface[1] = look ? Slate() : Mats.Solid(new Color(0.27f, 0.30f, 0.36f), 0.3f);
             m = look ? LookKit.Surface("place_choir_works", "gild", "") : null;
             _surface[2] = m != null ? m : Mats.Chrome;
             _surface[3] = Glass("Choir glass");
+        }
+
+        /// <summary>The built stone of this place: blue slate with a dull sheen. Pale stone made its halls look like bare concrete.</summary>
+        private Material Slate()
+        {
+            LookRow row = new LookRow { Map = "RockDry", Tile = 2.3f, Desat = 1f, Bump = 1.3f, Smooth = 0.9f, SmoothAdd = 0.06f, Grime = 0.3f, Moss = 0.10f, Dust = 0.1f, Snow = 0f, Wet = 0.4f };
+            Material m = Own(LookMats.Make("Choir slate", row, LookMats.TintTo(row, new Color(0.27f, 0.31f, 0.40f))));
+            if (m.HasProperty("_Kit")) m.SetFloat("_Kit", 1f);
+            return m;
         }
 
         /// <summary>The glass of the bells: a dark clear blue. Pale glass burned out white against the sky.</summary>

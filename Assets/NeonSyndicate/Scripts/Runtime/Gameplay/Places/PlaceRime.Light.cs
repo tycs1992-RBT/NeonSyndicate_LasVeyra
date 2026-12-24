@@ -25,7 +25,8 @@ namespace NeonSyndicate
         private Material _glowMat, _dustMat;
         private Mesh _glowIn, _liveMesh;
         private MeshRenderer _firesPlain, _liveLook;
-        private ParticleSystem _ribbon, _sparks, _glints;
+        private PlaceRimeCurtain _ribbon;
+        private ParticleSystem _sparks, _glints;
         private bool _liveDirty = true;
         private float _liveClock;
 
@@ -226,7 +227,8 @@ namespace NeonSyndicate
         private void LightsOn(bool on)
         {
             for (int i = 0; i < _lights.Length; i++) if (_lights[i] != null) _lights[i].enabled = on;
-            Active(_ribbon, on); Active(_sparks, on); Active(_glints, on);
+            if (_ribbon != null && _ribbon.gameObject.activeSelf != on) _ribbon.gameObject.SetActive(on);
+            Active(_sparks, on); Active(_glints, on);
         }
 
         private static void Active(ParticleSystem ps, bool on)
@@ -258,8 +260,10 @@ namespace NeonSyndicate
 
         private void MakeAir(bool far)
         {
-            _ribbon = MakeRibbon(far);
+            _ribbon = PlaceRimeCurtain.Make(transform, PlaceRimePlan.RibbonAt, far);
+            RibbonTone(_done ? Color.Lerp(Gold, Calm, 0.4f) : Ribbon);
             if (far) return;
+            _air.Add(_ribbon.Look);
             _sparks = MakeSparks();
             _glints = MakeGlints();
         }
@@ -293,55 +297,7 @@ namespace NeonSyndicate
             sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
         }
 
-        /// <summary>
-        /// The ribbon of light over the fall, the one slow movement seen from far: tall thin rays that stand in a band
-        /// above the horn, drift along it and come and go over ten seconds.
-        /// </summary>
-        private ParticleSystem MakeRibbon(bool far)
-        {
-            if (_glowMat == null) return null;
-            ParticleSystem ps = NewSystem(transform, "Rime ribbon", PlaceRimePlan.RibbonAt, Quaternion.identity);
-            ParticleSystem.MainModule m = ps.main;
-            m.startLifetime = new ParticleSystem.MinMaxCurve(9f, 15f);
-            m.startSpeed = 0f;
-            m.startSize3D = true;
-            m.startSizeX = far ? new ParticleSystem.MinMaxCurve(2.4f, 4.2f) : new ParticleSystem.MinMaxCurve(1.5f, 3f);
-            m.startSizeY = new ParticleSystem.MinMaxCurve(8f, 15f);
-            m.startSizeZ = 1f;
-            m.maxParticles = far ? 48 : 72;
-            ParticleSystem.EmissionModule e = ps.emission;
-            e.rateOverTime = far ? 3.4f : 5f;
-            ParticleSystem.ShapeModule s = ps.shape;
-            s.shapeType = ParticleSystemShapeType.Box;
-            s.scale = new Vector3(46f, 3f, 9f);
-            ParticleSystem.VelocityOverLifetimeModule vel = ps.velocityOverLifetime;
-            vel.enabled = true;
-            vel.space = ParticleSystemSimulationSpace.Local;
-            vel.x = new ParticleSystem.MinMaxCurve(-0.7f, 0.7f);
-            vel.y = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
-            vel.z = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
-            ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
-            col.enabled = true;
-            col.color = Fade();
-            BladeOnly(ps);
-            ParticleSystemRenderer r = ps.GetComponent<ParticleSystemRenderer>();
-            r.renderMode = ParticleSystemRenderMode.VerticalBillboard;
-            r.sharedMaterial = _glowMat;
-            if (!far) _air.Add(r);
-            RibbonTone(ps, _done ? Color.Lerp(Gold, Calm, 0.4f) : Ribbon);
-            ps.Play();
-            return ps;
-        }
-
-        private static void RibbonTone(ParticleSystem ps, Color c)
-        {
-            if (ps == null) return;
-            ParticleSystem.MainModule m = ps.main;
-            Color pale = Color.Lerp(c, IceLight, 0.45f);
-            m.startColor = new ParticleSystem.MinMaxGradient(new Color(c.r, c.g, c.b, 0.6f), new Color(pale.r, pale.g, pale.b, 0.4f));
-        }
-
-        private void RibbonTone(Color c) { RibbonTone(_ribbon, c); }
+        private void RibbonTone(Color c) { if (_ribbon != null) _ribbon.Tone(c); }
 
         /// <summary>Sparks of the fire that rise inside the ice of the fall: small shards, never a ball.</summary>
         private ParticleSystem MakeSparks()
@@ -417,12 +373,6 @@ namespace NeonSyndicate
             for (int i = 0; i < _lights.Length; i++) if (_lights[i] != null) _lights[i].color = _lightWarm[i] ? WarmLight : _done ? Calm : IceLight;
             FillGlow();
             RibbonTone(_done ? Color.Lerp(Gold, Calm, 0.4f) : Ribbon);
-            if (atOnce && _ribbon != null && _ribbon.gameObject.activeInHierarchy)
-            {
-                _ribbon.Clear(true);
-                _ribbon.Simulate(12f, true, true);
-                _ribbon.Play();
-            }
             _liveDirty = true;
         }
     }

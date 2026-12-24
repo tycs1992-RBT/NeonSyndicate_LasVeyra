@@ -76,8 +76,21 @@ namespace NeonSyndicate
         /// </summary>
         private bool BuildFrostTile(Vector3 center, float x0, float z0, float x1, float z1)
         {
+            if (!SnowMesher.MayHaveSnow(x0 - SnowMesher.Fray, z0, x1, z1 + SnowMesher.Fray)) return false;
+            SnowHem(center, x0, z0, x1, z1);
             if (!SnowMesher.MayHaveSnow(x0, z0, x1, z1)) return false;
             return SnowMesher.Build(x0, z0, x1, z1, -0.03f, Get(center, Mats.Sand, 12f), 12f, Get(center, Mats.SnowThin, 12f), 12f, Get(center, Mats.Snow, 8f), 8f);
+        }
+
+        /// <summary>The edges of the snow as soft skins over the ground (LookPatch.shader). Without that shader the plain edge stays.</summary>
+        private void SnowHem(Vector3 center, float x0, float z0, float x1, float z1)
+        {
+            Material thin = WildsMaterials.SkinFrom(Mats.SnowThin), deep = WildsMaterials.SkinFrom(Mats.Snow);
+            if (thin == null || deep == null) return;
+            _noShadow.Add(thin);
+            _noShadow.Add(deep);
+            SnowMesher.Hem(x0, z0, x1, z1, -0.014f, 0f, Get(center, thin, 12f));
+            SnowMesher.Hem(x0, z0, x1, z1, -0.008f, CityLayout.SnowThinBand, Get(center, deep, 8f));
         }
 
         /// <summary>The Frostline props: pines, snow-dusted rocks, ice crystals, drifts, the frozen lake, the outpost and the hollow.</summary>

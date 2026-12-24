@@ -153,7 +153,7 @@ namespace NeonSyndicate
             yield return null;
             foreach (Vector3 c in L.CactusSpots) Cactus(c, MathUtil.Hash((int)c.x, (int)c.z));
             foreach (Vector3 r in L.RockSpots) RockProp(r, MathUtil.Hash((int)r.x, (int)r.z));
-            foreach (Vector3 m in L.RadioMastSpots) RadioMast(m);
+            foreach (Vector3 m in L.RadioMastSpots) Caller(m);
             BuildMonorail();
             yield return null;
             // Phase 4 visual pass: decals, clutter, roof gear and foliage cards, per preset tier (nothing on Low).
@@ -579,33 +579,6 @@ namespace NeonSyndicate
             mc.sharedMesh = Shapes.SphereMesh;
             mc.convex = true;
             go.isStatic = true;
-        }
-
-        private void RadioMast(Vector3 p)
-        {
-            float h = 58f;
-            float w0 = 3f, w1 = 0.6f;
-            for (int leg = 0; leg < 4; leg++)
-            {
-                float sx = leg < 2 ? -1f : 1f;
-                float sz = leg % 2 == 0 ? -1f : 1f;
-                Vector3 b = p + new Vector3(sx * w0, 0f, sz * w0);
-                Vector3 t = p + new Vector3(sx * w1, h, sz * w1);
-                Vector3 d = t - b;
-                Get(p, Mats.Metal, 1f).Cylinder(0, b, 0.12f, 0.08f, d.magnitude, 4, Quaternion.FromToRotation(Vector3.up, d.normalized), false);
-            }
-            for (float y = 6f; y < h; y += 7f)
-            {
-                float w = Mathf.Lerp(w0, w1, y / h);
-                Vector3 c = p + Vector3.up * y;
-                Get(c, Mats.Metal, 1f).Box(0, c + new Vector3(0f, 0f, -w), new Vector3(w * 2f, 0.12f, 0.12f), Quaternion.identity, UVMode.Unit);
-                Get(c, Mats.Metal, 1f).Box(0, c + new Vector3(0f, 0f, w), new Vector3(w * 2f, 0.12f, 0.12f), Quaternion.identity, UVMode.Unit);
-                Get(c, Mats.Metal, 1f).Box(0, c + new Vector3(-w, 0f, 0f), new Vector3(0.12f, 0.12f, w * 2f), Quaternion.identity, UVMode.Unit);
-                Get(c, Mats.Metal, 1f).Box(0, c + new Vector3(w, 0f, 0f), new Vector3(0.12f, 0.12f, w * 2f), Quaternion.identity, UVMode.Unit);
-            }
-            Vector3 tip = p + Vector3.up * (h + 1f);
-            Get(tip, Mats.Emissive(new Color(1f, 0.1f, 0.05f), 4f), 1f).Box(0, tip, new Vector3(0.6f, 0.6f, 0.6f), Quaternion.identity, UVMode.Unit);
-            AddBoxCollider(p + Vector3.up * 10f, new Vector3(w0 * 2f, 20f, w0 * 2f), Quaternion.identity);
         }
 
         private void BuildMonorail()

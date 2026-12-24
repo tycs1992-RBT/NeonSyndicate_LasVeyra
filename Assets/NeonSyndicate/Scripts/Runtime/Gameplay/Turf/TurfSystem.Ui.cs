@@ -68,7 +68,7 @@ namespace NeonSyndicate
             // Beside the minimap, where the HUD keeps a free place.
             Rect r = CalmHud.Land(new Rect(384f, HudLayout04E.MinimapTop(H) - 62f, 266f, 54f));
             CrystalUi.Plate(r, new Color(0.02f, 0.03f, 0.05f, 0.7f * a), new Color(_cardColor.r, _cardColor.g, _cardColor.b, a));
-            UIKit.Text(new Rect(r.x + 14f, r.y + 4f, r.width - 20f, 26f), _cardTitle, _cardTitle.Length > 20 ? 16 : 19, new Color(_cardColor.r, _cardColor.g, _cardColor.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 14f, r.y + 4f, r.width - 20f, 26f), _cardTitle, _cardTitle.Length > 20 ? 16 : 19, Readable(_cardColor, a), TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 14f, r.y + 28f, r.width - 20f, 20f), _cardLine, _cardLine.Length > 36 ? 13 : 15, new Color(1f, 1f, 1f, a), TextAnchor.MiddleLeft);
             if (_cardBar) UIKit.Bar(new Rect(r.x + 5f, r.yMax - 4f, r.width - 5f, 4f), Book.State(_cardLand).Strength / 100f, new Color(_cardColor.r, _cardColor.g, _cardColor.b, a), new Color(0f, 0f, 0f, 0.6f * a));
         }
@@ -187,6 +187,15 @@ namespace NeonSyndicate
                     (s.Phase == TurfPhase.Quiet ? (s.Rest > 0f ? ", rests " + s.Rest.ToString("0.0") + " h" : "") : ", " + s.Phase + " by " + TurfBook.Name(s.Pusher) + " " + s.Left.ToString("0.0") + " h, force " + s.Force.ToString("0")),
                     15, ColorOf(s.Owner), TextAnchor.UpperLeft, FontStyle.Bold);
             }
+        }
+
+        /// <summary>The colour of a crew, lifted towards white until dark letters read on the dark plate.</summary>
+        private static Color Readable(Color c, float alpha)
+        {
+            float light = 0.5f * c.grayscale + 0.5f * Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+            Color to = Color.Lerp(c, Color.white, Mathf.Clamp01(0.85f - light));
+            to.a = alpha;
+            return to;
         }
     }
 }

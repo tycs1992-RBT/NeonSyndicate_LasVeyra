@@ -661,6 +661,15 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerController.Travel.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/Fx.Travel.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): the hidden places seen and corrected by day and night (level ground over the Tidegrave, crystal needles instead of radio masts, curtain of light, lit gates), soft edges for patches of ground, rises and snow, snow with drifts, fire that covers, wards of grown crystal, far moves that go for the locked enemy",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/Fx.Creatures.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/NeonPost.Dof.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityDressing.Frost.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/CityLayout.Frost.cs"
+   ]
   }
  ],
  "new_in": [

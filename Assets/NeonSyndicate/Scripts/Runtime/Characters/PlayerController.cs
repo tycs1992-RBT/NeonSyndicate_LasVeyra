@@ -278,6 +278,7 @@ namespace NeonSyndicate
             else
             {
                 float accel = _grounded ? (targetVel.sqrMagnitude > 0.01f ? TravelMath.GroundAccel : TravelMath.GroundDecel) : 3.5f;
+                if (_grounded && PlaceRime.OnFrozenFloor(transform.position)) accel *= 0.28f;
                 _vel = Vector3.MoveTowards(_vel, targetVel, accel * dt);
             }
 

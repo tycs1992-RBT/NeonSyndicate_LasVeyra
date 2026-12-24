@@ -14,7 +14,7 @@ namespace NeonSyndicate
     {
         private const float DoorTime = 1.2f, NearRange = 250f;
         private const int Doors = 5;
-        private static readonly Color Violet = new Color(0.56f, 0.22f, 1f), Calm = new Color(0.86f, 0.78f, 1f), Pale = new Color(0.80f, 0.76f, 1f), SandLight = new Color(0.78f, 0.62f, 0.40f);
+        private static readonly Color Violet = new Color(0.56f, 0.22f, 1f), Calm = new Color(0.86f, 0.78f, 1f), Pale = new Color(0.80f, 0.76f, 1f), SandLight = new Color(0.60f, 0.47f, 0.33f);
 
         private readonly List<Object> _owned = new List<Object>();
         private readonly List<MeshRenderer> _veined = new List<MeshRenderer>();
@@ -138,8 +138,9 @@ namespace NeonSyndicate
                 _basaltIn = Kit(Own(LookMats.Make("Tide basalt inside", basalt, LookMats.TintTo(basalt, C(0.125f, 0.120f, 0.150f)))));
                 LookRow pale = new LookRow { Map = "StoneTrim", Tile = 1.8f, Desat = 0.3f, Bump = 1f, Smooth = 0.7f, Grime = 0.35f, Moss = 0f, Dust = 0.4f, Snow = 0f, Wet = 0f };
                 _pale = Kit(Own(LookMats.Make("Tide pale stone", pale, LookMats.TintTo(pale, C(0.60f, 0.56f, 0.52f)))));
-                LookRow sand = new LookRow { Map = "Sand", Tile = 3.2f, Bump = 0.8f, Smooth = 0.5f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-                _sand = Kit(Own(LookMats.Make("Tide sand", sand, LookMats.TintTo(sand, C(0.62f, 0.49f, 0.32f)))));
+                // The desert's own ground: the floor of the opening and the land around it are one.
+                Material land = LiveGroundMaterialsL3.Floor;
+                if (land != null) _sand = Kit(Own(new Material(land) { name = "Tide sand" }));
             }
             if (_basaltOut == null) _basaltOut = Mats.Solid(C(0.045f, 0.043f, 0.055f), 0.45f);
             if (_basaltIn == null) _basaltIn = Mats.Solid(C(0.11f, 0.105f, 0.13f), 0.4f);

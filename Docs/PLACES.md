@@ -23,9 +23,9 @@ Artifacts that lie at the end are in `Docs/ARTIFACTS.md`, the breaches in `Docs/
 | Cinderthroat Kiln | Redspire | Ember | (-1170, 4.8, -38), 285 degrees | Sunken Temple of Vey 376 m, 518 m, 1117 m | `PlaceKiln` |
 | The Hanging Choir | City, over the canal | Glass | (-150, 95, -560), 90 degrees | Mirrorwell Oasis 707 m, 564 m, 989 m | `PlaceChoir` |
 | The Tidegrave | Dune Sea | Void | (-770, 0, -1330), 180 degrees | Caravan Rest 301 m, 261 m, 989 m | `PlaceTide` |
-| Stormcage Spire | Glasslight | Storm | (1141, 4.7, 284), 90 degrees | Shardwatch Obelisks 174 m, 349 m, 999 m | plain rooms for now |
-| Rimehollow | Rimewood | Ember | (-1041, 0.6, 1072), 75 degrees | The Icebound Barge 181 m, 593 m, 1117 m | plain rooms for now |
-| The Veilwell | Saltbrush Steppe | all four | (802, 5.3, 1224), 75 degrees | Old Wind Relay 186 m, 586 m, 999 m | plain rooms for now |
+| Stormcage Spire | Glasslight | Storm | (1141, 4.7, 284), 90 degrees | Shardwatch Obelisks 174 m, 349 m, 999 m | `PlaceCage` |
+| Rimehollow | Rimewood | Ember | (-1041, 0.6, 1072), 75 degrees | The Icebound Barge 181 m, 593 m, 1117 m | `PlaceRime` |
+| The Veilwell | Saltbrush Steppe | all four | (802, 5.3, 1224), 75 degrees | Old Wind Relay 186 m, 586 m, 999 m | `PlaceWell` |
 
 - `PlacePlanner` finds these spots while the world is built. It is free of the engine and seeded. Nothing that exists is moved: not the
   17 wild places, the territories, chests, forts, roads or the giant crystals. Only small open scatter makes room (177 of 16741 pieces).
@@ -35,9 +35,9 @@ Artifacts that lie at the end are in `Docs/ARTIFACTS.md`, the breaches in `Docs/
 - The Tidegrave lies under the sand. Its opening is cut while the city lays its ground, long before the wilds are planned, so it has one
   fixed spot. A lid of the same sand covers the opening whenever the place does not stand.
 
-**Plain rooms.** A place whose maker gives no gate yet gets a floor, a ramp, a wheel hall, two round rooms and a shrine out of plain
-boxes, with real objects, a real breach and a real keeper. Every beat can be played in them. As soon as `PlaceCage`, `PlaceRime` or
-`PlaceWell` gives a gate (`PlaceParts.Doors[0]`), the plain rooms are not used any more. Nothing else has to change.
+**Plain rooms.** Every place now has its own rooms. If a maker gives no gate (`PlaceParts.Doors[0]`), the place falls back to a floor,
+a ramp, a wheel hall, two round rooms and a shrine out of plain boxes, with real objects, a real breach and a real keeper, so that
+a trip can never end in nothing.
 
 ## 3. A visit, beat by beat
 

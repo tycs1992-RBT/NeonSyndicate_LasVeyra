@@ -71,6 +71,8 @@ namespace NeonSyndicate
             {
                 _wilds = wilds;
                 _reserved = reserved;
+                int dunes = PlacePlanner.Level(wilds);
+                if (dunes > 0) Log.Info(LogPrefix + dunes + " rises of the land went, so the ground of the Tidegrave is flat.");
                 _plan = PlacePlanner.Plan(city, wilds, reserved);
                 int carved;
                 made = PlacePlanner.Carve(wilds, _plan, out carved);

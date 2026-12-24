@@ -327,7 +327,7 @@ namespace NeonSyndicate
             {
                 // The ground trembles a moment before, so the second strike is no surprise to him.
                 _echoCue = true;
-                if (Game.Fx != null) Game.Fx.GroundDust(_echo.Feet, 1.2f, Calm ? 3 : 8);
+                if (Game.Fx != null) Game.Fx.CrystalDust(GauntletRules.Family(_kind), _echo.Feet, 1.2f, Calm ? 3 : 8);
                 ArmSounds.Play(ArmSounds.Clip.Wall, _echo.Feet, 0.45f, 0.6f, 40f);
             }
             // The lunge of the fist counts whom it hit in the same list: it ends first.
@@ -399,7 +399,7 @@ namespace NeonSyndicate
                 Aside(p, c, ahead);
             }
             _weak = was;
-            if (Game.Fx != null) Game.Fx.GroundDust(p.transform.position + ahead * 1.5f, 1f, Calm ? 3 : 8);
+            if (Game.Fx != null) Game.Fx.CrystalDust(GauntletRules.Family(_kind), p.transform.position + ahead * 1.5f, 1f, Calm ? 3 : 8);
             Jolt(0.25f, 0.7f, 0.3f, 0.14f);
         }
 

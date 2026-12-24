@@ -165,9 +165,12 @@ F2 > Hordes has a button for each. The Console lines begin with `[HORDE]`.
 
 | Breach | Won | Kills | Most alive | Damage taken | Boss stood |
 |---|---|---|---|---|---|
-| Tier 1, opened at its own mark on the map, day | 118 s | 351 | 50 | 183 | (Violet Wyvern) |
-| Tier 1, straight to the boss | 35 s | | | 6 | 29 s |
+| Tier 1, open ground | 48 s | 140 | 34 | 8 | |
+| Tier 1, straight to the boss | 35 s | 35 | 12 | 6 | 29 s |
+| Tier 2, open ground, day | 62 s | 215 | | 24 | |
 | Tier 2, straight to the boss | yes | | | | 20.5 s |
+| Tier 3, opened at its own mark on the map, day | 118 s | 351 | 50 | 183 | about 30 s |
+| Tier 4, Glass, straight to the boss | 57 s | 69 | 12 | 61 | about 52 s |
 | Tier 4, Glass, open desert, night | 161 s | 409 | 60 | 315 | |
 | Tier 4, Glass, a second night | lost in wave 5 after 76 s | | | | |
 | Endless, Proving Ring, night | 10 waves in 110 s | 537 | 38 | 34 | |

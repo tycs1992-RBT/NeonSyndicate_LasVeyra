@@ -128,6 +128,58 @@ namespace NeonSyndicate
             return new RectF(a.x, a.z, b.x, b.z);
         }
 
+        /// <summary>
+        /// Takes the gentle rises that reach over the ground of the Tidegrave out of the wilds, so the one spot this place can
+        /// stand on is always flat. What stood on them comes down with the land. Returns how many rises went.
+        /// </summary>
+        public static int Level(WildsPlan wilds)
+        {
+            if (wilds == null || wilds.Swells.Count == 0) return 0;
+            Vector3 w = Wishes[(int)PlaceId.Tide], origin = new Vector3(w.x, 0f, w.y);
+            PlaceRoom room = Rooms[(int)PlaceId.Tide];
+            Vector3 a = ToWorld(origin, w.z, new Vector3(room.X0, 0f, room.Z0)), b = ToWorld(origin, w.z, new Vector3(room.X1, 0f, room.Z1));
+            RectF open = Opening();
+            float x0 = Mathf.Min(open.X0, Mathf.Min(a.x, b.x)), x1 = Mathf.Max(open.X1, Mathf.Max(a.x, b.x));
+            float z0 = Mathf.Min(open.Z0, Mathf.Min(a.z, b.z)), z1 = Mathf.Max(open.Z1, Mathf.Max(a.z, b.z));
+            List<WildPiece> gone = new List<WildPiece>();
+            foreach (WildPiece s in wilds.Swells)
+            {
+                float dx = Mathf.Max(0f, Mathf.Max(x0 - s.Position.x, s.Position.x - x1)), dz = Mathf.Max(0f, Mathf.Max(z0 - s.Position.z, s.Position.z - z1));
+                if (dx * dx + dz * dz < Foot(s) * Foot(s)) gone.Add(s);
+            }
+            if (gone.Count == 0) return 0;
+            List<int> stood = new List<int>();
+            List<float> high = new List<float>();
+            for (int i = 0; i < wilds.Pieces.Count; i++)
+            {
+                WildPiece p = wilds.Pieces[i];
+                if (p.Site >= 0 || p.Kind == WildPieceKind.Swell || p.Kind == WildPieceKind.GroundPatch) continue;
+                bool on = false;
+                foreach (WildPiece s in gone) on |= MathUtil.FlatDistance(s.Position, p.Position) < Foot(s);
+                if (!on) continue;
+                stood.Add(i);
+                high.Add(WildsLayout.SurfaceAt(wilds, p.Position.x, p.Position.z));
+            }
+            wilds.Swells.RemoveAll(s => Among(gone, s));
+            for (int i = 0; i < stood.Count; i++)
+            {
+                WildPiece p = wilds.Pieces[stood[i]];
+                p.Position.y -= high[i] - WildsLayout.SurfaceAt(wilds, p.Position.x, p.Position.z);
+                wilds.Pieces[stood[i]] = p;
+            }
+            wilds.Pieces.RemoveAll(p => p.Kind == WildPieceKind.Swell && Among(gone, p));
+            return gone.Count;
+        }
+
+        /// <summary>How far a rise of the land reaches from its middle, with a little room.</summary>
+        private static float Foot(WildPiece s) { return Mathf.Max(s.Size.x, s.Size.z) * 0.5f + 2f; }
+
+        private static bool Among(List<WildPiece> list, WildPiece p)
+        {
+            foreach (WildPiece s in list) if (s.Seed == p.Seed && MathUtil.FlatDistance(s.Position, p.Position) < 0.01f) return true;
+            return false;
+        }
+
         /// <summary>True when the city leaves the ground of the Tidegrave free. Its spot was chosen for the default city.</summary>
         public static bool SunkFits(CityLayout city)
         {

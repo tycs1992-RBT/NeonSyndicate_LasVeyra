@@ -11,7 +11,7 @@ namespace NeonSyndicate
     public sealed partial class ReliquaryView
     {
         private const int SignSize = 192, SignsWide = 4, SignsHigh = 3;
-        private const float SignRadius = 9.2f, SignHeight = 2.9f, SignHalf = 1.02f;
+        private const float SignRadius = 8.95f, SignHeight = 2.9f, SignHalf = 1.02f;
 
         private Mesh _signs;
         private Renderer _signsR;
@@ -60,7 +60,7 @@ namespace NeonSyndicate
                 p.Add(mid - right - up); p.Add(mid + right - up); p.Add(mid + right + up); p.Add(mid - right + up);
                 float u0 = i % SignsWide / (float)SignsWide, v0 = i / SignsWide / (float)SignsHigh, u1 = u0 + 1f / SignsWide, v1 = v0 + 1f / SignsHigh;
                 uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u1, v0)); uv.Add(new Vector2(u1, v1)); uv.Add(new Vector2(u0, v1));
-                Color tone = (_owned >> i & 1) != 0 ? new Color(1.25f, 1.25f, 1.25f, 1f) : new Color(0.20f, 0.21f, 0.24f, 0.55f);
+                Color tone = (_owned >> i & 1) != 0 ? new Color(0.55f, 0.55f, 0.55f, 0.92f) : new Color(0.12f, 0.125f, 0.145f, 0.5f);
                 for (int k = 0; k < 4; k++) c.Add(tone);
                 t.Add(n); t.Add(n + 3); t.Add(n + 2); t.Add(n); t.Add(n + 2); t.Add(n + 1);
             }

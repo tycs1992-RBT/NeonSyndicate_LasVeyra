@@ -584,6 +584,79 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// A patch of other ground as a skin for the patch shader, which lets its outer third run out between stones and grass:
+        /// the first mesh coordinate falls from 1 in the middle to 0 at the rim, the second is one number for the whole patch.
+        /// </summary>
+        public static void Skin(MeshBuilder m, WildPiece p)
+        {
+            if (p.Kind == WildPieceKind.Swell) { Hem(m, p); return; }
+            bool pond = p.Kind == WildPieceKind.Pond;
+            Vector3 o = p.Position + Vector3.up * (pond ? 0.034f : 0.012f + (p.Seed % 7) * 0.002f);
+            float wide = pond ? 1.16f : 0.66f;
+            Skin(m, (int)SkinOf(p), o, p.Size.x * wide, p.Size.z * wide, QMath.AY(p.Yaw), p.Seed);
+        }
+
+        /// <summary>The ground a skin is made of: the land's own for a patch, sand for the shore of a pond.</summary>
+        public static WildMat SkinOf(WildPiece p) { return p.Kind == WildPieceKind.Pond ? WildMat.Sand : GroundOf(p.Biome); }
+
+        /// <summary>True for the pieces that lie on the ground as a skin.</summary>
+        public static bool HasSkin(WildPieceKind kind) { return kind == WildPieceKind.GroundPatch || kind == WildPieceKind.Pond || kind == WildPieceKind.Swell; }
+
+        /// <summary>
+        /// The foot of a gentle rise: its ground runs out over the land around it. The rise is a coarse grid, so without this
+        /// its edge is a row of straight ten metre lines between two kinds of ground.
+        /// </summary>
+        private static void Hem(MeshBuilder m, WildPiece p)
+        {
+            const int sides = 48;
+            int sub = (int)SkinOf(p);
+            float own = (p.Seed & 1023) / 1023f, turn = own * Mathf.PI * 2f, hx = p.Size.x * 0.5f, hz = p.Size.z * 0.5f;
+            Vector3 o = p.Position + Vector3.up * (0.012f + (p.Seed % 7) * 0.002f);
+            Quaternion q = QMath.AY(p.Yaw);
+            Vector2 full = new Vector2(1f, own), foot = new Vector2(0.72f, own), rim = new Vector2(0f, own);
+            Vector3 lastIn = Vector3.zero, lastFoot = Vector3.zero, lastOut = Vector3.zero;
+            for (int i = 0; i <= sides; i++)
+            {
+                float a = (i % sides) * Mathf.PI * 2f / sides, c = Mathf.Cos(a), s = Mathf.Sin(a);
+                float reach = 4.2f + 1.5f * Mathf.Sin(3f * a + turn) + 1.1f * Mathf.Sin(7f * a + turn * 2.3f);
+                Vector3 way = new Vector3(c * hx, 0f, s * hz), far = way * 0.97f + new Vector3(c, 0f, s) * reach;
+                Vector3 inner = o + q * (way * 0.74f), edge = o + q * (way * 0.97f), outer = o + q * far;
+                if (i > 0)
+                {
+                    m.Triangle(sub, lastIn, edge, lastFoot, Vector3.up, full, foot, foot);
+                    m.Triangle(sub, lastIn, inner, edge, Vector3.up, full, full, foot);
+                    m.Triangle(sub, lastFoot, outer, lastOut, Vector3.up, foot, rim, rim);
+                    m.Triangle(sub, lastFoot, edge, outer, Vector3.up, foot, foot, rim);
+                }
+                lastIn = inner;
+                lastFoot = edge;
+                lastOut = outer;
+            }
+        }
+
+        private static void Skin(MeshBuilder m, int sub, Vector3 o, float rx, float rz, Quaternion q, int seed)
+        {
+            const int sides = 30;
+            float own = (seed & 1023) / 1023f, turn = own * Mathf.PI * 2f;
+            Vector2 mid = new Vector2(1f, own), half = new Vector2(0.5f, own), rim = new Vector2(0f, own);
+            Vector3 lastIn = Vector3.zero, lastOut = Vector3.zero;
+            for (int i = 0; i <= sides; i++)
+            {
+                float a = (i % sides) * Mathf.PI * 2f / sides;
+                float k = 1f + 0.15f * Mathf.Sin(2f * a + turn) + 0.10f * Mathf.Sin(3f * a + turn * 2.3f) + 0.06f * Mathf.Sin(5f * a + turn * 4.1f);
+                Vector3 far = o + q * new Vector3(Mathf.Cos(a) * rx * k, 0f, Mathf.Sin(a) * rz * k), near = o + (far - o) * 0.5f;
+                if (i > 0)
+                {
+                    m.Triangle(sub, o, near, lastIn, Vector3.up, mid, half, half);
+                    m.Triangle(sub, lastIn, far, lastOut, Vector3.up, half, rim, rim);
+                    m.Triangle(sub, lastIn, near, far, Vector3.up, half, half, rim);
+                }
+                lastIn = near;
+                lastOut = far;
+            }
+        }
+
         private static void Pond(MeshBuilder m, Vector3 o, Vector3 s, Quaternion q, GRand r, bool warm)
         {
             GRand shore = new GRand((int)r.NextUInt());

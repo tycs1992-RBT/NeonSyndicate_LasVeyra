@@ -74,9 +74,9 @@ namespace NeonSyndicate
             atlas.Apply(false, true);
             blade.SetPixels32(bp);
             blade.Apply(false, true);
-            _glowMat = Over(Own(BattleFx.LightMat("Well light", new Color(1.9f, 1.9f, 1.9f, 1f), atlas)), 0.7f);
-            _moteMat = Over(Own(BattleFx.LightMat("Well motes", new Color(1.9f * VeilLight.r, 1.9f * VeilLight.g + 0.5f, 1.9f * VeilLight.b, 0.95f), blade)), 0.7f);
-            _shadowMat = Over(Own(BattleFx.LightMat("Well shadow", new Color(0.012f, 0.006f, 0.02f, 0.6f), Texture2D.whiteTexture)), 1f);
+            _glowMat = Over(Own(BattleFx.LightMat("Well light", new Color(1.5f, 1.5f, 1.5f, 1f), atlas)), 1f);
+            _moteMat = Over(Own(BattleFx.LightMat("Well motes", new Color(1.9f * VeilLight.r, 1.9f * VeilLight.g + 0.2f, 1.9f * VeilLight.b, 0.95f), blade)), 0.7f);
+            _shadowMat = Over(Own(BattleFx.LightMat("Well shadow", new Color(0.020f, 0.012f, 0.035f, 0.32f), Texture2D.whiteTexture)), 1f);
         }
 
         private static Material Over(Material m, float eyeShare)
@@ -135,7 +135,7 @@ namespace NeonSyndicate
 
         private Color Tone(int colour, float alpha)
         {
-            Color c = colour == 1 ? Day : _done ? Calm : VeilLight;
+            Color c = colour == 1 ? Color.Lerp(VeilLight, Day, 0.35f) : _done ? Calm : VeilLight;
             c.a = Mathf.Clamp01(alpha);
             return c;
         }
@@ -160,7 +160,10 @@ namespace NeonSyndicate
                     Vector3 c = new Vector3(g[k], g[k + 1], g[k + 2]), right = new Vector3(g[k + 3], g[k + 4], g[k + 5]), up = new Vector3(g[k + 6], g[k + 7], g[k + 8]);
                     // A tall upright card is a blade of light, everything else a ring with a dark heart.
                     bool blade = Mathf.Abs(up.y) > 0.9f * up.magnitude && up.magnitude > 1.6f * right.magnitude;
-                    Quad(v, uv, col, tri, c, right, up, Tone(Mathf.RoundToInt(g[k + 10]), g[k + 9] * (blade ? 0.5f : 0.8f)), blade);
+                    // Daylight that falls into a dark hall is a breath of dust, not a solid white column.
+                    int tone = Mathf.RoundToInt(g[k + 10]);
+                    float share = tone == 1 ? (blade ? 0.10f : 0.26f) : blade ? 0.5f : 0.62f;
+                    Quad(v, uv, col, tri, c, right, up, Tone(tone, g[k + 9] * share), blade);
                 }
                 into[m].Clear();
                 into[m].SetVertices(v);
@@ -396,7 +399,7 @@ namespace NeonSyndicate
             if (_moteMat != null)
             {
                 Color c = _done ? Calm : VeilLight;
-                _moteMat.color = new Color(1.9f * c.r, 1.9f * c.g + (_done ? 0f : 0.5f), 1.9f * c.b, 0.95f);
+                _moteMat.color = new Color(1.9f * c.r, 1.9f * c.g + (_done ? 0f : 0.2f), 1.9f * c.b, 0.95f);
             }
             if (_motes == null) return;
             if (_done) _motes.Stop(true, atOnce ? ParticleSystemStopBehavior.StopEmittingAndClear : ParticleSystemStopBehavior.StopEmitting);

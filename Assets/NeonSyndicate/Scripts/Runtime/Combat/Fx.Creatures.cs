@@ -94,6 +94,22 @@ namespace NeonSyndicate
             Emit(_dust, pos, Vector3.up * 0.8f, Mathf.Max(0.25f, size), 1.4f, c, Mathf.Clamp(count, 1, 30), size);
         }
 
+        /// <summary>
+        /// The dust a blow of the gauntlets throws up, in the tone of its family: with brown dust a crystal move reads as a plain
+        /// explosion. Powder on snow, as everywhere.
+        /// </summary>
+        public void CrystalDust(WarFamily family, Vector3 pos, float size, int count)
+        {
+            if (CityLayout.IsSnowGround(pos.x, pos.z) && pos.y < 1.5f)
+            {
+                SnowBurst(pos, size, count);
+                return;
+            }
+            Color c = family == WarFamily.Ember ? new Color(0.34f, 0.20f, 0.14f, 0.42f) : family == WarFamily.Storm ? new Color(0.18f, 0.34f, 0.34f, 0.38f)
+                : family == WarFamily.Void ? new Color(0.17f, 0.11f, 0.27f, 0.46f) : new Color(0.55f, 0.66f, 0.74f, 0.40f);
+            Emit(_dust, pos, Vector3.up * 0.7f, Mathf.Max(0.25f, size * 0.85f), 1.0f, c, Mathf.Clamp(Mathf.CeilToInt(count * 0.6f), 1, 30), size);
+        }
+
         /// <summary>A breath or gaze particle travelling along a cone (fire, violet flame, frost, the gaze's shimmer).</summary>
         public void BreathPuff(Vector3 pos, Vector3 velocity, Color tint, float size, bool fire)
         {

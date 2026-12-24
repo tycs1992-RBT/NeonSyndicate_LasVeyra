@@ -108,7 +108,8 @@ namespace NeonSyndicate
                 Blob(bell + up * (low + 0.15f), new Vector3(5.4f, 1.2f, 5.4f), Mouth, b, 1f);
             }
             Blob(new Vector3(0f, 4f, PlaceChoirPlan.CentreZ), new Vector3(1.7f, 3.4f, 1.7f), Prism, -1, 1f);
-            for (int s = -1; s <= 1; s += 2) Blob(new Vector3(s * 2.35f, 3.45f, 4.2f), new Vector3(0.55f, 0.6f, 0.55f), Lamp, -1, 1f);
+            for (int s = -1; s <= 1; s += 2) Blob(new Vector3(s * 2.35f, 3.45f, 4.2f), new Vector3(0.40f, 0.44f, 0.40f), Lamp, -1, 1f);
+            LampPanes();
             // The lit lip of every stone, on the face he climbs: the first step is the brightest thing on the quay.
             for (int i = 0; i < stones.Length; i++)
             {
@@ -259,6 +260,24 @@ namespace NeonSyndicate
             return new Color32((byte)(Mathf.Clamp01(c.r) * 255f), (byte)(Mathf.Clamp01(c.g) * 255f), (byte)(Mathf.Clamp01(c.b) * 255f), (byte)(Mathf.Clamp01(alpha) * 255f));
         }
 
+        private GameObject _panes;
+
+        /// <summary>Four lit panes round each lamp at the gate: a dark box in front of a glow does not read as a lamp from close by.</summary>
+        private void LampPanes()
+        {
+            if (_panes != null) return;
+            MeshBuilder m = new MeshBuilder(1);
+            Vector3 u = Vector3.up * 0.20f;
+            for (int s = -1; s <= 1; s += 2)
+                for (int k = 0; k < 4; k++)
+                {
+                    Quaternion q = Quaternion.Euler(0f, k * 90f, 0f);
+                    Vector3 n = q * Vector3.forward, r = q * Vector3.right * 0.11f, c = new Vector3(s * 2.35f, 3.4f, 4.2f) + n * 0.178f;
+                    m.Quad(0, c + r - u, c + r + u, c - r + u, c - r - u, n, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                }
+            _panes = Shapes.MeshObject("Gate lamps", Own(m.ToMesh("Choir lamp panes")), new[] { Mats.SignalLamp(1, true) }, transform, false);
+        }
+
         /// <summary>Paints the whole light from the state of the wheel.</summary>
         private void Refresh()
         {
@@ -279,7 +298,7 @@ namespace NeonSyndicate
                     case Mouth: _paint[i] = Ink(lit ? Gold : family, shape * (lit ? 0.42f + 0.4f * Mathf.Max(0f, flash) : 0.16f)); break;
                     case Prism: _paint[i] = Ink(Color.Lerp(Pale, Gold, solved || _done ? 1f : 0f), shape * (0.22f + 0.1f * count + 0.2f * surge)); break;
                     case StoneLip: _paint[i] = Ink(_done ? Gold : Pale, shape * 0.9f); break;
-                    case Lamp: _paint[i] = Ink(Gold, shape); break;
+                    case Lamp: _paint[i] = Ink(Gold, shape * 0.45f); break;
                     case Edge: _paint[i] = Ink(Dark, shape); break;
                     case WaveEdge:
                     case Wave:
@@ -335,11 +354,11 @@ namespace NeonSyndicate
         /// <summary>The material of painted light that lies over the picture and goes down as the eye opens at night.</summary>
         internal static Material LightMaterial(string name)
         {
-            Material m = BattleFx.LightMat(name, new Color(1.7f, 1.7f, 1.7f, 1f), Tex.SoftDot());
+            Material m = BattleFx.LightMat(name, new Color(1.45f, 1.45f, 1.45f, 1f), Tex.SoftDot());
             if (m == null) return null;
             if (m.HasProperty("_SrcBlend")) m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (m.HasProperty("_DstBlend")) m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            if (m.HasProperty("_EyeShare")) m.SetFloat("_EyeShare", 0.7f);
+            if (m.HasProperty("_EyeShare")) m.SetFloat("_EyeShare", 1f);
             if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
             return m;
         }
@@ -383,19 +402,19 @@ namespace NeonSyndicate
             {
                 float a = i * 2f * Mathf.PI / n;
                 Vector3 dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a) * Mathf.Sin(tilt), Mathf.Sin(a) * Mathf.Cos(tilt));
-                ring.Add(dir * radius); flat.Add(dir * 1.3f); inner.Add(dir * (radius - 1.9f)); outer.Add(dir * (radius + 1.9f)); edge.Add(dir * 0.8f);
+                ring.Add(dir * radius); flat.Add(dir * 0.9f); inner.Add(dir * (radius - 1.9f)); outer.Add(dir * (radius + 1.9f)); edge.Add(dir * 0.8f);
             }
             // The ring: a bright core seen from above and from the side, a dark blue line inside and outside it.
             Strip(ring, flat, new[] { 0.8f }, 0);
-            Strip(ring, new[] { Vector3.up * 1.3f }, new[] { 0.8f }, 0);
+            Strip(ring, new[] { Vector3.up * 0.9f }, new[] { 0.8f }, 0);
             Strip(inner, edge, new[] { 0.5f }, 1);
             Strip(outer, edge, new[] { 0.5f }, 1);
             // The beam: from the tip of the prism up into the sky, wider and fainter as it climbs.
             float foot = PlaceChoirPlan.PrismTip.y - PlaceChoirPlan.HaloHeight;
             Vector3[] rise = { Vector3.up * foot, Vector3.up * (foot + 34f), Vector3.up * (foot + 105f), Vector3.up * (foot + 320f) };
             float[] strength = { 0.55f, 0.5f, 0.3f, 0f };
-            Strip(rise, new[] { Vector3.right * 1.8f, Vector3.right * 4.2f, Vector3.right * 9.5f, Vector3.right * 24f }, strength, 2);
-            Strip(rise, new[] { Vector3.forward * 1.8f, Vector3.forward * 4.2f, Vector3.forward * 9.5f, Vector3.forward * 24f }, strength, 2);
+            Strip(rise, new[] { Vector3.right * 1.0f, Vector3.right * 2.2f, Vector3.right * 5f, Vector3.right * 13f }, strength, 2);
+            Strip(rise, new[] { Vector3.forward * 1.0f, Vector3.forward * 2.2f, Vector3.forward * 5f, Vector3.forward * 13f }, strength, 2);
             _mesh = Keep(new Mesh { name = "Choir halo" });
             _mesh.SetVertices(_p);
             _mesh.SetUVs(0, _uv);
@@ -424,7 +443,7 @@ namespace NeonSyndicate
         private void Paint(float beam)
         {
             _beam = beam;
-            Color core = _done ? new Color(1f, 0.55f, 0.12f) : new Color(0.10f, 0.50f, 1f), rim = _done ? new Color(0.20f, 0.07f, 0f) : new Color(0f, 0.08f, 0.16f);
+            Color core = _done ? new Color(1f, 0.55f, 0.12f) : new Color(0.04f, 0.34f, 1f), rim = _done ? new Color(0.20f, 0.07f, 0f) : new Color(0f, 0.08f, 0.16f);
             for (int i = 0; i < _paint.Length; i++)
             {
                 Color c = _part[i] == 1 ? rim : core;

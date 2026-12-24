@@ -59,7 +59,7 @@ namespace NeonSyndicate
             _t = 0f;
             Vector3 from = look != null ? look.Fist(false) : p.ChestPosition + p.transform.forward * 0.6f;
             Vector3 eye = Game.Cam != null ? Game.Cam.transform.position : p.ChestPosition, look3 = Game.Cam != null ? Game.Cam.transform.forward : p.transform.forward;
-            CharacterBase target = InSight(p, eye, look3, draw > 0.3f ? 4.5f : 3f);
+            CharacterBase target = InSight(p, eye, look3, draw > 0.3f ? 8f : 6.5f);
             if (target != null && (target.ChestPosition - from).magnitude > FormMoveRules.ArrowRange) target = null;
             Vector3 way = target != null ? (target.ChestPosition - from).normalized : (p.AimPoint - from).normalized;
             if (way.sqrMagnitude < 0.5f) way = p.transform.forward;
@@ -76,6 +76,9 @@ namespace NeonSyndicate
                 f.Poise = 20f + 40f * draw;
                 f.Pierce = FormMoveRules.Pierces(draw);
                 if (f.Body != null) f.Body.transform.SetPositionAndRotation(from, Quaternion.LookRotation(way));
+                // The arrow alone is a thin line at ten metres: it flies in a lance of its family's light.
+                f.Bolt = BattleFx.Bolt(WarFamily.Glass, 0.75f + 0.6f * draw);
+                if (f.Bolt != null) f.Bolt.transform.SetPositionAndRotation(from, Quaternion.LookRotation(way));
             }
             if (look != null) { look.Charge = 0f; look.Kick(1f); }
             ArmSounds.Form(_kind, 2, from, 0.6f + 0.4f * draw);
@@ -118,6 +121,7 @@ namespace NeonSyndicate
                 return;
             }
             if (f.Body != null) f.Body.transform.SetPositionAndRotation(f.At, Quaternion.LookRotation(f.Way));
+            if (f.Bolt != null) f.Bolt.transform.SetPositionAndRotation(f.At, Quaternion.LookRotation(f.Way));
         }
 
         /// <summary>The special: five arrows of ice come down on the place of the target, the first in its middle.</summary>

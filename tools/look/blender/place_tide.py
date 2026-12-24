@@ -200,6 +200,15 @@ def band(p, c, r, y, rad=.16, slot='pale', n=40, gaps=()):
 
 
 # ---------------------------------------------------------------- part 1: the ring
+def rim_light(p, a0, a1, r, wide, d):
+    """a line of light along the ring in pieces of thirty degrees, so each knows where the inside is; d 0: on the inner rim, else on the front or the back"""
+    n = max(1, int(round((a1 - a0) / 30.)))
+    for i in range(n):
+        A = np.linspace(a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n, 8)
+        nrm = [-(ring_at(a, 1.) - np.array(RC)) for a in A] if d == 0. else [_n * (1. if d > 0 else -1.)] * len(A)
+        p.strip([ring_at(a, r, d) for a in A], nrm, wide, 'vein', lift=.03)
+
+
 def ring_part(p, far=False):
     g = p.g; rm = (RO + RI) / 2; N = 40; da = 360. / N
     if far:
@@ -208,7 +217,7 @@ def ring_part(p, far=False):
             for (r, d) in prof: V.append(ring_at(a, r * (1 + .012 * math.sin(a * .9)), d))
         for i in range(len(A) - 1): p.add(V[i * 4:i * 4 + 8], [(j, 4 + j, 4 + (j + 1) % 4, (j + 1) % 4) for j in range(4)], 'basalt', False, out=ring_at((A[i] + A[i + 1]) / 2, rm))
         n = len(V) - 4; p.add([V[0], V[1], V[2], V[3]], [(0, 1, 2, 3)], 'basalt', False, out=ring_at(A[1], rm)); p.add(V[n:], [(0, 1, 2, 3)], 'basalt', False, out=ring_at(A[-2], rm))
-        p.strip([ring_at(a, RI - .05) for a in A], [-(ring_at(a, 1.) - np.array(RC)) for a in A], 2.6, 'vein', lift=.05)
+        rim_light(p, A[0], A[-1], RI - .05, 2.6, 0.)
         for d in (-RD / 2 - .05, RD / 2 + .05): p.strip([ring_at(a, RI + .7, d) for a in A], [_n * (1 if d > 0 else -1)] * len(A), 1.0, 'vein', lift=.0)
         return
     for i in range(N):
@@ -219,7 +228,8 @@ def ring_part(p, far=False):
         p.k.block((math.radians(a0) * rm + gap, -d, ri), (math.radians(a1) * rm - gap, d, ro), cell=3.2, r=.16, faces='xXyYzZ', amt=.07, chip=1.4, warp=warp_ring, slot='basalt')
     # the seam of light along the inner rim, and the crystal that has grown over both ends of the break
     for (a0, a1) in ((BREAK[1] + 3., 360. + BREAK[0] - 3.),):
-        A = np.arange(a0, a1, 4.5); p.strip([ring_at(a, RI - .12) for a in A], [-(ring_at(a, 1.) - np.array(RC)) for a in A], 1.1, 'vein', lift=.02)
+        A = np.arange(a0, a1, 4.5); rim_light(p, a0, a1, RI - .14, 1.1, 0.)
+        for d in (-RD / 2 - .2, RD / 2 + .2): rim_light(p, a0, a1, RI + .85, .42, d)
         for a in A[::3]: void_crystal(p, ring_at(a, RI + .1, g.uniform(-1.2, 1.2)), np.array(RC) - ring_at(a, RI), g.uniform(.5, 1.1), 2)
     for a, s in ((BREAK[0] - 1., 1.), (BREAK[1] + 1., -1.)):
         t = ring_at(a + s * 6., rm) - ring_at(a - s * 6., rm)
@@ -249,12 +259,18 @@ def pit_part(p):
     sheet(p, grid(-9.5, 9.5, 1.9), grid(-32.5, -12., 2.05), lambda X, Z: (Z + 12.) * .475 - np.maximum(np.abs(X) - 6.2, 0) * 2.6, 'sand', True, amp=.2, seed=23)
     # a kerb of basalt round the lip, a paved way to the stair, the stair in its notch, the jetty
     for j in range(64):
-        if 46 <= j <= 49 or in_drum(*[(PITC[k] + 31. * (math.cos, math.sin)[k](A[j] + .05)) for k in (0, 1)], r=15.): continue
+        if 47 <= j <= 48 or in_drum(*[(PITC[k] + 31. * (math.cos, math.sin)[k](A[j] + .05)) for k in (0, 1)], r=15.): continue
         a0, a1 = A[j] + .004, A[j] + 2 * math.pi / 64 - .004; q = [(PITC[0] + r * math.cos(a), PITC[1] + r * math.sin(a)) for (r, a) in ((PITR - .12, a0), (PITR - .12, a1), (31.7, a1), (31.7, a0))]
         h = .09 + g.uniform(-.03, .03); p.add([(x, h, z) for x, z in q], [(0, 1, 2, 3)], 'basalt', False, up=True); p.add([(q[0][0], h, q[0][1]), (q[1][0], h, q[1][1]), (q[1][0], -.6, q[1][1]), (q[0][0], -.6, q[0][1])], [(0, 1, 2, 3)], 'basalt', False, out=(PITC[0], 0., PITC[1]), inv=True)
     slabs(p, -2.6, 2.6, -12., -5., .05, lambda x, z: True, 'basalt', depth=1.4, length=(1.3, 2.4))
-    for i in range(8): z = -1. - .5 * i; p.block(-2., 2., SLABY + .25 * i - .3, SLABY + .25 * (i + 1), z - .5, z, 'basalt', cell=2.6, r=.04, faces='yZ', chip=.4)
+    for i in range(8): z = -1. - .5 * i; p.block(-2., 2., SLABY + .25 * i - .3, SLABY + .25 * (i + 1), z - .5, z, 'basalt', cell=2.6, r=.04, faces='YZ', chip=.4)
     p.block(-2., 2., SLABY - 1.4, SLABY, -1., .0, 'basalt', cell=2.4, r=.05, faces='yYZ', chip=.5)
+    # the margin beside the stair: the sand ends in whole facets there, so stone closes what is left between them
+    for s in (-1, 1):
+        x0, x1 = min(s * 2.44, s * 3.75), max(s * 2.44, s * 3.75)
+        p.add([(x0, .02, -5.75), (x1, .02, -5.75), (x1, .02, .16), (x0, .02, .16)], [(0, 1, 2, 3)], 'basalt', False, up=True)
+        slabs(p, x0, x1, -5.7, .12, .07, lambda x, z: True, 'basalt', depth=1.3, length=(1.2, 2.))
+        p.add([(x0, .05, .14), (x1, .05, .14), (x1, -.9, .14), (x0, -.9, .14)], [(0, 1, 2, 3)], 'basalt', False, out=(0., 0., -9.))
     for s in (-1, 1): p.block(min(s * 2., s * 2.5), max(s * 2., s * 2.5), SLABY - .5, .12, -5.2, .05, 'basalt', cell=2.6, r=.05, faces='xXyYZ', chip=.6)
     K.lantern(p, -2.25, .1, -5.6, 'basalt')
     # the wall of the pit: fluted basalt, cut away where the drum of the wheel room stands in it
