@@ -481,6 +481,20 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.SpacingH8S.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/UI/ForgeScreen.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Underground light and rock, boss bodies, plain page texts",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/BossRegaliaH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/KilnRegentFight.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/VaultbreakerFight.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/InhabitedCity/InhabitedCitySystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Interiors/InteriorRooms.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/AtmosphereUnderground.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartWorld.Runtime.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartWorld.cs"
+   ]
   }
  ],
  "new_in": [

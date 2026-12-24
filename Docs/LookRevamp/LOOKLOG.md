@@ -91,3 +91,11 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 20:52 five children (KIDS1.jpg): own Blender faces, hair and clothes instead of the old shapes; small lines on one jaw are left.
 - 20:56 sneaking and takedown (SNK3 to SNK6.jpg): works, looks strong; guards felt a crouched Malik behind them after half a second, now about four times later.
 - 20:57 climbing (CLM1.jpg): works from the street; from cover the jump button did nothing at a high wall, now it climbs.
+- 21:05 rooms (ROOMS3, ROOMS4): all 14 rooms read as real places; Malik now stands three metres inside, so his back no longer fills the picture.
+- 21:08 boss bodies (BBODY1, BBODY2, BOSSES8): five new Blender bodies seen in a row and in real fights, no errors.
+- 21:08 the Underheart (UNDER1): all seven regions work but were almost pitch black, a player saw nothing.
+- 21:18 the Underheart (UNDER2): scanned rock, stronger lamps, boulders, crystals and piers; lamp colours painted everything teal or orange.
+- 21:20 chests (CHESTS1): common, sealed and Veil chest open, drop guns with light beams and pay.
+- 21:24 world events (EVENTS1, EVENTS2): 72 of 81 start anywhere, six wait at their territory posts, no errors.
+- 21:25 far lands (LANDS1): Badlands, Frostline and wilds read well; pages (PAGES9, MAPPHONE1): three still showed programmer words, now plain words.
+- 21:29 the Underheart (UNDER3): lamps keep only part of their colour, stone and cloth show their own; good. Far ends of big halls stay dark.

@@ -109,6 +109,7 @@ namespace NeonSyndicate
         {
             if(Event.current!=null && Event.current.type==EventType.Repaint && Pad.Connected && Mathf.Abs(Pad.RightStick.y)>.2f)
                 _exploreScroll.y=Mathf.Clamp(_exploreScroll.y-Pad.RightStick.y*700f*Time.unscaledDeltaTime,0,Mathf.Max(0,_exploreHeight-r.height));
+            UIKit.Rect(new Rect(r.x-10f,r.y-6f,r.width+14f,r.height+10f),UIKit.Panel);
             _exploreScroll=GUI.BeginScrollView(r,_exploreScroll,new Rect(0,0,r.width-24,_exploreHeight),false,true);
             try{DrawExploreContent(new Rect(0,0,r.width-24,_exploreHeight));}finally{GUI.EndScrollView();}
         }

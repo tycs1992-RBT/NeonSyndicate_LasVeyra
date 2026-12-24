@@ -63,12 +63,13 @@ namespace NeonSyndicate
         }
 
         /// <summary>The sculpted mesh for a creature that walks like a person (golems, hollows, wraiths), without bind poses.</summary>
-        public static Mesh For(HumanoidCreature kind, RigLayout layout)
+        public static Mesh For(HumanoidCreature kind, RigLayout layout, string own = null)
         {
             if (kind == HumanoidCreature.None) return null;
             Vector3[] at = new Vector3[RigLayout.BodyBoneCount];
             for (int i = 0; i < at.Length; i++) at[i] = layout.Local[i] + (RigLayout.Parent[i] < 0 ? Vector3.zero : at[RigLayout.Parent[i]]);
-            return Build(kind.ToString(), BodyNames, at, null, false);
+            Mesh special = own != null ? Build(own, BodyNames, at, null, false) : null;
+            return special != null ? special : Build(kind.ToString(), BodyNames, at, null, false);
         }
 
         /// <summary>The bones a person-shaped creature has: the body alone, its hands have no finger bones.</summary>

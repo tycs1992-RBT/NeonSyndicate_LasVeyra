@@ -27,6 +27,7 @@ namespace NeonSyndicate
         {
             reason = "";
             _rig = UnderBossMachine.Build(UnderBossShapes04E.ValveGuardian(), Body, gameObject, true);
+            LookBossBodies.Dress(_rig, LookBossBodyRules.Valve);
             _hull = _rig.Get("Hull");
             _valve = _rig.Get("Valve");
             _armL = _rig.Get("ArmL");

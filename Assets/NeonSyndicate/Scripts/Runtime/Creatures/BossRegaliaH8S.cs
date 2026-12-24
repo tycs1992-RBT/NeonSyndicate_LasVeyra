@@ -68,6 +68,7 @@ namespace NeonSyndicate
                 go.AddComponent<MeshFilter>().sharedMesh = OwnedMeshes.Track(go, mb.ToMesh(go.name));
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
+                LookBossBodies.Crystals(go, bossId);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 mr.receiveShadows = true;
                 _groups[Mathf.Clamp(p.Group, 0, 3)].Add(go);

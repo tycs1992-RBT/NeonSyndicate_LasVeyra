@@ -79,6 +79,7 @@ namespace NeonSyndicate
         {
             reason = "";
             _rig = UnderBossMachine.Build(UnderBossShapes04E.KilnRegent(), Body, gameObject, true);
+            LookBossBodies.Dress(_rig, LookBossBodyRules.King);
             _pedestal = _rig.Get("Pedestal");
             _torso = _rig.Get("Torso");
             _head = _rig.Get("Head");

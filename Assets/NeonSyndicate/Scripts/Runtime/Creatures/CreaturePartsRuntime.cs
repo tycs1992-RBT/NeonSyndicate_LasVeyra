@@ -420,6 +420,7 @@ namespace NeonSyndicate
                 go.AddComponent<MeshFilter>().sharedMesh = OwnedMeshes.Track(go, mb.ToMesh("Part Shard Cluster"));
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
+                LookBossBodies.Crystals(go, Species != null ? Species.Id : null);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 return true;
             }

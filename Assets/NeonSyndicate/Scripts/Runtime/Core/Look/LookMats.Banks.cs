@@ -105,13 +105,23 @@ namespace NeonSyndicate
             t["innerrock"] = new LookRow { Map = "RockCliff", Tile = 4f, Desat = 0.85f, Tint = C(0.56f, 0.42f, 0.62f), Bump = 1.6f, Smooth = 0.9f, Grime = 0.2f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_concrete"] = new LookRow { Map = "ConcreteWorn", Tile = 3.2f, Tint = G(1.25f), Smooth = 0.7f, Grime = 0.8f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_concretefloor"] = new LookRow { Map = "ConcreteWorn", Tile = 3.2f, Tint = G(1.05f), Smooth = 0.9f, Grime = 0.6f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["uh_brick"] = new LookRow { Map = "BrickOld", Tile = 3f, Tint = C(0.95f, 0.92f, 0.90f), Bump = 1.3f, Smooth = 0.7f, Grime = 0.8f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
-            t["uh_tile"] = new LookRow { Map = "FloorTiles", Tile = 3f, Smooth = 1f, Grime = 0.6f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_brick"] = new LookRow { Map = "BrickOld", Tile = 3f, Desat = 0.35f, Tint = C(0.95f, 0.92f, 0.90f), Bump = 1.3f, Smooth = 0.7f, Grime = 0.8f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_tile"] = new LookRow { Map = "StoneAshlar", Tile = 2.6f, Desat = 0.7f, Tint = G(1.15f), Smooth = 1.2f, SmoothAdd = 0.08f, Grime = 0.6f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_marble"] = new LookRow { Map = "MarbleFloor", Tile = 2f, Desat = 0.4f, Smooth = 1.1f, Grime = 0.35f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_soil"] = new LookRow { Map = "Soil", Tile = 1.8f, Vary = true, Bump = 1.3f, Smooth = 0.6f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_iron"] = new LookRow { Map = "MetalPlate2", Tile = 1.8f, Desat = 1f, Tint = G(0.95f), Metal = 0.8f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_plate"] = new LookRow { Map = "MetalPlate", Tile = 0.9f, Desat = 0.9f, Tint = G(1.9f), Metal = 0.75f, Smooth = 1f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_copper"] = new LookRow { Map = "MetalPlate2", Tile = 1.4f, Desat = 1f, Tint = C(3.0f, 1.75f, 1.2f), Metal = 0.9f, Smooth = 1f, SmoothAdd = 0.08f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rock0"] = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.75f, Tint = C(0.62f, 0.58f, 0.58f), Bump = 1.7f, Smooth = 0.9f, SmoothAdd = 0.06f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rock1"] = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.35f, Tint = C(0.86f, 0.62f, 0.50f), Bump = 1.7f, Smooth = 0.8f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rock2"] = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.8f, Tint = C(0.60f, 0.70f, 0.74f), Bump = 1.7f, Smooth = 1f, SmoothAdd = 0.1f, Grime = 0.3f, Moss = 0.35f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rock3"] = new LookRow { Map = "RockDry", Tile = 3.6f, Desat = 0.8f, Tint = C(0.86f, 0.86f, 0.90f), Bump = 1.4f, Smooth = 0.6f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rock4"] = new LookRow { Map = "RockCliff", Tile = 3.6f, Desat = 0.5f, Tint = C(0.74f, 0.52f, 0.46f), Bump = 1.7f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_ash"] = new LookRow { Map = "Sand", Tile = 2.2f, Desat = 1f, Tint = G(0.82f), Vary = true, Bump = 1.2f, Smooth = 0.4f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_terrazzo"] = new LookRow { Map = "PavingSlabs", Tile = 2.4f, Desat = 0.6f, Tint = G(0.95f), Smooth = 1.1f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_grating"] = new LookRow { Map = "MetalPlate", Tile = 1.1f, Desat = 1f, Tint = G(1.1f), Metal = 0.8f, Smooth = 1f, Bump = 1.3f, Grime = 0.5f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_rail"] = new LookRow { Map = "MetalPainted", Tile = 1.4f, Desat = 1f, Tint = C(1.7f, 1.05f, 0.24f), Metal = 0.35f, Smooth = 0.9f, Grime = 0.7f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
+            t["uh_weave"] = new LookRow { Map = "Linen", Tile = 0.8f, Desat = 0.6f, Tint = C(0.86f, 0.46f, 0.34f), Smooth = 0.3f, Grime = 0.3f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["uh_blackstone"] = new LookRow { Map = "StoneRough", Tile = 3f, Desat = 0.8f, Tint = C(0.46f, 0.46f, 0.52f), Bump = 1.35f, Smooth = 0.9f, Grime = 0.4f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
         }
 
@@ -129,6 +139,12 @@ namespace NeonSyndicate
                 case "icecrystal": return Crystal("Look ice crystal", C(0.62f, 0.86f, 0.96f), C(0.16f, 0.36f, 0.50f), C(0.10f, 0.34f, 0.52f), 0.45f);
                 case "glacierice": return Crystal("Look glacier ice", C(0.60f, 0.78f, 0.88f), C(0.14f, 0.32f, 0.44f), C(0.02f, 0.08f, 0.13f), 0.7f);
                 case "wilds_quartz": return Crystal("Look wilds quartz", C(0.76f, 0.70f, 0.84f), C(0.30f, 0.23f, 0.40f), C(0.18f, 0.11f, 0.36f), 0.55f);
+                case "uh_crystal0": return Cut(FamilyCrystal("ember"));
+                case "uh_crystal1": return Cut(FamilyCrystal("storm"));
+                case "uh_crystal2": return Cut(Crystal("Look gold crystal", C(0.62f, 0.38f, 0.08f), C(0.16f, 0.07f, 0.006f), C(1.10f, 0.56f, 0.09f), 0.1f));
+                case "uh_crystal3": return Cut(FamilyCrystal("crimson"));
+                case "uh_crystal4": return Cut(Crystal("Look hot crystal", C(0.95f, 0.66f, 0.34f), C(0.34f, 0.13f, 0.03f), C(2.4f, 1.25f, 0.42f), 0.1f));
+                case "uh_crystal5": return Cut(Crystal("Look cooling crystal", C(0.32f, 0.58f, 0.90f), C(0.05f, 0.15f, 0.32f), C(0.12f, 0.46f, 1.0f), 0.3f));
                 case "treeleaf": return Leaf("Look tree leaf", C(0.21f, 0.31f, 0.12f), C(0.55f, 0.72f, 0.20f), 0.25f);
                 case "h2_leaf":
                 case "a_leaf": return Leaf("Look kit leaf", C(0.22f, 0.33f, 0.14f), C(0.55f, 0.72f, 0.22f), 0.25f);
@@ -142,6 +158,13 @@ namespace NeonSyndicate
                 case "uh_water": return Water("Look cooled pool", new Vector4(0.42f, 0.74f, 0.80f, 1f), new Vector4(0.020f, 0.080f, 0.105f, 1f), new Color(0.010f, 0.050f, 0.075f), 0.45f);
                 default: return null;
             }
+        }
+
+        /// <summary>The crystal surface at the scale of a shape made by code (the grown Blender crystals bring their own).</summary>
+        private static Material Cut(Material m)
+        {
+            if (m != null) m.SetFloat("_Scale", 1.4f);
+            return m;
         }
 
         /// <summary>Moving water: the light it keeps per metre, its own colour, light of its own and how rough it is.</summary>

@@ -80,6 +80,14 @@ namespace NeonSyndicate
             fog = new Color(fog.r * s, fog.g * s, fog.b * s, fog.a);
         }
 
+        /// <summary>The palettes were made for the old look; the new one shows them far darker, so they are lifted and a little less coloured.</summary>
+        private static Color Seen(Color c, float lift)
+        {
+            if (!LookMats.On) return c;
+            float grey = (c.r + c.g + c.b) / 3f;
+            return new Color(Mathf.Lerp(c.r, grey, 0.3f) * lift, Mathf.Lerp(c.g, grey, 0.3f) * lift, Mathf.Lerp(c.b, grey, 0.3f) * lift, c.a);
+        }
+
         private void ClearWeatherParticles04E()
         {
             if (_rain != null) _rain.Clear(true);
@@ -124,10 +132,10 @@ namespace NeonSyndicate
                 Moon.intensity *= 1f - cut;
                 Moon.enabled = Moon.intensity > 0.01f;
             }
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, _uhSky, u);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, _uhEquator, u);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, _uhGround, u);
-            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, _uhFog, u);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, Seen(_uhSky, 2.3f), u);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, Seen(_uhEquator, 2.4f), u);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Seen(_uhGround, 2.6f), u);
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Seen(_uhFog, 1.4f), u);
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, _uhDensity, u);
             // No weather falls underground; what was already falling is cleared once the player is enclosed.
             float keep = 1f - Mathf.Clamp01(u * 1.6f);

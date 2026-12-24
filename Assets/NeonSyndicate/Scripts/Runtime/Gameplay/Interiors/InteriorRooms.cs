@@ -81,7 +81,31 @@ namespace NeonSyndicate
                 default: Arcade(p, r, accent); break;
             }
             CeilingLights(p, accent);
+            p.Entry.z = StepIn(p);
             return p;
+        }
+
+        /// <summary>How far from the door Malik stands after coming in: as far as the free floor allows, so the camera has room behind him.</summary>
+        public const float FarthestStepIn = 3.2f;
+
+        /// <summary>The farthest free place straight in from the door (0.55 m of room around it), at least where the door puts him.</summary>
+        private static float StepIn(InteriorPlan p)
+        {
+            for (float z = FarthestStepIn; z > p.Entry.z; z -= 0.2f)
+            {
+                bool free = z < p.Size.z - 1f;
+                for (int i = 0; i < p.Pieces.Count && free; i++)
+                {
+                    InteriorPiece b = p.Pieces[i];
+                    if (!b.Collider || b.Center.y + b.Size.y * 0.5f < 0.1f || b.Center.y - b.Size.y * 0.5f > 1.9f) continue;
+                    float half = Mathf.Max(b.Size.x, b.Size.z) * 0.5f;
+                    bool turned = Mathf.Abs(b.Yaw) > 1f;
+                    float hx = turned ? half : b.Size.x * 0.5f, hz = turned ? half : b.Size.z * 0.5f;
+                    if (Mathf.Abs(b.Center.x) < hx + 0.55f && Mathf.Abs(b.Center.z - z) < hz + 0.55f) free = false;
+                }
+                if (free) return z;
+            }
+            return p.Entry.z;
         }
 
         private static Color Accent(InteriorKind kind, System.Random r)

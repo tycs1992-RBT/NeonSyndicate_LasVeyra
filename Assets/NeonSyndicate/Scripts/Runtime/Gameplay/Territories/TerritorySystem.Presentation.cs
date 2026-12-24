@@ -15,7 +15,7 @@ namespace NeonSyndicate
                     site.Definition.description + "\nCapture reward: " + site.Definition.rewardCount + " " + MaterialDb.NameOf(site.Definition.rewardMaterial) + " once.\n" +
                     "Tier 1: " + UpgradeDescription(0) + ". Tier 2: " + UpgradeDescription(1) + ". Cover, recovery and defense wards. An owned core surveys its regional network; unknown secondary sites need discovery before tracking. No extra flight or climb multiplier.";
                 result.Add(new TerritoryUiSite04B { Id = site.Id, Title = site.Title, Region = site.Region, Kind = site.Kind, Position = site.Origin,
-                    Placed = site.Placed, Trackable = site.Placed && (state == null || state.Discovered || site.Definition.hub), PlacementNote = site.Note, Owned = state != null && state.Owned, RewardClaimed = state != null && state.RewardClaimed,
+                    Placed = site.Placed, Trackable = site.Placed && (state == null || state.Discovered || site.Definition.hub), PlacementNote = !site.Placed ? site.Note : state == null || state.Discovered || site.Definition.hub ? "" : "Not found yet. Come close to it first.", Owned = state != null && state.Owned, RewardClaimed = state != null && state.RewardClaimed,
                     Fortification = state == null ? 0 : state.Fortification, Details = details,
                     Status = state == null ? "Living habitat" : state.Owned ? "Owned / tier " + state.Fortification : Book.ActiveId == site.Id ?
                         (Book.Remaining > 0 ? "Contested" : Book.ChannelArmed ? "Attuning" : "Cleared / interact with core") : state.Discovered ? "Discovered / available" : "Surveyed / not visited" });
@@ -27,7 +27,7 @@ namespace NeonSyndicate
             int placed = 0; foreach (Site site in _sites) if (site.Definition != null && site.Placed) placed++;
             return (Book == null ? 0 : Book.OwnedCount) + "/9 relays are yours, " + placed + " stand in this world. " +
                 (_ecology == null ? "" : _ecology.CreatureCount + " creatures and " + _ecology.StaffCount + " keepers are near you. ") +
-                "Challenge a relay to win it and its materials. " + _homeNote;
+                "Challenge a relay to win it and its materials.";
         }
         private string UiNearbyHint()
         {

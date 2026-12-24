@@ -67,7 +67,7 @@ namespace NeonSyndicate
             if (this == null) return;
             float x = body.x + 18f, y = body.y + 10f, width = body.width - 36f;
             UIKit.Text(new Rect(x, y, width, 35f), "THE INHABITED CITY", 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x, y + 42f, width, 58f), Summary(), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(x, y + 42f, width, 58f), PlainSummary(), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (Venues.Count == 0)
             {
                 UIKit.Text(new Rect(x, y + 115f, width, 100f), "No venues are bound in this city. Existing city services remain available. Feature settings apply at the next city load.", 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
@@ -104,7 +104,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(px, py + 45f, pw, 58f), distance + availability, 18, selected.Available ? UIKit.Cyan : UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             UIKit.Text(new Rect(px, py + 118f, pw, 145f), PlacePurpose(selected.Definition.Id), 21, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (selected.Available && UIKit.Button(new Rect(px, py + 279f, pw, 42f), "Track exterior entrance", false, 20)) TrackVenue(selected.Definition.Id);
-            UIKit.Text(new Rect(px, py + 337f, pw, Mathf.Max(50f, panel.height - 365f)), "Walk through the open doorway. Use the local prompt for services and records. Chapter objectives appear in JOURNAL.\n\n" + (selected.Poi != null ? "Existing place: " + selected.Poi.Name : "Civic venue in an existing city parcel."), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(px, py + 337f, pw, Mathf.Max(50f, panel.height - 365f)), "Walk through the open doorway. Use the local prompt for services and records. Chapter objectives appear in JOURNAL.\n\n" + (selected.Poi != null ? "On the map: " + selected.Poi.Name + "." : ""), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (Book != null && !Book.IntroSeen && UIKit.Button(new Rect(x, body.yMax - 43f, width, 36f), "Got it: dismiss the neighborhood introduction", false, 18)) Book.IntroSeen = true;
         }
 

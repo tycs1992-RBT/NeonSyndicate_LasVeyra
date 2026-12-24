@@ -172,6 +172,8 @@ namespace NeonSyndicate
             CreateGardenCircuit04N();
             ApplyShortcutStates(true);
             RegisterUi();
+            try { _builder.DressLookR2(); }
+            catch (Exception e) { Log.Exception("Underheart look", e); }
             Ready = true;
             UpdateStreaming(Vector3.zero, "", true);
             ModuleState state = ModuleState.Loaded;

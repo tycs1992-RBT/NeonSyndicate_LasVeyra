@@ -172,6 +172,17 @@ namespace NeonSyndicate
                 " occupied=" + (Inside ? 1 : 0) + " residents=" + ResidentCount + " skipped=" + (_venues.Count - available) +
                 " / critical shell collision stays resident; optional population streams";
         }
+        /// <summary>The same facts in words for the PLACES page.</summary>
+        private string PlainSummary()
+        {
+            int open = 0, seen = 0;
+            foreach (VenueBinding04C venue in _venues)
+            {
+                if (venue.Available) open++;
+                if (Book != null && Book.Visited(venue.Definition.Id)) seen++;
+            }
+            return "These " + open + " houses are open day and night: walk in through the door. You have visited " + seen + " of them. Pick one and let the map lead you.";
+        }
         private void Note(string message, float seconds = 5f) { if (Game.Hud != null) Game.Hud.Notify(message, seconds); }
 
         /// <summary>Inside saves resume outside the same venue. No unvalidated interior world coordinate is serialized.</summary>

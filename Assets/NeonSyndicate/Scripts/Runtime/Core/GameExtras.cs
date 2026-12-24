@@ -90,6 +90,7 @@ namespace NeonSyndicate
             UIHead.ResetStatics();
             LookKids.ResetStatics();
             InteriorPalette.ResetStatics();
+            LookBossBodies.ResetStatics();
         }
 
         /// <summary>Adds a system component on its own object under the game's systems.</summary>

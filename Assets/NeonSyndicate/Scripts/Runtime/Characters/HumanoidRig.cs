@@ -83,7 +83,7 @@ namespace NeonSyndicate
         {
             // Ambient characters usually arrive with their body already built on a worker thread.
             BodyData d = BodyFactory.TakePrebuilt(Look, Detail);
-            Mesh mesh = LookBeast.For(Look.Creature, Layout);
+            Mesh mesh = LookBeast.For(Look.Creature, Layout, LookBossBodies.BodyOf(Look));
             bool sculpted = mesh != null;
             if (!sculpted)
             {
@@ -125,6 +125,7 @@ namespace NeonSyndicate
             CacheFace04L(mesh);
             _sentFlash = -1f;
             _sentGlow = -1f;
+            LookBossBodies.Wear(this);
         }
 
         /// <summary>The weights of a body for a skeleton that may have no finger bones: what hung on a finger hangs on its hand.</summary>

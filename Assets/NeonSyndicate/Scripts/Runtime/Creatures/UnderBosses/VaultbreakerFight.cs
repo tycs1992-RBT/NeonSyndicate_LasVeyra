@@ -49,6 +49,7 @@ namespace NeonSyndicate
         {
             reason = "";
             _rig = UnderBossMachine.Build(UnderBossShapes04E.Vaultbreaker(), Body, gameObject, true);
+            LookBossBodies.Dress(_rig, LookBossBodyRules.Vault);
             _hull = _rig.Get("Hull");
             _head = _rig.Get("Head");
             _hatchL = _rig.Get("HatchL");

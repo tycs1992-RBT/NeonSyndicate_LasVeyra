@@ -260,6 +260,12 @@ namespace NeonSyndicate
         /// <summary>A shadowless practical point light (created off; the runtime keeps the nearest few on).</summary>
         public Light AddLight(Vector3 local, Color color, float range, float intensity)
         {
+            if (LookMats.On)
+            {
+                intensity *= LampPower;
+                range *= LampReach;
+                color = Lamp(color);
+            }
             GameObject go = new GameObject("Underheart light");
             go.transform.SetParent(Group(_group), false);
             go.transform.localPosition = local;

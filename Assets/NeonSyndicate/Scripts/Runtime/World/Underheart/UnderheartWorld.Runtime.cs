@@ -150,6 +150,7 @@ namespace NeonSyndicate
         {
             Atmosphere atmo = Game.Atmo;
             if (atmo == null) return;
+            OwnLightTick(below);
             if (!below) atmo.UndergroundTarget = 0f;
             else
             {
