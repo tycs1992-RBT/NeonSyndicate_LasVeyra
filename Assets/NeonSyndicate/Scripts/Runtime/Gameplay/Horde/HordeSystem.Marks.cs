@@ -384,7 +384,9 @@ namespace NeonSyndicate
                 rim.y = _heights[i];
                 if (Physics.Linecast(at + Vector3.up * 1.3f, rim + Vector3.up * 1.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) blocked++;
             }
-            return blocked > 2 ? Walls : null;
+            if (blocked > 2) return Walls;
+            // Nothing taller than a man near the tear, in the streets too: a tree there would stand between him and the fight.
+            return Physics.CheckBox(at + Vector3.up * 3.4f, new Vector3(HordeSites.InnerClear * 0.8f, 1.2f, HordeSites.InnerClear * 0.8f), Quaternion.identity, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? HordeSites.InTheWay : null;
         }
 
         /// <summary>Why the neighbours of a place forbid it, or null.</summary>

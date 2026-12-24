@@ -255,7 +255,11 @@ Shader "NeonSyndicate/Swarm URP"
                 float front = burn * 1.35, lick = 0.5 + 0.5 * sin(_Time.y * 17.0 + i.ws.x * 9.0 + i.ws.z * 7.0 + h * 13.0);
                 float under = step(h, front + 0.06 * lick);
                 float fire = saturate(1.0 - (front - h) * 2.6) * under;
-                e += float3(3.2, 0.9, 0.12) * ((fire * (0.55 + 0.45 * lick) + 0.12) * saturate(burn * 4.0));
+                // Thin bright veins that wander over the body: fire and breaking light live in them, never on the whole skin.
+                float3 q = i.ws * 9.0 + seed * 17.0;
+                float vein = sin(q.x + 1.7 * sin(q.y * 0.9 + _Time.y * 3.0)) + sin(q.z + 1.3 * sin(q.x * 0.8)) + sin(q.y * 1.3 + 1.1 * sin(q.z * 0.7));
+                vein = pow(saturate(1.0 - abs(vein) * 1.15), 2.0);
+                e += float3(2.9, 0.72, 0.08) * ((fire * (0.10 + 1.0 * vein) * (0.55 + 0.45 * lick) + 0.05 * vein) * saturate(burn * 4.0));
                 col *= 1.0 - 0.55 * under * saturate(burn * 2.0);
                 // Frozen: pale, still, the light inside almost out, a bright cold rim.
                 col = lerp(col, float3(0.70, 0.85, 0.96), frozen * 0.78);
@@ -265,9 +269,10 @@ Shader "NeonSyndicate/Swarm URP"
                 float3 fam = mark < 1.5 ? _Fam0.rgb : mark < 2.5 ? _Fam1.rgb : mark < 3.5 ? _Fam2.rgb : _Fam3.rgb;
                 e += fam * (step(0.5, mark) * (rim * 0.9 + 0.05) * (0.7 + 0.3 * sin(_Time.y * 7.0 + seed * 30.0)));
                 // A hit flashes white; a body that breaks is lit from its cracks; the cut of the rise glows.
-                col = lerp(col, float3(1, 1, 1), hurt * 0.6);
-                e += hurt * (0.5 + 0.9 * rim);
-                e += _HotColor.rgb * ((1.0 - dying) * (1.0 - dying) * step(0.0001, dying) * (0.6 - 0.4 * crease + 0.6 * crystal));
+                float whole = step(dying, 0.0001);
+                col = lerp(col, float3(1, 1, 1), hurt * (0.12 + 0.5 * rim) * whole);
+                e += lerp(float3(1, 1, 1), _HotColor.rgb * 0.4, 0.5) * (hurt * (0.14 + 1.5 * rim + 0.5 * crystal) * whole);
+                e += lerp(_GlowColor.rgb * 1.5, _HotColor.rgb, vein * 0.5) * ((1.0 - dying) * (1.0 - whole) * (0.03 + 0.55 * crystal + 0.9 * vein));
                 e += _GlowColor.rgb * (rise * saturate(1.0 - i.at.y * 6.0) * 1.5);
                 LookSurfaceData s;
                 s.col = col;

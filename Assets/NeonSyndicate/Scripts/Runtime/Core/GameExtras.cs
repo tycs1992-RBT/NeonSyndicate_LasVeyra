@@ -67,6 +67,8 @@ namespace NeonSyndicate
             GuardianBrain.ResetStatics();
             PlaceKiln.ResetStatics();
             PlaceChoir.ResetStatics();
+            PlaceSounds.ResetStatics();
+            ObjectSounds.ResetStatics();
             StoryWalk.ResetStatics();
             PrologueDuel.ResetStatics();
             FightWalk.ResetStatics();

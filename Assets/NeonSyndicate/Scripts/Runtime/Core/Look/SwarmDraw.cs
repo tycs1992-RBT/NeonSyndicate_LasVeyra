@@ -35,7 +35,7 @@ namespace NeonSyndicate
         private static readonly Color[] Body = { new Color(0.055f, 0.045f, 0.045f), new Color(0.040f, 0.058f, 0.066f), new Color(0.034f, 0.030f, 0.050f), new Color(0.045f, 0.085f, 0.15f) };
         private static readonly Color[] Crystal = { new Color(0.55f, 0.10f, 0.03f), new Color(0.07f, 0.48f, 0.47f), new Color(0.22f, 0.08f, 0.45f), new Color(0.09f, 0.29f, 0.60f) };
         private static readonly Color[] Light = { new Color(1.45f, 0.34f, 0.045f), new Color(0.23f, 1.3f, 1.2f), new Color(0.72f, 0.25f, 1.45f), new Color(0.16f, 0.50f, 1.20f) };
-        private static readonly Color[] Hottest = { new Color(4.5f, 2.6f, 0.7f), new Color(2.6f, 4.2f, 4.0f), new Color(3.0f, 1.9f, 4.4f), new Color(1.7f, 2.9f, 4.4f) };
+        private static readonly Color[] Hottest = { new Color(4.5f, 2.6f, 0.7f), new Color(2.6f, 4.2f, 4.0f), new Color(3.0f, 1.9f, 4.4f), new Color(0.55f, 1.9f, 2.8f) };
 
         /// <summary>True when the swarm shader draws the bodies (they move); false for the plain stand in.</summary>
         public static bool Animated { get { return Find() != null; } }

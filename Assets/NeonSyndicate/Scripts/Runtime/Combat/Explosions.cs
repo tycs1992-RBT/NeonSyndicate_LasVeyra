@@ -58,6 +58,9 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>This share of an explosion that he set off himself reaches him.</summary>
+        private const float OwnShare = 0.35f;
+
         private void Resolve(Vector3 pos, float radius, float damage, GameObject source, ExplosionKind kind)
         {
             if (Game.Fx != null) Game.Fx.ExplosionFx(pos, radius);
@@ -71,6 +74,7 @@ namespace NeonSyndicate
             if (source != null && Game.Player != null && source == Game.Player.gameObject && Game.Wanted != null)
                 Game.Wanted.ReportCrime(CrimeType.Explosion, pos, null);
 
+            bool mine = source != null && Game.Player != null && source == Game.Player.gameObject;
             _hitTargets.Clear();
             _hitBodies.Clear();
             int n = Physics.OverlapSphereNonAlloc(pos, radius * 1.6f, _buf, Layers.ShootMask, QueryTriggerInteraction.Ignore);
@@ -103,6 +107,8 @@ namespace NeonSyndicate
                         if (hit.collider != c) los = 0.3f;
                     }
                     float amount = damage * Mathf.Pow(fall, 0.8f) * los;
+                    // His own blast may sting him. A wide swing beside a barrel must not take half his life.
+                    if (mine && dmg is CharacterHealth && c.GetComponentInParent<PlayerController>() != null) amount *= OwnShare;
                     DamageInfo info = DamageInfo.Make(amount, center, (center - pos), source, DamageType.Explosion);
                     info.Force = Mathf.Lerp(3f, 16f, fall) * los;
                     dmg.TakeDamage(info);

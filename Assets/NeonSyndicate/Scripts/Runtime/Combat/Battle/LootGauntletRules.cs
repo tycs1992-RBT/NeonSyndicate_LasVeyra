@@ -48,7 +48,7 @@ namespace NeonSyndicate
             T("Splinter", "Splintering", "What it kills throws three sharp pieces at the others.", All),
             T("Twin Mark", "Twin", "A heavy hit fills all three mark crystals at once.", All),
             T("Long Chain", "Chaining", "Fusions jump six enemies farther.", All),
-            T("Overtone", "Ringing", "Setting off a mark with its own family hits almost half harder.", All),
+            T("Overtone", "Ringing", "An Overtone (a mark set off by its own family) adds almost half to the hit, not a quarter.", All),
             T("Quick Hands", "Quick", "Hands swap sooner, and the fresh hand stays fresh for five seconds.", All),
             T("Drinker", "Thirsty", "A Catch pays for two heavy hits instead of one.", All),
             T("Riposte", "Answering", "A Parry throws this form's far move at once, for free.", All),

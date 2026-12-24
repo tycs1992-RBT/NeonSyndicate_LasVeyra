@@ -81,6 +81,19 @@ namespace NeonSyndicate
             Shader.SetGlobalVector(WeatherId, new Vector4(_wet, night, rain, Time.time % 1000f));
             VehicleModels.GlowByHour(night);
             Air(night);
+            Hero();
+        }
+
+        private static readonly int HeroId = Shader.PropertyToID("_LookHero");
+
+        /// <summary>Tells the leaves where he stands, so that no branch hides him. Off in cutscenes, on the title and in first person.</summary>
+        private static void Hero()
+        {
+            PlayerController p = Game.Player;
+            PlayerCamera cam = Game.Cam;
+            bool on = p != null && cam != null && Game.State == GameState.Playing && !cam.DepthOfFieldView && !cam.IsFirstPerson;
+            Vector3 at = on ? p.ChestPosition : Vector3.zero;
+            Shader.SetGlobalVector(HeroId, new Vector4(at.x, at.y, at.z, on ? 1f : 0f));
         }
 
         /// <summary>1 while the camera is under a roof: moss and rain leave the room around it.</summary>

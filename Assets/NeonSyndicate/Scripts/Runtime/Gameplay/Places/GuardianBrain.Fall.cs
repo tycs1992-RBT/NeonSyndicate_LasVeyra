@@ -45,6 +45,7 @@ namespace NeonSyndicate
                 if (Npc.Ward != null) Npc.Ward.Drop();
                 if (_look != null) _look.GoOut(1);
                 BattleSounds.Play(BattleSounds.Clip.WardHit, Family, Npc.ChestPosition, 1f, 1f);
+                PlaceSounds.Guardian(PlaceSounds.FallDims, Family, Npc.ChestPosition);
                 CombatDirector.HitStop(0.1f);
             }
             if (_fallStep < 4 && Npc.State != NpcState.Scripted) Npc.SetState(NpcState.Scripted);
@@ -57,6 +58,7 @@ namespace NeonSyndicate
             if (_fallStep == 2 && _t >= GuardianRules.FallDims + GuardianRules.FallKneels * 0.5f)
             {
                 _fallStep = 3;
+                PlaceSounds.Guardian(PlaceSounds.FallKneels, Family, Npc.ChestPosition);
                 if (_look != null) _look.GoOut(3);
             }
             if (_fallStep == 3 && _t >= GuardianRules.FallDims + GuardianRules.FallKneels)
@@ -65,6 +67,7 @@ namespace NeonSyndicate
                 _t = 0f;
                 Vector3 chest = _from = Npc.ChestPosition, feet = Npc.transform.position;
                 BattleFx.Shatter(Npc, Family, 1.6f, chest, Vector3.zero, ShatterTier.Full);
+                PlaceSounds.Guardian(PlaceSounds.FallLight, Family, chest);
                 BattleFx.Ring(Family, feet + Vector3.up * 0.1f, Vector3.up, 1f, 8f, 0.3f, 0.7f, true);
                 if (_look != null)
                 {

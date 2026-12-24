@@ -32,6 +32,18 @@ Shader "NeonSyndicate/Look Foliage"
     CBUFFER_END
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
     float4 _LookWeather;
+    float4 _LookHero;       // his chest while the picture follows him, w 1; w 0 in cutscenes, first person and photos
+    // Leaves between the camera and the hero open like a curtain, in a fine grain that the smoothing of the picture closes.
+    void LookCurtain(float3 ws, float2 pixel)
+    {
+        if (_LookHero.w < 0.5) return;
+        float3 way = _LookHero.xyz - _WorldSpaceCameraPos, p = ws - _WorldSpaceCameraPos;
+        float far = max(length(way), 0.5);
+        float along = clamp(dot(p, way) / far, 0.0, max(far - 1.2, 0.0));
+        float off = length(p - way / far * along) / (0.75 + 0.55 * along / far);
+        float gone = 1.0 - smoothstep(0.75, 1.6, off);
+        clip(1.0 - gone * 0.98 - frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))));
+    }
     float3 LookSway(float3 ws, float3 os, float weight)
     {
         float high = os.y * length(UNITY_MATRIX_M._m01_m11_m21);
@@ -91,6 +103,7 @@ Shader "NeonSyndicate/Look Foliage"
                 float4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 float a = saturate((t.a - _Cutoff) / max(fwidth(t.a), 0.0001) + 0.5);
                 clip(t.a - _Cutoff);
+                LookCurtain(i.ws, i.pos.xy);
                 bool kit = _Kit > 0.5;
                 // Kit leaves already carry the round normal of their whole plant, so the back of a leaf keeps it.
                 float side = front || kit ? 1.0 : -1.0, shade = kit ? i.c.r : 1.0;
@@ -175,9 +188,9 @@ Shader "NeonSyndicate/Look Foliage"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             struct A { float4 p:POSITION; float2 uv:TEXCOORD0; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 p:SV_POSITION; float2 uv:TEXCOORD0; };
-            V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.p = TransformWorldToHClip(LookSway(TransformObjectToWorld(i.p.xyz), i.p.xyz, i.c.a)); o.uv = i.uv; return o; }
-            half4 Frag(V i):SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return i.p.z; }
+            struct V { float4 p:SV_POSITION; float2 uv:TEXCOORD0; float3 ws:TEXCOORD1; };
+            V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.ws = LookSway(TransformObjectToWorld(i.p.xyz), i.p.xyz, i.c.a); o.p = TransformWorldToHClip(o.ws); o.uv = i.uv; return o; }
+            half4 Frag(V i):SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); LookCurtain(i.ws, i.p.xy); return i.p.z; }
             ENDHLSL
         }
         Pass
@@ -190,9 +203,9 @@ Shader "NeonSyndicate/Look Foliage"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; };
-            V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.p = TransformWorldToHClip(LookSway(TransformObjectToWorld(i.p.xyz), i.p.xyz, i.c.a)); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; return o; }
-            half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
+            struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; float3 ws:TEXCOORD2; };
+            V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.ws = LookSway(TransformObjectToWorld(i.p.xyz), i.p.xyz, i.c.a); o.p = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; return o; }
+            half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); LookCurtain(i.ws, i.p.xy); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
             ENDHLSL
         }
     }

@@ -203,6 +203,7 @@ namespace NeonSyndicate
             BattleFx.Ring(Family, feet + Vector3.up * 0.1f, Vector3.up, 1.2f, 7f, 0.35f, 0.6f, true);
             BattleFx.Glint(mid, Family, 7f, 18f, 0.35f);
             BattleSounds.Play(BattleSounds.Clip.WardBreak, Family, mid, 1f, 1f);
+            PlaceSounds.Guardian(PlaceSounds.Casket, Family, mid);
             CombatDirector.HitStop(0.08f);
             if (Game.Cam != null) Game.Cam.Shake(0.6f);
         }

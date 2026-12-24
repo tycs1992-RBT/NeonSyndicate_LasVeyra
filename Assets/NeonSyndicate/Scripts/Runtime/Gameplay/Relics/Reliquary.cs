@@ -46,6 +46,9 @@ namespace NeonSyndicate
                 _view.Make();
                 _view.Show(_owned, _worn, _newest);
                 ReliquaryPath.Lay(go.transform, ground);
+                // Grass and stones that came up before the hall stood would grow through its floor.
+                LookGround.Regrow();
+                PlaceSounds.Reliquary(_view.transform, _owned, _newest);
                 Log.Info("Reliquary built at " + at);
             }
             catch (Exception e)
@@ -69,6 +72,7 @@ namespace NeonSyndicate
             if (_view == null) return;
             try { _view.Show(_owned, _worn, _newest); }
             catch (Exception e) { Log.Exception("Reliquary refresh", e); }
+            PlaceSounds.Reliquary(_view.transform, _owned, _newest);
         }
 
         /// <summary>The spot in the world where the player stands to look at plinth i (zero before the hall is built).</summary>

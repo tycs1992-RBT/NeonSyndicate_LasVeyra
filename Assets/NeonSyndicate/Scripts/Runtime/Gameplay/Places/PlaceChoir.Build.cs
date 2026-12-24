@@ -223,8 +223,7 @@ namespace NeonSyndicate
             {
                 List<CombineInstance> list;
                 if (!by.TryGetValue(SlotOrder[s], out list) || list.Count == 0) continue;
-                Mesh mesh = Own(new Mesh { name = "Choir " + SlotOrder[s], indexFormat = IndexFormat.UInt32 });
-                mesh.CombineMeshes(list.ToArray(), true, true);
+                Mesh mesh = Own(LookJoin.Pieces("Choir " + SlotOrder[s], list));
                 triangles += mesh.GetIndexCount(0) / 3;
                 // Stone and rock throw shadows; glass and gold leaf do not need to.
                 GameObject go = Shapes.MeshObject("Choir " + SlotOrder[s], mesh, new[] { _surface[s] }, transform, s < 2);

@@ -338,6 +338,7 @@ namespace NeonSyndicate
             StopPour(r);
             r.Swarm.Angry = false;
             r.Swarm.ShatterAll();
+            PlaceSounds.Gap(PlaceSounds.WaveDown, r.Family, r.At);
             PayWave(r, share >= HordeRules.WaveDone ? 1f : share);
             BreachLook.Stage(r.Tear, 0, r.Kind == HordeKind.Endless ? 5 : r.Waves);
             Log.Info(LogPrefix + "Wave " + r.Wave + " over after " + r.T.ToString("0") + " s, " + left + " left, " + FoesAlive + " full enemies, cap " + Cap + ", swarm " + HordeSwarm.Cost.ToString("0.00") + " ms.");
@@ -399,6 +400,7 @@ namespace NeonSyndicate
         {
             Run r = _run;
             if (r == null) return;
+            if (!hard) PlaceSounds.Gap(PlaceSounds.KindEnd, r.Family, r.At);
             Release(r, false, hard);
             LastEnd = why;
         }

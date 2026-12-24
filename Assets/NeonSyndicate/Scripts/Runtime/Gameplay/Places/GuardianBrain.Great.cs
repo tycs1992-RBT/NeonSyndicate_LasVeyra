@@ -52,6 +52,7 @@ namespace NeonSyndicate
                 _ends = Mathf.Max(_ends, s.Delay + s.Fill);
             }
             BattleSounds.Play(BattleSounds.Clip.TellBig, Family, feet + Vector3.up * 1.6f, 1f, 1f);
+            PlaceSounds.Guardian(PlaceSounds.WindUp, Family, feet + Vector3.up * 1.6f, _sign);
             if (Npc.Rig != null && Npc.Rig.HandR != null) _flare = BattleFx.Flare(Npc.Rig.HandR, Family, 0.8f, _sign);
             if (Npc.Anim != null) { Npc.Anim.Telegraph = 1f; Npc.Anim.CrystalCast04G = 1f; }
         }
@@ -148,6 +149,7 @@ namespace NeonSyndicate
             _t = 0f;
             if (p != null && !p.IsDead) Npc.Attack(p);
             Npc.Open(GuardianRules.Opening(_best), true);
+            PlaceSounds.Guardian(PlaceSounds.Stagger, Family, chest);
             BattleFx.Glint(chest, Family, 6f, 14f, 0.3f);
             BattleFx.Shards(Family, chest, Vector3.up, 6f, 1f, 0.2f, 0.7f, 10);
         }

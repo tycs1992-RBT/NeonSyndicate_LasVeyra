@@ -89,10 +89,10 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// LB has been held as a guard for a while in a fight. D-pad right then casts its quick power: only a quick LB with
+        /// LB has been held as a guard for a moment in a fight or a breach. D-pad right then casts its quick power: only a quick LB with
         /// D-pad right draws the gun, so nobody pulls one out by accident behind his guard.
         /// </summary>
-        public static bool LongGuard { get { return Bare && CombatDirector.InCombat && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.45f; } }
+        public static bool LongGuard { get { return Bare && (CombatDirector.InCombat || HordeSystem.InBreach) && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.2f; } }
 
         /// <summary>One of the four quick powers (0 to 3) was asked for: keys 1 to 4, or a tap of the D-pad (left, up, right, down).</summary>
         public static bool QuickPower(int i)
