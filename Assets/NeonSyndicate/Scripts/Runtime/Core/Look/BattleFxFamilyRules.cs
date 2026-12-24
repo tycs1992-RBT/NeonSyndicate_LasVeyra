@@ -137,6 +137,66 @@ namespace NeonSyndicate
             return new Color(0.80f + 0.20f * Mathf.Sin(h), 0.80f + 0.20f * Mathf.Sin(h + 2.09f), 0.80f + 0.20f * Mathf.Sin(h + 4.19f));
         }
 
+        // ------------------------------------------------------------------ the ice of Glass
+
+        /// <summary>The aqua body of everything Glass: a pane, a splinter, the middle of a burst.</summary>
+        public static readonly Color IceBody = new Color(0.10f, 0.62f, 0.78f);
+        /// <summary>The deep teal seen flat on through thick ice, and the dark line beside a bright edge.</summary>
+        public static readonly Color IceDeep = new Color(0.015f, 0.22f, 0.34f);
+        /// <summary>The bright cut edge. Saturated, so twice the light of a white wall still reads as cyan and not as white.</summary>
+        public static readonly Color IceEdge = new Color(0.38f, 0.94f, 1f);
+        /// <summary>The pale cyan of the cracks inside.</summary>
+        public static readonly Color IceCrack = new Color(0.27f, 0.92f, 1f);
+
+        /// <summary>
+        /// The colour of a Glass effect that is laid over the picture: share 0 is the deep body, 0.5 the aqua body, 1 the
+        /// cut edge. Never white and never milk: red stays under half of the brightest channel.
+        /// </summary>
+        public static Color IceTone(float share, float alpha)
+        {
+            share = Mathf.Clamp01(share);
+            Color c = share < 0.5f ? Color.Lerp(IceDeep, IceBody, share * 2f) : Color.Lerp(IceBody, IceEdge, share * 2f - 1f);
+            c.a = Mathf.Clamp01(alpha);
+            return c;
+        }
+
+        /// <summary>
+        /// The prism split on the cut edge of a pane: a saturated cold colour that walks from pane to pane, sea green, cyan,
+        /// blue, violet. Never red, orange or yellow, and never pale (the old rainbow was pale and summed up to white).
+        /// </summary>
+        public static Color IcePrism(int pane)
+        {
+            float k = 0.5f + 0.5f * Mathf.Sin((pane & 0x7fffffff) * 2.1f);
+            if (k < 0.34f) return Color.Lerp(new Color(0.16f, 1f, 0.62f), new Color(0.20f, 0.95f, 1f), k / 0.34f);
+            if (k < 0.67f) return Color.Lerp(new Color(0.20f, 0.95f, 1f), new Color(0.22f, 0.50f, 1f), (k - 0.34f) / 0.33f);
+            return Color.Lerp(new Color(0.22f, 0.50f, 1f), new Color(0.62f, 0.38f, 1f), (k - 0.67f) / 0.33f);
+        }
+
+        /// <summary>
+        /// How much of what stands behind the middle of a pane is covered this long after it was set down: 0.32 at once,
+        /// 0.16 after 0.1 s (a sheet you see through), then it thins out to 0.04 when the pane breaks. Never a filled board.
+        /// </summary>
+        public static float PaneCover(float age)
+        {
+            if (age <= 0f) return 0.32f;
+            if (age < 0.1f) return Mathf.Lerp(0.32f, 0.16f, age / 0.1f);
+            return Mathf.Lerp(0.16f, 0.04f, Mathf.Clamp01((age - 0.1f) / Mathf.Max(0.01f, PaneHang - 0.1f)));
+        }
+
+        /// <summary>How bright the cut edge of a pane still is this long after it was set down: full, 0.75 after 0.1 s, 0.3 when it breaks.</summary>
+        public static float PaneEdge(float age)
+        {
+            if (age <= 0f) return 1f;
+            if (age < 0.1f) return Mathf.Lerp(1f, 0.75f, age / 0.1f);
+            return Mathf.Lerp(0.75f, 0.3f, Mathf.Clamp01((age - 0.1f) / Mathf.Max(0.01f, PaneHang - 0.1f)));
+        }
+
+        /// <summary>
+        /// How much of the lines inside a pane is drawn when the eye meets it at this angle (facing 1 flat on, 0 edge on).
+        /// Seen edge on all its lines would pile up into one thick bar, so they go and only the cut edge stays.
+        /// </summary>
+        public static float PaneInside(float facing) { return Mathf.Clamp01((Mathf.Abs(facing) - 0.08f) / 0.30f); }
+
         /// <summary>The hue of a colour in degrees (0 red, 60 yellow, 120 green, 180 teal, 240 blue, 300 violet).</summary>
         public static float Hue(Color c)
         {

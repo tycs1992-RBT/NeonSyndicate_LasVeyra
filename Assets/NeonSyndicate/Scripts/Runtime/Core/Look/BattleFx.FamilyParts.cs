@@ -421,7 +421,9 @@ namespace NeonSyndicate
                 if (p1.sqrMagnitude < 1e-6f) p1 = Vector3.Cross(along, Vector3.up);
                 p1.Normalize();
                 Vector3 p2 = Vector3.Cross(along / len, p1), last = b.A;
-                Color core = BattleFxFamilyRules.Core(b.F), deep = BattleFxFamilyRules.Deep(b.F);
+                // The crack star of Glass is the cut edge of ice with a dark line under it, so it reads against a bright wall.
+                bool ice = b.F == WarFamily.Glass;
+                Color core = ice ? BattleFxFamilyRules.IceEdge : BattleFxFamilyRules.Core(b.F), deep = ice ? BattleFxFamilyRules.IceDeep : BattleFxFamilyRules.Deep(b.F);
                 for (int s = 1; s <= b.Segs; s++)
                 {
                     float u = s / (float)b.Segs;
@@ -430,6 +432,7 @@ namespace NeonSyndicate
                     // The one glint of Glass runs from the middle of the star to its points.
                     if (b.Fixed) k *= 0.55f + 0.9f * Mathf.Clamp01(1f - Mathf.Abs(u - t * 3f) * 2.5f);
                     if (!b.Fixed) FLine(false, last, to, w0 * 3.4f, w1 * 3.4f, Tone(deep, 0.30f * k), Tone(deep, 0.22f * k));
+                    else if (ice) FLine(true, last, to, w0 * 2.6f, w1 * 2.6f, Tone(deep, 0.55f * bright), Tone(deep, 0.40f * bright));
                     FLine(false, last, to, w0, w1, Tone(core, k), Tone(core, k * 0.85f));
                     last = to;
                 }
@@ -477,7 +480,7 @@ namespace NeonSyndicate
                 {
                     // The dent, or the frost: an uneven patch, longer along the move than across it.
                     int corners = m.F == WarFamily.Glass ? 14 : 6;
-                    Color fill = m.F == WarFamily.Glass ? Tone(new Color(0.50f, 0.76f, 1f), 0.15f * (t < 0.08f ? t / 0.08f : 1f - Mathf.Clamp01((t - 0.5f) / 0.5f))) : Tone(new Color(0.012f, 0.008f, 0.02f), 0.62f * Mathf.Clamp01(m.Age / 0.2f) * gone);
+                    Color fill = m.F == WarFamily.Glass ? BattleFxFamilyRules.IceTone(0.42f, 0.15f * (t < 0.08f ? t / 0.08f : 1f - Mathf.Clamp01((t - 0.5f) / 0.5f))) : Tone(new Color(0.012f, 0.008f, 0.02f), 0.62f * Mathf.Clamp01(m.Age / 0.2f) * gone);
                     Color rim = m.F == WarFamily.Glass ? Tone(fill, fill.a * 0.35f) : Tone(fill, fill.a * 0.75f);
                     Vector2 first = BattleFxFamilyRules.Patch(m.F, m.Seed, m.Size, 0, corners), prev = first;
                     for (int k = 1; k <= corners; k++)
@@ -518,7 +521,8 @@ namespace NeonSyndicate
                         default:
                         {
                             float show = t < 0.06f ? t / 0.06f : 1f - Mathf.Clamp01((t - 0.55f) / 0.45f);
-                            FFlat(false, a + Vector3.up * 0.004f, b + Vector3.up * 0.004f, w, 0f, Tone(Color.white, 0.8f * show), Tone(new Color(0.7f, 0.9f, 1f), 0.5f * show));
+                            FFlat(true, a + Vector3.up * 0.002f, b + Vector3.up * 0.002f, w * 2.4f, 0f, Tone(BattleFxFamilyRules.IceDeep, 0.45f * show), Tone(BattleFxFamilyRules.IceDeep, 0.2f * show));
+                            FFlat(false, a + Vector3.up * 0.004f, b + Vector3.up * 0.004f, w, 0f, BattleFxFamilyRules.IceTone(1f, 0.8f * show), BattleFxFamilyRules.IceTone(0.6f, 0.5f * show));
                             break;
                         }
                     }

@@ -76,7 +76,7 @@ namespace NeonSyndicate
             {
                 case "floor":
                     // Dark polished stone: it mirrors the sky a little and lets the inlay carry the colour.
-                    m = look ? Own(LookMats.Make("Ring floor", new LookRow { Map = "MarbleFloor", Tile = 2.4f, Desat = 0.9f, Tint = C(0.17f, 0.18f, 0.21f), Bump = 0.5f, Smooth = 1.1f, SmoothAdd = 0.24f, Grime = 0.3f, Moss = 0f, Dust = 0.25f, Snow = 0.6f, Wet = 0.6f })) : null;
+                    m = look ? Own(LookMats.Make("Ring floor", new LookRow { Map = "MarbleFloor", Tile = 2.4f, Desat = 0.9f, Tint = C(0.17f, 0.18f, 0.21f), Bump = 0.5f, Smooth = 0.7f, SmoothAdd = 0.06f, Grime = 0.3f, Moss = 0f, Dust = 0.25f, Snow = 0.6f, Wet = 0.6f })) : null;
                     if (m != null && m.HasProperty("_Kit")) m.SetFloat("_Kit", 1f);
                     return m != null ? m : Mats.Solid(C(0.07f, 0.075f, 0.09f), 0.85f);
                 case "stone": m = look ? LookKit.Surface("ring_works", "stone", "pale") : null; return m != null ? m : Mats.Concrete;

@@ -24,7 +24,7 @@ namespace NeonSyndicate
         public readonly ArmKind Kind;
 
         /// <summary>Forgets every cached material.</summary>
-        public static void ResetStatics() { Skins.Clear(); }
+        public static void ResetStatics() { Skins.Clear(); LookIce.ResetStatics(); }
 
         /// <summary>Builds the weapon on a forearm, a hand and a stand. Scale is the scale of the body.</summary>
         public LookArmShape(ArmKind kind, Transform forearm, Transform hand, Transform stand, float scale, bool mirror)
@@ -106,7 +106,9 @@ namespace NeonSyndicate
             web.localScale = web.localScale * (step == 0 ? 0.001f : Mathf.Lerp(0.35f, 1f, Mathf.Sqrt(Mathf.Clamp01(amount))));
             if (step == _crackStep) return;
             _crackStep = step;
-            Material m = Mats.Emissive(new Color(0.70f, 0.93f, 1f), step == 0 ? 0.5f : 0.8f + step * 0.9f);
+            // Lit ice in four strengths: pale cyan with bright cut edges, never the white of a lamp.
+            Material m = LookMats.On ? LookIce.Lit(step) : null;
+            if (m == null) m = Mats.Emissive(new Color(0.70f, 0.93f, 1f), step == 0 ? 0.5f : 0.8f + step * 0.9f);
             for (int i = 0; i < _cracks.Length; i++) if (_cracks[i] != null) _cracks[i].sharedMaterial = m;
         }
 
@@ -139,9 +141,10 @@ namespace NeonSyndicate
                 case "void": return Stone(slot, new Color(0.034f, 0.022f, 0.058f), new Color(0.006f, 0.004f, 0.012f), new Color(0.14f, 0.045f, 0.28f), 0f, new Color(0.30f, 0.05f, 0.85f), new Color(0.80f, 0.26f, 1.8f), new Vector4(0.20f, 0.12f, 0.30f, 0.7f));
                 case "voidlit": return Stone(slot, new Color(0.16f, 0.05f, 0.34f), new Color(0.05f, 0.012f, 0.12f), new Color(0.72f, 0.22f, 1.65f), 0.05f, new Color(0.95f, 0.26f, 2.3f), new Color(1.6f, 0.70f, 3.2f), new Vector4(0.40f, 0.40f, 0.60f, 1f));
                 case "spark": return Mats.Emissive(new Color(0.80f, 0.88f, 1f), 3.2f);
-                case "crack": return Mats.Emissive(new Color(0.70f, 0.93f, 1f), 1.5f);
-                case "glass": return Clear(slot, new Color(0.62f, 0.87f, 1f, 0.36f));
-                case "ice": return Clear(slot, new Color(0.66f, 0.89f, 1f, 0.58f));
+                // The Glass family is clear ice (LookIce.shader); without that shader it keeps the older emissive and glass.
+                case "crack": return LookIce.Lit(1) ?? Mats.Emissive(new Color(0.70f, 0.93f, 1f), 1.5f);
+                case "glass": return LookIce.Pane ?? Clear(slot, new Color(0.62f, 0.87f, 1f, 0.36f));
+                case "ice": return LookIce.Ice ?? Clear(slot, new Color(0.66f, 0.89f, 1f, 0.58f));
                 default: return LitMore(slot);
             }
         }

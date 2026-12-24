@@ -441,7 +441,7 @@ namespace NeonSyndicate
             float capHigh = buttons.Length > 0 ? 50f : 0f;
             float h = shown ? 62f + capHigh + hintHigh + 14f : 0f, w = 860f, x = (W - w) * 0.5f;
             // The keeper's words stand at the bottom; the prompt stays clear above them.
-            float bottom = H - 206f, y = bottom - h;
+            float said = Game.Hud != null ? Game.Hud.SaidTop : 0f, bottom = said > 0f ? Mathf.Min(H - 206f, said - 14f) : H - 206f, y = bottom - h;
             float px = (W - rowW) * 0.5f, py = y - pip - 10f;
             for (int i = 0; i < _marks.Length; i++)
             {

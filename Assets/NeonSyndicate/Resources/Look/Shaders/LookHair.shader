@@ -26,8 +26,36 @@ Shader "NeonSyndicate/Look Hair"
     void LookThin(float4 c, float2 uv)
     {
         if (_Tone.w < 0.5) return;
-        float phase, hair = LookFibre(c, uv, phase), wide = 1.0 / max(fwidth(c.a) * uv.x, 1e-4);
+        float phase, hair = LookFibre(c, uv, phase), ribbon = 1.0 / max(fwidth(c.a), 1e-4), wide = ribbon / max(uv.x, 1e-4);
         clip(hair - saturate(wide * 0.5 - 0.6) * (0.10 + 0.55 * smoothstep(0.35, 1.0, c.r)) * saturate(uv.x - 1.5));
+        // The end of a ribbon is never cut square: it parts into pointed locks, one for every three or four hairs. A lock
+        // narrower than a pixel or two is left whole, so nothing flickers from further away.
+        float locks = max(1.0, floor(uv.x / 3.5 + 0.5)), tip = smoothstep(0.50, 1.0, c.r);
+        float shift = locks < 1.5 ? 0.5 : frac(c.g * 17.3) + sin(uv.y * 23.0 + c.g * 40.0) * 0.10;
+        float lock = 0.5 + 0.5 * cos((c.a * locks + shift) * 6.2831853), each = ribbon / locks;
+        // A wide ribbon also begins in points (its root is no square patch on the hair below), its long edges wander, and
+        // from close by it is parted between its locks along its whole length.
+        float wide2 = saturate(uv.x * 0.2 - 1.0), root = 1.0 - smoothstep(0.0, 0.10, c.r);
+        float ends = max(tip * tip, root * root * wide2) * 0.96 * saturate(each * 0.5 - 0.6);
+        clip(lock + 0.04 - ends - 0.13 * saturate(each * 0.25 - 1.0) * wide2);
+        float wander = 0.5 + 0.5 * sin(uv.y * 210.0 + c.g * 77.0) * sin(uv.y * 57.0 + c.g * 31.0);
+        clip(1.0 - abs(c.a - 0.5) * 2.0 - 0.24 * wander * wide2 * saturate(ribbon * 0.1 - 0.5));
+    }
+    // A hair thinner than a pixel flickers. A townsperson's fine ribbons (hair line, loose hairs, lashes) are drawn at least
+    // a pixel and a quarter wide, turned to the eye, and the loose ones go one by one between five and ten metres.
+    // w is 0 when the point is not drawn at all.
+    float4 LookWiden(float3 ws, float3 dir, float3 n, float2 uv, float4 c)
+    {
+        if (_Tone.w < 0.5 || uv.x > 3.5) return float4(ws, 1);
+        float3 eye = _WorldSpaceCameraPos - ws;
+        float away = max(length(eye), 1e-4), onePixel = away * 2.0 / (_ScreenParams.y * max(abs(UNITY_MATRIX_P[1][1]), 1e-4));
+        if (uv.x < 1.5 && away > 5.0 + 5.0 * frac(c.g * 7.7)) return float4(ws, 0);
+        float lack = 0.62 * onePixel - uv.x * 0.00045;
+        float3 side = cross(dir, eye / away);
+        float len = length(side);
+        if (lack <= 0.0 || len < 1e-3) return float4(ws, 1);
+        side *= (dot(side, cross(dir, n)) < 0.0 ? -1.0 : 1.0) / len;
+        return float4(ws + side * (c.a * 2.0 - 1.0) * lack, 1);
     }
     ENDHLSL
     SubShader
@@ -58,10 +86,11 @@ Shader "NeonSyndicate/Look Hair"
             V Vert(A i)
             {
                 V o;
-                o.ws = TransformObjectToWorld(i.p.xyz);
-                o.pos = TransformWorldToHClip(o.ws);
                 o.nw = TransformObjectToWorldNormal(i.n);
                 o.tw = TransformObjectToWorldDir(i.t.xyz);
+                float4 at = LookWiden(TransformObjectToWorld(i.p.xyz), o.tw, o.nw, i.uv, i.c);
+                o.ws = at.xyz;
+                o.pos = at.w > 0.5 ? TransformWorldToHClip(o.ws) : float4(2, 2, 2, 1);
                 o.uv = i.uv;
                 o.c = i.c;
                 o.fog = ComputeFogFactor(o.pos.z);
@@ -83,10 +112,25 @@ Shader "NeonSyndicate/Look Hair"
                 float3 col = own ? _Tone.rgb : SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, i.uv, 3.0).rgb * _BaseColor.rgb;
                 float grain = LookNLod(float3(i.uv * float2(41.0, 1.3), id * 7.0)).r;
                 float hairs = under ? grain : 0.5 + 0.5 * sin((across * 2.0 + r2 + grain * 0.35) * 6.2831853);
-                if (own) hairs = LookFibre(i.c, i.uv, phase);
-                col *= lerp(0.66, 1.30, r1) * (own ? 0.62 + 0.62 * hairs : 0.78 + 0.40 * hairs);
+                // Every hair of a townsperson's ribbon has a tone of its own once it is wide enough on the screen to be told apart.
+                float seen = 0.0, one = 0.5;
+                if (own)
+                {
+                    hairs = LookFibre(i.c, i.uv, phase);
+                    seen = saturate(1.0 / max(fwidth(across) * max(i.uv.x, 1.0), 1e-4) - 0.5);
+                    one = frac(sin(floor(phase / 6.2831853) * 12.9898 + id * 78.233) * 43758.5453);
+                    // A wide ribbon is many hairs: it differs less from its neighbours than one hair does from the next.
+                    float few = saturate(1.3 - i.uv.x * 0.05);
+                    r2 *= few;
+                    col *= (1.0 + (lerp(0.84, 1.14, r1) - 1.0) * few) * lerp(0.93, (0.74 + 0.38 * hairs) * (0.80 + 0.40 * one), seen);
+                    // The edges of a ribbon turn away and lie in the shade of the next one.
+                    col *= 1.0 - 0.10 * pow(abs(across - 0.5) * 2.0, 3.0) * saturate(i.uv.x - 1.5);
+                }
+                else col *= lerp(0.66, 1.30, r1) * (0.78 + 0.40 * hairs);
                 col = lerp(col, col * float3(1.10, 0.97, 0.82), r2 * 0.7);
-                col *= lerp(0.62, 1.0, saturate(along * 3.5 + 0.12));
+                // Roots lie deep and dark; the ends have seen more sun.
+                if (own) col *= lerp(0.70, 1.0, smoothstep(0.0, 0.16, along)) * lerp(1.0, float3(1.16, 1.10, 1.0), smoothstep(0.55, 1.0, along));
+                else col *= lerp(0.62, 1.0, saturate(along * 3.5 + 0.12));
                 if (under) col *= 0.60;
                 // Sun-warmed brown rather than copper.
                 col = lerp(dot(col, float3(0.30, 0.59, 0.11)).xxx * float3(1.06, 0.98, 0.88), col, own ? 1.0 : 0.52) * 0.92;
@@ -101,13 +145,15 @@ Shader "NeonSyndicate/Look Hair"
                 s.metal = 0;
                 s.ao = saturate(ao * 1.05);
                 s.height = 0.5;
-                float3 d1 = normalize(dir + n * (-0.09 + (r3 - 0.5) * 0.20)), d2 = normalize(dir + n * (0.13 + (r1 - 0.5) * 0.24));
+                // Two bands of light, one pushed towards the root and one towards the tip, each hair a little off its neighbours.
+                float sway = own ? (one - 0.5) * seen : 0.0;
+                float3 d1 = normalize(dir + n * (-0.09 + (r3 - 0.5) * 0.20 + sway * 0.16)), d2 = normalize(dir + n * (0.13 + (r1 - 0.5) * 0.24 + sway * 0.22));
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float3 h = normalize(sun.direction + v);
                 float face = saturate(dot(n, sun.direction) * 0.7 + 0.35);
                 float3 light = sun.color * sun.shadowAttenuation * face * ao;
                 // Both highlights carry the colour of the hair (a white one turned it silver in the moonlight), and the moon asks for less.
-                float3 extra = light * (Band(d1, h, 110.0) * (0.018 + s.col * 0.40) * (0.4 + r2) + Band(d2, h, 26.0) * s.col * 0.50) * _Shine * (under ? 0.25 : 1.0) * lerp(1.0, 0.45, _LookWeather.y);
+                float3 extra = light * (Band(d1, h, own ? 80.0 : 110.0) * ((own ? 0.045 : 0.018) + s.col * (own ? 0.55 : 0.40)) * (0.4 + r2) + Band(d2, h, own ? 20.0 : 26.0) * s.col * (own ? 0.85 : 0.50)) * _Shine * (under ? 0.25 : 1.0) * lerp(1.0, 0.45, _LookWeather.y);
                 // Light through the loose outer strands, and the sky along the rim.
                 float ndv = saturate(dot(n, v)), back = pow(saturate(dot(-v, sun.direction)), 5.0);
                 extra += s.col * sun.color * sun.shadowAttenuation * back * 0.5 * (under ? 0.0 : 1.0);
@@ -155,9 +201,18 @@ Shader "NeonSyndicate/Look Hair"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-            struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; };
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; float4 c:COLOR; };
             struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; float4 c:COLOR; };
-            V Vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = i.c; return o; }
+            V Vert(A i)
+            {
+                V o;
+                o.n = TransformObjectToWorldNormal(i.n);
+                float4 at = LookWiden(TransformObjectToWorld(i.p.xyz), TransformObjectToWorldDir(i.t.xyz), o.n, i.uv, i.c);
+                o.p = at.w > 0.5 ? TransformWorldToHClip(at.xyz) : float4(2, 2, 2, 1);
+                o.uv = i.uv;
+                o.c = i.c;
+                return o;
+            }
             half4 Frag(V i):SV_Target { LookThin(i.c, i.uv); return i.p.z; }
             ENDHLSL
         }
@@ -169,9 +224,18 @@ Shader "NeonSyndicate/Look Hair"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-            struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; };
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; float4 c:COLOR; };
             struct V { float4 p:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; float4 c:COLOR; };
-            V Vert(A i) { V o; o.p = TransformObjectToHClip(i.p.xyz); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = i.c; return o; }
+            V Vert(A i)
+            {
+                V o;
+                o.n = TransformObjectToWorldNormal(i.n);
+                float4 at = LookWiden(TransformObjectToWorld(i.p.xyz), TransformObjectToWorldDir(i.t.xyz), o.n, i.uv, i.c);
+                o.p = at.w > 0.5 ? TransformWorldToHClip(at.xyz) : float4(2, 2, 2, 1);
+                o.uv = i.uv;
+                o.c = i.c;
+                return o;
+            }
             half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target { LookThin(i.c, i.uv); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
             ENDHLSL
         }

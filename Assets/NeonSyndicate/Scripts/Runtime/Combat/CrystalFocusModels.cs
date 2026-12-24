@@ -449,6 +449,9 @@ namespace NeonSyndicate
         {
             CrystalFocusModels.ResetStatics();
             CrystalSounds.ResetStatics();
+            LookLandmarks.ResetStatics();
+            LookConduits.ResetStatics();
+            LookSkyDrift.ResetStatics();
         }
     }
 }

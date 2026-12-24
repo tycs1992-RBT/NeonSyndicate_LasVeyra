@@ -103,6 +103,7 @@ namespace NeonSyndicate
                 return;
             }
             if (Game.Wilds != null && !Game.Wilds.LandmarksReady && Time.timeSinceLevelLoad < 60f) return;
+            if (!LookLandmarks.Ready && Time.timeSinceLevelLoad < 60f) return;
             List<WildsLayout.Reserved> keep = new List<WildsLayout.Reserved>();
             CityLayout layout = Game.Layout;
             try
@@ -116,6 +117,7 @@ namespace NeonSyndicate
             }
             catch (System.Exception e) { Log.Exception("Road stops: reserved places", e); }
             foreach (Interactable it in Interactable.All) if (it != null) keep.Add(new WildsLayout.Reserved(it.transform.position, 6f));
+            LookLandmarks.Reserve(keep);
             WildsPlan wilds = Game.Wilds != null ? Game.Wilds.Plan : null;
             _job = Task.Run(() => LookRoadPlan.Plan(layout, wilds, keep));
         }

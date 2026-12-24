@@ -118,7 +118,7 @@ namespace NeonSyndicate
             if (t == null) t = LockTarget != null ? LockTarget : SoftPick(Mathf.Max(3.2f, move.Range + move.Lunge + 0.8f));
             float gap = 0f;
             if (t != null)
-                gap = MathUtil.FlatDistance(t.transform.position, P.transform.position) - t.BodyRadius - move.Range * 0.72f;
+                gap = MathUtil.FlatDistance(t.transform.position, P.transform.position) - t.BodyRadius - (GauntletsOn ? GauntletMoves.NearOf(Gauntlets.Main, move.Range) : move.Range * 0.72f);
             _reach = t != null ? MeleeComboRules.Reach(move, gap) : move.Lunge;
             return t;
         }

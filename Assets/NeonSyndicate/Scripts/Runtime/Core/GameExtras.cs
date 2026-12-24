@@ -24,7 +24,10 @@ namespace NeonSyndicate
             Step("Mark fusions", () => Add<MarkFusionSystem>(systems, "Mark fusions").Init());
             Step("Arm weapons", () => Add<ArmWeapons>(systems, "Arm weapons").Init());
             Step("Rain", () => Add<LookRain>(systems, "Rain").Init());
+            Step("Landmarks", () => LookLandmarks.Build(layout, null));
+            Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
+            Step("Sky drift", () => { LookSkyDrift.Build(systems); LookSkyDrift.Show(Settings.SkySights); });
             Step("Street life", () => Add<LookStreetLife>(systems, "Street life").Init());
             Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
             Step("Home base", () => Add<HearthSystem>(systems, "Home base").Init());

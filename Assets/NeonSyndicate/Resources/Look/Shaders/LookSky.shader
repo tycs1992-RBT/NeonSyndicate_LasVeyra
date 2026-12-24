@@ -1,6 +1,8 @@
 // Look Revamp sky: the same atmosphere model and inputs as the older NeonSky dome (Atmosphere.Sky.cs drives both), with
 // a softer hazy air, a warm glow round the sun, sculpted clouds lit from the sun's side, thin high wisps and a horizon
-// that melts into the scene's haze. Also what the reflections see.
+// that melts into the scene's haze. Also what the reflections see. F4 adds two slow ribbons of light (teal and violet,
+// gold at dusk, driven by the global _LookSkySights), a dark rolling rain ceiling with far curtains of rain, and a
+// fine dither so the long gradients do not band.
 Shader "NeonSyndicate/Look Sky"
 {
     Properties
@@ -51,6 +53,7 @@ Shader "NeonSyndicate/Look Sky"
             sampler2D _LookClouds;
             float4 _LookAir;
             float4 _LookBolt;   // xyz where the last lightning stood, w 1 while LookRain gives it a place
+            float4 _LookSkySights;   // x ribbons of light 0 to 1 (LookSkyDrift sets it, 0 when "Sky sights" is off), y their slow clock in seconds
             float4 _SunDir, _MieTint, _MoonDir, _NightZenith, _NightHorizon, _CloudColor, _CloudShade, _GroundColor, _VeilTint, _VeilHorizon, _VeilGround;
             float _SunIrradiance, _SunDisc, _SunSize, _Haze, _CamHeight, _MoonPhase, _MoonDisc, _Night, _Dark, _Stars, _StarRotation, _Cloud, _CloudOctaves, _Wind, _HazeBlend, _Veil, _Flash, _Exposure, _BaseCover, _Milk;
 
@@ -202,6 +205,44 @@ Shader "NeonSyndicate/Look Sky"
                 return o;
             }
 
+            // ---------------------------------------------------------------- ribbons of light
+            // One ribbon: a curtain of light that hangs along a tilted circle of the sky. pole is the axis of that circle,
+            // lift how far the curtain stands off it, t its slow clock. A sharp bright hem below, folds of rays of uneven
+            // height above it. One tap of the cloud map. Gives the light (x) and how far up the rays the point is (y).
+            float2 Ribbon(float3 d, float3 pole, float lift, float width, float t, float seed)
+            {
+                float3 ax = normalize(cross(pole, float3(0.0, 0.0, 1.0))), az = cross(pole, ax);
+                float lon = atan2(dot(d, az), dot(d, ax));
+                float lat = dot(d, pole) - lift;
+                float sway = 0.050 * sin(lon * 3.0 + t * 0.021 + seed) + 0.028 * sin(lon * 7.0 - t * 0.034 + seed * 2.7) + 0.012 * sin(lon * 16.0 + t * 0.055 + seed * 5.1);
+                float x = (lat - sway) / width;
+                if (x < -0.5 || x > 6.0) return 0.0;
+                // The map tiles four times round the circle (no seam) and is stretched along the rays.
+                float4 m = tex2Dlod(_LookClouds, float4(x * 0.030 + t * 0.0006 + seed * 0.31, lon * 0.63661977 + t * 0.0009 + seed * 0.17, 0, 1.0));
+                float rays = smoothstep(0.12, 0.80, m.b * 0.85 + m.g * 0.30);
+                float blot = 0.25 + 0.75 * smoothstep(0.22, 0.66, m.a);
+                float hem = smoothstep(-0.40, 0.0, x) * exp(-max(x, 0.0) * lerp(2.6, 0.75, rays));
+                float edge = exp(-x * x * 14.0) * 0.40;
+                return float2((hem * (0.22 + 0.78 * rays) + edge) * blot, saturate(x * 0.30));
+            }
+            float3 Ribbons(float3 d, float3 sun, float day, float skyLum)
+            {
+                float on = _LookSkySights.x * smoothstep(0.02, 0.20, d.y);
+                if (on <= 0.001) return 0.0;
+                float t = _LookSkySights.y;
+                float dusk = saturate(1.0 - abs(sun.y - 0.03) * 4.5);
+                float3 teal = lerp(float3(0.08, 0.95, 0.74), float3(1.00, 0.46, 0.07), dusk * 0.92);
+                float3 violet = lerp(float3(0.50, 0.22, 1.00), float3(1.00, 0.26, 0.34), dusk * 0.85);
+                float2 a = Ribbon(d, normalize(float3(0.15, 0.83, -0.54)), 0.02, 0.060, t, 0.0);
+                float2 b = Ribbon(d, normalize(float3(-0.45, 0.62, 0.64)), -0.04, 0.050, t * 0.8 + 40.0, 3.1);
+                // Each ribbon runs from its own colour at the hem to the other's at the top of its rays.
+                float3 light = lerp(teal, violet, a.y * 0.85) * a.x + lerp(violet, teal, b.y * 0.7) * b.x * 0.9;
+                // Full at night, a hint by day (15 percent, carried by the brightness of the day sky so it is still seen).
+                float gain = lerp(0.40, 0.15 * (0.25 + skyLum * 1.6), day) + dusk * 0.24;
+                return light * gain * on;
+            }
+            float Dither(float2 px) { return frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715)))) - 0.5; }
+
             float4 frag(v2f i) : SV_Target
             {
                 float3 d = normalize(i.dir), sun = normalize(_SunDir.xyz), moon = normalize(_MoonDir.xyz), lum = float3(0.2126, 0.7152, 0.0722);
@@ -226,21 +267,48 @@ Shader "NeonSyndicate/Look Sky"
                     sky += through * _SunDisc * (1.0 - 0.6 * (1.0 - mu)) * (1.0 - smoothstep(0.9, 1.0, rr));
                 }
                 if (moon.y > -0.05) sky += MoonDisc(d, moon, sun) * Transmittance(max(moon.y, 0.0)) * _Dark;
+                // Rain clouds close the sky: one dark ceiling, two layers that roll against each other, a paler hem at
+                // the horizon, a pale break where the sun stands and far curtains of rain hanging under it.
+                float lid = smoothstep(0.45, 0.80, _Cloud) * (1.0 - _Veil);
+                if (lid < 0.999) sky += Ribbons(d, sun, day, dot(sky, lum));
                 float4 cloud = Clouds(d, sun, sky);
-                // Rain clouds close the sky: a low grey lid with darker bellies that drift under it.
-                float lid = smoothstep(0.55, 0.88, _Cloud) * (1.0 - _Veil);
                 float belly = 0.5;
                 if (lid > 0.001)
                 {
-                    float2 lu = d.xz / (max(d.y, 0.0) + 0.24) * 0.075 + float2(0.0021, 0.0013) * _Time.y * _Wind * 0.8;
-                    belly = tex2Dlod(_LookClouds, float4(lu, 0, 2)).a * 0.62 + tex2Dlod(_LookClouds, float4(lu * 2.6 + 0.31, 0, 1)).r * 0.38;
-                    float3 grey = lerp(_CloudShade.rgb * 1.05, _CloudColor.rgb * 0.86, saturate(belly * 1.35 - 0.18 + horizonness * 0.22));
-                    sky = lerp(sky, grey, lid * 0.95 * smoothstep(-0.02, 0.06, d.y));
+                    float2 lw = float2(0.0021, 0.0013) * _Time.y * _Wind;
+                    float2 lu = d.xz / (max(d.y, 0.0) + 0.24) * 0.075;
+                    float low = tex2Dlod(_LookClouds, float4(lu + lw * 0.8, 0, 2)).a * 0.60 + tex2Dlod(_LookClouds, float4(lu * 2.6 + 0.31 + lw * 1.7, 0, 1)).r * 0.40;
+                    float high = tex2Dlod(_LookClouds, float4(lu * 1.45 + 0.53 - lw.yx * 1.15, 0, 2)).r;
+                    belly = saturate(low * 0.66 + high * 0.34);
+                    // Relief: where the lower layer hangs under the upper one it is in its own shade.
+                    float roll = smoothstep(0.30, 0.70, belly) * (0.72 + 0.28 * smoothstep(-0.25, 0.25, high - low));
+                    // A storm ceiling is slate, a little colder than the light that reaches it.
+                    float3 dark = _CloudShade.rgb * float3(0.76, 0.84, 0.98), mid = _CloudColor.rgb * float3(0.31, 0.34, 0.38), pale = _CloudColor.rgb * 0.58;
+                    float3 grey = lerp(dark, mid, roll);
+                    // Bellies read darkest in the middle distance, then the ceiling ends in a lighter hem.
+                    float hem = smoothstep(0.80, 1.0, 1.0 - saturate(d.y));
+                    grey *= 1.0 - 0.22 * smoothstep(0.55, 0.85, 1.0 - saturate(d.y)) * (1.0 - hem);
+                    grey = lerp(grey, pale, hem * hem * 0.35);
+                    float gap = pow(saturate(cosSun), 5.0) * saturate(sun.y * 6.0 + 0.2) * smoothstep(0.30, 0.80, belly);
+                    grey = lerp(grey, _CloudColor.rgb * 0.82, gap * 0.55);
+                    // Far rain: three soft curtains (each seen on both sides of the sky) that hang from the ceiling to the
+                    // ground and wander round the horizon.
+                    // The wind leans them: higher up the curtain stands further round.
+                    float2 hd = normalize(d.xz + 1e-5);
+                    hd = normalize(hd + float2(hd.y, -hd.x) * d.y * 0.7);
+                    float turn = _Time.y * 0.0035 * _Wind;
+                    float3 side = float3(dot(hd, float2(sin(turn + 0.6), cos(turn + 0.6))), dot(hd, float2(sin(1.65 - turn * 0.7), cos(1.65 - turn * 0.7))), dot(hd, float2(sin(turn * 0.5 + 2.69), cos(turn * 0.5 + 2.69))));
+                    float3 band = pow(abs(side), float3(22.0, 34.0, 16.0)) * float3(1.0, 0.85, 0.7);
+                    float streak = tex2Dlod(_LookClouds, float4(atan2(hd.x, hd.y) * 1.2732395 + d.y * 0.9, d.y * 0.35 - _Time.y * 0.004, 0, 1)).b;
+                    float rain = saturate(band.x + band.y + band.z) * smoothstep(0.44, 0.14, d.y) * (0.50 + 0.50 * streak);
+                    grey = lerp(grey, dark * 0.72, rain * 0.78);
+                    sky = lerp(sky, grey, lid * smoothstep(-0.02, 0.06, d.y));
                 }
-                sky = lerp(sky, cloud.rgb, cloud.a * (1.0 - _Veil) * lerp(1.0, 0.5, lid));
+                sky = lerp(sky, cloud.rgb, cloud.a * (1.0 - _Veil) * (1.0 - lid * 0.88));
                 // The horizon melts into the same haze the city fades into, warmer on the sun's side.
                 float3 fog = unity_FogColor.rgb * lerp(1.0, _LookAir.rgb, _LookAir.w * pow(saturate(cosSun), 4.0));
-                float haze = saturate(pow(1.0 - saturate(d.y * 1.35), 5.0) * (_HazeBlend + 0.28));
+                // Under the rain ceiling the pale band of haze stays low, so the dark reaches down to a lighter edge at the horizon.
+                float haze = saturate(pow(1.0 - saturate(d.y * lerp(1.35, 2.0, lid)), 5.0) * (_HazeBlend + 0.28));
                 sky = lerp(sky, fog, haze);
                 float3 ground = lerp(_GroundColor.rgb, fog, 0.5 * _HazeBlend);
                 float below = smoothstep(0.0, 0.08, -d.y);
@@ -254,6 +322,8 @@ Shader "NeonSyndicate/Look Sky"
                 // Lightning lights the clouds where it stands, the rest of the sky only a little.
                 float at = pow(saturate(dot(d, normalize(_LookBolt.xyz + float3(0, 1e-4, 0))) * 0.5 + 0.5), 14.0);
                 col += float3(0.6, 0.65, 0.8) * _Flash * lerp(1.0, 0.22 + at * (0.7 + 2.2 * belly), saturate(_LookBolt.w));
+                // One step of an 8 bit screen is about this much light at this brightness: break the long gradients with it.
+                col += Dither(i.pos.xy) * (0.0086 * pow(max(dot(col, lum), 0.0), 0.55) + 0.0004);
                 return float4(max(col * _Exposure, 0.0), 1.0);
             }
             ENDCG

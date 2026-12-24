@@ -228,7 +228,8 @@ namespace NeonSyndicate
             lamp.transform.SetParent(transform, false);
             s.Lamp = lamp.AddComponent<Light>();
             s.Lamp.type = LightType.Point;
-            s.Lamp.range = 4.5f;
+            // Short: the gauntlet lights the ground and what it hits, it does not paint his whole coat.
+            s.Lamp.range = 1.4f;
             s.Lamp.shadows = LightShadows.None;
             s.Lamp.enabled = false;
             // The two points of the ribbon ride on the forearm bone itself, so they are never a frame behind it.
@@ -401,7 +402,7 @@ namespace NeonSyndicate
             s.Lamp.enabled = s.Growth > 0.05f;
             s.Lamp.color = LookPower.Light(ArmRules.Family(s.Kind));
             float push = s.Left ? 0f : Charge;
-            s.Lamp.intensity = s.Growth * (f == WarFamily.Void ? 1.5f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.9f : 1.9f) * flick * (1f + push * 1.6f + s.Kick * 1.5f);
+            s.Lamp.intensity = s.Growth * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
             s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f);
         }
 

@@ -19,7 +19,7 @@ namespace NeonSyndicate
             FormKey kick = P(10f, -16f, 4f, 0.07f, 0.28f, 0.10f, 0.02f, V(0.1f, -0.55f, 0.8f), V(-0.05f, 0.16f, 1f)).Off(chinUp, chinFore);
             // 1 jab: the muzzle goes out on a straight line at chest height and the shoulder kicks back.
             row[(int)FormSlot.Light1] = Move(load,
-                P(2f, -38f, 8f, 0.07f, 0.32f, 0.06f, 0.02f, V(-0.05f, -0.1f, 1f), V(-0.05f, -0.02f, 1f)).Off(chinUp, chinFore), kick, 0.75f);
+                P(2f, -38f, 8f, 0f, 0.15f, 0.06f, 0.02f, V(-0.05f, -0.1f, 1f), V(-0.05f, -0.02f, 1f)).Off(chinUp, chinFore), kick, 0.75f);
             // 2 cross: the same line with the whole right side behind it.
             row[(int)FormSlot.Light2] = Move(
                 P(42f, 6f, 6f, 0.09f, 0.14f, 0.16f, 0.02f, V(0.35f, -0.6f, -0.7f), V(-0.1f, 0.04f, 1f)).Off(chinUp, chinFore),

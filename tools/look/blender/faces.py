@@ -5,12 +5,17 @@ blender --background --python faces.py -- <file.body> <key> <outfit folder> <mes
 Every head starts from the free MakeHuman base mesh and its CC0 skins (the MPFB extension must be installed in Blender),
 gets an age, a build and features of its own, and is then laid over the old head of the body: a best fit first, then the
 neck is drawn onto the old neck, so collars, helmets and hats still fit. Brows, scalp and beard shadow are painted into the
-skin picture. Hair, beards, braids and lashes are thousands of fine strands that this script grows over the skull.
+skin picture. Hair, beards, braids and lashes are ribbons of hair that this script grows over the skull: wide ones for the
+body of the hair (the shader draws the single hairs in them), thin ones at the hair line and a few loose ones on the outline,
+under 6,000 triangles for one head. faces_more.py adds what a face needs at arm's length: shade, blood, lines, brows of
+single hairs, eyes that rest somewhere.
 
 The result, face_<key>_<name>.bytes (LKF1): skin tone, hair colour, bones, the outfits it knows, and two levels of detail.
 A level holds the skin (position, normal, tangent, map place, colour, weights), its triangles with one bit per outfit that
 hides them (under hats and hoods), and the strands (one record per point) with the same bits.
-Colour of the skin: r shade, g eye or glass, b lips and lids, a 1. The hair shapes here are original work of this script.
+Colour of the skin: r open sky, g eye or glass, b 1 on the lips and about a third where skin shines, a the soft shade under
+brow, nose, lip and chin (never above 0.97: a head with a = 1 was made before this). The hair shapes here are original work
+of this script.
 """
 import bpy, importlib, math, os, struct, sys, time, traceback
 import numpy as np
@@ -20,8 +25,11 @@ from mathutils.kdtree import KDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = sys.argv[sys.argv.index('--') + 1:]
 from wardrobe import read, unit, edges, smooth, obj, tris
+from faces_more import More, MORE, UNITS
 
 SIZE = 1024
+EDGE = 70      # thin ribbons along the hair line in front of the ears
+from faces_more import WIDE
 USER = os.path.join(os.environ['APPDATA'], 'Blender Foundation/Blender/5.2/extensions/.user/blender_org/mpfb/data')
 CORE = os.path.join(os.environ['APPDATA'], 'Blender Foundation/Blender/5.2/extensions/blender_org/mpfb/data')
 C, B_, F_ = dict(caucasian=1., asian=0., african=0.), dict(caucasian=0., asian=0., african=1.), dict(caucasian=0., asian=1., african=0.)
@@ -132,10 +140,12 @@ def covers(folder, key, flip):
     return out
 
 
-class Head:
+class Head(More):
+    noise = staticmethod(NOISE)
+
     def __init__(s, key, name, spec, old, flip, cover):
-        s.key, s.name, s.spec, s.flip, s.rng = key, name, spec, flip, np.random.default_rng(sum(map(ord, name)) * 7)
-        s.build(old); s.fit(old); s.region(old); s.marks(); s.shade(); s.paint(); s.hide(cover); s.strands = []; s.grow(); s.cull(cover)
+        s.key, s.name, s.spec, s.flip, s.rng = key, name, dict(spec, **MORE.get(name, {})), flip, np.random.default_rng(sum(map(ord, name)) * 7)
+        s.build(old); s.fit(old); s.region(old); s.marks(); s.shade(); s.paint(); s.hide(cover); s.strands = []; s.kind = []; s.grow(); s.thin(); s.cull(cover)
 
     # ------------------------------------------------------------ the person
 
@@ -148,6 +158,10 @@ class Head:
             for n in ([t] if section(t) else both(t)):
                 if section(n): ts.load_target(b, section(n), weight=w)
                 else: print('NO TARGET', n)
+        for t, w in q.get('x', {}).items():
+            n = os.path.join(CORE, UNITS, t + '.target.gz')
+            if os.path.exists(n): ts.load_target(b, n, weight=w)
+            else: print('NO TARGET', t)
         for k in b.data.shape_keys.key_blocks:
             base = k.name.split('.')[0]
         bpy.context.view_layer.update()
@@ -166,6 +180,7 @@ class Head:
         full = mesh_of(b)[1]
         for n in s.group:
             if 'eyelashes' in n: k = np.zeros(len(s.V), bool); k[s.group[n]] = True; s.lashf.append((n, full[k[full].all(1)]))
+        s.apex = s.front(); s.look()
 
     # ------------------------------------------------------------ laying it over the old head
 
@@ -221,8 +236,8 @@ class Head:
         line = np.interp(a, [0, 22, 38, 52, 64, e0 - 13, e0 - 3, e0 + 5, e1 - 3, e1 + 9, 152, 180], [.071 + .016 * r, .070 + .026 * r, .062 + .024 * r, .044 + .010 * r, .024, .002, -.022 if m > .5 else -.008, t + .004, t + .002, -.024, -.066, -.072])
         n = (NOISE(P, 90.) - .5) + .6 * (NOISE(P, 260.) - .5); return step(-.0055, .0055, z - line + n * .014)
 
-    def beard(s, P):
-        k = s.k; a = s.az(P); z = P[..., 2]; e0 = s.ear0; kind = s.spec['beard']; soft = 2.6 if kind == 'stubble' else 1.
+    def beard(s, P, kind=None):
+        k = s.k; a = s.az(P); z = P[..., 2]; e0 = s.ear0; kind = kind or s.spec['beard']; soft = 2.6 if kind == 'stubble' else 1.
         top = np.interp(a, [0, 16, 24, 40, 58, e0 - 13, e0 - 3, e0 + 4], [s.mouth + .019 * k, s.mouth + .017 * k, s.mouth + .008 * k, s.mouth + .010 * k, s.mouth + .022 * k, s.eyez - .034 * k, s.eyez - .012 * k, s.eyez - .05 * k]); n = ((NOISE(P, 120.) - .5) * .010 + (NOISE(P, 300.) - .5) * .005) * soft
         low = np.interp(a, [0, 40, e0 - 10, e0 + 4], [s.chin - .030 * k, s.chin - .024 * k, s.chin + .004 * k, s.chin + .03 * k]); m = step(-.003 * soft, .004 * soft, top - z + n) * step(-.006 * soft, .008 * soft, z - low + n) * step(e0 + 5, e0 - 3, a)
         lip = step(1.25, .95, np.sqrt((P[..., 0] / (s.lipx + .002)) ** 2 + ((z - s.mouth) / (.0098 * k)) ** 2))
@@ -242,7 +257,7 @@ class Head:
                 r[j] = q / n
             return r
         s.ao = np.clip(ao(s.P, s.N, .045) * 1.08, 0, 1); EN = np.zeros_like(EV); c = np.cross(EV[EF[:, 1]] - EV[EF[:, 0]], EV[EF[:, 2]] - EV[EF[:, 0]]); [np.add.at(EN, EF[:, j], c) for j in range(3)]; s.EN = unit(EN); s.eao = np.clip(ao(EV, s.EN, .02) * 1.25, 0, 1)
-        gone = (s.ao[s.T] < .06).all(1); s.T, s.U = s.T[~gone], s.U[~gone]; e = (s.eao[EF] < .02).all(1); s.E = (EV, EF[~e], EU[~e])
+        s.form = s.sky(world); gone = (s.ao[s.T] < .06).all(1); s.T, s.U = s.T[~gone], s.U[~gone]; e = (s.eao[EF] < .02).all(1); s.E = (EV, EF[~e], EU[~e])
         # pieces of the map: the inside of the mouth and the sockets are never seen
         key = np.concatenate([s.T.reshape(-1, 1), np.round(s.U.reshape(-1, 2) * 8192).astype(int)], 1); u, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.reshape(-1, 3); lab = np.arange(len(u))
         while True:
@@ -280,18 +295,18 @@ class Head:
             f = h[2]; T3 = BV[BF[f]]; v0, v1, v2 = T3[1] - T3[0], T3[2] - T3[0], np.array(h[0]) - T3[0]; d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1; dn = d00 * d11 - d01 * d01
             if abs(dn) < 1e-14: continue
             y = (d11 * d20 - d01 * d21) / dn; z = (d00 * d21 - d01 * d20) / dn; t = tap(s.brow, (BU[f] * np.array([1 - y - z, y, z])[:, None]).sum(0)[None])[0]; a[i] = t[3]; shade[i] = .55 + 1.3 * lum(lin(t[:3]))
-        tone = hair * .85 + .004; col = col * (1 - a[:, None] * .92) + tone * np.clip(shade, .6, 1.4)[:, None] * a[:, None] * .92
+        s.nose(); s.oil = s.gloss(); col = s.flesh(P, ids, b, col); col = s.brows(ok, P, col, a)
         r = s.rng.random(len(P)); r2 = NOISE(P, 900.); streak = .7 + .6 * NOISE(P * [1, 1, .16], 900.)
         g = s.scalp(P); ear = s.earof[ids].any(1); g = g * ~ear; dense = 1. if s.spec['style'] != 'back' else .75; col = col * (1 - g[:, None] * .93 * dense) + (hair * .62 * streak[:, None] + .002) * g[:, None] * .93 * dense
         kind = s.spec['beard']
-        if kind: m = s.beard(P) * ~ear * dict(full=.80, short=.80, stubble=.44, goatee=.6)[kind]; m = m * np.clip(.55 + .9 * r2 + .5 * (r - .5), 0, 1.15); col = col * (1 - np.clip(m, 0, .95)[:, None]) + (hair * .55 + .006 * clean / np.maximum(lum(clean)[:, None], .02)) * np.clip(m, 0, .95)[:, None]
-        # lids get a fine dark edge, lips keep their colour, folds a warmer one
+        if kind: m = s.beard(P) * ~ear * dict(full=.80, short=.80, stubble=.20, goatee=.6)[kind]; m = m * np.clip(.55 + .9 * r2 + .5 * (r - .5), 0, 1.15); col = col * (1 - np.clip(m, 0, .95)[:, None]) + (hair * .55 + .006 * clean / np.maximum(lum(clean)[:, None], .02)) * np.clip(m, 0, .95)[:, None]
+        col = s.fuzz(ok, P, col, g, s.beard(P) * ~ear if kind else np.zeros(len(P)), ear)
         L[ok] = col; tone = clean[(g < .05) & (a < .05) & (P[:, 2] < s.eyez - .02) & (P[:, 1] < s.c[1])]; s.tone = np.median(tone, 0); out = np.where(ok[..., None], L, 0); fill = ok.copy()
         for _ in range(10):
             acc = np.zeros_like(out); cnt = np.zeros(ok.shape)
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): acc += np.roll(out * fill[..., None], (dy, dx), (0, 1)); cnt += np.roll(fill, (dy, dx), (0, 1))
             m = ~fill & (cnt > 0); out[m] = acc[m] / cnt[m][:, None]; fill |= m
-        out[~fill] = s.tone; eu = s.E[2].reshape(-1, 2); elo, ehi = eu.min(0), eu.max(0); X, Y = np.meshgrid((np.arange(EYE) + .5) / EYE, (np.arange(EYE) + .5) / EYE); out[2:2 + EYE, 2:2 + EYE] = lin(tap(s.eye, np.stack([X, Y], -1) * (ehi - elo) + elo)) * .90; e = out[2:2 + EYE, 2:2 + EYE]; e[:] = e * .62 + (e @ np.array([.3, .59, .11]))[..., None] * .33; s.eatlas = lambda u: ((u - elo) / (ehi - elo) * (EYE - 2) + 3) / SIZE
+        out[~fill] = s.tone; eu = s.E[2].reshape(-1, 2); elo, ehi = eu.min(0), eu.max(0); X, Y = np.meshgrid((np.arange(EYE) + .5) / EYE, (np.arange(EYE) + .5) / EYE); out[2:2 + EYE, 2:2 + EYE] = lin(tap(s.eye, np.stack([X, Y], -1) * (ehi - elo) + elo)) * .90; e = out[2:2 + EYE, 2:2 + EYE]; e[:] = e * .62 + (e @ np.array([.3, .59, .11]))[..., None] * .33; e[:] = s.iris(e, [(a - elo) / (ehi - elo) * EYE for a in s.apex]); s.eatlas = lambda u: ((u - elo) / (ehi - elo) * (EYE - 2) + 3) / SIZE
         out[2:226, EYE + 6:EYE + 34] = lin(np.array([.62, .50, .30])); s.metal = np.array([EYE + 20, 110]) / SIZE; s.pic = srgb(out)
 
     def hide(s, cover):
@@ -314,7 +329,7 @@ class Head:
     def add(s, p, n, width, lay, num=None, dark=1., taper=1.):
         p = np.asarray(p, float); m = len(p)
         if m < 2: return
-        x = np.linspace(0, 1, m); w = width * np.minimum(1, .75 + x * 5) * (1 - np.clip((x - .55) / .45, 0, 1) ** 1.6 * .88 * taper); s.strands.append((p, unit(np.asarray(n, float)), x, s.rng.random() * .97 + .02 if num is None else num, np.clip(np.broadcast_to(lay, (m,)) * dark, 0, 1), w))
+        s.__dict__.setdefault('kind', []).append(s.__dict__.get('sort', 0)); x = np.linspace(0, 1, m); w = width * np.minimum(1, .75 + x * 5) * (1 - np.clip((x - .55) / .45, 0, 1) ** 1.6 * .88 * taper); s.strands.append((p, unit(np.asarray(n, float)), x, s.rng.random() * .97 + .02 if num is None else num, np.clip(np.broadcast_to(lay, (m,)) * dark, 0, 1), w))
 
     def march(s, p, n, way, long, rise, step_=.011, wave=0., free=None):
         """One strand: walks over the skull along the way field, at a height that follows rise, and hangs free below the hair line."""
@@ -355,10 +370,18 @@ class Head:
             a, b = s.march(p, n, lambda x, l: U(0, .30, -1), R.uniform(.010, .018), lambda x: .0008 + .0016 * x, .005); s.add(a, b, R.uniform(.0022, .0034), .45 + .45 * R.random())
         def fringe(way, n=300):
             """Fine short hair along the hair line, so the line never looks cut."""
-            band = lambda P: np.clip(4.2 * s.scalp(P) * (1 - s.scalp(P)) + .12 * (s.scalp(P) > .5) * (s.az(P) < s.ear0), 0, 1); P, N = s.roots(band, n)
+            band = lambda P: np.clip(4.2 * s.scalp(P) * (1 - s.scalp(P)) + .12 * (s.scalp(P) > .5), 0, 1) * (s.az(P) < s.ear0 + 6); P, N = s.roots(band, n * 6); P, N = P[:n], N[:n]; s.sort = 1
             for p, m in zip(P, N):
                 if burn(p): side(p, m); continue
-                a, b = s.march(p, m, lambda x, l, e=R.normal(0, .28, 3): unit(way(x, l) if way(x, l) is not None else U(0, 1, 0)) + e, R.uniform(.012, .034), lambda x: .0006 + .0034 * x, .0055, .0007); s.add(a, b, R.uniform(.0014, .0024), .55 + .4 * R.random())
+                a, b = s.march(p, m, lambda x, l, e=R.normal(0, .28, 3): unit(way(x, l) if way(x, l) is not None else U(0, 1, 0)) + e, R.uniform(.012, .034), lambda x: .0006 + .0034 * x, .0055, .0007); s.add(a, b, R.uniform(.0018, .0028), .55 + .4 * R.random())
+            s.sort = 0
+        def stray(n):
+            """A few single hairs that leave the outline."""
+            P, N = s.roots(s.scalp, n); s.sort = 2; short = .35 if st in ('crop', 'short') else 1.
+            for p, m in zip(P, N):
+                L = R.uniform(.018, .042) * short; t = np.linspace(0, 1, 6)[:, None]; d = unit(m * .22 + R.normal(0, .5, 3) + U(0, .25, -.45)); bow = unit(np.cross(d, R.normal(0, 1, 3)))
+                a = p + m * .003 + d * L * t + m * (.006 * short * R.uniform(.5, 1.3)) * np.sin(t * 1.57) + bow * (.008 * short) * t * t + U(0, 0, -.010 * short) * t ** 2; s.add(a, np.tile(m, (6, 1)), R.uniform(.0010, .0016), .9, taper=.6)
+            s.sort = 0
         if st == 'short':
             P, N = s.roots(s.scalp, 1650)
             for p, n in zip(P, N):
@@ -375,14 +398,14 @@ class Head:
                 a, b = s.march(p, n, lambda x, l, sx=sx: flow(x, l) + sx, R.uniform(*long), lambda x, v=vol: .0012 + v * math.sin(min(1, x * 2.6 + .12) * 1.57), .0165 if st == 'mane' else .0125, .0022, below if st == 'mane' else None)
                 if st == 'back': u = a[:, 2] > s.eyez - R.uniform(.070, .092) * k; a, b = a[u], b[u]
                 s.add(a, b, R.uniform(.0050, .0080), .35 + .65 * lay)
-            fringe(flow, 380)
+            fringe(flow, EDGE)
         elif st in ('messy', 'bun', 'topknot', 'puff', 'crown'):
             K = dict(messy=U(0, .098, .030), bun=U(0, .102, .000), topknot=U(0, .060, .096), puff=U(0, .078, .070), crown=U(0, .100, .015))[st] * k + c; h, m, _, _ = s.tree.find_nearest(Vector(K)); h, m = np.array(h), np.array(m); size = dict(messy=.028, bun=.028, topknot=.023, puff=.052, crown=.024)[st] * k; K = h + m * size * .74; P, N = s.roots(s.scalp, 760)
             flow = lambda x, l: None if np.linalg.norm(x - h) < size * .75 else (h - x) + U(0, 0, .22) * step(.02, .10, np.linalg.norm(x - h)) * np.linalg.norm(h - x)
             for p, n in zip(P, N):
                 if burn(p): side(p, n); continue
                 lay = R.random(); v = .0022 + .0080 * lay * (1.6 if st in ('messy', 'crown') else 1.); a, b = s.march(p, n, flow, .24, lambda x, v=v: .0012 + v * math.sin(min(1, x * 3.5 + .1) * 1.57), .0135, .0026 if st == 'messy' else .0010); s.add(a, b, R.uniform(.0050, .0078), .38 + .62 * lay, taper=.55)
-            fringe(flow, 420 if st == 'messy' else 340)
+            fringe(flow, EDGE)
             if st == 'puff':
                 for _ in range(1100):
                     d = unit(R.normal(0, 1, 3) + m * .45); r = size * (.50 + .55 * R.random()); p0 = K + d * r * .72; u = unit(np.cross(d, R.normal(0, 1, 3))); v = np.cross(d, u); t = np.linspace(0, 1, 7); w = .0050; p = p0 + d * (t * r * .50)[:, None] + (np.cos(t * 11)[:, None] * u + np.sin(t * 11)[:, None] * v) * w; s.add(p, np.tile(d, (7, 1)), .0040, .30 + .70 * t)
@@ -400,6 +423,8 @@ class Head:
             for p, n in zip(P, N):
                 L = R.uniform(.028, .058) * (1 + .35 * step(.02, -.05, p[2] - s.eyez)); d = unit(n * .9 + R.normal(0, .30, 3) + U(0, .15, -.40)); u = unit(np.cross(d, R.normal(0, 1, 3))); v = np.cross(d, u); m = 11; t = np.linspace(0, 1, m); ph = R.random() * 6.283; turns = R.uniform(1.4, 2.2); w = R.uniform(.0045, .0075) * np.minimum(1, t * 4); g = U(0, 0, -.018) * (t ** 2)[:, None]
                 a = p + n * .001 + d * (L * t)[:, None] + (np.cos(ph + t * turns * 6.283)[:, None] * u + np.sin(ph + t * turns * 6.283)[:, None] * v) * w[:, None] + g; s.add(a, np.tile(unit(n + d), (m, 1)), R.uniform(.0040, .0060), .30 + .70 * t)
+        if st in ('short', 'crop', 'curls'): fringe(lambda x, l: x - W, EDGE)
+        stray(5 if st == 'crop' else 12)
         b = q['beard']
         if b:
             n = dict(full=850, short=950, stubble=0, goatee=340)[b]
@@ -412,8 +437,10 @@ class Head:
             if not len(f): continue
             upper = '-1' in n; vv = np.unique(f); near = {int(i): s.tree.find_nearest(Vector(s.V[i]))[3] for i in vv}; cut = np.median(list(near.values())); base = [i for i in vv if near[int(i)] <= cut]; tip = [i for i in vv if near[int(i)] > cut]
             if len(base) < 3 or len(tip) < 3: continue
-            Bp = s.V[sorted(base, key=lambda i: s.V[i, 0])]; Tp = s.V[sorted(tip, key=lambda i: s.V[i, 0])]; m = 40 if upper else 20; g = lambda X, t: np.stack([np.interp(t, np.linspace(0, 1, len(X)), X[:, j]) for j in range(3)], -1)
-            for t in np.linspace(.03, .97, m): t = np.clip(t + R.normal(0, .008), 0, 1); p0, p1 = g(Bp, t), g(Tp, np.clip(t + R.normal(0, .02), 0, 1)); x = np.linspace(0, 1, 4)[:, None]; L = (.95 if upper else .55) * R.uniform(.75, 1.1); a = p0 + (p1 - p0) * x * L + U(0, 0, .0016 if upper else -.0006) * (x ** 2 - x * .6); s.add(a, np.tile(U(0, -1, .2), (4, 1)), .00085, .30, num=.5)
+            # lashes are small cards of a few hairs each; the shader parts their ends
+            Bp = s.V[sorted(base, key=lambda i: s.V[i, 0])]; Tp = s.V[sorted(tip, key=lambda i: s.V[i, 0])]; m = 10 if upper else 6; g = lambda X, t: np.stack([np.interp(t, np.linspace(0, 1, len(X)), X[:, j]) for j in range(3)], -1); s.sort = 3
+            for t in np.linspace(.05, .95, m): t = np.clip(t + R.normal(0, .008), 0, 1); p0, p1 = g(Bp, t), g(Tp, np.clip(t + R.normal(0, .02), 0, 1)); x = np.linspace(0, 1, 3)[:, None]; L = (.95 if upper else .55) * R.uniform(.75, 1.1); a = p0 + (p1 - p0) * x * L + U(0, 0, .0016 if upper else -.0006) * (x ** 2 - x * .6); s.add(a, np.tile(U(0, -1, .2), (3, 1)), .0034 if upper else .0026, .30, num=s.rng.random() * .9 + .05, taper=.3)
+            s.sort = 0
         print('HAIR %s %s %s: %d strands, %d points' % (s.name, st, b, len(s.strands), sum(len(x[0]) for x in s.strands)))
 
     def cull(s, cover):
@@ -456,11 +483,11 @@ class Head:
 
     def skin(s, share):
         """Corners that share a point and a place on the map become one vertex; the far level is thinned first."""
-        P, T, U = s.P, s.T, s.A; ao, bits, lip = s.ao, s.bits, s.lips.astype(float)
+        P, T, U = s.P, s.T, s.A; ao, bits, lip = s.ao, s.bits, getattr(s, 'oil', s.lips.astype(float)); form = np.clip(getattr(s, 'form', np.ones(len(P))), 0, 1) * .97
         if share < 1:
             me = bpy.data.meshes.new('h'); me.from_pydata(P.tolist(), [], T.tolist()); me.uv_layers.new(name='u').data.foreach_set('uv', U.reshape(-1)); ob = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = share; m.use_collapse_triangulate = True; P2, T2, U2 = mesh_of(ob)
-            k = KDTree(len(P)); [k.insert(p, i) for i, p in enumerate(P)]; k.balance(); idx = np.array([k.find(Vector(p))[1] for p in P2]); kb = KDTree(len(T)); [kb.insert(p, i) for i, p in enumerate(P[T].mean(1))]; kb.balance(); bits = bits[np.array([kb.find(Vector(p))[1] for p in P2[T2].mean(1)])]; ao, lip = ao[idx], lip[idx]; P, T, U = P2, T2, U2; bpy.data.objects.remove(ob, do_unlink=True)
-        N = np.zeros_like(P); c = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); [np.add.at(N, T[:, i], c) for i in range(3)]; N = unit(N); parts = [(P, N, T, U, np.stack([ao, np.zeros(len(P)), lip, np.ones(len(P))], 1), bits, None)]
+            k = KDTree(len(P)); [k.insert(p, i) for i, p in enumerate(P)]; k.balance(); idx = np.array([k.find(Vector(p))[1] for p in P2]); kb = KDTree(len(T)); [kb.insert(p, i) for i, p in enumerate(P[T].mean(1))]; kb.balance(); bits = bits[np.array([kb.find(Vector(p))[1] for p in P2[T2].mean(1)])]; ao, lip, form = ao[idx], lip[idx], form[idx]; P, T, U = P2, T2, U2; bpy.data.objects.remove(ob, do_unlink=True)
+        N = np.zeros_like(P); c = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); [np.add.at(N, T[:, i], c) for i in range(3)]; N = unit(N); parts = [(P, N, T, U, np.stack([ao, np.zeros(len(P)), lip, form], 1), bits, None)]
         EV, EF, EU = s.E
         if share < 1:
             me = bpy.data.meshes.new('e'); u = np.unique(EF); r = np.zeros(len(EV), int); r[u] = np.arange(len(u)); me.from_pydata(EV[u].tolist(), [], r[EF].tolist()); me.uv_layers.new(name='u').data.foreach_set('uv', EU.reshape(-1)); ob = bpy.data.objects.new('e', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = .22; m.use_collapse_triangulate = True; EV2, EF, EU = mesh_of(ob); k = KDTree(len(EV)); [k.insert(p, i) for i, p in enumerate(EV)]; k.balance(); idx = np.array([k.find(Vector(p))[1] for p in EV2]); EV, EN, EA = EV2, s.EN[idx], s.eao[idx]; bpy.data.objects.remove(ob, do_unlink=True)
@@ -482,12 +509,12 @@ class Head:
         ws = lambda x: struct.pack('<i', len(x)) + x.encode(); buf = b'LKF1' + struct.pack('<6f', *s.tone, *s.spec['hair']) + struct.pack('<i', len(s.names)) + b''.join(ws(b) for b in s.names) + struct.pack('<i', len(s.covers)) + b''.join(ws(b) for b in s.covers) + struct.pack('<i', 2); told = []
         for level in (0, 1):
             G, N, TG, uv, col, W, T, M = s.skin(1. if level == 0 else .26); i, w = s.pack(W); a = np.zeros(len(G), dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('t', 'i1', 4), ('uv', '<f4', 2), ('c', 'u1', 4), ('i', 'u1', 4), ('w', 'u1', 4)]); a['p'] = G; a['n'][:, :3] = np.round(N * 127); a['t'] = np.round(TG * 127); a['uv'] = uv; a['c'] = np.round(np.clip(col, 0, 1) * 255); a['i'] = i; a['w'] = w
-            use = [(k, x) for k, x in enumerate(s.strands) if level == 0 or (k % 5 == 0 and x[5].max() > .0012)]; pts = []; heads = []; o = 0
+            body = np.cumsum([k == 0 for k in s.kind]); use = [(k, x) for k, x in enumerate(s.strands) if level == 0 or (s.kind[k] == 0 and body[k] % 2 == 0)]; pts = []; heads = []; o = 0
             for k, (p, n, x, num, lay, wd) in use:
-                if level: j = np.unique(np.round(np.linspace(0, len(p) - 1, max(3, len(p) // 2))).astype(int)); p, n, x, lay, wd = p[j], n[j], x[j], lay[j], wd[j] * 2.5
+                if level: j = np.unique(np.round(np.linspace(0, len(p) - 1, max(3, len(p) // 2))).astype(int)); p, n, x, lay, wd = p[j], n[j], x[j], lay[j], wd[j] * 1.9
                 heads.append((o, len(p), s.sbits[k])); o += len(p); pts.append((p, n, x, np.full(len(p), num), lay, wd))
             h = np.zeros(len(heads), dtype=[('s', '<i4'), ('m', '<u2'), ('b', '<u2')]); h['s'], h['m'], h['b'] = zip(*heads) if heads else ((), (), ()); q = [np.concatenate([x[j] for x in pts]) for j in range(6)]; Wh = s.weights(q[0], step(s.chin - .02, s.chin + .03, q[0][:, 2])); i, w = s.pack(Wh)
-            r = np.zeros(len(q[0]), dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('c', 'u1', 4), ('i', 'u1', 4), ('w', 'u1', 4)]); r['p'] = s.flip(q[0]); r['n'][:, :3] = np.round(s.flip(q[1]) * 127); tilt = np.repeat(np.array([np.random.default_rng(k).uniform(-1, 1) for k, _ in use]), [len(x[0]) for x in pts]); r['n'][:, 3] = np.round(tilt * 127); r['c'] = np.round(np.clip(np.stack([q[2], q[3], q[4], q[5] / .0128], 1), 0, 1) * 255); r['i'] = i; r['w'] = w
+            r = np.zeros(len(q[0]), dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('c', 'u1', 4), ('i', 'u1', 4), ('w', 'u1', 4)]); r['p'] = s.flip(q[0]); r['n'][:, :3] = np.round(s.flip(q[1]) * 127); tilt = np.repeat(np.array([np.random.default_rng(k).uniform(-1, 1) * (.35 if x[5].max() > .008 else 1.) for k, x in use]), [len(x[0]) for x in pts]); r['n'][:, 3] = np.round(tilt * 127); r['c'] = np.round(np.clip(np.stack([q[2], q[3], q[4], q[5] / WIDE], 1), 0, 1) * 255); r['i'] = i; r['w'] = w
             buf += struct.pack('<iiii', len(a), len(T), len(h), len(r)) + a.tobytes() + T[:, ::-1].astype('<i4').tobytes() + M.astype('<u2').tobytes() + h.tobytes() + r.tobytes(); told.append('%d+%d tri' % (len(T), 2 * (len(r) - len(h))))
         name = 'face_%s_%s' % (s.key, s.name); open(os.path.join(folder, name + '.bytes'), 'wb').write(buf); im = bpy.data.images.new(name, SIZE, SIZE); im.pixels.foreach_set(np.concatenate([s.pic, np.ones((SIZE, SIZE, 1))], 2).astype('f4').ravel()); im.filepath_raw = os.path.join(pictures, name + '.jpg'); im.file_format = 'JPEG'
         bpy.context.scene.render.image_settings.quality = 93; im.save(quality=93); print('SAVED %s %d kb, %s, tone %s, hidden by outfits %s' % (name, len(buf) // 1024, ' / '.join(told), np.round(s.tone, 3), {n: int((s.bits >> j & 1).sum()) for j, n in enumerate(s.covers)})); s.picture = im

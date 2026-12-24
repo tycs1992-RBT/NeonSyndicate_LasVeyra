@@ -94,6 +94,8 @@ namespace NeonSyndicate
         public static bool CompanionDoubleTapCallH8S;
         /// <summary>Realistic people: the crowd bodies (LiveCrowd) for civilians, clerks, police and enemies near the camera. Off keeps every NPC procedural.</summary>
         public static bool RealisticPeople = true;
+        /// <summary>Drifting crystal, ribbons of light and rain curtains in the sky.</summary>
+        public static bool SkySights = true;
 
         private const string Prefix = "NSLV_";
 
@@ -148,6 +150,7 @@ namespace NeonSyndicate
             CompanionBarksH8S = PlayerPrefs.GetInt(Prefix + "companion_barks_h8s", 1) == 1;
             CompanionDoubleTapCallH8S = PlayerPrefs.GetInt(Prefix + "companion_doubletap_h8s", 0) == 1;
             RealisticPeople = PlayerPrefs.GetInt(Prefix + "realistic_people", 1) == 1;
+            SkySights = PlayerPrefs.GetInt(Prefix + "sky_sights", 1) == 1;
             LoadSeeing();
             Clamp();
         }
@@ -200,6 +203,7 @@ namespace NeonSyndicate
             PlayerPrefs.SetInt(Prefix + "companion_barks_h8s", CompanionBarksH8S ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "companion_doubletap_h8s", CompanionDoubleTapCallH8S ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "realistic_people", RealisticPeople ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "sky_sights", SkySights ? 1 : 0);
             SaveSeeing();
             PlayerPrefs.Save();
         }

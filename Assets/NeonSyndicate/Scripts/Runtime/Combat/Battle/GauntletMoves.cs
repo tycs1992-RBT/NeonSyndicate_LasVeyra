@@ -417,6 +417,12 @@ namespace NeonSyndicate
 
         private static readonly MeleeMove[][] LongChains = new MeleeMove[GauntletRules.Forms][];
 
+        /// <summary>How near he steps to an enemy with this form, measured from the skin: the fist has to arrive, not stop in the air.</summary>
+        private static readonly float[] Near = { 1.22f, 0.95f, 0.72f, 0.75f, 0.8f, 1.22f, 1.22f, 0.85f, 1.2f, 1.22f, 1.22f, 1.05f };
+
+        /// <summary>The distance a close move of this form wants to its target.</summary>
+        public static float NearOf(ArmKind form, float range) { return Mathf.Min(range * 0.72f, Near[Mathf.Clamp((int)form, 0, Near.Length - 1)]); }
+
         /// <summary>The damage every move of this form is a multiple of.</summary>
         public static float BaseDamage(ArmKind form) { return Sets[Mathf.Clamp((int)form, 0, Sets.Length - 1)].Base; }
 

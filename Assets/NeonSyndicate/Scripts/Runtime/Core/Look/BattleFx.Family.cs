@@ -7,8 +7,8 @@ namespace NeonSyndicate
     /// weapon draws while it cuts, what a blow looks like where it lands, and what a move leaves on the ground.
     /// Ember: a wide torn ribbon, wedges and orange sparks that rise, cracks that cool. Storm: a jagged line that is new
     /// every frame, a fork star whose arcs jump to the floor, a branch burn. Void: a black ribbon with a violet edge, a
-    /// pull inward and a dull thump, stones that float. Glass: hard panes that hang and break, a crack star and white
-    /// splinters, a frost patch. Looks only. Everything is pooled, nothing is allocated in a fight, and all of it is
+    /// pull inward and a dull thump, stones that float. Glass: thin sheets of ice that hang and break, a crack star and
+    /// aqua splinters, a frost patch. Looks only. Everything is pooled, nothing is allocated in a fight, and all of it is
     /// drawn in two draw calls (see BattleFx.FamilyParts.cs). No light is added with reduced effects.
     /// </summary>
     public static partial class BattleFx
@@ -256,7 +256,8 @@ namespace NeonSyndicate
                         _fp[i].Kind = KShard; _fp[i].F = f; _fp[i].P = at + FDir() * 0.06f; _fp[i].V = normal * FRnd(0.6f, 2.2f) + FDir() * 1.3f + Vector3.up * 0.8f;
                         _fp[i].Su = FRnd(0.04f, 0.10f); _fp[i].Sw = FRnd(0.008f, 0.016f); _fp[i].U = u * _fp[i].Su; _fp[i].W = Vector3.Cross(u, FDir()).normalized * _fp[i].Sw;
                         _fp[i].Om = FDir() * FRnd(6f, 14f); _fp[i].Grav = 9.8f; _fp[i].Drag = 0.3f; _fp[i].Floor = g.y < at.y ? g.y + 0.012f : float.NegativeInfinity; _fp[i].Life = FRnd(0.7f, 1f);
-                        _fp[i].C0 = Tone(Color.white, 1f); _fp[i].C1 = Tone(new Color(0.7f, 0.9f, 1f), 0.8f);
+                        // Splinters of ice: a cut edge that cools to the aqua body. Never white.
+                        _fp[i].C0 = BattleFxFamilyRules.IceTone(1f, 1f); _fp[i].C1 = BattleFxFamilyRules.IceTone(0.5f, 0.75f);
                     }
                     break;
                 }
@@ -355,7 +356,7 @@ namespace NeonSyndicate
                         if (w.sqrMagnitude < 1e-4f) w = x;
                         _fp[i].Kind = KStand; _fp[i].F = f; _fp[i].Home = ground + (x * e.x + z * e.y) * 0.8f + Vector3.up * 0.03f;
                         _fp[i].U = up * (FRnd(0.10f, 0.24f) * Mathf.Clamp(size, 0.6f, 1.5f)); _fp[i].W = w.normalized * 0.012f; _fp[i].H = FRnd(0.1f, 1.2f); _fp[i].Life = BattleFxFamilyRules.TraceSeconds(f);
-                        _fp[i].C0 = Tone(Color.white, 0.9f); _fp[i].C1 = Tone(new Color(0.7f, 0.9f, 1f), 0.7f);
+                        _fp[i].C0 = BattleFxFamilyRules.IceTone(1f, 0.9f); _fp[i].C1 = BattleFxFamilyRules.IceTone(0.6f, 0.7f);
                     }
                     break;
             }
@@ -503,13 +504,13 @@ namespace NeonSyndicate
                             {
                                 float k0 = Mathf.Pow(1f - f0, 1.3f) * end * strong, k1 = Mathf.Pow(1f - f1, 1.3f) * end * strong;
                                 Vector3 l0 = Vector3.up * (f0 * f0 * 0.10f), l1 = Vector3.up * (f1 * f1 * 0.10f);
-                                Vector3 i0 = Vector3.Lerp(m0, t0, 0.12f + 0.88f * BattleFxFamilyRules.Tear(f0, id + 1)) + l0, i1 = Vector3.Lerp(m1, t1, 0.12f + 0.88f * BattleFxFamilyRules.Tear(f1, id)) + l1;
+                                Vector3 i0 = Vector3.Lerp(m0, t0, 0.55f + 0.45f * BattleFxFamilyRules.Tear(f0, id + 1)) + l0, i1 = Vector3.Lerp(m1, t1, 0.55f + 0.45f * BattleFxFamilyRules.Tear(f1, id)) + l1;
                                 // Kept under the point where red and orange would burn out to yellow or white.
-                                Color deep = BattleFxFamilyRules.Deep(w.F), body = new Color(0.95f, 0.19f, 0.025f), hot = new Color(1f, 0.40f, 0.07f);
+                                Color deep = BattleFxFamilyRules.Deep(w.F), body = new Color(0.62f, 0.085f, 0.01f), hot = new Color(0.92f, 0.34f, 0.06f);
                                 Vector3 e0 = Vector3.Lerp(t0, m0, 0.07f) + l0, e1 = Vector3.Lerp(t1, m1, 0.07f) + l1;
                                 if (Vector3.Dot(i0 - e0, m0 - t0) < 0f) i0 = e0;
                                 if (Vector3.Dot(i1 - e1, m1 - t1) < 0f) i1 = e1;
-                                FQuad(false, i0, e0, e1, i1, Tone(deep, 0.42f * k0), Tone(body, 0.80f * k0), Tone(body, 0.80f * k1), Tone(deep, 0.42f * k1));
+                                FQuad(false, i0, e0, e1, i1, Tone(deep, 0f), Tone(body, 0.72f * k0), Tone(body, 0.72f * k1), Tone(deep, 0f));
                                 // The cutting edge itself: a thin hot band on the tip.
                                 FQuad(false, e0, t0 + l0, t1 + l1, e1, Tone(hot, 0.85f * k0), Tone(hot, 0.95f * k0), Tone(hot, 0.95f * k1), Tone(hot, 0.85f * k1));
                                 break;
@@ -526,11 +527,11 @@ namespace NeonSyndicate
                             default:
                             {
                                 float k0 = Mathf.Pow(1f - f0, 0.8f) * end, k1 = Mathf.Pow(1f - f1, 0.8f) * end, rim = Mathf.Clamp01((w.Age - 0.04f) / 0.05f) * _voidShare * strong;
-                                Vector3 l0 = Vector3.up * (f0 * 0.04f), l1 = Vector3.up * (f1 * 0.04f), i0 = Vector3.Lerp(m0, t0, 0.08f) + l0, i1 = Vector3.Lerp(m1, t1, 0.08f) + l1;
+                                Vector3 l0 = Vector3.up * (f0 * 0.04f), l1 = Vector3.up * (f1 * 0.04f), i0 = Vector3.Lerp(m0, t0, 0.5f) + l0, i1 = Vector3.Lerp(m1, t1, 0.5f) + l1;
                                 Color black = new Color(0.015f, 0.008f, 0.03f), violet = BattleFxFamilyRules.Core(w.F);
-                                FQuad(true, i0, t0 + l0, t1 + l1, i1, Tone(black, 0.55f * k0), Tone(black, 0.92f * k0), Tone(black, 0.92f * k1), Tone(black, 0.55f * k1));
-                                Vector3 o0 = t0 + (t0 - m0).normalized * 0.03f + l0, o1 = t1 + (t1 - m1).normalized * 0.03f + l1;
-                                FQuad(false, t0 + l0, o0, o1, t1 + l1, Tone(violet, 0.95f * k0 * rim), Tone(violet, 0.45f * k0 * rim), Tone(violet, 0.45f * k1 * rim), Tone(violet, 0.95f * k1 * rim));
+                                FQuad(true, i0, t0 + l0, t1 + l1, i1, Tone(black, 0f), Tone(black, k0), Tone(black, k1), Tone(black, 0f));
+                                Vector3 o0 = t0 + (t0 - m0).normalized * 0.075f + l0, o1 = t1 + (t1 - m1).normalized * 0.075f + l1;
+                                FQuad(false, t0 + l0, o0, o1, t1 + l1, Tone(violet, k0 * rim), Tone(violet, 0.6f * k0 * rim), Tone(violet, 0.6f * k1 * rim), Tone(violet, k1 * rim));
                                 break;
                             }
                         }
@@ -627,29 +628,66 @@ namespace NeonSyndicate
                     _fp[n].Kind = KShard; _fp[n].F = WarFamily.Glass; _fp[n].P = Vector3.Lerp(c, corner, 0.45f); _fp[n].Su = Mathf.Max(0.02f, u.magnitude); _fp[n].Sw = _fp[n].Su * 0.42f;
                     _fp[n].U = u.normalized * _fp[n].Su; _fp[n].W = (w.sqrMagnitude < 1e-8f ? _camRight : w.normalized) * _fp[n].Sw;
                     _fp[n].V = (corner - c) * FRnd(0.6f, 1.6f) + FDir() * 0.25f; _fp[n].Om = FDir() * FRnd(3f, 9f); _fp[n].Grav = 6f; _fp[n].Drag = 0.5f; _fp[n].Life = FRnd(0.3f, 0.45f);
-                    _fp[n].C0 = Tone(BattleFxFamilyRules.Rainbow(p.Id + k), 0.42f); _fp[n].C1 = Tone(new Color(0.7f, 0.9f, 1f), 0.3f);
+                    _fp[n].C0 = Tone(k == 0 ? BattleFxFamilyRules.IcePrism(p.Id) : BattleFxFamilyRules.IceEdge, 0.5f); _fp[n].C1 = BattleFxFamilyRules.IceTone(0.5f, 0.25f);
                 }
             }
         }
 
-        /// <summary>One hard pane between two places of the weapon: a faint clear face, bright edges, one glint that runs along the cutting edge.</summary>
+        /// <summary>
+        /// One thin sheet of ice between two places of the weapon. A sheet you see through: an aqua body that covers at most
+        /// a third of what is behind it and thins out fast, a darker teal towards the hand, one bright cut edge with a dark
+        /// line beside it (so it reads against a day sky), a small split of cold colours outside that edge, and a few facet
+        /// lines inside. Seen edge on, the lines inside are left out, so the sheets never pile up into a bar.
+        /// </summary>
         private static void DrawPane(Vector3 m0, Vector3 t0, Vector3 m1, Vector3 t1, float age, int id)
         {
             Vector3 c = (m0 + t0 + m1 + t1) * 0.25f;
             // Each pane stands a little apart from the next, so the row reads as panes and not as one ribbon.
             m0 = Vector3.Lerp(m0, c, 0.07f); t0 = Vector3.Lerp(t0, c, 0.07f); m1 = Vector3.Lerp(m1, c, 0.07f); t1 = Vector3.Lerp(t1, c, 0.07f);
-            float hang = 1f - 0.3f * Mathf.Clamp01(age / BattleFxFamilyRules.PaneHang);
-            Color face = new Color(0.55f, 0.80f, 1f), edge = BattleFxFamilyRules.Rainbow(id);
-            FQuad(false, m0, t0, t1, m1, Tone(face, 0.12f * hang), Tone(face, 0.30f * hang), Tone(face, 0.22f * hang), Tone(face, 0.08f * hang));
-            FLine(false, t0, t1, 0.014f, 0.014f, Tone(edge, hang), Tone(edge, hang));
-            FLine(false, m1, t1, 0.010f, 0.010f, Tone(Color.white, 0.45f * hang), Tone(Color.white, 0.8f * hang));
-            FLine(false, m0, t0, 0.007f, 0.007f, Tone(face, 0.25f * hang), Tone(face, 0.4f * hang));
-            FLine(false, m0, m1, 0.006f, 0.006f, Tone(face, 0.25f * hang), Tone(face, 0.25f * hang));
+            bool calm = FCalm;
+            float cover = BattleFxFamilyRules.PaneCover(age), keep = BattleFxFamilyRules.PaneEdge(age);
+            Vector3 flat = Vector3.Cross(t1 - m0, t0 - m1), eye = _camPos - c;
+            float fm = flat.magnitude, em = eye.magnitude;
+            float inside = fm > 1e-7f && em > 1e-5f ? BattleFxFamilyRules.PaneInside(Vector3.Dot(flat, eye) / (fm * em)) : 0f;
+            // The colour goes through the family light, which is twice as bright as a white wall: the body is written at
+            // half, so it stains what is behind it aqua instead of lighting it up.
+            Color body = BattleFxFamilyRules.IceTone(0.5f, 1f), thin = BattleFxFamilyRules.IceTone(0.62f, 1f), deep = BattleFxFamilyRules.IceDeep, edge = BattleFxFamilyRules.IceEdge;
+            body = new Color(body.r * 0.5f, body.g * 0.5f, body.b * 0.5f); thin = new Color(thin.r * 0.6f, thin.g * 0.6f, thin.b * 0.6f);
+            // The teal under it: deepest at the hand, nothing at the cut edge.
+            FQuad(true, m0, t0, t1, m1, Tone(deep, 0.80f * cover * inside), Tone(deep, 0f), Tone(deep, 0f), Tone(deep, 0.80f * cover * inside));
+            FQuad(false, m0, t0, t1, m1, Tone(body, 0.55f * cover * inside), Tone(thin, cover * inside), Tone(thin, cover * inside), Tone(body, 0.55f * cover * inside));
+            // The cut edge, a dark line inside it and the split of colour outside it.
+            Vector3 out0 = t0 - m0, out1 = t1 - m1;
+            float l0 = out0.magnitude, l1 = out1.magnitude;
+            out0 = l0 > 1e-5f ? out0 / l0 : Vector3.zero; out1 = l1 > 1e-5f ? out1 / l1 : Vector3.zero;
+            FLine(true, t0 - out0 * 0.014f, t1 - out1 * 0.014f, 0.014f, 0.014f, Tone(deep, 0.60f * keep), Tone(deep, 0.60f * keep));
+            FLine(false, t0, t1, 0.011f, 0.011f, Tone(edge, keep), Tone(edge, keep));
+            if (!calm)
+            {
+                Color p0 = BattleFxFamilyRules.IcePrism(id), p1 = BattleFxFamilyRules.IcePrism(id + 1);
+                FLine(false, t0 + out0 * 0.010f, t1 + out1 * 0.010f, 0.006f, 0.006f, Tone(p0, 0.70f * keep), Tone(p0, 0.70f * keep));
+                FLine(false, t0 + out0 * 0.018f, t1 + out1 * 0.018f, 0.005f, 0.005f, Tone(p1, 0.45f * keep), Tone(p1, 0.45f * keep));
+            }
+            if (inside > 0.02f)
+            {
+                float k = keep * inside;
+                FLine(false, m1, t1, 0.006f, 0.008f, Tone(edge, 0.30f * k), Tone(edge, 0.70f * k));
+                FLine(false, m0, t0, 0.004f, 0.005f, Tone(thin, 0.25f * k), Tone(edge, 0.40f * k));
+                if (!calm)
+                {
+                    // Facet lines: a kite from the hand side to the middle of the cut edge, and one line across.
+                    Vector3 top = (t0 + t1) * 0.5f, a = Vector3.Lerp(m0, t0, 0.55f), b = Vector3.Lerp(m1, t1, 0.55f);
+                    FLine(false, m0, top, 0.003f, 0.004f, Tone(edge, 0.12f * k), Tone(edge, 0.42f * k));
+                    FLine(false, top, m1, 0.004f, 0.003f, Tone(edge, 0.42f * k), Tone(edge, 0.12f * k));
+                    FLine(false, a, b, 0.003f, 0.003f, Tone(edge, 0.26f * k), Tone(edge, 0.26f * k));
+                }
+            }
+            // One glint that runs along the cut edge while the pane is new.
             float run = age / 0.1f;
             if (run >= 0f && run < 1f)
             {
                 Vector3 g0 = Vector3.Lerp(t0, t1, Mathf.Clamp01(run - 0.12f)), g1 = Vector3.Lerp(t0, t1, Mathf.Clamp01(run + 0.12f));
-                FLine(false, g0, g1, 0.026f, 0.026f, Tone(Color.white, 1f), Tone(Color.white, 1f));
+                FLine(false, g0, g1, 0.020f, 0.020f, Tone(edge, 1f), Tone(edge, 1f));
             }
         }
 

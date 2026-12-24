@@ -26,7 +26,7 @@ namespace NeonSyndicate
             public readonly Dictionary<int, Mesh[]> Built = new Dictionary<int, Mesh[]>();
         }
 
-        private const float HairWide = 0.0128f, OneHair = 0.0009f, OldHead = 0.55f;
+        private const float HairWide = 0.022f, OneHair = 0.0009f, OldHead = 0.55f;
         private static readonly string[] Men = { "smith", "scholar", "miner", "kofi", "jin" }, Women = { "seller", "docker", "noble", "amara", "mei" };
         private static readonly string[] Heavy = { "bruno", "osei" }, Elder = { "ada", "noriko" };
         private static readonly float[] Tones = { 1f, 0.90f, 1.07f }, Shades = { 1f, 0.72f, 1.35f };
@@ -36,15 +36,59 @@ namespace NeonSyndicate
         private static readonly Dictionary<string, Color> Under = new Dictionary<string, Color>(StringComparer.Ordinal);
         private static Shader _skin, _hair;
         private static bool _tried;
+        private static readonly List<NpcController> Lined = new List<NpcController>();
 
         /// <summary>Forgets every loaded head (called from LookMats.ResetStatics).</summary>
         public static void ResetStatics()
         {
+            Lined.Clear();
             Faces.Clear();
             Materials.Clear();
             Under.Clear();
             _skin = _hair = null;
             _tried = false;
+        }
+
+        /// <summary>
+        /// Debug: the six nearest grown townspeople with a new head stand still in a row a good metre in front of the camera and look at
+        /// it; each is given a head by its place in the row, so the faces are mixed. A second call lets them walk on.
+        /// </summary>
+        public static string Row()
+        {
+            if (Lined.Count > 0)
+            {
+                for (int i = 0; i < Lined.Count; i++) if (Lined[i] != null) Lined[i].enabled = true;
+                Lined.Clear();
+                return "The row of townspeople walks on.";
+            }
+            if (Game.Player == null) return "No player yet.";
+            Transform who = Game.Player.transform;
+            Vector3 ahead = Game.Cam != null ? Game.Cam.FlatForward : MathUtil.Flat(who.forward);
+            ahead = ahead.sqrMagnitude < 0.01f ? Vector3.forward : ahead.normalized;
+            Vector3 right = new Vector3(ahead.z, 0f, -ahead.x);
+            Vector3 from = Game.Cam != null ? Game.Cam.transform.position : who.position;
+            List<NpcController> near = new List<NpcController>();
+            foreach (NpcController n in NpcController.All)
+            {
+                if (n == null || n.Rig == null || !n.isActiveAndEnabled || n.Rig.Look.Age == AgeClass.Child) continue;
+                LookWardrobeBody worn = n.GetComponentInChildren<LookWardrobeBody>(true);
+                if (worn != null && worn.Face != null && worn.Body != "malik") near.Add(n);
+            }
+            near.Sort((a, b) => (a.transform.position - who.position).sqrMagnitude.CompareTo((b.transform.position - who.position).sqrMagnitude));
+            int count = Mathf.Min(6, near.Count);
+            for (int i = 0; i < count; i++)
+            {
+                NpcController n = near[i];
+                Vector3 at = PedManager.Ground(new Vector3(from.x, who.position.y, from.z) + ahead * 1.6f + right * ((i - (count - 1) * 0.5f) * 0.62f));
+                n.CreatureTeleport(at, MathUtil.YawOf(-ahead) + (i % 3 - 1) * 14f);
+                if (n.Anim != null) n.Anim.Velocity = Vector3.zero;
+                LookWardrobeBody worn = n.GetComponentInChildren<LookWardrobeBody>(true);
+                Put(worn, i * 7 + 1);
+                n.enabled = false;
+                Lined.Add(n);
+            }
+            return count == 0 ? "No townsperson with a new head is out right now (is the look on?). Walk into the town and call LookFaces.Row() again."
+                : count + " townspeople stand in a row in front of the camera" + (LookMats.On ? "." : " (the look is off).") + " Call it again to let them go.";
         }
 
         private static string[] List(string body)

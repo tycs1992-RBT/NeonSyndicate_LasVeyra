@@ -237,5 +237,56 @@ namespace NeonSyndicate.Tests
                 Assert.Greater(tall, wide, f + ": longer along the move");
             }
         }
+
+        [Test]
+        public void IceOfGlassIsAquaAndNeverWhite()
+        {
+            for (int i = 0; i <= 20; i++)
+            {
+                Color k = BattleFxFamilyRules.IceTone(i / 20f, 1f);
+                float max = Mathf.Max(k.r, Mathf.Max(k.g, k.b));
+                Assert.Less(k.r, max * 0.5f, "share " + i + ": red under half of the brightest channel, so it never reads white or milk");
+                Assert.That(BattleFxFamilyRules.Hue(k), Is.InRange(170f, 205f), "share " + i + " is aqua to teal");
+            }
+            Assert.Less(BattleFxFamilyRules.IceTone(0f, 1f).g, BattleFxFamilyRules.IceTone(0.5f, 1f).g, "the deep body is darker than the body");
+            Assert.Less(BattleFxFamilyRules.IceTone(0.5f, 1f).g, BattleFxFamilyRules.IceTone(1f, 1f).g, "the cut edge is the brightest");
+            Assert.AreEqual(0.3f, BattleFxFamilyRules.IceTone(0.5f, 0.3f).a, 1e-5f);
+        }
+
+        [Test]
+        public void PrismOfAPaneIsColdAndSaturated()
+        {
+            bool differs = false;
+            for (int pane = 0; pane < 40; pane++)
+            {
+                Color k = BattleFxFamilyRules.IcePrism(pane);
+                float max = Mathf.Max(k.r, Mathf.Max(k.g, k.b)), min = Mathf.Min(k.r, Mathf.Min(k.g, k.b)), hue = BattleFxFamilyRules.Hue(k);
+                Assert.GreaterOrEqual(max - min, 0.55f, "pane " + pane + " is not pale");
+                Assert.That(hue, Is.InRange(140f, 290f), "pane " + pane + " stays between sea green and violet (hue " + hue + ")");
+                if (pane > 0 && k != BattleFxFamilyRules.IcePrism(pane - 1)) differs = true;
+            }
+            Assert.IsTrue(differs, "the colour walks from pane to pane");
+        }
+
+        [Test]
+        public void APaneIsASheetYouSeeThroughAndNeverABoard()
+        {
+            float last = 1f;
+            for (int i = 0; i <= 40; i++)
+            {
+                float age = i * BattleFxFamilyRules.PaneHang / 40f, cover = BattleFxFamilyRules.PaneCover(age);
+                Assert.LessOrEqual(cover, 0.35f, "never more than a third covered");
+                Assert.LessOrEqual(cover, last + 1e-5f, "it only thins out");
+                if (age <= 0.1f) Assert.GreaterOrEqual(cover, 0.15f, "a sheet for its first tenth of a second");
+                last = cover;
+            }
+            Assert.LessOrEqual(BattleFxFamilyRules.PaneCover(BattleFxFamilyRules.PaneHang), 0.05f, "almost gone when it breaks");
+            Assert.AreEqual(1f, BattleFxFamilyRules.PaneEdge(0f), 1e-5f);
+            Assert.Less(BattleFxFamilyRules.PaneEdge(BattleFxFamilyRules.PaneHang), 0.35f);
+            Assert.AreEqual(0f, BattleFxFamilyRules.PaneInside(0.05f), 1e-5f, "edge on: no lines inside, so no bar");
+            Assert.AreEqual(0f, BattleFxFamilyRules.PaneInside(-0.05f), 1e-5f);
+            Assert.AreEqual(1f, BattleFxFamilyRules.PaneInside(0.9f), 1e-5f);
+            Assert.AreEqual(1f, BattleFxFamilyRules.PaneInside(-0.9f), 1e-5f, "both sides of a pane count");
+        }
     }
 }

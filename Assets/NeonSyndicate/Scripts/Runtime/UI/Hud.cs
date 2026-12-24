@@ -33,7 +33,10 @@ namespace NeonSyndicate
         private string _subLine;
         private float _subTime;
         /// <summary>Where the text at the bottom centre begins this frame (0 when nothing is said or asked).</summary>
-        private float _saidTop;
+        private float _saidTop, _saidWas;
+        private int _saidFrame = -9;
+        /// <summary>The top of what is said or asked at the bottom of the screen (0: nothing), for cards that must stay clear of it.</summary>
+        internal float SaidTop { get { return Time.frameCount - _saidFrame <= 1 ? _saidWas : 0f; } }
         private string _bannerTitle;
         private string _bannerSub;
         private Color _bannerColor;
@@ -740,6 +743,8 @@ namespace NeonSyndicate
                 float height04L = Mathf.Clamp((rows04L + .5f) * font04L * 1.3f, 64f, 230f);
                 sy = H - CalmHud.SaidFloor - height04L;
                 _saidTop = sy - 8f;
+                _saidWas = _saidTop;
+                _saidFrame = Time.frameCount;
                 CrystalUi.Panel(new Rect(W * .5f - width04L * .5f - 12f, sy - 8f, width04L + 24f, height04L + 16f), CrystalUi.Gold, .85f, .78f);
                 UIKit.Text(new Rect(W * .5f - width04L * .5f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
                 sy -= 48f;

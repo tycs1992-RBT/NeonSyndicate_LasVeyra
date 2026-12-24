@@ -178,6 +178,7 @@ namespace NeonSyndicate
     {
         private const int Blades = 12;
         private readonly string _family;
+        private readonly bool _ice;
         private readonly MarkFusionPart[] _blades = new MarkFusionPart[Blades];
         private Transform _first, _second, _halo, _pool;
 
@@ -185,6 +186,7 @@ namespace NeonSyndicate
         public OvertoneShape(WarFamily family)
         {
             _family = MarkFusionRules.StyleOf(family);
+            _ice = family == WarFamily.Glass;
         }
 
         /// <inheritdoc/>
@@ -192,6 +194,19 @@ namespace NeonSyndicate
         {
             Color c = LookPower.Light(_family);
             for (int i = 0; i < Blades; i++) _blades[i] = Crystal(_family, i);
+            if (_ice)
+            {
+                // Glass speaks ice: an aqua body and bright cut edges, and at most a quarter of the old white light. The
+                // rings are the cut edge, the halo and the pool the aqua body, the lamps cold and weak.
+                Color edge = BattleFxFamilyRules.IceEdge, body = BattleFxFamilyRules.IceBody;
+                _first = Piece("Ring", MarkFusionLook.Hoop, MarkFusionLook.Lit(edge, 1.5f));
+                _second = Piece("Echo ring", MarkFusionLook.Ring, MarkFusionLook.Lit(edge, 1.5f));
+                _halo = Halo(new Color(body.r, body.g, body.b, 0.22f));
+                _pool = Pool(new Color(body.r, body.g, body.b, 0.16f));
+                LampA = Lamp(body, 9f);
+                LampB = Lamp(edge, 6f);
+                return;
+            }
             _first = Piece("Ring", MarkFusionLook.Hoop, MarkFusionLook.Lit(c, 3.4f));
             _second = Piece("Echo ring", MarkFusionLook.Ring, MarkFusionLook.Lit(c, 3.4f));
             _halo = Halo(new Color(c.r, c.g, c.b, 0.7f));
@@ -235,10 +250,12 @@ namespace NeonSyndicate
             Run(_first, age / 0.40f, 4.2f);
             Run(_second, (age - 0.14f) / 0.46f, 5.4f);
             float beat = Mathf.Max(1f - Mathf.Abs(age - 0.04f) / 0.12f, 0.8f * (1f - Mathf.Abs(age - 0.19f) / 0.16f)), glow = Mathf.Clamp01(beat);
-            _halo.localScale = Vector3.one * (3.6f * glow + 0.001f);
-            _pool.localScale = Vector3.one * (6.5f * Mathf.Clamp01(age / 0.05f) * (1f - Mathf.Clamp01((age - 0.25f) / 0.4f)) + 0.001f);
-            Shine(LampA, c.At + Vector3.up * 0.2f, 9f * glow);
-            Shine(LampB, c.At + Vector3.up * 1.2f, 5f * glow);
+            // The echo of Glass is a short cold glint: a smaller halo and pool, a quarter of the lamp light.
+            float wide = _ice ? 0.6f : 1f, lamp = _ice ? 0.25f : 1f;
+            _halo.localScale = Vector3.one * (3.6f * wide * glow + 0.001f);
+            _pool.localScale = Vector3.one * (6.5f * wide * Mathf.Clamp01(age / 0.05f) * (1f - Mathf.Clamp01((age - 0.25f) / 0.4f)) + 0.001f);
+            Shine(LampA, c.At + Vector3.up * 0.2f, 9f * lamp * glow);
+            Shine(LampB, c.At + Vector3.up * 1.2f, 5f * lamp * glow);
         }
 
         private static void Run(Transform ring, float k, float wide)

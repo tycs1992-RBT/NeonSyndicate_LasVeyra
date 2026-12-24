@@ -1,5 +1,8 @@
 // Look Revamp: living skin. The painted map stays; on top come pores, light that travels a little way through the skin and
 // leaves it red past the edge of the shade, the soft bounce of ground and clothes on a shaded face, and a skin sheen.
+// Heads carry more in their vertex colours (tools/look/blender/faces.py): r open sky, g eye, b 1 on the lips and about a
+// third where skin shines (brow, nose ridge, cheek bone), a the soft shade under brow, nose, lip and chin. A head made before
+// that (a = 1) is drawn as it always was, except that the lid now shades the eye and the eye holds a glint.
 Shader "NeonSyndicate/Look Skin"
 {
     Properties
@@ -65,24 +68,31 @@ Shader "NeonSyndicate/Look Skin"
             {
                 float3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * lerp(_BaseColor.rgb, 1.0, _Tone.w) * _Tone.rgb;
                 float eye = i.c.g, shade = i.c.r;
+                float made = step(i.c.a, 0.985) * step(0.5, _Face), form = lerp(1.0, saturate(i.c.a / 0.97), made);
+                float lip = smoothstep(0.55, 0.90, i.c.b) * (1.0 - eye) * made;
+                float oil = saturate(i.c.b / 0.35) * (1.0 - smoothstep(0.38, 0.52, i.c.b)) * made;
+                // The ball of the eye itself (the brass of a pair of glasses has g 0.7).
+                float ball = smoothstep(0.85, 1.0, eye);
                 // The new heads are photographed skin: a calmer, darker read keeps them from shining out of the street in the sun.
                 float light0 = dot(base, float3(0.3, 0.6, 0.1));
                 float3 calm = lerp(light0.xxx, base, 0.88) * lerp(lerp(0.70, 0.56, saturate((light0 - 0.30) * 2.4)), 0.92, eye);
                 // The older bodies' necks and hands: less orange, so they belong to the head above them.
                 float3 plain = lerp(light0.xxx, base, 0.72) * float3(0.86, 0.88, 0.90);
                 base = lerp(plain, calm, _Tone.w);
+                // The lid lays its shade on the ball: up there the white is never white.
+                base *= lerp(1.0, lerp(0.30, 1.0, smoothstep(0.10, 0.80, shade)) * float3(1.0, 0.94, 0.90), ball);
                 float3 n = normalize(i.nw), t = normalize(i.tw.xyz + float3(1e-5, 0, 0)), b = cross(n, t) * i.tw.w;
                 float3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 float near = saturate(1.6 - length(i.ws - _WorldSpaceCameraPos) * 0.22);
                 float3 pore = UnpackNormalScale(SAMPLE_TEXTURE2D(_PoreN, sampler_PoreN, i.uv * _Pores), 0.38 * near);
-                pore.xy *= 1.0 - eye;
+                pore.xy *= (1.0 - eye) * (1.0 - 0.6 * lip);
                 nt = normalize(float3(nt.xy + pore.xy, nt.z));
                 if (_Face > 0.5)
                 {
                     // The picture carries wrinkles, lip lines and brows: its light and dark become a fine relief.
                     float3 k = float3(0.3, 0.6, 0.1);
                     float h = dot(base, k), hx = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(0.0012, 0)).rgb * _Tone.rgb, k), hy = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv + float2(0, 0.0012)).rgb * _Tone.rgb, k);
-                    nt = normalize(float3(nt.xy - clamp(float2(hx - h, hy - h) / max(h, 0.04), -0.6, 0.6) * 1.5 * near * (1.0 - eye), nt.z));
+                    nt = normalize(float3(nt.xy - clamp(float2(hx - h, hy - h) / max(h, 0.04), -0.6, 0.6) * 0.8 * near * (1.0 - eye), nt.z));
                 }
                 float3 nn = normalize(t * nt.x + b * nt.y + n * nt.z), v = GetWorldSpaceNormalizeViewDir(i.ws);
                 float wet = _LookWeather.x * (1.0 - _LookInside), ndv = saturate(dot(nn, v));
@@ -91,9 +101,12 @@ Shader "NeonSyndicate/Look Skin"
                 float lum = dot(base, float3(0.3, 0.6, 0.1));
                 s.col = saturate(base * lerp(lerp(_Lift * 1.28, 1.0, saturate(lum * 2.6)), 0.92, eye));
                 s.n = nn;
-                s.smooth = saturate(_Smoothness + 0.10 * (1.0 - ndv) + 0.24 * wet - (pore.x + pore.y) * 0.25);
+                // Lips are moist and the brow, the ridge of the nose and the cheek bones shine a little; the rest of a face is duller
+                // than the skin of a hand or an arm and takes less of the sky along its rim, so no face looks dipped in wax.
+                float face = step(0.5, _Face);
+                s.smooth = saturate(_Smoothness - 0.14 * face + 0.10 * (1.0 - ndv) * (1.0 - face) + 0.24 * wet - (pore.x + pore.y) * 0.25 + 0.15 * lip + 0.12 * oil);
                 s.smooth = lerp(s.smooth, 0.93, eye);
-                s.ao = shade;
+                s.ao = shade * lerp(0.30, 1.0, form);
                 s.height = 0.5;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float nl = dot(normalize(lerp(nn, n, 0.6)), sun.direction), wrap = saturate((nl + 0.5) / 1.5);
@@ -105,8 +118,15 @@ Shader "NeonSyndicate/Look Skin"
                 // What the paving and a light coat throw back into a shaded face.
                 float3 ground = SampleSH(float3(0, 1, 0)) * float3(0.62, 0.56, 0.48);
                 extra += s.col * ground * (0.34 + 0.30 * saturate(dot(nn, normalize(v + float3(0, -0.25, 0)))));
-                extra += (s.col * 0.8 + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 0.9;
-                s.emission = extra * lerp(1.0, 0.35, eye) * lerp(0.35, 1.0, shade) + _EmissionColor.rgb;
+                extra += (s.col * 0.8 + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * lerp(0.9, 0.45, face);
+                // The fill light of ground and sky does not reach under brow, nose, lip and chin.
+                extra *= lerp(0.40, 1.0, form);
+                // A wet eye always holds one small bright point: the sky, seen a little above and beside the line of sight.
+                float3 across = normalize(cross(float3(0, 1, 0), v) + float3(1e-4, 0, 0));
+                float aim = saturate(dot(n, normalize(v + float3(0, 0.26, 0) + across * 0.20)));
+                float3 day = sun.color * (0.25 + 0.75 * sun.shadowAttenuation) * saturate(sun.direction.y * 4.0 + 0.3) + SampleSH(float3(0, 1, 0)) * 1.5;
+                float3 glint = day * (pow(aim, 520.0) + 0.05 * pow(aim, 30.0)) * ball * smoothstep(0.25, 0.70, shade) * 0.9;
+                s.emission = extra * lerp(1.0, 0.35, eye) * lerp(0.35, 1.0, shade) + glint + _EmissionColor.rgb;
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

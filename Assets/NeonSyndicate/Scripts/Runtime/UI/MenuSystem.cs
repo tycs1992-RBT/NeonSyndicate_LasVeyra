@@ -852,6 +852,8 @@ namespace NeonSyndicate
                 tx = x;
                 Settings.DepthOfField = Toggle(new Rect(tx, y, 260f, 40f), "Depth of field", Settings.DepthOfField); tx += 270f;
                 Settings.ChromaticAberration = Toggle(new Rect(tx, y, 260f, 40f), "Chromatic aberration", Settings.ChromaticAberration); tx += 270f;
+                bool sights = Toggle(new Rect(tx, y, 260f, 40f), "Sky sights", Settings.SkySights);
+                if (sights != Settings.SkySights) { Settings.SkySights = sights; LookSkyDrift.Show(sights); }
                 y += 56f;
                 float glw = 300f, gsw = Mathf.Min(420f, r.width - glw - 140f);
                 Settings.Brightness = SettingSlider(ref y, x, glw, gsw, "Brightness", Settings.Brightness, -1f, 1f, (Settings.Brightness >= 0f ? "+" : "") + Settings.Brightness.ToString("0.0"));
