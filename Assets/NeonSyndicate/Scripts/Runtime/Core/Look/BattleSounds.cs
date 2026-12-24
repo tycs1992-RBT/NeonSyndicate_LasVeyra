@@ -7,15 +7,21 @@ namespace NeonSyndicate
     /// crackles and burns, Storm snaps and thunders, Void is a deep thump that swallows the sound around it, Glass rings
     /// clean and chimes. The clips are made a few each frame after the first call, or at the moment one is first needed.
     /// </summary>
-    public static class BattleSounds
+    public static partial class BattleSounds
     {
         /// <summary>Every clip. Each exists once for every family.</summary>
         public enum Clip
         {
-            Tell, TellBig, Bolt, Beam, Zone, WardUp, WardHit, WardBreak, Guard, Parry, Catch, Slip, ClashStart, ClashWin, ClashLose, Shatter, Count
+            Tell, TellBig, Bolt, Beam, Zone, WardUp, WardHit, WardBreak, Guard, Parry, Catch, Slip, ClashStart, ClashWin, ClashLose, Shatter, Count,
+            // Sprint F1, after Count so that every older number stays (recipes in Audio/BattleSounds.Family.cs and
+            // BattleSounds.Moments.cs). Swing, Hit, HitBig, Charge, Special and Break are the six family sounds in their first variation.
+            Swing, Hit, HitBig, Turn, Loaded, Hush, Charge, Special, Break, Drink, ParryRing, Grind, GrindBreak
         }
 
-        private const int Families = 4, Sources = 8;
+        /// <summary>How many places the clip table has for each family: every value of <see cref="Clip"/> (the place of Count stays empty).</summary>
+        private const int ClipSlots = (int)Clip.GrindBreak + 1;
+
+        private const int Families = 4, Sources = 14;
 
         private static AudioClip[] _clips;
         private static AudioSource[] _pool;
@@ -28,6 +34,7 @@ namespace NeonSyndicate
             _pool = null;
             _next = 0;
             _warm = -1;
+            ResetFamily();
         }
 
         /// <summary>Starts making every clip, two each frame, so that no fight has to wait for one.</summary>
@@ -40,10 +47,12 @@ namespace NeonSyndicate
         /// <summary>Called once a frame by the battle effects: makes the next clips while warming up.</summary>
         internal static void Step()
         {
-            if (_warm < 0 || _clips == null) return;
+            if (_clips == null) return;
+            StepFamily();
+            if (_warm < 0) return;
             for (int made = 0; made < 2 && _warm < _clips.Length; _warm++)
             {
-                if (_clips[_warm] != null) continue;
+                if (_clips[_warm] != null || _warm / Families == (int)Clip.Count) continue;
                 Get((Clip)(_warm / Families), (WarFamily)(_warm % Families));
                 made++;
             }
@@ -55,7 +64,7 @@ namespace NeonSyndicate
             if (_pool != null && _pool[0] != null) return true;
             Transform parent = BattleFx.Root;
             if (parent == null) return false;
-            _clips = new AudioClip[(int)Clip.Count * Families];
+            _clips = new AudioClip[ClipSlots * Families];
             AudioSource[] pool = new AudioSource[Sources];
             for (int i = 0; i < pool.Length; i++)
             {
@@ -79,6 +88,12 @@ namespace NeonSyndicate
             int i = (int)c * Families + ((int)f & 3);
             if (_clips[i] == null)
             {
+                FamilySound what;
+                if (IsFamilyClip(c, out what))
+                {
+                    _clips[i] = FamilyClip(what, f, 0);
+                    return _clips[i];
+                }
                 float[] data = Make(c, f);
                 _clips[i] = AudioClip.Create("Battle " + c + " " + f, data.Length, 1, AudioSynth.Rate, false);
                 _clips[i].SetData(data, 0);
@@ -89,8 +104,14 @@ namespace NeonSyndicate
         /// <summary>Plays a clip in the voice of a family at a point in the world.</summary>
         public static void Play(Clip c, WarFamily f, Vector3 at, float volume, float pitch)
         {
-            if (c == Clip.Count || !Ready()) return;
+            if (c == Clip.Count || (int)c < 0 || (int)c >= ClipSlots || !Ready()) return;
             if (_warm < 0 && _clips[0] == null) _warm = 0;
+            Emit(Get(c, f), at, volume, pitch);
+        }
+
+        /// <summary>Gives a clip to a free voice of the pool, or to the oldest one when all are busy.</summary>
+        private static void Emit(AudioClip clip, Vector3 at, float volume, float pitch)
+        {
             AudioSource s = null;
             for (int i = 0; i < _pool.Length && s == null; i++)
             {
@@ -101,7 +122,7 @@ namespace NeonSyndicate
             _next = (_next + 1) % _pool.Length;
             if (s == null) return;
             s.transform.position = at;
-            s.clip = Get(c, f);
+            s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
             s.Play();
@@ -112,6 +133,7 @@ namespace NeonSyndicate
         /// <summary>The recipe of a clip in the voice of a family.</summary>
         public static float[] Make(Clip c, WarFamily f)
         {
+            if (c > Clip.Count) return MakeMore(c, f);
             float[] b;
             switch (c)
             {

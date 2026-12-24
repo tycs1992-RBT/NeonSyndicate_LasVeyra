@@ -429,7 +429,13 @@ namespace NeonSyndicate
                 {
                     bool blade = weapon == WeaponId.Switchblade || weapon == WeaponId.VoltKatana;
                     if (blade) Game.Fx.Blood(info.Point, fwd, 6);
-                    else Game.Fx.Sparks(info.Point, -fwd, 3);
+                    // Crystal on a body shows the burst of its family (his own comes from MeleeImpact), not the sparks of steel.
+                    else if (na != null && na.FightsWithCrystal)
+                    {
+                        BattleFx.Hit(na.CrewFamily, info.Point, -fwd, 0.5f);
+                        BattleSounds.FamilyPlay(move.Kind == MoveKind.Light ? FamilySound.Light : FamilySound.Heavy, na.CrewFamily, info.Point, 0.7f);
+                    }
+                    else if (player04N == null || !player04N.Combat.GauntletMove) Game.Fx.Sparks(info.Point, -fwd, 3);
                 }
                 if (attacker.IsPlayer)
                 {

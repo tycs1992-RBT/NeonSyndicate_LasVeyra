@@ -21,7 +21,7 @@ namespace NeonSyndicate
             }
             string family = ArmRules.Family(Gauntlets.Main);
             ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 0.9f, 1.25f);
-            FamilySound(GauntletRules.Family(Gauntlets.Main), p.ChestPosition, false, 0.6f);
+            BattleSounds.FamilyPlay(FamilySound.Light, GauntletRules.Family(Gauntlets.Main), p.ChestPosition, 0.7f);
             Vector3 feet = p.transform.position;
             int n = Calm ? 4 : 7;
             for (int i = 0; i < n; i++)
@@ -30,18 +30,6 @@ namespace NeonSyndicate
                 LookArmFx.Rise(PedManager.Ground(feet + way * Random.Range(1.0f, 1.5f) + Vector3.up * 0.6f), way * 0.6f, family, Random.Range(0.35f, 0.6f), 0.4f);
             }
             if (Game.Fx != null && !Calm) Game.Fx.Flash(p.ChestPosition, LookPower.Light(family), 3f, 7f, 0.10f);
-        }
-
-        /// <summary>The sound of a family for a light or a big hit.</summary>
-        private static void FamilySound(WarFamily f, Vector3 at, bool big, float volume)
-        {
-            switch (f)
-            {
-                case WarFamily.Ember: ArmSounds.Play(big ? ArmSounds.Clip.SlashHeavy : ArmSounds.Clip.Slash, at, volume, big ? 0.95f : Random.Range(1f, 1.12f)); break;
-                case WarFamily.Storm: ArmSounds.Play(big ? ArmSounds.Clip.BigBolt : ArmSounds.Clip.Bolt, at, volume * (big ? 0.7f : 0.45f), big ? 1.25f : Random.Range(1.25f, 1.45f)); break;
-                case WarFamily.Void: ArmSounds.Play(big ? ArmSounds.Clip.Punch : ArmSounds.Clip.Lunge, at, volume * (big ? 0.8f : 0.6f), big ? 0.9f : Random.Range(1.1f, 1.25f)); break;
-                default: ArmSounds.Play(big ? ArmSounds.Clip.Reflect : ArmSounds.Clip.Throw, at, volume * 0.8f, big ? 0.95f : Random.Range(1.15f, 1.3f)); break;
-            }
         }
 
         /// <summary>
@@ -54,8 +42,8 @@ namespace NeonSyndicate
             string family = ArmRules.Family(form);
             bool plunge = m.Kind == MoveKind.Air && m.Area, big = plunge || ender || hit == GauntletHit.Heavy || hit == GauntletHit.Charged || hit == GauntletHit.Launcher || hit == GauntletHit.Riposte;
             Vector3 ahead = Quaternion.Euler(0f, p.Combat.Facing, 0f) * Vector3.forward, chest = p.ChestPosition;
-            if ((int)form < 4) FamilySound(f, chest + ahead * 0.6f, big, big ? 0.9f : 0.7f);
-            else ArmSounds.Form(form, big ? 1 : 0, chest + ahead * 0.6f, big ? 0.9f : 0.7f);
+            // The family speaks with every swing (PlayerCombat); the eight newer forms add a quieter sound of their own.
+            if ((int)form >= 4) ArmSounds.Form(form, big ? 1 : 0, chest + ahead * 0.6f, big ? 0.55f : 0.4f);
             LookArms look = LookArms.Of(p);
             if (look != null) look.Kick(big ? 0.9f : 0.35f);
             if (burst) return;

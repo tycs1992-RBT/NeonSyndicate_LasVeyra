@@ -183,6 +183,7 @@ namespace NeonSyndicate
             if (Stamina <= 0.5f) Exhausted = true;
             else if (Stamina > MaxStamina * 0.3f) Exhausted = false;
 
+            HumCaught();
             UpdateLock(dt, canControl);
             TickCombo(d, melee, wish);
             TickFinishInput(canControl);
@@ -244,6 +245,14 @@ namespace NeonSyndicate
             bool fightOn = LockTarget != null || CombatDirector.InCombat || State == Phase.Attacking || Time.time < _chainUntil + 1.5f;
             _ready = Mathf.MoveTowards(_ready, melee && fightOn && !P.InVehicle && !P.Sprinting ? 1f : 0f, dt * 3f);
             a.CombatReady = _ready;
+            // The form of his main hand gives him his stance. A far move or a special sets its own row (ArmWeapons).
+            if (Finishing) a.Form1 = 0;
+            else if (State != Phase.Attacking && !HandsTaken)
+            {
+                a.Form1 = melee && GauntletsOn ? (int)Gauntlets.Main + 1 : 0;
+                a.FormSlot = (int)FormSlot.Rest;
+                a.FormCharge = 0f;
+            }
         }
 
         // ================================================================== attacks
@@ -419,10 +428,15 @@ namespace NeonSyndicate
             // The whoosh is synchronized with the active blade, after a held windup releases.
             HumanoidAnimator a = P.Anim;
             a.AttackAnim = move.Anim;
-            a.AttackMirror = move.Anim == MeleeAnim.Cross || d.Id == WeaponId.Switchblade && move.Anim == MeleeAnim.SlashLeft;
+            // The form of his main hand moves his whole body its own way (FormPoseBook). It strikes with that arm always.
+            a.Form1 = _gaunt ? (int)_moveForm + 1 : 0;
+            a.FormSlot = _gaunt ? (int)FormPoseBook.SlotOf(_moveClass, move) : 0;
+            a.FormCharge = 0f;
+            a.AttackMirror = !_gaunt && (move.Anim == MeleeAnim.Cross || d.Id == WeaponId.Switchblade && move.Anim == MeleeAnim.SlashLeft);
             a.AttackT = 0f;
             P.Weapons.CancelActions();
             _swingCued04G = false;
+            _chargeHeard = false;
             return true;
         }
 
@@ -446,6 +460,15 @@ namespace NeonSyndicate
                 }
                 else _charging = false;
             }
+            if (_charge > 0f)
+            {
+                P.Anim.FormCharge = Mathf.Clamp01(_charge / 0.3f);
+                if (_gaunt && !_chargeHeard && _charge > 0.1f)
+                {
+                    _chargeHeard = true;
+                    BattleSounds.FamilyPlay(FamilySound.Charge, GauntletRules.Family(_moveForm), P.ChestPosition, 0.8f);
+                }
+            }
             float prevT = _t;
             _t += AirStep(m, dt);
             float lungeStart = m.Windup * 0.55f;
@@ -465,8 +488,10 @@ namespace NeonSyndicate
                 {
                     // Big creatures are measured to their edge so the lunge stops at the body, not inside it.
                     float dist = MathUtil.FlatDistance(_snap.transform.position, P.transform.position) - _snap.BodyRadius;
-                    if (dist < 1.0f) speed = 0f;
-                    else speed = Mathf.Min(speed, (dist - 0.9f) / Mathf.Max(0.05f, lungeEnd - _t) + 0.5f);
+                    // Crystal reaches farther than a fist: he stops where the blow still lands and two bodies stay two bodies.
+                    float near = _gaunt ? Mathf.Clamp(m.Range - 0.6f, 1f, 1.6f) : 1f;
+                    if (dist < near) speed = 0f;
+                    else speed = Mathf.Min(speed, (dist - near + 0.1f) / Mathf.Max(0.05f, lungeEnd - _t) + 0.5f);
                 }
                 Motion = fwd * speed;
             }
@@ -474,7 +499,8 @@ namespace NeonSyndicate
             if (!_swingCued04G && _t >= m.Windup)
             {
                 _swingCued04G = true;
-                if (!BlowSounds.Swing(P, m, _moveWeapon, _charge / Mathf.Max(0.01f, m.ChargeMax)) && Game.Audio != null) Game.Audio.PlayAt(SfxId.Swing, P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.62f : 0.4f,
+                if (_gaunt) BattleSounds.FamilyPlay(FamilySound.Swing, GauntletRules.Family(_moveForm), P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.85f : 0.6f);
+                else if (!BlowSounds.Swing(P, m, _moveWeapon, _charge / Mathf.Max(0.01f, m.ChargeMax)) && Game.Audio != null) Game.Audio.PlayAt(SfxId.Swing, P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.62f : 0.4f,
                     CombatResponse04G.SwingPitch(_moveClass), 22f);
                 OnGauntletSwing(m);
             }
@@ -534,6 +560,7 @@ namespace NeonSyndicate
         private void OnLandedHit(MeleeMove m, bool killed)
         {
             LastHitTime = Time.time;
+            if (m.Kind == MoveKind.Riposte) BattleFx.SlipEnd();
             if(Game.Crafting!=null && Game.Fx!=null && Game.Crafting.BuffLeft("brew_vanguard_edge_04k")>0f)
                 Game.Fx.RockBurst(P.ChestPosition+P.transform.forward,new Color(.6f,.85f,1f),
                     Game.CrystalCombat!=null&&Game.CrystalCombat.ReducedEffects?1:3,.22f);
@@ -988,7 +1015,7 @@ namespace NeonSyndicate
                     return true;
                 }
                 Stamina -= cost;
-                if (Game.Fx != null) Game.Fx.Sparks(P.ChestPosition + P.transform.forward * 0.4f, toAttacker.normalized * 2f, melee ? 8 : 3);
+                if (Game.Fx != null && !GauntletsOn) Game.Fx.Sparks(P.ChestPosition + P.transform.forward * 0.4f, toAttacker.normalized * 2f, melee ? 8 : 3);
                 if (!(melee && BlowSounds.Guard(BlowGuard.Block, P.ChestPosition)) && Game.Audio != null) Game.Audio.PlayVar(melee ? SfxId.MetalHit : SfxId.Ricochet, P.ChestPosition, melee ? 0.7f : 0.4f, 0.1f, 25f);
                 if (melee)
                 {
@@ -1052,7 +1079,8 @@ namespace NeonSyndicate
         {
             Stamina = Mathf.Min(MaxStamina, Stamina + 10f);
             P.Anim.ParryT = 0f;
-            if (Game.Fx != null)
+            // With the gauntlets on the answer itself is drawn (BattleFx.Answer).
+            if (Game.Fx != null && !GauntletsOn)
             {
                 Game.Fx.Sparks(P.ChestPosition + P.transform.forward * 0.45f, P.transform.forward * 3f, 18);
                 Game.Fx.Flash(P.ChestPosition + P.transform.forward * 0.5f, new Color(0.5f, 0.9f, 1f), 4f, 6f, 0.25f);

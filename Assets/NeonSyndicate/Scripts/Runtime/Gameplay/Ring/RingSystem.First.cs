@@ -2,10 +2,13 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    // The guided first bout: four short lessons. Each opponent keeps offering the attack of his lesson until it was answered
-    // once or twelve seconds passed, and nobody is punished: at low health he is healed and it goes on.
+    // The guided first bout: five short lessons (parry, catch, swap hands, partner, clash). An echo cannot fall while its
+    // lesson waits, a lesson that does not come is passed over kindly, and nobody is punished: at low health he is healed and
+    // it goes on. The bout code calls BeginLesson for each step and TickLesson every frame; the minute itself (arrival,
+    // keeper, prompt, praise, the end card) is in RingSystem.Minute.cs.
     public sealed partial class RingSystem
     {
+        // The older hint box at the top reads this. It stays empty: the minute draws its own prompt in the lower middle.
         private RingRules.Lesson _lesson;
         private RingTally _lessonBase;
         private bool _lessonMet;
@@ -20,22 +23,28 @@ namespace NeonSyndicate
 
         private void BeginLesson(RingRules.Lesson l)
         {
-            _lesson = l;
+            _lesson = null;
             _lessonMet = false;
-            _lessonBase = new RingTally { Swaps = _tally.Swaps, SetOffs = _tally.SetOffs };
+            _lessonBase = new RingTally { Swaps = _tally.Swaps, SetOffs = _tally.SetOffs, LinkStrikes = _tally.LinkStrikes, BondForms = _tally.BondForms };
             for (int i = 0; i < _tally.Answers.Length; i++) _lessonBase.Answers[i] = _tally.Answers[i];
             if (Game.Abilities != null) Game.Abilities.Refill();
-            if (!l.FillBond) return;
-            EnsurePet();
-            if (Game.Bonds != null) Game.Bonds.FillBond(1f);
+            BeginStep(l);
         }
 
         private void TickLesson()
         {
-            if (_lesson == null || _lessonMet || !RingRules.LessonMet(_lesson, _lessonBase, _tally)) return;
-            _lessonMet = true;
-            _lessonMetAt = Time.time;
-            if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 0.6f, 1.3f);
+            try { TickMinute(Mathf.Min(Time.deltaTime, 0.1f)); }
+            catch (System.Exception e)
+            {
+                // A fault in the lessons must never hold an echo up for ever: the step is passed over and the bout goes on.
+                if (Time.unscaledTime - _logged > 10f)
+                {
+                    _logged = Time.unscaledTime;
+                    Log.Exception(LogPrefix + "First bout", e);
+                }
+                _stepPassed = true;
+                StopCircle();
+            }
         }
     }
 }

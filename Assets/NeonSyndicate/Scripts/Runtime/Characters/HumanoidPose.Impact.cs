@@ -67,7 +67,7 @@ namespace NeonSyndicate
         private void FlinchJolt(ref PoseInput p, ref Body b)
         {
             Vector3 d = p.FlinchDir;
-            float k = Mathf.Clamp(p.FlinchPower, 0f, 1.2f);
+            float k = Mathf.Clamp(p.FlinchPower, 0f, 2.6f);
             b.Spine = QMath.AX(d.z * 7f * k) * QMath.AY(d.x * 6f * k) * b.Spine;
             b.Chest = QMath.AX(d.z * 9f * k) * QMath.AY(d.x * 10f * k) * QMath.AZ(-d.x * 6f * k) * b.Chest;
             b.Head = QMath.AX(d.z * 9f * k - Mathf.Max(0f, d.y) * 12f * k) * QMath.AZ(-d.x * 8f * k) * b.Head;

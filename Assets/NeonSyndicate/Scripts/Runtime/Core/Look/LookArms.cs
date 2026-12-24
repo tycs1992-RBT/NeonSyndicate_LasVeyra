@@ -49,6 +49,8 @@ namespace NeonSyndicate
             public readonly int[] Built = new int[GauntletRules.Forms];
             public LookWhip Whip, Chain;
             public LookBow Bow;
+            /// <summary>Two points on the weapon of this arm, its middle and its tip: the ribbon of a cut runs between them.</summary>
+            public Transform Mid, Tip;
         }
 
         private readonly Side _right = new Side(), _left = new Side { Left = true };
@@ -56,8 +58,6 @@ namespace NeonSyndicate
         private HumanoidRig _rig;
         private Transform _ball, _halo;
         private LineRenderer[] _sparks;
-        private TrailRenderer _trail;
-        private WarFamily _trailOf;
         private float _nextSpark;
         private int _warm, _core = 1;
 
@@ -206,7 +206,7 @@ namespace NeonSyndicate
             Ready(_right, "Right");
             Ready(_left, "Left");
             GameObject ball = Shapes.MeshObject("Ball", Shapes.SphereMesh, new[] { Mats.Emissive(new Color(0.82f, 0.90f, 1f), 4f) }, transform, false);
-            GameObject halo = Shapes.MeshObject("Halo", Shapes.QuadMesh, new[] { Mats.Glow(new Color(0.42f, 0.80f, 1f, 0.75f)) }, transform, false);
+            GameObject halo = Shapes.MeshObject("Halo", Shapes.QuadMesh, new[] { Mats.Glow(new Color(0.10f, 0.52f, 0.62f, 0.55f)) }, transform, false);
             _ball = ball.transform;
             _halo = halo.transform;
             ball.SetActive(false);
@@ -218,16 +218,6 @@ namespace NeonSyndicate
                 _sparks[i].widthMultiplier = 0.014f;
                 _sparks[i].enabled = false;
             }
-            GameObject streak = new GameObject("Streak");
-            streak.transform.SetParent(transform, false);
-            _trail = streak.AddComponent<TrailRenderer>();
-            _trail.time = 0.16f;
-            _trail.minVertexDistance = 0.05f;
-            _trail.widthMultiplier = 0.55f;
-            _trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.35f));
-            _trail.sharedMaterial = LookArmFx.Streak(WarFamily.Ember);
-            _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            _trail.emitting = false;
         }
 
         private void Ready(Side s, string name)
@@ -241,6 +231,30 @@ namespace NeonSyndicate
             s.Lamp.range = 4.5f;
             s.Lamp.shadows = LightShadows.None;
             s.Lamp.enabled = false;
+            // The two points of the ribbon ride on the forearm bone itself, so they are never a frame behind it.
+            Transform forearm = s.Left ? _rig.ForearmL : _rig.ForearmR;
+            s.Mid = new GameObject("Swing mid").transform;
+            s.Tip = new GameObject("Swing tip").transform;
+            s.Mid.SetParent(forearm, false);
+            s.Tip.SetParent(forearm, false);
+        }
+
+        /// <summary>The middle of the weapon of the main (right) or off (left) arm: one end of the ribbon of a cut.</summary>
+        public Transform SwingMid(bool left) { return left ? _left.Mid : _right.Mid; }
+
+        /// <summary>The tip of the weapon of the main (right) or off (left) arm: the cutting end of the ribbon.</summary>
+        public Transform SwingTip(bool left) { return left ? _left.Tip : _right.Tip; }
+
+        /// <summary>
+        /// The ribbon of a cut on one arm, in the language of the family it wears, for the hit window and 0.12 s more
+        /// (BattleFx.Swing). Power 0.5 light, 1 heavy, 1.6 charged.
+        /// </summary>
+        public void Swing(bool left, float seconds, float power)
+        {
+            Side s = left ? _left : _right;
+            if (!s.Worn || s.Mid == null || s.Tip == null) return;
+            PlaceSwing(s);
+            BattleFx.Swing(GauntletRules.Family(s.Kind), s.Mid, s.Tip, seconds, power);
         }
 
         private void LateUpdate()
@@ -275,23 +289,47 @@ namespace NeonSyndicate
             Warm();
         }
 
-        /// <summary>The streak follows the tip of the arm that cuts, in the light of its family.</summary>
+        /// <summary>
+        /// While an arm cuts, one sharp ribbon runs between the middle and the tip of its weapon, in the language of its
+        /// family (BattleFx.Swing). The soft wide streak that used to float in front of his head and chest is gone.
+        /// </summary>
         private void Trail()
         {
-            Side s = CutLeft ? _left : _right;
-            _trail.emitting = Cutting && s.Worn && s.Growth > 0.4f;
-            Transform arm = s.Left ? _rig.ForearmL : _rig.ForearmR;
-            WarFamily f = GauntletRules.Family(s.Kind);
-            if (_trailOf != f)
+            for (int i = 0; i < 2; i++)
             {
-                _trailOf = f;
-                _trail.Clear();
-                _trail.sharedMaterial = LookArmFx.Streak(f);
+                Side s = i == 0 ? _right : _left;
+                if (!s.Worn || s.Mid == null || s.Tip == null) continue;
+                PlaceSwing(s);
+                if (!Cutting || CutLeft != s.Left || s.Growth <= 0.4f) continue;
+                if (!BattleFx.SwingHold(s.Tip)) BattleFx.Swing(GauntletRules.Family(s.Kind), s.Mid, s.Tip, 0.06f, CutPower());
             }
-            // The streak runs where the tip of the form is; a whip or a chain is not stiff, so its streak stays within reach of the arm.
-            float reach = Mathf.Max(LookArmRules.ArmLength + 0.12f, Mathf.Min(LookArmRules.Tip(s.Kind), 1.7f) * 0.72f);
-            _trail.widthMultiplier = Mathf.Lerp(0.36f, 0.62f, Mathf.InverseLerp(LookArmRules.ArmLength + 0.12f, LookArmRules.BladeTip * 0.72f, reach));
-            _trail.transform.position = arm.TransformPoint((s.Left ? -0.05f : 0.05f) * _rig.Scale, -reach * _rig.Scale, 0f);
+        }
+
+        /// <summary>How strong the cut that runs now is: 0.5 a light blow, 1 a heavy one or a move of the form, 1.6 fully charged.</summary>
+        private float CutPower()
+        {
+            PlayerCombat c = _player != null ? _player.Combat : null;
+            MeleeMove m = c != null ? c.CurrentMove : null;
+            if (m == null) return 1f;
+            if (c.Charged >= 0.99f) return 1.6f;
+            return m.Kind == MoveKind.Light ? 0.5f : 1f;
+        }
+
+        /// <summary>Puts the two points of the ribbon on the weapon: along the forearm for a stiff form, out on the lash while a whip or a chain flies.</summary>
+        private void PlaceSwing(Side s)
+        {
+            bool loose = s.Kind == ArmKind.StormWhip || s.Kind == ArmKind.VoidHook;
+            if (loose && LashShare >= 0f && LashLeft == s.Left)
+            {
+                Vector3 fist = Fist(s.Left), end = Vector3.Lerp(fist, LashTo, Mathf.Clamp01(LashShare * 2f));
+                s.Tip.position = end;
+                s.Mid.position = Vector3.Lerp(fist, end, 0.55f);
+                return;
+            }
+            float tip = BattleFxFamilyRules.WeaponTip(LookArmRules.Tip(s.Kind), LookArmRules.ArmLength, !loose), mid = BattleFxFamilyRules.WeaponMid(tip, LookArmRules.ArmLength);
+            float side = (s.Left ? -0.05f : 0.05f) * _rig.Scale;
+            s.Tip.localPosition = new Vector3(side, -tip * _rig.Scale, 0f);
+            s.Mid.localPosition = new Vector3(side, -mid * _rig.Scale, 0f);
         }
 
         /// <summary>One form he owns is made ready at a time, so its first use does not stutter.</summary>
@@ -337,7 +375,8 @@ namespace NeonSyndicate
             _ball.position = at;
             _ball.localScale = Vector3.one * (size * beat);
             _halo.position = at;
-            _halo.localScale = Vector3.one * (size * 5.5f * beat);
+            // Light never covers his body: the glow around the ball stays within a hand's breadth of it.
+            _halo.localScale = Vector3.one * Mathf.Min(BattleFxFamilyRules.BodyReach, size * 5.5f * beat);
             if (Game.Cam != null) _halo.rotation = Game.Cam.transform.rotation;
             if (Time.time < _nextSpark) return;
             _nextSpark = Time.time + 0.045f;
@@ -362,7 +401,7 @@ namespace NeonSyndicate
             s.Lamp.enabled = s.Growth > 0.05f;
             s.Lamp.color = LookPower.Light(ArmRules.Family(s.Kind));
             float push = s.Left ? 0f : Charge;
-            s.Lamp.intensity = s.Growth * (f == WarFamily.Void ? 1.5f : f == WarFamily.Glass ? 0.9f : 1.9f) * flick * (1f + push * 1.6f + s.Kick * 1.5f);
+            s.Lamp.intensity = s.Growth * (f == WarFamily.Void ? 1.5f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.9f : 1.9f) * flick * (1f + push * 1.6f + s.Kick * 1.5f);
             s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f);
         }
 
@@ -379,6 +418,8 @@ namespace NeonSyndicate
                 if (s.Whip != null) s.Whip.Remove();
                 if (s.Chain != null) s.Chain.Remove();
                 if (s.Bow != null) s.Bow.Remove();
+                if (s.Mid != null) Destroy(s.Mid.gameObject);
+                if (s.Tip != null) Destroy(s.Tip.gameObject);
             }
             if (_live == this) _live = null;
         }

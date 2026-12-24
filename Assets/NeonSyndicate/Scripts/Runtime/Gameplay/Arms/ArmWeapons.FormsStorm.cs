@@ -94,7 +94,8 @@ namespace NeonSyndicate
                 Vector3 a = middle + Quaternion.Euler(0f, i * 360f / n, 0f) * Vector3.forward * r, b = middle + Quaternion.Euler(0f, (i + 1) * 360f / n, 0f) * Vector3.forward * r;
                 LookArmFx.Strike(a, b, 0.06f, 0.3f);
             }
-            BattleFx.Ring(WarFamily.Storm, p.transform.position + Vector3.up * 0.9f, Vector3.up, 0.5f, _row.Reach, 0.2f, 0.3f, true);
+            Arc(p, true, 0.3f, 1.6f);
+            BattleFx.Trace(WarFamily.Storm, p.transform.position, p.transform.forward, _row.Reach * 0.5f);
             ArmSounds.Form(_kind, 3, middle, 1f);
             Boom(p, foes.Count, WarFamily.Storm);
         }
@@ -244,7 +245,7 @@ namespace NeonSyndicate
                 At = Time.time + FormMoveRules.RodEvery, Every = FormMoveRules.RodEvery, Left = Mathf.RoundToInt(FormMoveRules.RodSeconds / FormMoveRules.RodEvery) - 2, Kind = _kind,
                 Point = place, Damage = FormMoveRules.RodDamage, Poise = 12f, Radius = _row.Reach, Weak = _weak, Special = true
             });
-            BattleFx.Ring(place, _row.Reach, WarFamily.Storm, FormMoveRules.RodSeconds);
+            BattleFx.Trace(WarFamily.Storm, place, Flat(place - p.transform.position), _row.Reach * 0.55f);
             LookArmFx.Strike(place + Vector3.up * 9f, place, 0.2f, 0.35f);
             ArmSounds.Form(_kind, 3, place, 1f);
             Boom(p, 1, WarFamily.Storm);

@@ -38,6 +38,11 @@ namespace NeonSyndicate
         public MeleeAnim AttackAnim;
         public bool AttackMirror;
         public float AttackWindup, AttackActive;
+        /// <summary>The gauntlet form of the main hand (0 none, else (int)ArmKind + 1) and the FormSlot of the move being struck.</summary>
+        public int Form1;
+        public int FormSlot;
+        /// <summary>How long a charging heavy has been held (0 to 1): the wind-up deepens into the held pose of the form.</summary>
+        public float FormCharge;
         public float DodgeT;
         /// <summary>Roll direction in root space.</summary>
         public Vector3 DodgeDir;
@@ -562,6 +567,7 @@ namespace NeonSyndicate
             GroundedRecovery04OB(ref p,ref b);
             CoverArms(ref p, ref b);
             if (_ready > 0.001f) Stance(ref p, ref b, _ready, false);
+            FormRest(ref p, ref b, _ready);
             if (_guard > 0.001f) Stance(ref p, ref b, _guard, true);
             if (p.GuardHit > 0.001f) GuardRecoil(ref b, Mathf.Clamp01(p.GuardHit));
             if (p.AttackT >= 0f) Attack(ref p, ref b, p.AttackAnim, p.AttackMirror, p.AttackT, Mathf.Clamp(p.AttackWindup, 0.05f, 0.9f), Mathf.Clamp(p.AttackActive, 0.02f, 0.5f));
@@ -1429,6 +1435,7 @@ namespace NeonSyndicate
             }
             Key k1, k2, k3;
             Keys(anim, out k1, out k2, out k3);
+            if (FormKeys(ref p, anim, W, ref k1, ref k2, ref k3) && FormStrike(ref p, ref b, mirror, t, W, A)) return;
             if (p.TwoHanded)
             {
                 k1.Drop += 0.045f;

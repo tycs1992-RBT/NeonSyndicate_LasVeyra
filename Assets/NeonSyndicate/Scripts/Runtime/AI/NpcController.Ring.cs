@@ -68,8 +68,7 @@ namespace NeonSyndicate
                     if (_crewBeast != null && !_crewBeast.IsDead) LeaveWithHim(_crewBeast);
                     if (shatter)
                     {
-                        BattleFx.Shatter(this, CrewFamily, _crewRank == 2 ? 1.5f : _crewRank == 1 ? 1.2f : 1f);
-                        BattleSounds.Play(BattleSounds.Clip.Shatter, CrewFamily, ChestPosition, 0.9f, 1f);
+                        BattleFx.Shatter(this, CrewFamily, _crewRank == 2 ? 1.5f : _crewRank == 1 ? 1.2f : 1f, ChestPosition, Vector3.zero, ShatterTier.Auto);
                     }
                 }
             }

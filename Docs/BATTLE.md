@@ -169,10 +169,13 @@ A round floor right outside Hearthspire, with its keeper Ser Brannoch (an old cr
 stands as soon as home is Malik's, and from the start in Free Roam. Pause > NEXT shows "Try the new fighting" until the first
 bout is done; the button sets the way marker there. The keeper also calls once.
 
-- **The first bout:** the first use of the prompt "Proving Ring" starts a guided minute and a half: PARRY a slow Ember striker,
-  CATCH a Storm bolt, SWAP HANDS on three mixed echoes with a warder, CLASH with a Void captain (the Bond bar is filled before
-  him). An echo keeps offering the attack of its lesson until it was answered once or 12 seconds passed. Nobody is punished: at
-  low health Malik is healed. It ends with PROVEN, 3 crystals of each family, and the panel. Backspace (or holding View) skips.
+- **The first bout:** the first use of the prompt "Proving Ring" starts a guided minute and a half. A deep bell, the floor and the
+  gates light up from the keeper's side, the camera goes once around him. Then five lessons, each met only by its own answer:
+  PARRY a slow Ember striker, CATCH a Storm bolt, SWAP HANDS so that the other family sets the mark off, PARTNER (one press and
+  the pet, his own or a lent Glint, breaks the echo), CLASH with a Void captain, after which the full Bond bar asks for the Bond
+  Form. An echo keeps a third of its health until its lesson is met; after 12 to 15 seconds of fighting the keeper lets it pass.
+  Nobody is punished: at low health Malik is healed. It ends with the card PROVEN, its five stones, 3 crystals of each family,
+  and the panel. Backspace (or holding View) skips. Code: `RingSystem.First`, `RingSystem.Minute`, `RingCard`, `RingRules`.
 - **The panel** (three columns): opponents (kind, crystal, 1 to 10, ordinary, elite or captain, slower signs), Malik (main and
   off hand out of all twelve forms, four quick powers out of all 17), pet (his own or one of the five lent ones with a chosen
   heart, Bond bar full or empty). BEGIN is the first button, so a bout is one press away. Things he does not own carry a small
@@ -227,6 +230,21 @@ In New Game the first fight is with gauntlets. At the cyan light, before the Thi
 teaches five things one after the other: three light hits, a guard or parry, a slip or catch, swapping hands, and breaking it.
 A lesson he does not take is passed over after 8 to 12 seconds, the whole duel is over after about a minute, and he cannot die in
 it. The first gunfight comes after it. Code: `Gameplay/PrologueDuel` and the pure `PrologueDuelRules`.
+
+## 12. Twelve bodies, one light for each family, crystal that breaks
+- **Bodies:** each of the twelve forms has its own stance and its own movement for every hit (`FormPoseBook`, one file for each
+  form, posed by `HumanoidPose.Forms`). A held heavy sinks into the held pose of its form, a spin is a real turn. Crews stand
+  and strike like the first form of their family, captains like the third. Times, reach and damage stay in `GauntletMoves`.
+- **Light:** `BattleFx.Family` draws a swing, a hit and a trace for Ember, Storm, Void and Glass, for Malik and the crews alike,
+  in two draw calls. Rings, lines and zones on the ground belong to enemy signs only.
+- **Weight:** `FeelRules` gives each blow its pause (0.05 to 0.12 s), shake, rumble and how far head and chest of the enemy are
+  thrown (14, 25, 40, 55 degrees). Elites and captains only turn the head until their balance breaks.
+- **Answers:** the Catch winds the bolt into the left arm, which hums and carries three shards that count its eight seconds;
+  the Slip leaves a ghost of glass that takes the blow; the Clash is one bar of two lights (`BattleFx.Answer`, `Moments`,
+  `Flash`, numbers in `AnswerFeel`). Every family has six voices of its own (`BattleSounds.FamilyPlay`).
+- **Shatter:** a beaten crystal fighter freezes, crystals grow out of him, he breaks away from the blow and leaves a stump of his
+  family; his crystals fly into Malik's hand (`BattleFx.Shatter`, `ShatterQuick`, `Stump`, pure `ShatterRules`: the whole show
+  for elites, captains and the last one, a quick one in a crowd, a pop far away).
 
 ## Where the code is
 

@@ -69,7 +69,15 @@ namespace NeonSyndicate
             bool broke = NoticeBreak(p, target);
             if (target.Anim != null) target.Anim.ReelFrom(dir, MeleeComboRules.ReelPower(info.Force, heavy, broke));
             if (c != null) c.CountHit();
-            Splash(target, info.Point, dir, heavy, broke, c != null ? p.Weapons.Current.Id : WeaponId.Fists);
+            if (c != null && c.GauntletMove && target.Anim != null)
+            {
+                // Every blow of crystal shows on the body it meets, also when his balance holds.
+                HitFeel feel = FeelRules.Of(c.BlowWeight, BattleFx.Calm);
+                NpcController firm = target as NpcController;
+                if (firm != null && (firm.Elite || firm.IsChampion) && !broke) feel = FeelRules.Firm(feel);
+                target.Anim.FlinchFrom(dir, feel);
+            }
+            Splash(c, target, info.Point, dir, heavy, broke, c != null ? p.Weapons.Current.Id : WeaponId.Fists);
             NpcController n = target as NpcController;
             if (n != null && !n.IsDead && !n.IsRagdolled && !ResonanceSystem.IsBossLike(n) && _live != null)
                 _live.Push(n, MathUtil.Flat(dir), MeleeComboRules.Shove(info.Force, broke, n.BodyRadius));
@@ -93,15 +101,22 @@ namespace NeonSyndicate
             return true;
         }
 
-        private static void Splash(CharacterBase target, Vector3 at, Vector3 dir, bool heavy, bool broke, WeaponId weapon)
+        private static void Splash(PlayerCombat c, CharacterBase target, Vector3 at, Vector3 dir, bool heavy, bool broke, WeaponId weapon)
         {
             if (Game.Fx == null) return;
+            if (c != null && c.GauntletMove)
+            {
+                // Crystal on a body: the burst of its family, not the sparks of a blade.
+                BattleFx.Hit(GauntletRules.Family(c.MoveForm), at, -dir, c.Charged >= 0.99f ? 1.6f : heavy ? 1f : 0.5f);
+                if (heavy || broke) Game.Fx.Dust(target.transform.position + Vector3.up * 0.08f, MathUtil.Flat(dir) * 0.8f + Vector3.up * 0.3f, broke ? 0.9f : 0.6f);
+                return;
+            }
             bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             int n = reduced ? 3 : (heavy ? 16 : 8);
             Game.Fx.Sparks(at, dir * (heavy ? 6.5f : 4.2f) + Vector3.up * 0.8f, n);
             if (reduced) return;
-            Color c = weapon == WeaponId.Fists && Game.Player != null && Game.Player.Combat != null && Game.Player.Combat.GauntletMove ? LookPower.Light(ArmRules.Family(Game.Player.Combat.MoveForm)) : weapon == WeaponId.ArcGauntlets ? LookPower.Light("storm") : (weapon == WeaponId.CrystalMaul || weapon == WeaponId.VoltKatana ? LookPower.Light("void") : new Color(1f, 0.82f, 0.55f));
-            Game.Fx.Flash(at - dir * 0.45f + Vector3.up * 0.3f, c, heavy ? 0.75f : 0.35f, heavy ? 3.4f : 2.4f, 0.09f);
+            Color light = weapon == WeaponId.Fists && Game.Player != null && Game.Player.Combat != null && Game.Player.Combat.GauntletMove ? LookPower.Light(ArmRules.Family(Game.Player.Combat.MoveForm)) : weapon == WeaponId.ArcGauntlets ? LookPower.Light("storm") : (weapon == WeaponId.CrystalMaul || weapon == WeaponId.VoltKatana ? LookPower.Light("void") : new Color(1f, 0.82f, 0.55f));
+            Game.Fx.Flash(at - dir * 0.45f + Vector3.up * 0.3f, light, heavy ? 0.75f : 0.35f, heavy ? 3.4f : 2.4f, 0.09f);
             if (heavy || broke) Game.Fx.Dust(target.transform.position + Vector3.up * 0.08f, MathUtil.Flat(dir) * 0.8f + Vector3.up * 0.3f, broke ? 0.9f : 0.6f);
         }
 
@@ -116,13 +131,25 @@ namespace NeonSyndicate
             Vector3 at = target != null ? target.ChestPosition : p.ChestPosition + p.transform.forward;
             // The sound first: a pause that starts before it would play it in slow motion.
             if (!BlowSounds.Hit(target, weapon, m.Anim, heavy, killed, at)) Sound(weapon, m.Anim, heavy, killed, at);
-            CombatDirector.HitStop(MeleeComboRules.Pause(m.Kind, killed, broke, reduced));
+            float pause = MeleeComboRules.Pause(m.Kind, killed, broke, reduced), shake = heavy ? 0.26f : 0.12f, low = heavy ? 0.85f : 0.4f, high = heavy ? 0.6f : 0.35f, hum = heavy ? 0.2f : 0.1f;
+            if (p.Combat != null && p.Combat.GauntletMove)
+            {
+                // The gauntlets have their own table: a light hit is a tap, a charged one stops the world.
+                HitFeel feel = FeelRules.Of(p.Combat.BlowWeight, reduced);
+                pause = Mathf.Min(0.12f, Mathf.Max(pause, feel.Pause * (reduced ? 0.35f : 1f)));
+                shake = Mathf.Max(feel.Shake, killed ? 0.08f : 0f);
+                low = feel.Pad;
+                high = feel.Pad * 0.7f;
+                hum = feel.PadSeconds;
+                BattleSounds.FamilyPlay(heavy ? FamilySound.Heavy : FamilySound.Light, GauntletRules.Family(p.Combat.MoveForm), at, 0.9f);
+            }
+            CombatDirector.HitStop(pause);
             if (Game.Cam != null)
             {
                 Game.Cam.Kick(MeleeComboRules.CameraKick(m.Anim, mirror, heavy), heavy ? 0.12f : 0.05f);
-                Game.Cam.Shake(heavy ? 0.26f : 0.12f);
+                Game.Cam.Shake(shake);
             }
-            Pad.Rumble(heavy ? 0.85f : 0.4f, heavy ? 0.6f : 0.35f, heavy ? 0.2f : 0.1f);
+            Pad.Rumble(low, high, hum);
             if (Game.Hud != null)
             {
                 Game.Hud.HitMarker(killed);

@@ -129,7 +129,8 @@ namespace NeonSyndicate
                 if (to.magnitude > _row.Reach || Vector3.Dot(to, ahead) < 0f) place = p.transform.position + ahead * 8f;
             }
             place = PedManager.Ground(place + Vector3.up * 0.8f);
-            BattleFx.Ring(place, 2.6f, WarFamily.Glass, 0.75f);
+            // Where the rain will fall: frost on the floor, never a ring.
+            BattleFx.Trace(WarFamily.Glass, place, ahead, 2.2f);
             for (int i = 0; i < 5; i++)
             {
                 Vector3 off = i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 90f + 35f, 0f) * Vector3.forward * 1.5f;
@@ -242,7 +243,8 @@ namespace NeonSyndicate
                 if (Game.Fx != null) Game.Fx.GlassBurst(foes[i].ChestPosition, LookPower.Light("glass"), Calm ? 3 : 8);
             }
             _mirrorUntil = Time.time + FormMoveRules.MirrorSeconds;
-            BattleFx.Ring(WarFamily.Glass, p.transform.position + Vector3.up * 1f, Vector3.up, 0.4f, _row.Reach, 0.2f, 0.3f, true);
+            Arc(p, true, 0.3f, 1.6f);
+            Arc(p, false, 0.3f, 1.6f);
             ArmSounds.Form(_kind, 3, p.ChestPosition, 1f);
             Boom(p, foes.Count, WarFamily.Glass);
         }

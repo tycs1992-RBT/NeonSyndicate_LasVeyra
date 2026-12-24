@@ -97,7 +97,8 @@ namespace NeonSyndicate
                 Hit(p, c, _kind, _row.Damage, Flat(pull).sqrMagnitude > 0.1f ? Flat(pull) : ahead, DamageType.Power, _row.Poise);
             }
             BattleFx.Inward(WarFamily.Void, middle, _row.Reach, Calm ? 8 : 18, 0.5f);
-            BattleFx.Ring(WarFamily.Void, centre + Vector3.up * 0.8f, Vector3.up, _row.Reach, 0.6f, 0.3f, 0.32f, false);
+            Arc(p, true, 0.3f, 1.6f);
+            BattleFx.Trace(WarFamily.Void, centre + ahead * 0.6f, ahead, _row.Reach * 0.6f);
             LookPower.Burst(centre, middle, ResonanceState.Unmoored, 1.1f);
             ArmSounds.Form(_kind, 3, middle, 1f);
             Boom(p, foes.Count, WarFamily.Void);

@@ -101,10 +101,13 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void TheFirstBoutTeachesParryCatchSwapAndClash()
+        public void TheFirstBoutTeachesFiveLessonsInOrder()
         {
             RingRules.Lesson[] l = RingRules.FirstBout;
-            Assert.AreEqual(4, l.Length);
+            Assert.AreEqual(5, l.Length);
+            string[] titles = { "PARRY", "CATCH", "SWAP HANDS", "PARTNER", "CLASH" };
+            for (int i = 0; i < 5; i++) Assert.AreEqual(titles[i], l[i].Title);
+            Assert.AreEqual(5, RingRules.TickNames.Length);
             Assert.AreEqual(BattleAnswer.Parry, l[0].Wants);
             Assert.AreEqual(1, l[0].Foes.Length);
             Assert.AreEqual(CrewKind.Striker, l[0].Foes[0].Kind);
@@ -118,21 +121,35 @@ namespace NeonSyndicate.Tests
             bool warder = false;
             foreach (RingFoe f in l[2].Foes) warder |= f.Kind == CrewKind.Warder;
             Assert.IsTrue(warder);
-            Assert.AreEqual(BattleAnswer.Clash, l[3].Wants);
-            Assert.AreEqual(2, l[3].Foes[0].Rank);
-            Assert.AreEqual(WarFamily.Void, l[3].Foes[0].Family);
-            Assert.IsTrue(l[3].FillBond);
+            Assert.IsTrue(l[3].WantsPartner);
+            Assert.AreEqual(1, l[3].Foes.Length);
+            Assert.AreEqual(BattleAnswer.Clash, l[4].Wants);
+            Assert.AreEqual(2, l[4].Foes[0].Rank);
+            Assert.AreEqual(WarFamily.Void, l[4].Foes[0].Family);
+            Assert.IsTrue(l[4].FillBond);
+            int wishes = 0;
             foreach (RingRules.Lesson x in l)
             {
                 Assert.IsFalse(string.IsNullOrEmpty(x.Hint));
                 Assert.IsFalse(string.IsNullOrEmpty(x.Keys));
                 Assert.IsFalse(string.IsNullOrEmpty(x.Pad));
-                Clean(x.Title + x.Hint + x.Keys + x.Pad);
+                Assert.IsFalse(string.IsNullOrEmpty(x.Says), x.Title + ": the keeper says nothing");
+                Assert.IsFalse(string.IsNullOrEmpty(x.Praise), x.Title + ": no praise");
+                Assert.LessOrEqual(x.Praise.Split(' ').Length, 9, x.Title + ": the praise is one short line");
+                Assert.AreEqual(string.IsNullOrEmpty(x.Then), string.IsNullOrEmpty(x.ThenKeys));
+                Assert.AreEqual(string.IsNullOrEmpty(x.Then), string.IsNullOrEmpty(x.ThenPad));
+                Clean(x.Title + x.Hint + x.Keys + x.Pad + x.Says + x.Praise + x.Then + x.ThenKeys + x.ThenPad + x.Half);
+                // Every lesson asks for exactly one thing, so none can be done by beating the echo.
+                wishes = (x.Wants != BattleAnswer.None ? 1 : 0) + (x.WantsSwap ? 1 : 0) + (x.WantsPartner ? 1 : 0);
+                Assert.AreEqual(1, wishes, x.Title);
+                // The Slip stays with its trial.
+                Assert.AreNotEqual(BattleAnswer.Slip, x.Wants);
             }
+            Clean(RingRules.KeeperHands + RingRules.KeeperWatch + RingRules.KeeperPass + RingRules.KeeperBond + RingRules.CardTitle + RingRules.CardTrials);
         }
 
         [Test]
-        public void ALessonIsMetByItsAnswerOnce()
+        public void ALessonIsMetByItsOwnWishOnly()
         {
             RingTally before = new RingTally(), now = new RingTally();
             Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[0], before, now));
@@ -140,9 +157,128 @@ namespace NeonSyndicate.Tests
             Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[0], before, now));
             now.Answer(BattleAnswer.Parry);
             Assert.IsTrue(RingRules.LessonMet(RingRules.FirstBout[0], before, now));
+            // Swap: the hands alone are half of it, the mark going off is the lesson.
             Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[2], before, now));
+            Assert.IsFalse(RingRules.LessonHalf(RingRules.FirstBout[2], before, now));
             now.Swaps++;
+            Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[2], before, now));
+            Assert.IsTrue(RingRules.LessonHalf(RingRules.FirstBout[2], before, now));
+            now.SetOff(3, 0);
             Assert.IsTrue(RingRules.LessonMet(RingRules.FirstBout[2], before, now));
+            Assert.IsFalse(RingRules.LessonHalf(RingRules.FirstBout[2], before, now));
+            // Partner: only the pet's tag move.
+            Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[3], before, now));
+            now.LinkStrikes++;
+            Assert.IsTrue(RingRules.LessonMet(RingRules.FirstBout[3], before, now));
+            // What was done in an earlier step does not count for a later one.
+            RingTally later = new RingTally { LinkStrikes = now.LinkStrikes };
+            Assert.IsFalse(RingRules.LessonMet(RingRules.FirstBout[3], later, now));
+        }
+
+        [Test]
+        public void NoLessonCanBeSkippedByBeatingItsEcho()
+        {
+            RingTally before = new RingTally(), now = new RingTally();
+            foreach (RingRules.Lesson l in RingRules.FirstBout)
+            {
+                // However many echoes fell and however hard he hit: the lesson is not met, and its echo keeps a floor.
+                now.Fallen = 99;
+                now.DamageTaken = 0f;
+                Assert.IsFalse(RingRules.LessonMet(l, before, now), l.Title);
+                Assert.GreaterOrEqual(l.Floor, 0.3f, l.Title);
+                Assert.IsFalse(RingRules.MayFall(l, false, 0f), l.Title);
+                Assert.IsFalse(RingRules.MayFall(l, false, l.PassSeconds - 0.1f), l.Title);
+                Assert.AreEqual(100f * l.Floor, RingRules.HeldHealth(1f, 100f, l, false, 3f), 0.001f, l.Title + ": a blow that would break him");
+                Assert.AreEqual(80f, RingRules.HeldHealth(80f, 100f, l, false, 3f), 0.001f, l.Title + ": health above the floor is left alone");
+                // Once the lesson was done the echo falls like any other.
+                Assert.IsTrue(RingRules.MayFall(l, true, 0f), l.Title);
+                Assert.AreEqual(1f, RingRules.HeldHealth(1f, 100f, l, true, 3f), 0.001f, l.Title);
+            }
+            Assert.AreEqual(RingRules.LessonFloor, RingRules.FirstBout[0].Floor, 0.001f);
+            Assert.Greater(RingRules.FirstBout[4].Floor, RingRules.LessonFloor, "the captain keeps more until the Clash");
+        }
+
+        [Test]
+        public void ALessonThatDoesNotComeIsPassedOverKindly()
+        {
+            foreach (RingRules.Lesson l in RingRules.FirstBout)
+            {
+                Assert.GreaterOrEqual(l.PassSeconds, 12f, l.Title);
+                Assert.LessOrEqual(l.PassSeconds, 15f, l.Title);
+                Assert.IsFalse(RingRules.PassedOver(l, false, l.PassSeconds - 0.01f), l.Title);
+                Assert.IsTrue(RingRules.PassedOver(l, false, l.PassSeconds), l.Title);
+                Assert.IsFalse(RingRules.PassedOver(l, true, 99f), l.Title + ": a lesson that was done is never passed over");
+                // Passed over: the floor is gone, so nothing holds him in the ring.
+                Assert.IsTrue(RingRules.MayFall(l, false, l.PassSeconds), l.Title);
+                Assert.AreEqual(0f, RingRules.HealthFloor(l, false, l.PassSeconds + 1f), 0.001f, l.Title);
+            }
+            // Even when every lesson is passed over and every echo takes ten seconds, the bout ends in good time.
+            Assert.Less(RingRules.LongestMinute(10f), 180f);
+            // The marks of the card: done ones count, passed ones do not.
+            Assert.AreEqual(3, RingRules.Ticks(new[] { 1, 2, 1, 0, 1 }));
+            Assert.AreEqual(0, RingRules.Ticks(null));
+            Clean(RingRules.TickLine(5, 5) + RingRules.TickLine(0, 5) + RingRules.TickLine(3, 5));
+            Assert.AreNotEqual(RingRules.TickLine(5, 5), RingRules.TickLine(3, 5));
+        }
+
+        [Test]
+        public void TheFirstMinuteFollowsItsTimeTable()
+        {
+            float[] from = RingRules.MinuteFrom;
+            Assert.AreEqual(9, from.Length);
+            Assert.AreEqual(from.Length, RingRules.MinuteNames.Length);
+            Assert.AreEqual(0f, from[0], 0.001f);
+            for (int i = 1; i < from.Length; i++) Assert.Greater(from[i], from[i - 1], "row " + i);
+            Assert.AreEqual(RingRules.MinuteStep.Arrive, RingRules.StepAt(0f));
+            Assert.AreEqual(RingRules.MinuteStep.Arrive, RingRules.StepAt(3.9f));
+            Assert.AreEqual(RingRules.MinuteStep.Keeper, RingRules.StepAt(4f));
+            Assert.AreEqual(RingRules.MinuteStep.Gate, RingRules.StepAt(10f));
+            Assert.AreEqual(RingRules.MinuteStep.Parry, RingRules.StepAt(13f));
+            Assert.AreEqual(RingRules.MinuteStep.Catch, RingRules.StepAt(25f));
+            Assert.AreEqual(RingRules.MinuteStep.Swap, RingRules.StepAt(38f));
+            Assert.AreEqual(RingRules.MinuteStep.Partner, RingRules.StepAt(52f));
+            Assert.AreEqual(RingRules.MinuteStep.Clash, RingRules.StepAt(60f));
+            Assert.AreEqual(RingRules.MinuteStep.Card, RingRules.StepAt(85f));
+            Assert.AreEqual(RingRules.MinuteStep.Card, RingRules.StepAt(999f));
+            // The lessons carry the same seconds as the table, one after the other without a hole.
+            RingRules.Lesson[] l = RingRules.FirstBout;
+            for (int i = 0; i < l.Length; i++)
+            {
+                Assert.AreEqual(from[(int)RingRules.MinuteStep.Parry + i], l[i].From, 0.001f, l[i].Title);
+                Assert.AreEqual(from[(int)RingRules.MinuteStep.Parry + i + 1], l[i].To, 0.001f, l[i].Title);
+            }
+            // The whole of it is planned for 70 to 95 seconds, and the captain for 20 to 30 of them.
+            Assert.GreaterOrEqual(from[8], 70f);
+            Assert.LessOrEqual(from[8], 95f);
+            Assert.GreaterOrEqual(l[4].To - l[4].From, 20f);
+            Assert.LessOrEqual(l[4].To - l[4].From, 30f);
+            Assert.Greater(RingRules.CaptainShare, RingRules.CaptainShareWas * 2f, "the captain was broken in 5 seconds");
+            // The gate opens after the arrival and the keeper's two lines; calmer effects shorten the arrival.
+            Assert.AreEqual(10f, RingRules.GateSecond(false), 0.001f);
+            Assert.Less(RingRules.GateSecond(true), RingRules.GateSecond(false));
+            Assert.Less(RingRules.ArriveLineAt(0, false), RingRules.ArriveLineAt(1, false));
+            Assert.Less(RingRules.ArriveLineAt(1, false), RingRules.GateSecond(false));
+            Assert.Less(RingRules.ArriveLineAt(1, true), RingRules.GateSecond(true));
+        }
+
+        [Test]
+        public void TheCameraGoesOnceAroundHimAndPaleCrystalDimsAtNight()
+        {
+            Assert.AreEqual(0f, RingRules.ArriveAngle(0f, 4f), 0.001f);
+            Assert.AreEqual(180f, RingRules.ArriveAngle(2f, 4f), 0.001f);
+            Assert.AreEqual(360f, RingRules.ArriveAngle(4f, 4f), 0.001f);
+            Assert.AreEqual(360f, RingRules.ArriveAngle(9f, 4f), 0.001f);
+            float last = -1f;
+            for (int i = 0; i <= 40; i++)
+            {
+                float a = RingRules.ArriveAngle(i * 0.1f, 4f);
+                Assert.GreaterOrEqual(a, last, "the camera never turns back");
+                last = a;
+            }
+            Assert.AreEqual(1f, RingRules.PaleLight(0f), 0.001f);
+            Assert.AreEqual(0.5f, RingRules.PaleLight(1f), 0.001f);
+            Assert.AreEqual(0.5f, RingRules.PaleLight(7f), 0.001f);
+            Assert.AreEqual(1f, RingRules.PaleLight(-2f), 0.001f);
         }
 
         [Test]

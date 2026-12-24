@@ -98,7 +98,11 @@ namespace NeonSyndicate
             _crewWard = CrewWard.Attach(this);
             if (_crewRank > 0) _crewWard.Raise(CrewRules.WardPool(_crewRank));
             _crewLook = BattleFx.Crew(this, CrewFamily, (int)CrewKind);
+            CrewStance();
         }
+
+        /// <summary>He stands and strikes like the crystal of his crew: the first form of its family, a captain like the third (maul, spear, hook, fans).</summary>
+        private void CrewStance() { Anim.Form1 = 1 + (int)CrewFamily + (_crewRank == 2 ? 8 : 0); }
 
         /// <summary>He has been down or reeling a moment ago: an elite or captain stands firm now, whatever hits him.</summary>
         private bool CrewSteady { get { return _crewOn && _crewRank > 0 && Time.time < _crewSteady; } }
@@ -119,6 +123,7 @@ namespace NeonSyndicate
             Health.Health *= k;
             CancelCrew();
             _crewRank = rank;
+            CrewStance();
             _crewMoves = CrewRules.Moves(CrewKind, CrewFamily, rank);
             _crewReady = new float[_crewMoves.Length];
             for (int i = 0; i < _crewReady.Length; i++) _crewReady[i] = Time.time + Random.Range(0f, Mathf.Min(6f, _crewMoves[i].Wait) * 0.6f);
@@ -366,6 +371,7 @@ namespace NeonSyndicate
             };
             StartNpcAttack(b);
             Anim.AttackMirror = (n & 1) == 1 && CrewFamily == WarFamily.Storm;
+            Anim.FormSlot = (int)(last && m.Count > 1 ? FormSlot.Heavy : (FormSlot)((int)FormSlot.Light1 + Mathf.Min(n, 2)));
             if (!Target.IsPlayer) return;
             Transform hand = (n & 1) == 0 ? Rig.HandR : Rig.HandL;
             _crewFlare = BattleFx.Flare(hand, CrewFamily, last ? 0.3f : 0.22f, tell);
@@ -453,9 +459,18 @@ namespace NeonSyndicate
             float total = _crewTell + m.Live + 0.5f;
             Anim.AttackAnim = anim;
             Anim.AttackMirror = false;
+            Anim.FormSlot = (int)(m.Act == CrewAct.Rush ? FormSlot.Dash : m.Act == CrewAct.Surge ? FormSlot.Finish : FormSlot.Heavy);
             Anim.AttackT = 0f;
             Anim.AttackWindup = _crewTell / total;
             Anim.AttackActive = m.Live / total;
+        }
+
+        /// <summary>The light of his crystal follows his arm while the blow is live.</summary>
+        private void CrewSwing(float seconds)
+        {
+            if (!_crewOn || _crewLook == null) return;
+            _crewLook.Swing(Anim.AttackMirror, seconds, _crewRank == 2 ? 1.4f : 1f);
+            BattleSounds.FamilyPlay(FamilySound.Swing, CrewFamily, ChestPosition, 0.45f);
         }
 
         private static Vector3 Feet(CharacterBase c) { return c.InVehicle && c.CurrentVehicle != null ? c.CurrentVehicle.transform.position : c.transform.position; }
@@ -479,6 +494,7 @@ namespace NeonSyndicate
                 _crewLanded = true;
                 _crewMark = null;
                 _crewFlare = null;
+                if (_crewWind) CrewSwing(Mathf.Max(0.12f, m.Live));
                 Land(m, targetPos);
                 if (_crewNow < 0) return 0f;
             }
@@ -975,8 +991,7 @@ namespace NeonSyndicate
             _crewLook = null;
             if (_crewBeast != null && !_crewBeast.IsDead) LeaveWithHim(_crewBeast);
             if (MathUtil.FlatDistance(transform.position, Game.PlayerPosition) > 60f) return;
-            BattleFx.Shatter(this, CrewFamily, _crewRank == 2 ? 1.5f : _crewRank == 1 ? 1.2f : 1f);
-            BattleSounds.Play(BattleSounds.Clip.Shatter, CrewFamily, ChestPosition, 0.9f, 1f);
+            BattleFx.Shatter(this, CrewFamily, _crewRank == 2 ? 1.5f : _crewRank == 1 ? 1.2f : 1f, info.Point, info.Direction, ShatterTier.Auto);
             if (byPlayer && DropsLoot) FamilyCrystals.Give(CrewFamily, FamilyCrystals.Drop(_crewRank, Random.value));
         }
 

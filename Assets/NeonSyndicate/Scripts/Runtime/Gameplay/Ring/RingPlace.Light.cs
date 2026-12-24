@@ -17,7 +17,9 @@ namespace NeonSyndicate
         private RingMood _mood = RingMood.Quiet;
         private WarFamily _family;
         private float _markNow = 1f, _markTo = 1f, _wave = -1f, _curtainNow, _curtainTo;
-        private bool _lit;
+        private bool _lit, _resting;
+        private float _sweep = -1f, _paleShown = 1f, _paleCheck;
+        private const float SweepSpread = 1.4f, SweepRise = 0.7f;
 
         /// <summary>The mood the ring is in.</summary>
         public RingMood Mood { get { return _mood; } }
@@ -64,6 +66,7 @@ namespace NeonSyndicate
                 Show();
             }
             enabled = true;
+            _resting = false;
         }
 
         /// <summary>Raises or lowers the low curtain of light around the floor (1.2 m, look only, never solid).</summary>
@@ -79,6 +82,7 @@ namespace NeonSyndicate
             }
             _curtainTo = up ? 1f : 0f;
             enabled = true;
+            _resting = false;
         }
 
         /// <summary>
@@ -99,8 +103,35 @@ namespace NeonSyndicate
                 BattleSounds.Play(BattleSounds.Clip.WardUp, family, g, 0.8f, 1.08f);
                 _flare[RingLayout.NearestGate(at - transform.position)] = calm ? 0.4f : 1f;
                 enabled = true;
+            _resting = false;
             }
             catch (Exception e) { Log.Exception("Proving Ring step out", e); }
+        }
+
+        /// <summary>
+        /// The floor lights up from the keeper's side: the inlay and the gates come on one after the other, the nearest
+        /// first, over about two seconds. For the arrival at the first bout. Look only.
+        /// </summary>
+        public void LightFromKeeper()
+        {
+            _sweep = 0f;
+            enabled = true;
+            _resting = false;
+        }
+
+        /// <summary>How far the light of the arrival has come for a thing at this place of the ring (1 when no arrival runs).</summary>
+        private float Swept(Vector3 local)
+        {
+            if (_sweep < 0f) return 1f;
+            Vector3 k = RingLayout.Keeper;
+            float far = Mathf.Clamp01(new Vector2(local.x - k.x, local.z - k.z).magnitude / (RingLayout.GateRadius * 2.2f));
+            return Mathf.SmoothStep(0f, 1f, (_sweep - far * SweepSpread) / SweepRise);
+        }
+
+        /// <summary>The share of light pale crystal keeps right now (all by day, half at night).</summary>
+        private static float Pale()
+        {
+            return RingRules.PaleLight(Game.Atmo != null ? Game.Atmo.NightFactor : 0f);
         }
 
         private static void Tint(Material m, Color c)
@@ -115,8 +146,23 @@ namespace NeonSyndicate
 
         private void Update()
         {
+            if (_resting)
+            {
+                // Nothing moves: only the night is watched, so the pale crystal dims with the dusk.
+                _paleCheck -= Time.deltaTime;
+                if (_paleCheck > 0f) return;
+                _paleCheck = 2f;
+                if (Mathf.Abs(Pale() - _paleShown) > 0.02f) Show();
+                return;
+            }
             float dt = Mathf.Min(Time.deltaTime, 0.05f), step = dt * 2.2f;
             bool busy = false;
+            if (_sweep >= 0f)
+            {
+                _sweep += dt;
+                if (_sweep > SweepSpread + SweepRise) _sweep = -1f;
+                busy = true;
+            }
             for (int i = 0; i < 5; i++)
             {
                 Color to = _inlayTo[i], now = _inlayNow[i];
@@ -146,16 +192,21 @@ namespace NeonSyndicate
                 busy = true;
             }
             Show();
-            if (!busy) enabled = false;
+            _resting = !busy;
         }
 
         /// <summary>Writes the colours of the moment into the few materials and lights of the ring.</summary>
         private void Show()
         {
             bool calm = BattleFx.Calm;
+            // Pale crystal (the landmark and the glass gate) burns out to white in the dark: it keeps its colour and
+            // about half its light at night. The hot core is what bleaches it, so that sinks faster.
+            float pale = Pale(), core = pale * pale;
+            _paleShown = pale;
+            int glassGate = RingLayout.GateOfFamily((int)WarFamily.Glass);
             for (int i = 0; i < 5; i++)
             {
-                Color c = _inlayNow[i];
+                Color c = _inlayNow[i] * (i < 4 ? Swept(RingLayout.Gate(RingLayout.GateOfFamily(i)) * 0.5f) : Swept(Vector3.zero));
                 if (_wave >= 0f)
                 {
                     // The wave runs once round the four quarters and ends in the seal.
@@ -166,27 +217,30 @@ namespace NeonSyndicate
             }
             for (int g = 0; g < 4; g++)
             {
-                float k = _gateNow[g] + _flare[g] * 1.8f;
+                float k = (_gateNow[g] + _flare[g] * 1.8f) * Swept(RingLayout.Gate(g));
+                float dim = g == glassGate ? pale : 1f, dimCore = g == glassGate ? core : 1f;
                 Material m = _gate[g];
                 if (m != null)
                 {
                     if (m.HasProperty("_HeartColor"))
                     {
-                        Color heart = _gateHeart[g] * k, hot = _gateHot[g] * k;
+                        Color heart = _gateHeart[g] * (k * dim), hot = _gateHot[g] * (k * dimCore);
                         heart.a = 1f;
                         m.SetColor("_HeartColor", heart);
                         m.SetColor("_HotColor", hot);
                     }
-                    else if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", _gateHeart[g].linear * (0.7f * k));
+                    else if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", _gateHeart[g].linear * (0.7f * k * dim));
                 }
-                if (_lamp[g] != null) _lamp[g].intensity = 1.2f * k;
+                if (_lamp[g] != null) _lamp[g].intensity = 1.2f * k * dim;
             }
             if (_mark != null && _mark.HasProperty("_HeartColor"))
             {
-                Color heart = _markHeart * _markNow;
+                // The landmark never goes over its Ready light in the core, so a win makes it glow, not bleach.
+                float glow = _markNow * pale, hotGlow = Mathf.Min(_markNow, 1.3f) * core;
+                Color heart = _markHeart * glow;
                 heart.a = 1f;
                 _mark.SetColor("_HeartColor", heart);
-                _mark.SetColor("_HotColor", _markHot * _markNow);
+                _mark.SetColor("_HotColor", _markHot * hotGlow);
             }
         }
     }

@@ -8,6 +8,10 @@ namespace NeonSyndicate
         private Vector3 _reelDir, _flinchDir;
         private float _reelPower, _reelAt = -9f, _flinchPower, _flinchAt = -9f;
         private const float ReelMemory = 2.2f, FlinchSeconds = 0.26f;
+        /// <summary>The jolt of the pose at strength 1 turns head and chest by about this many degrees.</summary>
+        private const float JoltDegrees = 16f;
+        private HitFeel _feel;
+        private float _feelAt = -9f;
 
         /// <summary>The next stagger goes this way (world direction of the push).</summary>
         public void ReelFrom(Vector3 worldPush, float power)
@@ -25,6 +29,17 @@ namespace NeonSyndicate
             _flinchDir = ToRoot(worldPush);
             _flinchPower = power;
             _flinchAt = Time.time;
+        }
+
+        /// <summary>
+        /// The jolt of a landed blow, by its weight: head and chest are thrown away from it and come back. It starts almost
+        /// at its peak, because the world stands still for a moment right after the hit and the picture must show it.
+        /// </summary>
+        public void FlinchFrom(Vector3 worldPush, HitFeel feel)
+        {
+            _flinchDir = ToRoot(worldPush);
+            _feel = feel;
+            _feelAt = Time.time - FeelRules.SnapSeconds * 0.8f;
         }
 
         /// <summary>How strongly the body reels now (0 when the last hit is long gone).</summary>
@@ -45,6 +60,7 @@ namespace NeonSyndicate
             float left = FlinchLeft();
             p.FlinchDir = _flinchDir;
             p.FlinchPower = left <= 0f ? 0f : _flinchPower * Mathf.Sin(Mathf.PI * Mathf.Sqrt(1f - left));
+            p.FlinchPower = Mathf.Max(p.FlinchPower, FeelRules.Flinch(_feel, Time.time - _feelAt) / JoltDegrees);
         }
     }
 }

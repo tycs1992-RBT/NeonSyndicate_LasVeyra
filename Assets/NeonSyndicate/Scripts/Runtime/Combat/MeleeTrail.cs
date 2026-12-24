@@ -47,7 +47,8 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             float now = Time.time;
             while (_count > 0 && now - _at[_count - 1] > Life) _count--;
-            if (p != null && p.Combat != null && p.Rig != null && !p.IsDead && (p.Combat.SwingLive || (p.Combat.Finishing && p.Anim.AttackT > p.Anim.AttackWindup * 0.8f && p.Anim.AttackT < p.Anim.AttackWindup + p.Anim.AttackActive * 1.6f)))
+            // A crystal gauntlet draws its own ribbon in the light of its family (BattleFx.Swing): the plain arc stays off for it.
+            if (p != null && p.Combat != null && p.Rig != null && !p.IsDead && !p.Combat.GauntletMove && (p.Combat.SwingLive || (p.Combat.Finishing && p.Anim.AttackT > p.Anim.AttackWindup * 0.8f && p.Anim.AttackT < p.Anim.AttackWindup + p.Anim.AttackActive * 1.6f)))
             {
                 Vector3 h, t;
                 if (Line(p, out h, out t)) Add(h, t, now);

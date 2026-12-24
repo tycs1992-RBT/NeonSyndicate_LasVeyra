@@ -14,19 +14,46 @@ namespace NeonSyndicate
         internal readonly List<Vector3> Size = new List<Vector3>(4);
         internal readonly List<LookArmShape> Arms = new List<LookArmShape>(2);
         internal WarFamily Family;
+        /// <summary>Two points on each fist (0 and 1 the left, 2 and 3 the right): the ribbon of a blow runs between them.</summary>
+        internal readonly Transform[] Ends = new Transform[4];
 
-        /// <summary>Lets the crystal of one hand swell and light up (strength 0 to 1); 0 puts it out again.</summary>
+        /// <summary>
+        /// Lets the crystal of one hand light up (strength 0 to 1); 0 puts it out again. Each crew speaks the language of
+        /// its family, as the hero does: Ember swells and glows, Storm flickers, the Void draws in and stays dark until
+        /// the blow is near and then shows its rim, Glass stays cold and gives one hard glint.
+        /// </summary>
         public void Flare(bool left, float strength)
         {
             strength = Mathf.Clamp01(strength);
+            bool lit;
+            float swell;
+            switch (Family)
+            {
+                case WarFamily.Ember: lit = strength > 0.35f; swell = 0.26f * strength; break;
+                case WarFamily.Storm: lit = strength > 0.35f && (BattleFx.Calm || ((int)(Time.time / 0.05f) % 3) != 0); swell = 0.10f * strength; break;
+                case WarFamily.Void: lit = strength > 0.58f; swell = strength > 0.58f ? 0.14f * strength : -0.07f * strength; break;
+                default: lit = strength > 0.55f; swell = 0.08f * strength; break;
+            }
             for (int i = 0; i < Parts.Count; i++)
             {
                 MeshRenderer r = Parts[i];
                 if (r == null || Side[i] == (left ? 1 : 0)) continue;
-                Material want = strength > 0.35f ? BattleFx.Lit(Family) : BattleFx.Stone(Family);
+                Material want = lit ? BattleFx.Lit(Family) : BattleFx.Stone(Family);
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
-                r.transform.localScale = Size[i] * (1f + 0.22f * strength);
+                r.transform.localScale = Size[i] * (1f + swell);
             }
+        }
+
+        /// <summary>The middle of the crystal fist of one arm: one end of the ribbon of its blow. Null without that arm.</summary>
+        public Transform SwingMid(bool left) { return Ends[left ? 0 : 2]; }
+
+        /// <summary>The tip of the crystal fist of one arm: the cutting end of the ribbon of its blow. Null without that arm.</summary>
+        public Transform SwingTip(bool left) { return Ends[left ? 1 : 3]; }
+
+        /// <summary>The ribbon of a blow of this fighter, in the language of its family, for the hit window and 0.12 s more (BattleFx.Swing).</summary>
+        public void Swing(bool left, float seconds, float power)
+        {
+            BattleFx.Swing(Family, SwingMid(left), SwingTip(left), seconds, power);
         }
 
         /// <summary>Takes everything off the fighter.</summary>
@@ -34,6 +61,11 @@ namespace NeonSyndicate
         {
             for (int i = 0; i < Parts.Count; i++) if (Parts[i] != null) Object.Destroy(Parts[i].gameObject);
             for (int i = 0; i < Arms.Count; i++) Arms[i].Remove();
+            for (int i = 0; i < Ends.Length; i++)
+            {
+                if (Ends[i] != null) Object.Destroy(Ends[i].gameObject);
+                Ends[i] = null;
+            }
             Arms.Clear();
             Parts.Clear();
             Side.Clear();
@@ -129,6 +161,14 @@ namespace NeonSyndicate
             LookArmShape arm = new LookArmShape((ArmKind)(int)f, LookArmRules.Crew(f), fore, hand, null, upper, scale, left);
             arm.Pose(1f, 0f, 0f, 0f);
             look.Arms.Add(arm);
+            // The two ends of the ribbon of a blow ride on the forearm: the wrist and a hand past the knuckle crystals.
+            for (int e = 0; e < 2; e++)
+            {
+                Transform end = new GameObject(CrewTag).transform;
+                end.SetParent(fore, false);
+                end.localPosition = new Vector3(0f, -(e == 0 ? LookArmRules.ArmLength * 0.9f : BattleFxFamilyRules.WeaponTip(LookArmRules.Muzzle * 1.2f, LookArmRules.ArmLength, true)) * Mathf.Max(0.3f, rig.Scale), 0f);
+                look.Ends[(left ? 0 : 2) + e] = end;
+            }
         }
 
         private static void Strip(Transform bone)

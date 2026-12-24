@@ -11,7 +11,7 @@ namespace NeonSyndicate
     {
         private CharacterBase _with;
         private WarFamily _mine, _theirs;
-        private float _balance, _for, _push, _seen;
+        private float _balance, _for, _push, _seen, _grindAt;
         private Action<bool> _over;
         private Func<Vector3> _hand;
         private ClashLook _clash;
@@ -52,12 +52,15 @@ namespace NeonSyndicate
             b._clash = BattleFx.Clash(b._mine, theirs);
             p.Combat.HoldClash(with);
             BattleSounds.Play(BattleSounds.Clip.ClashStart, theirs, Middle(p, with), 1f, 1f);
-            CombatDirector.HitStop(0.1f);
+            AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Clash, BattleFx.Calm);
+            CombatDirector.HitStop(r.Pause);
+            Pad.Rumble(r.PadLow, r.PadHigh, r.PadSeconds);
             if (Game.Cam != null)
             {
-                Game.Cam.Shake(0.4f);
-                Game.Cam.LeanIn(0.9f, ClashRules.Longest);
+                Game.Cam.Shake(r.Shake);
+                Game.Cam.LeanIn(r.Lean, ClashRules.Longest);
             }
+            b._grindAt = Time.unscaledTime + 0.15f;
             MoveBook.Teach("answer.clash");
             return true;
         }
@@ -79,8 +82,15 @@ namespace NeonSyndicate
             _for += dt;
             _balance = ClashRules.Step(_balance, dt, presses, held, _push);
             _seen = Mathf.Lerp(_seen, _balance, 1f - Mathf.Exp(-14f * dt));
+            if (Time.unscaledTime >= _grindAt)
+            {
+                // Two crystals grind on each other: higher when he wins.
+                _grindAt = Time.unscaledTime + 1.15f;
+                BattleSounds.Play(BattleSounds.Clip.Grind, _seen >= 0f ? _mine : _theirs, Middle(p, _with), 0.6f, 1f + 0.25f * _seen);
+            }
             if (presses > 0)
             {
+                if (_clash != null) _clash.Press();
                 Pad.Rumble(0.35f, 0.5f, 0.07f);
                 if (Game.Cam != null) Game.Cam.Shake(0.07f);
             }
@@ -99,9 +109,15 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.Combat == null) return;
             BattleSounds.Play(won ? BattleSounds.Clip.ClashWin : BattleSounds.Clip.ClashLose, won ? _mine : theirs, Middle(p, with), 1f, 1f);
-            CombatDirector.HitStop(0.1f);
-            if (Game.Cam != null) Game.Cam.Shake(won ? 0.45f : 0.6f);
-            Pad.Rumble(0.9f, 0.9f, 0.3f);
+            BattleSounds.Play(BattleSounds.Clip.GrindBreak, won ? theirs : _mine, Middle(p, with), 0.9f, 1f);
+            AnswerFeelRow r = AnswerFeel.ClashEnd(won, BattleFx.Calm);
+            CombatDirector.HitStop(r.Pause);
+            if (r.SlowSeconds > 0f) CombatDirector.Slow(r.SlowSeconds, r.Slow, true);
+            if (Game.Cam != null) Game.Cam.Shake(r.Shake);
+            Pad.Rumble(r.PadLow, r.PadHigh, r.PadSeconds);
+            // The winner's family burns into the ground where the loser was thrown back.
+            Transform loser = won ? with.transform : p.transform, winner = won ? p.transform : with.transform;
+            BattleFx.Trace(won ? _mine : theirs, loser.position, MathUtil.Flat(loser.position - winner.position), 1.2f);
             p.Combat.ClashOver(won, with, theirs);
             try { if (over != null) over(won); }
             catch (Exception e) { Log.Exception("Clash", e); }

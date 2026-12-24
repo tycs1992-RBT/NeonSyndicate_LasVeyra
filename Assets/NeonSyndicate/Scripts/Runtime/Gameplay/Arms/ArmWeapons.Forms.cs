@@ -261,6 +261,13 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>The ribbon of a hero move on the arm that makes it, for this long. Never a ring in the air: rings are enemy signs.</summary>
+        private static void Arc(PlayerController p, bool left, float seconds, float power)
+        {
+            LookArms look = LookArms.Of(p);
+            if (look != null) look.Swing(left, seconds, power);
+        }
+
         /// <summary>One later hit lands: everybody around its point, and the look of its form.</summary>
         private void Land(PlayerController p, Job j)
         {
@@ -287,7 +294,9 @@ namespace NeonSyndicate
             switch (j.Kind)
             {
                 case ArmKind.EmberClaws:
-                    BattleFx.Ring(WarFamily.Ember, middle, Vector3.up, 0.4f, j.Radius, 0.3f, 0.28f, true);
+                    // His own moves never draw rings (those are enemy signs): the claws leave their ribbon and cracks that cool.
+                    Arc(p, false, 0.3f, 1f);
+                    BattleFx.Trace(WarFamily.Ember, ground, j.Step.sqrMagnitude > 0.001f ? j.Step : p.transform.forward, j.Radius * 0.6f);
                     ArmSounds.Form(j.Kind, 1, middle, 0.8f);
                     break;
                 case ArmKind.EmberMaul:
@@ -299,6 +308,8 @@ namespace NeonSyndicate
                 case ArmKind.StormSpear:
                     if (hits == 0 && !Calm) LookArmFx.Strike(ground + Vector3.up * 1.9f, ground + Random.insideUnitSphere * 1.6f, 0.05f, 0.16f);
                     if (hits > 0) ArmSounds.Play(ArmSounds.Clip.Bolt, middle, 0.45f, 1.5f);
+                    // Every shock of the planted rod burns its branches into the floor again.
+                    if (j.Special) BattleFx.Trace(WarFamily.Storm, ground, Quaternion.Euler(0f, j.Left * 97f, 0f) * Vector3.forward, j.Radius * 0.55f);
                     break;
                 case ArmKind.GlassBow:
                     BattleFx.Shards(WarFamily.Glass, ground + Vector3.up * 5f, Vector3.down, 30f, 0.05f, 0.5f, 0.3f, Calm ? 2 : 4);

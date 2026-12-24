@@ -245,30 +245,68 @@ namespace NeonSyndicate
         {
             public string Title, Hint, Keys, Pad;
             public RingFoe[] Foes;
-            /// <summary>The answer that ends the waiting (None: the step only wants the opponents beaten).</summary>
+            /// <summary>The answer that ends the waiting (None: the step wants something else, see the flags).</summary>
             public BattleAnswer Wants;
             /// <summary>The Bond bar is filled before this step.</summary>
             public bool FillBond;
-            /// <summary>A swap of hands also counts as done.</summary>
+            /// <summary>The step wants a mark set off with the other hand (swap, then hit).</summary>
             public bool WantsSwap;
+            /// <summary>The step wants the pet's tag move, and that move breaks the echo.</summary>
+            public bool WantsPartner;
+            /// <summary>What the keeper says as the step begins, and his short praise when it is done.</summary>
+            public string Says = "", Praise = "";
+            /// <summary>What to do once the step is done (the hint, and its buttons), or empty.</summary>
+            public string Then = "", ThenKeys = "", ThenPad = "";
+            /// <summary>The hint once the hands were swapped but the mark has not gone off yet (swap step only).</summary>
+            public string Half = "";
+            /// <summary>After this many seconds of fighting without the answer the step is passed over kindly (12 to 15).</summary>
+            public float PassSeconds = 12f;
+            /// <summary>While the step waits, its echoes cannot go below this share of their health.</summary>
+            public float Floor = LessonFloor;
+            /// <summary>The seconds of the first minute this step is planned for (table E of the design).</summary>
+            public float From, To;
         }
 
-        /// <summary>The first bout: four short steps, about 70 to 90 seconds.</summary>
+        /// <summary>While a lesson waits, its echo keeps at least this share of its health: no lesson is skipped by a fast hand.</summary>
+        public const float LessonFloor = 0.3f;
+        /// <summary>The captain keeps more until the Clash was tried, so the Clash decides the fight.</summary>
+        public const float CaptainFloor = 0.45f;
+        /// <summary>
+        /// The captain's share of a real captain's health in the first bout, and the share the bout code gives him when he
+        /// steps out (RingSystem.Bout.cs, Spawn). With 0.3 a good player broke him in 5 seconds; he must last 20 to 30.
+        /// </summary>
+        public const float CaptainShare = 0.75f, CaptainShareWas = 0.3f;
+        /// <summary>Seconds between the last echo of a step and the first of the next (the keeper speaks in it).</summary>
+        public const float LessonGap = 1.8f;
+        /// <summary>The pet's tag move breaks the echo of the PARTNER step this long after it began (the leap has landed).</summary>
+        public const float PartnerBreak = 0.9f;
+        /// <summary>Seconds the praise of a finished step stays on the prompt.</summary>
+        public const float PraiseSeconds = 2.2f;
+        /// <summary>The end card opens the panel by itself after this long, unless he moved the choice.</summary>
+        public const float CardSeconds = 5f;
+
+        /// <summary>The first bout: five short steps in this order, 70 to 95 seconds for a good player.</summary>
         public static readonly Lesson[] FirstBout =
         {
             new Lesson
             {
                 Title = "PARRY", Hint = "Raise your guard just as the blow lands.", Keys = "Right mouse", Pad = "LT", Wants = BattleAnswer.Parry,
+                Says = "Watch the ring over his head. When it closes, raise your guard.", Praise = "Good. Now hit him.",
+                Then = "Now hit him.", ThenKeys = "Left mouse", ThenPad = "RT", PassSeconds = 12f, From = 13f, To = 25f,
                 Foes = new[] { new RingFoe(CrewKind.Striker, WarFamily.Ember, 0, BattleAnswer.Parry, true) }
             },
             new Lesson
             {
-                Title = "CATCH", Hint = "Raise your guard as the bolt arrives. Then your heavy hit is free.", Keys = "Right mouse, then hold left mouse", Pad = "LT, then hold RT", Wants = BattleAnswer.Catch,
+                Title = "CATCH", Hint = "Raise your guard as the bolt arrives.", Keys = "Right mouse", Pad = "LT", Wants = BattleAnswer.Catch,
+                Says = "Now a bolt. Do not run from it. Take it out of the air.", Praise = "You drank it. Hold your heavy hit.",
+                Then = "Your arm is loaded. Hold your heavy hit.", ThenKeys = "Hold left mouse", ThenPad = "Hold RT", PassSeconds = 13f, From = 25f, To = 38f,
                 Foes = new[] { new RingFoe(CrewKind.Caster, WarFamily.Storm, 0, BattleAnswer.Catch, true) }
             },
             new Lesson
             {
-                Title = "SWAP HANDS", Hint = "Hit one until three crystals stand over him. Then swap hands and hit again: the mark goes off.", Keys = "R", Pad = "X", Wants = BattleAnswer.None, WantsSwap = true,
+                Title = "SWAP HANDS", Hint = "Hit one until three crystals stand over him. Then swap hands.", Keys = "R", Pad = "X", Wants = BattleAnswer.None, WantsSwap = true,
+                Says = "Three of them. Mark with one hand. Break with the other.", Praise = "That is a Fusion. Two crystals, one blow.",
+                Half = "Now hit him: the mark goes off.", Then = "Break the others the same way.", ThenKeys = "R", ThenPad = "X", PassSeconds = 15f, From = 38f, To = 52f,
                 Foes = new[]
                 {
                     new RingFoe(CrewKind.Striker, WarFamily.Glass, 0), new RingFoe(CrewKind.Warder, WarFamily.Ember, 0), new RingFoe(CrewKind.Caster, WarFamily.Storm, 0)
@@ -276,26 +314,149 @@ namespace NeonSyndicate
             },
             new Lesson
             {
-                Title = "CLASH", Hint = "When he draws his great blow, hold your heavy attack into it and then press attack fast. Your Bond bar is full: hold the pet button for the Bond Form.",
-                Keys = "Hold left mouse. Pet: hold C", Pad = "Hold RT. Pet: hold Y", Wants = BattleAnswer.Clash, FillBond = true,
+                Title = "PARTNER", Hint = "Call your partner. It strikes with you.", Keys = "C", Pad = "Y", Wants = BattleAnswer.None, WantsPartner = true,
+                Says = "One more. This one is not for your hands alone.", Praise = "And you do not fight alone.",
+                PassSeconds = 12f, From = 52f, To = 60f,
+                Foes = new[] { new RingFoe(CrewKind.Striker, WarFamily.Glass, 0) }
+            },
+            new Lesson
+            {
+                Title = "CLASH", Hint = "Hold your heavy hit into his great blow, then press fast.",
+                Keys = "Hold left mouse", Pad = "Hold RT", Wants = BattleAnswer.Clash, FillBond = true,
+                Says = "Now the captain. Meet his great blow with your own.", Praise = "You broke his blow. Finish it together.",
+                Then = "Your Bond bar is full. Hold the partner button: the Bond Form.", ThenKeys = "Hold C", ThenPad = "Hold Y",
+                PassSeconds = 15f, Floor = CaptainFloor, From = 60f, To = 85f,
                 Foes = new[] { new RingFoe(CrewKind.Striker, WarFamily.Void, 2, BattleAnswer.Clash, true) }
             }
         };
 
-        /// <summary>True when the wish of a lesson is met: the answer was given once, or (for the swap lesson) the hands were swapped.</summary>
+        /// <summary>
+        /// True when the wish of a lesson is met: the answer was given once, the mark went off (swap step), or the pet did
+        /// its tag move (partner step). Beating the echo is never enough.
+        /// </summary>
         public static bool LessonMet(Lesson l, RingTally before, RingTally now)
         {
             if (l == null || now == null) return true;
-            if (l.WantsSwap) return now.Swaps > (before != null ? before.Swaps : 0) || now.SetOffs > (before != null ? before.SetOffs : 0);
+            if (l.WantsSwap) return now.SetOffs > (before != null ? before.SetOffs : 0);
+            if (l.WantsPartner) return now.LinkStrikes > (before != null ? before.LinkStrikes : 0);
             if (l.Wants == BattleAnswer.None) return true;
             int i = (int)l.Wants;
             return now.Answers[i] > (before != null ? before.Answers[i] : 0);
         }
 
+        /// <summary>True when the hands were swapped in the swap step but the mark has not gone off yet.</summary>
+        public static bool LessonHalf(Lesson l, RingTally before, RingTally now)
+        {
+            if (l == null || now == null || !l.WantsSwap) return false;
+            return now.Swaps > (before != null ? before.Swaps : 0) && !LessonMet(l, before, now);
+        }
+
+        /// <summary>True when a lesson that was not done is passed over: he fought its echoes long enough without the answer.</summary>
+        public static bool PassedOver(Lesson l, bool met, float foughtSeconds)
+        {
+            return l != null && !met && foughtSeconds >= l.PassSeconds;
+        }
+
+        /// <summary>The share of health an echo of this lesson keeps: its floor while the lesson waits, nothing once it was done or passed over.</summary>
+        public static float HealthFloor(Lesson l, bool met, float foughtSeconds)
+        {
+            if (l == null || met || PassedOver(l, false, foughtSeconds)) return 0f;
+            return l.Floor;
+        }
+
+        /// <summary>True when an echo of this lesson may fall now.</summary>
+        public static bool MayFall(Lesson l, bool met, float foughtSeconds) { return HealthFloor(l, met, foughtSeconds) <= 0f; }
+
+        /// <summary>The health an echo has after the floor of its lesson was applied.</summary>
+        public static float HeldHealth(float health, float most, Lesson l, bool met, float foughtSeconds)
+        {
+            float floor = most * HealthFloor(l, met, foughtSeconds);
+            return health < floor ? floor : health;
+        }
+
+        // ------------------------------------------------------------------ the time table of the first minute
+
+        /// <summary>The rows of the first minute, in order.</summary>
+        public enum MinuteStep { Arrive = 0, Keeper = 1, Gate = 2, Parry = 3, Catch = 4, Swap = 5, Partner = 6, Clash = 7, Card = 8 }
+
+        /// <summary>The second each row is planned to begin at (a good player; a slow one is passed on kindly, never hurried).</summary>
+        public static readonly float[] MinuteFrom = { 0f, 4f, 10f, 13f, 25f, 38f, 52f, 60f, 85f };
+
+        public static readonly string[] MinuteNames = { "Arrival", "The keeper speaks", "The gate opens", "Parry", "Catch", "Swap hands", "Partner", "Clash", "The card" };
+
+        /// <summary>The row the plan is in at this second.</summary>
+        public static MinuteStep StepAt(float seconds)
+        {
+            int row = 0;
+            for (int i = 1; i < MinuteFrom.Length; i++) if (seconds >= MinuteFrom[i]) row = i;
+            return (MinuteStep)row;
+        }
+
+        /// <summary>The latest second the bout can still be in a lesson when every one is passed over and each echo then takes this long to beat.</summary>
+        public static float LongestMinute(float beatSeconds)
+        {
+            float t = GateSecond(false);
+            for (int i = 0; i < FirstBout.Length; i++) t += StepOutSeconds + BowSeconds + FirstBout[i].PassSeconds + beatSeconds * FirstBout[i].Foes.Length + LessonGap;
+            return t;
+        }
+
+        /// <summary>Seconds of the arrival (the camera goes once around him). With calmer effects there is no circle and it is short.</summary>
+        public static float ArriveSeconds(bool calm) { return calm ? 1.5f : MinuteFrom[1]; }
+
+        /// <summary>The second the first gate opens: after the arrival and the keeper's two lines.</summary>
+        public static float GateSecond(bool calm) { return ArriveSeconds(calm) + (MinuteFrom[2] - MinuteFrom[1]); }
+
+        /// <summary>The second the keeper's line i (0 or 1) of the arrival is said.</summary>
+        public static float ArriveLineAt(int i, bool calm) { return ArriveSeconds(calm) + (i <= 0 ? 0f : 3f); }
+
+        /// <summary>
+        /// The turn of the camera around him during the arrival, in degrees from where it began: slow out, slow in, and
+        /// exactly once around when the arrival ends.
+        /// </summary>
+        public static float ArriveAngle(float seconds, float arriveSeconds)
+        {
+            float t = arriveSeconds <= 0f ? 1f : Math.Max(0f, Math.Min(1f, seconds / arriveSeconds));
+            return 360f * (t * t * (3f - 2f * t));
+        }
+
+        /// <summary>The marks of the end card: 0 not reached, 1 done, 2 passed over.</summary>
+        public static int Ticks(int[] marks)
+        {
+            int n = 0;
+            for (int i = 0; marks != null && i < marks.Length; i++) if (marks[i] == 1) n++;
+            return n;
+        }
+
+        /// <summary>The line under the ticks of the end card.</summary>
+        public static string TickLine(int ticks, int of)
+        {
+            if (ticks >= of) return "Every lesson done.";
+            if (ticks <= 0) return "The lessons wait for you in the trials.";
+            return ticks + " of " + of + " done. The others wait in the trials.";
+        }
+
+        /// <summary>
+        /// How much of their light the landmark crystal and the glass gate keep, by the night (0 day, 1 night): all of it by
+        /// day, half at night, because the eye and the bloom make pale crystal burn out to white in the dark.
+        /// </summary>
+        public static float PaleLight(float night)
+        {
+            float n = Math.Max(0f, Math.Min(1f, night));
+            return 1f - 0.5f * n;
+        }
+
         /// <summary>The lines the keeper may say. Short, warm and plain.</summary>
         public const string KeeperName = "Ser Brannoch";
         public const string KeeperTitle = "Keeper of the Proving Ring";
-        public const string KeeperFirst = "So you are the one with the two gauntlets. Step on the floor. Nothing here can harm you, and the crystal forgets every mistake.";
+        public const string KeeperFirst = "So you are the one with the two gauntlets. Step on the floor.";
+        /// <summary>His two lines of the arrival, the kind word when a lesson is passed over, and the words of the end card.</summary>
+        public const string KeeperHands = "Hands up. The ring cannot hurt you. It can only teach you.";
+        public const string KeeperWatch = "Watch the ring over his head. When it closes, raise your guard.";
+        public const string KeeperPass = "No matter. That one comes with time. On we go.";
+        public const string KeeperBond = "There. Two hearts, one blow.";
+        public const string CardTitle = "PROVEN";
+        public const string CardTrials = "Twelve trials wait.";
+        public static readonly string[] TickNames = { "Parry", "Catch", "Swap", "Partner", "Clash" };
         public const string KeeperCall = "Malik. The Proving Ring beside your gate is awake. Come and try your hands on the echoes.";
         public const string KeeperAgain = "The floor is yours. Choose who steps out.";
 

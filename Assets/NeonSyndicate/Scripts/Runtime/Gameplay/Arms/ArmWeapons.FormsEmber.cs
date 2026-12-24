@@ -61,7 +61,8 @@ namespace NeonSyndicate
             Vector3 feet = p.transform.position;
             List<CharacterBase> foes = Fan(p, _row.Reach, 180f);
             for (int i = 0; i < foes.Count; i++) Hit(p, foes[i], _kind, _row.Damage, Flat(foes[i].ChestPosition - p.ChestPosition), DamageType.Fire, _row.Poise);
-            BattleFx.Ring(WarFamily.Ember, feet + Vector3.up * 1.0f, Vector3.up, 0.4f, _row.Reach, 0.3f, 0.28f, true);
+            Arc(p, true, 0.3f, 1.6f);
+            BattleFx.Trace(WarFamily.Ember, feet, p.transform.forward, _row.Reach * 0.6f);
             int n = Calm ? 4 : 8;
             for (int i = 0; i < n && Game.Fx != null; i++) Game.Fx.FirePuff(feet + Quaternion.Euler(0f, i * 360f / n, 0f) * Vector3.forward * (_row.Reach * 0.7f) + Vector3.up * 0.8f, 0.5f);
             ArmSounds.Form(_kind, 3, p.ChestPosition, 1f);

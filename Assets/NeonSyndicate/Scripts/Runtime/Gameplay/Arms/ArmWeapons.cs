@@ -354,10 +354,20 @@ namespace NeonSyndicate
         {
             p.Anim.AttackAnim = anim;
             p.Anim.AttackMirror = mirror;
+            // The special is swung by the off hand (mirrored), the far move by the main hand.
+            p.Anim.Form1 = (int)_kind + 1;
+            p.Anim.FormSlot = (int)(mirror ? FormSlot.Special : FormSlot.Far);
+            p.Anim.FormCharge = 0f;
             p.Anim.AttackWindup = windup;
             p.Anim.AttackActive = active;
             p.Anim.AttackT = Mathf.Clamp01(t);
+            // The voice of his crystal once, as the arm comes round.
+            bool live = t >= windup;
+            if (live && !_swingHeard) BattleSounds.FamilyPlay(mirror ? FamilySound.Special : FamilySound.Swing, GauntletRules.Family(_kind), p.ChestPosition, mirror ? 0.9f : 0.7f);
+            _swingHeard = live;
         }
+
+        private bool _swingHeard;
 
         /// <summary>Takes this part of his running speed away for the moment.</summary>
         private static void Brake(PlayerController p, float part, float dt)

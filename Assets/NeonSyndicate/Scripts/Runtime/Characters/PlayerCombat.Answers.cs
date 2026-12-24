@@ -14,7 +14,7 @@ namespace NeonSyndicate
         /// <summary>From this much charge on, a heavy hit can meet a great blow.</summary>
         private const float ClashCharge = 0.35f;
 
-        private float _caughtUntil = -9f, _slippedAt = -9f;
+        private float _caughtUntil = -9f, _slippedAt = -9f, _humAt;
         private CharacterBase _clash;
 
         /// <summary>True while a caught attack waits in the off hand.</summary>
@@ -92,10 +92,13 @@ namespace NeonSyndicate
             P.Anim.GuardHit = 1f;
             if (Game.Abilities != null) Game.Abilities.AddEnergy(6f);
             if (n != null) n.Drunk();
-            // A catch is a small thing: a pause by its weight, no slow moment.
-            CombatDirector.HitStop(0.07f);
-            Pad.Rumble(0.4f, 0.9f, 0.16f);
-            if (Game.Cam != null) Game.Cam.Shake(0.12f);
+            // The slow moment of a catch is a gift, not his own doing: it is refused right after another one.
+            AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Catch, BattleFx.Calm);
+            CombatDirector.HitStop(r.Pause);
+            CombatDirector.Slow(r.SlowSeconds, r.Slow);
+            Pad.Rumble(r.PadLow, r.PadHigh, r.PadSeconds);
+            if (Game.Cam != null) Game.Cam.Shake(r.Shake);
+            _humAt = Time.time + 0.5f;
             Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
             MoveBook.Teach("answer.caught");
         }
@@ -120,10 +123,18 @@ namespace NeonSyndicate
             if (!HasCaught) return false;
             _caughtUntil = -9f;
             Vector3 at = P.Rig != null && P.Rig.HandL != null ? P.Rig.HandL.position : P.ChestPosition;
-            BattleFx.Impact(at, P.transform.forward, CaughtFamily, 0.8f);
+            BattleFx.CatchSpent(P.transform.forward);
             BattleSounds.Play(BattleSounds.Clip.Catch, CaughtFamily, at, 0.6f, 1.35f);
             MoveBook.Used("answer.caught");
             return true;
+        }
+
+        /// <summary>The drunk attack hums in his arm until he spends it.</summary>
+        private void HumCaught()
+        {
+            if (!HasCaught || Time.time < _humAt) return;
+            _humAt = Time.time + 1.2f;
+            BattleSounds.Play(BattleSounds.Clip.Loaded, CaughtFamily, P.ChestPosition, 0.35f, 1f);
         }
 
         // ------------------------------------------------------------------ slip
@@ -135,11 +146,12 @@ namespace NeonSyndicate
             _perfectCooldown = 1f;
             _slippedAt = Time.time;
             // The Slip is the one slow moment the player earns himself: it is never refused.
-            CombatDirector.Slow(0.5f, 0.32f, true);
+            AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Slip, BattleFx.Calm);
+            CombatDirector.Slow(r.SlowSeconds, r.Slow, true);
             Stamina = Mathf.Min(MaxStamina, Stamina + 18f);
             if (Game.Gear != null) Game.Gear.OnPerfectDodge();
             ProgressionHooks.OnPerfectDodge();
-            Pad.Rumble(0.1f, 0.4f, 0.12f);
+            Pad.Rumble(r.PadLow, r.PadHigh, r.PadSeconds);
             NpcController n = attacker as NpcController;
             if (n != null && !n.IsDead)
             {
@@ -178,7 +190,7 @@ namespace NeonSyndicate
             }
             Vector3 from = attacker != null ? attacker.ChestPosition : P.ChestPosition + P.transform.forward * 2f;
             BattleFx.Answer(a, at, from, f, a == BattleAnswer.Clash ? 1.6f : 1f);
-            BattleSounds.Clip clip = a == BattleAnswer.Parry ? BattleSounds.Clip.Parry : a == BattleAnswer.Catch ? BattleSounds.Clip.Catch : a == BattleAnswer.Slip ? BattleSounds.Clip.Slip
+            BattleSounds.Clip clip = a == BattleAnswer.Parry ? BattleSounds.Clip.ParryRing : a == BattleAnswer.Catch ? BattleSounds.Clip.Drink : a == BattleAnswer.Slip ? BattleSounds.Clip.Hush
                 : a == BattleAnswer.Clash ? BattleSounds.Clip.ClashWin : BattleSounds.Clip.Guard;
             if (a != BattleAnswer.Clash) BattleSounds.Play(clip, f, at, 0.9f, 1f);
             if (Game.Hud != null) Game.Hud.CombatText(AnswerRules.Word(a), AnswerRules.Tint(a));

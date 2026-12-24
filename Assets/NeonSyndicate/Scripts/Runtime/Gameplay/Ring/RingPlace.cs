@@ -72,6 +72,23 @@ namespace NeonSyndicate
             return dx * dx + dz * dz < r * r;
         }
 
+        /// <summary>Turns the way of somebody who has no business in the ring so that he walks around it, or out of it.</summary>
+        internal static Vector3 Around(Vector3 at, Vector3 dir)
+        {
+            if (_instance == null) return dir;
+            Vector3 away = MathUtil.Flat(at - _instance.transform.position);
+            float d = away.magnitude, clear = Radius + 4f;
+            if (d >= clear || Mathf.Abs(at.y - _instance.transform.position.y) > 4f) return dir;
+            away = d > 0.1f ? away / d : Vector3.right;
+            float inward = -Vector3.Dot(dir, away);
+            // Near the rim only the part of his way that leads in is taken away; well inside he walks straight out.
+            float push = Mathf.Clamp01((clear - d) / 3f);
+            Vector3 turned = dir + away * (Mathf.Max(0f, inward) + push);
+            turned = MathUtil.Flat(turned);
+            if (turned.sqrMagnitude < 0.01f) turned = Vector3.Cross(Vector3.up, away);
+            return turned.normalized;
+        }
+
         private static bool GroundAt(Vector3 p, out float height)
         {
             RaycastHit hit;

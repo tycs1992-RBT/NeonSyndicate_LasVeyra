@@ -49,6 +49,7 @@ namespace NeonSyndicate
             ResetClashes();
             ResetShatter();
             ResetDebug();
+            ResetFamily();
             BattleSounds.ResetStatics();
         }
 
@@ -248,6 +249,8 @@ namespace NeonSyndicate
         internal static void Glint(Vector3 at, WarFamily f, float power, float range, float seconds)
         {
             if (Calm || Root == null) return;
+            // Void crystal is dimmer at night (0.6 of its day light).
+            if (f == WarFamily.Void) power *= _voidShare;
             int best = 0;
             for (int i = 0; i < Lights; i++)
             {
@@ -292,6 +295,7 @@ namespace NeonSyndicate
         {
             try
             {
+                StepVoidNight(dt);
                 StepLights(dt);
                 StepTells(dt);
                 StepBolts(dt);

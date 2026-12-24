@@ -39,6 +39,11 @@ namespace NeonSyndicate
         public float AttackT = -1f;
         public MeleeAnim AttackAnim;
         public bool AttackMirror;
+        /// <summary>The gauntlet form of the main hand (0 none, else (int)ArmKind + 1) and the FormSlot of the move being struck.</summary>
+        public int Form1;
+        public int FormSlot;
+        /// <summary>How long a charging heavy has been held, 0 to 1.</summary>
+        public float FormCharge;
         public float AttackWindup = 0.35f;
         public float AttackActive = 0.15f;
         public float DodgeT = -1f;
@@ -247,6 +252,9 @@ namespace NeonSyndicate
             p.AttackT = AttackT;
             p.AttackAnim = AttackAnim;
             p.AttackMirror = AttackMirror;
+            p.Form1 = Form1;
+            p.FormSlot = FormSlot;
+            p.FormCharge = FormCharge;
             p.AttackWindup = AttackWindup;
             p.AttackActive = AttackActive;
             p.DodgeT = DodgeT;

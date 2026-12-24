@@ -1343,6 +1343,7 @@ namespace NeonSyndicate
             _hasGoal = false;
             Anim.AttackAnim = move.Anim;
             Anim.AttackMirror = false;
+            Anim.FormSlot = (int)FormSlot.Rest;
             Anim.AttackT = 0f;
             Anim.AttackWindup = move.Windup / move.Total;
             Anim.AttackActive = move.Active / move.Total;
@@ -1373,6 +1374,7 @@ namespace NeonSyndicate
             Anim.Telegraph = _attackT < m.Windup ? Mathf.Clamp01(_attackT / m.Windup) : Mathf.Max(0f, Anim.Telegraph - dt * 6f);
             if (prev < m.Windup * 0.75f && _attackT >= m.Windup * 0.75f && Game.Fx != null && m.Unblockable)
                 Game.Fx.Flash(ChestPosition + transform.forward * 0.4f, CombatTellsH8S.DodgeFlashColor, 2.5f, 4f, 0.25f);
+            if (_attackT >= m.Windup && prev < m.Windup) CrewSwing(m.Active);
             if (_attackT >= m.Windup && prev < m.Windup + m.Active)
             {
                 bool killed;
@@ -1615,6 +1617,9 @@ namespace NeonSyndicate
             float speed = desired.magnitude;
             if (speed < 0.01f) return desired;
             Vector3 dir = desired / speed;
+            // Townspeople walk around the Proving Ring, not across it.
+            if (Role == NpcRole.Civilian) dir = RingPlace.Around(pos, dir);
+            desired = dir * speed;
             int mask = Layers.WorldMask | (1 << Layers.Debris) | (1 << Layers.VehicleShell);
             Vector3 origin = pos + Vector3.up * 0.7f;
             float look = 0.9f + speed * 0.25f;

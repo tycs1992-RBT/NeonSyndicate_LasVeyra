@@ -24,6 +24,17 @@ namespace NeonSyndicate
         public const float SwapDamage = 14f;
 
         private MeleeClass _moveClass;
+        private bool _chargeHeard;
+
+        /// <summary>How heavy the running blow is: the pause, the camera, the pad and the body it meets all ask this.</summary>
+        internal HitWeight BlowWeight
+        {
+            get
+            {
+                if (_move == null) return HitWeight.Light;
+                return FeelRules.Weight(_move.Kind, _ender, GauntletMoves.HitOf(_moveClass, _move, Charged) == GauntletHit.Launcher, false, Charged, false);
+            }
+        }
         private ArmKind _moveForm;
         private bool _gaunt, _burst;
         private float _swapUntil, _swapAsked = -9f, _airLocked;
