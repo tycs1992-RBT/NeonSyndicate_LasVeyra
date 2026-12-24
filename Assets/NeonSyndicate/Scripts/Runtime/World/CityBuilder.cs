@@ -269,7 +269,7 @@ namespace NeonSyndicate
                 Quaternion tilt = rot * Quaternion.Euler(-pitch, 0f, 0f);
                 // Yellow warning stripe along the lip, lying flush on the slope.
                 Vector3 lip = basePos + rot * new Vector3(0f, j.Height, j.Length * 0.5f) + tilt * new Vector3(0f, -0.04f, -0.3f);
-                Get(lip, Mats.LaneYellow, 1f).Box(0, lip, new Vector3(w, 0.1f, 0.6f), tilt, UVMode.Unit);
+                Get(lip, LookWayside.Lip(Mats.LaneYellow), 1f).Box(0, lip, new Vector3(w, 0.1f, 0.6f), tilt, UVMode.Unit);
                 AddBoxCollider(basePos + Vector3.up * (j.Height * 0.5f) + tilt * new Vector3(0f, -0.25f, 0f), new Vector3(w, 0.5f, slope), tilt);
                 AddBoxCollider(basePos + rot * new Vector3(0f, j.Height * 0.5f, j.Length * 0.5f - 0.2f), new Vector3(w, j.Height, 0.4f), rot);
             }
@@ -954,9 +954,13 @@ namespace NeonSyndicate
                         float s = Mathf.Min(roof.Width, roof.Depth) * 0.7f;
                         Vector3 c = new Vector3(roof.CenterX, y + 0.25f, roof.CenterZ);
                         Get(c, Surface02E(roof.Center(0f), "trim", Mats.DarkMetal), 1f).Box(0, c, new Vector3(s, 0.5f, s), UVMode.Unit);
-                        Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x - s * 0.4f, c.z - 0.4f, c.x + s * 0.4f, c.z + 0.4f, y + 0.52f, UVMode.Unit);
-                        Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x - s * 0.4f, c.z - s * 0.3f, c.x - s * 0.25f, c.z + s * 0.3f, y + 0.52f, UVMode.Unit);
-                        Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x + s * 0.25f, c.z - s * 0.3f, c.x + s * 0.4f, c.z + s * 0.3f, y + 0.52f, UVMode.Unit);
+                        // Fable F4 wayside: an inlaid brass landing rose; the painted letter stays for when the look is off.
+                        if (!LookWayside.LandingRose(LookWayside.On ? Get(c, Mats.Chrome, 1f) : null, c.x, c.z, s, y + 0.52f))
+                        {
+                            Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x - s * 0.4f, c.z - 0.4f, c.x + s * 0.4f, c.z + 0.4f, y + 0.52f, UVMode.Unit);
+                            Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x - s * 0.4f, c.z - s * 0.3f, c.x - s * 0.25f, c.z + s * 0.3f, y + 0.52f, UVMode.Unit);
+                            Get(c, Mats.LaneYellow, 1f).FlatRect(0, c.x + s * 0.25f, c.z - s * 0.3f, c.x + s * 0.4f, c.z + s * 0.3f, y + 0.52f, UVMode.Unit);
+                        }
                         AddBoxCollider(c, new Vector3(s, 0.5f, s), Quaternion.identity);
                     }
                     break;

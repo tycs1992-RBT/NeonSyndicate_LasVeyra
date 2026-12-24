@@ -47,7 +47,8 @@ namespace NeonSyndicate
             _sparkR = spark.GetComponent<Renderer>();
 
             // The beam: four quarters in the four colours round a dark core, thin over the lamp, fading far above the roof.
-            float[] high = { 2.7f, 6.5f, 11f, 30f, 70f }, wide = { 0.10f, 0.55f, 0.70f, 0.95f, 1.3f }, strong = { 0.5f, 0.62f, 0.62f, 0.4f, 0f };
+            // Inside the hall it is only a thread: as broad as it was it stood in the middle of the room like a white post.
+            float[] high = { 2.7f, 8f, 13f, 30f, 70f }, wide = { 0.025f, 0.05f, 0.50f, 0.95f, 1.3f }, strong = { 0.35f, 0.25f, 0.55f, 0.4f, 0f };
             Mesh beam = Keep(new Mesh { name = "Reliquary beam" });
             List<Vector3> bp = new List<Vector3>();
             List<Color> bc = new List<Color>();
@@ -57,7 +58,7 @@ namespace NeonSyndicate
             {
                 for (int q = 0; q < 4; q++)
                 {
-                    Color c = layer == 0 ? Color.black : ArtifactLook.Light(q) * 1.6f;
+                    Color c = layer == 0 ? Color.black : ArtifactLook.Light(q) * 1.1f;
                     int first = bp.Count;
                     for (int h = 0; h < high.Length; h++)
                     {

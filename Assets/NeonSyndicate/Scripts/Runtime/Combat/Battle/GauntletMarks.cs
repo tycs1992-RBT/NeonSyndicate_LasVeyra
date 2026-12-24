@@ -21,6 +21,9 @@ namespace NeonSyndicate
         private static readonly List<int> Old = new List<int>(32);
         private static float _heroNext, _cleanAt;
 
+        /// <summary>What the blow that BattleHooks.Hit tells of was worth, for the Artifacts that go on from it.</summary>
+        public static float Blow { get; private set; }
+
         public static void ResetStatics()
         {
             Fills.Clear();
@@ -28,6 +31,7 @@ namespace NeonSyndicate
             Working.Clear();
             _heroNext = 0f;
             _cleanAt = 0f;
+            Blow = 0f;
         }
 
         /// <summary>Everything about a body that is used again for another enemy (HordeSwarm).</summary>
@@ -121,6 +125,7 @@ namespace NeonSyndicate
             if (c == null || c.IsPlayer || c.Health == null) return false;
             WarFamily family = GauntletRules.Family(form);
             bool dead = c.IsDead;
+            Blow = damage;
             BattleHooks.RaiseHit(c, form, hit, dead);
             Gauntlets.Practise(form, MarkRules.Practice(hit));
             if (dead) return false;

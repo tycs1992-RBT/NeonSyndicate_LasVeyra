@@ -101,7 +101,7 @@ namespace NeonSyndicate
         public static float WardFactor(WarFamily attacker, WarFamily target)
         {
             int e = Edge(attacker, target);
-            return e > 0 ? WinWard : (e < 0 ? LoseWard : 1f);
+            return e > 0 ? WinWard * RelicMods.WardEdge : (e < 0 ? LoseWard : 1f);
         }
 
         /// <summary>Factor on damage to health.</summary>

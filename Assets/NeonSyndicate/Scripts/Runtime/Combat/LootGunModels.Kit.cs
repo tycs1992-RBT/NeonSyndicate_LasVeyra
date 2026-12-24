@@ -10,7 +10,23 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class LootGunModels
     {
-        private static readonly Vector2 FixedUv = new Vector2(0.5f, 0.5f);
+        /// <summary>The uv of a plain corner: no surface of its own and no movement.</summary>
+        private static readonly Vector2 PlainUv = new Vector2(0.5f, 0.5f);
+        private static Vector2 _paint = PlainUv;
+
+        /// <summary>What every corner made from now on carries in its uv: x a surface of its own (see LookGun.shader), y 1 + phase when the piece floats.</summary>
+        private static Vector2 FixedUv { get { return _paint; } }
+
+        /// <summary>Surfaces a piece can ask for by itself (the rest follow from the maker and the submesh).</summary>
+        private const int SurfAmber = 10, SurfBulb = 11, SurfShard = 12, SurfFin = 16, SurfIron = 17;
+
+        /// <summary>Starts painting: surface 0 keeps the maker's own, phase below 0 stands still, 0 to 1 floats.</summary>
+        private static void Paint(int surface, float phase = -1f)
+        {
+            _paint = new Vector2(surface > 0 ? surface : 0.5f, phase < 0f ? 0.5f : 1f + Mathf.Repeat(phase, 0.999f));
+        }
+
+        private static void Unpaint() { _paint = PlainUv; }
 
         /// <summary>Normalizes by hand: Vector3.normalized returns zero below 1e-5, and gun parts are millimetres.</summary>
         private static Vector3 Nrm(Vector3 v)
@@ -246,6 +262,123 @@ namespace NeonSyndicate
         {
             b.FixedUV = FixedUv;
             b.Sphere(sub, c, radii, 3, segments, rot);
+        }
+
+        /// <summary>A horn through three points (a bent tusk), round, from radius r0 to a point or to r1.</summary>
+        private static void Tusk(MeshBuilder b, int sub, Vector3 p0, Vector3 p1, Vector3 p2, float r0, float r1, int sides, int steps, Vector3 upHint, float flat = 1f)
+        {
+            Vector3[] c = new Vector3[steps + 1];
+            Vector2[] r = new Vector2[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps, u = 1f - t;
+                c[i] = p0 * (u * u) + p1 * (2f * u * t) + p2 * (t * t);
+                float rr = Mathf.Lerp(r0, r1, Mathf.Pow(t, 0.8f));
+                r[i] = new Vector2(rr, rr * flat);
+            }
+            Loft(b, sub, c, r, sides, 90f, true, r1 > 1e-5f, upHint);
+        }
+
+        /// <summary>
+        /// A sail between a root line and a free edge (the same number of points on both), with real thickness at the root
+        /// and a knife edge outside. Both sides are drawn, so it stands from every side.
+        /// </summary>
+        private static void Sail(MeshBuilder b, int sub, Vector3[] root, Vector3[] edge, float thick)
+        {
+            int n = root.Length;
+            Vector3 nrm = Vector3.zero;
+            for (int i = 0; i < n - 1; i++) nrm += Vector3.Cross(root[i + 1] - root[i], edge[i] - root[i]);
+            nrm = Nrm(nrm) * (thick * 0.5f);
+            for (int i = 0; i < n - 1; i++)
+            {
+                Vector3 mid = (root[i] + root[i + 1] + edge[i] + edge[i + 1]) * 0.25f;
+                Face(b, sub, root[i] + nrm, root[i + 1] + nrm, edge[i + 1], edge[i], mid - nrm);
+                Face(b, sub, root[i] - nrm, root[i + 1] - nrm, edge[i + 1], edge[i], mid + nrm);
+            }
+            Face(b, sub, root[0] + nrm, root[0] - nrm, edge[0], edge[0], (root[1] + edge[1]) * 0.5f);
+            Face(b, sub, root[n - 1] + nrm, root[n - 1] - nrm, edge[n - 1], edge[n - 1], (root[n - 2] + edge[n - 2]) * 0.5f);
+        }
+
+        /// <summary>
+        /// A shell coil in the plane across the gun (seen whole from the side, as a thick wheel from behind): the tube
+        /// winds inwards from the outer radius, thinning as it goes. width stretches the tube sideways.
+        /// </summary>
+        private static void Coil(MeshBuilder b, int sub, Vector3 centre, float radius, float tube, float turns, float startDeg, int steps, int sides, float width)
+        {
+            Vector3[] c = new Vector3[steps + 1];
+            Vector2[] r = new Vector2[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                float a = (startDeg + t * turns * 360f) * Mathf.Deg2Rad;
+                float g = Mathf.Exp(-t * turns * 1.05f);
+                c[i] = centre + new Vector3(0f, Mathf.Sin(a), Mathf.Cos(a)) * (radius * g);
+                float tr = i == steps ? 0f : tube * Mathf.Lerp(g, 1f, 0.12f);
+                r[i] = new Vector2(tr, tr * width);
+            }
+            Loft(b, sub, c, r, sides, 90f, true, false, Vector3.right);
+        }
+
+        /// <summary>A wound wire: a spring from a to z around their line.</summary>
+        private static void Spring(MeshBuilder b, int sub, Vector3 a, Vector3 z, float radius, float wire, float turns, int steps)
+        {
+            Vector3 axis = Nrm(z - a), u = Nrm(Vector3.Cross(axis, Mathf.Abs(axis.y) < 0.9f ? Vector3.up : Vector3.right)), v = Vector3.Cross(axis, u);
+            Vector3[] c = new Vector3[steps + 1];
+            Vector2[] r = new Vector2[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps, q = t * turns * Mathf.PI * 2f;
+                c[i] = Vector3.Lerp(a, z, t) + (u * Mathf.Cos(q) + v * Mathf.Sin(q)) * radius;
+                r[i] = new Vector2(wire, wire);
+            }
+            Loft(b, sub, c, r, 3, 90f, true, true, axis);
+        }
+
+        /// <summary>A rounder ball or egg than Egg, for the big pieces the outline hangs on.</summary>
+        private static void Ball(MeshBuilder b, int sub, Vector3 c, Vector3 radii, Quaternion rot, int rings = 6, int segments = 10)
+        {
+            b.FixedUV = FixedUv;
+            b.Sphere(sub, c, radii, rings, segments, rot);
+        }
+
+        /// <summary>How big the outline pieces of this gun are: full on long guns, smaller on the ones for one hand.</summary>
+        private static float Scale(Frame f)
+        {
+            if (f.A == LootArchetype.Pistol) return 0.6f;
+            if (f.A == LootArchetype.HandCannon) return 0.68f;
+            if (f.A == LootArchetype.Smg) return 0.8f;
+            return f.Rocket || f.A == LootArchetype.Sniper ? 1.1f : 1f;
+        }
+
+        /// <summary>
+        /// The crystals rarity grows (none below Rare, as on the rarity sheet): cut shards on both flanks that lean up and
+        /// back, more and bigger with every step, and loose splinters that float around a Mythic.
+        /// </summary>
+        private static void RarityGrowth(Frame f)
+        {
+            int step = (int)f.G.Rarity;
+            if (step < 2) return;
+            MeshBuilder b = f.B;
+            float s = Scale(f), top = f.ShellTop > 0f ? f.ShellTop : f.Cy + f.H * 0.5f;
+            int count = step == 2 ? 2 : step * 2 - 2;
+            for (int i = 0; i < count; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f, u = (i * 0.618034f + 0.21f) % 1f, size = (0.04f + 0.015f * step) * Mathf.Lerp(0.6f, 1f, (i * 0.7548f + 0.4f) % 1f) * s;
+                // They break out of the flanks, clear of whatever the maker stands on the back.
+                Vector3 p = new Vector3(side * Mathf.Max(f.W * 0.5f, 0.03f * s), Mathf.Lerp(f.Cy, top, 0.7f), f.Z0 + f.Len * Mathf.Lerp(0.12f, 0.88f, u));
+                Vector3 d = Nrm(new Vector3(side * (0.75f + 0.3f * u), 0.95f - 0.6f * ((i / 2) % 2), -0.45f + 0.6f * u));
+                Shard(b, 3, p - d * (size * 0.3f), p + d * size, size * 0.22f, 5, 0.3f, 36f * i);
+            }
+            if (step < 5) return;
+            for (int i = 0; i < 7; i++)
+            {
+                float a = (i * 137.5f + 20f) * Mathf.Deg2Rad, rad = (0.075f + 0.02f * (i % 3)) * s, len = (0.018f + 0.006f * (i % 4)) * s;
+                Vector3 p = new Vector3(Mathf.Cos(a) * rad, f.Cy + Mathf.Sin(a) * rad, f.Z0 + f.Len * (0.15f + 0.12f * i));
+                Vector3 d = Nrm(new Vector3(Mathf.Cos(a) * 0.5f, Mathf.Sin(a) * 0.5f + 0.4f, 0.7f));
+                Paint(0, i / 7f);
+                Shard(b, 3, p - d * len, p + d * len, len * 0.22f, 4, 0.45f, 45f);
+            }
+            Unpaint();
         }
     }
 }

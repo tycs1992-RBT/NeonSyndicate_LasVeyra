@@ -291,6 +291,7 @@ namespace NeonSyndicate
                     if (ready != null && !ready.Shared && !ready.Claimed) ready.Cancelled = true;
                 }
                 NpcController n = NpcController.SpawnCreature(sp, look, pos, yaw, o);
+                LookMachines.Dress(n);
                 n.CreatureAmbient = ambient;
                 n.CreatureInnerOnly = inner;
                 body = n;

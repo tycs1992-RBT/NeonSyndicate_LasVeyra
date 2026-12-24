@@ -172,7 +172,16 @@ namespace NeonSyndicate
         {
             if (mesh == null) return;
             mesh.Clear();
-            if (parts.Count > 0) mesh.CombineMeshes(parts.ToArray(), true, true);
+            if (parts.Count > 0)
+            {
+                // Kit meshes pack their normals: LookJoin unpacks them, the engine's own joining drops them.
+                Mesh joined = LookJoin.Pieces(mesh.name, parts);
+                if (joined != null)
+                {
+                    mesh.CombineMeshes(new[] { new CombineInstance { mesh = joined, transform = Matrix4x4.identity } }, true, false);
+                    Object.Destroy(joined);
+                }
+            }
             if (r != null) r.enabled = parts.Count > 0;
         }
     }

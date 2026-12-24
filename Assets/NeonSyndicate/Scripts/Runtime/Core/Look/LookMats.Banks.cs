@@ -206,7 +206,7 @@ namespace NeonSyndicate
             {
                 case "ember":
                     m = Crystal("Look ember crystal", C(0.34f, 0.026f, 0.022f), C(0.060f, 0.004f, 0.006f), C(0.60f, 0.07f, 0.02f), 0.04f);
-                    if (m != null) m.SetFloat("_Hue", 0.85f);
+                    if (m != null) { m.SetFloat("_Hue", 0.85f); m.SetFloat("_Deep", 0.6f); }
                     return Heart(m, new Color(1.75f, 0.22f, 0.022f), new Color(3.0f, 1.05f, 0.14f), new Vector4(0.22f, 0.22f, 1.05f, 1f));
                 case "storm":
                     m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);
@@ -218,6 +218,7 @@ namespace NeonSyndicate
                     m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.034f, 0.020f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.16f, 0.05f, 0.32f), 0.0f);
                     // At night Void is dark stone with a light at its heart, not a purple lamp (LookCrystal.shader, _NightDark).
                     if (m != null && style != "veil") { m.SetFloat("_NightDark", 1f); m.SetFloat("_NightGlow", 0.6f); }
+                    if (m != null) m.SetFloat("_Deep", 0.7f);
                     return Heart(m, style == "veil" ? new Color(1.35f, 0.16f, 1.60f) : new Color(0.34f, 0.05f, 0.95f), style == "veil" ? new Color(2.4f, 0.8f, 2.6f) : new Color(0.95f, 0.30f, 2.1f), new Vector4(0.30f, 0.15f, 0.42f, 0.7f));
             }
         }

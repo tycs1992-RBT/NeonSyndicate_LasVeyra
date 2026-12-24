@@ -62,12 +62,13 @@ namespace NeonSyndicate
                 if (hits == 0 || (c.ChestPosition - chest).sqrMagnitude > (last - chest).sqrMagnitude) last = c.ChestPosition;
                 Hit(p, c, _kind, _far.Damage, to, DamageType.Power, _far.Poise);
                 hits++;
-                if (Game.Fx != null) Game.Fx.Sparks(c.ChestPosition, Vector3.up * 3f, Calm ? 4 : 9);
+                BattleFx.Hit(WarFamily.Storm, c.ChestPosition, -to.normalized, 1f);
                 if (c.IsDead || !LightOne(c) || Spare(p, c)) continue;
                 float far = to.magnitude - 1.4f - Girth(c);
                 if (far > 0.1f) Drag(c, -to.normalized * Mathf.Min(FormMoveRules.WhipDrag, far));
             }
-            LookArmFx.Strike(fist, _ownAt, 0.09f, 0.22f);
+            // A braided cable of light, never wider than 0.2 m, with a crack at its end: the old loose bolt hid the target.
+            BattleFx.Cable(WarFamily.Storm, fist, _ownAt, 0.22f);
             if (LootGauntlets.Named(ArmKind.StormWhip)) Fork(p, last);
             if (look != null) look.Kick(0.9f);
             ArmSounds.Play(ArmSounds.Clip.Bolt, _ownAt, 0.7f, 1.6f, 90f);
@@ -91,12 +92,14 @@ namespace NeonSyndicate
                 LookArmFx.Strike(fist, c.ChestPosition, 0.11f, 0.5f);
                 LookPower.Burst(c.transform.position, c.ChestPosition, ResonanceState.Stormlit, 0.6f);
             }
-            int n = Calm ? 6 : 10;
-            float r = _row.Reach * 0.85f;
+            // Forks that jump outward from him, not a closed ring: rings belong to the enemies' signs.
+            int n = Calm ? 4 : 7;
+            float r = _row.Reach * 0.85f, turn = Random.value * 360f;
             for (int i = 0; i < n; i++)
             {
-                Vector3 a = middle + Quaternion.Euler(0f, i * 360f / n, 0f) * Vector3.forward * r, b = middle + Quaternion.Euler(0f, (i + 1) * 360f / n, 0f) * Vector3.forward * r;
-                LookArmFx.Strike(a, b, 0.06f, 0.3f);
+                Vector3 d = Quaternion.Euler(0f, turn + i * 360f / n + Random.Range(-12f, 12f), 0f) * Vector3.forward;
+                Vector3 a = middle + d * 0.5f, b = middle + d * (r * Random.Range(0.7f, 1f)) - Vector3.up * Random.Range(0.2f, 0.9f);
+                LookArmFx.Strike(a, b, 0.05f, 0.3f);
             }
             Arc(p, true, 0.3f, 1.6f);
             BattleFx.Trace(WarFamily.Storm, Feet(p), p.transform.forward, _row.Reach * 0.5f);

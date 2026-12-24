@@ -43,6 +43,7 @@ namespace NeonSyndicate
             f.Top = cy + oy + sr * 0.6f;
 
             VeyraLance(f);
+            VeyraHalo(f);
             if (f.HasStock) VeyraStock(f);
             VeyraCluster(f);
 
@@ -137,6 +138,38 @@ namespace NeonSyndicate
                 Shard(b, 0, from, to, m * 0.14f, 4, 0.4f, 45f);
             }
             Shard(b, f.Core(2), node - new Vector3(0f, 0f, 0.006f), node + new Vector3(0f, 0f, 0.006f), m * 0.12f, 4, 0.5f, 45f);
+        }
+
+        /// <summary>
+        /// The outline nobody takes for a rifle: a big cut heart, a wide wheel of loose shards that circles it, and a second
+        /// small wheel of splinters round the lance. The shader turns both slowly (uv.y carries each shard's phase).
+        /// </summary>
+        private static void VeyraHalo(Frame f)
+        {
+            MeshBuilder b = f.B;
+            float s = Scale(f), cy = f.Cy;
+            float zc = f.Small ? f.Z1 - 0.02f : Mathf.Max(f.Zc, 0.105f);
+            Shard(b, 4, new Vector3(0f, cy, zc - 0.045f * s), new Vector3(0f, cy, zc + 0.045f * s), 0.04f * s, 4, 0.5f, 45f);
+            int count = f.Small ? 6 : 9;
+            for (int i = 0; i < count; i++)
+            {
+                float a = (i * 360f / count + 17f) * Mathf.Deg2Rad, rad = (i % 2 == 0 ? 0.098f : 0.078f) * s;
+                float lenS = (0.07f + 0.04f * ((i * 0.618f) % 1f)) * s, z = zc + (i % 3 - 1) * 0.022f * s;
+                Vector3 d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                Vector3 mid = new Vector3(0f, cy, z) + d * rad;
+                Vector3 along = Nrm(new Vector3(-Mathf.Sin(a) * 0.35f, Mathf.Cos(a) * 0.35f, 1f) + d * 0.25f);
+                Paint(0, i / (float)count);
+                Shard(b, i % 3 == 0 ? 2 : 0, mid - along * (lenS * 0.45f), mid + along * (lenS * 0.55f), lenS * 0.21f, 4, 0.42f, 45f + 20f * i, 0.55f);
+            }
+            float zl = f.Z1 + f.BLen * 0.72f, y = f.BarrelY;
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i * 60f + 30f) * Mathf.Deg2Rad, rad = 0.046f * s, lenS = (0.022f + 0.008f * (i % 2)) * s;
+                Vector3 mid = new Vector3(Mathf.Cos(a) * rad, y + Mathf.Sin(a) * rad, zl + (i % 2) * 0.01f * s);
+                Paint(0, 0.5f + i / 12f);
+                Shard(b, 2, mid - new Vector3(0f, 0f, lenS), mid + new Vector3(0f, 0f, lenS), lenS * 0.2f, 4, 0.4f, 45f);
+            }
+            Unpaint();
         }
     }
 }

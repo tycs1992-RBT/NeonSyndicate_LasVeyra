@@ -63,6 +63,8 @@ namespace NeonSyndicate
 
         private static void ResetFamily()
         {
+            ResetHitDebug();
+            ResetCables();
             // Crystal that was dimmed for the night gets its day light back before it is forgotten.
             VoidSkin(_voidA, 0, 1f);
             VoidSkin(_voidB, 3, 1f);
@@ -135,177 +137,6 @@ namespace NeonSyndicate
                 return true;
             }
             return false;
-        }
-
-        /// <summary>
-        /// A blow of a family lands: Ember a wedge burst upward with orange sparks, Storm a fork star with arcs that jump
-        /// to the floor, Void a pull inward and then a dull thump with violet dust, Glass a crack star with white
-        /// splinters that fall. Normal points from what was hit towards who hit it. Power 0.5 light, 1 heavy, 1.6 charged.
-        /// </summary>
-        public static void Hit(WarFamily f, Vector3 at, Vector3 normal, float power)
-        {
-            if (!FamilyReady()) return;
-            CamNow();
-            bool calm = FCalm;
-            power = Mathf.Clamp(power, 0.3f, 1.6f);
-            normal = normal.sqrMagnitude < 1e-4f ? -_camFwd : normal.normalized;
-            float big = 0.7f + 0.4f * power;
-            switch (f)
-            {
-                case WarFamily.Ember:
-                {
-                    Vector3 axis = (Vector3.up + normal * 0.45f).normalized, side = Vector3.Cross(axis, _camFwd);
-                    if (side.sqrMagnitude < 1e-4f) side = _camRight;
-                    side.Normalize();
-                    int n = calm ? 3 : power >= 0.9f ? 7 : 5;
-                    for (int k = 0; k < n; k++)
-                    {
-                        int i = NewPart();
-                        if (i < 0) break;
-                        float lean = n < 2 ? 0f : Mathf.Lerp(-0.74f, 0.74f, k / (float)(n - 1)) + FRnd(-0.08f, 0.08f);
-                        Vector3 d = (axis * Mathf.Cos(lean) + side * Mathf.Sin(lean) + normal * FRnd(-0.1f, 0.2f)).normalized;
-                        float len = (0.34f + 0.26f * FRnd()) * big * (1f - 0.45f * Mathf.Abs(lean));
-                        Vector3 w = Vector3.Cross(d, _camFwd);
-                        if (w.sqrMagnitude < 1e-4f) w = side;
-                        _fp[i].Kind = KWedge; _fp[i].F = f; _fp[i].Home = at; _fp[i].U = d * len; _fp[i].W = w.normalized * (len * FRnd(0.10f, 0.16f));
-                        _fp[i].Life = FRnd(0.26f, 0.38f);
-                        _fp[i].C0 = Tone(new Color(1f, 0.38f, 0.07f), 0.62f); _fp[i].C1 = Tone(BattleFxFamilyRules.Deep(f), 0.7f);
-                    }
-                    n = BattleFxFamilyRules.Count(10, power, calm);
-                    for (int k = 0; k < n; k++)
-                    {
-                        int i = NewPart();
-                        if (i < 0) break;
-                        _fp[i].Kind = KStreak; _fp[i].F = f; _fp[i].P = at + FDir() * 0.05f; _fp[i].V = axis * FRnd(1.8f, 4.4f) + FDir() * 1.3f;
-                        _fp[i].Grav = 2.5f; _fp[i].Drag = 1.2f; _fp[i].Life = FRnd(0.35f, 0.6f); _fp[i].Su = 0.12f; _fp[i].Sw = 0.026f;
-                        _fp[i].C0 = Tone(BattleFxFamilyRules.Core(f), 1f); _fp[i].C1 = Tone(BattleFxFamilyRules.Deep(f), 0.8f);
-                    }
-                    break;
-                }
-                case WarFamily.Storm:
-                {
-                    int n = calm ? 4 : 6;
-                    for (int k = 0; k < n; k++)
-                    {
-                        float a = (k + FRnd(-0.3f, 0.3f)) * 6.2832f / n, len = (0.28f + 0.30f * FRnd()) * big;
-                        Vector3 d = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a) + normal * 0.2f).normalized;
-                        NewBolt(f, at, at + d * len, 0.016f, 0.05f, 0.15f, 0f, 4, false);
-                        if ((k & 1) != 0) continue;
-                        float b = a + ((k & 2) == 0 ? 0.85f : -0.85f);
-                        Vector3 e = (_camRight * Mathf.Cos(b) + _camUp * Mathf.Sin(b)).normalized;
-                        NewBolt(f, at + d * (len * 0.5f), at + d * (len * 0.5f) + e * (len * 0.45f), 0.010f, 0.03f, 0.15f, 0f, 3, false);
-                    }
-                    // Arcs that jump from the blow to the floor.
-                    Vector3 g = FloorUnder(at);
-                    if (at.y - g.y > 0.15f && at.y - g.y < 3.5f)
-                    {
-                        n = calm ? 1 : power >= 0.9f ? 3 : 2;
-                        for (int k = 0; k < n; k++)
-                        {
-                            float a = FRnd() * 6.2832f, r = FRnd(0.35f, 0.9f);
-                            Vector3 out2 = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), to = g + out2 * r + Vector3.up * 0.02f;
-                            NewBolt(f, at, to, 0.020f, 0.11f, 0.2f, 0.03f * k, 6, false);
-                            NewBolt(f, to, to + (out2 + new Vector3(out2.z, 0f, -out2.x) * 0.7f) * 0.2f, 0.010f, 0.03f, 0.15f, 0.03f * k + 0.03f, 2, false);
-                            NewBolt(f, to, to + (out2 - new Vector3(out2.z, 0f, -out2.x) * 0.9f) * 0.16f, 0.010f, 0.03f, 0.15f, 0.03f * k + 0.03f, 2, false);
-                        }
-                    }
-                    break;
-                }
-                case WarFamily.Void:
-                {
-                    // It darkens first: black needles are pulled into the point. The thump follows a tenth of a second later.
-                    int n = calm ? 4 : 7;
-                    for (int k = 0; k < n; k++)
-                    {
-                        int i = NewPart();
-                        if (i < 0) break;
-                        float a = (k + FRnd(-0.4f, 0.4f)) * 6.2832f / n;
-                        _fp[i].Kind = KPull; _fp[i].F = f; _fp[i].Home = at; _fp[i].U = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a) + normal * FRnd(-0.25f, 0.25f)).normalized;
-                        _fp[i].Su = FRnd(0.28f, 0.66f) * big; _fp[i].Sw = FRnd(0.22f, 0.36f) * big; _fp[i].Life = BattleFxFamilyRules.VoidHush; _fp[i].Dark = true;
-                        _fp[i].C0 = Tone(new Color(0.012f, 0.008f, 0.02f), 0.92f); _fp[i].C1 = Tone(BattleFxFamilyRules.Core(f), 0.7f);
-                    }
-                    for (int k = 0; k < LaterCap; k++)
-                    {
-                        if (_later[k].Live) continue;
-                        _later[k] = new FLater { Live = true, At = at, N = normal, Power = power, Delay = BattleFxFamilyRules.VoidHush };
-                        _laterLive++;
-                        _famAwake = true;
-                        break;
-                    }
-                    break;
-                }
-                default:
-                {
-                    // A burst of three to five clear splinters of uneven length, one of them long: each is a faceted
-                    // sliver of ice (one face lit, one in shade) with one hard white line on its cut edge.
-                    int n = BattleFxFamilyRules.GlassSplinters(power, calm);
-                    float turn = FRnd() * 6.2832f;
-                    int longest = (int)(FRnd() * n) % n;
-                    for (int k = 0; k < n; k++)
-                    {
-                        int i = NewPart();
-                        if (i < 0) break;
-                        float a = turn + (k + FRnd(-0.3f, 0.3f)) * 6.2832f / n;
-                        float len = BattleFxFamilyRules.GlassSplinterLength(k == longest, FRnd()) * big;
-                        Vector3 d = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a) + normal * 0.2f).normalized;
-                        Vector3 w = Vector3.Cross(d, _camFwd);
-                        if (w.sqrMagnitude < 1e-4f) w = _camRight;
-                        w = w.normalized * (len * 0.11f);
-                        _fp[i].Kind = KWedge; _fp[i].F = f; _fp[i].Home = at; _fp[i].U = d * len; _fp[i].W = w;
-                        _fp[i].Life = FRnd(0.24f, 0.32f);
-                        _fp[i].C0 = BattleFxFamilyRules.IceTone(0.85f, 0.8f); _fp[i].C1 = BattleFxFamilyRules.IceTone(0.4f, 0.55f);
-                        // The hard line runs along the lit face from the root to the tip.
-                        NewBolt(f, at + w * 0.3f, at + d * len, 0.011f, 0f, 0.26f, 0f, 1, true);
-                    }
-                    Vector3 g = FloorUnder(at);
-                    n = BattleFxFamilyRules.Count(11, power, calm);
-                    for (int k = 0; k < n; k++)
-                    {
-                        int i = NewPart();
-                        if (i < 0) break;
-                        Vector3 u = FDir();
-                        _fp[i].Kind = KShard; _fp[i].F = f; _fp[i].P = at + FDir() * 0.06f; _fp[i].V = normal * FRnd(0.6f, 2.2f) + FDir() * 1.3f + Vector3.up * 0.8f;
-                        _fp[i].Su = FRnd(0.04f, 0.10f); _fp[i].Sw = FRnd(0.008f, 0.016f); _fp[i].U = u * _fp[i].Su; _fp[i].W = Vector3.Cross(u, FDir()).normalized * _fp[i].Sw;
-                        _fp[i].Om = FDir() * FRnd(6f, 14f); _fp[i].Grav = 9.8f; _fp[i].Drag = 0.3f; _fp[i].Floor = g.y < at.y ? g.y + 0.012f : float.NegativeInfinity; _fp[i].Life = FRnd(0.7f, 1f);
-                        // Splinters of ice: a cut edge that cools to the aqua body. Never white.
-                        _fp[i].C0 = BattleFxFamilyRules.IceTone(1f, 1f); _fp[i].C1 = BattleFxFamilyRules.IceTone(0.5f, 0.75f);
-                    }
-                    break;
-                }
-            }
-            if (!_offline && f != WarFamily.Void && power >= 0.9f) Glint(at + normal * 0.25f, f, 1.1f * power, 3f, 0.1f);
-        }
-
-        /// <summary>The second half of a Void blow: black blocks that fall and violet dust, a dull thump.</summary>
-        private static void Thump(Vector3 at, Vector3 normal, float power)
-        {
-            bool calm = FCalm;
-            Vector3 g = FloorUnder(at);
-            int n = BattleFxFamilyRules.Count(6, power, calm);
-            for (int k = 0; k < n; k++)
-            {
-                int i = NewPart();
-                if (i < 0) break;
-                float a = FRnd() * 6.2832f;
-                Vector3 u = FDir();
-                _fp[i].Kind = KBlock; _fp[i].F = WarFamily.Void; _fp[i].Dark = true; _fp[i].P = at + FDir() * 0.05f;
-                _fp[i].V = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a)) * FRnd(0.8f, 2f) + normal * FRnd(0.2f, 0.9f) + Vector3.up * FRnd(0.3f, 1.2f);
-                _fp[i].Su = FRnd(0.025f, 0.055f) * (0.8f + 0.3f * power); _fp[i].Sw = _fp[i].Su; _fp[i].U = u * _fp[i].Su; _fp[i].W = Vector3.Cross(u, FDir()).normalized * _fp[i].Su;
-                _fp[i].Om = FDir() * FRnd(2f, 6f); _fp[i].Grav = 9f; _fp[i].Drag = 0.5f; _fp[i].Floor = g.y < at.y ? g.y + _fp[i].Su : float.NegativeInfinity; _fp[i].Life = FRnd(0.6f, 0.9f);
-                _fp[i].C0 = Tone(new Color(0.012f, 0.008f, 0.02f), 1f); _fp[i].C1 = Tone(BattleFxFamilyRules.Deep(WarFamily.Void), 0.7f);
-            }
-            n = BattleFxFamilyRules.Count(8, power, calm);
-            for (int k = 0; k < n; k++)
-            {
-                int i = NewPart();
-                if (i < 0) break;
-                float a = FRnd() * 6.2832f;
-                _fp[i].Kind = KDust; _fp[i].F = WarFamily.Void; _fp[i].P = at + FDir() * 0.08f;
-                _fp[i].V = (_camRight * Mathf.Cos(a) + _camUp * Mathf.Sin(a)) * FRnd(0.3f, 0.9f) + Vector3.up * 0.15f;
-                _fp[i].Drag = 2.5f; _fp[i].Life = FRnd(0.4f, 0.65f); _fp[i].Su = FRnd(0.012f, 0.022f);
-                _fp[i].C0 = Tone(BattleFxFamilyRules.Deep(WarFamily.Void), 0.75f); _fp[i].C1 = Tone(BattleFxFamilyRules.Deep(WarFamily.Void), 0.3f);
-            }
-            if (!_offline && power >= 0.9f) Glint(at + normal * 0.25f, WarFamily.Void, 0.9f * power, 2.6f, 0.1f);
         }
 
         /// <summary>
@@ -385,6 +216,7 @@ namespace NeonSyndicate
                 bool calm = FCalm;
                 PartsBegin();
                 StepDebug(dt);
+                StepHitDebug(dt);
                 for (int i = 0; i < LaterCap; i++)
                 {
                     if (!_later[i].Live) continue;
@@ -397,10 +229,11 @@ namespace NeonSyndicate
                 StepTraces(dt, calm);
                 StepSwings(dt, calm);
                 StepPanes(dt, calm);
+                StepCables(dt);
                 StepPieces(dt);
                 StepNeedles(dt, calm);
                 PartsEnd();
-                _famAwake = _swLive + _paneLive + _laterLive + _fpLive + _fbLive + _fmLive > 0 || _fn + _gn > 0 || DebugRuns();
+                _famAwake = _cableLive + _swLive + _paneLive + _laterLive + _fpLive + _fbLive + _fmLive > 0 || _fn + _gn > 0 || DebugRuns() || _hitDbgLeft > 0f;
             }
             catch (System.Exception e)
             {
@@ -530,7 +363,8 @@ namespace NeonSyndicate
                             {
                                 float k0 = (1f - f0) * end * flick * strong, k1 = (1f - f1) * end * flick * strong;
                                 Vector3 j1 = t1 + (_camRight * BattleFxFamilyRules.Jag(seed, j, steps + 1) + _camUp * BattleFxFamilyRules.Jag(seed + 5, j, steps + 1)) * wild;
-                                FLine(false, j0, j1, 0.070f, 0.070f, Tone(BattleFxFamilyRules.Deep(w.F), 0.55f * k0), Tone(BattleFxFamilyRules.Deep(w.F), 0.55f * k1));
+                                // A dark line under the light: the fork reads against a bright floor too.
+                                FLine(true, j0, j1, 0.070f, 0.070f, Tone(BattleFxHitRules.Body(w.F), 0.6f * k0), Tone(BattleFxHitRules.Body(w.F), 0.6f * k1));
                                 FLine(false, j0, j1, 0.024f, 0.022f, Tone(BattleFxFamilyRules.Core(w.F), k0), Tone(BattleFxFamilyRules.Core(w.F), k1));
                                 j0 = j1;
                                 break;

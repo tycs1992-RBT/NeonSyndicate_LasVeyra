@@ -55,11 +55,11 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>How much stronger this form hits now: the shell itself and the traits that grow in a fight.</summary>
+        /// <summary>How much stronger this form hits now: the shell itself, the traits that grow in a fight, and the Horde Crown.</summary>
         public static float Worth(ArmKind k)
         {
             LootGauntletSave s = WornOf(k);
-            return s == null ? 1f : LootGauntletRules.Worth(s) * FightWorth(s);
+            return s == null ? FightWorth(null) : LootGauntletRules.Worth(s) * FightWorth(s);
         }
 
         /// <summary>True when the shell of this form carries the trait.</summary>

@@ -13,8 +13,8 @@ namespace NeonSyndicate
         public static readonly float[] Ledges = { 9f, 18f, 30f, 42f };
         public static readonly float[] TierFace = { -7.2f, -5.4f, -3.6f, -1.8f };
         public static readonly float[] GateWalls = { 21f, 29f, 37f };
-        /// <summary>Triangles of the near parts as they were made, and of the far shape.</summary>
-        public const int NearTriangles = 59825, FarTriangles = 1886;
+        /// <summary>Triangles of the near parts as they were made, and of the far shape; what the near place draws (one for each surface of each mesh and each kind of particle).</summary>
+        public const int NearTriangles = 59547, FarTriangles = 1918, NearDraws = 23;
         public static readonly Vector3 BreachCentre = new Vector3(0f, 0f, 60f);
         public static readonly Vector3 GuardianCentre = new Vector3(0f, 0f, 92f);
         public static readonly Vector3 GuardianSpawn = new Vector3(0f, 0f, 99.5f);
@@ -24,7 +24,10 @@ namespace NeonSyndicate
         public static readonly Vector3 HearthAt = new Vector3(0f, 0.15f, 92f);
         public static readonly Vector3 SparksAt = new Vector3(0f, 47f, 8f);
         public static readonly Vector3 GateOutside = new Vector3(0f, 0f, -5f);
-        /// <summary>Every solid box of the place (213).</summary>
+        public static readonly Vector3 FireAt = new Vector3(0f, -0.7f, 92f);
+        public static readonly Vector3 SheafAt = new Vector3(0f, 9.85f, 113.5f);
+        public static readonly Vector3 SmokeAt = new Vector3(1.5f, 54f, 8f);
+        /// <summary>Every solid box of the place (223).</summary>
         public static readonly float[] SolidData =
         {
             0f, -5f, -0.5f, 48f, 10f, 33f, 0f, 0f,   // plinth
@@ -68,13 +71,23 @@ namespace NeonSyndicate
             9f, 20.5f, -0.9f, 11f, 41f, 1.8f, 0f, 0f,   // tier
             0f, 28.75f, -2f, 7f, 2.5f, 3.4f, 0f, 0f,   // chock
             0f, 17f, -4.05f, 7f, 2f, 2.9f, 0f, 0f,   // chock
-            -8.25f, 50f, 7.25f, 9.5f, 8f, 13.5f, 0f, 0f,   // horn
-            -8.5f, 58f, 7.25f, 8f, 8f, 11.5f, 0f, 0f,   // horn
-            -8.75f, 66f, 7.25f, 5.5f, 8f, 8.5f, 0f, 0f,   // horn
-            8.25f, 50f, 9.5f, 9.5f, 8f, 9f, 0f, 0f,   // horn
-            8.25f, 58f, 9.5f, 7.5f, 8f, 7f, 0f, 0f,   // horn
-            0f, 46.55f, 13.7f, 7f, 1.1f, 0.6f, 0f, 0f,   // parapet
-            12.7f, 46.55f, 2.5f, 0.6f, 1.1f, 5f, 0f, 0f,   // parapet
+            9.402f, 49.5f, 9.9228f, 5.3128f, 7f, 8.2456f, 0f, 0f,   // cone
+            -8.002f, 49.5f, 9.9228f, 5.3128f, 7f, 8.2456f, 0f, 0f,   // cone
+            0.7f, 49.5f, 13.038f, 12.0912f, 7f, 2.0152f, 0f, 0f,   // cone
+            -4.5956f, 49.5f, 11.4804f, 2.9312f, 7f, 1.5f, -45f, 0f,   // cone
+            5.9956f, 49.5f, 11.4804f, 2.9312f, 7f, 1.5f, 45f, 0f,   // cone
+            9.206f, 56.5f, 9.3684f, 4.3384f, 7f, 7.1368f, 0f, 0f,   // cone
+            -5.006f, 56.5f, 9.3684f, 4.3384f, 7f, 7.1368f, 0f, 0f,   // cone
+            2.1f, 55.5f, 12.114f, 9.8736f, 5f, 1.6456f, 0f, 0f,   // cone
+            -2.0868f, 56.5f, 10.7412f, 2.3936f, 7f, 1.5f, -45f, 0f,   // cone
+            6.2868f, 56.5f, 10.7412f, 2.3936f, 7f, 1.5f, 45f, 0f,   // cone
+            -2.01f, 63.5f, 8.814f, 3.364f, 7f, 6.028f, 0f, 0f,   // cone
+            3.5f, 62.5f, 11.19f, 7.656f, 5f, 1.276f, 0f, 0f,   // cone
+            0.422f, 63.5f, 10.002f, 1.856f, 7f, 1.5f, -45f, 0f,   // cone
+            0.986f, 70.5f, 8.2596f, 2.3896f, 7f, 4.9192f, 0f, 0f,   // cone
+            2.9308f, 70.5f, 9.2628f, 1.3184f, 7f, 1.5f, -45f, 0f,   // cone
+            12.7f, 46.55f, 2.9f, 0.6f, 1.1f, 5.8f, 0f, 0f,   // parapet
+            -12.7f, 46.55f, 2.9f, 0.6f, 1.1f, 5.8f, 0f, 0f,   // parapet
             -11f, 6.5f, 30.5f, 4f, 13f, 33f, 0f, 0f,   // hall side
             11f, 6.5f, 30.5f, 4f, 13f, 33f, 0f, 0f,   // hall side
             0f, 11f, 30.5f, 18f, 4f, 33f, 0f, 0f,   // hall roof
@@ -254,29 +267,11 @@ namespace NeonSyndicate
         public static readonly float[] LightData =
         {
             0f, 7f, -2.6f, 22f, 10f, 0f,
-            0f, 1.2f, 7f, 8f, 6f, 0f,
-            -4.5f, 1.3f, 25.5f, 9f, 9f, 0f,
-            0f, 1.4f, 60f, 15f, 10f, 0f,
-            0f, -1.6f, 92f, 40f, 80f, 1f,
-            0f, 5.2f, 113.5f, 6.5f, 4f, 0f,
-        };
-        /// <summary>Soft glows: middle (3), half size to the right (3), half size up (3), strength.</summary>
-        public static readonly float[] GlowData =
-        {
-            0f, 24f, -0.25f, 2.6f, 0f, 0f, 0f, 19f, 0f, 0.85f,
-            0f, 53f, 7f, 7.5f, 0f, 0f, 0f, 10f, 0f, 0.7f,
-            0f, 53f, 7f, 0f, 0f, 7.5f, 0f, 10f, 0f, 0.7f,
-            0f, 3.2f, -0.45f, 2.6f, 0f, 0f, 0f, 3.4f, 0f, 0.55f,
-            0f, 0.12f, 92f, 4.2f, 0f, 0f, 0f, 0f, 4.2f, 0.8f,
-            0f, 2.2f, 92f, 3.2f, 0f, 0f, 0f, 2.6f, 0f, 0.55f,
-            0f, 2.2f, 92f, 0f, 0f, 3.2f, 0f, 2.6f, 0f, 0.55f,
-            0f, 0.3f, 60f, 3f, 0f, 0f, 0f, 0f, 3f, 0.7f,
-            0f, 8.9f, 60f, 2.2f, 0f, 0f, 0f, 0f, 2.2f, 0.8f,
-            0f, 6.2f, 113.2f, 1.2f, 0f, 0f, 0f, 3.6f, 0f, 0.6f,
-            0f, 6.2f, 113.2f, 0f, 0f, 1.2f, 0f, 3.6f, 0f, 0.6f,
-            -8.1f, 0.25f, 29f, 0.9f, 0f, 0f, 0f, 0f, 14.5f, 0.55f,
-            0f, 0.4f, 7f, 2.6f, 0f, 0f, 0f, 0f, 2.6f, 0.6f,
-            0f, 2.3f, 95.1f, 1f, 0f, 0f, 0f, 1f, 0f, 0.6f,
+            0f, 2.6f, 7f, 16f, 16f, 0f,
+            0f, 7.6f, 25f, 30f, 40f, 0f,
+            0f, 5.6f, 60f, 28f, 70f, 0f,
+            0f, 3.4f, 92f, 36f, 120f, 1f,
+            0f, 6.4f, 113.5f, 13f, 14f, 0f,
         };
         /// <summary>Where he wakes: before the gate, at the end of the wheel hall, before the guardian door.</summary>
         public static readonly float[] LampData = { 0f, 0f, -4.5f, 0f, 0f, 41.5f, 0f, 0f, 75f };
@@ -342,7 +337,7 @@ namespace NeonSyndicate
                 new ObjSpot { Kind = ObjKind.GlassDoor, Family = WarFamily.Ember, At = new Vector3(0f, 0f, 21f), Yaw = 0f, Id = 1003, Link = -1 },
                 new ObjSpot { Kind = ObjKind.GlassDoor, Family = WarFamily.Ember, At = new Vector3(0f, 0f, 29f), Yaw = 0f, Id = 1004, Link = -1 },
                 new ObjSpot { Kind = ObjKind.GlassDoor, Family = WarFamily.Ember, At = new Vector3(0f, 0f, 37f), Yaw = 0f, Id = 1005, Link = -1 },
-                new ObjSpot { Kind = ObjKind.WheelLock, Family = WarFamily.Void, At = new Vector3(-4.6f, 0f, 26.2f), Yaw = 90f, Id = 1006, Link = 1004 },
+                new ObjSpot { Kind = ObjKind.WheelLock, Family = WarFamily.Void, At = new Vector3(3.6f, 0f, 26.9f), Yaw = 180f, Id = 1006, Link = 1004 },
                 new ObjSpot { Kind = ObjKind.ColdBrazier, Family = WarFamily.Ember, At = new Vector3(8.1f, 0f, 100.1f), Yaw = 225f, Id = 1007, Link = -1 },
                 new ObjSpot { Kind = ObjKind.ColdBrazier, Family = WarFamily.Ember, At = new Vector3(-8.1f, 0f, 100.1f), Yaw = 135f, Id = 1008, Link = -1 },
                 new ObjSpot { Kind = ObjKind.ColdBrazier, Family = WarFamily.Ember, At = new Vector3(-8.1f, 0f, 83.9f), Yaw = 45f, Id = 1009, Link = -1 },

@@ -103,20 +103,28 @@ namespace NeonSyndicate
                     GuardHit(at, back, f, s);
                     break;
                 case BattleAnswer.Parry:
-                    if (mine)
                     {
-                        // The star stands where the weapons met: at the point of the blow when that lies before his chest,
-                        // and otherwise (a point at his feet, or none) 0.6 m before his chest towards the attacker.
-                        Vector3 chest = player.ChestPosition, off = at - chest;
-                        if (Mathf.Abs(off.y) > 0.45f || off.sqrMagnitude > 1f || off.sqrMagnitude < 0.04f)
+                        // The star stands where the two weapons meet: between the two chests, 1.2 to 1.4 m over the floor
+                        // (never at the knees or on the ground, where the point of a low blow lies).
+                        Vector3 mid = at;
+                        float floorY;
+                        if (mine)
                         {
-                            Vector3 flat = new Vector3(from.x - chest.x, 0f, from.z - chest.z);
-                            flat = flat.sqrMagnitude < 1e-4f ? player.transform.forward : flat.normalized;
-                            at = chest + flat * 0.6f;
-                            back = from - at;
-                            back.y = 0f;
-                            back = back.sqrMagnitude < 1e-4f ? flat : back.normalized;
+                            Vector3 chest = player.ChestPosition, flat = new Vector3(from.x - chest.x, 0f, from.z - chest.z);
+                            float far = flat.magnitude;
+                            flat = far < 0.01f ? player.transform.forward : flat / far;
+                            mid = chest + flat * BattleFxHitRules.ParryReach(far);
+                            floorY = player.transform.position.y;
                         }
+                        else
+                        {
+                            Vector3 gn, g = Ground(at + Vector3.up * 0.5f, out gn);
+                            floorY = g.y <= at.y + 0.5f && at.y - g.y < 3f ? g.y : at.y - 1.3f;
+                        }
+                        at = new Vector3(mid.x, BattleFxHitRules.ParryHeight(floorY, at.y), mid.z);
+                        back = from - at;
+                        back.y = 0f;
+                        back = back.sqrMagnitude < 1e-4f ? Vector3.forward : back.normalized;
                     }
                     _lastParry = PutMoment(MomentParry, f, Mine, at, back, s);
                     if (mine) PoseBegin(player, AnswerPose.Parry);

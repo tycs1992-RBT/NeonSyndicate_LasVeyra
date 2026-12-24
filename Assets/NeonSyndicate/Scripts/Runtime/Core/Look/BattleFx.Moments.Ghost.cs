@@ -61,7 +61,7 @@ namespace NeonSyndicate
             }
             if (_ghostShader == null) return null;
             Material m = new Material(_ghostShader) { name = "Battle ghost " + slot };
-            m.SetFloat(_ghostInsideId, AnswerFeel.SlipGhostInside);
+            m.SetFloat(_ghostInsideId, BattleFxHitRules.GhostInside);
             _ghostMats[slot] = m;
             return m;
         }

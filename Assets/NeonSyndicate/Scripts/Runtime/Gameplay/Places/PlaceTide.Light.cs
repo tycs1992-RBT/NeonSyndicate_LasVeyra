@@ -343,8 +343,8 @@ namespace NeonSyndicate
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.Local;
             // The system looks up along its own z: the whirl turns about that.
-            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f);
-            vel.orbitalY = new ParticleSystem.MinMaxCurve(0f);
+            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(0f, 0f);
             vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.16f, 0.3f);
             ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
             col.enabled = true;

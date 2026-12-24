@@ -177,12 +177,13 @@ namespace NeonSyndicate
         }
     }
 
-    /// <summary>Classic open-world glowing world marker (cylinder of light with a bobbing chevron).</summary>
+    /// <summary>A world marker: a hanging cut stone over a thin ring of light (the old cylinder of light with a bobbing chevron when the look is off).</summary>
     public sealed class WorldMarker : MonoBehaviour
     {
         private Transform _chevron;
         private Transform _ring;
         private float _phase;
+        private bool _look;
         public Color Color;
 
         public static WorldMarker Create(Vector3 groundPos, Color color, float radius, Transform parent, bool chevron = true)
@@ -192,6 +193,12 @@ namespace NeonSyndicate
             if (parent != null) go.transform.SetParent(parent, true);
             WorldMarker m = go.AddComponent<WorldMarker>();
             m.Color = color;
+            // Fable F4 wayside: a hanging cut stone in the marker's colour and a thin ring of light on the ground (LookMarker).
+            if (LookMarker.Build(go.transform, color, radius, chevron, out m._chevron, out m._ring))
+            {
+                m._look = true;
+                return m;
+            }
             // A light veil, not a wall: the player and the NPC inside must stay clearly visible.
             Color c = new Color(color.r, color.g, color.b, 0.18f);
             GameObject ring = Shapes.MeshObject("Glow", Shapes.CylinderMesh, new[] { Mats.Marker(c) }, go.transform, false);
@@ -219,6 +226,17 @@ namespace NeonSyndicate
             Quiet(HordeSystem.InBreach);
             if (HordeSystem.InBreach) return;
             _phase += Time.deltaTime;
+            if (_look)
+            {
+                if (_chevron == null) return;
+                // The stone turns slowly, grows with the distance so it is known from far, and is gone before it could cover the picture.
+                Vector3 eye;
+                float size = LookMarker.Eye(out eye) ? LookWaysideRules.MarkSize(Vector3.Distance(eye, _chevron.position)) : 1f;
+                _chevron.localPosition = new Vector3(0f, LookMarker.Hang + Mathf.Sin(_phase * 1.3f) * 0.07f, 0f);
+                _chevron.localRotation = Quaternion.Euler(0f, _phase * 40f, 0f);
+                _chevron.localScale = new Vector3(size, size, size) * LookMarker.Length;
+                return;
+            }
             if (_chevron != null)
             {
                 _chevron.localPosition = new Vector3(0f, 2.4f + Mathf.Sin(_phase * 2.2f) * 0.18f, 0f);

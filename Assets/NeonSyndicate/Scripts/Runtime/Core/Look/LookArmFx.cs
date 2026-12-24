@@ -70,7 +70,12 @@ namespace NeonSyndicate
         /// <summary>A thin line of lightning with this many points.</summary>
         public static LineRenderer Line(Transform parent, int points)
         {
-            if (_bolt == null) _bolt = BattleFx.LightMat("Look arm bolt", new Color(0.22f, 1.25f, 1.55f, 1f), null);
+            if (_bolt == null)
+            {
+                // Laid over the picture at about twice a white wall, deep teal: added light came out plain white by day.
+                _bolt = BattleFx.LightMat("Look arm bolt", new Color(0.12f, 1.9f, 1.75f, 1f), null);
+                if (_bolt.HasProperty("_DstBlend")) _bolt.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            }
             GameObject go = new GameObject("Bolt");
             go.transform.SetParent(parent, false);
             LineRenderer line = go.AddComponent<LineRenderer>();

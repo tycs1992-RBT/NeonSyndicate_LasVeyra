@@ -962,6 +962,22 @@ namespace NeonSyndicate
                         _sheet.Kite(At, d, reach * 0.42f, 0.07f * Size, body, body);
                     }
                 }
+                // The hard ring that opens once around the meeting point, turned to the camera: thin, with a dark line under it.
+                float ru = t / BattleFxHitRules.ParryRingSeconds;
+                if (ru < 1f)
+                {
+                    float radius = BattleFxHitRules.ParryRing(ru) * Size, half = Mathf.Lerp(0.022f, 0.006f, ru) * Size, ra = 1f - ru * ru * ru;
+                    Color32 ink = _sheet.Ink(BattleFx.Hot(Family), 1f, ra), under = _sheet.Dark(0.75f * ra);
+                    Vector3 last = At + _sheet.Right * radius;
+                    for (int k = 1; k <= 20; k++)
+                    {
+                        float ang = k * 0.314159f;
+                        Vector3 to = At + (_sheet.Right * Mathf.Cos(ang) + _sheet.Up * Mathf.Sin(ang)) * radius;
+                        _sheet.Line(last, to, half * 2.4f, half * 2.4f, under, under);
+                        _sheet.Line(last, to, half, half, ink, ink);
+                        last = to;
+                    }
+                }
                 float fu = (t - AnswerFeel.ParryLine) / AnswerFeel.ParryFall;
                 if (fu > 0f && fu < 1f)
                 {

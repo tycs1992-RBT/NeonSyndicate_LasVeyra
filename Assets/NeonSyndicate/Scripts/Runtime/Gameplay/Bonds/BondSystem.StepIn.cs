@@ -34,7 +34,7 @@ namespace NeonSyndicate
 
         private void StepBetween(CompanionRecord r, PlayerController pl, CharacterBase attacker, DamageInfo info)
         {
-            _stepReadyAt = Time.time + PetBattleRules.StepInCooldown(r.Rank);
+            _stepReadyAt = Time.time + ArtifactRules.StepRest(PetBattleRules.StepInCooldown(r.Rank), RelicMods.StepSooner);
             Vector3 way = MathUtil.Flat(-info.Direction);
             if (way.sqrMagnitude < 0.01f && attacker != null) way = MathUtil.Flat(attacker.transform.position - pl.transform.position);
             if (way.sqrMagnitude < 0.01f) way = pl.transform.forward;

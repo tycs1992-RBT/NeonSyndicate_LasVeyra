@@ -214,7 +214,10 @@ namespace NeonSyndicate
         }
 
         /// <summary>Crystals break out of the street around a target, throw their light on the wet stone and are gone in half a second.</summary>
-        public static void Burst(Vector3 feet, Vector3 at, ResonanceState mark, float size)
+        public static void Burst(Vector3 feet, Vector3 at, ResonanceState mark, float size) { Burst(feet, at, mark, size, 9f); }
+
+        /// <summary>The same with the strength of its one short lamp given (0: none), for bursts that come two or three at one spot.</summary>
+        public static void Burst(Vector3 feet, Vector3 at, ResonanceState mark, float size, float lamp)
         {
             if (!LookMats.On || Live >= 4) return;
             Vector3 ground = PedManager.Ground(feet + Vector3.up * 0.5f);
@@ -224,7 +227,7 @@ namespace NeonSyndicate
             GameObject go = new GameObject("Look burst " + family);
             go.transform.position = ground;
             go.AddComponent<LookPowerBurst>().Play(family, calm ? size * 0.7f : size, calm);
-            if (!calm && Game.Fx != null) Game.Fx.Flash(ground + Vector3.up * (0.7f * size), Light(family), 9f, 15f, 0.30f);
+            if (!calm && lamp > 0f && Game.Fx != null) Game.Fx.Flash(ground + Vector3.up * (0.7f * size), Light(family), lamp, lamp >= 9f ? 15f : 9f, 0.30f);
         }
     }
 }

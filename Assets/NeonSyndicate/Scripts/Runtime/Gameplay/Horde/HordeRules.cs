@@ -48,6 +48,14 @@ namespace NeonSyndicate
         public const int MarkDays = 2, TopStreak = 5;
         /// <summary>A wave is won when this share of it fell or after this many seconds; then a pause that gives this share of health back.</summary>
         public const float WaveDone = 0.9f, WaveLongest = 75f, Breath = 4f, BreathHeals = 0.15f;
+        /// <summary>So long the last full enemies of a wave may stand alone before the next wave pours out, in seconds.</summary>
+        public const float LullMost = 5f;
+
+        /// <summary>
+        /// Whether a wave is over once its swarm broke lull seconds ago (0: it still runs): at once when no full enemy stands,
+        /// after LullMost seconds when more waves follow, never before the last full enemy fell in the last wave.
+        /// </summary>
+        public static bool WaveOver(int fullAlive, float lull, bool more) { return lull > 0f && (fullAlive <= 0 || (more && lull >= LullMost)); }
         /// <summary>Swarmers that pour out in a second at the first tier, and how many more with every tier: a trickle, then a flood.</summary>
         public const float PourPerSecond = 15f, PourPerTier = 5f;
 

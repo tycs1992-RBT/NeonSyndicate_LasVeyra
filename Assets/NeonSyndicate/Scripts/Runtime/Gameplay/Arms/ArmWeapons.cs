@@ -245,11 +245,11 @@ namespace NeonSyndicate
             return _free || cost <= 0f || Game.Abilities == null || Game.Abilities.SpendHeroEnergyH8S(cost * SkillMods.PowerCost);
         }
 
-        /// <summary>Pays for a far move. Without the energy it still goes, at a little more than half its strength.</summary>
+        /// <summary>Pays for a far move. Without the energy it still goes, at a little more than half its strength (all of it with the Keepbreaker Sigil).</summary>
         private void PayFar(float cost)
         {
             if (_gift > 0f) { _weak = _gift; return; }
-            _weak = Pay(cost * LootGauntlets.FarCost(_kind)) ? 1f : 0.55f;
+            _weak = Pay(cost * LootGauntlets.FarCost(_kind)) || RelicMods.FarFree ? 1f : 0.55f;
         }
 
         private void Cool(ArmKind k, float seconds)

@@ -67,6 +67,7 @@ namespace NeonSyndicate
         internal void NoteParry(CharacterBase attacker)
         {
             NoteGuard();
+            ArtifactEffects.NoteParry(attacker);
             if (Time.time < _riposteNext || !LootGauntlets.Active(LootGauntletRules.Riposte)) return;
             _riposteAsk = Time.time;
             _riposteWho = attacker;

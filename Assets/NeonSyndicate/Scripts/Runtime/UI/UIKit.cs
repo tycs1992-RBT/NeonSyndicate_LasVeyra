@@ -530,6 +530,14 @@ namespace NeonSyndicate
             return (sr.center - _focusRect.center).sqrMagnitude < 9f && Mathf.Abs(sr.width - _focusRect.width) < 3f;
         }
 
+        /// <summary>Puts the focus on a control, for a list that opens with one of its rows chosen: the arrows go on from there.</summary>
+        public static void FocusOn(Rect guiRect)
+        {
+            _focusRect = ToScreen(guiRect);
+            _focus = _focusRect.center;
+            _hasFocus = true;
+        }
+
         public static bool TakeClick()
         {
             if (!_click) return false;

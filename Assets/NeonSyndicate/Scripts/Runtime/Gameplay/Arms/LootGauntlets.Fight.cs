@@ -28,9 +28,11 @@ namespace NeonSyndicate
         /// <summary>How many kills the Reaper counts now (the HUD may show it).</summary>
         public static int Reaps { get { return Time.time < _reapUntil ? _reaps : 0; } }
 
+        /// <summary>What grows while he fights: the row of the Horde Crown for every form, and the traits of a shell (null for the bare crystal).</summary>
         private static float FightWorth(LootGauntletSave s)
         {
-            float w = 1f;
+            float w = RelicMods.Worth;
+            if (s == null) return w;
             if (s.Traits.Contains(LootGauntletRules.Reaper)) w += ReapEach * Reaps;
             if (s.Traits.Contains(LootGauntletRules.TideCaller)) w += CrowdEach * _crowd;
             return w;
@@ -39,8 +41,7 @@ namespace NeonSyndicate
         /// <summary>What reaped kills and the crowd around him add to this form right now, 0 to 1. His arm burns brighter with it.</summary>
         public static float Fury(ArmKind k)
         {
-            LootGauntletSave s = WornOf(k);
-            return s == null ? 0f : Mathf.Clamp01(FightWorth(s) - 1f);
+            return Mathf.Clamp01(FightWorth(WornOf(k)) - 1f);
         }
 
         // ------------------------------------------------------------------ numbers the fight asks for
@@ -193,7 +194,8 @@ namespace NeonSyndicate
                 if (more > 0f) Game.Bonds.FormMore(more);
             }
             if (ArmWeapons.Instance != null) ArmWeapons.Instance.NoteKill();
-            if (throws && !_piece && Fallen.Count < FallenMost && Active(LootGauntletRules.Splinter)) Fallen.Add(at);
+            ArtifactEffects.NoteKill(who);
+            if (throws && !_piece && !RelicMods.Striking && Fallen.Count < FallenMost && Active(LootGauntletRules.Splinter)) Fallen.Add(at);
         }
 
         private static void Drink(PlayerController p)

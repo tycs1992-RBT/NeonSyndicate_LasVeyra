@@ -24,8 +24,9 @@ namespace NeonSyndicate
             PlayerController pl = Game.Player;
             Vector3 side = pl != null ? MathUtil.Flat(at - pl.transform.position) : Vector3.forward;
             side = side.sqrMagnitude > 0.01f ? new Vector3(side.z, 0f, -side.x).normalized * (0.55f * size) : Vector3.right * (0.55f * size);
-            LookPower.Burst(feet - side, at, PetHeartRules.MarkOf(a), size);
-            LookPower.Burst(feet + side, at, PetHeartRules.MarkOf(b), size);
+            // Two bursts side by side: each brings a small lamp of its own colour. Two full ones made one white ball at night.
+            LookPower.Burst(feet - side, at, PetHeartRules.MarkOf(a), size, 3f);
+            LookPower.Burst(feet + side, at, PetHeartRules.MarkOf(b), size, 3f);
             if (Game.Fx == null) return;
             Color ca = PetHeartRules.Crystal(a), cb = PetHeartRules.Crystal(b);
             int bits = calm ? 8 : 20;

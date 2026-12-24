@@ -75,6 +75,7 @@ namespace NeonSyndicate
                 Shard(b, 4, new Vector3(0f, cy + h * 0.5f * k - h * 0.08f + rise * 0.2f, z0 + len * 0.2f), new Vector3(0f, cy + h * 0.5f * k - h * 0.08f + rise * 0.8f, z0 + len * 0.8f), h * 0.12f, 3, 0.5f, 90f);
 
             SaltglassFork(f);
+            SaltglassCrest(f);
             if (f.HasStock) SaltglassStock(f);
             SaltglassPod(f);
 
@@ -176,6 +177,47 @@ namespace NeonSyndicate
                 Vector3[] c = { base0, base0 + d1 * (L * 0.35f), base0 + d1 * (L * 0.6f) + d2 * (L * 0.2f), base0 + d1 * (L * 0.6f) + d2 * (L * 0.42f) };
                 Vector2[] r = { new Vector2(rr * 0.8f, rr * 0.8f), new Vector2(rr, rr), new Vector2(rr * 0.75f, rr * 0.75f), Vector2.zero };
                 Loft(f.B, sub, c, r, 4, 45f, false, false, Vector3.right);
+            }
+        }
+
+        /// <summary>
+        /// The outline nobody takes for a rifle: two bone prongs that open like a fork beside the emitter, and a crest of two
+        /// tall ray fins standing in a V over the back, so it reads from behind as well as from the side.
+        /// </summary>
+        private static void SaltglassCrest(Frame f)
+        {
+            MeshBuilder b = f.B;
+            float s = Scale(f), y = f.BarrelY, w = f.W, len = f.Len, z0 = f.Z0;
+            float reach = Mathf.Max(f.BLen, 0.09f * s);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // The fork is turned a little about the emitter, so one prong rides high and one low: both show from the side too.
+                float bow = 0.082f * s + w * 0.3f, cs = 0.86f, sn = 0.5f * side;
+                Vector3 p0 = new Vector3(side * w * 0.42f, y + sn * w * 0.3f, f.Z1 - len * 0.2f);
+                Vector3 p1 = new Vector3(side * bow * cs, y + sn * bow, f.Z1 + reach * 0.3f);
+                Vector3 p2 = new Vector3(side * 0.036f * s * cs, y + sn * 0.05f * s, f.Z1 + reach);
+                Tusk(b, 2, p0, p1, p2, 0.017f * s, 0f, 6, 8, Vector3.up, 1.3f);
+                // A knuckle where the prong leaves the body, as on a grown joint.
+                Ball(b, 2, p0 + new Vector3(side * 0.004f, 0f, 0.01f), new Vector3(0.019f, 0.024f, 0.026f) * s, QMath.Identity, 4, 7);
+            }
+            float[] rise = { 0f, 0.34f, 0.62f, 0.86f, 1f, 0.5f };
+            float top = f.Top - 0.008f, tall = 0.155f * s;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                int n = rise.Length;
+                Vector3[] root = new Vector3[n];
+                Vector3[] edge = new Vector3[n];
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)(n - 1), up = tall * rise[i] * (i == 2 ? 0.9f : 1f);
+                    root[i] = new Vector3(side * w * 0.14f, top, Mathf.Lerp(z0 + len * 0.84f, z0 + len * 0.1f, t));
+                    edge[i] = root[i] + new Vector3(side * 0.44f * up, 0.90f * up, -0.72f * up);
+                }
+                Paint(SurfFin);
+                Sail(b, 0, root, edge, 0.009f * s);
+                Unpaint();
+                for (int i = 1; i < n; i++)
+                    Spike(b, 2, root[i] - new Vector3(0f, 0.004f, 0f), root[i] + (edge[i] - root[i]) * 1.07f, 0.0055f * s, 4);
             }
         }
     }

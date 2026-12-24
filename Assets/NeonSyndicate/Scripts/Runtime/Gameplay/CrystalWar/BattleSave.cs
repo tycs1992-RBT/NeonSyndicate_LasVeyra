@@ -48,6 +48,10 @@ namespace NeonSyndicate
         public int[] Worn = new int[12];
         public int ShellSerial;
         public int NamedFound;
+        /// <summary>The Artifacts: a bit for each he owns (ArtifactRules), the one he wears, and the newest one he has not looked at yet (-1 for none).</summary>
+        public int Artifacts;
+        public int Artifact = -1;
+        public int ArtifactNew = -1;
 
         /// <summary>A copy with every list at its right length and every number in its range; a missing block gives a fresh one.</summary>
         public static BattleSave Fixed(BattleSave from)
@@ -82,6 +86,9 @@ namespace NeonSyndicate
             Fill(s.Worn, from.Worn, 0, int.MaxValue);
             s.ShellSerial = Math.Max(0, from.ShellSerial);
             s.NamedFound = from.NamedFound & 0xfff;
+            s.Artifacts = from.Artifacts & ArtifactRules.All;
+            s.Artifact = Limit(from.Artifact, -1, ArtifactRules.Count - 1);
+            s.ArtifactNew = Limit(from.ArtifactNew, -1, ArtifactRules.Count - 1);
             return s;
         }
 

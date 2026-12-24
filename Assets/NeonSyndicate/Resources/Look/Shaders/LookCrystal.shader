@@ -19,6 +19,7 @@ Shader "NeonSyndicate/Look Crystal"
         _NightLook("Night: crust cracks, threads, heart gain, fade to the tip", Vector) = (0,0,1,0)
         // Thin edges and tips let the sky through nearly unstained: how much of the stone's own hue even the shortest way keeps.
         _Hue("Hue kept by the shortest way of light", Range(0,1)) = 0.5
+        _Deep("How much longer the way of light is taken: dark tips by day", Range(0,4)) = 0
         // The four crystal families differ in what glows inside: a molten or violet heart, glowing cracks, lightning between tips.
         [HDR] _HeartColor("Light in the heart (alpha 0: none)", Color) = (0,0,0,0)
         [HDR] _HotColor("Hottest light of the heart", Color) = (0,0,0,1)
@@ -37,7 +38,7 @@ Shader "NeonSyndicate/Look Crystal"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart, _NightLook;
-    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue;
+    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue, _Deep;
     CBUFFER_END
     // Lightning is drawn in three sets (.1 .3 .5 in the spare vertex channel); each flashes up for a moment, the others fold away.
     #define LOOK_ARC 1
@@ -204,7 +205,7 @@ Shader "NeonSyndicate/Look Crystal"
                     float thread = pow(saturate(1.0 - abs(k.g) * 11.0), 2.0) + 0.6 * pow(saturate(1.0 - abs(k.a + k.r * 0.5) * 9.0), 2.0);
                     heart += _ArcColor.rgb * (0.15 * thread * (0.55 + 0.45 * sin(_Time.y * 1.1 + k.b * 9.0 + i.ws.x)) * night * _NightLook.y * saturate(1.5 - length(fwidth(p)) * 2.4) * lerp(1.0, 0.45, 1.0 - low));
                 }
-                float way = lerp(0.40, 1.10, nv) * lerp(1.35, 0.55, tip) * (gear ? 1.0 : 0.62 + depth * 1.3);
+                float way = lerp(0.40, 1.10, nv) * lerp(1.35, 0.55, tip) * (gear ? 1.0 : 0.62 + depth * 1.3) * (1.0 + _Deep);
                 float3 stain = pow(saturate(_BaseColor.rgb * glass * 1.25 + 0.10), way);
                 stain *= lerp(1.0, saturate(_BaseColor.rgb / max(max(_BaseColor.r, max(_BaseColor.g, _BaseColor.b)), 0.02) + 0.04), _Hue);
                 float see = saturate(lerp(0.42, 0.92, tip) * (1.0 - cloudy * 0.62)) * (1.0 - _Metallic);

@@ -45,6 +45,42 @@ namespace NeonSyndicate
     /// </summary>
     public static class MarkFusionRules
     {
+        /// <summary>The crown of light of a fusion at size 1: where its empty middle ends and where it is brightest.</summary>
+        public const float CrownHole = 0.27f, CrownRidge = 0.35f;
+        /// <summary>The brightest a line or a ring of a fusion may be: twice a white wall. More burns out to white.</summary>
+        public const float LineLight = 2f;
+        /// <summary>The share of their old strength the lamps of a fusion keep: three of them at one spot bleached both fighters.</summary>
+        public const float LampShare = 0.5f;
+
+        /// <summary>How far ray i of the crown reaches: long and short in turn, never past the half metre of a quad.</summary>
+        public static float CrownRadius(int i)
+        {
+            return (i & 1) == 0 ? 0.5f : (i & 2) == 0 ? 0.40f : 0.43f;
+        }
+
+        /// <summary>
+        /// The colour a crown is laid over the picture with: the hue kept, brought to full saturation, at most 1.6 times a
+        /// white wall, and never more than half covering, so the fighters behind it stay visible.
+        /// </summary>
+        public static Color CrownColor(Color c)
+        {
+            float max = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), min = Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+            if (max <= 0.0001f) return new Color(0f, 0f, 0f, 0f);
+            float r = c.r / max, g = c.g / max, b = c.b / max, low = min / max;
+            if (low > 0.12f && low < 0.999f)
+            {
+                float s = (1f - 0.12f) / (1f - low);
+                r = 0.12f + (r - low) * s; g = 0.12f + (g - low) * s; b = 0.12f + (b - low) * s;
+            }
+            return new Color(r * 1.6f, g * 1.6f, b * 1.6f, Mathf.Min(0.5f, c.a * 0.6f));
+        }
+
+        /// <summary>How much a real lamp is turned down when the eye of the picture opens (1 by day, 3.5 at full night).</summary>
+        public static float NightLamp(float eye)
+        {
+            return Mathf.Pow(Mathf.Max(1f, eye), -0.75f);
+        }
+
         /// <summary>The four crystal families: Ember, Storm, Void, Glass.</summary>
         public const int Families = 4;
         /// <summary>Different pairs of families: six fusions and four overtones.</summary>

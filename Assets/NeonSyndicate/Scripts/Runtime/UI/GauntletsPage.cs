@@ -6,7 +6,8 @@ namespace NeonSyndicate
     /// The pause tab GAUNTLETS: everything about the two crystal gauntlets in one place. Sub tab ARMS shows the two arms as
     /// large crystals, the twelve forms with their mastery (or the exact place where a missing one is earned), the core, its
     /// sockets and the seventeen powers in small. Sub tab CRYSTALS is what the old CRYSTALS tab was: the core, every Strain
-    /// and both facets of every power. Sub tab SHELLS is the bag of loot gauntlets. The page owns nothing; it asks Gauntlets, the war's book and the old page's pieces.
+    /// and both facets of every power. Sub tab SHELLS is the bag of loot gauntlets. The ARTIFACT socket under the core opens the
+    /// shelf of the twelve (GauntletsPage.Artifact.cs). The page owns nothing; it asks Gauntlets, the war's book and the old page's pieces.
     /// Mouse, keyboard and controller all work: every piece that can be pressed takes the focus of PadNav.
     /// </summary>
     public static partial class GauntletsPage
@@ -31,6 +32,7 @@ namespace NeonSyndicate
             _form = -1;
             _order = null;
             ResetShells();
+            ResetArtifacts();
         }
 
         /// <summary>The tab for the pause menu. It takes the place of the old CRYSTALS tab.</summary>
@@ -95,10 +97,11 @@ namespace NeonSyndicate
             bool narrow = GauntletsPageLayout.IsNarrow(body);
             UIKit.Text(GauntletsPageLayout.Name(body), Title, 30, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             for (int i = 0; i < GauntletsPageLayout.Tabs; i++)
-                if (UIKit.Button(GauntletsPageLayout.Tab(body, i), TabNames[i], _tab == i, 20)) _tab = i;
+                if (UIKit.Button(GauntletsPageLayout.Tab(body, i), TabNames[i], _tab == i, 20)) { _tab = i; _shelfOpen = false; }
             DrawPurse(GauntletsPageLayout.Purse(body), narrow);
             if (_tab == 1) DrawCrystals(body, narrow);
             else if (_tab == 2) DrawShells(body, narrow);
+            else if (ShelfShown) DrawShelf(body, narrow);
             else DrawArms(body, narrow);
         }
 

@@ -1,6 +1,11 @@
 // Look Revamp: the six gun makers' own surfaces, worked out in the gun's own space so every shape and size gets them:
 // 1 cracked ivory glaze, 2 old bone, 3 tarnished beetle brass, 4 wet ammo sac, 5 black shell with hot seams, 6 ridged horn,
 // 7 carved sandstone, 8 copper with green stain, 9 old fittings. The seams take the rarity's colour.
+// F4: with _Style 0 the whole gun is ONE mesh and one material: every corner names its own surface in uv.x (the nine above and
+// 10 amber, 11 glass bulb, 12 cut shard, 13 rarity crystal, 14 the heart, 15 hot point, 16 fin skin, 17 dark iron), uv.y is the
+// part (0 body, 1 metal, 2 accent), uv.z above 0 is the phase of a loose piece that circles the gun's axis at height uv.w.
+// Rarity (0 Common to 5 Mythic) draws the cracks of light over every surface: none, thin, more, wide, burning, and a Mythic
+// turns to living crystal altogether.
 Shader "NeonSyndicate/Look Gun"
 {
     Properties
@@ -8,13 +13,27 @@ Shader "NeonSyndicate/Look Gun"
         [MainColor] _BaseColor("Colour", Color) = (0.8,0.76,0.66,1)
         _SeamColor("Light in the seams", Color) = (0,0,0,1)
         _Style("Surface", Float) = 1
+        _HeartColor("Light of the heart", Color) = (0.2,0.9,1,1)
+        _Rarity("Rarity step", Float) = 0
+        _Loose("Loose parts: bob, turn per second, drift", Vector) = (0,0,0,0)
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseColor, _SeamColor;
-    float _Style;
+    float4 _BaseColor, _SeamColor, _HeartColor, _Loose;
+    float _Style, _Rarity;
     CBUFFER_END
+    // A loose piece (phase above 0) circles the axis of the gun, bobs and drifts; everything else stays where it is.
+    void GunLoose(inout float3 p, inout float3 n, float4 uv)
+    {
+        if (_Style > 0.5 || uv.z <= 0.0) return;
+        float t = _Time.y, a = t * _Loose.y, s = sin(a), c = cos(a);
+        float2 q = float2(p.x, p.y - uv.w);
+        p.x = q.x * c - q.y * s; p.y = q.x * s + q.y * c + uv.w;
+        n.xy = float2(n.x * c - n.y * s, n.x * s + n.y * c);
+        p.y += _Loose.x * sin(t * 1.7 + uv.z * 6.2832);
+        p.z += _Loose.z * sin(t * 1.1 + uv.z * 12.566);
+    }
     ENDHLSL
     SubShader
     {
@@ -36,15 +55,17 @@ Shader "NeonSyndicate/Look Gun"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
             #include "LookCommon.hlsl"
-            struct A { float4 p:POSITION; float3 n:NORMAL; };
-            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float3 p0:TEXCOORD2; float3 n0:TEXCOORD3; float fog:TEXCOORD4; };
+            struct A { float4 p:POSITION; float3 n:NORMAL; float4 uv:TEXCOORD0; };
+            struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float3 p0:TEXCOORD2; float3 n0:TEXCOORD3; float fog:TEXCOORD4; float3 kind:TEXCOORD5; };
             V Vert(A i)
             {
                 V o;
+                o.p0 = i.p.xyz * LookScale();
+                o.kind = float3(i.uv.x, i.uv.y, i.uv.z);
+                GunLoose(i.p.xyz, i.n, i.uv);
                 o.ws = TransformObjectToWorld(i.p.xyz);
                 o.pos = TransformWorldToHClip(o.ws);
                 o.nw = TransformObjectToWorldNormal(i.n);
-                o.p0 = i.p.xyz * LookScale();
                 o.n0 = i.n;
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
@@ -70,12 +91,20 @@ Shader "NeonSyndicate/Look Gun"
             {
                 float3 p = i.p0, n = normalize(i.nw), v = normalize(_WorldSpaceCameraPos - i.ws); float4 big = LookN(p * 2.1), mid = LookN(p * 9.0 + 0.3), fine = LookN(p * 41.0 + 0.7);
                 float3 col = _BaseColor.rgb, seam = 0; float smooth = 0.5, metal = 0, high = 0, ao = 1; int k = (int)(_Style + 0.5);
+                bool own = k == 0; int part = (int)(i.kind.y + 0.5); float fres = pow(1.0 - saturate(dot(n, v)), 3.0), lit = LookEyeDim(0.75);
+                if (own)
+                {
+                    k = (int)(i.kind.x + 0.5);
+                    col = k == 1 ? float3(0.80, 0.75, 0.62) : k == 2 ? float3(0.60, 0.52, 0.38) : k == 3 ? (part == 0 ? float3(0.62, 0.45, 0.20) : float3(0.40, 0.29, 0.14))
+                        : k == 7 ? (part == 0 ? float3(0.56, 0.44, 0.29) : float3(0.42, 0.33, 0.22)) : k == 8 ? float3(0.72, 0.36, 0.20) : k == 9 ? float3(0.50, 0.37, 0.18)
+                        : k == 16 ? float3(0.74, 0.66, 0.50) : k == 17 ? float3(0.20, 0.19, 0.19) : float3(0.03, 0.03, 0.03);
+                }
                 float under = saturate(-normalize(i.n0).y * 0.5 + 0.5), stain = saturate(big.r * 0.9 + mid.g * 0.5 + under * 0.55 - 0.15);
                 if (k == 1)
                 {
                     float2 a = Cells(p * 62.0 + mid.rgb * 0.5), b = Cells(p * 190.0 + fine.rgb * 0.4); float crack = 1.0 - smoothstep(0.015, 0.075, a.x), hair = 1.0 - smoothstep(0.02, 0.10, b.x);
                     col *= lerp(float3(1, 1, 1), float3(0.78, 0.66, 0.48), stain * 0.55) * (0.94 + 0.10 * a.y); col = lerp(col, float3(0.13, 0.085, 0.05), crack * 0.85 + hair * 0.28 * saturate(0.4 + mid.r));
-                    smooth = lerp(0.86, 0.35, max(crack, hair * 0.4)); high = -crack * 0.00045 - hair * 0.00010; seam = _SeamColor.rgb * crack * saturate(0.5 + mid.b) * 0.8;
+                    smooth = lerp(0.86, 0.35, max(crack, hair * 0.4)); high = -crack * 0.00045 - hair * 0.00010; seam = own ? float3(0, 0, 0) : _SeamColor.rgb * crack * saturate(0.5 + mid.b) * 0.8;
                 }
                 else if (k == 2)
                 {
@@ -107,12 +136,76 @@ Shader "NeonSyndicate/Look Gun"
                 {
                     float3 q = abs(normalize(i.n0)); float2 u = q.x > max(q.y, q.z) ? p.zy : q.y > q.z ? p.zx : p.xy; float2 t = u * 31.0; float2 c = abs(frac(t) - 0.5); float box = max(c.x, c.y), key = smoothstep(0.30, 0.44, abs(frac(box * 6.0 + step(frac(t.x), 0.5) * step(frac(t.y), 0.16) * 0.5) - 0.5) * 2.0 * 0.5 + 0.20);
                     float bandm = smoothstep(-0.05, 0.12, sin(u.x * 24.0) * 0.6 + big.g * 0.5), carve = (1.0 - key) * bandm, grain = LookN(p * 130.0).r, bed = LookN(float3(p.x * 6.0, p.y * 34.0, p.z * 6.0)).g; float worn = saturate(mid.b * 1.4 + 0.5); carve *= worn;
-                    col *= 0.86 + 0.14 * bed + 0.14 * grain; col = lerp(col, col * float3(0.40, 0.31, 0.24), carve * 0.85 + stain * 0.35); smooth = 0.16 + 0.05 * grain; high = -carve * 0.0011 + grain * 0.00018 + mid.r * 0.0006; ao = 1.0 - carve * 0.35; seam = _SeamColor.rgb * carve * saturate(big.r * 2.0 + 0.1) * 0.35;
+                    col *= 0.86 + 0.14 * bed + 0.14 * grain; col = lerp(col, col * float3(0.40, 0.31, 0.24), carve * 0.85 + stain * 0.35); smooth = 0.16 + 0.05 * grain; high = -carve * 0.0011 + grain * 0.00018 + mid.r * 0.0006; ao = 1.0 - carve * 0.35; seam = own ? float3(0, 0, 0) : _SeamColor.rgb * carve * saturate(big.r * 2.0 + 0.1) * 0.35;
+                }
+                else if (k == 10)
+                {
+                    // Amber: deep and clear, dark at the rim, with a slow light that lives inside and a few trapped specks.
+                    float2 a = Cells(p * 55.0 + mid.rgb * 0.5); float face = saturate(dot(n, v)), speck = 1.0 - smoothstep(0.0, 0.5, a.x + 0.42 - a.y * 0.3);
+                    col = lerp(float3(0.30, 0.085, 0.006), float3(0.62, 0.27, 0.02), face); smooth = 0.94; high = fine.r * 0.00005;
+                    seam = float3(1.0, 0.50, 0.06) * face * face * (0.55 + 0.25 * sin(_Time.y * 1.3 + a.y * 6.3)) * (1.0 - speck * 0.7) * lit;
+                }
+                else if (k == 11)
+                {
+                    // A glass bulb: dark clear body, a bright rim, and a forked thread of the heart's light that jumps inside it.
+                    float face = saturate(dot(n, v)), t = floor(_Time.y * 9.0), arc = abs(p.x * 26.0 + LookN(float3(p.y * 19.0, t * 0.37, p.z * 9.0)).r * 0.9 + LookN(float3(p.y * 70.0, t * 0.61, 0.3)).g * 0.25);
+                    float thread = (1.0 - smoothstep(0.02, 0.16, arc)) * face;
+                    col = lerp(float3(0.10, 0.22, 0.24), float3(0.012, 0.035, 0.045), face); smooth = 0.97; metal = 0.0;
+                    seam = _HeartColor.rgb * (thread * 2.6 + face * face * 0.22 + fres * 0.35) * lit;
+                }
+                else if (k == 12)
+                {
+                    // A cut shard: violet at the root of the light, teal where it leaves, every face of its own brightness.
+                    float3 fn = normalize(i.n0); float facet = frac(dot(fn, float3(12.9, 78.2, 37.7)) * 43.7), face = saturate(dot(n, v));
+                    float3 deep = lerp(float3(0.20, 0.07, 0.48), float3(0.05, 0.36, 0.46), saturate(facet * 1.3 - 0.15 + mid.r * 0.2 + (part == 2 ? 0.45 : 0.0)));
+                    col = deep * (0.55 + 0.6 * facet); smooth = 0.95; high = fine.g * 0.00004;
+                    seam = (deep * (0.5 + 1.1 * face * facet) + _HeartColor.rgb * fres * 0.5) * lit;
+                }
+                else if (k == 13)
+                {
+                    // Rarity crystal: the cut stone the cracks of light grow into.
+                    float3 fn = normalize(i.n0); float facet = frac(dot(fn, float3(27.1, 61.7, 12.3)) * 51.3);
+                    col = _SeamColor.rgb * (0.22 + 0.3 * facet); smooth = 0.93;
+                    seam = _SeamColor.rgb * (0.35 + 0.22 * _Rarity) * (0.45 + 0.9 * facet + fres) * lit;
+                }
+                else if (k == 14)
+                {
+                    // The heart: a dark stone with the element burning in its cells, beating slowly.
+                    float2 a = Cells(p * 70.0 + mid.rgb * 0.6); float cell = smoothstep(0.02, 0.30, a.x), beat = 0.72 + 0.28 * sin(_Time.y * 2.4 + a.y * 6.3);
+                    col = _HeartColor.rgb * 0.10; smooth = 0.88;
+                    seam = _HeartColor.rgb * (0.5 + 2.4 * cell * beat + fres * 0.8) * lit;
+                }
+                else if (k == 15)
+                {
+                    // A hot point: black at the root, glowing to the tip like iron from the fire.
+                    float heat = saturate(0.55 + mid.r * 0.5 + fine.g * 0.2);
+                    col = float3(0.03, 0.008, 0.006); smooth = 0.55;
+                    seam = lerp(float3(1.0, 0.085, 0.015), _HeartColor.rgb, 0.25) * heat * (1.7 + 0.6 * sin(_Time.y * 2.1 + p.z * 22.0)) * lit;
+                }
+                else if (k == 16)
+                {
+                    // Fin skin: thin pale hide between rays, the light of the day coming through it warm.
+                    float ray = abs(frac((p.z * 0.7 + p.y) * 60.0 + mid.r * 0.2) - 0.5) * 2.0, vein = smoothstep(0.78, 0.97, ray);
+                    col *= 0.86 + 0.12 * mid.g; col = lerp(col, col * float3(0.55, 0.40, 0.28), vein * 0.8 + stain * 0.3); smooth = 0.5; high = -vein * 0.0003;
+                    seam = float3(0.55, 0.30, 0.12) * (1.0 - saturate(dot(n, v))) * 0.18 * lit;
                 }
                 else
                 {
                     float wind = k == 8 ? sin(p.z * 1500.0 + mid.r * 1.2) : 0.0, dent = LookN(p * 30.0).b, green = saturate(big.g * 1.5 + mid.b * 0.8 + under * 0.4 - 0.45), soot = saturate(stain - 0.25);
                     col = lerp(col * (1.0 + 0.12 * dent + 0.10 * wind), float3(0.050, 0.035, 0.028), soot * 0.75); col = lerp(col, float3(0.13, 0.33, 0.27), green * (k == 8 ? 0.72 : 0.35)); metal = lerp(1.0, 0.15, green * 0.8); smooth = lerp(0.74, 0.28, max(green, soot * 0.8)); high = wind * 0.00016 + dent * 0.0004 - green * 0.0002;
+                }
+                if (own && k != 13 && k != 14)
+                {
+                    // Rarity: cracks of light over the whole gun. Common is dull and whole; every step opens more and wider cracks;
+                    // a Mythic is crystal all through. A dark groove lies under the light so it holds against a bright sky.
+                    float rs = _Rarity, wide = 0.012 + 0.011 * rs; float2 rc = Cells(p * 36.0 + mid.rgb * 0.55 + 11.0);
+                    float cover = saturate((big.r * 0.5 + 0.5 + mid.b * 0.2) * 2.2 - (1.45 - 0.30 * rs)) * saturate(rs * 4.0);
+                    float groove = (1.0 - smoothstep(wide, wide * 2.4, rc.x)) * cover, line0 = (1.0 - smoothstep(wide * 0.25, wide, rc.x)) * cover;
+                    float alive = rs > 4.5 ? 1.0 : 0.0, breath = 0.8 + 0.2 * sin(_Time.y * 1.6 + rc.y * 6.3);
+                    col = lerp(col, col * 0.86 + 0.02, rs < 0.5 ? 1.0 : 0.0); smooth *= rs < 0.5 ? 0.8 : 1.0;
+                    col = lerp(col, _SeamColor.rgb * (0.30 + 0.25 * rc.y), alive * 0.78); smooth = lerp(smooth, 0.92, alive);
+                    col *= 1.0 - groove * 0.72; high -= groove * 0.0006;
+                    seam += _SeamColor.rgb * (line0 * (0.55 + 0.42 * rs) * breath + alive * (0.30 + 0.5 * fres + 0.35 * rc.y)) * lit;
                 }
                 LookSurfaceData s = (LookSurfaceData)0; float fade = saturate(1.6 - length(_WorldSpaceCameraPos - i.ws) * 0.12);
                 s.col = col; s.n = Bump(n, i.ws, high * fade); s.smooth = saturate(smooth); s.metal = metal; s.ao = ao * (0.72 + 0.28 * saturate(mid.a * 0.5 + 0.7)); s.height = 0.5; s.emission = seam;
@@ -127,10 +220,12 @@ Shader "NeonSyndicate/Look Gun"
             ColorMask 0
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex LookShadowVert
+            #pragma vertex GunShadowVert
             #pragma fragment LookShadowFrag
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "LookPasses.hlsl"
+            struct GunIn { float4 p:POSITION; float3 n:NORMAL; float4 uv:TEXCOORD0; };
+            float4 GunShadowVert(GunIn g):SV_POSITION { GunLoose(g.p.xyz, g.n, g.uv); LookPassIn i = (LookPassIn)0; i.p = g.p; i.n = g.n; return LookShadowVert(i); }
             ENDHLSL
         }
         Pass
@@ -140,9 +235,11 @@ Shader "NeonSyndicate/Look Gun"
             ColorMask R
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex LookDepthVert
+            #pragma vertex GunDepthVert
             #pragma fragment LookDepthFrag
             #include "LookPasses.hlsl"
+            struct GunIn { float4 p:POSITION; float3 n:NORMAL; float4 uv:TEXCOORD0; };
+            float4 GunDepthVert(GunIn g):SV_POSITION { GunLoose(g.p.xyz, g.n, g.uv); return TransformObjectToHClip(g.p.xyz); }
             ENDHLSL
         }
         Pass
@@ -151,9 +248,11 @@ Shader "NeonSyndicate/Look Gun"
             Tags { "LightMode"="DepthNormals" }
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex LookDepthNormalsVert
+            #pragma vertex GunDepthNormalsVert
             #pragma fragment LookDepthNormalsFrag
             #include "LookPasses.hlsl"
+            struct GunIn { float4 p:POSITION; float3 n:NORMAL; float4 uv:TEXCOORD0; };
+            LookPassOut GunDepthNormalsVert(GunIn g) { GunLoose(g.p.xyz, g.n, g.uv); LookPassOut o; o.p = TransformObjectToHClip(g.p.xyz); o.n = TransformObjectToWorldNormal(g.n); return o; }
             ENDHLSL
         }
     }

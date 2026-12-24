@@ -30,6 +30,8 @@ namespace NeonSyndicate
             /// <summary>Swarmers of this wave (or of this pack of the boss), and how many of them came out.</summary>
             public int Total, Poured;
             public float Pour, FoeWait, PackWait, Away;
+            /// <summary>Seconds since the swarm of this wave broke while full enemies still stand.</summary>
+            public float Lull;
             /// <summary>Full enemies that still wait in the tear.</summary>
             public readonly List<HordeFoe> Queue = new List<HordeFoe>(4);
             public int Kills, Crystals, Foes;
@@ -239,6 +241,7 @@ namespace NeonSyndicate
         private void StartWave(Run r, int wave)
         {
             r.Wave = wave;
+            r.Lull = 0f;
             Go(r, HordeStage.Wave);
             r.FoeWait = 0f;
             if (r.Woken != r.Tier) Wake(r);
@@ -261,7 +264,11 @@ namespace NeonSyndicate
             }
             int left = r.Total - r.Poured + r.Swarm.Alive;
             bool swarm = r.Poured >= r.Total && left <= r.Total - Mathf.CeilToInt(r.Total * HordeRules.WaveDone);
-            if (swarm && r.Queue.Count == 0 && FoesAlive == 0) EndWave(r);
+            // The crowd is the point of a breach: when only full enemies still stand, the next wave does not wait for the last
+            // duel, it comes over them. Before the last wave ends all of them have to fall.
+            r.Lull = swarm && r.Queue.Count == 0 ? r.Lull + dt : 0f;
+            bool more = r.Kind == HordeKind.Endless || r.Wave < r.Waves;
+            if (HordeRules.WaveOver(FoesAlive, r.Lull, more)) EndWave(r);
             else if (r.T >= HordeRules.WaveLongest && HordeRules.TimeEnds(r.Kind == HordeKind.Endless, left, r.Total, r.T)) EndWave(r);
         }
 

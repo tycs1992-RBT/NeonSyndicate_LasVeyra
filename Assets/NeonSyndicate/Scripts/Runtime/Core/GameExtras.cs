@@ -31,11 +31,13 @@ namespace NeonSyndicate
             Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
             Step("Sky drift", () => { LookSkyDrift.Build(systems); LookSkyDrift.Show(Settings.SkySights); });
+            Step("Sky life", () => LookSkyLife.Init(systems));
             Step("Street life", () => Add<LookStreetLife>(systems, "Street life").Init());
             Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
             Step("Home base", () => Add<HearthSystem>(systems, "Home base").Init());
             Step("Proving Ring", () => Add<RingSystem>(systems, "Proving Ring").Init());
             Step("Hordes", () => Add<HordeSystem>(systems, "Hordes").Init());
+            Step("Artifacts", () => Add<ArtifactEffects>(systems, "Artifacts").Init());
             Step("Gun traits", () => Add<GunTraitSystem>(systems, "Gun traits").Init());
             Step("Turf", () => Add<TurfSystem>(systems, "Turf").Init());
             Step("Music on foot", () => Add<FootMusic>(systems, "Music on foot").Init());
@@ -66,6 +68,9 @@ namespace NeonSyndicate
             WorldObjectLook.ResetStatics();
             Reliquary.ResetStatics();
             ArtifactLook.ResetStatics();
+            Artifacts.ResetStatics();
+            RelicMods.ResetStatics();
+            ArtifactEffects.ResetStatics();
             GuardianBrain.ResetStatics();
             PlaceKiln.ResetStatics();
             PlaceChoir.ResetStatics();

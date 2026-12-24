@@ -10,7 +10,7 @@ namespace NeonSyndicate
     public static partial class BattleFx
     {
         private const int FLightQuads = 2048, FDarkQuads = 768, FPartCap = 384, FBoltCap = 64, FMarkCap = 12;
-        private const int KShard = 0, KPane = 1, KStreak = 2, KWedge = 3, KBlock = 4, KFloat = 5, KDust = 6, KPull = 7, KStand = 8;
+        private const int KShard = 0, KPane = 1, KStreak = 2, KWedge = 3, KBlock = 4, KFloat = 5, KDust = 6, KPull = 7, KStand = 8, KSpike = 9, KCore = 10, KHole = 11;
 
         private struct FPart
         {
@@ -51,6 +51,10 @@ namespace NeonSyndicate
         private static uint _fSeed = 2463534242u;
         private static int _fFrame;
         private static bool _famAwake, _offline;
+        private static int _spikeLive;
+        private static float _famEye = 1f, _offlineEye = 1f;
+        private static int _famEyeId;
+        private static bool _famEyeKnown;
         private static float _offlineFloor;
 
         private static readonly FPart[] _fp = new FPart[FPartCap];
@@ -73,6 +77,7 @@ namespace NeonSyndicate
             _fMesh = null; _gMesh = null; _fRend = null; _gRend = null; _fLight = null; _fDark = null;
             _famAwake = false;
             _offline = false;
+            _spikeLive = 0; _famEye = 1f; _offlineEye = 1f;
             _fn = 0; _gn = 0; _fDropped = 0; _fpNext = 0; _fbNext = 0; _fmNext = 0; _fpLive = 0; _fbLive = 0; _fmLive = 0;
             for (int i = 0; i < FPartCap; i++) _fp[i].Live = false;
             for (int i = 0; i < FBoltCap; i++) _fb[i].Live = false;
@@ -124,6 +129,9 @@ namespace NeonSyndicate
             _camPos = eye; _camRight = right; _camUp = up; _camFwd = forward;
             Tables();
         }
+
+        /// <summary>For the offline preview: how far the eye of the picture is open (1 day, 3.5 full night).</summary>
+        internal static void FamilyOfflineEye(float eye) { _offlineEye = Mathf.Max(1f, eye); }
 
         /// <summary>True with reduced effects. The offline preview always shows the full look.</summary>
         private static bool FCalm { get { return !_offline && Calm; } }
@@ -283,6 +291,14 @@ namespace NeonSyndicate
         private static void StepPieces(float dt)
         {
             _fpLive = 0;
+            _spikeLive = 0;
+            if (_offline) _famEye = _offlineEye;
+            else
+            {
+                // How far the eye of the picture is open (1 by day, up to 3.5 at night): bodies of crystal are dimmed by it.
+                if (!_famEyeKnown) { _famEyeId = Shader.PropertyToID("_LookEye"); _famEyeKnown = true; }
+                _famEye = Mathf.Max(1f, Shader.GetGlobalFloat(_famEyeId));
+            }
             float share = VoidGlow;
             for (int i = 0; i < FPartCap; i++)
             {
@@ -298,6 +314,9 @@ namespace NeonSyndicate
                     p.P = p.Home + Vector3.up * (high + p.Su);
                     if (high <= 0f && p.Age > 1f) p.Om = Vector3.zero;
                 }
+                if (p.Kind == KSpike) { _spikeLive++; StepSpike(ref p, dt); _fp[i] = p; DrawSpike(ref p); continue; }
+                if (p.Kind == KCore || p.Kind == KHole) { _fp[i] = p; DrawCore(ref p, t); continue; }
+                if (p.Kind == KFloat) { }
                 else if (p.Kind != KWedge && p.Kind != KPull && p.Kind != KStand)
                 {
                     p.V.y -= p.Grav * dt;

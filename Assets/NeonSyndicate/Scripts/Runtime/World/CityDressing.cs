@@ -652,6 +652,12 @@ namespace NeonSyndicate
         private void SignalHead(RoadNode n, MeshBuilder lamps, Vector3 pole, Vector3 armDir, Vector3 face, float armLen, float poleH, int group)
         {
             pole.y = CityLayout.CurbHeight;
+            // Fable F4 wayside: a crystal lantern in a brass ring on a curved arm; the old post stays for when the look is off.
+            if (LookWayside.Signal((at, mat) => Get(at, mat, 1f), lamps, pole, armDir, face, armLen, poleH, group))
+            {
+                AddCapsule(pole, 0.16f, poleH);
+                return;
+            }
             // Run 3: a carved stone post with a foot; the head is a stone tablet that holds three crystals.
             Get(pole, Mats.Concrete, 1f).Cylinder(0, pole, 0.28f, 0.17f, 0.6f, 6, Quaternion.identity, false);
             Get(pole, Mats.Concrete, 1f).Cylinder(0, pole + Vector3.up * 0.6f, 0.15f, 0.11f, poleH - 0.6f, 6, Quaternion.identity, true);
@@ -719,6 +725,9 @@ namespace NeonSyndicate
             foreach (Lot lot in L.DesertLots)
                 foreach (Building bld in lot.Buildings)
                     if (!string.IsNullOrEmpty(bld.Sign)) SignOnBuilding(bld, lot, signRoot, true);
+
+            // Fable F4 wayside: the calling stones, banker's niches, apothecary cabinets and market barrows get a body.
+            LookWayside.Places(L, signRoot);
 
             // POI signs.
             foreach (Poi p in L.Pois)

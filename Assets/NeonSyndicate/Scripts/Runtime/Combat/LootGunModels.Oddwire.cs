@@ -59,6 +59,7 @@ namespace NeonSyndicate
                 new[] { wv, wv, wv }, 3, 90f, false, false, Vector3.right);
 
             OddwireTesla(f);
+            OddwireCage(f);
             if (f.HasStock) OddwireStock(f);
             OddwireCanister(f);
 
@@ -150,6 +151,51 @@ namespace NeonSyndicate
                 Vector2 wv = new Vector2(0.002f, 0.002f);
                 Loft(b, 1, new[] { new Vector3(x, y + rr * 0.9f, z - LL * 0.3f), new Vector3(x * 0.8f, y + rr * 1.6f, z - LL * 0.45f), new Vector3(x * 0.4f, f.Cy, z - LL * 0.4f) },
                     new[] { wv, wv, wv }, 3, 90f, false, false, Vector3.forward);
+            }
+        }
+
+        /// <summary>
+        /// The outline nobody takes for a rifle: a cage of hoops and rods round the emitter with a ball on its tip, and a big
+        /// glass bulb that stands on the back inside two crossed hoops.
+        /// </summary>
+        private static void OddwireCage(Frame f)
+        {
+            MeshBuilder b = f.B;
+            float s = Scale(f), y = f.BarrelY, zEnd = f.Z1 + f.BLen;
+            float zB = zEnd - 0.012f * s, zA = f.Z1 + f.BLen * 0.42f;
+            if (IsTwoHanded(f.G) && !f.Rocket) zA = Mathf.Max(zA, f.Foregrip.z + 0.05f);
+            if (zB - zA < 0.05f * s) zA = zB - 0.05f * s;
+            float R0 = 0.07f * s, R1 = 0.036f * s;
+            int rings = zB - zA > 0.14f ? 5 : 4;
+            for (int i = 0; i < rings; i++)
+            {
+                float t = i / (float)(rings - 1);
+                Halo(b, 1, new Vector3(0f, y, Mathf.Lerp(zA, zB, t)), QMath.Identity, Mathf.Lerp(R0, R1, t), 0.0036f * s, 10);
+            }
+            Vector2 rod = new Vector2(0.003f * s, 0.003f * s);
+            for (int k = 0; k < 4; k++)
+            {
+                float a = (45f + 90f * k) * Mathf.Deg2Rad;
+                Vector3 d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f), o = new Vector3(0f, y, 0f);
+                Vector3 a0 = o + d * R0 + new Vector3(0f, 0f, zA), a1 = o + d * R1 + new Vector3(0f, 0f, zB), tipP = new Vector3(0f, y, zEnd - 0.006f * s);
+                if (k < 2) Loft(b, 2, new[] { o + d * (f.W * 0.4f) + new Vector3(0f, 0f, f.Z1 - 0.01f), a0, a1, tipP }, new[] { rod, rod, rod, rod }, 3, 90f, false, false, d);
+                else Loft(b, 2, new[] { a0, a1, tipP }, new[] { rod, rod, rod }, 3, 90f, true, false, d);
+            }
+            Ball(b, 1, new Vector3(0f, y, zEnd - 0.016f * s), Vector3.one * (0.016f * s), QMath.Identity, 5, 8);
+
+            Vector3 c = new Vector3(-f.W * 0.1f, f.Top + 0.058f * s, f.Z0 + f.Len * 0.2f);
+            Paint(SurfBulb);
+            Ball(b, 2, c, new Vector3(0.04f, 0.05f, 0.04f) * s, QMath.Identity, 7, 12);
+            Unpaint();
+            b.FixedUV = FixedUv;
+            b.Cylinder(1, new Vector3(c.x, f.Top - 0.006f, c.z), 0.026f * s, 0.02f * s, c.y - 0.036f * s - f.Top + 0.006f, 8, QMath.Identity, false, UVMode.Fixed);
+            Shard(b, 4, c - new Vector3(0f, 0.03f * s, 0f), c + new Vector3(0f, 0.062f * s, 0f), 0.009f * s, 4, 0.75f, 45f);
+            Halo(b, 1, c, QMath.Identity, 0.066f * s, 0.0034f * s, 14);
+            Halo(b, 1, c, QMath.AY(90f), 0.066f * s, 0.0034f * s, 14);
+            for (int k = 0; k < 4; k++)
+            {
+                float a = k * 90f * Mathf.Deg2Rad;
+                Ball(b, 2, c + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (0.066f * s), Vector3.one * (0.0075f * s), QMath.Identity, 3, 6);
             }
         }
     }

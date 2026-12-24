@@ -157,10 +157,11 @@ namespace NeonSyndicate
         {
             switch (f)
             {
-                case WarFamily.Ember: return new Color(1f, 0.50f, 0.10f);
-                case WarFamily.Storm: return new Color(0.86f, 1f, 0.98f);
-                case WarFamily.Void: return new Color(0.62f, 0.30f, 1f);
-                default: return new Color(1f, 1f, 1f);
+                // Saturated: laid over the picture at twice a white wall a pale core comes out plain white by day.
+                case WarFamily.Ember: return new Color(1f, 0.40f, 0.06f);
+                case WarFamily.Storm: return new Color(0.26f, 1f, 0.92f);
+                case WarFamily.Void: return new Color(0.58f, 0.24f, 1f);
+                default: return IceEdge;
             }
         }
 

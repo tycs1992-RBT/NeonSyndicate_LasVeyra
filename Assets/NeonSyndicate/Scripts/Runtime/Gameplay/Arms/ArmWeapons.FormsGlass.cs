@@ -22,7 +22,7 @@ namespace NeonSyndicate
         /// <summary>The fullest draw his crystal energy pays for.</summary>
         private float BowAffordable()
         {
-            if (_free || Game.Abilities == null) return 1f;
+            if (_free || RelicMods.FarFree || Game.Abilities == null) return 1f;
             float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost * LootGauntlets.FarCost(_kind)), least = FormMoveRules.ArrowCost(0f);
             return Mathf.Clamp01((energy - least) / (FormMoveRules.ArrowCost(1f) - least));
         }

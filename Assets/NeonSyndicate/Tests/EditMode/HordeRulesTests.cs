@@ -62,6 +62,17 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheNextWaveDoesNotWaitForTheLastDuelButTheBossDoes()
+        {
+            Assert.IsFalse(HordeRules.WaveOver(0, 0f, true), "the swarm still runs");
+            Assert.IsTrue(HordeRules.WaveOver(0, 0.02f, true));
+            Assert.IsTrue(HordeRules.WaveOver(0, 0.02f, false));
+            Assert.IsFalse(HordeRules.WaveOver(2, HordeRules.LullMost - 0.1f, true));
+            Assert.IsTrue(HordeRules.WaveOver(2, HordeRules.LullMost, true), "the crowd comes over them");
+            Assert.IsFalse(HordeRules.WaveOver(1, 60f, false), "the boss waits until the last one fell");
+        }
+
+        [Test]
         public void ASwarmerFallsToOneOrTwoLightHits()
         {
             for (int t = 1; t <= HordeRules.Tiers; t++)

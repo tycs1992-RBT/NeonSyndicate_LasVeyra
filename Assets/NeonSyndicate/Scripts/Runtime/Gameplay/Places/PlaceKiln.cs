@@ -14,7 +14,7 @@ namespace NeonSyndicate
     public static partial class PlaceKiln
     {
         /// <summary>How many steps BuildSteps takes.</summary>
-        public const int StepCount = 9;
+        public const int StepCount = 12;
 
         private static GameObject _debug;
 

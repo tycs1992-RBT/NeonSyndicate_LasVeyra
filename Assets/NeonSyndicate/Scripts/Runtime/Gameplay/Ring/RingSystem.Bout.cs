@@ -377,7 +377,7 @@ namespace NeonSyndicate
             if (_mode == RingMode.First && n.Health != null)
             {
                 // The first bout is a lesson of a minute and a half, not a siege.
-                n.Health.MaxHealth *= foe.Rank >= 2 ? 0.3f : 0.7f;
+                n.Health.MaxHealth *= foe.Rank >= 2 ? 0.2f : 0.7f;
                 n.Health.Health = n.Health.MaxHealth;
             }
             if (n.Health != null) n.Health.OnLethal = delegate(DamageInfo info) { s.Fell = true; return true; };

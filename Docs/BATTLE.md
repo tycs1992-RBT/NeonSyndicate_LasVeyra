@@ -256,6 +256,12 @@ horde boss and a chest at the end. The whole page is `Docs/HORDES.md`. What it c
 - **Camera:** 1.2 m farther back and 8 degrees wider for the whole breach.
 - **The endless breach** is a button at the Proving Ring: waves until the ring catches him.
 
+## 14. The Artifacts
+Twelve Artifacts, one worn at a time, never changed in a fight. Each changes how a fight is played: a heavy blow that bursts, a
+caught bolt that flies home, a Slip that drags them in, a parry that ends in glass. Six lie in hidden places, one behind a cracked
+wall, five are earned (medals, a great breach, steles, nodes, keeps). The whole page is `Docs/ARTIFACTS.md`. They stand beside the
+traits of loot gauntlets and never set anything off by themselves.
+
 ## Where the code is
 
 | What | Files |
@@ -272,7 +278,8 @@ horde boss and a chest at the end. The whole page is `Docs/HORDES.md`. What it c
 | Where forms are earned, the GAUNTLETS page | `Combat/Battle/FormEarnRules`, `Gameplay/Arms/FormRewards`, `UI/GauntletsPage.*`, `UI/GauntletsPageLayout`, `UI/ForgeScreen.Gauntlets` |
 | The Proving Ring | `Gameplay/Ring/RingSystem.*` (bout, first bout, loan, HUD, debug), `RingPanel`, `RingRules`, `RingTrials`, `RingNext`, `RingPlace`, `RingLayout`, `AI/NpcController.Ring`, `Gameplay/Abilities.Loan` |
 | Breaches: marks, waves, boss, chest, streak, endless | `Gameplay/Horde/HordeSystem.*`, `HordeRules`, `HordeSites`, `HordeSwarm.*`, `Creatures/Horde/*`, `Core/Look/BreachLook.*` |
+| Artifacts: rules, owning, effects, page | `Gameplay/Relics/ArtifactRules`, `Artifacts.*`, `ArtifactEffects.*`, `RelicMods`, `UI/GauntletsPage.Artifact` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
 | Fight camera, feel rules | `Characters/PlayerCamera.Fight`, `FightCamRules`, `CameraScenery`, `Combat/Battle/FightFeelRules` |
-| Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests`, `HordeRulesTests`, `SwarmRulesTests` |
+| Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests`, `HordeRulesTests`, `SwarmRulesTests`, `ArtifactTests` |

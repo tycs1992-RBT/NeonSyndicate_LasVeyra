@@ -284,6 +284,7 @@ namespace NeonSyndicate.Tests
         {
             Assert.LessOrEqual(PlaceKilnPlan.NearTriangles, 60000);
             Assert.LessOrEqual(PlaceKilnPlan.FarTriangles, 2000);
+            Assert.LessOrEqual(PlaceKilnPlan.NearDraws, 24, "each surface of the place is drawn once");
             float[] l = PlaceKilnPlan.LightData;
             Assert.LessOrEqual(l.Length / 6, 6, "six lights at most");
             int shadows = 0;
@@ -292,6 +293,29 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(3, PlaceKilnPlan.LampData.Length / 3, "gate, wheel hall exit, guardian door");
             Assert.AreEqual(0, PlaceKilnPlan.SolidData.Length % PlaceKilnPlan.SolidStride);
             Assert.LessOrEqual(PlaceKilnPlan.SolidCount, 260);
+        }
+
+        [Test]
+        public void LightsAndFiresStandInFreeAir()
+        {
+            float[] l = PlaceKilnPlan.LightData;
+            for (int i = 0; i < l.Length / 6; i++)
+            {
+                Vector3 at = new Vector3(l[i * 6], l[i * 6 + 1], l[i * 6 + 2]);
+                Assert.IsFalse(PlaceKilnPlan.Inside(at, 0.2f), "light " + i + " is buried in a solid box");
+                Assert.Greater(l[i * 6 + 3], 10f, "light " + i + " must reach the walls of its room");
+                // By day the rooms are read by these lights: over the floor, not under it.
+                if (i > 0) Assert.Greater(at.y, 2f, "light " + i + " lies too low to show the walls");
+            }
+            // The flame stands in the middle of the hearth and rises through its grate; the sheaf hangs over the pedestal.
+            Assert.AreEqual(PlaceKilnPlan.HearthAt.x, PlaceKilnPlan.FireAt.x, 0.01f);
+            Assert.AreEqual(PlaceKilnPlan.HearthAt.z, PlaceKilnPlan.FireAt.z, 0.01f);
+            Assert.Less(PlaceKilnPlan.FireAt.y, PlaceKilnPlan.HearthAt.y);
+            Assert.AreEqual(PlaceKilnPlan.ShrineSpot.x, PlaceKilnPlan.SheafAt.x, 0.01f);
+            Assert.AreEqual(PlaceKilnPlan.ShrineSpot.z, PlaceKilnPlan.SheafAt.z, 0.01f);
+            // The sheaf is 2.7 m long times 1.5: its point must stay well over the Artifact on the pedestal.
+            Assert.Greater(PlaceKilnPlan.SheafAt.y - 2.7f * 1.5f, PlaceKilnPlan.ShrineSpot.y + 1f);
+            Assert.Greater(PlaceKilnPlan.SmokeAt.y, PlaceKilnPlan.MouthHigh, "the smoke starts over the mouth");
         }
 
         [Test]

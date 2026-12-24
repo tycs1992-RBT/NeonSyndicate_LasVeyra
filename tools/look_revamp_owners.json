@@ -632,6 +632,18 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CastMarker04E.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): new guns, machine creatures, street things, hit stars, sky life",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Brassjaw.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Cinderline.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Dunehold.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Kit.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Oddwire.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Saltglass.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Veyra.cs"
+   ]
   }
  ],
  "new_in": [

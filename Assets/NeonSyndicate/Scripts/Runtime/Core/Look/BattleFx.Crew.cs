@@ -305,6 +305,7 @@ namespace NeonSyndicate
                 Mesh m = new Mesh();
                 m.vertices = v;
                 m.normals = nn;
+                m.colors = plate.colors;
                 m.triangles = plate.triangles;
                 m.RecalculateBounds();
                 return m;

@@ -50,6 +50,7 @@ namespace NeonSyndicate
             }
 
             BrassjawJaw(f);
+            BrassjawWings(f);
             if (f.HasStock) BrassjawStock(f);
             BrassjawSac(f);
 
@@ -162,6 +163,54 @@ namespace NeonSyndicate
                 Vector3[] c = { base0, base0 + d * (L * 0.3f), base0 + d * (L * 0.75f), base0 + d * L };
                 Vector2[] r = { new Vector2(pr * 0.7f, pr * 0.7f), new Vector2(pr * 1.1f, pr * 1.05f), new Vector2(pr, pr * 0.95f), new Vector2(pr * 0.4f, pr * 0.4f) };
                 Loft(f.B, 0, c, r, 4, 45f, false, true, Vector3.right);
+            }
+        }
+
+        /// <summary>
+        /// The outline nobody takes for a rifle: two wing cases that stand open over the back like a beetle about to fly,
+        /// with the thin wings under them, and two toothed pincers that close in front of the mouth.
+        /// </summary>
+        private static void BrassjawWings(Frame f)
+        {
+            MeshBuilder b = f.B;
+            float s = Scale(f), w = f.W, len = f.Len, z0 = f.Z0, top = f.Top;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 hinge = new Vector3(side * w * 0.22f, top - 0.006f, z0 + len * 0.66f);
+                Vector3 tip = new Vector3(side * 0.125f * s, top + 0.095f * s, z0 - 0.03f * s);
+                Vector3 up = new Vector3(side * 0.55f, 1f, 0.35f);
+                int n = 8;
+                Vector3[] c = new Vector3[n];
+                Vector2[] r = new Vector2[n];
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)(n - 1), swell = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.75f)), 0.7f);
+                    c[i] = Vector3.Lerp(hinge, tip, t) + Nrm(up) * (0.016f * s * Mathf.Sin(Mathf.PI * t));
+                    r[i] = i == 0 || i == n - 1 ? Vector2.zero : new Vector2(0.052f * s * swell, 0.014f * s * swell);
+                }
+                Loft(b, 0, c, r, 8, 0f, false, false, up);
+                // The thin wing under the case, a little further out and lower.
+                Vector3 h2 = hinge + new Vector3(side * 0.012f, -0.012f, -0.02f) * s, t2 = tip + new Vector3(side * 0.035f, -0.05f, 0.015f) * s;
+                Vector3 mid = Vector3.Lerp(h2, t2, 0.55f) + new Vector3(side * 0.03f, -0.028f, 0f) * s;
+                Paint(SurfFin);
+                Sail(b, 2, new[] { h2, Vector3.Lerp(h2, t2, 0.5f), t2 }, new[] { h2 + new Vector3(0f, -0.006f, 0f), mid, t2 + new Vector3(side * 0.004f, -0.008f, 0f) * s }, 0.004f * s);
+                Unpaint();
+            }
+            float y = f.BarrelY, zEnd = f.Z1 + f.BLen;
+            float jaw = Mathf.Clamp(f.BLen * 0.8f, 0.075f * s, 0.17f * s);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // Turned a little about the mouth, so one pincer rides high and one low and both show from the side.
+                Vector3 p0 = new Vector3(side * 0.014f * s, y + side * 0.006f * s, zEnd - jaw);
+                Vector3 p1 = new Vector3(side * 0.098f * s, y + side * 0.05f * s, zEnd - jaw * 0.45f);
+                Vector3 p2 = new Vector3(side * 0.012f * s, y + side * 0.012f * s, zEnd + 0.012f * s);
+                Tusk(b, 0, p0, p1, p2, 0.015f * s, 0f, 5, 8, Vector3.up, 1.45f);
+                for (int k = 0; k < 3; k++)
+                {
+                    float t = 0.45f + 0.16f * k, u = 1f - t;
+                    Vector3 p = p0 * (u * u) + p1 * (2f * u * t) + p2 * (t * t);
+                    Spike(b, 1, p, p + new Vector3(-side * 0.02f, 0f, 0.006f) * s, 0.0045f * s, 4);
+                }
             }
         }
     }

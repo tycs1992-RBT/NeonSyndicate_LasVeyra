@@ -271,6 +271,12 @@ namespace NeonSyndicate
                 TickMapCursor();
             }
             bool back = Pad.Down(PadButton.East);
+            // The open shelf of the Artifacts takes Back for itself; the menu stays open.
+            if ((back || GInput.Down(Keys.Pause)) && _screen == MenuScreen.Pause && GauntletsPage.Back())
+            {
+                if (back) Pad.Consume(PadButton.East);
+                return;
+            }
             if (back && _screen == MenuScreen.Choice)
             {
                 int no = ChoiceBack.Answer(_choiceOptions);

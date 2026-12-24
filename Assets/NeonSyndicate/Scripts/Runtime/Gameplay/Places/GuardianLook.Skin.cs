@@ -72,6 +72,9 @@ namespace NeonSyndicate
                     break;
             }
             if (prison) body *= 0.7f;
+            // Tall clear shards let the pale day sky through and looked like chalk: the prison holds its colour to the tips.
+            if (m.HasProperty("_Deep")) m.SetFloat("_Deep", prison ? 2.6f : 0.8f);
+            if (prison && m.HasProperty("_Hue")) m.SetFloat("_Hue", 0.92f);
             if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, new Color(body.r, body.g, body.b, 1f));
             if (m.HasProperty(HeartColorId))
             {

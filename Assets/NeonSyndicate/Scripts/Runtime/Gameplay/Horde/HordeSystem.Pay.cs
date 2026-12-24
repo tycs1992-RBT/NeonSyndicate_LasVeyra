@@ -86,7 +86,7 @@ namespace NeonSyndicate
             for (int f = 0; f < FamilyCrystals.Families; f++)
             {
                 bool mine = f == (int)r.Family;
-                int got = Give(r, (WarFamily)f, Mathf.RoundToInt(HordeRules.WaveCrystals(r.Tier, mine, StreakOf(r)) * share), from, false);
+                int got = Give(r, (WarFamily)f, Mathf.RoundToInt(HordeRules.WaveCrystals(r.Tier, mine, StreakOf(r)) * share) + (mine ? RelicMods.MoreCrystals : 0), from, false);
                 if (mine) own = got;
                 else others += got;
             }

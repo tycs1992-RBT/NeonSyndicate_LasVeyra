@@ -82,6 +82,8 @@ namespace NeonSyndicate
                 WeaponDef ld = Weapons.Get(id);
                 if (ld.Loot != null) return LootGunModels.Create(ld.Loot, "Weapon " + id, parent, out muzzle);
             }
+            GameObject story = LootGunModels.CreateStory(id, "Weapon " + id, parent, out muzzle);
+            if (story != null) return story;
             Mesh mesh;
             if (!_meshes.TryGetValue(id, out mesh) || mesh == null)
             {

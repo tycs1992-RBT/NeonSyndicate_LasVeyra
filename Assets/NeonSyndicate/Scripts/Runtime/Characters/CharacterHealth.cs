@@ -94,7 +94,7 @@ namespace NeonSyndicate
                 info.Headshot = true;
                 amount *= LookGunRules.BlastHeadMultiplier;
             }
-            if (playerHit) amount *= MarkFusionSystem.HitFactor(owner, info);
+            if (playerHit) amount *= MarkFusionSystem.HitFactor(owner, info) * ArtifactEffects.HitFactor(owner);
             // Breakable creature parts take their share (and cracked armour or an intact shell scale the hit).
             if (Parts != null) amount = Parts.OnHit(info, amount);
             float burstHit = 0f;

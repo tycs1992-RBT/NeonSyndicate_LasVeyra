@@ -271,51 +271,53 @@ namespace NeonSyndicate
             root.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f);
             root.transform.SetParent(transform, true);
             Vector3 size;
+            // Fable F4 wayside: the body is a thing of the crystal kingdom (LookWayside); the sizes, the collider and the breaking stay.
+            bool made = LookWayside.Body(root.transform, p);
             switch (p.Kind)
             {
                 case PropKind.Hydrant:
-                    Shapes.Cyl("Body", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.3f, 0.35f, 0.3f), Mats.Concrete, false);
-                    Shapes.Ball("Cap", root.transform, new Vector3(0f, 0.72f, 0f), new Vector3(0.3f, 0.2f, 0.3f), Mats.Chrome, false);
-                    Shapes.Cyl("Nozzle", root.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.12f, 0.24f, 0.12f), Mats.Chrome, false).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    if (!made) Shapes.Cyl("Body", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.3f, 0.35f, 0.3f), Mats.Concrete, false);
+                    if (!made) Shapes.Ball("Cap", root.transform, new Vector3(0f, 0.72f, 0f), new Vector3(0.3f, 0.2f, 0.3f), Mats.Chrome, false);
+                    if (!made) Shapes.Cyl("Nozzle", root.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.12f, 0.24f, 0.12f), Mats.Chrome, false).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
                     size = new Vector3(0.4f, 0.85f, 0.4f);
                     break;
                 case PropKind.TrashCan:
-                    Shapes.Cyl("Can", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), Mats.Solid(new Color(0.36f, 0.27f, 0.20f), 0.2f), false);
+                    if (!made) Shapes.Cyl("Can", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), Mats.Solid(new Color(0.36f, 0.27f, 0.20f), 0.2f), false);
                     // Run 3: a fired clay urn with a brass band (same size, same collider).
-                    Shapes.Cyl("Band", root.transform, new Vector3(0f, 0.86f, 0f), new Vector3(0.63f, 0.06f, 0.63f), Mats.Chrome, false);
+                    if (!made) Shapes.Cyl("Band", root.transform, new Vector3(0f, 0.86f, 0f), new Vector3(0.63f, 0.06f, 0.63f), Mats.Chrome, false);
                     size = new Vector3(0.6f, 1f, 0.6f);
                     break;
                 case PropKind.NewsBox:
-                    Shapes.Box("Box", root.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.5f, 1.1f, 0.45f), Mats.Concrete, false);
+                    if (!made) Shapes.Box("Box", root.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.5f, 1.1f, 0.45f), Mats.Concrete, false);
                     // Run 3: a notice stone with a small lit crystal on top.
-                    Shapes.Box("Crystal", root.transform, new Vector3(0f, 1.16f, 0f), new Vector3(0.14f, 0.2f, 0.14f), Mats.SignalLamp(p.Variant % 2 == 0 ? 1 : 2, true), false).transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                    if (!made) Shapes.Box("Crystal", root.transform, new Vector3(0f, 1.16f, 0f), new Vector3(0.14f, 0.2f, 0.14f), Mats.SignalLamp(p.Variant % 2 == 0 ? 1 : 2, true), false).transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
                     size = new Vector3(0.5f, 1.1f, 0.45f);
                     break;
                 case PropKind.Mailbox:
-                    Shapes.Box("Box", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.9f, 0.5f), Mats.Solid(new Color(0.24f, 0.17f, 0.12f), 0.3f), false);
-                    Shapes.Box("Band", root.transform, new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 0.07f, 0.53f), Mats.Chrome, false);
-                    Shapes.Box("Legs", root.transform, new Vector3(0f, 0.15f, 0f), new Vector3(0.45f, 0.3f, 0.4f), Mats.DarkMetal, false);
+                    if (!made) Shapes.Box("Box", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.9f, 0.5f), Mats.Solid(new Color(0.24f, 0.17f, 0.12f), 0.3f), false);
+                    if (!made) Shapes.Box("Band", root.transform, new Vector3(0f, 1.0f, 0f), new Vector3(0.58f, 0.07f, 0.53f), Mats.Chrome, false);
+                    if (!made) Shapes.Box("Legs", root.transform, new Vector3(0f, 0.15f, 0f), new Vector3(0.45f, 0.3f, 0.4f), Mats.DarkMetal, false);
                     size = new Vector3(0.55f, 1.2f, 0.5f);
                     break;
                 case PropKind.ParkingMeter:
-                    Shapes.Cyl("Pole", root.transform, new Vector3(0f, 0.6f, 0f), new Vector3(0.07f, 0.6f, 0.07f), Mats.DarkMetal, false);
-                    Shapes.Box("Head", root.transform, new Vector3(0f, 1.3f, 0f), new Vector3(0.18f, 0.3f, 0.18f), Mats.SignalLamp(2, false), false).transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                    if (!made) Shapes.Cyl("Pole", root.transform, new Vector3(0f, 0.6f, 0f), new Vector3(0.07f, 0.6f, 0.07f), Mats.DarkMetal, false);
+                    if (!made) Shapes.Box("Head", root.transform, new Vector3(0f, 1.3f, 0f), new Vector3(0.18f, 0.3f, 0.18f), Mats.SignalLamp(2, false), false).transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
                     size = new Vector3(0.25f, 1.45f, 0.25f);
                     break;
                 case PropKind.Barrel:
-                    Shapes.Cyl("Barrel", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), p.Variant % 2 == 0 ? Mats.RedPlastic : Mats.Metal, false);
+                    if (!made) Shapes.Cyl("Barrel", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), p.Variant % 2 == 0 ? Mats.RedPlastic : Mats.Metal, false);
                     size = new Vector3(0.6f, 1f, 0.6f);
                     break;
                 case PropKind.Dumpster:
-                    Shapes.Box("Bin", root.transform, new Vector3(0f, 0.7f, 0f), new Vector3(2f, 1.4f, 1.2f), Mats.Solid(new Color(0.22f, 0.16f, 0.11f), 0.25f), false);
+                    if (!made) Shapes.Box("Bin", root.transform, new Vector3(0f, 0.7f, 0f), new Vector3(2f, 1.4f, 1.2f), Mats.Solid(new Color(0.22f, 0.16f, 0.11f), 0.25f), false);
                     // Run 3: a dark timber waste chest with two brass bands.
-                    Shapes.Box("Band A", root.transform, new Vector3(-0.6f, 0.7f, 0f), new Vector3(0.1f, 1.42f, 1.23f), Mats.Chrome, false);
-                    Shapes.Box("Band B", root.transform, new Vector3(0.6f, 0.7f, 0f), new Vector3(0.1f, 1.42f, 1.23f), Mats.Chrome, false);
-                    Shapes.Box("Lid", root.transform, new Vector3(0f, 1.45f, -0.05f), new Vector3(2.05f, 0.1f, 1.25f), Mats.DarkMetal, false);
+                    if (!made) Shapes.Box("Band A", root.transform, new Vector3(-0.6f, 0.7f, 0f), new Vector3(0.1f, 1.42f, 1.23f), Mats.Chrome, false);
+                    if (!made) Shapes.Box("Band B", root.transform, new Vector3(0.6f, 0.7f, 0f), new Vector3(0.1f, 1.42f, 1.23f), Mats.Chrome, false);
+                    if (!made) Shapes.Box("Lid", root.transform, new Vector3(0f, 1.45f, -0.05f), new Vector3(2.05f, 0.1f, 1.25f), Mats.DarkMetal, false);
                     size = new Vector3(2f, 1.5f, 1.2f);
                     break;
                 default:
-                    Shapes.Box("Cone", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.35f, 0.7f, 0.35f), Mats.OrangeCone, false);
+                    if (!made) Shapes.Box("Cone", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.35f, 0.7f, 0.35f), Mats.OrangeCone, false);
                     size = new Vector3(0.35f, 0.7f, 0.35f);
                     break;
             }

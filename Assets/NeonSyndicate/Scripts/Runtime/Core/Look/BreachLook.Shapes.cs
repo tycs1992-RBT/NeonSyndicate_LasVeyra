@@ -460,7 +460,17 @@ namespace NeonSyndicate
             Rand r = new Rand(seed * 9 + tier);
             Vector3[] path = PillarPath(tier, seed);
             float high = PillarHeight(tier);
-            Ribbon(m, path, 2f + 0.2f * tier, high, 0f);
+            Ribbon(m, Rough(path, ref r), 1.5f + 0.2f * tier, high, 0f);
+            // Hairlines leave the main crack on both sides, thin and short: they take the drawn look from it.
+            for (int k = 0; k < 7; k++)
+            {
+                int from = 1 + (k * 5 + 2) % (path.Length - 3);
+                Vector3 at = path[from], along = Norm(path[from + 1] - path[from]), side = Norm(new Vector3(r.Range(-1f, 1f), r.Range(-0.5f, 0.7f), r.Range(-1f, 1f)));
+                Vector3[] hair = new Vector3[4];
+                hair[0] = at;
+                for (int i = 1; i < 4; i++) hair[i] = hair[i - 1] + Norm(along * 0.5f + side) * r.Range(4f, 9f) + new Vector3(r.Range(-2f, 2f), r.Range(-1f, 1f), r.Range(-2f, 2f));
+                Ribbon(m, hair, 0.55f, high, 0.9f);
+            }
             for (int k = 1; k < tier; k++)
             {
                 int from = 2 + k * 2;
@@ -476,6 +486,22 @@ namespace NeonSyndicate
             }
             Shards(m, ref r, path, 64 + 8 * tier, 0.55f, 1.25f, 2.6f, high);
             return m;
+        }
+
+        /// <summary>The path broken again: two uneven points in every run, off the straight line by a share of its length.</summary>
+        private static Vector3[] Rough(Vector3[] path, ref Rand r)
+        {
+            Vector3[] p = new Vector3[(path.Length - 1) * 3 + 1];
+            for (int i = 0; i + 1 < path.Length; i++)
+            {
+                Vector3 a = path[i], b = path[i + 1], d = b - a;
+                float off = 0.10f * new Vector2(d.x, d.z).magnitude + 0.05f * d.y;
+                p[i * 3] = a;
+                p[i * 3 + 1] = a + d * r.Range(0.24f, 0.42f) + new Vector3(r.Range(-off, off), 0f, r.Range(-off, off));
+                p[i * 3 + 2] = a + d * r.Range(0.58f, 0.76f) + new Vector3(r.Range(-off, off), 0f, r.Range(-off, off));
+            }
+            p[p.Length - 1] = path[path.Length - 1];
+            return p;
         }
 
         /// <summary>The beam over an open chest: a straight thin ribbon with a few shards rising in it.</summary>

@@ -48,6 +48,7 @@ namespace NeonSyndicate
                 Shard(b, 4, new Vector3(0f, f.Top - 0.002f, f.Zc - len * 0.22f), new Vector3(0f, f.Top - 0.002f, f.Zc + len * 0.22f), h * 0.1f, 3, 0.5f, 90f);
 
             CinderlineSpines(f);
+            CinderlineCrest(f);
             if (f.HasStock) CinderlineStock(f);
             CinderlineCapsule(f);
 
@@ -143,6 +144,42 @@ namespace NeonSyndicate
             float r = Mathf.Max(0.008f, f.H * 0.25f) * s;
             LoftZ(b, 0, x, y, new[] { z - L * 0.5f, z - L * 0.3f, z + L * 0.3f, z + L * 0.5f }, new[] { 0f, r, r, 0f }, new[] { 0f, r, r, 0f }, 5, 90f, false);
             LoftZ(b, 2, x, y, new[] { z - 0.004f, z + 0.004f }, new[] { r * 1.08f, r * 1.08f }, new[] { r * 1.08f, r * 1.08f }, 5, 90f, false);
+        }
+
+        /// <summary>
+        /// The outline nobody takes for a rifle: broad shell plates that lap over each other down the back, each with spurs
+        /// on its lifted rim, and three long quills with hot tips that fan up and back from them.
+        /// </summary>
+        private static void CinderlineCrest(Frame f)
+        {
+            MeshBuilder b = f.B;
+            float s = Scale(f), w = f.W, h = f.H, len = f.Len, z0 = f.Z0, cy = f.Cy;
+            int plates = f.Small ? 2 : 4;
+            float pitch = len / plates;
+            for (int i = 0; i < plates; i++)
+            {
+                float zFront = f.Z1 - len * 0.03f - i * pitch, zBack = zFront - pitch * 1.25f;
+                float grow = 1f + 0.12f * i;
+                float rx = Mathf.Max(w * 0.9f, 0.036f * s) * grow, ry = Mathf.Max(h * 0.72f, 0.04f * s) * grow, lift = 0.02f * s * grow;
+                Plate(b, 0, 0f, cy, zBack, zFront, rx, ry, 12f, 168f, 5, lift, 0.22f, true);
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = (38f + 52f * k) * Mathf.Deg2Rad;
+                    Vector3 p = new Vector3(Mathf.Cos(a) * rx * 1.2f, cy + Mathf.Sin(a) * ry * 1.2f + lift, zBack + 0.004f);
+                    Spike(b, 1, p, p + new Vector3(Mathf.Cos(a) * 0.012f, 0.02f + Mathf.Sin(a) * 0.012f, -0.03f) * s, 0.006f * s, 4);
+                }
+            }
+            float top = cy + Mathf.Max(h * 0.72f, 0.04f * s);
+            for (int k = -1; k <= 1; k++)
+            {
+                float lean = k * 0.6f, tall = (k == 0 ? 0.2f : 0.165f) * s;
+                Vector3 p0 = new Vector3(k * w * 0.45f, top - 0.01f, z0 + len * (k == 0 ? 0.5f : 0.36f));
+                Vector3 p1 = p0 + new Vector3(lean * 0.35f, 0.7f, -0.1f) * tall;
+                Vector3 p2 = p0 + new Vector3(lean, 0.95f, -0.75f) * tall;
+                Vector3 hot = Vector3.Lerp(p1, p2, 0.5f) * 0.5f + Vector3.Lerp(p0, p2, 0.5f) * 0.5f;
+                Tusk(b, 1, p0, p1, p2, 0.012f * s, 0.0045f * s, 5, 7, Vector3.forward);
+                Spike(b, 2, p2 - Nrm(p2 - p1) * 0.004f, p2 + Nrm(p2 - p1) * (0.045f * s), 0.0052f * s, 5);
+            }
         }
     }
 }

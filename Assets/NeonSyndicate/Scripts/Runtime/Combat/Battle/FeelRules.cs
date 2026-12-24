@@ -208,8 +208,8 @@ namespace NeonSyndicate
         /// <summary>The glass ghost stands whole until the blow goes through it here, and its pieces are gone here.</summary>
         public const float SlipBreak = 0.10f, SlipGone = 0.60f;
         /// <summary>Ghosts along the way of the dodge, the metres between them, and how much of the old opacity their faces keep.</summary>
-        public const int SlipGhosts = 4;
-        public const float SlipGhostGap = 0.7f, SlipGhostFace = 0.25f, SlipGhostFade = 0.5f, SlipGhostInside = 0.1f;
+        public const int SlipGhosts = 3;
+        public const float SlipGhostGap = 0.7f, SlipGhostFace = 0.25f, SlipGhostFade = 0.45f, SlipGhostInside = 0.1f;
         /// <summary>The world keeps this share of its colour in a Slip; the colour goes in this many seconds and comes back in these.</summary>
         public const float SlipColour = 0.35f, SlipGreyIn = 0.08f, SlipGreyOut = 0.35f;
 

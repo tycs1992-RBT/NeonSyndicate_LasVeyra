@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class Hud
     {
-        private const float SignRange = 42f, StoneRange = 26f;
+        private const float SignRange = 42f, StoneRange = 26f, EyeRange = 120f;
 
         /// <summary>Registered by ArmWeapons as a HUD overlay.</summary>
         internal static void DrawExchange(float w, float h)
@@ -24,20 +24,24 @@ namespace NeonSyndicate
             }
             CharacterBase locked = p.Combat.LockTarget;
             Vector3 here = p.transform.position;
+            bool eye = RelicMods.SeesFears;
             for (int i = 0; i < NpcController.All.Count; i++)
             {
                 NpcController n = NpcController.All[i];
-                if (n == null || n.IsDead || !n.FightsWithCrystal || n.State != NpcState.Fight || n.Target == null || !n.Target.IsPlayer) continue;
+                if (n == null || n.IsDead || !n.FightsWithCrystal) continue;
+                bool fights = n.State == NpcState.Fight && n.Target != null && n.Target.IsPlayer;
+                // The Reader's Eye reads an enemy before the fight, and from far away.
+                if (!fights && !(eye && LootCombat.IsFoe(n, p.gameObject))) continue;
                 float d = Vector3.Distance(n.transform.position, here);
-                if (d > SignRange) continue;
+                if (d > (eye ? EyeRange : SignRange)) continue;
                 Vector2 g;
                 bool seen = OnScreen(cam, n.HeadPosition + Vector3.up * 0.42f, w, h, out g);
                 BattleAnswer best;
                 float run, left;
-                if (n.CrewSign(out best, out run, out left)) DrawSign(seen ? g : AtTheEdge(cam, n.ChestPosition, w, h), best, run, d, !seen);
-                if (!seen || d > StoneRange && n != locked) continue;
+                if (fights && d <= SignRange && n.CrewSign(out best, out run, out left)) DrawSign(seen ? g : AtTheEdge(cam, n.ChestPosition, w, h), best, run, d, !seen);
+                if (!seen || d > StoneRange && n != locked && !eye) continue;
                 bool ward = n.Ward != null && n.Ward.Up, fresh = Time.time - n.Health.LastDamageTime < 5f || ward;
-                if (n == locked || fresh || d < 9f) DrawStone(g, n, ward, n == locked);
+                if (n == locked || fresh || d < 9f || eye) DrawStone(g, n, ward, n == locked);
             }
             DrawSignOf(BossShow.Sign, cam, here, w, h);
             DrawSignOf(HordeBoss.Sign, cam, here, w, h);

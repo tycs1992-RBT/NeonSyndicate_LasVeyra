@@ -14,7 +14,8 @@ namespace NeonSyndicate
         private const int OvertoneSlot = 7, Slots = 11;
 
         private static List<MarkFusionShape>[] _spare;
-        private static Mesh _shard, _ring, _hoop;
+        private static Mesh _shard, _ring, _hoop, _crown;
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
         private static Material _whiteLine, _softLine;
         private static readonly Dictionary<string, Material> Lines = new Dictionary<string, Material>(StringComparer.Ordinal);
         private static int _warmed;
@@ -23,7 +24,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             _spare = null;
-            _shard = _ring = _hoop = null;
+            _shard = _ring = _hoop = _crown = null;
             _whiteLine = _softLine = null;
             Lines.Clear();
             _warmed = 0;
@@ -111,12 +112,64 @@ namespace NeonSyndicate
         /// <summary>A thicker ring of radius 1 lying flat.</summary>
         public static Mesh Hoop { get { if (_hoop == null) _hoop = Torus(0.042f); return _hoop; } }
 
+        /// <summary>
+        /// The light of a fusion as a shape with a dark middle: a crown of short rays around an empty heart (size 1 like a
+        /// quad), so one still sees who stands in it. It replaces the soft ball that swallowed both fighters at night.
+        /// </summary>
+        public static Mesh Crown
+        {
+            get
+            {
+                if (_crown != null) return _crown;
+                const int Rays = 14;
+                Vector3[] v = new Vector3[Rays * 2 * 3];
+                Color[] c = new Color[v.Length];
+                int[] t = new int[Rays * 2 * 12];
+                int n = 0;
+                for (int i = 0; i < Rays * 2; i++)
+                {
+                    float a = i * Mathf.PI / Rays, far = MarkFusionRules.CrownRadius(i);
+                    Vector3 d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                    v[i * 3] = d * MarkFusionRules.CrownHole; c[i * 3] = new Color(1f, 1f, 1f, 0f);
+                    v[i * 3 + 1] = d * MarkFusionRules.CrownRidge; c[i * 3 + 1] = Color.white;
+                    v[i * 3 + 2] = d * far; c[i * 3 + 2] = new Color(1f, 1f, 1f, 0f);
+                    int j = (i + 1) % (Rays * 2) * 3, k = i * 3;
+                    // Both windings: the light is drawn without culling where the shader allows it, and stands either way where not.
+                    t[n++] = k; t[n++] = j; t[n++] = k + 1; t[n++] = k + 1; t[n++] = j; t[n++] = j + 1;
+                    t[n++] = k + 1; t[n++] = j + 1; t[n++] = k + 2; t[n++] = k + 2; t[n++] = j + 1; t[n++] = j + 2;
+                }
+                _crown = new Mesh { name = "Fusion crown" };
+                _crown.vertices = v;
+                _crown.colors = c;
+                _crown.triangles = t;
+                _crown.RecalculateBounds();
+                return _crown;
+            }
+        }
+
+        /// <summary>The material of a crown: laid over the picture (so it stays a colour by day and at night), never above twice a white wall.</summary>
+        public static Material CrownMat(Color c)
+        {
+            string key = "crown " + ColorUtility.ToHtmlStringRGBA(c);
+            Material m;
+            if (Lines.TryGetValue(key, out m) && m != null) return m;
+            Color laid = MarkFusionRules.CrownColor(c);
+            m = BattleFx.LightMat("Fusion " + key, laid, null);
+            if (m.HasProperty("_DstBlend")) m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+            Lines[key] = m;
+            return m;
+        }
+
+        /// <summary>How much a lamp of a fusion is turned down as the eye of the picture opens at night.</summary>
+        public static float NightLamp { get { return MarkFusionRules.NightLamp(Shader.GetGlobalFloat(EyeId)); } }
+
         /// <summary>A bright additive line; its colour comes from the line itself.</summary>
         public static Material WhiteLine
         {
             get
             {
-                if (_whiteLine == null) _whiteLine = BattleFx.LightMat("Fusion line", new Color(3.6f, 3.6f, 3.6f, 1f), null);
+                if (_whiteLine == null) _whiteLine = BattleFx.LightMat("Fusion line", new Color(MarkFusionRules.LineLight, MarkFusionRules.LineLight, MarkFusionRules.LineLight, 1f), null);
                 return _whiteLine;
             }
         }
@@ -137,6 +190,8 @@ namespace NeonSyndicate
             string key = ColorUtility.ToHtmlStringRGB(c) + " " + Mathf.RoundToInt(power * 10f);
             Material m;
             if (Lines.TryGetValue(key, out m) && m != null) return m;
+            // Never above twice a white wall: more only burns out to white.
+            power = Mathf.Min(power, MarkFusionRules.LineLight);
             m = BattleFx.LightMat("Fusion light " + key, new Color(c.r * power, c.g * power, c.b * power, 1f), null);
             Lines[key] = m;
             return m;
@@ -287,7 +342,7 @@ namespace NeonSyndicate
         protected void Shine(Light l, Vector3 at, float power)
         {
             l.transform.position = at;
-            l.intensity = Mathf.Max(0f, power) * (Calm ? 0.3f : 1f);
+            l.intensity = Mathf.Max(0f, power) * (Calm ? 0.3f : 1f) * MarkFusionLook.NightLamp * MarkFusionRules.LampShare;
         }
 
         /// <summary>A grown crystal of a family from the Blender kit (1 m high at scale 1), or a plain shard when the kit has none.</summary>
@@ -321,18 +376,18 @@ namespace NeonSyndicate
             return Shapes.MeshObject(name, mesh, new[] { m }, T, false).transform;
         }
 
-        /// <summary>A soft round light that always faces the camera.</summary>
+        /// <summary>A crown of light with a dark middle that always faces the camera.</summary>
         protected Transform Halo(Color c)
         {
-            Transform t = Piece("Halo", Shapes.QuadMesh, Mats.Glow(c));
+            Transform t = Piece("Halo", MarkFusionLook.Crown, MarkFusionLook.CrownMat(c));
             _facing.Add(t);
             return t;
         }
 
-        /// <summary>A soft pool of light lying on the ground.</summary>
+        /// <summary>A crown of light lying on the ground, its middle empty.</summary>
         protected Transform Pool(Color c)
         {
-            Transform t = Piece("Pool", Shapes.QuadMesh, Mats.Glow(c));
+            Transform t = Piece("Pool", MarkFusionLook.Crown, MarkFusionLook.CrownMat(new Color(c.r, c.g, c.b, c.a * 0.6f)));
             t.localRotation = Quaternion.Euler(90f, 0f, 0f);
             return t;
         }

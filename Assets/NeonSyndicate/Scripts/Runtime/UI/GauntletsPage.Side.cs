@@ -26,6 +26,7 @@ namespace NeonSyndicate
         {
             CrystalWarSystem war = CrystalWarSystem.Instance;
             DrawCoreBox(GauntletsPageLayout.Core(right), war, narrow);
+            DrawArtifactSocket(GauntletsPageLayout.Artifact(right), narrow);
             Rect head = GauntletsPageLayout.SocketHead(right);
             UIKit.Text(head, "SOCKETS AND STRAINS", 17, CrystalUi.Pale, TextAnchor.MiddleLeft, FontStyle.Bold);
             if (!narrow) UIKit.Text(head, "press one to change it", 13, White(0.6f), TextAnchor.MiddleRight);
@@ -133,13 +134,13 @@ namespace NeonSyndicate
                 UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), Faded(c, mine ? 1f : 0.35f));
                 float half = r.height * 0.52f, sign = Mathf.Min(r.height - 2f, 40f), tx = r.x + 10f + sign + 6f;
                 LookIcons.Draw(new Rect(r.x + 8f, r.center.y - sign * 0.5f, sign, sign), IconKind.Power, power, f, -1, mine ? 1f : 0.4f);
-                UIKit.Text(new Rect(tx, r.y, r.xMax - 2f - tx, half), Abilities.Spells[power].Name, narrow ? 14 : 16, Ink(f, mine ? 1f : 0.5f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                UIKit.Text(new Rect(tx, r.y, r.xMax - 2f - tx, half), Abilities.Spells[power].Name, narrow ? 14 : r.height < 33f ? 15 : 16, Ink(f, mine ? 1f : 0.5f), TextAnchor.MiddleLeft, FontStyle.Bold);
                 int worn = mine ? CrystalPage.FacetWorn(power) : 0;
                 string facet = !mine ? "not yours yet" : worn > 0 ? FacetRules.Name(power, worn) : "plain";
                 float low = r.height - half, mark = Mathf.Min(low, 18f);
                 // The facet a power wears shows its own small sign before its name.
                 if (worn > 0) LookIcons.Draw(new Rect(tx - 2f, r.y + half - 2f + (low - mark) * 0.5f, mark, mark), IconKind.Facet, power * 2 + worn - 1, f);
-                UIKit.Text(new Rect(worn > 0 ? tx + mark + 2f : tx, r.y + half - 2f, r.xMax - 2f - tx - (worn > 0 ? mark + 2f : 0f), low), facet, narrow ? 12 : 14, worn > 0 ? Color.white : White(0.55f), TextAnchor.MiddleLeft);
+                UIKit.Text(new Rect(worn > 0 ? tx + mark + 2f : tx, r.y + half - 2f, r.xMax - 2f - tx - (worn > 0 ? mark + 2f : 0f), low), facet, narrow ? 12 : r.height < 33f ? 13 : 14, worn > 0 ? Color.white : White(0.55f), TextAnchor.MiddleLeft);
             }
             Rect foot = GauntletsPageLayout.PowerFoot(right);
             bool shrine = AtShrine;

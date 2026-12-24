@@ -98,20 +98,64 @@ namespace NeonSyndicate
                         thick = 0.022f; bulge = 0.03f;
                         break;
                 }
-                List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
-                List<int> t = new List<int>();
-                Vector3 mid = Vector3.zero, front = new Vector3(0f, 0.04f, thick * 0.5f + bulge), back = new Vector3(0f, 0f, -thick * 0.5f - bulge * 0.4f);
-                for (int k = 0; k < o.Length; k++)
-                {
-                    Vector2 a = o[k], b = o[(k + 1) % o.Length];
-                    Vector3 af = new Vector3(a.x, a.y, thick * 0.5f), bf = new Vector3(b.x, b.y, thick * 0.5f), ab = new Vector3(a.x, a.y, -thick * 0.5f), bb = new Vector3(b.x, b.y, -thick * 0.5f);
-                    Flat(p, n, t, front, af, bf, mid);
-                    Flat(p, n, t, back, bb, ab, mid);
-                    Flat(p, n, t, af, ab, bb, mid);
-                    Flat(p, n, t, af, bb, bf, mid);
-                }
-                return Bake(p, n, t);
+                return CutPlate(o, thick, bulge);
             });
+        }
+
+        /// <summary>
+        /// A plate cut like a gem: a sharp rim, a ring of tall facets, a ring of small ones and a crown, each facet with its
+        /// own tone, dark and lit in the middle, clear towards the rim. Without corner colours the crystal shader takes the
+        /// whole plate for one worn edge, and it looks like a painted board.
+        /// </summary>
+        private static Mesh CutPlate(Vector2[] o, float thick, float bulge)
+        {
+            int count = o.Length;
+            List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
+            List<Color> c = new List<Color>();
+            List<int> t = new List<int>();
+            Vector3[] rim = new Vector3[count], foot = new Vector3[count], ring = new Vector3[count], top = new Vector3[count];
+            float face = thick * 0.5f;
+            for (int k = 0; k < count; k++)
+            {
+                Vector2 a = o[k], half = (o[k] + o[(k + 1) % count]) * 0.5f;
+                float wave = 0.5f + 0.5f * Mathf.Sin(k * 2.4f + 1.1f), out1 = Mathf.Lerp(0.64f, 0.80f, wave), out2 = Mathf.Lerp(0.40f, 0.26f, wave);
+                rim[k] = new Vector3(a.x, a.y, face);
+                foot[k] = new Vector3(a.x, a.y, -face);
+                ring[k] = new Vector3(half.x * out1, half.y * out1, face + bulge * Mathf.Lerp(0.95f, 0.55f, wave));
+                top[k] = new Vector3(a.x * out2, a.y * out2, face + bulge * Mathf.Lerp(1.25f, 1.65f, wave));
+            }
+            Vector3 crown = new Vector3(0.015f, 0.05f, face + bulge * 1.55f), back = new Vector3(0f, 0f, -face - bulge * 0.5f);
+            for (int k = 0; k < count; k++)
+            {
+                int j = (k + 1) % count;
+                Facet(p, n, c, t, rim[k], rim[j], ring[k], 1f, 1f, 0.90f, -1f, k * 5);
+                Facet(p, n, c, t, rim[j], ring[j], ring[k], 1f, 0.90f, 0.90f, -1f, k * 5 + 1);
+                Facet(p, n, c, t, ring[k], ring[j], top[j], 0.90f, 0.90f, 0.80f, -1f, k * 5 + 2);
+                Facet(p, n, c, t, top[k], ring[k], top[j], 0.80f, 0.90f, 0.80f, -1f, k * 5 + 3);
+                Facet(p, n, c, t, top[k], top[j], crown, 0.80f, 0.80f, 0.76f, -1f, k * 5 + 4);
+                Facet(p, n, c, t, back, foot[k], foot[j], 0.80f, 1f, 1f, 1f, k * 3 + 101);
+                Facet(p, n, c, t, rim[k], foot[k], foot[j], 1f, 1f, 1f, 0f, k * 3 + 102);
+                Facet(p, n, c, t, rim[k], foot[j], rim[j], 1f, 1f, 1f, 0f, k * 3 + 103);
+            }
+            Mesh mesh = Bake(p, n, t);
+            mesh.SetColors(c);
+            return mesh;
+        }
+
+        /// <summary>One facet. side says from where it is seen: -1 the front, 1 the back, 0 outwards from the middle.</summary>
+        private static void Facet(List<Vector3> p, List<Vector3> n, List<Color> c, List<int> t, Vector3 a, Vector3 b, Vector3 d, float ta, float tb, float td, float side, int seed)
+        {
+            Vector3 m = Vector3.Cross(b - a, d - a).normalized, mid = (a + b + d) / 3f;
+            float facing = side < 0f ? m.z : side > 0f ? -m.z : m.x * mid.x + m.y * mid.y;
+            bool turned = facing < 0f;
+            float tone = Mathf.Repeat(Mathf.Sin(seed * 12.9898f + 4.1f) * 43.7585f, 1f);
+            int o = p.Count;
+            p.Add(a); p.Add(turned ? d : b); p.Add(turned ? b : d);
+            float t1 = turned ? td : tb, t2 = turned ? tb : td;
+            c.Add(new Color(1f, ta > 0.95f ? 0.70f : 0.50f, tone, ta));
+            c.Add(new Color(1f, t1 > 0.95f ? 0.70f : 0.50f, tone, t1));
+            c.Add(new Color(1f, t2 > 0.95f ? 0.70f : 0.50f, tone, t2));
+            for (int i = 0; i < 3; i++) { n.Add(turned ? -m : m); t.Add(o + i); }
         }
 
         /// <summary>Thin bright slivers that lie on a plate: its cracks.</summary>
@@ -172,7 +216,8 @@ namespace NeonSyndicate
                 _turn = Random.value * 6.28f;
                 _height = who.BodyHeight > 0.2f ? who.BodyHeight : 1.8f;
                 _radius = Mathf.Max(0.55f, (who.BodyRadius > 0.05f ? who.BodyRadius : 0.3f) * 1.6f + 0.30f);
-                _scale = Mathf.Clamp(_height / 1.8f, 0.5f, 3f) * (Calm ? 0.85f : 1f);
+                // Beside a giant the plates stay smaller than he is: big ones read as boards.
+                _scale = Mathf.Clamp(_height / 1.8f, 0.5f, 1.7f) * (Calm ? 0.85f : 1f);
                 Mesh mesh = PlateMesh(f);
                 Material stone = Stone(f), lit = Lit(f);
                 for (int i = 0; i < Plates; i++)

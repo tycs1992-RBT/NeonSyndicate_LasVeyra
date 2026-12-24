@@ -20,7 +20,7 @@ namespace NeonSyndicate
         /// <summary>Below this width the texts get smaller.</summary>
         public const float Narrow = 1500f;
 
-        private const float SwapHigh = 42f, FamilyHigh = 24f, DetailLeast = 270f, CoreHigh = 200f, SocketHigh = 78f, FootHigh = 30f;
+        private const float SwapHigh = 42f, FamilyHigh = 24f, DetailLeast = 270f, CoreHigh = 200f, SocketHigh = 78f, FootHigh = 30f, ArtifactHigh = 62f;
         /// <summary>The line of words over the two columns of the CRYSTALS sub tab.</summary>
         public const float NoteHigh = 30f;
 
@@ -178,8 +178,17 @@ namespace NeonSyndicate
             return new Rect(core.x + 14f + piece % 2 * w, core.y + 122f + piece / 2 * 23f, w - 6f, 23f);
         }
 
+        /// <summary>The socket of the worn Artifact: a strip under the core. On a page too low for it, the free place behind the last power.</summary>
+        public static Rect Artifact(Rect right)
+        {
+            return Tall(right) ? new Rect(right.x, Core(right).yMax + 8f, right.width, ArtifactHigh) : Power(right, Powers);
+        }
+
+        /// <summary>True when the right column has room for the strip of the Artifact (one row of tabs over the page).</summary>
+        private static bool Tall(Rect right) { return right.height >= 740f; }
+
         /// <summary>The heading over the sockets.</summary>
-        public static Rect SocketHead(Rect right) { return new Rect(right.x, Core(right).yMax + 10f, right.width, 24f); }
+        public static Rect SocketHead(Rect right) { return new Rect(right.x, Tall(right) ? Artifact(right).yMax + 8f : Core(right).yMax + 10f, right.width, 24f); }
 
         /// <summary>One socket of the core.</summary>
         public static Rect Socket(Rect right, int slot)

@@ -108,6 +108,7 @@ namespace NeonSyndicate
             _humAt = Time.time + 0.5f;
             Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
             NoteGuarded();
+            ArtifactEffects.NoteCatch(attacker, info);
             MoveBook.Teach("answer.caught");
         }
 
