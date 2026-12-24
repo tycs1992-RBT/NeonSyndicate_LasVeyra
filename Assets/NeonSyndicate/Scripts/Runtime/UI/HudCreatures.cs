@@ -57,7 +57,7 @@ namespace NeonSyndicate
                 {
                     // H8S: a person winding up a melee blow on the player (the lock-on bar is no longer the only warning).
                     float ignore;
-                    if (!n.MeleeImpactInH8S(out ignore) || Vector3.Distance(n.transform.position, pp) >= PeopleWarnRange) continue;
+                    if (n.FightsWithCrystal || !n.MeleeImpactInH8S(out ignore) || Vector3.Distance(n.transform.position, pp) >= PeopleWarnRange) continue;
                     Warning(cam, n, n.HeadPosition, n.MeleeWindupProgressH8S, n.MeleeUnblockableH8S, W, H);
                     continue;
                 }

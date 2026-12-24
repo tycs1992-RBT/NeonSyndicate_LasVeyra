@@ -272,23 +272,28 @@ namespace NeonSyndicate
                     at += n;
                 }
                 Material[] own = skin.sharedMaterials, mats = new Material[subs * 2];
+                for (int s = 0; s < subs; s++)
+                {
+                    mats[s * 2] = _crystal;
+                    mats[s * 2 + 1] = own.Length > 0 ? own[Mathf.Min(s, own.Length - 1)] : _crystal;
+                }
+                // The surfaces first: a tint can only be put on a slot that exists.
+                _statue[k].sharedMaterials = mats;
                 mesh.SetIndexBufferParams(at, IndexFormat.UInt32);
                 mesh.SetIndexBufferData(_sorted, 0, 0, at, MeshUpdateFlags.DontRecalculateBounds);
                 mesh.subMeshCount = subs * 2;
                 if (_block == null) _block = new MaterialPropertyBlock();
                 for (int s = 0; s < subs; s++)
                 {
-                    mats[s * 2] = _crystal;
-                    mats[s * 2 + 1] = own.Length > 0 ? own[Mathf.Min(s, own.Length - 1)] : _crystal;
                     mesh.SetSubMesh(s * 2, new SubMeshDescriptor(_start[k][s], 0), MeshUpdateFlags.DontRecalculateBounds);
                     mesh.SetSubMesh(s * 2 + 1, new SubMeshDescriptor(_start[k][s], _count[k][s]), MeshUpdateFlags.DontRecalculateBounds);
                     // A body tinted through a property block keeps its tint on the part that is not crystal yet.
-                    skin.GetPropertyBlock(_block, s);
+                    if (s < own.Length) skin.GetPropertyBlock(_block, s);
+                    else _block.Clear();
                     _statue[k].SetPropertyBlock(_block.isEmpty ? null : _block, s * 2 + 1);
                     _statue[k].SetPropertyBlock(null, s * 2);
                 }
                 mesh.RecalculateBounds();
-                _statue[k].sharedMaterials = mats;
                 _statue[k].gameObject.layer = skin.gameObject.layer;
                 _statue[k].enabled = true;
                 _subs[k] = subs;

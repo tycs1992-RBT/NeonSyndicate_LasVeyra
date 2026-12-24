@@ -209,6 +209,15 @@ namespace NeonSyndicate
             MoveBook.Add("battle.charge", group, "Charged hit", "Hold left mouse", "Hold RT", "Hold the heavy attack: the crystal charges, and the hit breaks the ground open.");
             MoveBook.Add("battle.air", group, "Air attack", "Space, then left mouse", "A, then RB or RT", "A light hit hangs in the air. A heavy one drops you like a stone, and the ground bursts.");
             MoveBook.Add("battle.gun", group, "Draw a gun", "Tab (tap)", "LB + D-pad right (tap)", "A gun is a tool among others: tap to draw it or to put it away. After a fight it goes away by itself.");
+            const string five = "The five answers";
+            MoveBook.Add("answer.guard", five, "Guard", "Hold right mouse", "Hold LB", "White G: hold your guard. Raise it just as the blow lands and it costs you nothing.");
+            MoveBook.Add("answer.parry", five, "Parry", "Right mouse as it lands", "LB as it lands", "Gold P: raise your guard at the last moment. The blow is turned aside and the enemy stands open.");
+            MoveBook.Add("answer.catch", five, "Catch", "Right mouse as it arrives", "LB as it arrives", "Green C: raise your guard as the bolt or beam arrives. Your off hand drinks it.");
+            MoveBook.Add("answer.caught", five, "Give it back", "Hold left mouse or 1 to 4", "RT or D-pad", "You caught an attack. Your next heavy hit or power is free and much stronger.");
+            MoveBook.Add("answer.slip", five, "Slip", "Shift as it lands", "B as it lands", "Blue S: dodge at the last moment. Time slows, and your next light hit is a counter.");
+            MoveBook.Add("answer.clash", five, "Clash", "Hold left mouse into it, then press it fast", "Hold RT into it, then press RB fast", "Pink X: meet a great blow with your charged hit. Win the struggle and the enemy reels.");
+            MoveBook.Add("answer.ward", five, "Wards", "Hit", "Hit", "A ward takes every blow until it breaks. The family that beats his breaks it fast: Ember beats Glass, Glass beats Storm, Storm beats Void, Void beats Ember.");
+            MoveBook.Add("answer.lazy", five, "Do not repeat yourself", "Mix your hits", "Mix your hits", "A striker turns the same light hit aside when it comes too often. Mix in heavy hits, a swap or your off hand.");
             for (int i = 0; i < ArmRules.Count; i++)
                 MoveBook.Add(Lesson((ArmKind)i), group, GauntletRules.Names[i], "Y (hold)", "LB + D-pad right (hold)", GauntletRules.Blurbs[i]);
         }

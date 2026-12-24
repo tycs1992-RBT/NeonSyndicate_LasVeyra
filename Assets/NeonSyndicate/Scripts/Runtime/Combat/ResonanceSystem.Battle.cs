@@ -50,6 +50,8 @@ namespace NeonSyndicate
                 DamageInfo more = DamageInfo.Make(MarkRules.SetOffDamage(hit, boss, mark == by) * Abilities.PowerScale, target.ChestPosition, way, source, DamageType.Power);
                 more.Force = boss ? 0f : 4f;
                 more.Poise = boss ? 0f : 45f;
+                more.HasFamily = true;
+                more.Family = by;
                 target.Health.TakeDamage(more);
             }
             if (how != BattleSource.Pet)

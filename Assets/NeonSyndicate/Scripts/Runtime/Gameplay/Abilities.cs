@@ -25,7 +25,7 @@ namespace NeonSyndicate
         /// <summary>Power damage multiplier from Focus, gear affixes and the skill trees (SkillMods.PowerDamage).</summary>
         public static float PowerScale
         {
-            get { return (Game.Progress != null ? Game.Progress.PowerMultiplier : 1f) * (Game.Gear != null ? Game.Gear.PowerMultiplier : 1f) * SkillMods.PowerDamage * CrystalBoost; }
+            get { return (Game.Progress != null ? Game.Progress.PowerMultiplier : 1f) * (Game.Gear != null ? Game.Gear.PowerMultiplier : 1f) * SkillMods.PowerDamage * CrystalBoost * CaughtScale; }
         }
 
         public const int SunboltIndex = 10;
@@ -86,6 +86,7 @@ namespace NeonSyndicate
             EnemyAccuracyScale = 1f;
             GhostActive = false;
             ResetCrystalStatics();
+            ResetBattleStatics();
         }
 
         public bool AnyUnlocked
@@ -227,12 +228,14 @@ namespace NeonSyndicate
             // Skill trees and brews make powers cheaper (SkillMods.PowerCost).
             ReadRanks();
             float cost = CrystalCost(index) * SkillMods.PowerCost;
-            if (Energy < cost)
+            if (Energy < cost && !(p.Combat != null && p.Combat.HasCaught))
             {
                 if (Game.Hud != null) Game.Hud.Notify("Not enough crystal energy.", 1.5f);
                 return false;
             }
             bool ok;
+            // An attack he caught makes this power free and stronger (PlayerCombat.Answers.cs).
+            NoteCast(index, p.Combat != null && p.Combat.HasCaught);
             // While a power is cast its family's skill counts (CrystalBoost in PowerScale).
             _castIndex = index;
             if (!FacetCast(index, p, out ok)) switch (index)
@@ -260,9 +263,10 @@ namespace NeonSyndicate
             {
                 FacetFailed(index);
                 _castIndex = -1;
+                CastFailed();
                 return false;
             }
-            Energy -= cost;
+            Energy -= CaughtCast(p) ? 0f : cost;
             _cooldown[index] = CrystalCooldown(index);
             CrystalCastFeel(index, p);
             FacetAfter(index, p);

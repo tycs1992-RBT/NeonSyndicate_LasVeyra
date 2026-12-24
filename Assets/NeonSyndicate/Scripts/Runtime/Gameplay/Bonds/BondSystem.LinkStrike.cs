@@ -57,12 +57,25 @@ namespace NeonSyndicate
 
         private void OnBurstForLink(CharacterBase target, ResonanceState mark) { FillLink(PetHeartRules.BurstFill); }
 
+        /// <summary>A mark was set off with a gauntlet, a swap, a power or the pet: that ties the two together as well.</summary>
+        private void OnSetOffForLink(CharacterBase target, WarFamily mark, WarFamily by, BattleSource how) { FillLink(PetHeartRules.BurstFill); }
+
+        /// <summary>A good answer in a fight fills the bond fast (AnswerRules.Bond), a plain guard a little.</summary>
+        public void AnswerFill(BattleAnswer a, bool good) { FillLink(AnswerRules.Bond(a, good)); }
+
+        /// <summary>A hit he takes loosens the bond a little. A full one stays full.</summary>
+        public void AnswerDrain(float damage)
+        {
+            if (damage <= 0f || PetHeartRules.Full(_linkMeter)) return;
+            _linkMeter = Mathf.Max(0f, _linkMeter - AnswerRules.Drain(damage));
+        }
+
         private void FillLink(float add)
         {
             CompanionRecord r = Active;
             if (r == null || !BondRules.CanCombatAssist(r.Rank)) return;
             bool was = PetHeartRules.Full(_linkMeter);
-            _linkMeter = PetHeartRules.Fill(_linkMeter, add);
+            _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
             if (was || !PetHeartRules.Full(_linkMeter)) return;
             PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.6f, 1f);
             if (_body != null) _body.Glow(1.8f);

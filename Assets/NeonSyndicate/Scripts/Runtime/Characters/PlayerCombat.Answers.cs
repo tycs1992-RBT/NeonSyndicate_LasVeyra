@@ -1,0 +1,336 @@
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// The five answers to a crystal attack. Guard holds it. Parry turns a blow aside as it lands and opens the enemy.
+    /// Catch drinks a bolt or a beam with the off hand and makes the next heavy hit or power free and stronger. Slip is a
+    /// dodge at the last moment: time slows and the next light hit is a counter. Clash is a charged hit into a great blow.
+    /// </summary>
+    public sealed partial class PlayerCombat
+    {
+        /// <summary>How long a caught attack waits in the off hand, and what it makes of the next heavy hit or power.</summary>
+        public const float CaughtSeconds = 8f, CaughtPower = 1.6f;
+        /// <summary>From this much charge on, a heavy hit can meet a great blow.</summary>
+        private const float ClashCharge = 0.35f;
+
+        private float _caughtUntil = -9f, _slippedAt = -9f;
+        private CharacterBase _clash;
+
+        /// <summary>True while a caught attack waits in the off hand.</summary>
+        public bool HasCaught { get { return Time.time < _caughtUntil; } }
+        /// <summary>The crystal he caught.</summary>
+        public WarFamily CaughtFamily { get; private set; }
+        /// <summary>How much of its time is left, 1 to 0.</summary>
+        public float CaughtLeft { get { return Mathf.Clamp01((_caughtUntil - Time.time) / CaughtSeconds); } }
+
+        /// <summary>True while he pushes against an enemy in a clash. Nothing else can hurt him then.</summary>
+        public bool Clashing { get { return _clash != null; } }
+
+        private bool Charging { get { return State == Phase.Attacking && _gaunt && _move != null && _move.ChargeMax > 0f && !Finishing; } }
+        /// <summary>His charged hit is on its way: it meets a great blow it touches.</summary>
+        public bool MeetsClash { get { return Charging && Charged >= ClashCharge; } }
+        /// <summary>He holds his heavy hit back (or swings a charged one right now) when a great blow comes down on him. A fuller charge starts the clash better.</summary>
+        public bool ReadyToClash { get { return Charging && (_charging ? _t >= _move.Windup * 0.5f : Charged >= ClashCharge && _t < _move.Windup + _move.Active + 0.1f); } }
+        /// <summary>A plain light hit of the chain: the kind a striker learns to turn aside.</summary>
+        public bool PlainLight { get { return GauntletMove && !_burst && !_ender && _move != null && _move.Kind == MoveKind.Light; } }
+
+        /// <summary>The time an answer has, with everything that makes it longer.</summary>
+        private static float AnswerTime(float seconds) { return seconds * ResonatorRules.AnswerWindow(HearthCore.Level()); }
+
+        private static float ParryTime { get { return AnswerTime(CombatDirector.ParryWindow + (Game.Gear != null ? Game.Gear.ParryBonus : 0f) + SkillMods.ParryWindowBonus); } }
+
+        /// <summary>Tells the damage of his swing which crystal it carries (CombatDirector.Strike).</summary>
+        internal void MarkBlow(ref DamageInfo info)
+        {
+            if (!_gaunt || State != Phase.Attacking) return;
+            info.HasFamily = true;
+            info.Family = GauntletRules.Family(_moveForm);
+        }
+
+        // ------------------------------------------------------------------ guard, parry, catch
+
+        /// <summary>A crystal attack meets his raised guard. True when the answer is given and nothing of it lands.</summary>
+        private bool AnswerCrew(CharacterBase attacker, DamageInfo info)
+        {
+            float held = Time.time - _guardStart;
+            bool late = held > (info.Best == BattleAnswer.Catch ? ParryTime * 1.2f : ParryTime);
+            if (late)
+            {
+                // Held in time, but not at the moment: a plain guard. It costs stamina like any other.
+                Answered(BattleAnswer.Guard, attacker, info.Family, info.Point, false);
+                return false;
+            }
+            NpcController n = attacker as NpcController;
+            switch (info.Best)
+            {
+                case BattleAnswer.Catch: Catch(n, attacker, info); return true;
+                case BattleAnswer.Parry:
+                    info.Type = DamageType.Melee;
+                    OnParry(attacker, info);
+                    Answered(BattleAnswer.Parry, attacker, info.Family, info.Point, true);
+                    return true;
+                default:
+                    // The guard is the best answer here: it costs nothing and shoves the attacker back a little.
+                    P.Anim.GuardHit = 1f;
+                    P.Anim.ParryT = 0f;
+                    Stamina = Mathf.Min(MaxStamina, Stamina + 8f);
+                    if (n != null && info.Best == BattleAnswer.Guard) n.Open(0.7f, true);
+                    if (n != null) _riposteTarget = n;
+                    CombatDirector.HitStop(0.06f);
+                    Answered(BattleAnswer.Guard, attacker, info.Family, info.Point, true);
+                    return true;
+            }
+        }
+
+        private void Catch(NpcController n, CharacterBase attacker, DamageInfo info)
+        {
+            _caughtUntil = Time.time + CaughtSeconds;
+            CaughtFamily = info.Family;
+            Stamina = Mathf.Min(MaxStamina, Stamina + 12f);
+            P.Anim.ParryT = 0f;
+            P.Anim.GuardHit = 1f;
+            if (Game.Abilities != null) Game.Abilities.AddEnergy(6f);
+            if (n != null) n.Drunk();
+            CombatDirector.Slow(0.22f, 0.4f);
+            Pad.Rumble(0.4f, 0.9f, 0.16f);
+            if (Game.Cam != null) Game.Cam.Shake(0.12f);
+            Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
+            MoveBook.Teach("answer.caught");
+        }
+
+        /// <summary>The caught attack goes into the next heavy hit or power. False when there is none.</summary>
+        public bool SpendCaught()
+        {
+            if (!HasCaught) return false;
+            _caughtUntil = -9f;
+            Vector3 at = P.Rig != null && P.Rig.HandL != null ? P.Rig.HandL.position : P.ChestPosition;
+            BattleFx.Impact(at, P.transform.forward, CaughtFamily, 0.8f);
+            BattleSounds.Play(BattleSounds.Clip.Catch, CaughtFamily, at, 0.6f, 1.35f);
+            MoveBook.Used("answer.caught");
+            return true;
+        }
+
+        // ------------------------------------------------------------------ slip
+
+        /// <summary>He rolled through the blow of this attacker right as it landed.</summary>
+        private void Slip(CharacterBase attacker, bool family, WarFamily f)
+        {
+            _perfectUsed = true;
+            _perfectCooldown = 1f;
+            _slippedAt = Time.time;
+            CombatDirector.Slow(0.5f, 0.32f);
+            Stamina = Mathf.Min(MaxStamina, Stamina + 18f);
+            if (Game.Gear != null) Game.Gear.OnPerfectDodge();
+            ProgressionHooks.OnPerfectDodge();
+            Pad.Rumble(0.1f, 0.4f, 0.12f);
+            NpcController n = attacker as NpcController;
+            if (n != null && !n.IsDead)
+            {
+                n.Open(1.7f, false);
+                _riposteTarget = n;
+            }
+            Creature beast = attacker as Creature;
+            if (beast != null && !beast.IsDead) OpenCounter(beast);
+            Answered(BattleAnswer.Slip, attacker, family ? f : GauntletRules.Family(Gauntlets.Main), P.ChestPosition, true);
+        }
+
+        /// <summary>He left the ground under a falling blow at the last moment.</summary>
+        internal void SlippedOut(CharacterBase attacker, WarFamily f)
+        {
+            if (P.IsDead || P.InVehicle || _perfectCooldown > 0f || Time.time - _slippedAt < 0.6f) return;
+            if (State != Phase.Dodging && Time.time - _rollEndedAt > 0.2f) return;
+            Slip(attacker, true, f);
+        }
+
+        // ------------------------------------------------------------------ every answer
+
+        /// <summary>
+        /// An answer was given: the light and the sound of it, the word on the screen, the bond with the pet, the count in the
+        /// save and everybody who listens (Strains). A plain guard is quiet.
+        /// </summary>
+        private void Answered(BattleAnswer a, CharacterBase attacker, WarFamily f, Vector3 at, bool good)
+        {
+            BattleSave s = Gauntlets.Save;
+            if (s != null && s.Answers != null && (int)a < s.Answers.Length) s.Answers[(int)a]++;
+            BondSystem bond = Game.Bonds;
+            if (bond != null) bond.AnswerFill(a, good);
+            if (!good)
+            {
+                BattleHooks.RaiseAnswered(a, attacker, f);
+                return;
+            }
+            Vector3 from = attacker != null ? attacker.ChestPosition : P.ChestPosition + P.transform.forward * 2f;
+            BattleFx.Answer(a, at, from, f, a == BattleAnswer.Clash ? 1.6f : 1f);
+            BattleSounds.Clip clip = a == BattleAnswer.Parry ? BattleSounds.Clip.Parry : a == BattleAnswer.Catch ? BattleSounds.Clip.Catch : a == BattleAnswer.Slip ? BattleSounds.Clip.Slip
+                : a == BattleAnswer.Clash ? BattleSounds.Clip.ClashWin : BattleSounds.Clip.Guard;
+            if (a != BattleAnswer.Clash) BattleSounds.Play(clip, f, at, 0.9f, 1f);
+            if (Game.Hud != null) Game.Hud.CombatText(AnswerRules.Word(a), AnswerRules.Tint(a));
+            MoveBook.Used(AnswerRules.Lesson(a));
+            BattleHooks.RaiseAnswered(a, attacker, f);
+        }
+
+        // ------------------------------------------------------------------ what enemies do to him
+
+        /// <summary>A striker turned his lazy light hit aside: he stands open for a moment.</summary>
+        internal void WasParried(CharacterBase by)
+        {
+            if (State == Phase.Attacking) EndAttack04G();
+            Vector3 away = MathUtil.Flat(P.transform.position - by.transform.position);
+            _poiseUntil = 0f;
+            Stagger(0.5f, away.sqrMagnitude > 0.01f ? away.normalized * 1.4f : -P.transform.forward * 1.4f);
+            CombatDirector.HitStop(0.08f);
+            Pad.Rumble(0.7f, 0.5f, 0.18f);
+            if (Game.Cam != null) Game.Cam.Shake(0.2f);
+            if (Game.Hud != null) Game.Hud.CombatText("TURNED ASIDE", new Color(1f, 0.62f, 0.4f));
+            MoveBook.Teach("answer.lazy");
+        }
+
+        /// <summary>An anchor or a chain drags him this far.</summary>
+        internal void Dragged(Vector3 way)
+        {
+            const float seconds = 0.46f;
+            _poiseUntil = 0f;
+            Stagger(seconds, Vector3.ClampMagnitude(way, 9f) / (1.1f * seconds));
+        }
+
+        // ------------------------------------------------------------------ the clash
+
+        /// <summary>He plants his feet and pushes (CrewBattle runs the clash itself).</summary>
+        internal void HoldClash(CharacterBase with)
+        {
+            if (State == Phase.Attacking) EndAttack04G();
+            State = Phase.Free;
+            Guarding = false;
+            _charging = false;
+            _hasQueue = false;
+            Motion = Vector3.zero;
+            _clash = with;
+        }
+
+        /// <summary>One frame of a clash: he faces the enemy and holds his main hand out. False when there is none.</summary>
+        private bool TickClash(float dt, bool canControl)
+        {
+            if (_clash == null) return false;
+            if (!canControl || _clash.IsDead || P.InVehicle || P.IsRagdolled)
+            {
+                LetGoOfClash();
+                return false;
+            }
+            Vector3 to = MathUtil.Flat(_clash.transform.position - P.transform.position);
+            if (to.sqrMagnitude > 0.01f) Facing = Mathf.MoveTowardsAngle(Facing, MathUtil.YawOf(to), 540f * Time.unscaledDeltaTime);
+            float back = Mathf.Clamp(-CrewBattle.Balance, 0f, 1f) * 0.5f;
+            Motion = to.magnitude < 1.7f ? -to.normalized * 1.5f : -to.normalized * back;
+            P.Anim.Guard = 0f;
+            P.Anim.CrystalStyle04G = CrystalBehavior.PrismThread;
+            P.Anim.CrystalCast04G = 1f;
+            P.Anim.CombatReady = 1f;
+            _lmbDownAt = -1f;
+            _lmbConverted = true;
+            return true;
+        }
+
+        internal void LetGoOfClash()
+        {
+            if (_clash == null) return;
+            _clash = null;
+            Motion = Vector3.zero;
+            P.Anim.CrystalCast04G = 0f;
+        }
+
+        internal void ClashOver(bool won, CharacterBase with, WarFamily theirs)
+        {
+            LetGoOfClash();
+            if (with == null) return;
+            Vector3 away = MathUtil.Flat(P.transform.position - with.transform.position).normalized;
+            if (won)
+            {
+                NpcController n = with as NpcController;
+                if (n != null) _riposteTarget = n;
+                CombatDirector.Slow(0.45f, 0.35f);
+                Answered(BattleAnswer.Clash, with, theirs, Vector3.Lerp(P.ChestPosition, with.ChestPosition, 0.6f), true);
+                return;
+            }
+            _poiseUntil = 0f;
+            Stagger(0.9f, away * 2.6f);
+            DamageInfo hurt = DamageInfo.Make(15f, P.ChestPosition, away, with.gameObject, DamageType.Power);
+            hurt.Crew = true;
+            hurt.HasFamily = true;
+            hurt.Family = theirs;
+            hurt.Flags = DamageFlags.Unblockable;
+            P.Health.TakeDamage(hurt);
+            if (Game.Hud != null) Game.Hud.CombatText("CLASH LOST", new Color(1f, 0.5f, 0.35f));
+        }
+
+        private void ResetAnswers()
+        {
+            _caughtUntil = -9f;
+            _slippedAt = -9f;
+            LetGoOfClash();
+        }
+    }
+
+    /// <summary>Names, colours and lesson cards of the five answers. Engine-free apart from the colour type.</summary>
+    public static class AnswerRules
+    {
+        /// <summary>How often an answer has to succeed before its word over an enemy becomes a plain sign.</summary>
+        public const int LearnedAfter = 5;
+
+        public static string Word(BattleAnswer a)
+        {
+            switch (a)
+            {
+                case BattleAnswer.Guard: return "GUARD";
+                case BattleAnswer.Parry: return "PARRY";
+                case BattleAnswer.Catch: return "CATCH";
+                case BattleAnswer.Slip: return "SLIP";
+                case BattleAnswer.Clash: return "CLASH";
+                default: return "";
+            }
+        }
+
+        public static Color Tint(BattleAnswer a)
+        {
+            switch (a)
+            {
+                case BattleAnswer.Guard: return new Color(0.86f, 0.9f, 0.95f);
+                case BattleAnswer.Parry: return new Color(1f, 0.86f, 0.42f);
+                case BattleAnswer.Catch: return new Color(0.5f, 1f, 0.72f);
+                case BattleAnswer.Slip: return new Color(0.55f, 0.85f, 1f);
+                case BattleAnswer.Clash: return new Color(1f, 0.58f, 0.92f);
+                default: return Color.white;
+            }
+        }
+
+        public static string Lesson(BattleAnswer a)
+        {
+            switch (a)
+            {
+                case BattleAnswer.Guard: return "answer.guard";
+                case BattleAnswer.Parry: return "answer.parry";
+                case BattleAnswer.Catch: return "answer.catch";
+                case BattleAnswer.Slip: return "answer.slip";
+                case BattleAnswer.Clash: return "answer.clash";
+                default: return "";
+            }
+        }
+
+        /// <summary>What an answer adds to the Bond bar (0 to 1). A plain guard adds a little, a clash the most.</summary>
+        public static float Bond(BattleAnswer a, bool good)
+        {
+            if (!good) return 0.02f;
+            switch (a)
+            {
+                case BattleAnswer.Guard: return 0.1f;
+                case BattleAnswer.Parry: return 0.16f;
+                case BattleAnswer.Catch: return 0.16f;
+                case BattleAnswer.Slip: return 0.16f;
+                case BattleAnswer.Clash: return 0.34f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>What a hit takes from the Bond bar: more for a heavy one.</summary>
+        public static float Drain(float damage) { return Mathf.Clamp(damage * 0.004f, 0.03f, 0.12f); }
+    }
+}

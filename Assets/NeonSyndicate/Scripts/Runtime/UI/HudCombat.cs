@@ -228,7 +228,7 @@ namespace NeonSyndicate
                     // H8S: one tell language (CombatTellsH8S); a humanoid creature's slam counts as a wind-up too.
                     CreatureAbilityKit kit = n.CreatureKit;
                     bool slam = kit != null && kit.WindingUp;
-                    if (slam || n.IsWindingUp) LockTell(h, slam ? kit.WindupUnblockable : n.MeleeUnblockableH8S);
+                    if ((slam || n.IsWindingUp) && !n.FightsWithCrystal) LockTell(h, slam ? kit.WindupUnblockable : n.MeleeUnblockableH8S);
                 }
                 Creature cr = t as Creature;
                 if (cr != null)

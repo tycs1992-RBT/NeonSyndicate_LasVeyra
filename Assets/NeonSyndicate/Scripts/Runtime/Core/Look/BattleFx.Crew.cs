@@ -12,6 +12,7 @@ namespace NeonSyndicate
         internal readonly List<MeshRenderer> Parts = new List<MeshRenderer>(4);
         internal readonly List<int> Side = new List<int>(4);
         internal readonly List<Vector3> Size = new List<Vector3>(4);
+        internal readonly List<LookArmShape> Arms = new List<LookArmShape>(2);
         internal WarFamily Family;
 
         /// <summary>Lets the crystal of one hand swell and light up (strength 0 to 1); 0 puts it out again.</summary>
@@ -32,6 +33,8 @@ namespace NeonSyndicate
         public void Off()
         {
             for (int i = 0; i < Parts.Count; i++) if (Parts[i] != null) Object.Destroy(Parts[i].gameObject);
+            for (int i = 0; i < Arms.Count; i++) Arms[i].Remove();
+            Arms.Clear();
             Parts.Clear();
             Side.Clear();
             Size.Clear();
@@ -71,19 +74,21 @@ namespace NeonSyndicate
             if (rig == null) return look;
             Strip(rig.ForearmL); Strip(rig.ForearmR); Strip(rig.HandL); Strip(rig.HandR); Strip(rig.Chest); Strip(rig.UpperArmL); Strip(rig.UpperArmR);
             float s = Mathf.Max(0.3f, rig.Scale);
+            // The carved gauntlets of his crew on both arms, larger than life so they read at fifteen metres.
+            Arm(look, rig, f, false, s * ((kind & 3) == 0 ? 1.5f : 1.3f));
+            Arm(look, rig, f, true, s * ((kind & 3) == 0 ? 1.5f : 1.3f));
             switch (kind & 3)
             {
                 case 0:
-                    Wear(look, rig.ForearmL, Gauntlet(f), Vector3.zero, Quaternion.identity, s, 0);
-                    Wear(look, rig.ForearmR, Gauntlet(f), Vector3.zero, Quaternion.identity, s, 1);
+                    Wear(look, rig.ForearmL, Gauntlet(f), Vector3.zero, Quaternion.identity, s * 1.35f, 0);
+                    Wear(look, rig.ForearmR, Gauntlet(f), Vector3.zero, Quaternion.identity, s * 1.35f, 1);
                     break;
                 case 1:
-                    MeshRenderer focus = Wear(look, rig.HandR, Focus(f), Vector3.zero, Quaternion.identity, s, 2);
-                    if (focus != null) focus.gameObject.AddComponent<BattleFloat>().Height = 0.24f * s;
-                    Wear(look, rig.ForearmR, Cuff(f), Vector3.zero, Quaternion.identity, s, 2);
+                    MeshRenderer focus = Wear(look, rig.HandR, Focus(f), Vector3.zero, Quaternion.identity, s * 1.6f, 2);
+                    if (focus != null) focus.gameObject.AddComponent<BattleFloat>().Height = 0.34f * s;
                     break;
                 case 2:
-                    Wear(look, rig.Chest, BackPlates(f), new Vector3(0f, 0.06f, -0.13f) * s, Quaternion.identity, s, 2);
+                    Wear(look, rig.Chest, BackPlates(f), new Vector3(0f, 0.06f, -0.13f) * s, Quaternion.identity, s * 1.35f, 2);
                     Wear(look, rig.ForearmL, ArmPane(f), new Vector3(-0.075f, -0.15f, 0f) * s, Quaternion.Euler(0f, -90f, 0f), s, 0);
                     break;
                 default:
@@ -92,6 +97,38 @@ namespace NeonSyndicate
                     break;
             }
             return look;
+        }
+
+        /// <summary>The crown of a champion: seven tall crystals of his family in a ring over his head.</summary>
+        internal static Transform Crown(Transform parent, WarFamily f, float height)
+        {
+            Mesh mesh = Kept("crown " + f, () =>
+            {
+                List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
+                List<int> t = new List<int>();
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = k * Mathf.PI * 2f / 7f;
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    LookGear.Shard(p, n, t, d * 0.26f, (Vector3.up + d * 0.42f).normalized, k == 0 ? 0.050f : 0.034f, k == 0 ? 0.40f : 0.20f + 0.05f * (k % 3), a);
+                    LookGear.Shard(p, n, t, d * 0.26f, (Vector3.down * 0.6f + d * 0.1f).normalized, 0.026f, 0.10f, a);
+                }
+                return Bake(p, n, t);
+            });
+            MeshRenderer r = Part("Champion crown", parent, mesh, Lit(f));
+            r.gameObject.layer = parent.gameObject.layer;
+            r.transform.localPosition = new Vector3(0f, height, 0f);
+            return r.transform;
+        }
+
+        /// <summary>One arm of the crew's carved gauntlets: a piece on the forearm and one on the shoulder.</summary>
+        private static void Arm(CrewLook look, HumanoidRig rig, WarFamily f, bool left, float scale)
+        {
+            Transform fore = left ? rig.ForearmL : rig.ForearmR, upper = left ? rig.UpperArmL : rig.UpperArmR, hand = left ? rig.HandL : rig.HandR;
+            if (fore == null) return;
+            LookArmShape arm = new LookArmShape((ArmKind)(int)f, LookArmRules.Crew(f), fore, hand, null, upper, scale, left);
+            arm.Pose(1f, 0f, 0f, 0f);
+            look.Arms.Add(arm);
         }
 
         private static void Strip(Transform bone)

@@ -53,6 +53,7 @@ namespace NeonSyndicate
             Gauntlets.ResetStatics();
             GauntletMarks.ResetStatics();
             BattleFx.ResetStatics();
+            CrewBattle.ResetStatics();
             ResonanceSystem.ResetBattle();
         }
 
@@ -67,6 +68,9 @@ namespace NeonSyndicate
             Gauntlets.Granted += OnGranted;
             HudOverlays.Register("arm weapons", DrawHud);
             HudOverlays.Register("gauntlet marks", Hud.DrawFills);
+            HudOverlays.Register("battle answers", Hud.DrawExchange);
+            gameObject.AddComponent<CrewBattle>();
+            BattleFx.Warm();
         }
 
         private void OnDestroy()
@@ -79,6 +83,7 @@ namespace NeonSyndicate
             Instance = null;
             HudOverlays.Unregister("arm weapons");
             HudOverlays.Unregister("gauntlet marks");
+            HudOverlays.Unregister("battle answers");
         }
 
         private void Update()
@@ -449,6 +454,8 @@ namespace NeonSyndicate
             DamageInfo info = DamageInfo.Make(worth * Abilities.PowerScale, c.ChestPosition - direction.normalized * (Girth(c) * 0.6f), direction, p.gameObject, type);
             info.Force = boss ? 0f : 5f;
             info.Poise = boss ? 0f : poise * _weak;
+            info.HasFamily = true;
+            info.Family = GauntletRules.Family(kind);
             c.Health.TakeDamage(info);
             CombatDirector.MarkCombat();
             if (GauntletMarks.Landed(c, kind, how, special && _setOffs < MarkRules.SpecialMost, special ? BattleSource.OffHand : BattleSource.MainHand, worth)) _setOffs++;

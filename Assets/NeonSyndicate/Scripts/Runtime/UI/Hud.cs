@@ -184,12 +184,27 @@ namespace NeonSyndicate
         public void DamageFlash(DamageInfo info)
         {
             float effectScale=Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects?.3f:1f;
-            _damageAlpha = Mathf.Clamp(_damageAlpha+(info.Amount/40f+.15f)*effectScale,0f,effectScale);
+            float most = RedFlashAllowed() ? 1f : SeeingRules.SmallRed;
+            _damageAlpha = Mathf.Max(_damageAlpha, Mathf.Min(most * effectScale, _damageAlpha + (info.Amount / 40f + .15f) * effectScale));
             if (info.Source != null)
             {
                 _damageFrom = info.Source.transform.position;
                 _damageDirTime = 1.2f;
             }
+        }
+
+        private readonly float[] _redAt = { -99f, -99f, -99f };
+
+        /// <summary>A full red picture at most three times in ten seconds; a hit that comes while one still fades belongs to it.</summary>
+        private bool RedFlashAllowed()
+        {
+            float now = Time.unscaledTime;
+            if (_damageAlpha > SeeingRules.SmallRed) return true;
+            if (now - _redAt[0] < SeeingRules.RedWindow) return false;
+            _redAt[0] = _redAt[1];
+            _redAt[1] = _redAt[2];
+            _redAt[2] = now;
+            return true;
         }
 
         public void MoneyPopup(int amount)

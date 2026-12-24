@@ -16,6 +16,7 @@ namespace NeonSyndicate
         public int ChampionAffixes { get; private set; }
 
         private GameObject _champAura;
+        private Transform _champCrown;
         private Light _champLight;
 
         public bool HasAffix(ChampionAffix a)
@@ -62,15 +63,12 @@ namespace NeonSyndicate
 
         private void BuildChampionAura()
         {
-            Color c = GearSystem.RarityColor(Rarity.Epic);
+            // A crown of his crew's crystal turns slowly over a champion's head.
+            WarFamily f = _crewOn ? CrewFamily : FamilyOfFighter();
+            Color c = BattleFx.Tint(f);
             _champAura = new GameObject("Champion Aura");
             _champAura.transform.SetParent(transform, false);
-            GameObject ring = Shapes.MeshObject("Ring", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(c.r, c.g, c.b, 0.45f)) }, _champAura.transform, false);
-            ring.transform.localPosition = new Vector3(0f, 0.04f, 0f);
-            ring.transform.localScale = new Vector3(1.6f, 0.04f, 1.6f);
-            GameObject column = Shapes.MeshObject("Column", Shapes.CylinderMesh, new[] { Mats.Glow(new Color(c.r, c.g, c.b, 0.12f)) }, _champAura.transform, false);
-            column.transform.localPosition = new Vector3(0f, 1.1f, 0f);
-            column.transform.localScale = new Vector3(1.1f, 2.2f, 1.1f);
+            _champCrown = BattleFx.Crown(_champAura.transform, f, 2.02f);
             GameObject lgo = new GameObject("Champion Light");
             lgo.transform.SetParent(_champAura.transform, false);
             lgo.transform.localPosition = new Vector3(0f, 1.2f, 0f);
@@ -87,6 +85,7 @@ namespace NeonSyndicate
         {
             if (!IsChampion || IsDead) return;
             if (_champLight != null) _champLight.intensity = 1.2f + Mathf.Sin(Time.time * 3f) * 0.5f;
+            if (_champCrown != null) _champCrown.localRotation = Quaternion.Euler(0f, Time.time * 50f % 360f, 0f);
             float quiet = Time.time - Health.LastDamageTime;
             if (HasAffix(ChampionAffix.Shielded) && quiet > 4f && Health.Armor < Health.MaxArmor)
                 Health.Armor = Mathf.Min(Health.MaxArmor, Health.Armor + Health.MaxArmor * 0.25f * dt);
@@ -99,6 +98,7 @@ namespace NeonSyndicate
         {
             if (_champAura != null) Destroy(_champAura);
             _champAura = null;
+            _champCrown = null;
             _champLight = null;
             if (HasAffix(ChampionAffix.Volatile)) StartCoroutine(VolatileBlast());
         }

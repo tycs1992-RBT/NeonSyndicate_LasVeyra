@@ -21,6 +21,7 @@ namespace NeonSyndicate
         public bool MeleeImpactInH8S(out float seconds)
         {
             seconds = 0f;
+            if (_crewNow >= 0) return CrewImpact(out seconds);
             bool has = _attack != null;
             bool atPlayer = Target != null && Target.IsPlayer;
             float windup = has ? _attack.Windup : 0f;

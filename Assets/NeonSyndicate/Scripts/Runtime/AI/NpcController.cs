@@ -173,6 +173,7 @@ namespace NeonSyndicate
         private void Stagger(float seconds)
         {
             CancelAttack();
+            CrewThrown(seconds);
             _staggerStart = Time.time;
             _staggerUntil = Mathf.Max(_staggerUntil, Time.time + seconds);
             _hasGoal = false;
@@ -190,6 +191,7 @@ namespace NeonSyndicate
                 Anim.Telegraph = 0f;
             }
             _forced = false;
+            CancelCrew();
             CombatDirector.ReleaseMeleeToken(this);
         }
 
@@ -328,6 +330,7 @@ namespace NeonSyndicate
         private void OnDisable()
         {
             ClearResidence04C();
+            LeaveCrew();
             All.Remove(this);
         }
 
@@ -359,16 +362,17 @@ namespace NeonSyndicate
             }
             _damageWindow += info.Amount;
             bool knock = info.Type == DamageType.Explosion || (info.Flags & DamageFlags.Knockdown) != 0 || _damageWindow > (Elite ? 220f : 85f);
-            if (!IsDead && !InVehicle && knock && !(Elite && info.Type == DamageType.Melee && (info.Flags & DamageFlags.Riposte) == 0 && Poise > 0f))
+            if (!IsDead && !InVehicle && knock && !CrewSteady && !(Elite && info.Type == DamageType.Melee && (info.Flags & DamageFlags.Riposte) == 0 && Poise > 0f))
             {
                 Vector3 push = info.Direction * Mathf.Clamp(info.Force, 1f, 14f) * 0.5f + Vector3.up * (info.Type == DamageType.Explosion ? info.Force * 0.4f : 0.6f);
                 CancelAttack();
+                CrewThrown(2.2f);
                 Knockdown(push, info.Point, 1.6f);
             }
             else if (!IsDead && !InVehicle && info.Type == DamageType.Melee)
             {
                 // Poise: every melee hit wears it down; at zero they stagger. Light hits interrupt a non-elite wind-up.
-                Poise -= (info.Poise > 0f ? info.Poise : info.Amount * 0.5f) * BossShow.PoiseShare(this);
+                Poise -= (info.Poise > 0f ? info.Poise : info.Amount * 0.5f) * BossShow.PoiseShare(this) * (CrewSteady ? 0f : 1f);
                 _poiseRegenAt = Time.time + 2.5f;
                 if (Poise <= 0f)
                 {
@@ -376,12 +380,12 @@ namespace NeonSyndicate
                     Stagger(Elite ? 1.4f : 1.1f);
                     if (byPlayer && Game.Hud != null && Elite) Game.Hud.CombatText("Stagger", new Color(1f, 0.85f, 0.4f));
                 }
-                else if (!Elite && !(_attack != null && _attack.HyperArmor))
+                else if (!Elite && !(_attack != null && _attack.HyperArmor) && !CrewHolds(info))
                 {
                     Stagger(0.28f);
                 }
             }
-            else if (!IsDead && !InVehicle && info.Type == DamageType.Bullet && !Elite && IsWindingUp)
+            else if (!IsDead && !InVehicle && info.Type == DamageType.Bullet && !Elite && !_crewOn && IsWindingUp)
             {
                 // A shot interrupts a melee wind-up, so guns are a good answer to a charging brute.
                 Stagger(0.35f);
@@ -481,6 +485,7 @@ namespace NeonSyndicate
             CancelAttack();
             CombatDirector.ReleaseShotToken(this);
             bool byPlayer = Game.IsPlayer(info.Source);
+            CrewFell(info, byPlayer);
             if (byPlayer && Game.Progress != null) Game.Progress.OnEnemyKilled(this);
             // A driver shot dead in an intact car: the passengers get out instead of sitting there forever.
             if (wasDriver && rodeIn != null && !rodeIn.IsDestroyed) EvacuatePassengers(rodeIn, byPlayer);
@@ -505,7 +510,7 @@ namespace NeonSyndicate
             {
                 Vector3 p = transform.position + Vector3.up * 0.3f;
                 if (CashDrop > 0) Game.Pickups.SpawnCash(p + UnityEngine.Random.insideUnitSphere * 0.4f, CashDrop);
-                WeaponId w = Weapons.Current.Id;
+                WeaponId w = GunLeftBehind(Weapons.Current.Id);
                 if (w != WeaponId.Fists && !NeonSyndicate.Weapons.IsLoot(w) && Role != NpcRole.Companion) Game.Pickups.SpawnWeapon(p + transform.right * 0.6f, w, Mathf.Max(NeonSyndicate.Weapons.Get(w).ClipSize * 2, 12), true);
             }
             // Loot guns and weapon cores (champions, Shard-Touched elites and now and then anyone else).
@@ -627,7 +632,7 @@ namespace NeonSyndicate
             Anim.Phone = s == NpcState.Phone;
             if (s != NpcState.Fight) Anim.Aiming = false;
             // H8S: a swing left behind when the fight ends is dropped, never resumed later or read as an incoming blow.
-            if (s != NpcState.Fight && _attack != null) CancelAttack();
+            if (s != NpcState.Fight && (_attack != null || _crewOn)) CancelAttack();
         }
 
         public void Flee(Vector3 from, float seconds)
@@ -1181,6 +1186,9 @@ namespace NeonSyndicate
             // H8S stealth: a hunter who has lost sight of Malik for long enough gives up (NpcController.StealthH8S.cs).
             if (StealthLostH8S(dt, dist)) return 0f;
             if (Target.IsPlayer) CombatDirector.MarkCombat();
+            // Crews, wardens and hunters fight with crystal (NpcController.Crystal.cs).
+            float crewSpeed;
+            if (UpdateCrystalFight(dt, targetPos, flatTo, dist, out crewSpeed)) return crewSpeed;
             Anim.Hold = d.Hold;
             Anim.HoldBlade = d.Fire == FireKind.Melee && d.Id != WeaponId.Fists && d.Id != WeaponId.ArcGauntlets;
             Anim.TwoHanded = d.Id == WeaponId.CrystalMaul || d.Id == WeaponId.SluggerBat;

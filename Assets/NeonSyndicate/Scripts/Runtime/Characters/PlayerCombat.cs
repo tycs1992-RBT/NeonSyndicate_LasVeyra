@@ -28,7 +28,7 @@ namespace NeonSyndicate
         public Vector3 Motion { get; private set; }
         /// <summary>Facing requested by attacks and rolls (degrees).</summary>
         public float Facing { get; private set; }
-        public bool OverridesMovement { get { return State == Phase.Attacking || State == Phase.Dodging || State == Phase.Staggered; } }
+        public bool OverridesMovement { get { return State == Phase.Attacking || State == Phase.Dodging || State == Phase.Staggered || Clashing; } }
         public bool Invulnerable { get { return Finishing || (State == Phase.Dodging && _dodgeT >= _iStart && _dodgeT <= _iEnd); } }
         public float GuardWeight { get; private set; }
 
@@ -134,6 +134,7 @@ namespace NeonSyndicate
             _queuedAt = 0f;
             ResetResponse04G();
             ResetCombo();
+            ResetAnswers();
             _riposteTarget = null;
             _snap = null;
             _hits.Clear();
@@ -193,6 +194,8 @@ namespace NeonSyndicate
                 if (Act.Dodge) BufferDodge04G(wish);
                 AdvanceDodge04G();
             }
+
+            if (TickClash(dt, canControl)) return;
 
             // Guard: right mouse with a melee weapon or fists, or the pad's guard button with anything.
             bool guardHeld = canControl && (Act.PadGuardHeld || (!gun && d.Fire != FireKind.Throw && GInput.GameMouse(1)));
@@ -896,22 +899,13 @@ namespace NeonSyndicate
         public bool FilterDamage(ref DamageInfo info)
         {
             if (P.IsDead) return true;
-            if (Finishing && info.Type != DamageType.Fall) return false;
+            if ((Finishing || Clashing) && info.Type != DamageType.Fall) return false;
             bool melee = info.Type == DamageType.Melee;
             // Dodge invulnerability (and the perfect dodge: slip a hit right as the roll starts).
             if (Invulnerable && info.Type != DamageType.Fall && info.Type != DamageType.Vehicle)
             {
-                if (!_perfectUsed && _perfectCooldown <= 0f && _dodgeT < 0.24f && (melee || info.Type == DamageType.Bullet || info.Type == DamageType.Power))
-                {
-                    _perfectUsed = true;
-                    _perfectCooldown = 1.5f;
-                    CombatDirector.Slow(0.32f, 0.35f);
-                    Stamina = Mathf.Min(MaxStamina, Stamina + 15f);
-                    if (Game.Hud != null) Game.Hud.CombatText("Perfect dodge", new Color(0.5f, 0.9f, 1f));
-                    if (Game.Gear != null) Game.Gear.OnPerfectDodge();
-                    ProgressionHooks.OnPerfectDodge();
-                    Pad.Rumble(0.1f, 0.4f, 0.12f);
-                }
+                if (!_perfectUsed && _perfectCooldown <= 0f && _dodgeT < AnswerTime(0.24f) && (melee || info.Type == DamageType.Bullet || info.Type == DamageType.Power))
+                    Slip(info.Source != null ? info.Source.GetComponentInParent<CharacterBase>() : null, info.HasFamily, info.Family);
                 return false;
             }
             Vector3 toAttacker = -info.Direction;
@@ -922,8 +916,10 @@ namespace NeonSyndicate
             if (Guarding && frontal && guardable && !unblockable)
             {
                 CharacterBase attacker = info.Source != null ? info.Source.GetComponentInParent<CharacterBase>() : null;
+                // Crystal attacks ask for one of five answers (PlayerCombat.Answers.cs).
+                if (info.Crew && AnswerCrew(attacker, info)) return false;
                 // Parry: guard pressed just before the hit.
-                if (Time.time - _guardStart <= CombatDirector.ParryWindow + (Game.Gear != null ? Game.Gear.ParryBonus : 0f) + SkillMods.ParryWindowBonus && (melee || info.Type == DamageType.Bullet || info.Type == DamageType.Power && (info.Flags & DamageFlags.Parryable) != 0))
+                if (Time.time - _guardStart <= ParryTime && (melee || info.Type == DamageType.Bullet || info.Type == DamageType.Power && (info.Flags & DamageFlags.Parryable) != 0))
                 {
                     OnParry(attacker, info);
                     return false;
@@ -984,6 +980,7 @@ namespace NeonSyndicate
             {
                 LastHitTime = Time.time;
                 CombatDirector.MarkCombat();
+                if (Game.Bonds != null && info.Source != null) Game.Bonds.AnswerDrain(info.Amount);
             }
             if (melee)
             {
@@ -1000,6 +997,14 @@ namespace NeonSyndicate
             else if (info.Type == DamageType.Bullet)
             {
                 Pad.Rumble(0.25f, 0.15f, 0.08f);
+            }
+            else if (info.Crew && info.Type == DamageType.Power)
+            {
+                // A great blow of crystal staggers him; a small bolt or a beam only stings.
+                bool big = (info.Flags & DamageFlags.Heavy) != 0;
+                bool armor = State == Phase.Attacking && _move != null && _move.HyperArmor && _t < _move.Windup + _move.Active;
+                if (big && !armor) Stagger(0.5f, info.Direction);
+                Pad.Rumble(big ? 0.7f : 0.25f, big ? 0.4f : 0.2f, big ? 0.22f : 0.08f);
             }
             else if (info.Type == DamageType.Explosion)
             {

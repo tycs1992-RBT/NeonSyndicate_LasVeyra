@@ -26,6 +26,12 @@ namespace NeonSyndicate
         /// <summary>A fight is on and his hands are bare: the context button of the pad calls the pet, held it still uses things.</summary>
         public static bool BareFight { get { return Bare && CombatDirector.InCombat; } }
 
+        /// <summary>
+        /// In a fight with bare hands LB has been guarding for a while: RB is then a blow out of the guard, not the Third Eye.
+        /// The Third Eye asks for both bumpers at nearly the same moment.
+        /// </summary>
+        private static bool GuardFirst { get { return BareFight && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.2f; } }
+
         /// <summary>The far move is aimed: right mouse button (which also guards) or LT.</summary>
         public static bool FarAimHeld { get { return Free && Bare && (GInput.GameMouse(1) || (PadFree && Pad.Held(PadButton.LT))); } }
 

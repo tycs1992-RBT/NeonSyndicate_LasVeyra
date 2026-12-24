@@ -649,7 +649,7 @@ namespace NeonSyndicate
 
         public static bool LockOn { get { return Free && (GInput.Down(Keys.LockOn) || GInput.MouseDown(2) || (PadFree && Pad.Down(PadButton.R3) && (Bare || !Pad.Held(PadButton.LT)))); } }
         public static bool Heal { get { return Free && (GInput.Down(Keys.Heal) || (PadFree && (Bare ? Pad.HoldStarted(PadButton.West) : Pad.Down(PadButton.West)))); } }
-        public static bool PadLight { get { return PadFree && Pad.Down(PadButton.RB) && !Pad.Held(PadButton.LB) && !(Bare && Pad.Held(PadButton.LT)); } }
+        public static bool PadLight { get { return PadFree && Pad.Down(PadButton.RB) && (!Pad.Held(PadButton.LB) || GuardFirst) && !(Bare && Pad.Held(PadButton.LT)); } }
         public static bool PadHeavy { get { return PadFree && Pad.Down(PadButton.RT) && !Pad.Held(PadButton.LB) && !(Bare && Pad.Held(PadButton.LT)); } }
         public static bool PadHeavyHeld { get { return PadFree && Pad.Held(PadButton.RT) && !Pad.Held(PadButton.LB); } }
         public static bool PadGuardHeld { get { return PadFree && Pad.Held(PadButton.LB); } }
@@ -663,7 +663,7 @@ namespace NeonSyndicate
             {
                 if (!Free) return false;
                 if (GInput.Down(Keys.Ability) || GInput.Down(Keys.ThirdEye)) return true;
-                return PadFree && ((Pad.Down(PadButton.RB) && Pad.Held(PadButton.LB)) || (Pad.Down(PadButton.LB) && Pad.Held(PadButton.RB) && Pad.HeldTime(PadButton.RB) < 0.12f));
+                return PadFree && ((Pad.Down(PadButton.RB) && Pad.Held(PadButton.LB) && !GuardFirst) || (Pad.Down(PadButton.LB) && Pad.Held(PadButton.RB) && Pad.HeldTime(PadButton.RB) < 0.12f));
             }
         }
 
@@ -712,7 +712,7 @@ namespace NeonSyndicate
                 }
                 return false;
             }
-            if ((Pad.Down(PadButton.RB) && Pad.Held(PadButton.LB)) || (Pad.Down(PadButton.LB) && Pad.Held(PadButton.RB) && Pad.HeldTime(PadButton.RB) < ChordWindow))
+            if ((Pad.Down(PadButton.RB) && Pad.Held(PadButton.LB) && !GuardFirst) || (Pad.Down(PadButton.LB) && Pad.Held(PadButton.RB) && Pad.HeldTime(PadButton.RB) < ChordWindow))
             {
                 holdable = true;
                 return true;

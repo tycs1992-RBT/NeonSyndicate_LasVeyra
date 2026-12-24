@@ -61,13 +61,14 @@ namespace NeonSyndicate
             {
                 // Eight on each side, fanned from low to high, every second one leaning toward or away from the camera.
                 float side = i % 2 == 0 ? 1f : -1f, f = (i / 2 + 0.5f) / (Spikes / 2), a = Mathf.Deg2Rad * (Mathf.Lerp(-24f, 86f, f) + Random.Range(-5f, 5f));
-                float deep = (i / 2 % 3 - 1) * 0.55f;
+                float deep = (i / 2 % 3 - 1) * 0.35f;
                 Vector3 d = new Vector3(Mathf.Cos(a) * side, Mathf.Sin(a), deep).normalized;
                 MarkFusionPart s = _spikes[i];
                 s.At = heart + d * 0.18f;
                 s.Way = d;
                 s.Turn = Quaternion.FromToRotation(Vector3.up, d) * Quaternion.Euler(0f, Random.value * 360f, 0f);
-                s.Height = Random.Range(1.05f, 1.45f) * (i / 2 % 2 == 0 ? 1.3f : 0.85f);
+                // Large enough to be the event, small enough that the enemy and the next sign stay in view.
+                s.Height = Random.Range(0.74f, 1.0f) * (i / 2 % 2 == 0 ? 1.3f : 0.85f);
                 s.Delay = Random.Range(5f, 9f);
                 s.Spin = Random.Range(-160f, 160f);
             }
@@ -100,7 +101,7 @@ namespace NeonSyndicate
         /// <inheritdoc/>
         protected override void Draw(MarkFusionCast c)
         {
-            float age = c.Age, grow = Pop(age / 0.08f), fly = Mathf.Max(0f, age - Leave), gone = Mathf.Clamp01((age - 0.42f) / 0.42f);
+            float age = c.Age, grow = Pop(age / 0.08f), fly = Mathf.Max(0f, age - Leave), gone = Mathf.Clamp01((age - 0.28f) / 0.34f);
             for (int i = 0; i < Spikes; i++)
             {
                 MarkFusionPart s = _spikes[i];

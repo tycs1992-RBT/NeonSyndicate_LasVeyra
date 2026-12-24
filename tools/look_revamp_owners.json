@@ -578,6 +578,14 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/MeleeMoves.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Core/GInput.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, Run 3 (the crystal battle system): crystal crews, the five answers, wards, the wheel of four and the clash; buttons moved where they clashed",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.Champion.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.TellsH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/Damage.cs"
+   ]
   }
  ],
  "new_in": [
@@ -615,7 +623,6 @@
  "must_stay": [
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Core/GameRoot.cs",
-  "Assets/NeonSyndicate/Scripts/Runtime/Core/GInput.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Keys.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Pad.cs",
   "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Save*",

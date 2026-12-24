@@ -61,7 +61,8 @@ namespace NeonSyndicate
 
         /// <summary>Multiplier on all damage the player takes.</summary>
         public static float PlayerDamageTaken { get { return CombatPressureRules.IncomingDamage(Settings.Difficulty); } }
-        public static int MaxMeleeAttackers { get { return D == 0 ? 1 : (D == 1 ? 2 : 3); } }
+        /// <summary>So many enemies press the player at once; the others circle and wait (CrewRules.MostPressing).</summary>
+        public static int MaxMeleeAttackers { get { return CrewRules.MostPressing(Settings.Difficulty); } }
         public static int MaxShooters { get { return D == 0 ? 1 : (D == 1 ? 2 : 4); } }
         /// <summary>Enemy gun spread multiplier (bigger misses more).</summary>
         public static float EnemySpread { get { return CombatPressureRules.GunSpread(Settings.Difficulty); } }
@@ -382,6 +383,8 @@ namespace NeonSyndicate
                 if (move.Kind == MoveKind.Heavy) info.Flags |= DamageFlags.Heavy;
                 if (move.Kind == MoveKind.Riposte) info.Flags |= DamageFlags.Riposte;
                 if (!attacker.IsPlayer) info.Flags |= DamageFlags.Parryable;
+                if (na != null && na.FightsWithCrystal) na.MarkBlow(ref info);
+                else if (player04N != null) player04N.Combat.MarkBlow(ref info);
                 bool wasAlive = c.Health.IsAlive;
                 c.Health.TakeDamage(info);
                 hits++;

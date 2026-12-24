@@ -19,13 +19,16 @@ button below means this then. Nothing in a fight needs more than two buttons at 
 | Launcher: throw the enemy up | One or two light hits, then the heavy one | The same |
 | Air hit, or plunge | Jump, then left mouse, or hold it | A (Cross), then RB (R1), or RT (R2) |
 | Dash hit | Attack while sprinting or right after a dodge | The same |
-| Guard, and parry at the right moment | Right mouse | LB (L1) |
+| Guard, parry as a blow lands, catch as a bolt or beam arrives | Right mouse | LB (L1) |
+| A light hit out of the guard | Left mouse while guarding is the far move: let the guard go first | RB (R1) while LB (L1) is held longer than a moment |
 | Far move of the main hand | Hold right mouse, then left mouse | Hold LT (L2), then RB or RT (R1 or R2) |
-| Dodge | Tap Left Shift | B (Circle) |
+| Dodge, and slip past an attack at the last moment | Tap Left Shift | B (Circle) |
+| Clash with a great blow (elites, captains, bosses) | Hold left mouse until it lands, then press left mouse again and again | Hold RT (R2) until it lands, then press RB (R1) again and again |
 | Swap main and off hand, also in the middle of a chain | R | Tap X (Square) |
 | Special of the off hand | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet attack | C (or U) | Y (Triangle) in a fight, or LB + D-pad up |
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
+| Second part of a power (the facets Night Door and Shellbreak) | Press the same power again | The same |
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |
 | Finisher (FINISH shows on the enemy) | E | Y (Triangle) |
 | Lock on, switch target | Z or middle mouse, then move the mouse | R3, then flick the right stick |
@@ -194,7 +197,7 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 
 | Action | Keyboard | Controller |
 |---|---|---|
-| Third Eye on or off (bullet time) | Tap Caps Lock or T | Tap LB + RB together |
+| Third Eye on or off (bullet time) | Tap Caps Lock or T | Tap LB + RB together (in a fight without a gun: both at the same moment) |
 | Shift through the Veil into the Inner World, or back out | Hold T or Caps Lock for 0.7 s | Hold LB + RB for 0.7 s |
 | Cast one of the four quick powers | 1, 2, 3, 4 | D-pad left, up, right, down |
 | Cast the selected power | B, or tap O | Tap LB + D-pad left (with a gun out: LB + RT) |

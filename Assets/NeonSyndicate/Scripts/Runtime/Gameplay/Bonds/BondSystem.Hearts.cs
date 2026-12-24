@@ -37,6 +37,7 @@ namespace NeonSyndicate
             InitTaming();
             ResonanceSystem.PlayerMarked += OnPlayerMarked;
             ResonanceSystem.BurstFired += OnBurstForLink;
+            BattleHooks.SetOff += OnSetOffForLink;
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
             DebugPages.Register(new MenuPage { Title = "Pets", Order = 57, Draw = PetDebug.Draw });
             MoveBook.Add("pet.assist", "Pets", "Pet attack", "C (or U)", "Y in a fight", "Your pet leaps at the enemy you look at, bites and leaves its mark. Set the mark off with a gauntlet, a power or a gun.");
@@ -50,6 +51,7 @@ namespace NeonSyndicate
             CloseWheel(false);
             ResonanceSystem.PlayerMarked -= OnPlayerMarked;
             ResonanceSystem.BurstFired -= OnBurstForLink;
+            BattleHooks.SetOff -= OnSetOffForLink;
             HudOverlays.Unregister("pet_hearts");
             CloseTaming();
             if (_heartLook != null) _heartLook.Clear();
@@ -254,7 +256,11 @@ namespace NeonSyndicate
             }
         }
 
-        private static string AssistKeyName() { return Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + " + D-pad up" : "U"; }
+        private static string AssistKeyName()
+        {
+            if (Act.Bare) return Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.North) : "C";
+            return Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + " + D-pad up" : "U";
+        }
 
         // ------------------------------------------------------------------ showing it
 

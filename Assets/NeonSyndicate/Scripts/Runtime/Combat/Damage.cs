@@ -69,6 +69,12 @@ namespace NeonSyndicate
         public long ActionSerial04N;
         public CrystalBehavior Focus04N;
         public int FocusUid04N;
+        /// <summary>Run 3: the crystal family of this hit, when it has one (gauntlets, powers and crystal fighters).</summary>
+        public bool HasFamily;
+        public WarFamily Family;
+        /// <summary>Run 3: a blow of a crystal fighter, and which of the five answers fits it best.</summary>
+        public bool Crew;
+        public BattleAnswer Best;
 
         public static DamageInfo Make(float amount, Vector3 point, Vector3 direction, GameObject source, DamageType type)
         {

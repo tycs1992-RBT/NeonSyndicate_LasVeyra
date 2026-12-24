@@ -77,6 +77,9 @@ namespace NeonSyndicate
         /// <summary>The letter size of a hit number.</summary>
         public static int NumberSize(int usual, float scale) { return Mathf.Max(8, Mathf.RoundToInt(usual * NumberScale(scale))); }
 
+        /// <summary>At most three full red pictures in so many seconds; every hit after that only gets this share of it.</summary>
+        public const float RedWindow = 10f, SmallRed = 0.22f;
+
         /// <summary>How strong the red picture is. hit is the fresh hit and low the missing health, both 0 to 1.</summary>
         public static float RedAlpha(HitRedLevel level, float hit, float low)
         {

@@ -75,6 +75,10 @@ namespace NeonSyndicate
             _moveClass = _gaunt ? GauntletMoves.ClassOf(_moveForm) : MeleeMoves.ClassOf(d.Id);
             _burst = move == SwapStrike;
             if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm);
+            // The attack he caught goes into his next heavy hit: stronger, and it costs nothing.
+            if (!_gaunt || _burst || move.Kind != MoveKind.Heavy || !SpendCaught()) return;
+            _moveBaseDamage *= CaughtPower;
+            Stamina = Mathf.Min(MaxStamina, Stamina + move.Stamina);
         }
 
         /// <summary>He is off the ground and not flying: an attack there is an air attack.</summary>
