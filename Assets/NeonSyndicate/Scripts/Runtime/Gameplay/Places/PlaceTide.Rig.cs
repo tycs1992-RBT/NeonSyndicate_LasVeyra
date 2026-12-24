@@ -27,7 +27,7 @@ namespace NeonSyndicate
         private readonly Transform[] _slab = new Transform[PlaceTidePlan.Slabs];
         private readonly float[] _slabT = new float[PlaceTidePlan.Slabs];
         private readonly bool[] _slabPulled = new bool[PlaceTidePlan.Slabs];
-        private Material _basaltOut, _basaltIn, _pale, _sand, _veinHot, _veinCalm;
+        private Material _basaltOut, _basaltIn, _pale, _sand, _veinHot, _veinCalm, _crystal;
         private readonly Material[] _tideLit = new Material[PlaceTideRules.Stones], _tideDim = new Material[PlaceTideRules.Stones];
         private readonly int[] _tideSlot = { -1, -1, -1, -1 };
         private MeshRenderer _tides;
@@ -147,6 +147,10 @@ namespace NeonSyndicate
             if (_sand == null) _sand = Mats.Solid(C(0.62f, 0.49f, 0.32f), 0.05f);
             _veinHot = Lit("Tide vein", Violet, 1.5f);
             _veinCalm = Lit("Tide vein calm", Calm, 1.1f);
+            // The grown crystal of the Void: cut stone with depth, not a lamp. In here it keeps its light by night too.
+            Material grown = LookKit.On ? LookMats.FamilyCrystal("void") : null;
+            _crystal = Kit(grown != null ? Own(new Material(grown) { name = "Tide crystal" }) : _veinHot);
+            if (grown != null && _crystal.HasProperty("_NightLook")) _crystal.SetVector("_NightLook", new Vector4(0f, 0f, 1f, -1f));
             if (_far) return;
             for (int i = 0; i < PlaceTideRules.Stones; i++)
             {
@@ -173,6 +177,7 @@ namespace NeonSyndicate
                 case "pale": return _pale;
                 case "sand": return _sand;
                 case "vein": return _done ? _veinCalm : _veinHot;
+                case "crystal": return _crystal;
                 default: return inside ? _basaltIn : _basaltOut;
             }
         }

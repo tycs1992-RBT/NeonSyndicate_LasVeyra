@@ -25,6 +25,7 @@ namespace NeonSyndicate
         private Color _color;
         private Color _rim;
         private int _state;
+        private TellMark _sign;
 
         public static void ResetStatics()
         {
@@ -39,7 +40,8 @@ namespace NeonSyndicate
         /// <summary>Shows a ring of radius at center (ground point) that fills over fillSeconds.</summary>
         public static GroundRing Show(Vector3 center, float radius, float fillSeconds, Color color)
         {
-            return Open(center, Mathf.Max(0.3f, radius), fillSeconds, color, color);
+            radius = Mathf.Max(0.3f, radius);
+            return Open(center, radius, radius * CombatTellsH8S.RingVisibleEdge, fillSeconds, color, color, CreatureSigns.Of(color));
         }
 
         /// <summary>
@@ -47,12 +49,12 @@ namespace NeonSyndicate
         /// really hits the player's feet (CombatTellsH8S.RingQuadRadius), so standing just outside the drawn edge is safe.
         /// The edge carries the tell colour (red: guard it, orange: dodge it); the fill may carry a theme colour.
         /// </summary>
-        public static GroundRing ShowHit(Vector3 center, float hitRadius, float fillSeconds, Color fill, Color rim)
+        public static GroundRing ShowHit(Vector3 center, float hitRadius, float fillSeconds, Color fill, Color rim, CreatureSpecies species = null)
         {
-            return Open(center, CombatTellsH8S.RingQuadRadius(hitRadius), fillSeconds, fill, rim);
+            return Open(center, CombatTellsH8S.RingQuadRadius(hitRadius), hitRadius, fillSeconds, fill, rim, CreatureSigns.Of(species, fill));
         }
 
-        private static GroundRing Open(Vector3 center, float quadRadius, float fillSeconds, Color fill, Color rim)
+        private static GroundRing Open(Vector3 center, float quadRadius, float edge, float fillSeconds, Color fill, Color rim, WarFamily family)
         {
             GroundRing r = null;
             while (_free.Count > 0 && r == null)
@@ -69,6 +71,11 @@ namespace NeonSyndicate
             r._rim = rim;
             r._t = 0f;
             r._state = 0;
+            // The sign of the crews' attacks, laid on the ground; the two flat discs only when no sign is free.
+            r._sign = BattleFx.Ring(center, edge, family, r._fillTime);
+            bool plain = r._sign == null || !r._sign.Live;
+            r._ringR.enabled = plain;
+            r._fillR.enabled = plain;
             r.Apply(0f, 1f);
             return r;
         }
@@ -78,13 +85,14 @@ namespace NeonSyndicate
         {
             if (_state != 0) return;
             transform.position = center + Vector3.up * 0.07f;
+            if (_sign != null) _sign.Aim(center, center + Vector3.forward);
         }
 
         private static GroundRing Create()
         {
             if (_root == null) _root = new GameObject("Creature Telegraphs").transform;
-            if (_ringMat == null) _ringMat = Mats.Additive("Telegraph Ring", Color.white, UIKit.Ring);
-            if (_fillMat == null) _fillMat = Mats.Additive("Telegraph Fill", Color.white, UIKit.Circle);
+            if (_ringMat == null) _ringMat = BattleFx.LightMat("Telegraph Ring", Color.white, UIKit.Ring);
+            if (_fillMat == null) _fillMat = BattleFx.LightMat("Telegraph Fill", Color.white, UIKit.Circle);
             GameObject go = new GameObject("Ground Ring");
             go.transform.SetParent(_root, false);
             GroundRing r = go.AddComponent<GroundRing>();
@@ -117,6 +125,9 @@ namespace NeonSyndicate
         public void Release()
         {
             if (_state == 2) return;
+            // Cancelled before the blow: the sign goes at once. After it, the sign ends its own flash.
+            if (_sign != null && _state == 0) _sign.Cancel();
+            _sign = null;
             _state = 2;
             if (this != null)
             {

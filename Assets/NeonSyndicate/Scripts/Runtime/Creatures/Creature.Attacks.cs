@@ -64,13 +64,13 @@ namespace NeonSyndicate
                     _atkPoint = transform.position + fwd * a.RingOffset;
                     _atkPoint.y = GroundY(_atkPoint.x, _atkPoint.z);
                     // H8S: the drawn edge is the real edge of InRing (radius, slack and the player's body).
-                    _ring = GroundRing.ShowHit(_atkPoint, CombatTellsH8S.CreatureRingHitRadius(a.Reach), _timing.Windup, ringColor, ringColor);
+                    _ring = GroundRing.ShowHit(_atkPoint, CombatTellsH8S.CreatureRingHitRadius(a.Reach), _timing.Windup, ringColor, ringColor, Species);
                     break;
                 case AttackShape.Under:
                     // The body stays hidden under the sand through the wind-up; it shows when it bursts out (Commit).
                     _atkPoint = Target != null ? FlightMath.DiveAim(Target.transform.position, Target.Velocity, 0.35f) : transform.position;
                     _atkPoint.y = Target != null ? Target.transform.position.y : _atkPoint.y;
-                    _ring = GroundRing.ShowHit(_atkPoint, CombatTellsH8S.CreatureRingHitRadius(a.Reach), _timing.Windup, ringColor, ringColor);
+                    _ring = GroundRing.ShowHit(_atkPoint, CombatTellsH8S.CreatureRingHitRadius(a.Reach), _timing.Windup, ringColor, ringColor, Species);
                     break;
             }
             // H8S: a ring round the body for an all-round sweep, a lane for a pounce or a charge; plan the landing moment.

@@ -4,12 +4,12 @@ whirling sand, five pull slabs across the pit, and a row of rooms under the dune
 Frame of the design: origin = the head of the jetty at the rim of the pit, on the plinth; x across, y up, z goes in.
 This script is the one source of the numbers: it makes the meshes (place_tide_*.bytes), the pictures, and the table of
 solid boxes, doors, lights and objects the game reads (Gameplay/Places/PlaceTide.Data.cs). Change it here, run it again.
-The mesh tools (walls, floors, baking, pictures) are those of the first place, place_kiln.py, which this script loads."""
+The mesh tools (walls, floors, baking, pictures) are those of the first place, kept in place_base.py, which this script loads."""
 import bpy, sys, os, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kitlib, place_kiln as K
+import kitlib, place_base as K
 from kitlib import fbm
-from place_kiln import Part, shell, lid, sheet, grid, dome, tunnel, slabs, slabs_round, circ_loop, rect_loop, poly_loop, mass, door_x, door_z, sm, B, material, put, cuboid, person, f
+from place_base import Part, shell, lid, sheet, grid, dome, tunnel, slabs, slabs_round, circ_loop, rect_loop, poly_loop, mass, door_x, door_z, sm, B, material, put, cuboid, person, f
 
 # ---------------------------------------------------------------- the plan (metres)
 HW = 1.7                                     # half the width of every door
@@ -155,7 +155,7 @@ ROUTE = ((0, 0, -11, 0), (0, 0, -5.3, 0), (0, -2, -.4, 0), (0, -2, 1.5, 5), (-.8
 def warp_ring(V):
     """a stone laid along the ring: x the way along the arc (m at the middle radius), y the depth, z the radius"""
     rm = (RO + RI) / 2; u, up, n = ring_axes(); t = V[:, 0] / rm; P = np.array(RC) + np.outer(V[:, 2] * np.cos(t), u) + np.outer(V[:, 2] * np.sin(t), up) + np.outer(V[:, 1], n); return B(P)
-def void_crystal(p, at, d, size, n=4, slot='vein', spread=.5):
+def void_crystal(p, at, d, size, n=4, slot='crystal', spread=.5):
     """the habit of Void: a few fat blocks with flat heads, leaning apart"""
     g = p.g; d = np.array(d, float); d /= np.linalg.norm(d)
     for i in range(n):

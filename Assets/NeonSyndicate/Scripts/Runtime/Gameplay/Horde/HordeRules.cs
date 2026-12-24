@@ -143,7 +143,16 @@ namespace NeonSyndicate
         /// <summary>A swarmer's health. The hit is one light hit of a beginner's ember blade.</summary>
         public static float SwarmHealth(int tier, float hit, float cityHealth) { return Mathf.Max(1f, Tier(tier).Health * hit * Mathf.Max(0.1f, cityHealth)); }
 
-        public static float BossHealth(int tier, float hit, float cityHealth) { return SwarmHealth(tier, hit, cityHealth) * 60f * Mathf.Clamp(tier, 1, Tiers); }
+        /// <summary>
+        /// How many swarmers of its own tier a boss is worth. Measured in play (24 December 2026): a practised player does the
+        /// work of ten light hits a second on it, heavy hits, powers and marks counted, and a boss worth sixty of them for
+        /// each tier fell in seven to twenty seconds, before it had shown its second move.
+        /// </summary>
+        private static readonly float[] Worth = { 420f, 400f, 355f, 335f, 320f };
+
+        public static float BossWorth(int tier) { return Worth[Mathf.Clamp(tier, 1, Tiers) - 1]; }
+
+        public static float BossHealth(int tier, float hit, float cityHealth) { return SwarmHealth(tier, hit, cityHealth) * BossWorth(tier); }
 
         /// <summary>The kind of the next swarmer: mostly the breach's own family, some of the family that one beats.</summary>
         public static int KindFor(WarFamily breach, GRand r) { return (int)(r.Chance(OtherShare) ? GauntletRules.Beats(breach) : breach); }

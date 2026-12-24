@@ -59,6 +59,8 @@ namespace NeonSyndicate
             Daylight(true);
             _wash = Own(BattleFx.LightMat("Kiln light on stone", new Color(WashStrength, WashStrength, WashStrength, 1f), _palette));
             Laid(_wash, 0.75f);
+            // The second half of the palette is daylight: its shafts must never stand before the eye as a pale board.
+            if (_wash.HasProperty("_Sheet")) _wash.SetFloat("_Sheet", 0.5f);
             _spark = Own(BattleFx.LightMat("Kiln sparks", new Color(Ember.r * 1.9f, Ember.g * 1.9f, Ember.b * 1.9f, 1f), Tex.SoftDot()));
             Laid(_spark, 0.7f);
         }

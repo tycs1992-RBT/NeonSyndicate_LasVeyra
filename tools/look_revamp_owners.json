@@ -644,6 +644,16 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Saltglass.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/LootGunModels.Veyra.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): x",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.Attacks.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.TellsH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTelegraphs.LaneH8S.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureTelegraphs.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/SentinelDriver04E.cs"
+   ]
   }
  ],
  "new_in": [

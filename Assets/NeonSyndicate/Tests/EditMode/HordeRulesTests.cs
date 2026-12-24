@@ -80,7 +80,9 @@ namespace NeonSyndicate.Tests
                 float h = HordeRules.SwarmHealth(t, 100f, 1f);
                 Assert.That(h, Is.InRange(50f, 150f), "tier " + t);
                 Assert.AreEqual(h * 2f, HordeRules.SwarmHealth(t, 100f, 2f), 0.01f, "it grows with the city tier");
-                Assert.AreEqual(h * 60f * t, HordeRules.BossHealth(t, 100f, 1f), 0.5f, "a boss is worth sixty of them for each tier");
+                Assert.AreEqual(h * HordeRules.BossWorth(t), HordeRules.BossHealth(t, 100f, 1f), 0.5f, "a boss is worth so many of them");
+                Assert.That(HordeRules.BossWorth(t), Is.InRange(300f, 450f), "tier " + t + " falls too fast or never");
+                if (t > 1) Assert.Greater(HordeRules.BossHealth(t, 100f, 1f), HordeRules.BossHealth(t - 1, 100f, 1f), "the next tier stands longer");
             }
             Assert.GreaterOrEqual(HordeRules.SwarmHealth(1, 0f, 0f), 1f);
         }

@@ -30,6 +30,17 @@ namespace NeonSyndicate
         /// </summary>
         public static Mesh Pieces(string name, List<CombineInstance> pieces)
         {
+            Mesh mesh = new Mesh { name = name };
+            Into(mesh, pieces);
+            return mesh;
+        }
+
+        /// <summary>The same into a mesh that exists already; what it held is gone.</summary>
+        public static void Into(Mesh mesh, List<CombineInstance> pieces)
+        {
+            if (mesh == null) return;
+            string name = mesh.name;
+            mesh.Clear();
             List<Packed> vertices = new List<Packed>(4096);
             List<uint> indices = new List<uint>(8192);
             Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
@@ -47,14 +58,13 @@ namespace NeonSyndicate
                     Add(all[0], pieces[i].subMeshIndex, pieces[i].transform, vertices, indices, ref lo, ref hi);
             }
             if (left > 0) Log.Warn("Look join " + name + ": " + left + " pieces are no kit meshes and were left out.");
-            Mesh mesh = new Mesh { name = name };
             mesh.SetVertexBufferParams(vertices.Count,
                 new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
                 new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
                 new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
                 new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2));
             mesh.SetIndexBufferParams(indices.Count, IndexFormat.UInt32);
-            if (vertices.Count == 0) return mesh;
+            if (vertices.Count == 0) return;
             mesh.SetVertexBufferData(vertices, 0, 0, vertices.Count, 0, Quiet);
             mesh.SetIndexBufferData(indices, 0, 0, indices.Count, Quiet);
             Bounds bounds = new Bounds((lo + hi) * 0.5f, hi - lo);
@@ -64,7 +74,6 @@ namespace NeonSyndicate
             whole.vertexCount = vertices.Count;
             mesh.SetSubMesh(0, whole, Quiet);
             mesh.bounds = bounds;
-            return mesh;
         }
 
         private static void Add(Mesh.MeshData from, int submesh, Matrix4x4 at, List<Packed> vertices, List<uint> indices, ref Vector3 lo, ref Vector3 hi)

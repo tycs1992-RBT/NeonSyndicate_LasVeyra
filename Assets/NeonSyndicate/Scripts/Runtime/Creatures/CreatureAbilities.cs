@@ -249,7 +249,7 @@ namespace NeonSyndicate
             _slamDamage = damage;
             Begin(Ability.Slam, windup, windup + 0.9f);
             // H8S: orange like the "!!" over the golem (it cannot be blocked), the edge drawn at the shockwave's reach.
-            _ring = GroundRing.ShowHit(_ringCenter, _ringRadius + SlamSlackH8S, _windup, CombatTellsH8S.DodgeColor, CombatTellsH8S.DodgeColor);
+            _ring = GroundRing.ShowHit(_ringCenter, _ringRadius + SlamSlackH8S, _windup, CombatTellsH8S.DodgeColor, CombatTellsH8S.DodgeColor, Species);
             BookSlamH8S();
             CreatureAudio.Play(Species, CreatureCry.Attack, Npc.ChestPosition, Npc.BodyHeight);
             return true;

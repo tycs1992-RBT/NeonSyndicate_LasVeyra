@@ -236,6 +236,9 @@ namespace NeonSyndicate.Tests.EditMode
                 float seconds = HordeBossRules.Seconds(tier, 0f);
                 Assert.GreaterOrEqual(seconds, 60f, HordeBossRules.Name(tier) + " dies too fast");
                 Assert.LessOrEqual(seconds, 120f, HordeBossRules.Name(tier) + " takes too long");
+                // Measured: a practised player lands the work of ten light hits a second, all in all. Even he must see its moves.
+                float practised = HordeBossRules.Seconds(tier, 10f / HordeBossRules.Uptime);
+                Assert.That(practised, Is.InRange(24f, 65f), HordeBossRules.Name(tier) + " against a practised player");
                 float max = HordeRules.BossHealth(tier, 18f, 1f);
                 Assert.AreEqual(max, HordeBossRules.Health(tier, HordeRules.SwarmHealth(tier, 18f, 1f)), 0.01f);
                 float huge = HordeBossRules.HitOn(tier, 1e9f, max, true, GauntletRules.Beats(HordeBossRules.Family(tier)), HordeBossRules.Family(tier), 1f);

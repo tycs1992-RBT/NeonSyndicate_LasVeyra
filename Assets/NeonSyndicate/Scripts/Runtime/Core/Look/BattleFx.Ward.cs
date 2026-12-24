@@ -31,7 +31,27 @@ namespace NeonSyndicate
 
         private static readonly List<WardBody> _wards = new List<WardBody>();
 
-        private static void ResetWards() { _wards.Clear(); }
+        private static readonly Material[] _wardStone = new Material[Families];
+
+        private static void ResetWards()
+        {
+            _wards.Clear();
+            for (int i = 0; i < Families; i++) _wardStone[i] = null;
+        }
+
+        /// <summary>The stone of a ward's plates: grown crystal as in the world around. The fine skin of the weapons looks like felt at this size.</summary>
+        private static Material WardStone(WarFamily f)
+        {
+            int at = (int)f & 3;
+            if (_wardStone[at] != null) return _wardStone[at];
+            Material grown = LookKit.On ? LookMats.FamilyCrystal(MarkFusionRules.StyleOf(f)) : null;
+            if (grown == null) return Stone(f);
+            Material m = new Material(grown) { name = "Ward " + f };
+            if (m.HasProperty("_Kit")) m.SetFloat("_Kit", 1f);
+            if (m.HasProperty("_NightLook")) m.SetVector("_NightLook", new Vector4(0f, 0f, 1f, -1f));
+            _wardStone[at] = m;
+            return m;
+        }
 
         /// <summary>Crystal plates of a family floating around a body. It follows the body by itself and starts whole.</summary>
         public static WardLook Ward(CharacterBase who, WarFamily f)
@@ -219,7 +239,7 @@ namespace NeonSyndicate
                 // Beside a giant the plates stay smaller than he is: big ones read as boards.
                 _scale = Mathf.Clamp(_height / 1.8f, 0.5f, 1.7f) * (Calm ? 0.85f : 1f);
                 Mesh mesh = PlateMesh(f);
-                Material stone = Stone(f), lit = Lit(f);
+                Material stone = WardStone(f), lit = Lit(f);
                 for (int i = 0; i < Plates; i++)
                 {
                     _filter[i].sharedMesh = mesh;
@@ -305,7 +325,7 @@ namespace NeonSyndicate
                     {
                         _flash[i] -= dt;
                         push = Mathf.Max(0f, _flash[i]) / 0.16f;
-                        if (_flash[i] <= 0f) _render[i].sharedMaterial = Stone(_family);
+                        if (_flash[i] <= 0f) _render[i].sharedMaterial = WardStone(_family);
                     }
                     at.y += 0.04f * _scale * Mathf.Sin(_age * 1.7f + i * 1.1f);
                     Vector3 flat = new Vector3(at.x, 0f, at.z);

@@ -22,8 +22,8 @@ namespace NeonSyndicate
         private readonly Light[] _lights = new Light[4];
         private readonly float[] _power = new float[4];
         private Transform _ring, _spark;
-        private Mesh _ghosts, _lines, _paint;
-        private Renderer _ghostsR, _linesR, _paintR, _sparkR, _beamR;
+        private Mesh _ghosts, _lines, _told, _paint;
+        private Renderer _ghostsR, _linesR, _toldR, _paintR, _sparkR, _beamR;
         private int _owned, _worn = -1, _newest = -1;
         private float _eye = EyeShut;
         private bool _shown;

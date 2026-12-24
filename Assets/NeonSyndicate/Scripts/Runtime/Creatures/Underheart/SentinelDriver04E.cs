@@ -388,9 +388,30 @@ namespace NeonSyndicate
             if (_tether != null && _tether.enabled && Time.time > _tetherUntil) _tether.enabled = false;
         }
 
+        private TellMark _scanSign;
+        private bool _scanPlain;
+
+        /// <summary>
+        /// The scan is a cone laid on the ground that turns with the lens and fills until the clamp locks, the same sign as
+        /// every other danger. The old flat fan of light in the air is only used when no sign is free.
+        /// </summary>
         private void SetFan(bool on, Color c, float yaw, float range)
         {
-            if (_acc != null) _acc.SetFan(on, c, yaw, range);
+            if (!on)
+            {
+                if (_scanSign != null) _scanSign.Cancel();
+                _scanSign = null;
+                if (_acc != null) _acc.SetFan(false, c, yaw, range);
+                return;
+            }
+            Vector3 from = Npc.transform.position, ahead = MathUtil.DirFromYaw(Npc.transform.eulerAngles.y + yaw);
+            if (_scanSign == null)
+            {
+                _scanSign = BattleFx.Cone(from, ahead, range, FanHalfAngle, WarFamily.Ember, SweepSeconds + LockSeconds);
+                _scanPlain = !_scanSign.Live;
+            }
+            else _scanSign.Aim(from, from + ahead);
+            if (_acc != null) _acc.SetFan(_scanPlain, c, yaw, range);
         }
 
         private void EndScan(bool cooldownShort)

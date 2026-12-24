@@ -212,7 +212,9 @@ Shader "NeonSyndicate/Look Crystal"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
                 LookSurfaceData s;
-                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.16 * (1.0 - grown) + _BaseColor.rgb * 0.40)) * lerp(0.75, 1.0, shade) * (1.0 - 0.55 * crust * (1.0 - seam)) * (1.0 - 0.82 * grown);
+                // On a grown crystal nearly every corner is an arris, so its whole faces carry the worn value: grey there made every
+                // crystal of the world look like chalk by day. It keeps only a breath of grey and the light of its own colour.
+                s.col = saturate(lerp(body, body * 0.42, see) + edge * ((kit ? 0.035 : 0.16) * (1.0 - grown) + _BaseColor.rgb * (kit ? 0.30 : 0.40))) * lerp(0.75, 1.0, shade) * (1.0 - 0.55 * crust * (1.0 - seam)) * (1.0 - 0.82 * grown);
                 s.n = n;
                 s.smooth = _Smoothness - cloudy * 0.30 - saturate(g.a) * 0.05;
                 s.metal = _Metallic;

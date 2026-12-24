@@ -141,17 +141,20 @@ namespace NeonSyndicate
             _ghostsR = Shapes.MeshObject("Outlines", _ghosts, new[] { glass }, transform, false).GetComponent<Renderer>();
             _lines = Keep(new Mesh { name = "Reliquary lines" });
             _linesR = Shapes.MeshObject("Lines", _lines, new[] { Mats.Solid(new Color(0.62f, 0.60f, 0.55f), 0.1f) }, transform, false).GetComponent<Renderer>();
+            // The lines of the Artifacts he found stay on the wall, laid in gold.
+            _told = Keep(new Mesh { name = "Reliquary told lines" });
+            _toldR = Shapes.MeshObject("Told lines", _told, new[] { LookMats.GearGlow(new Color(1f, 0.72f, 0.34f), 0.55f) ?? Mats.Solid(new Color(0.85f, 0.62f, 0.30f), 0.5f) }, transform, false).GetComponent<Renderer>();
         }
 
         /// <summary>Makes the outlines and the lines of the empty plinths again.</summary>
         private void ShowEmpty()
         {
-            List<CombineInstance> ghosts = new List<CombineInstance>(), lines = new List<CombineInstance>();
+            List<CombineInstance> ghosts = new List<CombineInstance>(), lines = new List<CombineInstance>(), told = new List<CombineInstance>();
             LookPart text = LookKit.Get("relic_hall_lines");
             for (int i = 0; i < ReliquaryLayout.Count; i++)
             {
-                if ((_owned >> i & 1) != 0) continue;
-                LookPart body = LookKit.Get("relic_" + i);
+                bool found = (_owned >> i & 1) != 0;
+                LookPart body = found ? null : LookKit.Get("relic_" + i);
                 if (body != null && body.Levels.Length > 0)
                 {
                     Mesh small = body.Levels[Mathf.Min(1, body.Levels.Length - 1)];
@@ -162,26 +165,18 @@ namespace NeonSyndicate
                 }
                 if (text == null || text.Levels.Length == 0 || !text.Levels[0].isReadable) continue;
                 int slot = System.Array.IndexOf(text.Slots[0], "l" + i);
-                if (slot >= 0) lines.Add(new CombineInstance { mesh = text.Levels[0], subMeshIndex = slot, transform = Matrix4x4.identity });
+                if (slot >= 0) (found ? told : lines).Add(new CombineInstance { mesh = text.Levels[0], subMeshIndex = slot, transform = Matrix4x4.identity });
             }
             Fill(_ghosts, _ghostsR, ghosts);
             Fill(_lines, _linesR, lines);
+            Fill(_told, _toldR, told);
         }
 
         private static void Fill(Mesh mesh, Renderer r, List<CombineInstance> parts)
         {
             if (mesh == null) return;
-            mesh.Clear();
-            if (parts.Count > 0)
-            {
-                // Kit meshes pack their normals: LookJoin unpacks them, the engine's own joining drops them.
-                Mesh joined = LookJoin.Pieces(mesh.name, parts);
-                if (joined != null)
-                {
-                    mesh.CombineMeshes(new[] { new CombineInstance { mesh = joined, transform = Matrix4x4.identity } }, true, false);
-                    Object.Destroy(joined);
-                }
-            }
+            // Kit meshes pack their normals: the engine's own joining drops them.
+            LookJoin.Into(mesh, parts);
             if (r != null) r.enabled = parts.Count > 0;
         }
     }

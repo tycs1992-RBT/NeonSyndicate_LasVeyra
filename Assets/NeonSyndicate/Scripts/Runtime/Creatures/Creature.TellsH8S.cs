@@ -52,14 +52,14 @@ namespace NeonSyndicate
             if (shape == TellShapeH8S.Sweep)
             {
                 // Ring and Under areas keep their own ring (StartAttack); an all-round sweep gets one around the body.
-                _sweepH8S = GroundRing.ShowHit(GroundPointH8S(), CombatTellsH8S.SweepHitRadius(Radius, a.Reach * PartMelee), _timing.Windup, c, c);
+                _sweepH8S = GroundRing.ShowHit(GroundPointH8S(), CombatTellsH8S.SweepHitRadius(Radius, a.Reach * PartMelee), _timing.Windup, c, c, Species);
                 return;
             }
             if (CombatTellsH8S.MarkFor(shape) != TellMarkH8S.Lane) return;
             Vector3 dir;
             float length;
             LanePathH8S(a, shape, out dir, out length);
-            _laneH8S = GroundLaneH8S.Show(GroundPointH8S(), dir, length, CombatTellsH8S.LaneHalfWidth(Radius, a.Reach * PartMelee), _timing.Windup, c);
+            _laneH8S = GroundLaneH8S.Show(GroundPointH8S(), dir, length, CombatTellsH8S.LaneHalfWidth(Radius, a.Reach * PartMelee), _timing.Windup, c, Species);
         }
 
         /// <summary>Each frame of the wind-up: the sweep ring follows the body, a lane follows the aim until it locks.</summary>

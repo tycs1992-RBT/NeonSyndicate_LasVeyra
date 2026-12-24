@@ -36,6 +36,7 @@ namespace NeonSyndicate
         private Color _color;
         private bool _locked;
         private int _state;
+        private TellMark _sign;
 
         /// <summary>Clears the pool and the shared material (chained from GroundRing.ResetStatics).</summary>
         public static void ResetStatics()
@@ -49,7 +50,7 @@ namespace NeonSyndicate
         /// Shows a lane from origin (a ground point under the body) along dir, length metres long and halfWidth metres to
         /// either side, whose bar fills over fillSeconds.
         /// </summary>
-        public static GroundLaneH8S Show(Vector3 origin, Vector3 dir, float length, float halfWidth, float fillSeconds, Color color)
+        public static GroundLaneH8S Show(Vector3 origin, Vector3 dir, float length, float halfWidth, float fillSeconds, Color color, CreatureSpecies species = null)
         {
             GroundLaneH8S l = null;
             while (_free.Count > 0 && l == null)
@@ -68,6 +69,12 @@ namespace NeonSyndicate
             l._locked = false;
             l._sampledEnd = new Vector3(float.MaxValue, 0f, 0f);
             l.SetPath(origin, dir, length);
+            l._sign = BattleFx.Line(l._origin, l._origin + l._dir * l._length, l._halfWidth * 2f, CreatureSigns.Of(species, color), l._fillTime);
+            bool plain = l._sign == null || !l._sign.Live;
+            l._baseR.enabled = plain;
+            l._barR.enabled = plain;
+            l._edgeLR.enabled = plain;
+            l._edgeRR.enabled = plain;
             l.Place(0f, 1f);
             return l;
         }
@@ -75,7 +82,7 @@ namespace NeonSyndicate
         private static GroundLaneH8S Create()
         {
             if (_root == null) _root = new GameObject("Creature Lanes H8S").transform;
-            if (_mat == null) _mat = Mats.Additive("Telegraph Lane H8S", Color.white, UIKit.White);
+            if (_mat == null) _mat = BattleFx.LightMat("Telegraph Lane H8S", Color.white, UIKit.White);
             GameObject go = new GameObject("Ground Lane");
             go.transform.SetParent(_root, false);
             GroundLaneH8S l = go.AddComponent<GroundLaneH8S>();
@@ -106,6 +113,7 @@ namespace NeonSyndicate
         {
             if (_state != 0 || _locked) return;
             SetPath(origin, dir, length);
+            if (_sign != null) _sign.Aim(_origin, _origin + _dir * _length);
         }
 
         /// <summary>The aim is fixed: the lane stops turning and brightens a little.</summary>
@@ -129,6 +137,8 @@ namespace NeonSyndicate
         public void Release()
         {
             if (_state == 2) return;
+            if (_sign != null && _state == 0) _sign.Cancel();
+            _sign = null;
             _state = 2;
             if (this != null)
             {

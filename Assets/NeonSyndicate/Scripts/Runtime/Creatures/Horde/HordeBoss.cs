@@ -118,7 +118,7 @@ namespace NeonSyndicate
             {
                 _beast.HordeBegin(Poses(_row), _row.Hold);
                 // Its balance breaks a handful of times in a fight, not at every blow.
-                _beast.MaxPoise = body.Health.MaxHealth * 0.06f;
+                _beast.MaxPoise = body.Health.MaxHealth * HordeBossRules.PoiseShare;
                 _beast.Poise = _beast.MaxPoise;
             }
             _inner = body.Health.Filter;

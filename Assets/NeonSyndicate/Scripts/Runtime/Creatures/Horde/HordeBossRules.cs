@@ -83,11 +83,13 @@ namespace NeonSyndicate
         /// <summary>The share of its health at which a boss changes, once.</summary>
         public const float HalfAt = 0.5f;
         /// <summary>No single hit takes more than this share of its health.</summary>
-        public const float HitCap = 0.06f;
+        public const float HitCap = 0.04f;
         /// <summary>A mark set off on it: this share of its health on top, seconds it reels, and seconds until the next one counts.</summary>
-        public const float SetOffShare = 0.04f, SetOffReels = 1.4f, SetOffAgain = 4f;
+        public const float SetOffShare = 0.025f, SetOffReels = 1.4f, SetOffAgain = 4f;
         /// <summary>Each swarmer it eats alive gives this share of its health back.</summary>
-        public const float EatHeals = 0.015f;
+        public const float EatHeals = 0.01f;
+        /// <summary>Its balance as a share of its health: it breaks a few times in a fight, not at every blow.</summary>
+        public const float PoiseShare = 0.045f;
         /// <summary>The Hollow Maw after half: a swarmer that dies this near feeds it this share.</summary>
         public const float StarvedReach = 8f, StarvedHeals = 0.006f;
         /// <summary>The Mirror Matron's court: with this many of it alive she takes only this share.</summary>
@@ -103,10 +105,13 @@ namespace NeonSyndicate
         public const float Uptime = 0.6f;
 
         private static readonly string[] Bodies = { "ember_scavenger", "sun_griffin", "violet_wyvern", "crystal_basilisk", "hollow_shade" };
-        /// <summary>Light hits of a beginner's ember blade a player of each tier lands in a second on it, all his damage counted.</summary>
-        private static readonly float[] Blows = { 1.6f, 2.0f, 2.6f, 3.2f, 4.0f };
-        /// <summary>The factor on every hit it takes, so that the health of HordeRules lasts 60 to 120 seconds.</summary>
-        private static readonly float[] Takes = { 0.44f, 0.72f, 1.12f, 1.48f, 1.66f };
+        /// <summary>
+        /// Light hits of a beginner's ember blade a player of each tier lands in a second on it while he strikes, all his damage
+        /// counted (heavy hits, powers, marks). A practised one does twice this and is through in half the time.
+        /// </summary>
+        private static readonly float[] Blows = { 7f, 7f, 7.5f, 8f, 9f };
+        /// <summary>The factor on every hit it takes. Its length comes from its health (HordeRules.BossWorth), so the numbers over it stay as big as he is used to.</summary>
+        private static readonly float[] Takes = { 0.8f, 0.8f, 0.8f, 0.8f, 0.8f };
 
         private static readonly HordeBossRow[] Rows = Make();
 
@@ -282,8 +287,8 @@ namespace NeonSyndicate
         /// <summary>The family The Tear Itself has after so many turns: Void, Glass, Ember, Storm, and round again.</summary>
         public static WarFamily TearFamily(int turns) { return (WarFamily)(((int)WarFamily.Void + Mathf.Max(0, turns)) % 4); }
 
-        /// <summary>Its health: sixty swarmers of its tier, times the tier.</summary>
-        public static float Health(int tier, float swarmer) { return Mathf.Max(200f, swarmer * 60f * Mathf.Clamp(tier, 1, HordeRules.Tiers)); }
+        /// <summary>Its health: some hundred swarmers of its tier.</summary>
+        public static float Health(int tier, float swarmer) { return Mathf.Max(200f, swarmer * HordeRules.BossWorth(tier)); }
 
         /// <summary>The damage of one strike of the boss, before the difficulty and the cap of one hit.</summary>
         public static float Strike(int tier) { return HordeRules.Tier(tier).Bite * 3.2f; }
@@ -299,8 +304,8 @@ namespace NeonSyndicate
         {
             HordeTier t = HordeRules.Tier(tier);
             float blows = blowsASecond > 0f ? blowsASecond : Blows[At(tier)];
-            // In light hits: the health is 60 swarmers of Health hits each, times the tier.
-            float health = t.Health * 60f * Mathf.Clamp(tier, 1, HordeRules.Tiers);
+            // In light hits: the health is so many swarmers of Health hits each.
+            float health = t.Health * HordeRules.BossWorth(tier);
             return health / (blows * Uptime * Taken(tier));
         }
 
