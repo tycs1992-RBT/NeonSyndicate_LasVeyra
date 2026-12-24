@@ -47,7 +47,7 @@ namespace NeonSyndicate
         public const float StreakSeconds = 240f, NextMarkAfter = 90f;
         public const int MarkDays = 2, TopStreak = 5;
         /// <summary>A wave is won when this share of it fell or after this many seconds; then a pause that gives this share of health back.</summary>
-        public const float WaveDone = 0.9f, WaveLongest = 75f, Breath = 4f, BreathHeals = 0.15f;
+        public const float WaveDone = 0.9f, WaveLongest = 75f, Breath = 6f, BreathHeals = 0.15f;
         /// <summary>So long the last full enemies of a wave may stand alone before the next wave pours out, in seconds.</summary>
         public const float LullMost = 5f;
 
@@ -63,18 +63,18 @@ namespace NeonSyndicate
         public static float Pour(int tier) { return PourPerSecond + PourPerTier * Mathf.Clamp(tier - 1, 0, 4); }
 
         /// <summary>Share of a wave that breaks out of the ground around him instead of running out of the tear, and how near and far.</summary>
-        public const float GroundShare = 0.45f, GroundNear = 7f, GroundFar = 14f;
+        public const float GroundShare = 0.70f, GroundNear = 4f, GroundFar = 9f;
         /// <summary>Share of a wave that is of the family the breach's own family beats, and the chance that a swarmer drops a crystal.</summary>
-        public const float OtherShare = 0.3f, CrystalChance = 0.08f;
+        public const float OtherShare = 0.3f, CrystalChance = 0.15f;
         /// <summary>Beyond this distance from the middle of the map on either axis the wild lands count as the outer lands.</summary>
         public const float OuterFrom = 1250f;
 
         private static readonly HordeTier[] Table =
         {
-            new HordeTier { Name = "Trickle", Boss = "Gleaner", Waves = 3, FirstWave = 36, LastWave = 56, AtOnce = 44, Health = 0.5f, Bite = 4f, FullLeast = 1, FullMost = 1, BossFamily = WarFamily.Ember },
-            new HordeTier { Name = "Spill", Boss = "Static Brood", Waves = 4, FirstWave = 44, LastWave = 66, AtOnce = 50, Health = 0.6f, Bite = 6f, FullLeast = 1, FullMost = 2, BossFamily = WarFamily.Storm },
-            new HordeTier { Name = "Flood", Boss = "Hollow Maw", Waves = 5, FirstWave = 52, LastWave = 78, AtOnce = 56, Health = 0.9f, Bite = 8f, FullLeast = 2, FullMost = 2, Elite = true, BossFamily = WarFamily.Void },
-            new HordeTier { Name = "Torrent", Boss = "Mirror Matron", Waves = 5, FirstWave = 58, LastWave = 88, AtOnce = 60, Health = 1.2f, Bite = 11f, FullLeast = 2, FullMost = 3, Elite = true, BossFamily = WarFamily.Glass },
+            new HordeTier { Name = "Trickle", Boss = "Gleaner", Waves = 3, FirstWave = 42, LastWave = 62, AtOnce = 44, Health = 0.5f, Bite = 7f, FullLeast = 1, FullMost = 1, BossFamily = WarFamily.Ember },
+            new HordeTier { Name = "Spill", Boss = "Static Brood", Waves = 4, FirstWave = 48, LastWave = 72, AtOnce = 50, Health = 0.6f, Bite = 9f, FullLeast = 1, FullMost = 2, BossFamily = WarFamily.Storm },
+            new HordeTier { Name = "Flood", Boss = "Hollow Maw", Waves = 5, FirstWave = 54, LastWave = 80, AtOnce = 56, Health = 0.9f, Bite = 10f, FullLeast = 2, FullMost = 2, Elite = true, BossFamily = WarFamily.Void },
+            new HordeTier { Name = "Torrent", Boss = "Mirror Matron", Waves = 5, FirstWave = 58, LastWave = 88, AtOnce = 60, Health = 1.2f, Bite = 11.5f, FullLeast = 2, FullMost = 3, Elite = true, BossFamily = WarFamily.Glass },
             new HordeTier { Name = "Deluge", Boss = "The Tear Itself", Waves = 6, FirstWave = 64, LastWave = 100, AtOnce = 60, Health = 1.5f, Bite = 14f, FullLeast = 3, FullMost = 3, Elite = true, Captain = true, BossFamily = WarFamily.Void }
         };
 
@@ -223,7 +223,7 @@ namespace NeonSyndicate
         public static int ChestThings(int streak) { return streak >= 3 ? 2 : 1; }
 
         /// <summary>The chance that a boss leaves the named gauntlet of its family, and else an ordinary one.</summary>
-        public const float BossNamed = 0.06f, BossShell = 0.25f;
+        public const float BossNamed = 0.06f, BossShell = 0.5f;
 
         /// <summary>Three gear pieces in ten of a chest carry a trait that only breaches give; Count means none.</summary>
         public static AffixType ChestTrait(GRand r)

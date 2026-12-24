@@ -207,8 +207,8 @@ namespace NeonSyndicate
                 {
                     // Glass throws slivers of ice that tumble, not sparks.
                     Vector3 u = FDir();
-                    _fp[i].Kind = KShard; _fp[i].Su = FRnd(0.04f, 0.09f) * (0.7f + 0.3f * big); _fp[i].Sw = FRnd(0.008f, 0.016f); _fp[i].U = u * _fp[i].Su; _fp[i].W = Vector3.Cross(u, FDir()).normalized * _fp[i].Sw;
-                    _fp[i].Om = FDir() * FRnd(6f, 14f); _fp[i].Life = FRnd(0.6f, 0.9f);
+                    _fp[i].Kind = KShard; _fp[i].Su = FRnd(0.02f, 0.05f) * (0.7f + 0.3f * big); _fp[i].Sw = FRnd(0.008f, 0.016f); _fp[i].U = u * _fp[i].Su; _fp[i].W = Vector3.Cross(u, FDir()).normalized * _fp[i].Sw;
+                    _fp[i].Om = FDir() * FRnd(6f, 14f); _fp[i].Life = FRnd(0.3f, 0.5f);
                     _fp[i].C0 = Tone(hot, 1f); _fp[i].C1 = Tone(cool, 0.8f);
                 }
                 else

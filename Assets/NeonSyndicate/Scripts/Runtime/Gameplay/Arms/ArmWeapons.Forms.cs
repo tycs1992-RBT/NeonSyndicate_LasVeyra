@@ -25,6 +25,9 @@ namespace NeonSyndicate
             public float Gone, Range, Speed, Half, Damage, Poise, Age, Side, Weak, Until, Next;
             public CharacterBase In;
             public GameObject Body, Bolt;
+            /// <summary>The ribbon it draws now, and the kept ones of the four families.</summary>
+            public TrailRenderer Trail;
+            public readonly TrailRenderer[] Trails = new TrailRenderer[4];
             public readonly GameObject[] Bodies = new GameObject[BodyKinds];
             public readonly List<CharacterBase> Hit = new List<CharacterBase>(12);
         }
@@ -387,7 +390,12 @@ namespace NeonSyndicate
             f.Hit.Clear();
             f.Body = null;
             f.Bolt = null;
+            f.Trail = null;
             if (body < 0) return f;
+            int light = (int)GauntletRules.Family(kind) & 3;
+            if (f.Trails[light] == null) f.Trails[light] = BattleFx.Flight(transform, (WarFamily)light, body == BodyFan ? 0.20f : 0.16f);
+            f.Trail = f.Trails[light];
+            f.Trail.emitting = false;
             if (f.Bodies[body] == null)
             {
                 string part = body == BodyArrow ? LookArmRules.BowArrow : body == BodySpear ? LookArmRules.SpearLoose : LookArmRules.FanLoose;
@@ -405,6 +413,12 @@ namespace NeonSyndicate
         {
             f.On = false;
             f.In = null;
+            if (f.Trail != null && f.Trail.emitting)
+            {
+                f.Trail.AddPosition(f.At);
+                f.Trail.emitting = false;
+            }
+            f.Trail = null;
             if (f.Body != null) f.Body.SetActive(false);
             if (f.Bolt != null) BattleFx.Return(f.Bolt);
             f.Body = null;
@@ -426,6 +440,11 @@ namespace NeonSyndicate
                     case ArmKind.VoidScythe: FlyCrescent(p, f, dt); break;
                     default: FlyFan(p, f, dt); break;
                 }
+                if (!f.On || f.Trail == null) continue;
+                f.Trail.transform.position = f.At;
+                if (f.Trail.emitting) continue;
+                f.Trail.Clear();
+                f.Trail.emitting = true;
             }
         }
 

@@ -162,7 +162,7 @@ namespace NeonSyndicate
                 },
                 new HordeBossRow
                 {
-                    Name = "Static Brood", Species = Bodies[1], Family = WarFamily.Storm, Scale = 1.9f, Hold = 6f,
+                    Name = "Static Brood", Species = Bodies[1], Family = WarFamily.Storm, Scale = 2.5f, Hold = 6f,
                     HalfName = "Overcharged", HalfLine = "Its antlers arc without rest. The ring of hounds closes twice.",
                     Moves = new[]
                     {

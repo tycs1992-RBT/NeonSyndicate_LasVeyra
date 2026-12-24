@@ -76,7 +76,7 @@ namespace NeonSyndicate
         private Color LineTone(int colour, float alpha)
         {
             Color c = Tone(colour, alpha);
-            return colour == 1 || _done ? c : new Color(c.r * 0.24f, c.g * 0.78f, c.b * 0.74f, c.a);
+            return colour == 1 || _done ? c : new Color(c.r * 0.10f, c.g * 0.42f, c.b * 0.40f, c.a);
         }
 
         private Color Tone(int colour, float alpha)

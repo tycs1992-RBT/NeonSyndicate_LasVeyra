@@ -22,14 +22,20 @@ namespace NeonSyndicate
             {
                 model.localPosition = GripPositionLeft(hold, s);
                 model.localRotation = GripRotationLeft(hold);
-                model.localScale = new Vector3(-1f, 1f, 1f);
+                model.localScale = new Vector3(-1f, 1f, 1f) * InHand(hold);
             }
             else
             {
                 model.localPosition = GripPosition(hold, s);
                 model.localRotation = GripRotation(hold);
-                model.localScale = Vector3.one;
+                model.localScale = Vector3.one * InHand(hold);
             }
+        }
+
+        /// <summary>How much larger a gun is drawn in the hand than it was built: beside the gauntlets a true size looked like a toy.</summary>
+        public static float InHand(HoldType hold)
+        {
+            return hold == HoldType.Pistol ? 1.22f : hold == HoldType.Rifle || hold == HoldType.Heavy ? 1.16f : 1f;
         }
 
         /// <summary>The model's foregrip point, or null when the model has none (one-handed weapons).</summary>

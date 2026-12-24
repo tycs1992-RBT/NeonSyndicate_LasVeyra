@@ -93,7 +93,7 @@ namespace NeonSyndicate
             _payLine = "+" + own + " " + RingRules.FamilyNames[(int)r.Family] + (others > 0 ? ", +" + others + " of the others" : "");
         }
 
-        /// <summary>The boss leaves its crystals, one time in four a loot gauntlet, and rarely the named one of its family.</summary>
+        /// <summary>The boss leaves its crystals, every second time a loot gauntlet, and rarely the named one of its family.</summary>
         private void PayBoss(Run r)
         {
             HordeTier t = HordeRules.Tier(r.Tier);

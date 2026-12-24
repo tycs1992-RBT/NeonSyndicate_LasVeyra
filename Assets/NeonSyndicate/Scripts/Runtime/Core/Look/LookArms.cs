@@ -12,7 +12,7 @@ namespace NeonSyndicate
     public sealed class LookArms : MonoBehaviour
     {
         /// <summary>How far the crystal is out while he walks about, and while a gun or a steering wheel is in his hands.</summary>
-        public const float Rest = 0.55f, Roots = 0.18f;
+        public const float Rest = 0.55f, Roots = 0.06f;
 
         private static LookArms _live;
         private static readonly int EyeId = Shader.PropertyToID("_LookEye");
@@ -243,7 +243,7 @@ namespace NeonSyndicate
             s.Lamp = lamp.AddComponent<Light>();
             s.Lamp.type = LightType.Point;
             // Short: the gauntlet lights the ground and what it hits, it does not paint his whole coat.
-            s.Lamp.range = 1.4f;
+            s.Lamp.range = 0.8f;
             s.Lamp.shadows = LightShadows.None;
             s.Lamp.enabled = false;
             // The two points of the ribbon ride on the forearm bone itself, so they are never a frame behind it.

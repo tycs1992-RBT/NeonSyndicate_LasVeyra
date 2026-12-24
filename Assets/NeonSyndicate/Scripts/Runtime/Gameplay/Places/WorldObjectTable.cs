@@ -33,6 +33,8 @@ namespace NeonSyndicate
         public const float BeaconSees = 150f;
         /// <summary>The sign over a shut thing shows from here on, until he opened this many of the kind. The button shows until he opened two of the family.</summary>
         public const float SignFrom = 7f;
+        /// <summary>From here on the small crystal over a thing he does not know yet is seen, when nothing stands before it.</summary>
+        public const float SeenFrom = 28f;
         public const int KnowsKind = 3, KnowsFamily = 2;
         /// <summary>Far things that are pulled (anchor ring, slab): how far away and how close to the middle of the view.</summary>
         public const float RingReach = 30f, SlabReach = 46f, PullCone = 0.985f;

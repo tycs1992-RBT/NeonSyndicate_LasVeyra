@@ -193,6 +193,9 @@ namespace NeonSyndicate
             // Never above twice a white wall: more only burns out to white.
             power = Mathf.Min(power, MarkFusionRules.LineLight);
             Color deep = PowerFlareRules.Deepen(c);
+            // Blue and teal have two strong channels: at that strength they are white to the eye. They get less.
+            float seen = (0.2126f * deep.r + 0.7152f * deep.g + 0.0722f * deep.b) * power;
+            if (deep.r < deep.g && seen > 0.45f) power *= 0.45f / seen;
             m = PowerFx.Laid(BattleFx.LightMat("Fusion light " + key, new Color(deep.r * power, deep.g * power, deep.b * power, 1f), null));
             Lines[key] = m;
             return m;

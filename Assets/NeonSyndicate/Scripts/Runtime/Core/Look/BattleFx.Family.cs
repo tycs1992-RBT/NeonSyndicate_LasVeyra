@@ -348,13 +348,13 @@ namespace NeonSyndicate
                             {
                                 float k0 = Mathf.Pow(1f - f0, 1.3f) * end * strong, k1 = Mathf.Pow(1f - f1, 1.3f) * end * strong;
                                 Vector3 l0 = Vector3.up * (f0 * f0 * 0.10f), l1 = Vector3.up * (f1 * f1 * 0.10f);
-                                Vector3 i0 = Vector3.Lerp(m0, t0, 0.55f + 0.45f * BattleFxFamilyRules.Tear(f0, id + 1)) + l0, i1 = Vector3.Lerp(m1, t1, 0.55f + 0.45f * BattleFxFamilyRules.Tear(f1, id)) + l1;
+                                Vector3 i0 = Vector3.Lerp(m0, t0, 0.72f + 0.28f * BattleFxFamilyRules.Tear(f0, id + 1)) + l0, i1 = Vector3.Lerp(m1, t1, 0.72f + 0.28f * BattleFxFamilyRules.Tear(f1, id)) + l1;
                                 // Kept under the point where red and orange would burn out to yellow or white.
                                 Color deep = BattleFxFamilyRules.Deep(w.F), body = new Color(0.62f, 0.085f, 0.01f), hot = new Color(0.92f, 0.34f, 0.06f);
                                 Vector3 e0 = Vector3.Lerp(t0, m0, 0.07f) + l0, e1 = Vector3.Lerp(t1, m1, 0.07f) + l1;
                                 if (Vector3.Dot(i0 - e0, m0 - t0) < 0f) i0 = e0;
                                 if (Vector3.Dot(i1 - e1, m1 - t1) < 0f) i1 = e1;
-                                FQuad(false, i0, e0, e1, i1, Tone(deep, 0f), Tone(body, 0.72f * k0), Tone(body, 0.72f * k1), Tone(deep, 0f));
+                                FQuad(false, i0, e0, e1, i1, Tone(deep, 0f), Tone(body, 0.5f * k0), Tone(body, 0.5f * k1), Tone(deep, 0f));
                                 // The cutting edge itself: a thin hot band on the tip.
                                 FQuad(false, e0, t0 + l0, t1 + l1, e1, Tone(hot, 0.85f * k0), Tone(hot, 0.95f * k0), Tone(hot, 0.95f * k1), Tone(hot, 0.85f * k1));
                                 break;
@@ -375,8 +375,8 @@ namespace NeonSyndicate
                                 Vector3 l0 = Vector3.up * (f0 * 0.04f), l1 = Vector3.up * (f1 * 0.04f), i0 = Vector3.Lerp(m0, t0, 0.5f) + l0, i1 = Vector3.Lerp(m1, t1, 0.5f) + l1;
                                 Color black = new Color(0.015f, 0.008f, 0.03f), violet = BattleFxFamilyRules.Core(w.F);
                                 FQuad(true, i0, t0 + l0, t1 + l1, i1, Tone(black, 0f), Tone(black, k0), Tone(black, k1), Tone(black, 0f));
-                                Vector3 o0 = t0 + (t0 - m0).normalized * 0.075f + l0, o1 = t1 + (t1 - m1).normalized * 0.075f + l1;
-                                FQuad(false, t0 + l0, o0, o1, t1 + l1, Tone(violet, k0 * rim), Tone(violet, 0.6f * k0 * rim), Tone(violet, 0.6f * k1 * rim), Tone(violet, k1 * rim));
+                                Vector3 o0 = t0 + (t0 - m0).normalized * 0.11f + l0, o1 = t1 + (t1 - m1).normalized * 0.11f + l1;
+                                FQuad(false, t0 + l0, o0, o1, t1 + l1, Tone(violet, k0 * rim), Tone(violet, k0 * rim), Tone(violet, k1 * rim), Tone(violet, k1 * rim));
                                 break;
                             }
                         }

@@ -170,7 +170,7 @@ namespace NeonSyndicate
                 end.To = loserChest;
             }
             if (!iWon) _lostAt = Time.unscaledTime;
-            Shards(loser, loserChest, toLoser + Vector3.up * 0.3f, 6f, 0.7f, 0.1f, 0.8f, iWon ? 10 : 5);
+            Shards(loser, loserChest, toLoser + Vector3.up * 0.3f, 6f, 0.7f, 0.1f, 0.8f, 10);
             Shards(winner, loserChest, toLoser, 4f, 1f, 0.08f, 0.6f, 4);
             Motes(winner, loserChest, toLoser, 6f, 1f, 0.06f, 0.5f, Calm ? 4 : 10);
         }

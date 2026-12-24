@@ -215,7 +215,9 @@ Shader "NeonSyndicate/Look Tell"
                 float m = smoothstep(0.0, px, min(inS, inQ));
                 // Deeper into shadow towards the middle: the slab tips that way.
                 float deep = saturate((q - q0) / (q1 - q0));
-                Lay(o, float3(0.012, 0.006, 0.022), m * lerp(0.78, 0.96, deep));
+                // A sign as wide as a room is told by its rim: its inner rows are thin, so that whoever stands on it is seen.
+                float thin = row > 0.5 ? lerp(1.0, 0.45, saturate((_SignA.y - 4.0) / 6.0)) : 1.0;
+                Lay(o, float3(0.012, 0.006, 0.022), m * lerp(0.78, 0.96, deep) * thin);
                 if (row > 0.5)
                 {
                     float rim = (1.0 - smoothstep(0.014, 0.014 + px, q - q0)) + 0.5 * (1.0 - smoothstep(0.008, 0.008 + px, inS));
@@ -346,7 +348,7 @@ Shader "NeonSyndicate/Look Tell"
                 float inside = smoothstep(-px, 0.0, q);
 
                 // The bed: the ground goes dark, more so along the edge (the dark side of the line).
-                float bedA = fam < 0.5 ? 0.42 : fam < 1.5 ? 0.62 : 0.40;
+                float bedA = (fam < 0.5 ? 0.42 : fam < 1.5 ? 0.62 : 0.40) * lerp(1.0, 0.55, saturate((_SignA.y - 4.0) / 6.0));
                 float3 bed = fam < 0.5 ? float3(0.03, 0.008, 0.0) : fam < 1.5 ? float3(0.004, 0.02, 0.03) : fam < 2.5 ? float3(0.012, 0.004, 0.03) : float3(0.01, 0.03, 0.06);
                 // The line is 7 cm wide and never thinner than two pixels, so it holds at a flat angle and far away.
                 float we = clamp(max(0.07, 2.0 * fq), 0.07, 0.6) * (1.0 + 1.5 * snap);

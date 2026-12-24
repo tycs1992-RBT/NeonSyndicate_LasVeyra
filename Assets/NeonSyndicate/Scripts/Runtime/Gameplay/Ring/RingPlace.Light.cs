@@ -42,7 +42,7 @@ namespace NeonSyndicate
                 switch (mood)
                 {
                     case RingMood.Ready: power = 1.0f; heart = 1.3f; break;
-                    case RingMood.Bout: power = i == f ? 2.3f : 0.22f; heart = i == f ? 1.9f : 0.7f; break;
+                    case RingMood.Bout: power = i == f ? 1.2f : 0.12f; heart = i == f ? 1.9f : 0.7f; break;
                     case RingMood.Won: power = 1.35f; heart = 1.6f; break;
                     case RingMood.Lost: c = LostLight; power = 0.35f; heart = 0.45f; break;
                     default: power = 0.55f; heart = 1f; break;
@@ -51,7 +51,7 @@ namespace NeonSyndicate
                 _gateTo[gate] = heart;
             }
             _inlayTo[4] = mood == RingMood.Lost ? LostLight.linear * 0.3f
-                : mood == RingMood.Bout ? Color.Lerp(SealLight, BattleFx.Tint(family), 0.6f).linear * 0.9f
+                : mood == RingMood.Bout ? Color.Lerp(SealLight, BattleFx.Tint(family), 0.6f).linear * 0.45f
                 : mood == RingMood.Won ? WonLight.linear * 2.4f
                 : SealLight.linear * (mood == RingMood.Ready ? 1.2f : 0.55f);
             _markTo = mood == RingMood.Won ? 2.2f : mood == RingMood.Lost ? 0.4f : mood == RingMood.Quiet ? 1f : 1.3f;

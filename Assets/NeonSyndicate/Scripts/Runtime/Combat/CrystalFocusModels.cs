@@ -466,6 +466,7 @@ namespace NeonSyndicate
             LookSkyLife.ResetStatics();
             LookMachines.ResetStatics();
             LookWayside.ResetStatics();
+            LookOutland.ResetStatics();
             LookMarker.ResetStatics();
             LookWildDetail.ResetStatics();
         }

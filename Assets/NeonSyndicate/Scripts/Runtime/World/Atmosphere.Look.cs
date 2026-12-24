@@ -52,7 +52,8 @@ namespace NeonSyndicate
             // ---- haze: a pale, slightly green grey by day, amber when the sun is low
             Color air = RenderSettings.fogColor;
             float mix = 0.72f * day * open * (1f - 0.75f * sand) * (1f - 0.6f * frost);
-            air = Color.Lerp(air, LookDayHaze * Mathf.Lerp(1f, 0.86f, Mathf.Clamp01(cloud + rain * 0.5f)), mix);
+            // Rain air is darker than the sky: far towers stand in it as shapes and are not washed out to white.
+            air = Color.Lerp(air, LookDayHaze * (Mathf.Lerp(1f, 0.86f, Mathf.Clamp01(cloud + rain * 0.5f)) * Mathf.Lerp(1f, 0.80f, Mathf.Clamp01(rain))), mix);
             air = Color.Lerp(air, LookDuskHaze * Mathf.Lerp(0.55f, 1f, day), low * 0.55f);
             // The city's glow keeps night haze visible without a purple wash.
             float dark = (1f - day) * open;

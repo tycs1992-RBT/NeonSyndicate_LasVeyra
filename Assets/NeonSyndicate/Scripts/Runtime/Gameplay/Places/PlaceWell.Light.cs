@@ -135,7 +135,8 @@ namespace NeonSyndicate
 
         private Color Tone(int colour, float alpha)
         {
-            Color c = colour == 1 ? Color.Lerp(VeilLight, Day, 0.35f) : _done ? Calm : VeilLight;
+            // A solved Well is a calmer violet. The pale rose of its stone burned out to white rings on the floor as light.
+            Color c = colour == 1 ? Color.Lerp(VeilLight, Day, 0.35f) : _done ? CalmLight : VeilLight;
             c.a = Mathf.Clamp01(alpha);
             return c;
         }
@@ -162,7 +163,7 @@ namespace NeonSyndicate
                     bool blade = Mathf.Abs(up.y) > 0.9f * up.magnitude && up.magnitude > 1.6f * right.magnitude;
                     // Daylight that falls into a dark hall is a breath of dust, not a solid white column.
                     int tone = Mathf.RoundToInt(g[k + 10]);
-                    float share = tone == 1 ? (blade ? 0.10f : 0.26f) : blade ? 0.5f : 0.62f;
+                    float share = tone == 1 ? (blade ? 0.10f : 0.26f) : blade ? 0.36f : 0.34f;
                     Quad(v, uv, col, tri, c, right, up, Tone(tone, g[k + 9] * share), blade);
                 }
                 into[m].Clear();

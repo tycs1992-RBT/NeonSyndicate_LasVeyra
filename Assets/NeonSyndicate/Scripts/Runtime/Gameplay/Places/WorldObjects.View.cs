@@ -288,19 +288,21 @@ namespace NeonSyndicate
             if (t.Kind == ObjKind.Node) needs = WorldObjectTable.Better(t.Spot.Family);
             else if (!WorldObjectTable.Needs(t.Spot, out needs)) return;
             float far = Vector3.Distance(t.Middle, me + Vector3.up);
-            if (far < WorldObjectTable.SignFrom + 1.5f) DrawSign(t, needs, 0.85f * Mathf.Clamp01((WorldObjectTable.SignFrom + 1.5f - far) / 1.5f), false);
+            if (far < WorldObjectTable.SignFrom + 1.5f) DrawSign(t, needs, Mathf.Lerp(0.6f, 0.85f, Mathf.Clamp01((WorldObjectTable.SignFrom + 1.5f - far) / 1.5f)), false);
+            else if (far < WorldObjectTable.SeenFrom && !Physics.Linecast(Game.Cam.transform.position, SignAt(t), Layers.WorldMask, QueryTriggerInteraction.Ignore))
+                DrawSign(t, needs, 0.8f * Mathf.Clamp01((WorldObjectTable.SeenFrom - far) / 6f), false, false);
         }
 
         /// <summary>
         /// The crystal a thing wants, over it. On a wheel lock the crystal it shows stands beside it with the arrow of the
         /// wheel. The button joins until he opened two things of that family.
         /// </summary>
-        private void DrawSign(WorldThing t, WarFamily needs, float alpha, bool big)
+        private void DrawSign(WorldThing t, WarFamily needs, float alpha, bool big, bool near = true)
         {
-            Vector3 at = t.Spot.At + t.Moved + Vector3.up * (t.Kind == ObjKind.PullSlab ? 1.6f : Mathf.Min(3.4f, WorldObjectLook.Size(t.Kind).y + 0.35f));
+            Vector3 at = SignAt(t);
             Vector3 sp = Game.Cam.Cam.WorldToScreenPoint(at);
             if (sp.z <= 0.1f) return;
-            float k = UIKit.Scale, x = sp.x / k, y = (Screen.height - sp.y) / k, size = big ? 44f : 32f;
+            float k = UIKit.Scale, x = sp.x / k, y = (Screen.height - sp.y) / k, size = big ? 44f : near ? 32f : 30f;
             bool wheel = t.Kind == ObjKind.WheelLock || t.Kind == ObjKind.Node;
             float left = wheel ? x - size * 0.75f : x;
             Rect r = PageIcons.Around(new Vector2(left, y), size);
@@ -313,8 +315,14 @@ namespace NeonSyndicate
                 for (int i = 0; i < 5; i++) UIKit.Rect(new Rect(x - 6f + i * 2.4f, y - (5 - i) * 1.5f, 2.6f, (5 - i) * 3f), new Color(light.r, light.g, light.b, 0.9f * alpha));
                 PageIcons.Crystal(PageIcons.Around(new Vector2(x + size * 0.75f, y), size * 0.72f), t.Spot.Family, 0.75f * alpha);
             }
-            if (WorldObjectTable.Taught(PlaceSystem.Book.PlaceTaught, needs) >= WorldObjectTable.KnowsFamily) return;
+            if (!near || WorldObjectTable.Taught(PlaceSystem.Book.PlaceTaught, needs) >= WorldObjectTable.KnowsFamily) return;
             UIKit.Text(new Rect(x - 130f, y + size * 0.62f, 260f, 22f), ButtonFor(needs), big ? 17 : 15, new Color(0.94f, 0.96f, 1f, alpha), TextAnchor.MiddleCenter, FontStyle.Bold);
+        }
+
+        /// <summary>Where the sign of a thing stands: a hand over it.</summary>
+        private static Vector3 SignAt(WorldThing t)
+        {
+            return t.Spot.At + t.Moved + Vector3.up * (t.Kind == ObjKind.PullSlab ? 1.6f : Mathf.Min(3.4f, WorldObjectLook.Size(t.Kind).y + 0.35f));
         }
 
         /// <summary>The button that gives him this crystal now, in a few words. Worked out twice a second.</summary>

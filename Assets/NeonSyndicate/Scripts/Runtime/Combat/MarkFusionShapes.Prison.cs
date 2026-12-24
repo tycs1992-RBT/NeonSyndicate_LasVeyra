@@ -27,7 +27,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Chips; i++) _chips[i] = Splinter(i % 3 == 0 ? "void" : "glass");
             _haloDark = Halo(new Color(0.46f, 0.20f, 1f, 0.45f));
             _haloIce = Halo(new Color(0.55f, 0.85f, 1f, 0.40f));
-            _flash = Halo(new Color(0.80f, 0.92f, 1f, 1f));
+            _flash = Halo(new Color(0.55f, 0.80f, 1f, 0.6f));
             _pool = Pool(new Color(0.45f, 0.80f, 1f, 0.5f));
             _poolDark = Pool(new Color(0.44f, 0.18f, 1f, 0.45f));
             _ring = Piece("Ring", MarkFusionLook.Ring, MarkFusionLook.Lit(Ice, 2.8f));
@@ -199,8 +199,10 @@ namespace NeonSyndicate
                 // Glass speaks ice: an aqua body and bright cut edges, and at most a quarter of the old white light. The
                 // rings are the cut edge, the halo and the pool the aqua body, the lamps cold and weak.
                 Color edge = BattleFxFamilyRules.IceEdge, body = BattleFxFamilyRules.IceBody;
-                _first = Piece("Ring", MarkFusionLook.Hoop, MarkFusionLook.Lit(edge, 1.5f));
-                _second = Piece("Echo ring", MarkFusionLook.Ring, MarkFusionLook.Lit(edge, 1.5f));
+                // Pale ice as a line is a white hoop on the ground: the rings take the deep blue under it.
+                Color ring = new Color(0.05f, 0.35f, 0.80f);
+                _first = Piece("Ring", MarkFusionLook.Hoop, MarkFusionLook.Lit(ring, 1.3f));
+                _second = Piece("Echo ring", MarkFusionLook.Ring, MarkFusionLook.Lit(ring, 1.3f));
                 _halo = Halo(new Color(body.r, body.g, body.b, 0.22f));
                 _pool = Pool(new Color(body.r, body.g, body.b, 0.16f));
                 LampA = Lamp(body, 9f);

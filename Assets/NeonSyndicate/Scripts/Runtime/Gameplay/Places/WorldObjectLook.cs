@@ -146,6 +146,14 @@ namespace NeonSyndicate
             // Glass is pale by nature: lit it wears a deep blue, and less light, or it burns white when the eye opens at night.
             if (lit && f == WarFamily.Glass) return LookMats.GearGlow(new Color(0.20f, 0.50f, 0.92f), LitPower * 0.32f) ?? Mats.Emissive(BattleFx.Tint(f), 2f);
             if (lit) return LookMats.GearGlow(BattleFx.Tint(f), LitPower) ?? Mats.Emissive(BattleFx.Tint(f), 2f);
+            // Shut: its crystal glows from inside, so one sees across a square that this stone is not like the others.
+            Material grown = LookMats.FightCrystal(FamilyNames[family & 3]);
+            if (grown != null)
+            {
+                grown = new Material(grown) { name = "Object crystal " + FamilyNames[family & 3] };
+                if (grown.HasProperty("_Heart")) grown.SetFloat("_Heart", grown.GetFloat("_Heart") * 1.8f);
+                return grown;
+            }
             return LookKit.Surface("obj", "crystal", FamilyNames[family & 3]) ?? Mats.Emissive(BattleFx.Tint(f) * 0.5f, 0.5f);
         }
 

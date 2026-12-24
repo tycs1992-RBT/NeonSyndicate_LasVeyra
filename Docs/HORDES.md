@@ -27,14 +27,14 @@ streak.
 
 | Tier | Waves | Swarmers in a wave | At once | Health of a swarmer | Bite | Full enemies from wave 2 on | Boss |
 |---|---|---|---|---|---|---|---|
-| 1 Trickle | 3 | 36 to 56 | 44 | 0.5 hits | 4 | 1 striker | Gleaner (Ember) |
-| 2 Spill | 4 | 44 to 66 | 50 | 0.6 hits | 6 | 1 to 2, strikers and casters | Static Brood (Storm) |
-| 3 Flood | 5 | 52 to 78 | 56 | 0.9 hits | 8 | 2, one of them an elite | Hollow Maw (Void) |
-| 4 Torrent | 5 | 58 to 88 | 60 | 1.2 hits | 11 | 2 to 3, one of them an elite | Mirror Matron (Glass) |
+| 1 Trickle | 3 | 42 to 62 | 44 | 0.5 hits | 7 | 1 striker | Gleaner (Ember) |
+| 2 Spill | 4 | 48 to 72 | 50 | 0.6 hits | 9 | 1 to 2, strikers and casters | Static Brood (Storm) |
+| 3 Flood | 5 | 54 to 80 | 56 | 0.9 hits | 10 | 2, one of them an elite | Hollow Maw (Void) |
+| 4 Torrent | 5 | 58 to 88 | 60 | 1.2 hits | 11.5 | 2 to 3, one of them an elite | Mirror Matron (Glass) |
 | 5 Deluge | 6 | 64 to 100 | 60 | 1.5 hits | 14 | 3, one an elite, in the last two waves a captain | The Tear Itself (all four) |
 
-- A hit is one light hit of a beginner's ember blade, times the health that enemies gain with his gear. A boss has the health of 60
-  swarmers for each tier.
+- A hit is one light hit of a beginner's ember blade, times the health that enemies gain with his gear. A boss has the health of 420,
+  400, 355, 335 and 320 swarmers of its tier (tier 1 to 5), so each boss fight lasts about as long.
 - 70 percent of a wave are of the breach's own family, 30 percent of the family it beats, so the wheel of four matters.
 - The tier comes from the part of the map (1 in the Core and Glass Heights, 2 in the other districts, 3 in the lands, 4 in Rimewood),
   one more beyond 1250 m, one more from city tier 4 on. When he could win none of the marks that stand, the new one is made easier.

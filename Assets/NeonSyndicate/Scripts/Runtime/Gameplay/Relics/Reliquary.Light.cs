@@ -96,7 +96,7 @@ namespace NeonSyndicate
             for (int i = 0; i < ReliquaryLayout.Count; i++)
             {
                 if ((_owned >> i & 1) == 0) continue;
-                Color light = ArtifactLook.Light(ArtifactLook.Family(i)) * 1.5f;
+                Color light = ArtifactLook.Light(ArtifactLook.Family(i)) * 2f;
                 float a = ReliquaryLayout.PlinthAngle(i);
                 Vector3 foot = ReliquaryLayout.PlinthAt(i), outward = ReliquaryLayout.Polar(1f, a, 0f), along = new Vector3(-outward.z, 0f, outward.x);
                 Fan(p, c, t, foot + Vector3.up * (ReliquaryLayout.PlinthTop + 0.006f), outward * 0.40f, along * 0.40f, light, 0.55f);

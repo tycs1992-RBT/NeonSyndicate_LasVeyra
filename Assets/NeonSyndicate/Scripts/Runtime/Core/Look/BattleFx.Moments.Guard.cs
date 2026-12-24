@@ -257,8 +257,8 @@ namespace NeonSyndicate
                     for (int i = 0; i < cols; i++)
                     {
                         float u0 = (-1f + 2f * i / cols) * 0.8f, u1 = (-1f + 2f * (i + 1) / cols) * 0.8f;
-                        s.Line(At(right, push, u0, Reach(u0, true) * 0.82f), At(right, push, u1, Reach(u1, true) * 0.82f), 0.004f, 0.004f, seam, seam);
-                        s.Line(At(right, push, u0, -Reach(u0, false) * 0.82f), At(right, push, u1, -Reach(u1, false) * 0.82f), 0.004f, 0.004f, seam, seam);
+                        s.Line(At(right, push, u0, Reach(u0, true) * 0.82f), At(right, push, u1, Reach(u1, true) * 0.82f), 0.012f, 0.012f, seam, seam);
+                        s.Line(At(right, push, u0, -Reach(u0, false) * 0.82f), At(right, push, u1, -Reach(u1, false) * 0.82f), 0.012f, 0.012f, seam, seam);
                     }
                 }
                 else

@@ -54,11 +54,13 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ in the world
 
         private static Mesh _roomFaces;
+        private static Material _stone;
         private static readonly Mesh[] _towers = new Mesh[2];
 
         public static void ResetStatics()
         {
             _roomFaces = null;
+            _stone = null;
             _towers[0] = _towers[1] = null;
         }
 
@@ -93,7 +95,7 @@ namespace NeonSyndicate
                 _roomFaces = OwnedMeshes.Track(root.gameObject, b.ToMesh("Stone room"));
             }
             // The plain faces are the inside of the room; the rocks cover the rest. Nobody sees them from far away.
-            GameObject inside = Shapes.MeshObject("Inside", _roomFaces, new[] { Mats.Solid(new Color(0.17f, 0.16f, 0.18f), 0.08f) }, go.transform, false);
+            GameObject inside = Shapes.MeshObject("Inside", _roomFaces, new[] { Stone() }, go.transform, false);
             LODGroup far = inside.AddComponent<LODGroup>();
             far.SetLODs(new[] { new LOD(0.05f, new Renderer[] { inside.GetComponent<MeshRenderer>() }) });
             far.RecalculateBounds();
@@ -101,6 +103,15 @@ namespace NeonSyndicate
             Boulder(r, r.Seed + 1, new Vector3(3.5f, -0.4f, -2.9f), new Vector3(2.4f, 5.2f, 7f), root);
             Boulder(r, r.Seed + 2, new Vector3(0f, -0.4f, -6.5f), new Vector3(8.4f, 5.8f, 2.6f), root);
             Boulder(r, r.Seed + 3, new Vector3(0f, 4.3f, -3f), new Vector3(8f, 2f, 7.4f), root);
+        }
+
+        /// <summary>The hewn stone of a room. As one flat dark colour its frame stood in the rock like a black board.</summary>
+        private static Material Stone()
+        {
+            if (_stone != null) return _stone;
+            _stone = LookMats.Make("Object room stone", new LookRow { Map = "StoneWall", Tile = 2.6f, Desat = 0.6f, Tint = new Color(0.52f, 0.46f, 0.42f), Grime = 0.8f, Moss = 0.4f });
+            if (_stone == null) _stone = Mats.Solid(new Color(0.24f, 0.22f, 0.22f), 0.08f);
+            return _stone;
         }
 
         /// <summary>One rock of the kit, fitted to a box that stands on a point of the piece's frame.</summary>

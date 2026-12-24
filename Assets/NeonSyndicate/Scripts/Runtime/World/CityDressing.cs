@@ -708,10 +708,12 @@ namespace NeonSyndicate
             }
             foreach (Lot lot in L.DesertLots)
                 foreach (Building bld in lot.Buildings)
-                    if (!string.IsNullOrEmpty(bld.Sign)) SignOnBuilding(bld, lot, signRoot, true);
+                    if (!string.IsNullOrEmpty(bld.Sign) && !(lot.Poi == PoiType.Motel && LookOutland.Ready)) SignOnBuilding(bld, lot, signRoot, true); // the wayhouse hangs a carved board on its tower instead
 
             // Fable F4 wayside: the calling stones, banker's niches, apothecary cabinets and market barrows get a body.
             LookWayside.Places(L, signRoot);
+            // Fable F4 outland: roofs, tower and gallery of the wayhouse, the manor ruin, crowns on the low boxes.
+            LookOutland.Places(L, signRoot);
 
             // POI signs.
             foreach (Poi p in L.Pois)

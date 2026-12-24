@@ -82,6 +82,8 @@ namespace NeonSyndicate
         private void TagDone(CompanionRecord r, CharacterBase target)
         {
             FillLink(PetHeartRules.AssistFill * 0.5f);
+            // One line of its light from the pet to whom it goes for (Skein's chain is that line already).
+            if (_body != null && target != null && r.Archetype != BondIds.StormSkimmer) BattleFx.Cable(HeartOf(r), _body.ChestPosition, target.ChestPosition, 0.3f);
             if (Game.Hud != null) Game.Hud.CombatText(PetBattleRules.TagName(r.Archetype), PetHeartRules.Ink(HeartOf(r)));
             MoveBook.Used("pet.assist");
             BattleHooks.RaisePetTagged(target);

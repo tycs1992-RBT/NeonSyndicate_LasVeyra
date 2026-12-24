@@ -474,7 +474,7 @@ namespace NeonSyndicate
                     Vector3 flat = new Vector3(at.x, 0f, at.z);
                     if (_grown != null)
                     {
-                        float tall = 0.74f * _scale * (0.78f + 0.11f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
+                        float tall = 0.44f * _scale * (0.78f + 0.11f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
                         Quaternion lean = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-7f, 0f, (i & 1) == 0 ? 9f : -9f) * Quaternion.Euler(0f, i * 73f, 0f);
                         _plate[i].localRotation = lean;
                         _plate[i].localPosition = at - flat.normalized * (0.14f * push) - lean * Vector3.up * (tall * 0.5f);
@@ -483,7 +483,7 @@ namespace NeonSyndicate
                     }
                     _plate[i].localPosition = at - flat.normalized * (0.14f * push);
                     _plate[i].localRotation = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-8f, 0f, (i & 1) == 0 ? 5f : -5f);
-                    _plate[i].localScale = Vector3.one * (0.42f * _scale * grown * (1f + 0.12f * push));
+                    _plate[i].localScale = Vector3.one * (0.27f * _scale * grown * (1f + 0.12f * push));
                 }
             }
         }

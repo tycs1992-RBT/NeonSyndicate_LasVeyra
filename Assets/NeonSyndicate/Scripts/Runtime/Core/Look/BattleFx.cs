@@ -26,6 +26,7 @@ namespace NeonSyndicate
         /// <summary>Forgets every pool, mesh and material (they went with the scene). Call it from a reset hub.</summary>
         public static void ResetStatics()
         {
+            ResetFlight();
             _runner = null;
             _root = null;
             _line = null;
