@@ -39,12 +39,12 @@ namespace NeonSyndicate
         private static void DrawPower(Rect r, int power, bool known, bool narrow)
         {
             WarFamily f = CrystalPowerRules.FamilyOf(power);
-            UIKit.Rect(r, new Color(0f, 0f, 0f, 0.3f));
             Color c = MarkFusionRules.FamilyColor(f);
-            c.a = known ? 1f : 0.35f;
-            UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), c);
+            PagePanel.Row(r, false, false, false, c, known ? 0.6f : 0f, false);
             Rect first = CrystalPageLayout.Facet(r, 1);
-            UIKit.Text(new Rect(r.x + 12f, r.y, first.x - r.x - 14f, r.height), Abilities.Spells[power].Name, narrow ? 13 : 15, Ink(f, known ? 1f : 0.55f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            float sign = Mathf.Min(narrow ? 20f : 28f, r.height - 2f);
+            PageIcons.Power(new Rect(r.x + 4f, r.y + (r.height - sign) * 0.5f, sign, sign), power, known ? 1f : 0.4f);
+            UIKit.Text(new Rect(r.x + sign + 7f, r.y, first.x - r.x - sign - 8f, r.height), Abilities.Spells[power].Name, narrow ? 13 : 15, Ink(f, known ? 1f : 0.55f), TextAnchor.MiddleLeft, FontStyle.Bold, true, true);
             if (!known)
             {
                 UIKit.Text(new Rect(first.x + 4f, r.y, r.xMax - first.x - 8f, r.height), CrystalPowerRules.HowToGet(power), narrow ? 12 : 13, White(0.6f), TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
@@ -56,8 +56,12 @@ namespace NeonSyndicate
                 Rect chip = CrystalPageLayout.Facet(r, facet);
                 bool open = FacetOpen(power, facet), on = chosen == facet;
                 string name = FacetText(power, facet) ?? "";
-                if (UIKit.Button(chip, open ? name : "", on, narrow ? 12 : 14)) PressFacet(power, facet, open, on, name);
-                if (!open) UIKit.Text(chip, name, narrow ? 12 : 14, White(0.42f), TextAnchor.MiddleCenter);
+                // The facet's gem at the left of its chip, the name beside it. A closed one is dim and grey.
+                float gem = Mathf.Min(narrow ? 20f : 26f, chip.height - 2f);
+                Rect word = new Rect(chip.x + gem + 6f, chip.y, chip.width - gem - 8f, chip.height);
+                if (UIKit.Button(chip, "", on, narrow ? 12 : 14)) PressFacet(power, facet, open, on, name);
+                PageIcons.Facet(new Rect(chip.x + 4f, chip.y + (chip.height - gem) * 0.5f, gem, gem), power, facet, open ? 1f : 0.38f);
+                UIKit.Text(word, name, narrow ? 12 : 14, on ? Color.black : White(open ? 1f : 0.42f), TextAnchor.MiddleLeft, FontStyle.Bold, !on, true);
                 if (_facetPower == power && _facetNumber == facet && !on) UIKit.Frame(chip, Ink(f, 0.8f), 2f);
             }
         }

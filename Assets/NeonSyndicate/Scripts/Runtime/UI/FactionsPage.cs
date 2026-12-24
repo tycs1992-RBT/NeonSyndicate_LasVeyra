@@ -27,8 +27,9 @@ namespace NeonSyndicate
                 return;
             }
             float pad = 20f;
-            UIKit.Text(new Rect(r.x + pad, r.y + 10f, 600f, 40f), "FACTIONS", 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x + 220f, r.y + 20f, r.width - 240f, 24f), "Reputation runs from -100 (Hunted) to 100 (Family). Gaining with a faction costs half as much with its rival.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
+            PagePanel.Title(new Rect(r.x + pad, r.y + 10f, 600f, 40f), "FACTIONS");
+            float after = pad + CrystalUi.HeadWidth("FACTIONS", 28) + 26f;
+            UIKit.Text(new Rect(r.x + after, r.y + 20f, r.width - after - 20f, 24f), "Reputation runs from -100 (Hunted) to 100 (Family). Gaining with a faction costs half as much with its rival.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
             float listW = Mathf.Min(560f, r.width * 0.36f);
             Rect list = new Rect(r.x + pad, r.y + 60f, listW, r.height - 60f - pad);
             Rect turf, detail = TurfPage.Split(new Rect(list.xMax + pad, list.y, r.xMax - list.xMax - pad * 2f, list.height), out turf);

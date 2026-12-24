@@ -238,7 +238,7 @@ namespace NeonSyndicate
             bool isDriver, bool inBay, bool stopped, bool alreadyPersonal, int ownedCount, int money)
         {
             if (!isBike) return "Only a hover bike can be a personal chassis.";
-            if (isPolice) return "Jax won't paper a police bike.";
+            if (isPolice) return "Jax won't paper a warden bike.";
             if (string.IsNullOrEmpty(FusionRules.ChassisClassOf(vehicleName))) return "This bike model has no coupler mount.";
             if (destroyed) return "This bike is wrecked.";
             if (missionCritical) return "This bike belongs to a job.";

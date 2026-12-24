@@ -605,6 +605,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidPose.Weapons.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/Explosions.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): horde bosses, woven clothes, loot gauntlet page, crystal screens, drifting sky islands, fight camera",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/GearMenu.cs"
+   ]
   }
  ],
  "new_in": [

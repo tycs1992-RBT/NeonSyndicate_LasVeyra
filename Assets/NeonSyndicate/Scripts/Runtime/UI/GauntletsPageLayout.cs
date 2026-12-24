@@ -3,10 +3,11 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// Where everything stands on the GAUNTLETS page, free of the engine. The head carries the title, the two sub tabs and
+    /// Where everything stands on the GAUNTLETS page, free of the engine. The head carries the title, the three sub tabs and
     /// the purse. ARMS: left the two arms, in the middle the twelve forms in four columns (a column is a family) over the
     /// words about the chosen one, right the core, its sockets and the seventeen powers in small. CRYSTALS: the core with
-    /// every Strain on the left, the powers with their facets on the right. Nothing overlaps and nothing leaves the page,
+    /// every Strain on the left, the powers with their facets on the right. SHELLS (the bag of loot gauntlets) stands in
+    /// GauntletShellLayout. Nothing overlaps and nothing leaves the page,
     /// tested offline for wide, ordinary and narrow screens.
     /// </summary>
     public static class GauntletsPageLayout
@@ -15,7 +16,7 @@ namespace NeonSyndicate
         public const float Pad = 18f, Gutter = 20f, Gap = 8f;
         /// <summary>The head of the page, and the heading of a column.</summary>
         public const float Head = 62f, Title = 28f;
-        public const int Tabs = 2, Families = 4, Tiers = 3, Powers = 17, PowerRows = 9, DetailButtons = 3, PricePieces = 6;
+        public const int Tabs = 3, Families = 4, Tiers = 3, Powers = 17, PowerRows = 9, DetailButtons = 3, PricePieces = 6;
         /// <summary>Below this width the texts get smaller.</summary>
         public const float Narrow = 1500f;
 
@@ -37,7 +38,7 @@ namespace NeonSyndicate
         /// <summary>The title at the left end of the head.</summary>
         public static Rect Name(Rect body) { return new Rect(body.x + Pad, body.y + 10f, 250f, 40f); }
 
-        /// <summary>One of the two sub tabs (0 ARMS, 1 CRYSTALS).</summary>
+        /// <summary>One of the three sub tabs (0 ARMS, 1 CRYSTALS, 2 SHELLS).</summary>
         public static Rect Tab(Rect body, int tab)
         {
             return new Rect(body.x + Pad + 262f + tab * 178f, body.y + 10f, 170f, 40f);

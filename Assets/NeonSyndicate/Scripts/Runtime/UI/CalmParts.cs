@@ -113,11 +113,10 @@ namespace NeonSyndicate
             if (CalmHud.On) CalmHud.Part(CalmBlock.World);
         }
 
-        /// <summary>The sign of a power: the gem of its family. The look of it may be replaced (UI/PowerSigns.cs).</summary>
+        /// <summary>The sign of a power: its own cut gem in the colour of its family (LookIcons). light only says how bright.</summary>
         private static void PowerIcon(int power, Vector2 c, float size, Color light)
         {
-            int family = (int)CrystalPowerRules.FamilyOf(power);
-            DrawSign(family, c, size * 0.8f, light);
+            PageIcons.Power(PageIcons.Around(c, size * 2.1f), power, light.a);
         }
 
         private static void Hand(Vector2 c, ArmKind k, float left, float wait, ref CalmWord word, string key, float size, bool fresh)
@@ -127,7 +126,7 @@ namespace NeonSyndicate
             float dim = left > 0f ? 0.55f : 1f;
             UIKit.Tex(r, UIKit.Circle, new Color(light.r * 0.10f, light.g * 0.10f, light.b * 0.10f, 0.74f));
             UIKit.Tex(r, UIKit.Ring, fresh ? Color.Lerp(light, Color.white, 0.6f) : new Color(light.r, light.g, light.b, dim));
-            DrawSign((int)k, c, size * 0.62f, new Color(light.r, light.g, light.b, dim));
+            PageIcons.Form(PageIcons.Around(c, size * 1.5f), k, dim);
             if (left > 0f)
             {
                 int tenths = Mathf.CeilToInt(left * 10f);

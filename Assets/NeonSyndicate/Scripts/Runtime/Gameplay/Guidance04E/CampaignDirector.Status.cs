@@ -27,7 +27,7 @@ namespace NeonSyndicate
             if (Time.unscaledTime - _statusBuiltAt > 0.5f) BuildStatusText();
             float x = r.x + 24f, y = r.y + 14f;
             float colW = (r.width - 72f) * 0.5f;
-            UIKit.Text(new Rect(x, y, r.width - 48f, 36f), "STATE OF THE GAME", 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(x, y, r.width - 48f, 36f), "STATE OF THE GAME");
             UIKit.Text(new Rect(x, y + 4f, r.width - 48f, 30f), Game.Version, 16, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperRight);
             y += 44f;
             UIKit.Text(new Rect(x, y, colW, r.yMax - y - 70f), _statusLeft, 17, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);

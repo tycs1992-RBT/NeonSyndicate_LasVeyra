@@ -36,8 +36,9 @@ namespace NeonSyndicate
             UIKit.Rect(r, UIKit.Panel);
             BondSystem b = Game.Bonds;
             float pad = 20f;
-            UIKit.Text(new Rect(r.x + pad, r.y + 10f, 400f, 40f), "BONDS", 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x + 170f, r.y + 20f, r.width - 190f, 24f), "Companions are friends, not weapons: they follow, help on command and grow through quests, care and crystal tuning.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
+            PagePanel.Title(new Rect(r.x + pad, r.y + 10f, 400f, 40f), "BONDS");
+            float after = pad + CrystalUi.HeadWidth("BONDS", 28) + 26f;
+            UIKit.Text(new Rect(r.x + after, r.y + 20f, r.width - after - 20f, 24f), "Companions are friends, not weapons: they follow, help on command and grow through quests, care and crystal tuning.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
             if (b == null)
             {
                 UIKit.Text(new Rect(r.x + 40f, r.y + 80f, r.width - 80f, 40f), "Bonds are not available in this session (see the STATUS page).", 22, Color.white, TextAnchor.UpperLeft);

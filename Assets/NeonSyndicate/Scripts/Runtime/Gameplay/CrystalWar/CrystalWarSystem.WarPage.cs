@@ -17,7 +17,7 @@ namespace NeonSyndicate
             float x = body.x + 18f, y = body.y + 8f, width = body.width - 36f;
             int mine = 0;
             for (int i = 0; i < Book.Count; i++) if (Book.Status(Book.IdAt(i)).State == SiegeState.Claimed) mine++;
-            UIKit.Text(new Rect(x, y, width, 34f), "THE CRYSTAL WAR", 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(x, y, width, 34f), "THE CRYSTAL WAR");
             UIKit.Text(new Rect(x, y, width, 34f), mine + " of " + Book.Count + " keeps yours     " + Book.StrainsOwned.Count + " of " + StrainRules.All.Length + " Strains", 20, Color.white,
                        TextAnchor.MiddleRight, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 36f, width, 24f), "Break a keep's pylons, siphon its Heartshard, then Claim or Shatter it. Carry the echo home to Hearthspire: it becomes a Strain for the Resonator.",
@@ -87,13 +87,13 @@ namespace NeonSyndicate
                 Color c = KeepLook.Glow(StrainRules.FamilyOf(id));
                 float dim = owned ? 1f : (Book.PendingEchoes.Contains(id) ? 0.7f : 0.25f);
                 Rect icon = new Rect(px + i % wide * step, py + i / wide * step, size, size);
-                UIKit.Rect(icon, new Color(c.r * 0.35f, c.g * 0.35f, c.b * 0.35f, dim));
-                UIKit.Frame(icon, Book.IsSocketed(id) ? Color.white : new Color(c.r, c.g, c.b, dim), 2f);
-                UIKit.Text(icon, StrainMoreRules.Letters(id), 16, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, FontStyle.Bold);
+                // A Strain in a socket stands in a white setting, the others show their gem alone.
+                if (Book.IsSocketed(id)) CrystalUi.Socket(new Rect(icon.x - 3f, icon.y - 3f, size + 6f, size + 6f), Color.white, 0.95f);
+                PageIcons.Strain(icon, id, Mathf.Max(0.3f, dim));
             }
             py += step * (n / wide) + 6f;
             int carried = Book.PendingEchoes.Count;
-            string line = carried == 0 ? "Strains in the light are yours, a white rim means one sits in a socket."
+            string line = carried == 0 ? "Bright Strains are yours. One in a white setting sits in a socket."
                                        : "You carry " + carried + (carried == 1 ? " echo" : " echoes") + (_homeMissing ? "." : ". Infuse " + (carried == 1 ? "it" : "them") + " at Hearthspire's core.");
             UIKit.Text(new Rect(px, py, pw, 26f), line, 16, carried > 0 ? UIKit.Gold : new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft);
             Rect button = new Rect(px, r.yMax - 52f, pw, 40f);

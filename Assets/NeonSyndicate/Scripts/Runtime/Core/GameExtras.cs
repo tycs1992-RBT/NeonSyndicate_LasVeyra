@@ -23,6 +23,7 @@ namespace NeonSyndicate
             Step("Power wheel", () => Add<PowerWheel>(systems, "Power wheel").Init());
             Step("Mark fusions", () => Add<MarkFusionSystem>(systems, "Mark fusions").Init());
             Step("Arm weapons", () => Add<ArmWeapons>(systems, "Arm weapons").Init());
+            Step("Loot gauntlet card", LootGauntletCard.Init);
             Step("Rain", () => Add<LookRain>(systems, "Rain").Init());
             Step("Landmarks", () => LookLandmarks.Build(layout, null));
             Step("Conduits", () => LookConduits.Build(layout));

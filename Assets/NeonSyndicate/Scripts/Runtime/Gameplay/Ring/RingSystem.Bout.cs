@@ -253,10 +253,24 @@ namespace NeonSyndicate
             RingFoe foe = _queue[0];
             _queue.RemoveAt(0);
             Vector3 at = _place.FoeSpot(_waveStep % _waveSize, _waveSize);
+            if (_mode == RingMode.First) at = Nearer(at);
             _waveStep++;
             _place.StepOut(at, foe.Family);
             _slots.Add(new Slot { Foe = foe, At = at, Index = _stepped++ });
             _gap = RingRules.StepGap;
+        }
+
+        /// <summary>The same side of the ring, but no further from him than a lesson needs.</summary>
+        private Vector3 Nearer(Vector3 at)
+        {
+            PlayerController p = Game.Player;
+            if (p == null) return at;
+            Vector3 to = MathUtil.Flat(at - p.transform.position);
+            float far = to.magnitude;
+            if (far <= RingRules.LessonReach) return at;
+            Vector3 near = p.transform.position + to / far * RingRules.LessonReach;
+            near.y = at.y;
+            return near;
         }
 
         private void TickSlot(Slot s, float dt, PlayerController p)

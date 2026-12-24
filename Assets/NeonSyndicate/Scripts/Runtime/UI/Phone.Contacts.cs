@@ -23,14 +23,14 @@ namespace NeonSyndicate
         {
             new Contact { Name = "Luma", UnlockAt = 0, Hello = "Dad, if you want to find a chest, call me. I can hear them hum.", Talk = "Dad, the stones are not bad. They are scared too. Come home soon, okay?" },
             new Contact { Name = "Mara Solane", UnlockAt = 1, Hello = "Out of tonics? Call me, my runner is fast.", Talk = "If you're bleeding, the clinic in Sunken Row is free for family. Don't make me come find you." },
-            new Contact { Name = "Ion Solane", UnlockAt = 1, Hello = "I pack boxes of parts for the Forge now. Call me when you need one.", Talk = "I can build a little moon if you give me enough broken lights. Also, the radio masts in Grave Frequency hate us." },
-            new Contact { Name = "Jax Calder", UnlockAt = 2, Hello = "Need a car, or yours fixed where it stands? Call me. And the blue rings are your garage: drive in and the ride is yours.", Talk = "I don't steal cars. I move them to people who love them more." },
-            new Contact { Name = "Nico Ash", UnlockAt = 3, Hello = "I owe you. Call me and I drive you to any place you know.", Talk = "Street races are open. Find the white F flags on your map and bring something fast." },
+            new Contact { Name = "Ion Solane", UnlockAt = 1, Hello = "I pack boxes of parts for the Forge now. Call me when you need one.", Talk = "I can build a little moon if you give me enough broken lights. Also, the far crystal masts in Grave Frequency hate us." },
+            new Contact { Name = "Jax Calder", UnlockAt = 2, Hello = "Need a ride, or yours fixed where it stands? Call me. And the blue rings are your ride hall: ride in and it is yours.", Talk = "I don't take rides. I move them to people who love them more." },
+            new Contact { Name = "Nico Ash", UnlockAt = 3, Hello = "I owe you. Call me and I drive you to any place you know.", Talk = "Rider's races are open. Find the white F flags on your map and bring something fast." },
             new Contact { Name = "Dante Rook", UnlockAt = 4, Hello = "If a fight gets too big, call me. Two of my people, ninety seconds.", Talk = "One last impossible job, I said. I lied. There's always another one." },
             new Contact { Name = "June Pyre", UnlockAt = 6, Hello = "Empty? I can fill your power. It costs something, of course.", Talk = "Power always costs something, Malik. Make sure you're the one deciding the price." },
-            new Contact { Name = "Iris Moon", UnlockAt = 7, Hello = "I know which payphones ring. Ask me when you want a contract.", Talk = "Every secret is currency. You still owe me two." },
+            new Contact { Name = "Iris Moon", UnlockAt = 7, Hello = "I know which calling stones sing. Ask me when you want a contract.", Talk = "Every secret is currency. You still owe me two." },
             new Contact { Name = "Officer Valez", UnlockAt = 8, Hello = "Wardens on your back? Call me. I can lose a file, for a price.", Talk = "We never had this conversation. We never have any conversation." },
-            new Contact { Name = "Sable Knox", UnlockAt = 10, Hello = "I buy guns nobody asks about. Call me before you throw them away.", Talk = "No hard feelings about the garage. Okay, some hard feelings." },
+            new Contact { Name = "Sable Knox", UnlockAt = 10, Hello = "I buy guns nobody asks about. Call me before you throw them away.", Talk = "No hard feelings about the workshop. Okay, some hard feelings." },
             new Contact { Name = "The Collector", UnlockAt = 1, Hello = "Satchels are hidden all over this city. Find some, then call me.", Talk = "" },
         };
 
@@ -206,7 +206,7 @@ namespace NeonSyndicate
             bool outside = (Game.Inner == null || !Game.Inner.IsInner) && WorldContext.RegionAt(here, true) == WorldRegion.Surface;
             if (!outside || !Game.Traffic.FindRidePlace(here, d, out spot, out yaw))
             {
-                Say("Jax Calder", "I can't get a car to you there. Go out to a street and call again.");
+                Say("Jax Calder", "I can't get a ride to you there. Go out to a street and call again.");
                 return false;
             }
             if (!Pay(price, "Delivery")) return false;
@@ -278,7 +278,7 @@ namespace NeonSyndicate
         {
             if (Game.Activities == null) return false;
             bool ok = Game.Activities.RequestContract();
-            Say("Iris Moon", ok ? "A payphone near you is about to ring. Every secret is currency, Malik. Spend wisely." : "No contracts right now. Finish what you're doing.");
+            Say("Iris Moon", ok ? "A calling stone near you is about to sing. Every secret is currency, Malik. Spend wisely." : "No contracts right now. Finish what you're doing.");
             return ok;
         }
 

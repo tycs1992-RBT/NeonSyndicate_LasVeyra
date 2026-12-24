@@ -114,8 +114,9 @@ namespace NeonSyndicate
                 "", "", "Its light chain is one hit longer.", "Its big hits break the ground open.", "In the off hand its special is ready a quarter sooner.",
                 "A fully charged hit sends a wave ahead."
             };
-            Game.Hud.Banner(GauntletRules.Names[(int)form].ToUpperInvariant() + "  LEVEL " + level, news[Mathf.Clamp(level, 0, 5)] + " The crystal on your arm grows.",
-                LookPower.Light(ArmRules.Family(form)), 5f);
+            string head = GauntletRules.Names[(int)form].ToUpperInvariant() + "  LEVEL " + level, what = news[Mathf.Clamp(level, 0, 5)] + " The crystal on your arm grows.";
+            if (RingSystem.BoutRunning) Game.Hud.Notify(head + ". " + what, 5f);
+            else Game.Hud.Banner(head, what, LookPower.Light(ArmRules.Family(form)), 5f);
             PlayerController p = Game.Player;
             if (p == null) return;
             ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 1f, 0.8f, 90f);

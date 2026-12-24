@@ -174,6 +174,8 @@ namespace NeonSyndicate
                 Color col = ResonanceRules.StateColor(s);
                 UIKit.Text(new Rect(g.x - 90f, g.y - 22f, 180f, 20f), ResonanceRules.StateName(s).ToUpper(), 14, col, TextAnchor.MiddleCenter, FontStyle.Bold);
                 UIKit.Bar(new Rect(g.x - 30f, g.y, 60f, 3f), _book.Remaining(_visIds[i], Time.time), col, new Color(0f, 0f, 0f, 0.5f));
+                // The sign of the mark's family beside its bar: the mark is told by a shape, not only by its colour.
+                PageIcons.Mark(new Rect(g.x - 54f, g.y - 4f, 20f, 20f), s);
             }
         }
 

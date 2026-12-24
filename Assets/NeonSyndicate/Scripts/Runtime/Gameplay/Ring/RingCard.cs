@@ -178,7 +178,7 @@ namespace NeonSyndicate
             {
                 Color c = CrystalUi.Family((WarFamily)f);
                 Rect g = new Rect(sx + f * slot + 6f, y + 36f, 34f, 34f);
-                CrystalUi.Gem(g, _crystals > 0 ? c : new Color(c.r, c.g, c.b, 0.4f), _crystals > 0 ? 1f : 0f);
+                PageIcons.Crystal(new Rect(g.x - 4f, g.y - 4f, 42f, 42f), (WarFamily)f, _crystals > 0 ? 1f : 0.4f);
                 if (_crystals > 0) UIKit.Text(new Rect(g.xMax + 4f, g.y - 4f, 40f, 42f), _crystals.ToString(), 32, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             }
             y += 96f;

@@ -12,7 +12,9 @@ namespace NeonSyndicate
     {
         // ---- the numbers to tune ----
         /// <summary>Metres the camera eases back in a fight with one enemy, and with many.</summary>
-        public const float PullOne = 1.2f, PullMany = 1.8f;
+        public const float PullOne = 0.7f, PullMany = 1.6f;
+        /// <summary>The tilt it likes with one enemy, and over a crowd (degrees). Low, so the fighters stand tall in the picture.</summary>
+        public const float RestOne = 9f, RestMany = 16f;
         /// <summary>Degrees of extra field of view with one enemy, and with many.</summary>
         public const float FovOne = 3f, FovMany = 5f;
         /// <summary>Metres the view point rises in a fight.</summary>
@@ -45,6 +47,18 @@ namespace NeonSyndicate
 
         /// <summary>Metres the camera stands further back.</summary>
         public static float Pull(float foes) { return Mathf.Lerp(PullOne, PullMany, Crowd(foes)); }
+
+        /// <summary>
+        /// The tilt the camera goes to when the player leaves it alone. Only a target that stands higher or lower than he does
+        /// tilts it further; one that is just near does not, or every close fight would be seen from above. All heights are
+        /// measured from the view point, away is the distance to the target.
+        /// </summary>
+        public static float Rest(float low, float high, float feet, float head, float away, float foes)
+        {
+            float over = (low + high) * 0.5f - (feet + head) * 0.5f, level = Mathf.Lerp(RestOne, RestMany, Crowd(foes));
+            if (Mathf.Abs(over) < 0.5f) return level;
+            return Mathf.Clamp(level + Mathf.Atan2(-(over - Mathf.Sign(over) * 0.5f), Mathf.Max(2f, away)) * Mathf.Rad2Deg * 0.6f, -5f, 38f);
+        }
 
         /// <summary>Degrees of wider view. Reduced effects leave the field of view alone.</summary>
         public static float Fov(float foes, bool reduced) { return reduced ? 0f : Mathf.Lerp(FovOne, FovMany, Crowd(foes)); }

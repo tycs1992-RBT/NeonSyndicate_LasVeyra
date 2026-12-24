@@ -50,9 +50,9 @@ namespace NeonSyndicate
         /// </summary>
         public static float Health(CrewKind k, int rank)
         {
-            if (rank >= 2) return 4.2f;
+            if (rank >= 2) return 7.5f;
             if (rank == 1) return 2.6f;
-            return k == CrewKind.Striker ? 2f : k == CrewKind.Caster ? 1.6f : k == CrewKind.Warder ? 1.8f : 1.7f;
+            return k == CrewKind.Striker ? 3.2f : k == CrewKind.Caster ? 2.2f : k == CrewKind.Warder ? 1.2f : 1.1f;
         }
 
         /// <summary>What a bullet is worth against a fighter in crystal, and against a ward that still stands.</summary>
@@ -61,7 +61,7 @@ namespace NeonSyndicate
         public const float RightBullet = 2f;
 
         /// <summary>What a ward holds: an ordinary fighter, an elite, a champion or captain.</summary>
-        public static float WardPool(int rank) { return rank <= 0 ? 70f : rank == 1 ? 130f : 190f; }
+        public static float WardPool(int rank) { return rank <= 0 ? 55f : rank == 1 ? 130f : 190f; }
 
         /// <summary>What a hit takes from a ward.</summary>
         public static float OnWard(float amount, bool bullet, bool hasFamily, WarFamily mine, WarFamily theirs)

@@ -63,14 +63,14 @@ namespace NeonSyndicate
             m.Story[0].OnCleanup = CleanupCrystalWake04I;
             m.Story[3].OnCleanup = CleanupCrystalWake04I;
             m.Story[8].OnCleanup = CleanupCrystalWake04I;
-            m.Story[2].OnPass = () => { if (Game.Hud != null) Game.Hud.Notify("Street races unlocked. Look for the white F markers on your map.", 6f); };
-            m.Story[3].OnPass = () => { if (Game.Hud != null) Game.Hud.Notify("Payphone contracts unlocked. Ringing payphones show up on your map.", 6f); };
+            m.Story[2].OnPass = () => { if (Game.Hud != null) Game.Hud.Notify("Rider's races are open. Look for the white F marks on your map.", 6f); };
+            m.Story[3].OnPass = () => { if (Game.Hud != null) Game.Hud.Notify("Calling stone contracts are open. Singing stones show on your map.", 6f); };
             m.Story[5].OnPass = () =>
             {
                 Gangs.Heat[0] = 1f;
                 Gangs.SetFloor(0, 0.85f);
                 Gangs.Heat[3] = 0f;
-                if (Game.Hud != null) Game.Hud.Notify("Rampages unlocked. The Ember Court now attacks you on sight in the Ash Underpass.", 6f);
+                if (Game.Hud != null) Game.Hud.Notify("Routs are open. The Ember Court now attacks you on sight in the Ash Underpass.", 6f);
             };
             m.Story[9].OnPass = () => { Gangs.Heat[2] = 1f; Gangs.SetFloor(2, 0.85f); };
             m.Story[11].OnPass = StoryEnding.AfterTheChoice;
@@ -492,7 +492,7 @@ namespace NeonSyndicate
                 c.Npcs.Add(g);
                 guards.Add(g);
             }
-            yield return c.EnterVehicle(arrow, "Steal the Vanta Arrow in Glass Heights.");
+            yield return c.EnterVehicle(arrow, "Take the Vanta Arrow in Glass Heights.");
             arrow.TriggerAlarm(10f);
             foreach (NpcController g in guards) if (g != null && !g.IsDead) g.Attack(c.Player);
             if (Game.Wanted != null) Game.Wanted.SetStars(2);
@@ -500,17 +500,17 @@ namespace NeonSyndicate
             yield return c.LoseWanted("Lose the wardens.");
             Vector3 garage = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
             yield return c.DriveTo(garage, 9f, "Deliver the Vanta Arrow to Jax Calder Customs.", arrow);
-            yield return ExitVehicleStep(c, "Get out of the car.");
+            yield return ExitVehicleStep(c, "Get off the ride.");
             c.KeepVehiclesOnPass = false;
             float hp = arrow.Health / arrow.Def.Health;
             c.Bonus = Mathf.RoundToInt(hp * 2000f);
             yield return c.Talk("Jax Calder", hp > 0.8f ? "Not a scratch. Okay, a few scratches. Here's your cut, plus a bonus for the paint job." : "It looks like you drove it through a blender. Still sells. Here's your cut.",
-                "Jax Calder", "Need a respray, an engine tune or armor? Drive into my garage any time.",
+                "Jax Calder", "Need a colour glaze, a tune or armor? Ride into my workshop any time.",
                 "Luma (phone)", "Dad, I felt you on that drive. The stone sings louder every time you protect me. It wants you in the sky.");
             // The bike was left where the Arrow was stolen: point the way back to it.
             Vehicle own = Game.Traffic != null ? Game.Traffic.PlayerBike : null;
             if (Game.Hud != null && (own == null || MathUtil.FlatDistance(own.transform.position, Game.PlayerPosition) > 150f))
-                Game.Hud.Notify("Your hover bike is where you left it. Phone (P) > Bring my bike sends it to you.", 6f);
+                Game.Hud.Notify("Your hover bike is where you left it. Slate (P), Bring my bike sends it to you.", 6f);
         }
 
         // ================================================================== 3. Ghost Lanes
@@ -583,7 +583,7 @@ namespace NeonSyndicate
             Vehicle pv = c.Player.CurrentVehicle;
             if (pv == null)
             {
-                c.M.Fail("You need to be in a car when the race starts.");
+                c.M.Fail("You need to be on a ride when the race starts.");
                 yield break;
             }
             Vector3 dir = (checkpoints[0] - pv.transform.position);
@@ -730,7 +730,7 @@ namespace NeonSyndicate
             {
                 Vehicle ride = c.Car(VehicleDb.Find("Orion Comet"), MissionManager.RoadNear(dante + new Vector3(-8f, 0f, 8f)), MissionManager.RoadYawNear(dante), null);
                 ai.Mode = DriveMode.Stopped;
-                yield return c.EnterAny(ride, "Get in a car (blue marker).");
+                yield return c.EnterAny(ride, "Get on a ride (blue marker).");
                 ai.Mode = DriveMode.GoTo;
             }
             bool spooked = false;
@@ -784,7 +784,7 @@ namespace NeonSyndicate
             Vehicle amb = c.Car(VehicleDb.Find("Harbor Lifeline Ambulance"), ambPos, MissionManager.RoadYawNear(ambPos), null);
             c.Protected.Add(amb);
             c.FailIfDestroyed(amb, "The healers' wagon was destroyed.");
-            yield return c.EnterVehicle(amb, "Get in the ambulance.");
+            yield return c.EnterVehicle(amb, "Get in the healers' wagon.");
             amb.SirenOn = true;
             float sx = Mathf.Clamp(clinic.x + 220f, -780f, 780f);
             Vector3 site = new Vector3(sx, -CityLayout.CanalDepth, CityLayout.CanalZ + 3f);
@@ -818,7 +818,7 @@ namespace NeonSyndicate
             while (!loaded)
             {
                 bool drives = c.Player.InVehicle && c.Player.CurrentVehicle == amb;
-                c.Objective(drives ? "Stop next to the couriers so they can climb in." : "Get back in the ambulance.");
+                c.Objective(drives ? "Stop next to the couriers so they can climb in." : "Get back in the healers' wagon.");
                 c.Target(drives ? site : amb.transform.position);
                 if (c.Player.InVehicle && c.Player.CurrentVehicle == amb && amb.Speed < 2f && MathUtil.FlatDistance(amb.transform.position, site) < 12f)
                 {
@@ -864,7 +864,7 @@ namespace NeonSyndicate
             Vector3 meet = MissionManager.WalkPointIn(District.AshUnderpass, 11);
             StoryStage04L.Place(c, PedManager.Ground(meet + Vector3.right * 13f), SagaSet04L.Ashline);
             yield return c.DriveTo(meet, 16f, "Take June to the treaty meeting in the Ash Underpass.", null);
-            yield return ExitVehicleStep(c, "Get out of the car.");
+            yield return ExitVehicleStep(c, "Get off the ride.");
             c.CatchUp(june);
             c.PartDone(1, Game.PlayerPosition);
             GangDef ember = Gangs.Get(0);
@@ -1136,7 +1136,7 @@ namespace NeonSyndicate
             luma.SetState(NpcState.Follow);
             Vector3 motel = MissionManager.PoiPos("Starlite Motel Room 7", MissionManager.SitePos("StarliteMotel", new Vector3(1290f, 0f, -350f)));
             yield return c.DriveTo(motel, 10f, "Take Luma to the Starlite Motel.", null);
-            yield return ExitVehicleStep(c, "Get out of the car.");
+            yield return ExitVehicleStep(c, "Get off the ride.");
             c.CatchUp(luma);
             yield return c.Talk("Luma", "Room 7. Mara says nobody looks for anybody at the Starlite.",
                 "Malik", "Rest. At sunrise we finish this.");

@@ -10,12 +10,28 @@ namespace NeonSyndicate.Tests
         [Test]
         public void ItEasesBackByTheOrderedAmounts()
         {
-            Assert.AreEqual(1.2f, FightCamRules.Pull(1f), 0.001f);
-            Assert.AreEqual(1.8f, FightCamRules.Pull(9f), 0.001f);
+            Assert.AreEqual(FightCamRules.PullOne, FightCamRules.Pull(1f), 0.001f);
+            Assert.AreEqual(FightCamRules.PullMany, FightCamRules.Pull(9f), 0.001f);
+            Assert.That(FightCamRules.PullOne, Is.InRange(0.5f, 1.3f), "one enemy: the fighters stay tall in the picture");
+            Assert.That(FightCamRules.PullMany, Is.InRange(1.4f, 2.4f), "many: the circle round him fits in");
             Assert.AreEqual(3f, FightCamRules.Fov(1f, false), 0.001f);
             Assert.AreEqual(5f, FightCamRules.Fov(FightCamRules.ManyFoes, false), 0.001f);
             Assert.AreEqual(0f, FightCamRules.Fov(4f, true), 0.001f, "reduced effects leave the field of view alone");
             for (int n = 1; n < 8; n++) Assert.GreaterOrEqual(FightCamRules.Pull(n + 1), FightCamRules.Pull(n));
+        }
+
+        [Test]
+        public void ANearEnemyIsNotSeenFromAbove()
+        {
+            // View point 1.6 m over his feet, enemies of his own height at every distance.
+            foreach (float away in new[] { 0.8f, 1.5f, 3f, 6f, 12f })
+            {
+                Assert.AreEqual(FightCamRules.RestOne, FightCamRules.Rest(-1.6f, 0.2f, -1.6f, 0.2f, away, 1f), 0.001f, away + " m");
+                Assert.AreEqual(FightCamRules.RestMany, FightCamRules.Rest(-1.6f, 0.2f, -1.6f, 0.2f, away, 9f), 0.001f, away + " m, many");
+            }
+            Assert.Less(FightCamRules.Rest(1.4f, 3.2f, -1.6f, 0.2f, 4f, 1f), FightCamRules.RestOne - 5f, "a launched enemy: the camera looks up");
+            Assert.Greater(FightCamRules.Rest(-5f, -3.2f, -1.6f, 0.2f, 4f, 1f), FightCamRules.RestOne + 5f, "one below him: it looks down");
+            Assert.That(FightCamRules.Rest(-60f, -58f, -1.6f, 0.2f, 2f, 1f), Is.LessThanOrEqualTo(38f), "never straight down");
         }
 
         [Test]

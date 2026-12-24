@@ -167,7 +167,7 @@ namespace NeonSyndicate
             _shopDiscountText = ProgressionHooks.ShopDiscountText(name);
             if (kind == ShopKind.Garage && (Game.Player == null || !Game.Player.InVehicle))
             {
-                if (Game.Hud != null) Game.Hud.Notify("Drive a vehicle into the garage to modify it.", 3f);
+                if (Game.Hud != null) Game.Hud.Notify("Bring a ride into the workshop to change it.", 3f);
                 return;
             }
             Open(MenuScreen.Shop, true);
@@ -177,7 +177,7 @@ namespace NeonSyndicate
         {
             if (Game.Wanted != null && Game.Wanted.Stars > 0)
             {
-                Game.Hud.Notify("You can't use the safehouse while the police are after you.", 3f);
+                Game.Hud.Notify("You can't rest here while the wardens hunt you.", 3f);
                 return;
             }
             _shopName = name;
@@ -449,7 +449,8 @@ namespace NeonSyndicate
         private void DrawPause(float W, float H)
         {
             UIKit.Rect(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.55f));
-            UIKit.Text(new Rect(60f, 30f, 800f, 60f), "NEON SYNDICATE: LAS VEYRA", 38, new Color(0.95f, 0.76f, 0.42f), TextAnchor.UpperLeft, FontStyle.Bold);
+            CrystalUi.Head(new Rect(60f, 28f, 900f, 50f), "NEON SYNDICATE: LAS VEYRA", 34, new Color(0.95f, 0.76f, 0.42f), TextAnchor.UpperLeft);
+            PageIcons.Warm();
             BuildTabs();
             int current = CurrentTab();
             float top = DrawTabStrip(W, current);
@@ -661,15 +662,28 @@ namespace NeonSyndicate
             GUI.EndGroup();
             // Legend.
             float lx = area.x + 16f, ly = area.y + 16f;
-            UIKit.Rect(new Rect(lx - 6f, ly - 6f, 340f, 330f), new Color(0f, 0f, 0f, 0.65f));
-            string[] legend = { MapLegend(0), MapLegend(1), MapLegend(2), "", "<color=#ffd24d>Yellow</color>: mission", "<color=#ff8030>G</color> Focus smith   <color=#ff5050>H</color> Healers", "<color=#50e0ff>R</color> Colour glaze   <color=#ffe060>J</color> Jax Customs", "<color=#60ff80>S</color> Safehouse   <color=#60ff80>V</color> Property", "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Slots", "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rout   <color=#ff9a40>A</color> Forge", "<color=#60ff80>P</color> Ringing payphone   <color=#60ffb0>+</color> Clinic", "<color=#ffffff>Letters</color>: story contacts" };
-            foreach (string l in legend)
-            {
-                UIKit.Text(new Rect(lx, ly, 330f, 26f), l, 18, Color.white, TextAnchor.UpperLeft);
-                ly += 26f;
-            }
+            // The legend is a card of the same glass as every page: the keys of the map, a line, then the signs.
+            PagePanel.Card(new Rect(lx - 10f, ly - 8f, 352f, 30f + 26f * (MapSigns.Length + 3) + 22f));
+            PagePanel.GroupHead(new Rect(lx, ly - 4f, 330f, 28f), "MAP SIGNS", CrystalUi.Gold);
+            ly += 30f;
+            for (int i = 0; i < 3; i++, ly += 26f) UIKit.Text(new Rect(lx, ly, 330f, 26f), MapLegend(i), 18, CrystalUi.Soft, TextAnchor.UpperLeft);
+            ly += 8f;
+            for (int i = 0; i < MapSigns.Length; i++, ly += 26f) UIKit.Text(new Rect(lx, ly, 330f, 26f), MapSigns[i], 18, Color.white, TextAnchor.UpperLeft);
             if (UIKit.Button(new Rect(area.xMax - 220f, area.y + 12f, 200f, 40f), "Center on me", false, 18)) CenterMapOnPlayer();
         }
+
+        /// <summary>The signs on the big map and what they stand for. Each sign is a letter in its own colour, so colour is never alone.</summary>
+        private static readonly string[] MapSigns =
+        {
+            "<color=#ffd24d>Gold mark</color>  a story mission",
+            "<color=#ff8030>G</color> Focus smith   <color=#ff5050>H</color> Healers",
+            "<color=#50e0ff>R</color> Colour glaze   <color=#ffe060>J</color> Jax's workshop",
+            "<color=#60ff80>S</color> Safehouse   <color=#60ff80>V</color> Property",
+            "<color=#ff70d0>T</color> Clothes   <color=#ffd040>7</color> Fortune stones",
+            "<color=#ffffff>F</color> Race   <color=#ff5530>!</color> Rout   <color=#ff9a40>A</color> Forge",
+            "<color=#60ff80>P</color> Singing calling stone   <color=#60ffb0>+</color> Healer",
+            "<color=#ffffff>Other letters</color>  story voices"
+        };
 
         /// <summary>Draws a line inside a GUI group whose top-left corner is at origin (in scaled GUI coordinates).</summary>
         private static void Line(Vector2 origin, Vector2 a, Vector2 b, Color c, float width)
@@ -691,7 +705,7 @@ namespace NeonSyndicate
             UIKit.Rect(r, UIKit.Panel);
             MissionManager mm = Game.Missions;
             float y = r.y + 20f;
-            UIKit.Text(new Rect(r.x + 30f, y, r.width - 60f, 40f), "STORY", 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(r.x + 30f, y, 300f, 40f), "STORY");
             y += 50f;
             if (mm != null)
             {
@@ -724,7 +738,7 @@ namespace NeonSyndicate
             UIKit.Rect(r, UIKit.Panel);
             Stats s = Game.Stats;
             if (s == null) return;
-            UIKit.Text(new Rect(r.x + 30f, r.y + 20f, 600f, 40f), "COMPLETION " + s.CompletionPercent.ToString("0.0") + "%", 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(r.x + 30f, r.y + 20f, 600f, 40f), "COMPLETION " + s.CompletionPercent.ToString("0.0") + "%");
             float colW = (r.width - 90f) / 3f;
             float y0 = r.y + 80f;
             int idx = 0;
@@ -784,7 +798,7 @@ namespace NeonSyndicate
                 Settings.MusicVolume = SettingSlider(ref y, x, lw, sw, "Music volume", Settings.MusicVolume, 0f, 1f, Mathf.RoundToInt(Settings.MusicVolume * 100f) + "%");
                 Settings.SfxVolume = SettingSlider(ref y, x, lw, sw, "Effects volume", Settings.SfxVolume, 0f, 1f, Mathf.RoundToInt(Settings.SfxVolume * 100f) + "%");
                 Settings.VoiceVolume = SettingSlider(ref y, x, lw, sw, "Voices", Settings.VoiceVolume, 0f, 1f, Settings.VoiceVolume < 0.005f ? "off" : Mathf.RoundToInt(Settings.VoiceVolume * 100f) + "%");
-                Settings.TrafficDensity = SettingSlider(ref y, x, lw, sw, "Traffic density", Settings.TrafficDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.TrafficDensity * 100f) + "%");
+                Settings.TrafficDensity = SettingSlider(ref y, x, lw, sw, "Rides on the roads", Settings.TrafficDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.TrafficDensity * 100f) + "%");
                 Settings.PedDensity = SettingSlider(ref y, x, lw, sw, "Pedestrian density", Settings.PedDensity, 0.25f, 1.6f, Mathf.RoundToInt(Settings.PedDensity * 100f) + "%");
                 Settings.UiScale = SettingSlider(ref y, x, lw, sw, "HUD scale", Settings.UiScale, 0.75f, 1.5f, Mathf.RoundToInt(Settings.UiScale * 100f) + "%");
                 Settings.SubtitleScale04L = SettingSlider(ref y, x, lw, sw, "Subtitle size", Settings.SubtitleScale04L, .9f, 1.4f, Mathf.RoundToInt(Settings.SubtitleScale04L * 100f) + "%");
@@ -810,9 +824,9 @@ namespace NeonSyndicate
                 }
                 y += 50f;
                 string blurb = Settings.Difficulty == DifficultyLevel.Story
-                    ? "Story (welcoming default): gentler hits, shared attack limits, slower police response, five tonics and full health recovery."
+                    ? "Story (welcoming default): gentler hits, shared attack limits, slower warden response, five tonics and full health recovery."
                     : (Settings.Difficulty == DifficultyLevel.Balanced
-                        ? "Balanced: moderate combat and police pressure, readable wind-ups, partial health recovery, four tonics, death leaves an echo."
+                        ? "Balanced: moderate combat and warden pressure, readable wind-ups, partial health recovery, four tonics, death leaves an echo."
                         : "Veteran: the full challenge. Faster wind-ups, more shooters, tight parries, three tonics, little regen.");
                 UIKit.Text(new Rect(x, y, r.width - 80f, 60f), blurb, 18, new Color(0.8f, 0.85f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
                 y += 64f;
@@ -963,7 +977,7 @@ namespace NeonSyndicate
             if (_slotBankRevision04OB < 0) _slotBankRevision04OB = SaveSystem.ActiveBankRevision04OB;
             if (_slotInfo == null || Time.unscaledTime - _slotInfoTime > 2f) RefreshSlotInfo();
             float y = r.y + 24f;
-            UIKit.Text(new Rect(r.x + 30f, y, r.width - 60f, 36f), allowSave ? "SAVE / LOAD" : "LOAD GAME", 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(r.x + 30f, y, r.width - 60f, 36f), allowSave ? "SAVE / LOAD" : "LOAD GAME");
             // One game: the list opens on the newest world's saves; one clearly labelled button steps through older banks.
             if (UIKit.Button(new Rect(r.xMax - 510f, y, 480f, 36f), OneGameH8S.BankButton(_slotBankRevision04OB), false, 18))
             {
@@ -1080,9 +1094,9 @@ namespace NeonSyndicate
                     }
                     if (d.UsesAmmo && (owned || d.Price <= 0))
                     {
-                        if (UIKit.Button(new Rect(bx + 180f, y + 22f, 170f, 48f), "Ammo " + MathUtil.Money(Price(d.AmmoPrice)), false, 18))
+                        if (UIKit.Button(new Rect(bx + 180f, y + 22f, 170f, 48f), "Charge " + MathUtil.Money(Price(d.AmmoPrice)), false, 18))
                         {
-                            if (inv.Ammo[(int)d.Ammo] >= inv.MaxAmmoFor(d.Ammo)) Status("You can't carry more ammo for that.");
+                            if (inv.Ammo[(int)d.Ammo] >= inv.MaxAmmoFor(d.Ammo)) Status("You can't carry more charge for that.");
                             else if (Game.Economy.Spend(Price(d.AmmoPrice), "Ammo"))
                             {
                                 if (!owned) inv.Give(d.Id, d.AmmoPerPurchase);
@@ -1116,11 +1130,11 @@ namespace NeonSyndicate
             int[] armorPrices = { 4000, 10000, 20000 };
             if (v.ArmorUpgrade < 3)
             {
-                if (GarageRow(ref y, x, "Armor plating level " + (v.ArmorUpgrade + 1) + " (crash and bullet resistance)", "", armorPrices[v.ArmorUpgrade])) { v.ArmorUpgrade++; Status("Armor fitted."); }
+                if (GarageRow(ref y, x, "Armor plating level " + (v.ArmorUpgrade + 1) + " (crash and shot resistance)", "", armorPrices[v.ArmorUpgrade])) { v.ArmorUpgrade++; Status("Armor fitted."); }
             }
             else GarageRow(ref y, x, "Armor plating", "Maxed", 0);
             if (GarageRow(ref y, x, "Bulletproof tires", v.BulletproofTires ? "Fitted" : "", 15000)) { v.BulletproofTires = true; Status("Bulletproof tires fitted."); }
-            if (GarageRow(ref y, x, "Nitro (3 charges, Shift while driving)", v.NitroCharges >= 9 ? "Full" : "", 3000)) { v.NitroCharges += 3; Status("Flare charge loaded."); }
+            if (GarageRow(ref y, x, "Flare charge (3 charges, Shift while riding)", v.NitroCharges >= 9 ? "Full" : "", 3000)) { v.NitroCharges += 3; Status("Flare charge loaded."); }
             UIKit.Text(new Rect(x, y + 10f, 600f, 30f), "Paint (" + MathUtil.Money(Price(400)) + ")", 24, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 50f;
             for (int i = 0; i < Mats.CarPaints.Length; i++)

@@ -140,7 +140,7 @@ namespace NeonSyndicate
             UIKit.Rect(body, UIKit.Panel);
             bool narrow = body.width < CrystalPageLayout.Narrow;
             float x = body.x + CrystalPageLayout.Pad, w = body.width - CrystalPageLayout.Pad * 2f;
-            UIKit.Text(new Rect(x, body.y + 6f, 300f, 34f), Title, 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(x, body.y + 6f, 184f, 34f), Title, 22);
             bool told = _note != null && Time.unscaledTime < _noteUntil;
             UIKit.Text(new Rect(x, body.y + 38f, w, 24f), told ? _note : "Your hits leave a mark. Your other hand, a swap, a power or your pet sets it off, and your Strains answer.",
                        16, told ? UIKit.Gold : White(0.85f), TextAnchor.MiddleLeft);

@@ -229,7 +229,7 @@ namespace NeonSyndicate
             _beside.HeightTolerance = 2f;
             // On a controller the same button gets in, so there the post does this job.
             _beside.Condition = () => _besideRide != null && !(Pad.Connected && Pad.LastUsed) && Game.Garage != null && Game.Garage.WhyNotKeep(_besideRide).Length == 0;
-            _beside.DynamicPrompt = () => _besideRide != null ? "Press E to put the " + _besideRide.Def.Name + " into your garage, F to get in" : "";
+            _beside.DynamicPrompt = () => _besideRide != null ? "Press E to put the " + _besideRide.Def.Name + " into your ride hall, F to get on" : "";
             _beside.Use = () => { if (_besideRide != null) Store(_besideRide); };
         }
 
@@ -418,7 +418,7 @@ namespace NeonSyndicate
         {
             Vector3 at;
             string name;
-            if (!Nearest(Game.PlayerPosition, out at, out name) || Game.Root == null) return "No garage door.";
+            if (!Nearest(Game.PlayerPosition, out at, out name) || Game.Root == null) return "No ride hall door.";
             Game.Root.TeleportPlayer(at + Vector3.up * 0.5f + Vector3.forward * 5f);
             return name;
         }

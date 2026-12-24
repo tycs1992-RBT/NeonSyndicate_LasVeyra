@@ -1619,6 +1619,7 @@ namespace NeonSyndicate
             Vector3 dir = desired / speed;
             // Townspeople walk around the Proving Ring, not across it.
             if (Role == NpcRole.Civilian) dir = RingPlace.Around(pos, dir);
+            else if (MissionTag == RingSystem.FoeTag) dir = RingPlace.Within(pos, dir);
             desired = dir * speed;
             int mask = Layers.WorldMask | (1 << Layers.Debris) | (1 << Layers.VehicleShell);
             Vector3 origin = pos + Vector3.up * 0.7f;

@@ -12,7 +12,7 @@ namespace NeonSyndicate
         /// <summary>Days of tribute that make the trip to a keep worth it (the store holds three).</summary>
         private const float TributeWorth = 1.5f;
 
-        private const string RaceLabel = "Street race: ", RelayOpen = " / opt-in relay challenge", RelayOwned = " / owned tier ", ShrineOpen = " (ground shrine)", ShrineDone = " (attuned)";
+        private const string RaceLabel = Activities.RaceWord + ": ", RelayOpen = " / opt-in relay challenge", RelayOwned = " / owned tier ", ShrineOpen = " (ground shrine)", ShrineDone = " (attuned)";
 
         private readonly HashSet<string> _failed = new HashSet<string>();
         private readonly List<Activities.Spot> _spots = new List<Activities.Spot>();
@@ -415,12 +415,12 @@ namespace NeonSyndicate
             foreach (Activities.Spot s in _spots)
             {
                 if (s.Title == "Calling stone") f.Payphone = NextThing.There(s.Title, s.At);
-                else if (s.Small == "Street race" && !f.Race.Open) f.Race = NextThing.There(s.Title, s.At, "", Prize(s.Title));
+                else if (s.Small == Activities.RaceWord && !f.Race.Open) f.Race = NextThing.There(s.Title, s.At, "", Prize(s.Title));
                 else if (s.Small == "Rout" && !f.Rampage.Open) f.Rampage = NextThing.There(s.Title, s.At);
             }
         }
 
-        /// <summary>The prize of a race, from its mark: "Street race: Strip Sprint (4,000 vey)".</summary>
+        /// <summary>The prize of a race, from its mark: "Rider's race: Strip Sprint (4,000 vey)".</summary>
         private static string Prize(string race)
         {
             foreach (Blip b in Blip.All)

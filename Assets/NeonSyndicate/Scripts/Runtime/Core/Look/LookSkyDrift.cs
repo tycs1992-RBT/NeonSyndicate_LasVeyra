@@ -1,30 +1,34 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The sky sights of F4: drifting crystal (24 large shards and broken arches in three slow rings high round the map
-    /// middle, joined into three meshes from the Blender kit part "sky_shard" and drawn with the crystal material, so
-    /// the sun of the hour lights them and the haze of the air takes them) and the master value of the ribbons of
-    /// light in the sky shader (the global _LookSkySights). No shadow, no collider, no light. Where the pieces float is
-    /// decided by the pure SkyDriftRules. Low quality and the setting "Sky sights" off show neither. In rain the pieces
-    /// rise out of sight (SkyDriftRules.RainRise) and the ribbons are hidden by the ceiling in the shader.
+    /// The sky sights of F4: the crystal islands (five meshes from the Blender kit part "sky_isle": two large islands,
+    /// each with its ring of stones and a small island riding along, and three middle ones; rock roots, fat crystals
+    /// growing up, icicles hanging down) and the master value of the ribbons of light in the sky shader (the global
+    /// _LookSkySights). The islands are drawn with the landmark crystal shader, so the sun of the hour lights them,
+    /// the haze of the air takes the far ones, and at night the bodies are dark with light only in the roots and
+    /// cracks; that light is divided by the open eye here. No shadow, no collider, no light. Where they float is
+    /// decided by the pure SkyDriftRules. Low quality and the setting "Sky sights" off show neither. In rain the
+    /// islands rise out of sight (SkyDriftRules.RainRise) and the ribbons are hidden by the ceiling in the shader.
     /// </summary>
     public sealed class LookSkyDrift : MonoBehaviour
     {
-        /// <summary>The kit part with the six shapes (its levels are the shapes, not levels of detail).</summary>
-        public const string PartName = "sky_shard";
+        /// <summary>The kit part with the four island shapes (its levels are the shapes, not levels of detail).</summary>
+        public const string PartName = "sky_isle";
 
         private static readonly int SightsId = Shader.PropertyToID("_LookSkySights");
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
+        private static readonly int GlowId = Shader.PropertyToID("_GlowColor");
         private static LookSkyDrift _instance;
         private static bool _wanted = true;
 
-        private readonly Transform[] _rings = new Transform[SkyDriftRules.Rings];
-        private readonly float[] _turn = new float[SkyDriftRules.Rings];
-        private float _shown, _clock;
-        private bool _ringsOn = true;
+        private readonly Transform[] _isles = new Transform[SkyDriftRules.Count];
+        private readonly Material[] _mats = new Material[SkyDriftRules.Count];
+        private readonly Color[] _glow = new Color[SkyDriftRules.Count];
+        private float _shown, _clock, _eye = -1f;
+        private bool _islesOn = true, _ownLight;
 
         /// <summary>The live drift, or null before Build.</summary>
         public static LookSkyDrift Instance { get { return _instance; } }
@@ -32,7 +36,7 @@ namespace NeonSyndicate
         /// <summary>True while the sights are asked for (the setting) and the quality allows them.</summary>
         public static bool Showing { get { return _wanted && Settings.Graphics >= GraphicsPreset.Medium; } }
 
-        /// <summary>Triangles and draw calls of the drifting crystal as built (0 when the kit part is missing).</summary>
+        /// <summary>Triangles of the islands as built (0 when the kit part is missing); one draw call an island.</summary>
         public static int Triangles { get; private set; }
 
         /// <summary>Clears the statics and switches the ribbons off (hub: CrystalArtStatics).</summary>
@@ -57,7 +61,7 @@ namespace NeonSyndicate
             return _instance;
         }
 
-        /// <summary>Shows or hides the new sky sights (ribbons and drifting crystal). The rain sky stays either way.</summary>
+        /// <summary>Shows or hides the new sky sights (ribbons and islands). The rain sky stays either way.</summary>
         public static void Show(bool on)
         {
             _wanted = on;
@@ -65,37 +69,64 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// Debug: jumps to one state of the sky to look at it: 0 noon clear, 1 dusk, 2 night at 22:00, 3 rain at 15:00,
-        /// 4 sights off, 5 sights on.
+        /// Debug: jumps to one state of the sky to look at it: 0 noon clear, 1 dusk at 18:36, 2 night at 22:00,
+        /// 3 rain at 15:00, 4 sights off, 5 sights on.
         /// </summary>
         public static void Peek(int state)
         {
             if (state == 4) { Show(false); return; }
             if (state == 5) { Show(true); return; }
             if (Game.Atmo == null) return;
-            Game.Atmo.SetTime(state == 1 ? 19.7f : state == 2 ? 22f : state == 3 ? 15f : 12f);
+            Game.Atmo.SetTime(state == 1 ? 18.6f : state == 2 ? 22f : state == 3 ? 15f : 12f);
             Game.Atmo.SetWeather(state == 3 ? Weather.Rain : Weather.Clear, true);
         }
 
         private static Color C(float r, float g, float b) { return new Color(r, g, b); }
 
-        /// <summary>The crystal of one ring: pale quartz far out, teal in the middle, violet near and high.</summary>
-        private static Material RingMaterial(int ring)
+        /// <summary>The light in the roots and cracks of a family at night, before the open eye divides it.</summary>
+        private static Color GlowOf(int family)
         {
-            Material m;
-            if (ring == 0) m = LookMats.Crystal("Look sky crystal pale", C(0.62f, 0.78f, 0.88f), C(0.10f, 0.22f, 0.34f), C(0.25f, 1.10f, 1.50f), 0.18f);
-            else if (ring == 1) m = LookMats.Crystal("Look sky crystal teal", C(0.30f, 0.78f, 0.76f), C(0.04f, 0.26f, 0.30f), C(0.15f, 1.30f, 1.20f), 0.30f);
-            else m = LookMats.Crystal("Look sky crystal violet", C(0.46f, 0.30f, 0.80f), C(0.10f, 0.04f, 0.24f), C(0.75f, 0.35f, 1.70f), 0.12f);
-            if (m == null) return null;
-            // Growth bands and inner faces at the size of a thing a hundred metres long.
-            m.SetFloat("_Scale", 14f);
+            return family == 0 ? C(0.62f, 0.22f, 1.0f) : family == 1 ? C(0.12f, 0.85f, 0.90f) : C(1.0f, 0.45f, 0.08f);
+        }
+
+        /// <summary>
+        /// The crystal of one island: one family of colour, but deep, so by day the body is much darker than the sky.
+        /// The landmark shader holds the night light in the clefts round the core, which is set at the root here.
+        /// Without that shader the older crystal material stands in.
+        /// </summary>
+        private Material IsleMaterial(SkyIsle s)
+        {
+            Color body = s.Family == 0 ? C(0.13f, 0.055f, 0.34f) : s.Family == 1 ? C(0.028f, 0.21f, 0.25f) : C(0.40f, 0.12f, 0.028f);
+            Color deep = s.Family == 0 ? C(0.022f, 0.008f, 0.07f) : s.Family == 1 ? C(0.006f, 0.045f, 0.08f) : C(0.08f, 0.015f, 0.008f);
+            Color rim = s.Family == 0 ? C(0.85f, 0.55f, 1.0f) : s.Family == 1 ? C(0.55f, 1.0f, 0.95f) : C(1.0f, 0.72f, 0.30f);
+            Shader shader = LookMats.On ? LookMats.LoadShader("LookLandmark", "NeonSyndicate/Look Landmark") : null;
+            if (shader == null)
+            {
+                Material old = LookMats.Crystal("Look sky isle", body, deep, GlowOf(s.Family), 0.12f);
+                if (old != null) { old.SetFloat("_Scale", 14f); old.SetFloat("_Kit", 1f); }
+                return old;
+            }
+            LookWorld.Ensure();
+            _ownLight = true;
+            Material m = new Material(shader);
+            m.name = "Look sky isle";
+            m.SetColor("_BaseColor", body);
+            m.SetColor("_DeepColor", deep);
+            m.SetColor(GlowId, GlowOf(s.Family));
+            m.SetColor("_RimColor", rim);
+            // No crust: the rock of the root is modelled, as crystal of the darkest tone.
+            m.SetColor("_CrustColor", C(0.085f, 0.08f, 0.12f));
+            m.SetFloat("_Crust", 0.5f);
+            // The core sits just over the root plane and reaches a little way up and down: light in the seams of the
+            // root, none in the tall crystals. The inner fractures show, it hardly breathes.
+            m.SetVector("_Heart", new Vector4(SkyDriftRules.RootShare(s.Shape) + 0.03f, 0.20f, 1f, 0.3f));
+            m.SetFloat("_Smoothness", 0.62f);
+            m.SetFloat("_DayGlow", 0.06f);
             m.SetFloat("_Kit", 1f);
-            // Bright inner light, so rims and tips still read against the night sky and the ribbons (by day it is a quarter).
-            m.SetFloat("_NightGlow", 1.4f);
             return m;
         }
 
-        /// <summary>Joins the pieces of each ring into one mesh. Without the kit part only the ribbons are driven.</summary>
+        /// <summary>Hangs the islands in the sky. Without the kit part only the ribbons are driven.</summary>
         private void Raise()
         {
             if (!LookKit.On) return;
@@ -105,98 +136,75 @@ namespace NeonSyndicate
                 Log.Warn("Sky drift: kit part " + PartName + " is missing or short; the sky keeps its ribbons only.");
                 return;
             }
-            Vector3[][] shapeV = new Vector3[SkyDriftRules.Shapes][];
-            Vector3[][] shapeN = new Vector3[SkyDriftRules.Shapes][];
-            Color32[][] shapeC = new Color32[SkyDriftRules.Shapes][];
-            int[][] shapeT = new int[SkyDriftRules.Shapes][];
-            for (int k = 0; k < SkyDriftRules.Shapes; k++)
+            int total = 0, made = 0;
+            for (int i = 0; i < SkyDriftRules.Count; i++)
             {
-                Mesh src = part.Levels[k];
-                shapeV[k] = src.vertices;
-                shapeN[k] = src.normals;
-                shapeC[k] = src.colors32;
-                shapeT[k] = src.triangles;
-                if (shapeN[k].Length != shapeV[k].Length || shapeC[k].Length != shapeV[k].Length)
-                {
-                    Log.Warn("Sky drift: shape " + k + " of " + PartName + " has no normals or colours.");
-                    return;
-                }
-            }
-            float reach = SkyDriftRules.Reach(Settings.ViewDistance);
-            int total = 0;
-            for (int r = 0; r < SkyDriftRules.Rings; r++)
-            {
-                Material mat = RingMaterial(r);
-                if (mat == null) continue;
-                List<Vector3> v = new List<Vector3>();
-                List<Vector3> n = new List<Vector3>();
-                List<Color32> c = new List<Color32>();
-                List<int> t = new List<int>();
-                for (int i = 0; i < SkyDriftRules.Count; i++)
-                {
-                    SkyShard s = SkyDriftRules.Get(i, reach);
-                    if (s.Ring != r) continue;
-                    Vector3 at = SkyDriftRules.Position(s, 0f), ax, ay, az;
-                    SkyDriftRules.Axes(s, out ax, out ay, out az);
-                    float size = s.Length / SkyDriftRules.ShapeLength;
-                    int first = v.Count, k = s.Shape;
-                    for (int j = 0; j < shapeV[k].Length; j++)
-                    {
-                        Vector3 p = shapeV[k][j] * size, q = shapeN[k][j];
-                        v.Add(at + ax * p.x + ay * p.y + az * p.z);
-                        n.Add(ax * q.x + ay * q.y + az * q.z);
-                        c.Add(shapeC[k][j]);
-                    }
-                    for (int j = 0; j < shapeT[k].Length; j++) t.Add(first + shapeT[k][j]);
-                }
-                Mesh mesh = new Mesh { name = "Sky drift ring " + r, hideFlags = HideFlags.HideAndDontSave };
-                mesh.indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-                mesh.SetVertices(v);
-                mesh.SetNormals(n);
-                mesh.SetColors(c);
-                mesh.SetTriangles(t, 0, false);
-                // The ring is always somewhere in the sky: one wide box, so it is never culled while it turns.
-                mesh.bounds = new Bounds(new Vector3(0f, 425f, 0f), new Vector3(2200f, 700f, 2200f));
-                mesh.UploadMeshData(true);
-                GameObject go = new GameObject("Sky drift ring " + r);
+                SkyIsle s = SkyDriftRules.Get(i);
+                Mesh mesh = part.Levels[s.Shape];
+                Material mat = IsleMaterial(s);
+                if (mesh == null || mat == null) continue;
+                GameObject go = new GameObject("Sky isle " + i);
                 go.transform.SetParent(transform, false);
+                // The kit shape is one unit tall with its lowest point at 0: the size is its scale.
+                go.transform.localScale = new Vector3(s.Size, s.Size, s.Size);
+                go.transform.localRotation = Quaternion.AngleAxis(s.Yaw, Vector3.up);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 mr.lightProbeUsage = LightProbeUsage.Off;
+                mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 mr.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
-                _rings[r] = go.transform;
-                total += t.Count / 3;
+                _isles[i] = go.transform;
+                _mats[i] = mat;
+                _glow[i] = GlowOf(s.Family);
+                total += (int)(mesh.GetIndexCount(0) / 3);
+                made++;
             }
             Triangles = total;
-            Log.Info("Sky drift: " + SkyDriftRules.Count + " pieces, " + total + " triangles, " + SkyDriftRules.Rings + " draw calls, reach " + reach.ToString("0.0"));
+            Place(0f, 0f, 0f, 0f);
+            Log.Info("Sky drift: " + (made + SkyDriftRules.Riders) + " islands, " + total + " triangles, " + made + " draw calls");
         }
 
-        private void Update()
+        /// <summary>Puts every island where the rules say for this camera and this moment.</summary>
+        private void Place(float camX, float camY, float camZ, float rain)
+        {
+            float view = Settings.ViewDistance;
+            Vector3 centre = SkyDriftRules.Centre(camX, camZ);
+            centre.y = SkyDriftRules.Lift(camY) + SkyDriftRules.RainRise(rain);
+            for (int i = 0; i < _isles.Length; i++)
+            {
+                if (_isles[i] == null) continue;
+                SkyIsle s = SkyDriftRules.Get(i);
+                _isles[i].position = centre + SkyDriftRules.Position(s, view, _clock) - new Vector3(0f, SkyDriftRules.RootHeight(s), 0f);
+            }
+        }
+
+        private void LateUpdate()
         {
             bool on = Showing;
             float rain = Game.Atmo != null ? Game.Atmo.RainAmount : 0f;
-            bool rings = on && rain < SkyDriftRules.RainGone;
+            bool isles = on && rain < SkyDriftRules.RainGone;
             // Unscaled, so the switch in the pause menu is seen at once; the clock itself stands still in a pause.
             _shown = Mathf.MoveTowards(_shown, on ? 1f : 0f, Time.unscaledDeltaTime / 1.5f);
             _clock += Time.deltaTime;
             Shader.SetGlobalVector(SightsId, new Vector4(_shown, _clock, 0f, 0f));
-            if (rings != _ringsOn)
+            if (isles != _islesOn)
             {
-                _ringsOn = rings;
-                for (int r = 0; r < _rings.Length; r++) if (_rings[r] != null) _rings[r].gameObject.SetActive(rings);
+                _islesOn = isles;
+                for (int i = 0; i < _isles.Length; i++) if (_isles[i] != null) _isles[i].gameObject.SetActive(isles);
             }
-            if (!rings) return;
-            float camY = Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam.transform.position.y : 0f;
-            transform.position = new Vector3(0f, SkyDriftRules.Lift(camY) + SkyDriftRules.RainRise(rain), 0f);
-            for (int r = 0; r < _rings.Length; r++)
-            {
-                if (_rings[r] == null) continue;
-                _turn[r] = Mathf.Repeat(_turn[r] + SkyDriftRules.TurnRate(r) * Time.deltaTime, 360f);
-                _rings[r].localRotation = Quaternion.AngleAxis(_turn[r], Vector3.up);
-            }
+            if (!isles) return;
+            Vector3 cam = Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam.transform.position : Vector3.zero;
+            Place(cam.x, cam.y, cam.z, rain);
+            if (!_ownLight) return;
+            // The islands' own light is divided by the open eye, so the roots glow at night and never flare.
+            float eye = Shader.GetGlobalFloat(EyeId);
+            if (Mathf.Abs(eye - _eye) < 0.01f) return;
+            _eye = eye;
+            float keep = SkyDriftRules.EyeDim(eye);
+            for (int i = 0; i < _mats.Length; i++) if (_mats[i] != null) _mats[i].SetColor(GlowId, _glow[i] * keep);
         }
 
         private void OnDestroy()
@@ -206,14 +214,8 @@ namespace NeonSyndicate
                 _instance = null;
                 Shader.SetGlobalVector(SightsId, Vector4.zero);
             }
-            for (int r = 0; r < _rings.Length; r++)
-            {
-                if (_rings[r] == null) continue;
-                MeshFilter mf = _rings[r].GetComponent<MeshFilter>();
-                if (mf != null && mf.sharedMesh != null) Destroy(mf.sharedMesh);
-                MeshRenderer mr = _rings[r].GetComponent<MeshRenderer>();
-                if (mr != null && mr.sharedMaterial != null) Destroy(mr.sharedMaterial);
-            }
+            // The meshes belong to the kit; only the materials were made here.
+            for (int i = 0; i < _mats.Length; i++) if (_mats[i] != null) Destroy(_mats[i]);
         }
     }
 }

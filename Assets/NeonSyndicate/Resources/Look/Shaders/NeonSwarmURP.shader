@@ -271,7 +271,7 @@ Shader "NeonSyndicate/Swarm URP"
                 s.metal = 0.0;
                 s.ao = lerp(0.6, 1.0, crease);
                 s.height = 0.8;
-                s.emission = e;
+                s.emission = e * LookEyeDim(0.75);
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

@@ -147,7 +147,7 @@ namespace NeonSyndicate
         {
             RideRecord r = FindRide(uid);
             Vehicle v = RideBody(uid);
-            line = "It is in the garage already.";
+            line = "It is in the ride hall already.";
             if (r == null || v == null) return false;
             if (v.OccupantCount() > 0) { line = "Somebody is sitting in it."; return false; }
             WriteDown(r, v);
@@ -155,7 +155,7 @@ namespace NeonSyndicate
             Puff(v.transform.position);
             if (Game.Traffic != null) Game.Traffic.TakeAway(v);
             else Destroy(v.gameObject);
-            line = "Your " + r.Model + " is back in the garage.";
+            line = "Your " + r.Model + " is back in the ride hall.";
             return true;
         }
 

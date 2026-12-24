@@ -17,6 +17,15 @@ namespace NeonSyndicate
             public Vector3 At;
         }
 
+        /// <summary>What a race is called on the map, in hints and in the list of things to do (one word for all of them).</summary>
+        public const string RaceWord = "Rider's race";
+
+        /// <summary>The name of a kind of ride work as the player reads it. The kind itself stays the word the code compares.</summary>
+        private static string JobShown(string kind)
+        {
+            return kind == "Taxi" ? "Wayfarer rides" : kind == "Vigilante" ? "Ward watch" : "Healer runs";
+        }
+
         /// <summary>Adds the ringing payphone and the nearest two races and two rampages that are open; unfinished ones first.</summary>
         public void Spots(Vector3 from, List<Spot> into)
         {
@@ -24,7 +33,7 @@ namespace NeonSyndicate
             if (_ringing != null) into.Add(new Spot { Title = "Calling stone", Small = "It rings now, a contract", At = _ringing.Position });
             List<Spot> all = new List<Spot>();
             if (IsUnlocked(RaceUnlock))
-                foreach (RaceInfo r in _races) all.Add(new Spot { Title = r.Name, Small = Completed.Contains(r.Id) ? "Race, won" : "Street race", At = r.TriggerPos });
+                foreach (RaceInfo r in _races) all.Add(new Spot { Title = r.Name, Small = Completed.Contains(r.Id) ? "Race, won" : RaceWord, At = r.TriggerPos });
             Nearest(from, all, into);
             all.Clear();
             if (IsUnlocked(RampageUnlock))

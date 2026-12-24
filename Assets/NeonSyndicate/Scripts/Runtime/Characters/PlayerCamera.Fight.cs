@@ -108,7 +108,7 @@ namespace NeonSyndicate
 
             // Up and down: Malik from feet to head and the target from feet to head, also when it flies.
             float feet = p.transform.position.y - _pivot.y, low = t.transform.position.y - _pivot.y, high = low + Mathf.Max(1f, t.BodyHeight);
-            float rest = Mathf.Clamp(13f + Mathf.Atan2(-(low + high) * 0.5f, Mathf.Max(1f, away)) * Mathf.Rad2Deg * 0.6f, -5f, 38f);
+            float rest = FightCamRules.Rest(low, high, feet, 0.3f, away, _fightFoes);
             float wish = _noLookTime > 1.5f ? rest : Pitch;
             float extra;
             float fit = FightCamRules.FitPitch(away, want, low, high, feet, 0.3f, dist - _fightExtra * Smooth(_fight), wish, _fov * 0.5f * FightCamRules.KeepTall, out extra);

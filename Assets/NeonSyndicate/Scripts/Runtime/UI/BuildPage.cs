@@ -283,7 +283,7 @@ namespace NeonSyndicate
             y += 62f;
             UIKit.Text(new Rect(r.x, y, r.width, 22f), "CHASSIS AND FUSION", 15, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 22f;
-            string ch = "The personal garage is not available.";
+            string ch = "Your ride hall is not open yet.";
             PersonalGarage pg = Game.Garage;
             if (pg != null)
             {
@@ -570,7 +570,7 @@ namespace NeonSyndicate
                 ry += 40f;
             }
             string extra = (b.KilnCrown ? "Kiln Crown: ward capacity +" + Mathf.RoundToInt(BuildStatRules04E.CrownCapacityBonus * 100f) + "% and a molten crown.\n" : "") +
-                           (b.HasKeyItem(RewardCatalog04E.KeyCoupler) ? "Crystal coupler: Jax fits it at the garage bay.\n" : "") +
+                           (b.HasKeyItem(RewardCatalog04E.KeyCoupler) ? "Crystal coupler: Jax fits it in his workshop.\n" : "") +
                            (b.HasUnlock(RewardCatalog04E.UnlockSurvey) ? "Survey notes: rest points and shortcuts of discovered regions on the map.\n" : "") +
                            (b.HasUnlock(RewardCatalog04E.UnlockHomeDisplay) ? "Home trophy case: lit beside your home reward ledger.\n" : "");
             float cool = Game.Crafting != null ? Game.Crafting.BuffLeft(RewardCatalog04E.RecipeCoolant) : 0f;

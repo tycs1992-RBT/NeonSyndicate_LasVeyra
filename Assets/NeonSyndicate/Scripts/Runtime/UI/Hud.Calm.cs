@@ -300,7 +300,8 @@ namespace NeonSyndicate
                 if (_wordPower.New(CalmWord.Pair(Game.Abilities.Selected * 100 + pad, tenths)))
                     _wordPower.Text = (pad > 0 ? Pad.Tag(PadButton.LB) + "+" + Pad.Tag(PadButton.RT) : "[B]") + " " + s.Name + (tenths > 0 ? "  " + (tenths * 0.1f).ToString("0.0") + " s" : "");
                 Color c = wait > 0f ? new Color(0.7f, 0.7f, 0.7f) : s.Color;
-                UIKit.Text(line, _wordPower.Text, 15, new Color(c.r, c.g, c.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
+                PageIcons.Power(new Rect(line.x, line.y + (line.height - 20f) * 0.5f, 20f, 20f), Game.Abilities.Selected, wait > 0f ? 0.55f * a : a);
+                UIKit.Text(new Rect(line.x + 24f, line.y, line.width - 24f, line.height), _wordPower.Text, 15, new Color(c.r, c.g, c.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
                 if (a >= 1f) return;
             }
             UIKit.Text(line, CityLayout.DistrictName(_lastDistrict), 15, new Color(CalmInk.r, CalmInk.g, CalmInk.b, 0.8f * (1f - a)), TextAnchor.MiddleLeft);

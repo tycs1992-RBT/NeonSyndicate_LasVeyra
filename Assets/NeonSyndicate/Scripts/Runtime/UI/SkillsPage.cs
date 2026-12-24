@@ -68,7 +68,7 @@ namespace NeonSyndicate
             bool narrow = r.width < 1500f;
             float pad = narrow ? 12f : 20f;
             // Header: points, and the reset (at a shrine) or where to reset.
-            UIKit.Text(new Rect(r.x + pad, r.y + 10f, 600f, 40f), "SKILL POINTS  " + Mathf.Max(0, book.Available), 32, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(r.x + pad, r.y + 10f, 600f, 40f), "SKILL POINTS  " + Mathf.Max(0, book.Available));
             string earned = "Level " + book.Level + ": one point per level after the first" + (book.Granted > 0 ? ", plus " + book.Granted + " from quests" : "") + ". Spent " + book.Spent + ".";
             UIKit.Text(new Rect(r.x + pad, r.y + 48f, r.width * 0.6f, 24f), earned, 17, new Color(0.85f, 0.85f, 0.85f), TextAnchor.UpperLeft);
             DrawRespec(new Rect(r.xMax - pad - 420f, r.y + 12f, 420f, 50f), st, atShrine);

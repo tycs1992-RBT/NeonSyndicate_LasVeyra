@@ -70,8 +70,8 @@ namespace NeonSyndicate
             Texts();
             UIKit.Rect(new Rect(body.x - 14f, body.y - 10f, body.width + 28f, body.height + 20f), UIKit.Panel);
             float width = Mathf.Min(body.width, 1560f), x = body.x, y = body.y;
-            UIKit.Text(new Rect(x, y, 420f, 34f), "FUSIONS", 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x + 170f, y + 4f, 300f, 28f), FoundCount + " of " + MarkFusionRules.Recipes + " found", 19, Color.white, TextAnchor.MiddleLeft);
+            PagePanel.Title(new Rect(x, y, 420f, 34f), "FUSIONS");
+            UIKit.Text(new Rect(x + CrystalUi.HeadWidth("FUSIONS", 28) + 26f, y + 4f, 300f, 28f), FoundCount + " of " + MarkFusionRules.Recipes + " found", 19, Color.white, TextAnchor.MiddleLeft);
             UIKit.Text(new Rect(x, y + 36f, width, 26f), "Leave a mark on an enemy, then set it off with another element: your other hand, a swap, a power, your pet or a gun. The order does not matter.", 17, new Color(0.84f, 0.88f, 0.94f), TextAnchor.MiddleLeft);
             y += 74f;
             float side = Mathf.Min(230f, width * 0.17f), gap = 10f, head = 52f, wide = (width - side) / 4f - gap, high = Mathf.Clamp((body.yMax - y - head) / 4f - gap, 74f, 160f);

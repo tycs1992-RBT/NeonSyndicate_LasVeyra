@@ -12,7 +12,7 @@ namespace NeonSyndicate
         /// <summary>A swing ribbon outlives its hit window by this long.</summary>
         public const float SwingTail = 0.12f;
         /// <summary>A pane of Glass hangs this long behind the weapon before it breaks.</summary>
-        public const float PaneHang = 0.2f;
+        public const float PaneHang = 0.15f;
         /// <summary>The Void darkens this long before its rim lights and before its thump.</summary>
         public const float VoidHush = 0.1f;
         /// <summary>Void crystal emits this share of its day light at full night.</summary>

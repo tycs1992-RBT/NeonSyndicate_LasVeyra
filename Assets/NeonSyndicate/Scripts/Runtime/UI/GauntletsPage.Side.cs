@@ -56,7 +56,17 @@ namespace NeonSyndicate
             int size = narrow ? 13 : 15;
             UIKit.Text(GauntletsPageLayout.CorePrice(r, 0), CrystalPage.MoneyText(cost), size, Color.white, TextAnchor.MiddleLeft);
             for (int i = 0; i < cost.Materials.Count && i + 1 < GauntletsPageLayout.PricePieces; i++)
-                UIKit.Text(GauntletsPageLayout.CorePrice(r, i + 1), CrystalPage.PieceText(cost.Materials[i], true), size, Color.white, TextAnchor.MiddleLeft);
+            {
+                Rect piece = GauntletsPageLayout.CorePrice(r, i + 1);
+                WarFamily family;
+                // A family crystal in the price shows its own stone before the words.
+                if (FamilyCrystals.TryFamily(cost.Materials[i].Key, out family))
+                {
+                    LookIcons.Draw(new Rect(piece.x - 2f, piece.y + 1f, 21f, 21f), IconKind.Crystal, (int)family, family);
+                    piece = new Rect(piece.x + 21f, piece.y, piece.width - 21f, piece.height);
+                }
+                UIKit.Text(piece, CrystalPage.PieceText(cost.Materials[i], true), size, Color.white, TextAnchor.MiddleLeft);
+            }
             Rect button = GauntletsPageLayout.CoreButton(r);
             string place = war.AtCoreProblem;
             if (place != null)
@@ -87,9 +97,14 @@ namespace NeonSyndicate
             bool empty = string.IsNullOrEmpty(id);
             Color c = empty ? CrystalUi.Pale : CrystalUi.Family(StrainRules.FamilyOf(id));
             if (hot) CrystalUi.Glow(new Rect(stone.x - 10f, stone.y - 10f, s + 20f, s + 20f), Faded(c, 0.35f));
-            CrystalUi.Socket(stone, c, empty ? 0.6f : 1f);
+            int strain = empty ? -1 : System.Array.IndexOf(StrainRules.All, id);
+            if (strain >= 0 && IconGlyphs.Known(IconKind.Strain, strain)) LookIcons.Draw(stone, IconKind.Strain, strain, StrainRules.FamilyOf(id));
+            else
+            {
+                CrystalUi.Socket(stone, c, empty ? 0.6f : 1f);
+                if (!empty) UIKit.Text(stone, StrainMoreRules.Letters(id), 16, Color.Lerp(c, Color.white, 0.5f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
             if (focused) UIKit.Frame(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UIKit.Cyan, 3f);
-            if (!empty) UIKit.Text(stone, StrainMoreRules.Letters(id), 16, Color.Lerp(c, Color.white, 0.5f), TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(words, empty ? "empty" : StrainRules.NameOf(id), narrow ? 12 : 13, empty ? White(0.55f) : Color.white, TextAnchor.MiddleCenter, FontStyle.Normal, true, true);
             if (!click) return;
             _tab = 1;
@@ -116,11 +131,15 @@ namespace NeonSyndicate
                 Color c = CrystalUi.Family(f);
                 UIKit.Rect(r, new Color(0f, 0f, 0f, 0.28f));
                 UIKit.Rect(new Rect(r.x, r.y, 4f, r.height), Faded(c, mine ? 1f : 0.35f));
-                float half = r.height * 0.52f;
-                UIKit.Text(new Rect(r.x + 10f, r.y, r.width - 12f, half), Abilities.Spells[power].Name, narrow ? 14 : 16, Ink(f, mine ? 1f : 0.5f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                float half = r.height * 0.52f, sign = Mathf.Min(r.height - 2f, 40f), tx = r.x + 10f + sign + 6f;
+                LookIcons.Draw(new Rect(r.x + 8f, r.center.y - sign * 0.5f, sign, sign), IconKind.Power, power, f, -1, mine ? 1f : 0.4f);
+                UIKit.Text(new Rect(tx, r.y, r.xMax - 2f - tx, half), Abilities.Spells[power].Name, narrow ? 14 : 16, Ink(f, mine ? 1f : 0.5f), TextAnchor.MiddleLeft, FontStyle.Bold);
                 int worn = mine ? CrystalPage.FacetWorn(power) : 0;
                 string facet = !mine ? "not yours yet" : worn > 0 ? FacetRules.Name(power, worn) : "plain";
-                UIKit.Text(new Rect(r.x + 10f, r.y + half - 2f, r.width - 12f, r.height - half), facet, narrow ? 12 : 14, worn > 0 ? Color.white : White(0.55f), TextAnchor.MiddleLeft);
+                float low = r.height - half, mark = Mathf.Min(low, 18f);
+                // The facet a power wears shows its own small sign before its name.
+                if (worn > 0) LookIcons.Draw(new Rect(tx - 2f, r.y + half - 2f + (low - mark) * 0.5f, mark, mark), IconKind.Facet, power * 2 + worn - 1, f);
+                UIKit.Text(new Rect(worn > 0 ? tx + mark + 2f : tx, r.y + half - 2f, r.xMax - 2f - tx - (worn > 0 ? mark + 2f : 0f), low), facet, narrow ? 12 : 14, worn > 0 ? Color.white : White(0.55f), TextAnchor.MiddleLeft);
             }
             Rect foot = GauntletsPageLayout.PowerFoot(right);
             bool shrine = AtShrine;

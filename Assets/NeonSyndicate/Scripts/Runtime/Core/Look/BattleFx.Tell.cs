@@ -176,10 +176,10 @@ namespace NeonSyndicate
             p.Nv = ring ? 20 : line ? 1 : 6;
             Color light = Tint(f), hot = Hot(f);
             // Void is black stone first: a heavy dark bed and little light. Glass is the lightest of the four.
-            float bed = f == WarFamily.Void ? 0.66f : f == WarFamily.Glass ? 0.36f : 0.46f;
+            float bed = f == WarFamily.Void ? 0.66f : f == WarFamily.Glass ? 0.24f : 0.46f;
             Color32 dark = new Color(light.r * 0.05f, light.g * 0.05f, light.b * 0.05f, bed);
             // The pattern is brighter than the fill and lies on top of it, so it is read in the full part as well.
-            Color32 mark = Paint(Color.Lerp(light, hot, f == WarFamily.Ember ? 0.2f : f == WarFamily.Void ? 0.15f : f == WarFamily.Storm ? 0.25f : 0.5f), 1f, f == WarFamily.Glass ? 0.70f : 0.82f);
+            Color32 mark = Paint(Color.Lerp(light, hot, f == WarFamily.Ember ? 0.2f : f == WarFamily.Void ? 0.15f : f == WarFamily.Storm ? 0.25f : 0.5f), 1f, f == WarFamily.Glass ? 0.60f : 0.82f);
             Color32 edge = Paint(light, 1f, 0.92f);
             Color32 fill = f == WarFamily.Void ? Paint(light, 0.22f, 0.58f) : Paint(light, 0.62f, 0.38f);
             Color32 front = Paint(hot, 1f, 0.96f);

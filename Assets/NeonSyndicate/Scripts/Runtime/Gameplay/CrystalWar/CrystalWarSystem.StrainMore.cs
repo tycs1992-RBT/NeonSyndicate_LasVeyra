@@ -64,7 +64,7 @@ namespace NeonSyndicate
             {
                 string id = sockets[i];
                 Rect r = CalmHud.On ? CalmHud.StrainIcon(i) : StrainIconRect(w, h, i, n);
-                if (string.IsNullOrEmpty(id)) { UIKit.Frame(r, new Color(1f, 1f, 1f, 0.25f), 2f); continue; }
+                if (string.IsNullOrEmpty(id)) { CrystalUi.Socket(r, Color.white, 0.30f); continue; }
                 Color c = KeepLook.Glow(StrainRules.FamilyOf(id));
                 float flare = Mathf.Clamp01((_iconFlare[i] - Time.unscaledTime) / 0.6f);
                 if (flare > 0f)
@@ -72,9 +72,9 @@ namespace NeonSyndicate
                     float grow = 7f * flare;
                     UIKit.Frame(new Rect(r.x - grow, r.y - grow, r.width + 2f * grow, r.height + 2f * grow), new Color(c.r, c.g, c.b, flare), 2f);
                 }
-                UIKit.Rect(r, Color.Lerp(new Color(c.r * 0.34f, c.g * 0.34f, c.b * 0.34f, 0.95f), c, flare));
-                UIKit.Frame(r, c, 2f);
-                UIKit.Text(r, StrainMoreRules.Letters(id), 13, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                // The Strain's own gem, a little larger than its place so it reads at a glance; a soft light when it answers.
+                if (flare > 0f) CrystalUi.Glow(new Rect(r.x - 8f, r.y - 8f, r.width + 16f, r.height + 16f), new Color(c.r, c.g, c.b, 0.7f * flare));
+                PageIcons.Strain(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), id);
             }
         }
     }

@@ -244,7 +244,9 @@ namespace NeonSyndicate
             float armor = PetBattleRules.SharedArmor(r.Rank, level);
             pl.Health.AddArmor(armor);
             WarFamily f = HeartOf(r);
-            BattleFx.Ring(at, 8.5f, f, 0.35f);
+            // Rings on the ground belong to the enemy's signs: Hob throws up crystal instead.
+            BattleFx.Shards(f, at + Vector3.up * 0.25f, Vector3.up, 5.5f, 55f, 0.24f, 0.7f, ReducedEffectsH8S ? 8 : 18);
+            BattleFx.Inward(f, at + Vector3.up * 0.8f, 5f, ReducedEffectsH8S ? 6 : 14, 0.3f);
             BattleSounds.Play(BattleSounds.Clip.WardUp, f, at, 0.9f, 0.8f);
             Streak(at + Vector3.up * 0.6f, pl.ChestPosition, PetHeartRules.Crystal(f));
             if (Game.Hud != null) Game.Hud.CombatText("+" + Mathf.RoundToInt(armor) + " kiln armour", PetHeartRules.Ink(f));

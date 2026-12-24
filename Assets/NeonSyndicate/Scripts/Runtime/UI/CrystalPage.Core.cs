@@ -49,8 +49,16 @@ namespace NeonSyndicate
             }
             UIKit.Text(new Rect(r.x, r.y, button.x - 8f - r.x, 24f), "Next: " + ResonatorRules.NextGives(war.CoreLevel), narrow ? 13 : 16, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             int size = narrow ? 12 : 14;
-            UIKit.Text(CrystalPageLayout.Price(middle, 0), Money(cost), size, Color.white, TextAnchor.MiddleLeft);
-            for (int i = 0; i < cost.Materials.Count; i++) UIKit.Text(CrystalPageLayout.Price(middle, i + 1), Piece(cost.Materials[i], narrow), size, Color.white, TextAnchor.MiddleLeft);
+            // Each piece of the price has its picture in front: the coin, or the crystal of the family.
+            Rect coin = CrystalPageLayout.Price(middle, 0);
+            CrystalUi.Coin(new Rect(coin.x, coin.y + 2f, 18f, 18f), 1f);
+            UIKit.Text(new Rect(coin.x + 22f, coin.y, coin.width - 22f, coin.height), Money(cost), size, Color.white, TextAnchor.MiddleLeft);
+            for (int i = 0; i < cost.Materials.Count; i++)
+            {
+                Rect piece = CrystalPageLayout.Price(middle, i + 1);
+                float lead = PageIcons.Material(new Rect(piece.x - 1f, piece.y, 22f, 22f), cost.Materials[i].Key) ? 22f : 0f;
+                UIKit.Text(new Rect(piece.x + lead, piece.y, piece.width - lead, piece.height), Piece(cost.Materials[i], narrow), size, Color.white, TextAnchor.MiddleLeft);
+            }
             string place = war.AtCoreProblem;
             if (place != null)
             {
@@ -84,8 +92,7 @@ namespace NeonSyndicate
             IList<string> sockets = war.Book.Sockets;
             if (slot >= sockets.Count)
             {
-                UIKit.Rect(r, new Color(0f, 0f, 0f, 0.35f));
-                UIKit.Frame(r, White(0.15f), 1f);
+                PagePanel.Row(r, false, false, false, CrystalUi.Pale, 0f, false);
                 UIKit.Text(r, "Socket " + (slot + 1) + "\nat core level " + ResonatorRules.LevelForSocket(slot), narrow ? 11 : 14, White(0.5f), TextAnchor.MiddleCenter);
                 return;
             }
@@ -98,8 +105,14 @@ namespace NeonSyndicate
                 Say(chosen ? "No socket chosen: a Strain takes the next free one." : "Socket " + (slot + 1) + " is chosen. Press a Strain to put it there.");
             }
             Color ink = chosen ? Color.black : (empty ? White(0.6f) : Ink(StrainRules.FamilyOf(id)));
-            UIKit.Text(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, 18f), "SOCKET " + (slot + 1), 12, chosen ? ink : White(0.7f), TextAnchor.MiddleCenter, FontStyle.Bold, !chosen);
-            UIKit.Text(new Rect(r.x + 3f, r.y + 20f, r.width - 6f, r.height - 26f), empty ? "empty" : StrainRules.NameOf(id), narrow ? 13 : 15, ink, TextAnchor.MiddleCenter, FontStyle.Bold, !chosen, true);
+            // The setting stands at the left: empty, or with the gem of the Strain that sits in it.
+            // The setting stands beside the number: empty, or with the gem of the Strain that sits in it. The name keeps the whole width.
+            float sign = narrow ? 18f : 24f, tx = r.x + sign + 11f, tw = r.xMax - tx - 3f;
+            Rect set = new Rect(r.x + 7f, r.y + 3f, sign, sign);
+            if (empty) CrystalUi.Socket(set, chosen ? Color.black : Color.white, chosen ? 0.55f : 0.35f);
+            else PageIcons.Strain(set, id);
+            UIKit.Text(new Rect(tx, r.y + 4f, tw, 18f), "SOCKET " + (slot + 1), 12, chosen ? ink : White(0.7f), TextAnchor.MiddleLeft, FontStyle.Bold, !chosen);
+            UIKit.Text(new Rect(r.x + 3f, r.y + 22f, r.width - 6f, r.height - 26f), empty ? "empty" : StrainRules.NameOf(id), narrow ? 13 : 15, ink, TextAnchor.MiddleCenter, FontStyle.Bold, !chosen, true);
             if (!empty) UIKit.Rect(new Rect(r.x, r.yMax - 4f, r.width, 4f), MarkFusionRules.FamilyColor(StrainRules.FamilyOf(id)));
         }
 
@@ -112,13 +125,12 @@ namespace NeonSyndicate
             int slot = war.Book.Sockets.IndexOf(id);
             float lit = owned || chosen ? 1f : (carried ? 0.85f : 0.5f);
             if (Cell(r, chosen, f, lit)) PressStrain(war, id);
-            float size = narrow ? 23f : 36f;
-            Rect icon = new Rect(r.x + (narrow ? 9f : 11f), r.y + (r.height - size) * 0.5f, size, size);
-            Color c = MarkFusionRules.FamilyColor(f);
-            UIKit.Rect(icon, new Color(c.r * 0.35f, c.g * 0.35f, c.b * 0.35f, lit));
-            UIKit.Frame(icon, slot >= 0 ? Color.white : new Color(c.r, c.g, c.b, lit), 2f);
-            UIKit.Text(icon, StrainMoreRules.Letters(id), narrow ? 12 : 17, White(lit), TextAnchor.MiddleCenter, FontStyle.Bold);
-            float tx = icon.xMax + (narrow ? 6f : 9f), tw = r.xMax - tx - 3f;
+            float size = narrow ? 26f : 40f;
+            Rect icon = new Rect(r.x + 8f, r.y + (r.height - size) * 0.5f, size, size);
+            // One that sits in a socket stands in a white setting (a shape, not only a colour).
+            if (slot >= 0) CrystalUi.Socket(new Rect(icon.x - 3f, icon.y - 3f, size + 6f, size + 6f), chosen ? Color.black : Color.white, 0.95f);
+            PageIcons.Strain(icon, id, Mathf.Max(0.45f, lit));
+            float tx = icon.xMax + 8f, tw = r.xMax - tx - 2f;
             Color ink = chosen ? Color.black : Ink(f, Mathf.Max(0.65f, lit));
             if (narrow)
             {
@@ -171,10 +183,13 @@ namespace NeonSyndicate
             int slot = war.Book.Sockets.IndexOf(id);
             float x = r.x + 14f, w = r.width - 28f, y = r.y + 8f;
             UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), MarkFusionRules.FamilyColor(f));
-            UIKit.Text(new Rect(x, y, w, 26f), StrainRules.NameOf(id), 21, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x, y, w, 26f), MarkFusionRules.FamilyName(f) + ", " + StrainMoreRules.PowerOf(id), 15, White(0.85f), TextAnchor.MiddleRight);
+            // Its gem stands large beside the name and the words.
+            float big = narrow ? 48f : PageIcons.Card, hx = x + big + 10f, hw = w - big - 10f;
+            PageIcons.Strain(new Rect(x - 2f, y + 2f, big, big), id, owned || carried ? 1f : 0.6f);
+            UIKit.Text(new Rect(hx, y, hw, 26f), StrainRules.NameOf(id), 21, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(hx, y, hw, 26f), MarkFusionRules.FamilyName(f) + ", " + StrainMoreRules.PowerOf(id), 15, White(0.85f), TextAnchor.MiddleRight);
             int size = narrow ? 14 : 16;
-            UIKit.Text(new Rect(x, y + 32f, w, 44f), StrainRules.Describe(id), narrow ? 14 : 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(hx, y + 32f, hw, 44f), StrainRules.Describe(id), narrow ? 14 : 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             float foot = r.yMax - 48f, bw = narrow ? 180f : 250f;
             Rect button = new Rect(r.xMax - bw - 10f, foot, bw, 40f);
             Rect line = new Rect(x, y + 84f, w, Mathf.Max(20f, foot - y - 88f)), last = new Rect(x, foot - 2f, w - bw - 12f, 44f);

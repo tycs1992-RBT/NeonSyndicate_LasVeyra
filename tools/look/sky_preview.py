@@ -1,9 +1,11 @@
 """Offline preview of the F4 sky (NOT game pictures): a numpy port of the maths of Resources/Look/Shaders/LookSky.shader
-(scatter, clouds, the ribbons of light, the rain ceiling, dither) and of Core/Look/LookClouds.cs, with the drifting crystal
-of kit_sky.py drawn by a small triangle painter and a plain skyline of Gothic towers for scale. The light numbers per state
-are hand set stand-ins for what Atmosphere feeds the shader. Run inside Blender (it brings numpy):
-  blender -b --factory-startup -P tools/look/sky_preview.py -- <out folder> [tag] [+nosights]
-Keep the port in step with the shader when its sky maths change."""
+(scatter, clouds, the ribbons of light, the rain ceiling, dither) and of Core/Look/LookClouds.cs, with the crystal islands
+of kit_sky.py (read from the written kit file, placed by the mirror of SkyDriftRules) drawn by a small triangle painter
+that ports the main terms of the landmark crystal shader, and a plain skyline of Gothic towers for scale. The light numbers
+per state are hand set stand-ins for what Atmosphere feeds the shaders; the state "day" is a plain sky in the colour of a
+bright day photograph. Run inside Blender (it brings numpy):
+  blender -b --factory-startup -P tools/look/sky_preview.py -- <out folder> [tag] [+nosights] [+<picture name> ...]
+Keep the port in step with the shaders when their maths change."""
 import sys, os, math, zlib, struct, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender'))
 import kit_sky
@@ -216,6 +218,9 @@ STATES = {
                  sunlight=v3(.30, .30, .31), amb=v3(.20, .21, .23), key=.12),
 }
 
+STATES['day'] = dict(STATES['noon'], sun=sundir(100., 48.), sunlight=v3(1.50, 1.38, 1.18), amb=v3(.30, .38, .52))
+DAY_SKY = (.55, .70, .88); KIT = [None]
+
 # ---------------------------------------------------------------- cameras
 def persp(w, h, yaw, pitch, fov):
     y, p = math.radians(yaw), math.radians(pitch); f = v3(math.sin(y) * math.cos(p), math.sin(p), math.cos(y) * math.cos(p)); r = nrm(np.cross(v3(0, 1, 0), f)); u = np.cross(f, r)
@@ -248,30 +253,67 @@ def skyline(d, T0):
         win = np.where(inside, lit * 1., win)
     return lay, win
 
-# ---------------------------------------------------------------- drifting crystal, painted triangle by triangle
-RING_COL = (v3(.62, .78, .88), v3(.30, .78, .76), v3(.46, .30, .80)); RING_GLOW = (v3(.25, 1.10, 1.50), v3(.15, 1.30, 1.20), v3(.75, .35, 1.70))
-def paint_drift(img, depth, d, proj, eye, U, turn=(20., -13., 8.)):
-    h, w = depth.shape; sun = nrm(U['sun']) if U['sun'][1] > -.05 else nrm(U['moon']); day = sat(nrm(U['sun'])[1] * 5 + .35)
-    for i in range(kit_sky.COUNT):
-        P, T, rnd, ring = kit_sky.placed(i, turn[kit_sky.piece(i)[0]]); rel = P - eye; sx, sy, dist = proj(rel)
-        for a, b, c in T:
+# ---------------------------------------------------------------- the crystal islands, painted triangle by triangle
+# The same numbers as LookSkyDrift.cs gives the landmark crystal shader: body, deep, light of the core, light through edges.
+FAM = ((v3(.13, .055, .34), v3(.022, .008, .07), v3(.62, .22, 1.0), v3(.85, .55, 1.0)), (v3(.028, .21, .25), v3(.006, .045, .08), v3(.12, .85, .90), v3(.55, 1.0, .95)),
+       (v3(.40, .12, .028), v3(.08, .015, .008), v3(1.0, .45, .08), v3(1.0, .72, .30)))
+CRUST = v3(.085, .08, .12); HEART = (.03, .20); DAYGLOW = .06; CRUST_M = .5
+def load_kit(path):
+    """the shapes of a kit file (LKM1) in Unity axes: positions, normals, colours, triangles"""
+    b = open(path, 'rb').read(); assert b[:4] == b'LKM1'; n, = struct.unpack_from('<i', b, 4); o = 8; out = []; dt = np.dtype([('p', '<f4', 3), ('n', 'i1', 4), ('c', 'u1', 4), ('u', '<f2', 2)])
+    for _ in range(n):
+        nv, ns = struct.unpack_from('<ii', b, o); o += 8; cnt = 0
+        for k in range(ns):
+            l, = struct.unpack_from('<i', b, o); o += 4 + l; first, c = struct.unpack_from('<ii', b, o); o += 8; cnt += c
+        rec = np.frombuffer(b, dt, nv, o); o += nv * dt.itemsize; I = np.frombuffer(b, '<u4', cnt, o).reshape(-1, 3); o += cnt * 4
+        out.append((rec['p'].astype(float), rec['n'][:, :3] / 127., rec['c'] / 255., I))
+    return out
+def paint_isles(img, depth, proj, eye, U, kit, gain=1., view=1500., clock=0.):
+    """a port of the main terms of LookLandmark.shader (skin, crust, edge, light through thin parts, the core at night) with a
+    plain sun and sky light standing in for the game's lighting, then the haze of the air"""
+    h, w = depth.shape; night = U['night']; sun = nrm(U['sun']) if U['sun'][1] > -.05 else nrm(U['moon']); dim = (1 + 2.5 * U['dark']) ** -.7 * gain; tris = 0
+    for i, (shp, fam, size, _, _, _, _, yaw) in enumerate(kit_sky.ISLES):
+        P0, N0, C, I = kit[shp]; cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); tris += len(I)
+        def rot(A): return np.stack([A[:, 0] * cy + A[:, 2] * sy, A[:, 1], -A[:, 0] * sy + A[:, 2] * cy], 1)
+        P = rot(P0 * size) + kit_sky.position(i, view, clock) - v3(0, kit_sky.UNDER[shp] * size, 0); N = rot(N0); sx, sy_, dist = proj(P - eye); body, deep, glowc, rim = FAM[fam]
+        for a, b, c in I:
             if not (np.isfinite(sx[[a, b, c]]).all()): continue
-            x0, x1 = int(max(0, math.floor(min(sx[a], sx[b], sx[c])))), int(min(w - 1, math.ceil(max(sx[a], sx[b], sx[c])))); y0, y1 = int(max(0, math.floor(min(sy[a], sy[b], sy[c])))), int(min(h - 1, math.ceil(max(sy[a], sy[b], sy[c]))))
+            x0, x1 = int(max(0, math.floor(min(sx[a], sx[b], sx[c])))), int(min(w - 1, math.ceil(max(sx[a], sx[b], sx[c])))); y0, y1 = int(max(0, math.floor(min(sy_[a], sy_[b], sy_[c])))), int(min(h - 1, math.ceil(max(sy_[a], sy_[b], sy_[c]))))
             if x1 < x0 or y1 < y0 or (x1 - x0) > w * .6: continue
-            n = np.cross(P[c] - P[a], P[b] - P[a]); n = n / (np.linalg.norm(n) + 1e-12); cen = (P[a] + P[b] + P[c]) / 3; v = nrm(eye - cen)
-            if n @ v <= 0: continue
-            yy, xx = np.mgrid[y0:y1 + 1, x0:x1 + 1] + .5; den = (sy[b] - sy[c]) * (sx[a] - sx[c]) + (sx[c] - sx[b]) * (sy[a] - sy[c])
+            n = nrm(N[a]); cen = (P[a] + P[b] + P[c]) / 3; v = nrm(eye - cen); nv = float(n @ v)
+            if nv <= 0: continue
+            yy, xx = np.mgrid[y0:y1 + 1, x0:x1 + 1] + .5; den = (sy_[b] - sy_[c]) * (sx[a] - sx[c]) + (sx[c] - sx[b]) * (sy_[a] - sy_[c])
             if abs(den) < 1e-9: continue
-            l0 = ((sy[b] - sy[c]) * (xx - sx[c]) + (sx[c] - sx[b]) * (yy - sy[c])) / den; l1 = ((sy[c] - sy[a]) * (xx - sx[c]) + (sx[a] - sx[c]) * (yy - sy[c])) / den; l2 = 1 - l0 - l1
-            dd = (dist[a] + dist[b] + dist[c]) / 3; m = (l0 >= 0) & (l1 >= 0) & (l2 >= 0) & (dd < depth[y0:y1 + 1, x0:x1 + 1])
+            l0 = ((sy_[b] - sy_[c]) * (xx - sx[c]) + (sx[c] - sx[b]) * (yy - sy_[c])) / den; l1 = ((sy_[c] - sy_[a]) * (xx - sx[c]) + (sx[a] - sx[c]) * (yy - sy_[c])) / den; l2 = 1 - l0 - l1
+            dd = l0 * dist[a] + l1 * dist[b] + l2 * dist[c]; m = (l0 >= 0) & (l1 >= 0) & (l2 >= 0) & (dd < depth[y0:y1 + 1, x0:x1 + 1])
             if not m.any(): continue
-            # a rough stand-in for the crystal shader: sun on the facet, sky through and on it, a low glow at night, then the haze of the air
-            nv = n @ v; rim = (1 - nv) ** 4; body = RING_COL[ring] * (.62 + .5 * rnd[a]); up = v3(.30, .42, .62) * day + U['nzen'] * 2 * U['night']; r = 2 * nv * n - v
-            env = lerp(U['fog'], up, sat(r[1] * 1.5 + .2)); lit = body * .42 * (U['sunlight'] * max(n @ sun, 0.) + U['amb'] * (.6 + .4 * n[1]))
-            col = lit * 1.5 + lerp(U['fog'], up, sat(-v[1] + .5)) * body ** 1.5 * .30 + env * (.05 + .55 * rim) + U['sunlight'] * max(n @ nrm(sun + v), 0.) ** 48 * .5
-            col = col + RING_GLOW[ring] * (.02 + .035 + .10 * rim + .02) * lerp(.25, 2.4, U['night'])
-            keep = math.exp(-(U['density'] * dd) ** 2); cs = max(nrm(cen - eye) @ nrm(U['sun']), 0.); fog = U['fog'] * lerp(v3(1, 1, 1), U['air'][:3], U['air'][3] * cs ** 4); col = lerp(fog, col, keep)
-            sub = img[y0:y1 + 1, x0:x1 + 1]; sub[m] = col; dsub = depth[y0:y1 + 1, x0:x1 + 1]; dsub[m] = dd
+            L0, L1, L2 = l0[m], l1[m], l2[m]
+            def f(X): return L0 * X[a] + L1 * X[b] + L2 * X[c]
+            shade = f(C[:, 0]); edge = sat((f(C[:, 1]) - .56) * 2.6); idv = C[a, 2]; tip = sat(f(C[:, 3]) * 4 - 3); up = f(P0[:, 1]); omy = up * size
+            tone = .5 + (idv - .5) * .55
+            col = lerp(deep, body, sat(tone + tip * .35 - .12)[:, None]) * (lerp(.70, 1.15, tip) * lerp(.50, 1., shade) * lerp(1., .35, night))[:, None]
+            crust = sstep(.15, .75, sat(1.15 - omy / CRUST_M)) * (1 - tip); col = lerp(col, CRUST * .95, (crust * .9)[:, None])
+            back = max(float(v @ -nrm(sun + n * .35)), 0.) ** 3; thin = sat(edge * .6 + tip * .5 + (1 - nv) ** 3 * .5) * (1 - crust)
+            col = col + (edge * .55 * (1 - crust))[:, None] * body
+            through = rim * U['sunlight'] * ((.10 + .55 * back) * thin * lerp(.6, 1., shade))[:, None]
+            hh = (sat(up) - kit_sky.UNDER[shp] - HEART[0]) / HEART[1]; band = np.exp(-hh * hh); cleft = sat((.58 - shade) * 3)
+            inner = band * (cleft * (.45 + .55 * nv) * 1.05 + nv ** 3 * .14 * .8) + (edge * .20 + tip * tip * .34) * (.30 + .70 * nv)
+            inner = inner * (1 - crust) * sstep(0., .30, sat(up)) * lerp(DAYGLOW, 1., night); glow = np.minimum(glowc * dim * inner[:, None], 1.5)
+            light = U['sunlight'] * max(float(n @ sun), 0.) + U['amb'] * (.45 + .55 * (n[1] * .5 + .5)); spec = U['sunlight'] * max(float(n @ nrm(sun + v)), 0.) ** 60 * .30
+            out = sat(col) * light * lerp(.5, 1., shade)[:, None] + spec * (1 - crust)[:, None] + glow + np.minimum(through, .9)
+            keep = np.exp(-(U['density'] * dd[m]) ** 2); cs = max(float(nrm(cen - eye) @ nrm(U['sun'])), 0.); fog = U['fog'] * lerp(v3(1, 1, 1), U['air'][:3], U['air'][3] * cs ** 4); out = lerp(fog, out, keep[:, None])
+            sub = img[y0:y1 + 1, x0:x1 + 1]; sub[m] = out; dsub = depth[y0:y1 + 1, x0:x1 + 1]; dsub[m] = dd[m]
+    return tris
+def isle_gain(state, U, img):
+    """the islands' own light is set in the game's units, where the open eye (1 by day, 3.5 on a dark night) brightens the
+    picture; here the picture is exposed by its own mean, so that light is scaled to come out as bright as in the game"""
+    return 1. if state == 'day' else (1 + 2.5 * U['dark']) / (U['key'] / math.exp(np.log(dot(img, LUM) + 1e-4).mean()))
+def unaces(t):
+    """the light that the picture shows as the screen colour t (0 to 1, sRGB)"""
+    t = np.asarray(t, float); lin = np.where(t <= .04045, t / 12.92, ((t + .055) / 1.055) ** 2.4); lo = np.zeros(3); hi = np.full(3, 20.)
+    for _ in range(60):
+        mid = (lo + hi) / 2; over = aces(mid) > lin; hi = np.where(over, mid, hi); lo = np.where(over, lo, mid)
+    return lo
 
 # ---------------------------------------------------------------- picture
 def aces(x): return sat(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14))
@@ -293,7 +335,8 @@ def render(state, T, cam, w, h, sights=True, old=False, ss=2, towers0=None):
             az = np.degrees(np.arctan2(rel[:, 0], rel[:, 2])); el = np.degrees(np.arcsin(rel[:, 1] / np.linalg.norm(rel, axis=-1))); da = (az - cam[1] + 180) % 360 - 180; ok = np.abs(da) < cam[2] / 2
             return np.where(ok, (da / cam[2] + .5) * W, np.nan), np.where(ok, (cam[4] - el) / (cam[4] - cam[3]) * H, np.nan), np.linalg.norm(rel, axis=-1)
     up = np.stack([d[..., 0], np.abs(d[..., 1]), d[..., 2]], -1); img = sky(nrm(up), U, T, px / ss, old); depth = np.full((H, W), 1e9)
-    if sights and not old and state != 'rain': paint_drift(img, depth, d, proj, eye, U)   # in rain the pieces have risen out of sight (SkyDriftRules.RainRise)
+    if state == 'day': img = np.broadcast_to(unaces(DAY_SKY), img.shape).copy()   # a plain bright day sky, the colour of a photograph
+    if sights and not old and state != 'rain': print('   islands', paint_isles(img, depth, proj, eye, U, KIT[0], isle_gain(state, U, img)), 'triangles', flush=True)   # in rain they have risen out of sight (SkyDriftRules.RainRise)
     # skyline and ground: plain stand-ins, the ground mirrors what stands above it when it is wet
     lay, win = skyline(up, towers0); day = sat(nrm(U['sun'])[1] * 5 + .35); stone = v3(.30, .28, .25) * (U['sunlight'] * .45 + U['amb'])
     hazek = (.72, .42, .12); lampcol = v3(2.2, 1.25, .5) * (.9 if state != 'noon' else 0.)
@@ -303,15 +346,16 @@ def render(state, T, cam, w, h, sights=True, old=False, ss=2, towers0=None):
     rough = frac(np.sin(np.floor(d[..., 0] / np.maximum(el, 1e-3) * 1.2) * 12.9898 + np.floor(d[..., 2] / np.maximum(el, 1e-3) * 1.2) * 78.233) * 43758.5453)
     gcol = stone * (.55 + .2 * rough)[..., None] * (1 - wet * .45); mirror = img * sat(fres * (1.6 if wet > .5 else .12) + wet * .10 * rough)[..., None]
     gr = lerp(np.broadcast_to(U['fog'], img.shape), gcol * (1 - sat(fres)[..., None] * wet) + mirror, keep[..., None]); img = np.where(below[..., None], gr, img)
-    img = img.reshape(h, ss, w, ss, 3).mean((1, 3)); lum = dot(img, LUM); expo = U['key'] / math.exp(np.log(lum + 1e-4).mean()); print('  ', state, 'exposure', round(expo, 2), flush=True)
+    img = img.reshape(h, ss, w, ss, 3).mean((1, 3)); lum = dot(img, LUM); expo = 1. if state == 'day' else U['key'] / math.exp(np.log(lum + 1e-4).mean()); print('  ', state, 'exposure', round(expo, 2), flush=True)
     return aces(img * expo)
 
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; out = a[0]; tag = a[1] if len(a) > 1 and not a[1].startswith('+') else 'r1'; sights = '+nosights' not in a; os.makedirs(out, exist_ok=True)
-    T = Tex(512); tw = towers(); eye_cam = ('persp', 352., 9., 55.)
-    for st in ('noon', 'dusk', 'night', 'rain'):
-        save(os.path.join(out, 'sky_%s_%s%s.png' % (tag, st, '' if sights else '_nosights')), render(st, T, eye_cam, 1280, 720, sights, towers0=tw)); print('PICTURE', st, flush=True)
-    if sights:
-        save(os.path.join(out, 'sky_%s_rain_before.png' % tag), render('rain', T, eye_cam, 1280, 720, old=True, towers0=tw))
-        save(os.path.join(out, 'sky_%s_night_180.png' % tag), render('night', T, ('pano', 60., 180., -6., 64.), 1800, 700, True, towers0=tw)); print('PICTURE 180', flush=True)
+    want = [x[1:] for x in a if x.startswith('+') and x != '+nosights']; T = Tex(512); tw = towers(); KIT[0] = load_kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'NeonSyndicate', 'Resources', 'Look', 'Kit', kit_sky.FILE))
+    STATES['day']['fog'] = unaces((.64, .76, .87))
+    great = ('persp', 33., 22., 56.); wide = ('persp', 205., 24., 56.); tele = ('persp', 20., 24.5, 17.)
+    shots = (('day', 'day', great), ('dusk', 'dusk', great), ('night', 'night', great), ('day_near', 'day', tele), ('dusk_near', 'dusk', tele), ('night_near', 'night', tele), ('day_wide', 'day', wide), ('dusk_round', 'dusk', ('pano', 75., 170., -4., 52.)), ('night_wide', 'night', wide), ('rain', 'rain', ('persp', 352., 9., 55.)))
+    for name, st, cam in shots:
+        if want and name not in want: continue
+        big = cam[0] == 'pano'; save(os.path.join(out, 'sky_%s_%s%s.png' % (tag, name, '' if sights else '_nosights')), render(st, T, cam, 1700 if big else 1280, 560 if big else 720, sights, towers0=tw)); print('PICTURE', name, flush=True)
     print('DONE', flush=True)

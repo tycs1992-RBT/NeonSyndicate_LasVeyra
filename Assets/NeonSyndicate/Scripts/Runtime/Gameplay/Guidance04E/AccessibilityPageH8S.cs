@@ -53,7 +53,7 @@ namespace NeonSyndicate
         {
             UIKit.Rect(r, UIKit.Panel);
             float x = r.x + 36f, y = r.y + 20f, w = r.width - 72f;
-            UIKit.Text(new Rect(x, y, w, 40f), "ACCESSIBILITY AND READABILITY", 30, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(x, y, w, 40f), "ACCESSIBILITY AND READABILITY");
             y += 46f;
             UIKit.Text(new Rect(x, y, w, 48f), "Larger text, clearer markers and easier companion commands. Changes apply at once; Save keeps them for the next session. Colours for red and green weakness, hit numbers and the red screen: Settings > Colours and hits.",
                 18, new Color(0.85f, 0.88f, 0.92f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);

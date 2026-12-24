@@ -48,10 +48,12 @@ Shader "NeonSyndicate/Look Landmark Glow"
             {
                 float r = saturate(1.0 - length(i.uv * 2.0 - 1.0));
                 // Soft all the way: no line where it ends, the middle only a little stronger than the rest.
-                float a = r * r * (3.0 - 2.0 * r) * i.c.a * _BaseColor.a * saturate(_LookWeather.y * 1.6 - 0.3);
+                float a = r * r * r * (1.6 - 0.6 * r) * i.c.a * _BaseColor.a * saturate(_LookWeather.y * 1.6 - 0.3);
                 a *= saturate(ComputeFogIntensity(i.fog));
                 float3 c = i.c.rgb * _BaseColor.rgb * a * _Strength;
-                return half4(min(c, 1.2), a * _Cover);
+                // A cap would make a flat disc with an edge: the light bends towards its limit instead, and goes down as the eye opens.
+                c *= LookEyeDim(0.7);
+                return half4(c / (1.0 + c * 0.55), a * _Cover);
             }
             ENDHLSL
         }

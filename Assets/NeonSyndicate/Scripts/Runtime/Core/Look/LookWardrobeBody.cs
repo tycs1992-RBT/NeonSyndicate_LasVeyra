@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>Look Revamp: what one live body wears now. Shows the thinner version of the clothes when the camera is far away.</summary>
+    /// <summary>
+    /// Look Revamp: what one live body wears now. Shows thinner clothes when the camera is far away: the thin ones beyond
+    /// 22 metres and the lightest beyond 40 (LookClothRules.Level). They keep hat, bag, apron and tool, so the outline stays.
+    /// </summary>
     public sealed class LookWardrobeBody : MonoBehaviour
     {
-        /// <summary>Beyond this distance the thin version is drawn (it comes back a little closer, so it never flickers).</summary>
-        private const float Far = 13f, Near = 11.5f;
-
         internal string Body = "";
         internal SkinnedMeshRenderer Clothes;
         internal Material Dyes;
@@ -50,12 +50,18 @@ namespace NeonSyndicate
             if ((++_tick & 15) != 0 || Worn == null || Worn.Levels == null || Worn.Levels.Length < 2 || Clothes == null) return;
             if (Game.Cam == null) return;
             float away = (Game.Cam.transform.position - transform.position).magnitude;
-            int level = away > (_level == 0 ? Far : Near) ? 1 : 0;
+            int level = Mathf.Min(LookWardrobe.Thin ? Mathf.Max(1, LookClothRules.Level(_level, away)) : LookClothRules.Level(_level, away), Worn.Levels.Length - 1);
             if (level == _level) return;
             _level = level;
             Clothes.sharedMesh = Worn.Levels[level];
-            if (Face != null && _heads != null && _heads.Length > level) Face.sharedMesh = _heads[level];
+            if (Face != null && _heads != null && _heads.Length > 0) Face.sharedMesh = _heads[Mathf.Min(level, _heads.Length - 1)];
         }
+
+        /// <summary>Looks at the distance again on the next frame (after the debug switch for thin clothes).</summary>
+        internal void Recheck() { _tick = 14; }
+
+        /// <summary>Which level of the clothes is drawn now: 0 near, 1 thin, 2 far.</summary>
+        internal int Level { get { return _level; } }
 
         private void OnDestroy()
         {

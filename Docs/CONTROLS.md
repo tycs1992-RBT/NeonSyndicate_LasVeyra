@@ -221,6 +221,8 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Open the night's chest in the yard | E | Y (Triangle) |
 | Collect the vey of your streets: speaking slate, Voices, The Collector | P | Hold View / Back |
 | Wear a form, put a Strain in or out, change a socket, raise the core (facets: at a shrine) | Pause > GAUNTLETS, click | Pause > GAUNTLETS, A |
+| Loot gauntlets (Pause > GAUNTLETS, tab SHELLS): wear, mark as favourite, break down, scroll the bag | Double click or Enter, F, hold X, mouse wheel | A, X, hold Y, right stick |
+| Wear a loot gauntlet at once from its card on the screen | Hold E | Hold Y |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.

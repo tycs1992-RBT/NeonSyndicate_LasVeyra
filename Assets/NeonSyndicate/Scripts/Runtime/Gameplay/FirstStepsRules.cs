@@ -139,7 +139,7 @@ namespace NeonSyndicate
             new FirstLesson
             {
                 Id = "first.cover", Title = "Take cover", Keys = "X", Pad = "A",
-                Text = "At walls, cars and crates with the mark. Hold aim to lean out and shoot.",
+                Text = "At walls, rides and crates with the mark. Hold aim to lean out and shoot.",
                 Fits = s => s.OnFoot && s.Cover && s.Shooter && s.Foe < 60f
             },
             new FirstLesson
@@ -175,7 +175,7 @@ namespace NeonSyndicate
             new FirstLesson
             {
                 Id = "first.bike", Title = "Your hover bike", Keys = "P, then Bring my bike", Pad = "Hold Select, then Bring my bike",
-                Text = "A courier brings it to you, wherever you are. Get on like into any car.",
+                Text = "A runner brings it to you, wherever you are. Get on like onto any ride.",
                 Fits = s => Quiet(s, 12f) && s.OnFoot && s.Played > 50f
             }
         };

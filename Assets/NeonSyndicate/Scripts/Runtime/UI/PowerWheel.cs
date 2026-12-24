@@ -202,6 +202,9 @@ namespace NeonSyndicate
             Color text = !open ? new Color(0.6f, 0.6f, 0.64f) : cd > 0f ? new Color(0.78f, 0.78f, 0.8f) : Color.white;
             UIKit.Text(new Rect(r.x + 10f, r.y + 2f, r.width - 14f, r.height * 0.6f), Abilities.Spells[i].Name, Mathf.RoundToInt((k < 0.85f ? 14f : 16f)), text, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 10f, r.y + r.height * 0.52f, r.width - 14f, r.height * 0.4f), open ? CrystalPowerRules.KindName(CrystalPowerRules.KindOf(i)) : "locked", 13, new Color(text.r, text.g, text.b, 0.75f), TextAnchor.MiddleLeft);
+            // The power's own gem in the free corner under its name.
+            float sign = 26f * (hot ? 1.08f : 1f);
+            PageIcons.Power(new Rect(r.xMax - sign - 4f, r.yMax - sign - 2f, sign, sign), i, !open ? 0.35f : cd > 0f ? 0.6f : 1f);
         }
 
         private void Middle(Abilities a, Vector2 c, float k)
@@ -211,6 +214,7 @@ namespace NeonSyndicate
             bool open = a.Unlocked[i];
             Color light = Bright(CrystalPowerRules.FamilyOf(i));
             float half = 190f * k;
+            PageIcons.Power(new Rect(c.x - 32f, c.y - 122f * k - 62f, PageIcons.Card, PageIcons.Card), i, open ? 1f : 0.45f);
             UIKit.Text(new Rect(c.x - half, c.y - 122f * k, half * 2f, 40f), s.Name, 28, open ? light : new Color(0.75f, 0.75f, 0.78f), TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(c.x - half, c.y - 78f * k, half * 2f, 96f), s.Description, 18, Color.white, TextAnchor.UpperCenter, FontStyle.Normal, true, true);
             if (_numbersIndex != i || Time.unscaledTime >= _numbersAt)

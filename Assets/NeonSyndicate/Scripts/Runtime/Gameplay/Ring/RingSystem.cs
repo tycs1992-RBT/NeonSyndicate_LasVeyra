@@ -22,7 +22,9 @@ namespace NeonSyndicate
     {
         /// <summary>Starts every Console line of the ring.</summary>
         public const string LogPrefix = "[RING] ";
-        private const string HudKey = "proving ring", QuietKey = "proving ring", LeadKey = "ring.try", FoeTag = "proving ring";
+        private const string HudKey = "proving ring", QuietKey = "proving ring", LeadKey = "ring.try";
+        /// <summary>The mark every echo of the ring carries.</summary>
+        internal const string FoeTag = "proving ring";
         private const int DebugOrder = 62, FirstBit = 1, CalledBit = 2;
         private const float PollEvery = 0.5f, KeeperNear = 130f, KeeperFar = 210f;
 

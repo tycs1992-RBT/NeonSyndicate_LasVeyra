@@ -66,6 +66,7 @@ namespace NeonSyndicate
             go.transform.localRotation = turn;
             go.transform.localScale = Vector3.one * scale;
             go.isStatic = false;
+            if (name.StartsWith("Ring gate", StringComparison.Ordinal) || name == "Ring landmark") NoteTall(go.GetComponent<Renderer>());
         }
 
         /// <summary>The surface of a slot of the stone and light parts, with a plain stand-in where the new look is off.</summary>
@@ -120,6 +121,13 @@ namespace NeonSyndicate
                 hot = m.GetColor("_HotColor");
                 // Storm and Glass are pale by nature: at the ring their gates hold a clear light of their own.
                 if (family == "storm") { light = new Color(0.02f, 0.34f, 0.38f); hot = new Color(0.06f, 0.70f, 0.78f); }
+                // Ember is dark red glass with a fire inside, never a white lamp.
+                if (family == "ember")
+                {
+                    light = new Color(0.30f, 0.045f, 0.004f);
+                    hot = new Color(0.95f, 0.25f, 0.03f);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.15f, 0.022f, 0.005f));
+                }
                 // Void is black stone with violet in its cracks, never a lilac lamp.
                 if (family == "void")
                 {

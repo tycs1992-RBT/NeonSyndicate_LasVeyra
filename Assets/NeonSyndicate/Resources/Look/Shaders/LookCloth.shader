@@ -2,6 +2,9 @@
 // dye and the kind of cloth: 0 woven, 1 leather, 2 metal, 3 hair, 4 small crystal, and for gear 5 a lit crack, 6 fur, 7 stone,
 // 8 chain mail, 9 a grown crystal, 10 a crystal that floats beside him, 11 steel under frost. The scans are laid on the rest
 // pose (TEXCOORD1 and 2), so nothing swims when the body moves, and the detail turns with the skinned normal and tangent.
+// Woven cloth also says what it is (_Weave x): 1 linen, 2 wool twill, 3 waxed canvas, 4 felt, 5 silk, 6 plaited straw; 0 is the
+// plain cloth of before, which the player's gear keeps. Threads, stitches and patches fade out before they are smaller than
+// two pixels, so nothing shimmers far away. Folds gather at knee, elbow and waist (_Joints, _Elbow, _ArmAxis).
 Shader "NeonSyndicate/Look Cloth"
 {
     Properties
@@ -34,6 +37,19 @@ Shader "NeonSyndicate/Look Cloth"
         _Set7("Set 7", Vector) = (0.3,0.3,0,0)
         _Set8("Set 8", Vector) = (0.3,0.3,0,0)
         _Set9("Set 9", Vector) = (0.3,0.3,0,0)
+        _Weave0("Weave 0 (weave, worn, patches, folds: 1 legs, 2 top, 3 both)", Vector) = (0,0,0,0)
+        _Weave1("Weave 1", Vector) = (0,0,0,0)
+        _Weave2("Weave 2", Vector) = (0,0,0,0)
+        _Weave3("Weave 3", Vector) = (0,0,0,0)
+        _Weave4("Weave 4", Vector) = (0,0,0,0)
+        _Weave5("Weave 5", Vector) = (0,0,0,0)
+        _Weave6("Weave 6", Vector) = (0,0,0,0)
+        _Weave7("Weave 7", Vector) = (0,0,0,0)
+        _Weave8("Weave 8", Vector) = (0,0,0,0)
+        _Weave9("Weave 9", Vector) = (0,0,0,0)
+        _Joints("Knee height, waist height, unused, 1 = known", Vector) = (0.5,1,0,0)
+        _Elbow("Elbow on the +x side (w 1 = known)", Vector) = (0.4,1.3,0,0)
+        _ArmAxis("From shoulder to elbow on the +x side", Vector) = (1,0,0,0)
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -41,6 +57,8 @@ Shader "NeonSyndicate/Look Cloth"
     float4 _BaseColor, _EmissionColor, _Skull;
     float4 _Dye0, _Dye1, _Dye2, _Dye3, _Dye4, _Dye5, _Dye6, _Dye7, _Dye8, _Dye9;
     float4 _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9;
+    float4 _Weave0, _Weave1, _Weave2, _Weave3, _Weave4, _Weave5, _Weave6, _Weave7, _Weave8, _Weave9;
+    float4 _Joints, _Elbow, _ArmAxis;
     float _Bump, _Dust;
     CBUFFER_END
     ENDHLSL
@@ -78,6 +96,13 @@ Shader "NeonSyndicate/Look Cloth"
                 float4 s[10] = { _Set0, _Set1, _Set2, _Set3, _Set4, _Set5, _Set6, _Set7, _Set8, _Set9 };
                 dye = d[k]; set = s[k];
             }
+            float4 Wove(int k)
+            {
+                float4 w[10] = { _Weave0, _Weave1, _Weave2, _Weave3, _Weave4, _Weave5, _Weave6, _Weave7, _Weave8, _Weave9 };
+                return w[k];
+            }
+            // The height of one fold line (0 in the sharp valley, 1 on the round back) and its slope along the way.
+            float2 Gather(float a) { float s = sin(a); return float2(abs(s), cos(a) * (s < 0.0 ? -1.0 : 1.0)); }
             V Vert(A i)
             {
                 V o;
@@ -117,6 +142,7 @@ Shader "NeonSyndicate/Look Cloth"
                 float3 col = dye.rgb, r0 = n0, extra = 0;
                 float smooth = set.y, metal = set.z;
                 float3 strandDir = 0;
+                float fuzz = kind == 6 ? 1.1 : 0.0, sheen = 0.0;
                 [branch] if (kind == 3)
                 {
                     // Hair: strands run from the crown down; the tips are lighter than the roots.
@@ -130,7 +156,8 @@ Shader "NeonSyndicate/Look Cloth"
                 }
                 else if (kind == 4)
                 {
-                    extra = dye.rgb * (0.22 + 0.9 * pow(1.0 - saturate(abs(dot(normalize(i.nw), v))), 2.0));
+                    // A townsperson's pin is a stone and not a lamp: _Weave y takes most of its own light away.
+                    extra = dye.rgb * (0.22 + 0.9 * pow(1.0 - saturate(abs(dot(normalize(i.nw), v))), 2.0)) * (1.0 - Wove(k).y);
                 }
                 else if (kind == 5)
                 {
@@ -191,8 +218,13 @@ Shader "NeonSyndicate/Look Cloth"
                     float3 mean = SAMPLE_TEXTURE2D_ARRAY_LOD(_Cloth, sampler_Cloth, float2(0.5, 0.5), dye.w, 12).rgb;
                     float3 nx = UnpackNormalScale(SAMPLE_TEXTURE2D_ARRAY(_ClothN, sampler_Cloth, ux, dye.w), _Bump), ny = UnpackNormalScale(SAMPLE_TEXTURE2D_ARRAY(_ClothN, sampler_Cloth, uy, dye.w), _Bump), nz = UnpackNormalScale(SAMPLE_TEXTURE2D_ARRAY(_ClothN, sampler_Cloth, uz, dye.w), _Bump);
                     r0 = normalize(n0 + float3(0, nx.y, nx.x) * w.x + float3(ny.x, 0, ny.y) * w.y + float3(nz.x, nz.y, 0) * w.z);
+                    float4 wv = kind < 2 ? Wove(k) : 0.0;
+                    int cloth = kind == 0 ? (int)(wv.x + 0.5) : 0;
+                    // Felt and silk have no thread one could see: the scanned weave only whispers there.
+                    float scan = cloth == 4 ? 0.30 : cloth == 5 ? 0.35 : cloth == 6 ? 0.5 : 1.0;
+                    r0 = normalize(lerp(n0, r0, scan));
                     float weave = dot(c, float3(0.3, 0.5, 0.2)) / max(dot(mean, float3(0.3, 0.5, 0.2)), 0.02);
-                    col *= clamp(weave, 0.25, 2.2) * (1.0 + 0.17 * big.r + 0.08 * fine.g) * (0.90 + 0.20 * own);
+                    col *= lerp(1.0, clamp(weave, 0.25, 2.2), scan) * (1.0 + 0.17 * big.r + 0.08 * fine.g) * (0.90 + 0.20 * own);
                     ao *= lerp(1.0, m.r, 0.6);
                     smooth *= 1.35 - 0.7 * m.g;
                     // Edges rub pale, folds keep the dirt, and a stitched seam follows every hem.
@@ -228,14 +260,33 @@ Shader "NeonSyndicate/Look Cloth"
                         // Worn cloth up close: creases that catch the light, threads thick enough to see, rubbed high spots,
                         // grime at the hems and a line of stitches.
                         float px = max(length(ddx(i.p0)), length(ddy(i.p0)));
-                        float3 cp = i.p0 * (kind == 1 ? 3.1 : 2.2) + big.gbr * 0.045 + own * 5.3;
+                        float old = step(wv.x + wv.y + wv.z + wv.w, 0.001), worn = lerp(wv.y, 0.6, old), lum0 = dot(col, float3(0.3, 0.59, 0.11));
+                        float3 cp = i.p0 * (kind == 1 ? 3.1 : cloth == 5 ? 1.5 : cloth == 1 ? 2.9 : 2.2) + big.gbr * 0.045 + own * 5.3;
                         const float d = 0.020;
                         float h0 = Crease(cp);
                         float3 g = float3(Crease(cp + float3(d, 0, 0)), Crease(cp + float3(0, d, 0)), Crease(cp + float3(0, 0, d))) - h0;
-                        r0 = normalize(r0 - (g - n0 * dot(g, n0)) * (kind == 1 ? 0.55 : 1.0));
+                        float deep = kind == 1 ? lerp(0.85, 0.55, old) : cloth == 1 ? 1.35 : cloth == 3 ? 1.25 : cloth == 4 ? 0.45 : cloth == 5 ? 0.8 : cloth == 6 ? 0.15 : 1.0;
+                        r0 = normalize(r0 - (g - n0 * dot(g, n0)) * deep);
                         col *= lerp(1.03, 0.80, h0 * h0);
                         float2 u = (w.x > 0.5 ? i.p0.zy : w.y > 0.5 ? i.p0.xz : i.p0.xy);
-                        if (kind == 0)
+                        // Folds where a limb bends and where the belt gathers the cloth; the same places rub thin.
+                        float rubbed = 0.0;
+                        [branch] if (_Joints.w > 0.5 && wv.w > 0.5)
+                        {
+                            float legs = wv.w < 1.5 || wv.w > 2.5 ? 1.0 : 0.0, body = wv.w > 1.5 ? 1.0 : 0.0, turn = big.r * 3.0 + own * 4.0;
+                            float sk = up - _Joints.x, gk = exp(-sk * sk / 0.0121) * legs * saturate((_Joints.y - 0.10 - up) / 0.06);
+                            float sw = up - _Joints.y - 0.04, gw = exp(-sw * sw / 0.0036) * body * step(abs(i.p0.x), 0.26);
+                            float3 q = float3(abs(i.p0.x), i.p0.y, i.p0.z) - _Elbow.xyz, arm = _ArmAxis.xyz;
+                            float se = dot(q, arm), ge = exp(-se * se / 0.0081) * saturate((0.105 - length(q - arm * se)) / 0.03) * body * _Elbow.w;
+                            float2 fk = Gather(sk * 88.0 + turn), fw = Gather(sw * 105.0 + turn * 1.3), fe = Gather(se * 92.0 + turn);
+                            float3 lean = (tall ? float3(0, 0, 1) : float3(0, 1, 0)) * (gk * fk.y + gw * fw.y * 0.8) + float3(i.p0.x < 0.0 ? -arm.x : arm.x, arm.y, arm.z) * (ge * fe.y);
+                            float soft = kind == 1 ? 0.30 : cloth == 4 ? 0.35 : 0.55;
+                            r0 = normalize(r0 - (lean - n0 * dot(lean, n0)) * soft);
+                            col *= 1.0 - 0.24 * (gk * (1.0 - fk.x) + gw * 0.8 * (1.0 - fw.x) + ge * (1.0 - fe.x));
+                            rubbed = saturate(gk * 1.15 + exp(-dot(q, q) / 0.0049) * body * _Elbow.w) * saturate(0.35 + 0.9 * fine.b + 0.5 * big.g);
+                        }
+                        float near = saturate((0.006 / px - 2.2) / 1.6);
+                        if (kind == 0 && old > 0.5)
                         {
                             float pitch = 0.0013 + set.x * 0.0018, seen = saturate(pitch / (px * 4.0) - 0.9);
                             float2 q = u * 6.2831853 / pitch, o = sin(q);
@@ -245,11 +296,116 @@ Shader "NeonSyndicate/Look Cloth"
                             float2 tilt = float2(cos(q.x) * (1.0 - over), cos(q.y) * over) * 0.34 * seen;
                             r0 = normalize(r0 + (w.x > 0.5 ? float3(0, tilt.y, tilt.x) : w.y > 0.5 ? float3(tilt.x, 0, tilt.y) : float3(tilt.x, tilt.y, 0)));
                             smooth *= 0.85;
+                            fuzz = 1.1;
+                        }
+                        else if (kind == 0)
+                        {
+                            // A patch sewn on with big stitches, and now and then a tear that was mended.
+                            float2 uu = u;
+                            float patched = 0.0, thr = 0.0;
+                            [branch] if (wv.z > 0.01 && near > 0.0)
+                            {
+                                float2 cell = floor(u / 0.17), f = u / 0.17 - cell;
+                                float4 rnd = LookNLod(float3(cell * 0.137 + own * 0.61, 0.31 + own));
+                                float2 half2 = float2(0.20 + rnd.a * 0.10, 0.16 + rnd.b * 0.08), e2 = abs(f - 0.5 - rnd.gb * 0.30) - half2;
+                                float inside = -max(e2.x, e2.y) * 0.17, there = step(0.80 - 0.22 * wv.z, rnd.r);
+                                patched = there * smoothstep(0.0, 0.0012, inside);
+                                float way = (e2.x > e2.y ? f.y : f.x) * 0.17;
+                                thr = there * (1.0 - smoothstep(0.0009, 0.0016, abs(inside - 0.0042))) * step(0.42, frac(way / 0.0062));
+                                col *= 1.0 - 0.30 * there * (1.0 - smoothstep(0.0, 0.0022, abs(inside)));
+                                float3 other = lum0 * (rnd.a > 0.0 ? float3(1.42, 1.28, 1.05) : float3(0.74, 0.62, 0.52));
+                                col = lerp(col, lerp(col * (rnd.a > 0.0 ? 1.25 : 0.72), other, 0.55), patched);
+                                uu = lerp(u, float2(u.x + u.y, u.x - u.y) * 0.7071, patched);
+                                float2 cell2 = floor(u / 0.23 + 0.37), f2 = (u / 0.23 + 0.37 - cell2 - 0.5) * 0.23;
+                                float4 rnd2 = LookNLod(float3(cell2 * 0.171 + own * 0.43, 0.77 + own));
+                                float2 dir = normalize(rnd2.ba + float2(0.013, 0.007));
+                                float al = dot(f2, dir), ac = dot(f2, float2(-dir.y, dir.x)), torn = step(0.82 - 0.20 * wv.z, rnd2.g) * step(abs(al), 0.034);
+                                col *= 1.0 - 0.55 * torn * (1.0 - smoothstep(0.0003, 0.0011, abs(ac)));
+                                thr = max(thr, torn * step(abs(ac), 0.0050) * (1.0 - smoothstep(0.0006, 0.0012, abs(frac(al / 0.0068) - 0.5) * 0.0068)));
+                            }
+                            float pitch = cloth == 1 ? 0.0024 : cloth == 2 ? 0.0032 : cloth == 3 ? 0.0030 : cloth == 5 ? 0.0016 : cloth == 6 ? 0.0085 : 0.0026;
+                            float seen = saturate((pitch / px - 2.2) / 1.6);
+                            float2 q = uu * (6.2831853 / pitch), o = sin(q), tilt = 0.0;
+                            float thread = 0.5, lo = 0.66, hi = 1.22;
+                            // The fine noise is read without mip levels and only close by, so each kind of cloth runs its own branch alone.
+                            [branch] if (cloth == 2)
+                            {
+                                // Wool twill: slanting ribs, a soft yarn, flecks of other wool in it.
+                                float a = q.x + q.y;
+                                thread = sin(a) * 0.36 + 0.5 + 0.14 * o.x;
+                                tilt = float2(0.30, 0.30) * cos(a);
+                                lo = 0.72; hi = 1.20;
+                                float fleck = near > 0.0 ? LookNLod(i.p0 * 37.0 + own).a : 0.0;
+                                col *= (1.0 + 0.11 * fine.g) * lerp(1.0, 1.0 + 0.55 * saturate(fleck * 2.4 - 0.55), near);
+                                fuzz = 1.3;
+                            }
+                            else if (cloth == 4)
+                            {
+                                // Felt: no thread at all, a matted fleece with a soft cloudy face.
+                                float3 mat = near > 0.0 ? LookNLod(i.p0 * 23.0 + own * 2.0).rgb : 0.0;
+                                r0 = normalize(r0 + (mat - n0 * dot(mat, n0)) * 0.16 * near);
+                                col *= 1.0 + 0.13 * lerp(big.b, mat.b, near) + 0.07 * fine.r;
+                                seen = 0.0;
+                                fuzz = 1.5;
+                            }
+                            else if (cloth == 5)
+                            {
+                                // Silk: fine ribs across, a face that shines along the thread.
+                                thread = o.y * 0.5 + 0.5;
+                                tilt = float2(0.0, 0.12) * cos(q.y);
+                                lo = 0.90; hi = 1.08;
+                                sheen = 1.0;
+                            }
+                            else if (cloth == 6)
+                            {
+                                // Plaited straw: broad strands that turn at every row, each a little different.
+                                float row = floor(uu.y / pitch), turn2 = frac(row * 0.5) < 0.25 ? 1.0 : -1.0;
+                                float a = (uu.x + turn2 * uu.y) * (6.2831853 / (pitch * 0.62));
+                                thread = abs(sin(a * 0.5));
+                                tilt = float2(0.45, 0.0) * cos(a * 0.5) * (sin(a * 0.5) < 0.0 ? -1.0 : 1.0);
+                                lo = 0.58; hi = 1.20;
+                                col *= 1.0 + 0.16 * sin(row * 12.9898 + floor(a / 6.2831853) * 4.1);
+                                smooth += 0.10 * thread * seen;
+                            }
+                            else
+                            {
+                                // Linen and waxed canvas: one thread over, one under. Linen has thick and thin threads, canvas is coarse.
+                                float over = step(0.0, sin(q.x * 0.5) * sin(q.y * 0.5));
+                                thread = lerp(o.x, o.y, over) * 0.5 + 0.5;
+                                tilt = float2(cos(q.x) * (1.0 - over), cos(q.y) * over) * (cloth == 3 ? 0.50 : 0.36);
+                                float slub = near > 0.0 ? (LookNLod(float3(uu.x * 5.0, uu.y * 95.0, 0.37 + own)).r + LookNLod(float3(uu.x * 95.0, uu.y * 5.0, 0.71 + own)).g) * near : 0.0;
+                                col *= 1.0 + (cloth == 1 ? 0.17 : 0.06) * slub;
+                                if (cloth == 3)
+                                {
+                                    // The wax breaks pale along every crease and stays dark and a little shiny between.
+                                    float broken = h0 * h0;
+                                    col = lerp(col * (0.80 + 0.10 * big.g), col * 1.5 + 0.018, broken * 0.70);
+                                    smooth = lerp(smooth * 1.25, smooth * 0.5, broken);
+                                    lo = 0.60; hi = 1.20;
+                                }
+                                else fuzz = 0.30;
+                            }
+                            col *= lerp(1.0, lo + (hi - lo) * thread, seen);
+                            tilt *= seen;
+                            r0 = normalize(r0 + (w.x > 0.5 ? float3(0, tilt.y, tilt.x) : w.y > 0.5 ? float3(tilt.x, 0, tilt.y) : float3(tilt.x, tilt.y, 0)));
+                            col = lerp(col, lum0 * float3(1.75, 1.62, 1.36) + 0.03, thr * near);
+                            smooth *= 0.85;
+                        }
+                        else if (old < 0.5)
+                        {
+                            // Leather: a pebbled grain, dark lines where it creased, scuffs rubbed pale, and a shine wherever a hand or a strap went.
+                            float3 grain = near > 0.0 ? LookNLod(i.p0 * 61.0 + own * 3.0).rgb : 0.0;
+                            r0 = normalize(r0 + (grain - n0 * dot(grain, n0)) * 0.18 * near);
+                            col *= 1.0 - 0.34 * h0 * h0 * h0 * h0;
+                            float scuff = saturate(big.b * 1.7 - 0.22) * worn * saturate(0.5 + fine.g);
+                            col = lerp(col, lum0 * float3(1.55, 1.36, 1.12) + 0.02, scuff * 0.26);
+                            smooth += saturate(edge * 1.4) * 0.20 + rubbed * 0.16 - scuff * 0.16 - h0 * h0 * 0.10;
                         }
                         float rub = saturate(edge * 1.5) * saturate(0.45 + 0.7 * fine.b);
-                        col = lerp(col, dot(col, float3(0.3, 0.59, 0.11)) * float3(1.55, 1.48, 1.38) + 0.012, rub * (kind == 1 ? 0.42 : 0.30));
+                        col = lerp(col, dot(col, float3(0.3, 0.59, 0.11)) * float3(1.55, 1.48, 1.38) + 0.012, saturate(rub * (kind == 1 ? 0.42 : 0.30) + rubbed * worn * (kind == 1 ? 0.30 : 0.42)));
+                        float care = lerp(0.50 + 0.75 * worn, 1.0, old);
                         float grime = saturate(1.05 - i.c.a * 1.25) * saturate(0.62 + 0.55 * big.g + 0.3 * fine.r) + saturate(big.b * 1.5 - 0.62) * 0.6;
-                        col = lerp(col, col * float3(0.56, 0.47, 0.38), saturate(grime) * 0.62);
+                        col = lerp(col, col * float3(0.56, 0.47, 0.38), saturate(grime * care) * 0.62);
                         float seam = abs(i.c.a * 0.05 - 0.0115), line0 = 1.0 - smoothstep(0.0012, 0.0036, seam);
                         col *= 1.0 - 0.42 * line0;
                         float dash = step(0.42, frac(dot(i.p0, float3(1.0, 1.27, 0.83)) * 165.0));
@@ -282,7 +438,9 @@ Shader "NeonSyndicate/Look Cloth"
                     extra += (s.col * 1.6 + 0.02) * shine * sun.color * sun.shadowAttenuation * saturate(dot(n, sun.direction) + 0.3) * 0.55 * ao;
                     extra += s.col * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 0.5 * ao;
                 }
-                else if (kind == 0 || kind == 6) extra += (s.col + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * 1.1 * ao;
+                else if (fuzz > 0.0) extra += (s.col + 0.03) * SampleSH(nn) * pow(1.0 - ndv, 3.0) * fuzz * ao;
+                // Silk lights up where one looks along it, in its own colour and never brighter than the sky lights it.
+                if (sheen > 0.0) extra += s.col * SampleSH(nn) * pow(1.0 - ndv, 2.0) * 0.65 * ao;
                 s.emission = extra + _EmissionColor.rgb;
                 half4 lit = LookLight(s, i.ws, i.pos, i.fog);
                 // Steel in full sun stays steel: the brightest light is pressed together, so a rim never turns into a white hole.

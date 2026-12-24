@@ -59,7 +59,7 @@ namespace NeonSyndicate
                     case PoiType.Payphone:
                     {
                         Interactable it = Add(poi, 1.4f, "Calling stone", () => { if (Game.Activities != null) Game.Activities.AnswerPayphone(poi); }, false, Color.white);
-                        it.DynamicPrompt = () => Game.Activities != null && Game.Activities.PayphoneRinging(poi) ? "Press E to answer the ringing payphone" : "Payphone (no messages)";
+                        it.DynamicPrompt = () => Game.Activities != null && Game.Activities.PayphoneRinging(poi) ? "Press E to answer the singing calling stone" : "Calling stone (silent)";
                         break;
                     }
                     case PoiType.Safehouse:
@@ -82,8 +82,8 @@ namespace NeonSyndicate
                         break;
                     }
                     case PoiType.Clothing: Add(poi, 1.8f, "Press E to buy a new outfit at " + poi.Name + " (150 vey)", () => Game.Menus.OpenShop(ShopKind.Clothing, poi.Name), true, new Color(1f, 0.45f, 0.8f)); break;
-                    case PoiType.Slots: Add(poi, 1.6f, "Press E to play the slots (100 vey a spin)", () => Game.Menus.OpenSlots(poi.Name), true, new Color(1f, 0.8f, 0.2f)); break;
-                    case PoiType.Casino: Add(poi, 2f, poi.Name + " (slots inside the lobby)", () => { }, false, Color.white); break;
+                    case PoiType.Slots: Add(poi, 1.6f, "Press E to turn the fortune stones (100 vey a turn)", () => Game.Menus.OpenSlots(poi.Name), true, new Color(1f, 0.8f, 0.2f)); break;
+                    case PoiType.Casino: Add(poi, 2f, poi.Name + " (fortune stones in the hall)", () => { }, false, Color.white); break;
                 }
                 AddServiceBlip(poi);
             }
@@ -216,7 +216,7 @@ namespace NeonSyndicate
         private void Atm()
         {
             Economy e = Game.Economy;
-            Game.Hud.Notify("Las Veyra Credit Union. Cash: " + MathUtil.Money(e.Money) + ". Property income: " + MathUtil.Money(e.DailyIncome) + "/day.", 4f);
+            Game.Hud.Notify("Las Veyra Coin House. In your purse: " + MathUtil.Money(e.Money) + ". Property income: " + MathUtil.Money(e.DailyIncome) + "/day.", 4f);
             Game.Audio.Play2D(SfxId.Beep, 0.5f);
         }
 
@@ -227,14 +227,14 @@ namespace NeonSyndicate
             Vehicle v = p.CurrentVehicle;
             if (v.IsPolice)
             {
-                Game.Hud.Notify("We don't touch police cars. Get lost.", 3f);
+                Game.Hud.Notify("We don't touch warden rides. Get lost.", 3f);
                 return;
             }
             int price = 500;
             bool wanted = Game.Wanted != null && Game.Wanted.Stars > 0;
             if (wanted && Game.Wanted.PoliceSeePlayer)
             {
-                Game.Hud.Notify("The cops are watching. Lose them first.", 3f);
+                Game.Hud.Notify("The wardens are watching. Lose them first.", 3f);
                 return;
             }
             if (!Game.Economy.Spend(price, "Respray")) return;
@@ -311,7 +311,7 @@ namespace NeonSyndicate
                         s.RobbedUntil = Time.time + 600f;
                         s.Progress = 0f;
                         if (Game.Stats != null) Game.Stats.Add(StatId.StoresRobbed, 1);
-                        Game.Hud.Notify("Grab the cash and get out of there!", 3f);
+                        Game.Hud.Notify("Grab the coin and get out of there!", 3f);
                         if (Game.Wanted != null && Game.Wanted.Stars < 2) Game.Wanted.SetStars(2);
                     }
                 }

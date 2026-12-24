@@ -228,10 +228,19 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ drawing
 
-        /// <summary>A flat box. In the colour of Panel it is a plate of dark glass instead, so every page wears the same crystal.</summary>
+        /// <summary>
+        /// A flat box. In the colour of Panel it is a plate of dark glass instead, and in the colour of PanelLight a card of
+        /// lighter glass with a soft edge, so every page wears the same crystal.
+        /// </summary>
         public static void Rect(Rect r, Color c)
         {
             if (c.r == Panel.r && c.g == Panel.g && c.b == Panel.b) { CrystalUi.Panel(r, CrystalUi.Pale, Mathf.Clamp01(c.a / Panel.a), Panel.a); return; }
+            if (c.r == PanelLight.r && c.g == PanelLight.g && c.b == PanelLight.b && r.width > 24f && r.height > 24f)
+            {
+                float a = Mathf.Clamp01(c.a / PanelLight.a);
+                CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.58f * a), new Color(CrystalUi.Pale.r, CrystalUi.Pale.g, CrystalUi.Pale.b, 0.55f * a));
+                return;
+            }
             if (CalmFade.Hides()) return;
             Color old = GUI.color;
             GUI.color = CalmFade.Of(c);

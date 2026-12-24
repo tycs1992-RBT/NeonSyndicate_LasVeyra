@@ -62,7 +62,7 @@ namespace NeonSyndicate
         {
             if (onJob) return "Not during a job. Come back when it is done.";
             if (wrecked) return "This one is burnt out.";
-            if (police) return "No garage hides a warden's vehicle.";
+            if (police) return "No ride hall hides a warden's ride.";
             if (forJob) return "This one belongs to a job.";
             if (price <= 0) return "Nobody wants to hide this one.";
             if (stars > 0) return "Lose the wardens first. They would follow you in.";

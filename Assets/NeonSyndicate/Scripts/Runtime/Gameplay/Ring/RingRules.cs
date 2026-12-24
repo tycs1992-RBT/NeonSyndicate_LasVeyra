@@ -136,6 +136,8 @@ namespace NeonSyndicate
         public const int FloorMost = 4;
         /// <summary>Seconds between two opponents stepping out, seconds of the crystal light, and of the bow.</summary>
         public const float StepGap = 0.7f, StepOutSeconds = 0.6f, BowSeconds = 0.5f;
+        /// <summary>In the first bout an echo rises this many metres from him: near enough to see its hands.</summary>
+        public const float LessonReach = 6f;
         /// <summary>Off the floor for this long, or this far from its middle, and the bout ends kindly.</summary>
         public const float AwaySeconds = 3f, AwayMetres = 20f;
         /// <summary>An opponent of a lesson keeps offering his attack until it was answered once or this time passed.</summary>

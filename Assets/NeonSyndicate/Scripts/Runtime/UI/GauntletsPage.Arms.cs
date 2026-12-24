@@ -32,7 +32,10 @@ namespace NeonSyndicate
             for (int f = 0; f < GauntletsPageLayout.Families; f++)
             {
                 Rect head = GauntletsPageLayout.Family(middle, f);
-                UIKit.Text(head, MarkFusionRules.FamilyName((WarFamily)f).ToUpperInvariant(), 15, Ink((WarFamily)f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                string family = MarkFusionRules.FamilyName((WarFamily)f).ToUpperInvariant();
+                float wide = family.Length * 10f + 26f;
+                LookIcons.Draw(new Rect(head.center.x - wide * 0.5f, head.y, 20f, 20f), IconKind.Family, f, (WarFamily)f);
+                UIKit.Text(new Rect(head.x + 13f, head.y, head.width - 13f, head.height), family, 15, Ink((WarFamily)f), TextAnchor.MiddleCenter, FontStyle.Bold);
                 UIKit.Rect(new Rect(head.x, head.yMax - 3f, head.width, 1f), Ink((WarFamily)f, 0.45f));
             }
             for (int i = 0; i < GauntletRules.Forms; i++) DrawForm(GauntletsPageLayout.Form(middle, i), (ArmKind)i, main, off, narrow);
@@ -54,8 +57,11 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(x, r.y + 10f, w, 20f), hand == 0 ? "MAIN HAND" : "OFF HAND", 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             if (!narrow) UIKit.Text(new Rect(x, r.y + 10f, w, 20f), hand == 0 ? "attacks" : "guards", 14, White(0.7f), TextAnchor.MiddleRight);
             UIKit.Text(new Rect(x, r.y + 32f, w, 34f), GauntletRules.Names[(int)k], narrow ? 21 : 26, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            string under = hand == 0 ? "Leaves the mark " + Marks[(int)f] : "Sets marks off, guards";
-            UIKit.Text(new Rect(x, r.y + 68f, w, 22f), under, narrow ? 13 : 15, White(0.85f), TextAnchor.MiddleLeft);
+            LootGauntletSave shell = LootGauntlets.WornOf(k);
+            // An arm that wears a loot gauntlet says which one, in the colour of its rarity; the ring is around its sign.
+            string under = shell != null ? LootGauntletRules.NameOf(shell) + "  " + GauntletShellLayout.Signed(GauntletShellLayout.Percent(LootGauntletRules.Worth(shell)))
+                : hand == 0 ? "Leaves the mark " + Marks[(int)f] : "Sets marks off, guards";
+            UIKit.Text(new Rect(x, r.y + 68f, w, 22f), under, narrow ? 13 : 15, shell != null ? Color.Lerp(ShellColor(shell), Color.white, 0.3f) : White(0.85f), TextAnchor.MiddleLeft, shell != null ? FontStyle.Bold : FontStyle.Normal);
             for (int i = 0; i < 4; i++)
             {
                 Rect line = GauntletsPageLayout.ArmLine(r, i);
@@ -85,8 +91,9 @@ namespace NeonSyndicate
             Shard(new Rect(r.x + w * 0.17f, foot - h * grown, w * 0.66f, h * grown), c);
             float s = Mathf.Min(w * 0.72f, 62f);
             Rect socket = new Rect(r.center.x - s * 0.5f, r.yMax - s, s, s);
-            CrystalUi.Socket(socket, c, 1f);
-            ArmWeapons.PageSign(k, socket.center, s * 0.24f, Color.Lerp(c, Color.white, 0.5f));
+            LootGauntletSave shell = LootGauntlets.WornOf(k);
+            if (shell != null) ShellIcon(socket, shell, grown);
+            else LookIcons.Draw(socket, IconKind.Form, (int)k, GauntletRules.Family(k), -1, grown);
         }
 
         private static void Shard(Rect r, Color c)
@@ -109,8 +116,9 @@ namespace NeonSyndicate
             if (focused) UIKit.Frame(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), UIKit.Cyan, 3f);
             float s = narrow ? 44f : 56f;
             Rect socket = new Rect(r.x + 8f, r.y + 8f, s, s);
-            CrystalUi.Socket(socket, c, owned ? 1f : 0.45f);
-            ArmWeapons.PageSign(k, socket.center, s * 0.24f, Faded(Color.Lerp(c, Color.white, 0.5f), owned ? 1f : 0.35f));
+            LootGauntletSave shell = owned ? LootGauntlets.WornOf(k) : null;
+            if (shell != null) ShellIcon(socket, shell, 1f);
+            else LookIcons.Draw(socket, IconKind.Form, (int)k, f, -1, owned ? 1f : 0.4f);
             float tx = socket.xMax + 8f;
             UIKit.Text(new Rect(tx, r.y + 6f, r.xMax - 6f - tx, s + 4f), GauntletRules.Names[(int)k], narrow ? 14 : 17, Ink(f, owned ? 1f : 0.62f), TextAnchor.MiddleLeft, FontStyle.Bold, true, true);
             if (owned)
@@ -160,7 +168,8 @@ namespace NeonSyndicate
             bool owned = Gauntlets.Owns(k);
             CrystalUi.Panel(r, c, 1f, 0.72f);
             float x = r.x + 16f, w = r.width - 32f;
-            UIKit.Text(new Rect(x, r.y + 8f, w, 32f), GauntletRules.Names[(int)k], narrow ? 22 : 26, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            LookIcons.Draw(new Rect(x - 4f, r.y + 6f, 36f, 36f), IconKind.Form, (int)k, f, -1, owned ? 1f : 0.5f);
+            UIKit.Text(new Rect(x + 38f, r.y + 8f, w - 38f, 32f), GauntletRules.Names[(int)k], narrow ? 22 : 26, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
             int level = Gauntlets.Level(k);
             string state = !owned ? "NOT YOURS YET" : (k == main ? "MAIN HAND" : k == off ? "OFF HAND" : "YOURS") + "   mastery " + level + " of " + GauntletRules.MasteryLevels;
             UIKit.Text(new Rect(x, r.y + 8f, w, 32f), state, narrow ? 14 : 16, owned ? White(0.85f) : CrystalUi.Gold, TextAnchor.MiddleRight, FontStyle.Bold);

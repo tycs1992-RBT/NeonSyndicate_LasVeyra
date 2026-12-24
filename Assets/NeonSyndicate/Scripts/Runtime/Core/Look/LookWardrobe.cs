@@ -38,25 +38,13 @@ namespace NeonSyndicate
             { "cloth2", new Cloth(1f, 0.26f, 0.15f, 0f, 0f) }, { "coat", new Cloth(1f, 0.30f, 0.34f, 0f, 1f) }, { "vest", new Cloth(1f, 0.20f, 0.24f, 0f, 0f) },
             { "scarf", new Cloth(2f, 0.27f, 0.13f, 0f, 0f) }, { "leather", new Cloth(0f, 0.44f, 0.40f, 0f, 1f) }, { "leather2", new Cloth(0f, 0.36f, 0.44f, 0f, 1f) },
             { "metal", new Cloth(3f, 0.50f, 0.62f, 0.9f, 2f) }, { "steel", new Cloth(3f, 0.80f, 0.60f, 0.95f, 2f) }, { "crystal", new Cloth(0f, 1f, 0.93f, 0f, 4f) },
-            { "hair", new Cloth(0f, 1f, 0.42f, 0f, 3f) },
+            { "hair", new Cloth(0f, 1f, 0.42f, 0f, 3f) }, { "straw", new Cloth(2f, 0.28f, 0.30f, 0f, 0f) },
         };
 
-        private static readonly string[] Townsmen = { "worker", "trader", "artisan", "traveler", "robe" };
-        private static readonly string[] Townswomen = { "dress", "artisan", "traveler", "gown", "worker" };
+        private static readonly string[] Townsmen = { "worker", "trader", "artisan", "traveler", "robe", "gardener" };
+        private static readonly string[] Townswomen = { "dress", "artisan", "traveler", "gown", "worker", "gardener" };
         private static readonly string[] Guards = { "guard" }, Raiders = { "raider" }, Heavies = { "raider", "guard" }, Elders = { "gown", "dress" };
         private static readonly string[] MergedCloth = { "_Wool", "_Leather", "_Bronze", "_Steel" }, HeavyCloth = { "Jacket", "Trousers", "Vest", "Boots" }, ElderCloth = { "Dress", "Shoes", "Hair" };
-
-        // Dyes as picture colours: muted plant dyes for the big pieces, livelier ones for scarves and sashes.
-        private static readonly Color[] Mains =
-        {
-            Rgb(0.33f, 0.27f, 0.20f), Rgb(0.30f, 0.32f, 0.22f), Rgb(0.20f, 0.24f, 0.33f), Rgb(0.24f, 0.24f, 0.25f), Rgb(0.33f, 0.21f, 0.27f), Rgb(0.45f, 0.37f, 0.26f),
-            Rgb(0.30f, 0.34f, 0.37f), Rgb(0.55f, 0.50f, 0.41f), Rgb(0.37f, 0.25f, 0.18f), Rgb(0.36f, 0.39f, 0.33f), Rgb(0.32f, 0.17f, 0.16f), Rgb(0.23f, 0.29f, 0.29f),
-        };
-        private static readonly Color[] Brights = { Rgb(0.47f, 0.25f, 0.17f), Rgb(0.25f, 0.33f, 0.43f), Rgb(0.51f, 0.41f, 0.22f), Rgb(0.30f, 0.37f, 0.30f), Rgb(0.38f, 0.21f, 0.28f), Rgb(0.60f, 0.55f, 0.46f) };
-        private static readonly Color[] Linens = { Rgb(0.62f, 0.57f, 0.47f), Rgb(0.52f, 0.47f, 0.39f), Rgb(0.44f, 0.45f, 0.43f) };
-        private static readonly Color[] Trousers = { Rgb(0.24f, 0.23f, 0.22f), Rgb(0.32f, 0.26f, 0.19f), Rgb(0.21f, 0.23f, 0.28f), Rgb(0.28f, 0.27f, 0.20f) };
-        private static readonly Color[] Coats = { Rgb(0.29f, 0.24f, 0.18f), Rgb(0.20f, 0.23f, 0.29f), Rgb(0.33f, 0.27f, 0.19f), Rgb(0.24f, 0.21f, 0.22f) };
-        private static readonly Color[] Leathers = { Rgb(0.35f, 0.23f, 0.14f), Rgb(0.26f, 0.18f, 0.12f), Rgb(0.42f, 0.29f, 0.18f) };
 
         private static readonly Dictionary<string, Outfit> Outfits = new Dictionary<string, Outfit>(StringComparer.Ordinal);
         private static Texture2DArray _colours, _normals, _masks;
@@ -69,6 +57,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             Outfits.Clear();
+            ResetDebug();
             _colours = _normals = _masks = null;
             _shader = null;
             _tried = false;
@@ -176,7 +165,7 @@ namespace NeonSyndicate
             foreach (char c in castId ?? "") seed = (seed * 31 + c) & 0xFFFFFF;
             string[] list = List(worn.Body, NpcRole.Civilian);
             Put(worn, worn.Body + "_" + list[seed % list.Length]);
-            Dye(worn, slot => Townsfolk(slot, seed / 7, Rgb(0.16f, 0.10f, 0.07f)));
+            Dye(worn, slot => Townsfolk(worn.Outfit, slot, seed / 7, Rgb(0.16f, 0.10f, 0.07f), Pin(visual)));
             LookFaces.Put(worn, seed + 3);
         }
 
@@ -191,9 +180,10 @@ namespace NeonSyndicate
             Put(worn, worn.Body + "_" + list[seed % list.Length]);
             Color hair = LiveHairRules.Naturals[LiveHairRules.NaturalIndex(look)];
             // The four crews wear their own cloth, so a fighter's side shows from head to boots and not only on the plates.
+            Color pin = Pin(visual);
             Dye(worn, slot =>
             {
-                Color usual = Role(slot, role, seed / 3, hair, gang, hasGang, elite);
+                Color usual = Role(worn.Outfit, slot, role, seed / 3, hair, gang, hasGang, elite, pin);
                 return crew != null ? LookPower.CrewCloth(crew, slot, seed, usual) : usual;
             });
             LookFaces.Put(worn, seed);
@@ -246,30 +236,34 @@ namespace NeonSyndicate
             }
         }
 
-        private static Color Townsfolk(string slot, int seed, Color hair)
+        /// <summary>
+        /// The family light of the place a person stands in, for the small crystal they wear. The builder sets it at boot (it is
+        /// cleared by ResetStatics); without it every pin is amber.
+        /// </summary>
+        public static Func<Vector3, Color> FamilyAt;
+
+        private static Color Pin(GameObject visual)
         {
-            switch (slot)
-            {
-                case "cloth": return Mains[seed % Mains.Length];
-                case "crystal": return Rgb(1.00f, 0.62f, 0.26f);
-                case "cloth2": return Mains[(seed + 5 + seed / 12 % 3) % Mains.Length];
-                case "vest": return Mains[(seed + 3) % Mains.Length];
-                case "scarf": return Brights[(seed / 2) % Brights.Length];
-                case "linen": return Linens[seed % Linens.Length];
-                case "denim": return Trousers[(seed / 3) % Trousers.Length];
-                case "coat": return Coats[(seed / 2) % Coats.Length];
-                case "leather": return Leathers[seed % Leathers.Length];
-                case "leather2": return Rgb(0.21f, 0.15f, 0.11f);
-                case "metal": return Rgb(0.66f, 0.55f, 0.36f);
-                case "steel": return Rgb(0.60f, 0.62f, 0.66f);
-                case "hair": return hair;
-                default: return Rgb(0.4f, 0.4f, 0.4f);
-            }
+            Vector3 amber = LookClothRules.Amber.Rgb;
+            Color family = Rgb(amber.x, amber.y, amber.z);
+            try { if (FamilyAt != null && visual != null) family = FamilyAt(visual.transform.position); }
+            catch (Exception e) { Log.Exception("Look wardrobe pin", e); FamilyAt = null; }
+            Vector3 stone = LookClothRules.Pin(new Vector3(family.r, family.g, family.b));
+            return Rgb(stone.x, stone.y, stone.z);
         }
 
-        private static Color Role(string slot, NpcRole role, int seed, Color hair, Color gang, bool hasGang, bool elite)
+        private static Color Townsfolk(string outfit, string slot, int seed, Color hair, Color pin)
         {
-            Color c = Townsfolk(slot, seed, hair);
+            if (slot == "hair") return hair;
+            if (slot == "crystal") return pin;
+            Vector3 dye;
+            LookClothRules.Dye(outfit, slot, seed, out dye);
+            return Rgb(dye.x, dye.y, dye.z);
+        }
+
+        private static Color Role(string outfit, string slot, NpcRole role, int seed, Color hair, Color gang, bool hasGang, bool elite, Color pin)
+        {
+            Color c = Townsfolk(outfit, slot, seed, hair, pin);
             bool police = role == NpcRole.Police, swat = role == NpcRole.Swat, bad = role == NpcRole.Gang || role == NpcRole.Enemy;
             if (!police && !swat && !bad) return c;
             Color mark = bad ? (hasGang ? Color.Lerp(gang, Rgb(0.30f, 0.26f, 0.24f), 0.35f) : Rgb(0.47f, 0.12f, 0.09f)) : police ? Rgb(0.20f, 0.28f, 0.47f) : Rgb(0.34f, 0.12f, 0.13f);
@@ -289,25 +283,82 @@ namespace NeonSyndicate
 
         private static void Dye(LookWardrobeBody worn, Func<string, Color> dye)
         {
-            Dip(worn.Dyes, worn.Worn.Slots, dye);
+            bool tall = worn.Body != "men" && worn.Body != "women";
+            Dip(worn.Dyes, worn.Worn.Slots, dye, worn.Body == "malik" ? null : worn.Outfit);
             Vector3 s = worn.Worn.Skull;
-            worn.Dyes.SetVector("_Skull", new Vector4(s.x, s.y, s.z, worn.Body == "men" || worn.Body == "women" ? 0f : 1f));
+            worn.Dyes.SetVector("_Skull", new Vector4(s.x, s.y, s.z, tall ? 1f : 0f));
+            Joints(worn, tall);
         }
 
-        private static void Dip(Material dyes, string[] slots, Func<string, Color> dye)
+        /// <summary>Tells the cloth where knee, waist and elbow are in the rest pose, so folds gather and cloth rubs thin there.</summary>
+        private static void Joints(LookWardrobeBody worn, bool tall)
+        {
+            Vector3 knee = Vector3.zero, hip = Vector3.zero, elbow = Vector3.zero, shoulder = Vector3.zero;
+            bool known = worn.Body != "malik" && Rest(worn, "calf_l", "calf_r", out knee) && Rest(worn, "pelvis", "pelvis", out hip);
+            known = known && Rest(worn, "lowerarm_l", "lowerarm_r", out elbow) && Rest(worn, "upperarm_l", "upperarm_r", out shoulder);
+            if (!known)
+            {
+                worn.Dyes.SetVector("_Joints", new Vector4(0.5f, 1f, 0f, 0f));
+                worn.Dyes.SetVector("_Elbow", new Vector4(0.4f, 1.3f, 0f, 0f));
+                return;
+            }
+            Vector3 arm = (elbow - shoulder).normalized;
+            worn.Dyes.SetVector("_Joints", new Vector4(tall ? knee.z : knee.y, tall ? hip.z : hip.y, 0f, 1f));
+            worn.Dyes.SetVector("_Elbow", new Vector4(elbow.x, elbow.y, elbow.z, 1f));
+            worn.Dyes.SetVector("_ArmAxis", new Vector4(arm.x, arm.y, arm.z, 0f));
+        }
+
+        /// <summary>Where a bone lies in the rest pose of the clothes, taking the one of a pair that is on the +x side.</summary>
+        private static bool Rest(LookWardrobeBody worn, string left, string right, out Vector3 at)
+        {
+            at = Vector3.zero;
+            if (worn.Worn == null || worn.Bind == null) return false;
+            int a = Array.IndexOf(worn.Worn.Bones, left), b = Array.IndexOf(worn.Worn.Bones, right);
+            if (a < 0 || b < 0 || a >= worn.Bind.Length || b >= worn.Bind.Length) return false;
+            Vector3 pa = worn.Bind[a].inverse.MultiplyPoint3x4(Vector3.zero), pb = worn.Bind[b].inverse.MultiplyPoint3x4(Vector3.zero);
+            at = pa.x >= pb.x ? pa : pb;
+            return true;
+        }
+
+        /// <summary>
+        /// Sets dye and cloth of every piece. With the name of a townsperson's outfit every piece also learns what it is woven of
+        /// and how worn it is; without one (the player's gear, the children) the cloth stays as it always was.
+        /// </summary>
+        private static void Dip(Material dyes, string[] slots, Func<string, Color> dye, string outfit = null)
         {
             for (int i = 0; i < slots.Length && i < 10; i++)
             {
                 Cloth cloth;
                 if (!Cloths.TryGetValue(slots[i], out cloth)) cloth = Cloths["cloth"];
-                // Cloth in the shade has to stay readable, so the dyes are set a step lighter than the swatches.
-                // Plant dyes: a fifth calmer than the swatches, so a scarf never shines out of the street.
                 Color paint = dye(slots[i]);
-                float grey = paint.r * 0.30f + paint.g * 0.59f + paint.b * 0.11f;
-                paint = Color.Lerp(paint, new Color(grey, grey, grey, paint.a), 0.24f);
-                Color c = (paint * (cloth.Kind < 2f ? 1.2f : 1f)).linear;
+                Vector4 weave = Vector4.zero;
+                Color c;
+                if (outfit == null)
+                {
+                    // Cloth in the shade has to stay readable, so the dyes are set a step lighter than the swatches.
+                    // Plant dyes: a fifth calmer than the swatches, so a scarf never shines out of the street.
+                    float grey = paint.r * 0.30f + paint.g * 0.59f + paint.b * 0.11f;
+                    paint = Color.Lerp(paint, new Color(grey, grey, grey, paint.a), 0.24f);
+                    c = (paint * (cloth.Kind < 2f ? 1.2f : 1f)).linear;
+                }
+                else
+                {
+                    ClothWeave woven = LookClothRules.Weave(outfit, slots[i]);
+                    if (woven != ClothWeave.Plain)
+                    {
+                        int layer;
+                        float tile;
+                        LookClothRules.Scan(woven, out layer, out tile);
+                        cloth = new Cloth(layer, tile, LookClothRules.Smooth(woven), 0f, 0f);
+                    }
+                    if (cloth.Kind < 2f) weave = new Vector4((float)woven, Mathf.Max(0.05f, LookClothRules.Worn(outfit)), LookClothRules.Patches(outfit, slots[i]), LookClothRules.Folds(slots[i]));
+                    else if (cloth.Kind == 4f) weave = new Vector4(0f, 0.7f, 0f, 0f);
+                    Vector3 dipped = cloth.Kind == 3f || cloth.Kind == 4f ? new Vector3(paint.r, paint.g, paint.b) : LookClothRules.Dip(new Vector3(paint.r, paint.g, paint.b), cloth.Kind < 2f);
+                    c = new Color(dipped.x, dipped.y, dipped.z, 1f).linear;
+                }
                 dyes.SetVector("_Dye" + i, new Vector4(c.r, c.g, c.b, cloth.Layer));
                 dyes.SetVector("_Set" + i, new Vector4(cloth.Tile, cloth.Smooth, cloth.Metal, cloth.Kind));
+                dyes.SetVector("_Weave" + i, weave);
             }
         }
 
@@ -415,7 +466,9 @@ namespace NeonSyndicate
             Outfit outfit;
             if (Outfits.TryGetValue(id, out outfit)) return outfit;
             Outfits[id] = null;
-            TextAsset asset = Resources.Load<TextAsset>("Look/Wardrobe/" + id);
+            // The trade outfits (wardrobe_trades.py: three levels, folds, tells) lie in the kit; an older file is the fallback.
+            TextAsset asset = Resources.Load<TextAsset>("Look/Kit/Cloth/" + id);
+            if (asset == null) asset = Resources.Load<TextAsset>("Look/Wardrobe/" + id);
             if (asset == null) { Log.Warn("Look wardrobe: no outfit " + id); return null; }
             try
             {

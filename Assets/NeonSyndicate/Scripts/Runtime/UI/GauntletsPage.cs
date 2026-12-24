@@ -6,7 +6,7 @@ namespace NeonSyndicate
     /// The pause tab GAUNTLETS: everything about the two crystal gauntlets in one place. Sub tab ARMS shows the two arms as
     /// large crystals, the twelve forms with their mastery (or the exact place where a missing one is earned), the core, its
     /// sockets and the seventeen powers in small. Sub tab CRYSTALS is what the old CRYSTALS tab was: the core, every Strain
-    /// and both facets of every power. The page owns nothing; it asks Gauntlets, the war's book and the old page's pieces.
+    /// and both facets of every power. Sub tab SHELLS is the bag of loot gauntlets. The page owns nothing; it asks Gauntlets, the war's book and the old page's pieces.
     /// Mouse, keyboard and controller all work: every piece that can be pressed takes the focus of PadNav.
     /// </summary>
     public static partial class GauntletsPage
@@ -19,7 +19,7 @@ namespace NeonSyndicate
         public const bool FacetsOnlyAtShrine = true;
         public const float ShrineReach = 14f;
 
-        private static readonly string[] TabNames = { "ARMS", "CRYSTALS" };
+        private static readonly string[] TabNames = { "ARMS", "CRYSTALS", "SHELLS" };
         private static readonly string[] Marks = { "Kindled", "Stormlit", "Unmoored", "Glassbound" };
 
         private static int _tab, _form = -1;
@@ -30,6 +30,7 @@ namespace NeonSyndicate
             _tab = 0;
             _form = -1;
             _order = null;
+            ResetShells();
         }
 
         /// <summary>The tab for the pause menu. It takes the place of the old CRYSTALS tab.</summary>
@@ -90,12 +91,14 @@ namespace NeonSyndicate
         public static void Draw(Rect body)
         {
             UIKit.Rect(body, UIKit.Panel);
+            WarmIcons();
             bool narrow = GauntletsPageLayout.IsNarrow(body);
             UIKit.Text(GauntletsPageLayout.Name(body), Title, 30, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             for (int i = 0; i < GauntletsPageLayout.Tabs; i++)
                 if (UIKit.Button(GauntletsPageLayout.Tab(body, i), TabNames[i], _tab == i, 20)) _tab = i;
             DrawPurse(GauntletsPageLayout.Purse(body), narrow);
             if (_tab == 1) DrawCrystals(body, narrow);
+            else if (_tab == 2) DrawShells(body, narrow);
             else DrawArms(body, narrow);
         }
 
@@ -106,10 +109,9 @@ namespace NeonSyndicate
             {
                 WarFamily f = (WarFamily)i;
                 Rect cell = GauntletsPageLayout.PurseCell(r, i);
-                Color c = CrystalUi.Family(f);
-                CrystalUi.Gem(new Rect(cell.x + 2f, cell.y + 4f, 20f, 32f), c, 1f);
-                UIKit.Text(new Rect(cell.x + 28f, cell.y, 54f, cell.height), FamilyCrystals.Count(f).ToString(), 22, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-                if (cell.width >= 150f) UIKit.Text(new Rect(cell.x + 80f, cell.y + 2f, cell.width - 82f, cell.height), MarkFusionRules.FamilyName(f), 16, Ink(f), TextAnchor.MiddleLeft);
+                LookIcons.Draw(new Rect(cell.x, cell.y + 3f, 34f, 34f), IconKind.Crystal, i, f);
+                UIKit.Text(new Rect(cell.x + 38f, cell.y, 46f, cell.height), FamilyCrystals.Count(f).ToString(), 22, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+                if (cell.width >= 150f) UIKit.Text(new Rect(cell.x + 84f, cell.y + 2f, cell.width - 86f, cell.height), MarkFusionRules.FamilyName(f), 16, Ink(f), TextAnchor.MiddleLeft);
             }
         }
 

@@ -98,8 +98,8 @@ namespace NeonSyndicate
         {
             if (v == null) return "You are not on a vehicle.";
             if (IsPersonal(v)) return "";
-            if (v.Def == null || !v.Def.IsBike) return "Fusion needs your own hover bike. Cars are not supported.";
-            if (v.IsPolice) return "A police bike can never be your chassis.";
+            if (v.Def == null || !v.Def.IsBike) return "Fusion needs your own hover bike. Other rides cannot fuse.";
+            if (v.IsPolice) return "A warden bike can never be your chassis.";
             if (v.MissionCritical) return "This bike belongs to the job.";
             if (Personal == null) return "You don't have a personal chassis yet.";
             return "This bike isn't yours. Slate > Bring my bike delivers your " + FusionRules.VehicleNameOf(Personal.Class) + ", or register this one at Jax's bay.";

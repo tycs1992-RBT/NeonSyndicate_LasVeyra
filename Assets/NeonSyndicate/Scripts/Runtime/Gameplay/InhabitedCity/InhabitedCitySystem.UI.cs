@@ -66,7 +66,7 @@ namespace NeonSyndicate
         {
             if (this == null) return;
             float x = body.x + 18f, y = body.y + 10f, width = body.width - 36f;
-            UIKit.Text(new Rect(x, y, width, 35f), "THE INHABITED CITY", 28, UIKit.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            PagePanel.Title(new Rect(x, y, width, 35f), "THE INHABITED CITY");
             UIKit.Text(new Rect(x, y + 42f, width, 58f), PlainSummary(), 18, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (Venues.Count == 0)
             {

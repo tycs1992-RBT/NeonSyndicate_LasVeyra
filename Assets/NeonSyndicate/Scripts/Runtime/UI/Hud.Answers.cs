@@ -10,7 +10,6 @@ namespace NeonSyndicate
     public sealed partial class Hud
     {
         private const float SignRange = 42f, StoneRange = 26f;
-        private static readonly string[] AnswerLetters = { "", "G", "P", "C", "S", "X" };
 
         /// <summary>Registered by ArmWeapons as a HUD overlay.</summary>
         internal static void DrawExchange(float w, float h)
@@ -41,6 +40,7 @@ namespace NeonSyndicate
                 if (n == locked || fresh || d < 9f) DrawStone(g, n, ward, n == locked);
             }
             DrawSignOf(BossShow.Sign, cam, here, w, h);
+            DrawSignOf(HordeBoss.Sign, cam, here, w, h);
             if (p.Combat.HasCaught) DrawCaught(w, h, p.Combat);
         }
 
@@ -84,7 +84,8 @@ namespace NeonSyndicate
             tint.a = Mathf.Lerp(0.55f, 1f, run);
             CrystalUi.Ring(new Rect(c.x - outer * 0.5f, c.y - outer * 0.5f, outer, outer), tint, 1f);
             UIKit.Tex(new Rect(c.x - inner * 0.5f, c.y - inner * 0.5f, inner, inner), UIKit.Circle, new Color(0.04f, 0.05f, 0.09f, 0.72f));
-            UIKit.Text(new Rect(c.x - 30f, c.y - 15f, 60f, 30f), AnswerLetters[(int)best], Mathf.RoundToInt(20f * near), tint, TextAnchor.MiddleCenter, FontStyle.Bold);
+            // The picture of the answer (shield, crossed blades, open hand, side step, two fists); the ring keeps its colour.
+            PageIcons.Answer(PageIcons.Around(c, 38f * near), best, tint.a);
             BattleSave s = Gauntlets.Save;
             bool learned = s != null && s.Answers != null && (int)best < s.Answers.Length && s.Answers[(int)best] >= AnswerRules.LearnedAfter * (best == BattleAnswer.Guard ? 3 : 1);
             if (learned && !edge) return;
@@ -112,9 +113,9 @@ namespace NeonSyndicate
         {
             Color light = LookPower.Light(ArmRules.Family((ArmKind)(int)n.CrewFamily));
             Vector2 c = new Vector2(g.x + (locked ? 70f : 0f), g.y + (locked ? 2f : -8f));
-            Gem(c, 9f, false, light);
+            PageIcons.Crystal(PageIcons.Around(c, 24f), n.CrewFamily);
             int edge = GauntletRules.Edge(GauntletRules.Family(Gauntlets.Main), n.CrewFamily);
-            if (edge != 0 && Act.Bare) Arrow(new Vector2(c.x + 15f, c.y), 7f, edge > 0, edge > 0 ? new Color(0.6f, 1f, 0.66f) : new Color(1f, 0.52f, 0.42f));
+            if (edge != 0 && Act.Bare) Arrow(new Vector2(c.x + 19f, c.y), 7f, edge > 0, edge > 0 ? new Color(0.6f, 1f, 0.66f) : new Color(1f, 0.52f, 0.42f));
             if (!ward) return;
             Rect bar = new Rect(g.x - 42f, g.y + (locked ? -10f : 4f), 84f, 6f);
             CrystalUi.Bar(bar, n.Ward.Share, light, 0.85f);
@@ -137,7 +138,7 @@ namespace NeonSyndicate
             UIKit.Rect(new Rect(x - 3f, y - 3f, wide + 6f, 20f), new Color(0.03f, 0.04f, 0.08f, 0.7f));
             UIKit.Rect(new Rect(x, y, wide * share, 14f), new Color(mine.r, mine.g, mine.b, 0.95f));
             UIKit.Rect(new Rect(at, y, wide * (1f - share), 14f), new Color(theirs.r, theirs.g, theirs.b, 0.95f));
-            Gem(new Vector2(at, y + 7f), 20f, false, Color.white);
+            PageIcons.Answer(PageIcons.Around(new Vector2(at, y + 7f), 44f), BattleAnswer.Clash);
             bool pad = Pad.Connected && Pad.LastUsed;
             float beat = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 18f);
             UIKit.Text(new Rect(x, y - 46f, wide, 34f), "CLASH", 28, new Color(1f, 1f, 1f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -148,7 +149,7 @@ namespace NeonSyndicate
         {
             Color light = LookPower.Light(ArmRules.Family((ArmKind)(int)c.CaughtFamily));
             float y = h * 0.66f, half = 92f;
-            Gem(new Vector2(w * 0.5f, y - 16f), 11f, false, light);
+            PageIcons.Crystal(PageIcons.Around(new Vector2(w * 0.5f, y - 18f), 28f), c.CaughtFamily);
             UIKit.Text(new Rect(w * 0.5f - 200f, y - 4f, 400f, 22f), "CAUGHT: next heavy hit or power", 15, new Color(0.92f, 0.96f, 1f, 0.95f), TextAnchor.MiddleCenter, FontStyle.Bold);
             CrystalUi.Bar(new Rect(w * 0.5f - half, y + 20f, half * 2f, 5f), c.CaughtLeft, light, 0.6f);
         }

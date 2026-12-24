@@ -139,7 +139,7 @@ namespace NeonSyndicate
             Rect r = new Rect(cx - size * 0.5f, cy - size * 0.5f, size, size);
             CrystalUi.Socket(r, spec != null ? spec.Color : CrystalUi.Soft, spec != null ? 0.95f : 0.5f);
             string key = HudKeyLabel(s);
-            UIKit.Text(new Rect(cx - 70f, r.y - 26f, 140f, 22f), key, 15, new Color(0.9f, 0.9f, 0.9f), TextAnchor.LowerCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(cx - 52f, r.y - 26f, 104f, 22f), key, key.Length > 6 ? 12 : 15, new Color(0.9f, 0.9f, 0.9f), TextAnchor.LowerCenter, FontStyle.Bold);
             if (spec == null)
             {
                 UIKit.Text(r, "empty", 14, new Color(0.6f, 0.6f, 0.6f), TextAnchor.MiddleCenter);

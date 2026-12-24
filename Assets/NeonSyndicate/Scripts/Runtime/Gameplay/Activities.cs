@@ -212,7 +212,7 @@ namespace NeonSyndicate
                 if (r.Blip != null)
                 {
                     r.Blip.Visible = racesOn;
-                    r.Blip.Label = "Street race: " + r.Name + (Completed.Contains(r.Id) ? " (won, rerun for " + MathUtil.Money(r.Prize / 3) + ")" : " (" + MathUtil.Money(r.Prize) + ")");
+                    r.Blip.Label = RaceWord + ": " + r.Name + (Completed.Contains(r.Id) ? " (won, rerun for " + MathUtil.Money(r.Prize / 3) + ")" : " (" + MathUtil.Money(r.Prize) + ")");
                 }
             }
             foreach (RampageInfo r in _rampages)
@@ -265,10 +265,10 @@ namespace NeonSyndicate
             r.Trigger.HeightTolerance = 3.5f;
             r.Trigger.Condition = () => Time.time > captured.LockUntil && CanStart(false) && Game.Player.Seat == 0
                                         && Game.Player.CurrentVehicle != null && Game.Player.CurrentVehicle.Speed < 9f;
-            r.Hint = Interactable.Create("Race hint " + name, r.TriggerPos, 5f, "Street race: " + name + ". Drive a car into the marker to start.", () => { }, transform);
+            r.Hint = Interactable.Create("Race hint " + name, r.TriggerPos, 5f, RaceWord + ": " + name + ". Ride into the marker to start.", () => { }, transform);
             r.Hint.OnFoot = true;
             r.Marker = WorldMarker.Create(r.TriggerPos, RaceColor, 3.2f, transform, true);
-            r.Blip = Blip.Add(BlipKind.Activity, null, r.TriggerPos, RaceColor, "F", "Street race: " + name, false);
+            r.Blip = Blip.Add(BlipKind.Activity, null, r.TriggerPos, RaceColor, "F", RaceWord + ": " + name, false);
             _races.Add(r);
         }
 
@@ -317,7 +317,7 @@ namespace NeonSyndicate
             {
                 Id = r.Id,
                 Title = r.Name,
-                Chapter = "Street Race",
+                Chapter = RaceWord,
                 Contact = "Nico Ash",
                 ContactLetter = "F",
                 Summary = "Nico Ash's " + r.Name + ". First across the line takes the pot.",
@@ -366,7 +366,7 @@ namespace NeonSyndicate
         {
             AddRampage(L, "rampage_ember", "Ember Court Rout", new Vector3(-520f, 0f, -430f), 0, WeaponId.MicroSpray, 25, 120f, 6000);
             AddRampage(L, "rampage_brass", "Brass Tower Rout", new Vector3(700f, 0f, -260f), 3, WeaponId.GlassShot, 20, 120f, 7000);
-            AddRampage(L, "rampage_static", "Static Saints Rampage", new Vector3(-560f, 0f, 600f), 4, WeaponId.ArcCarbine, 30, 150f, 8000);
+            AddRampage(L, "rampage_static", "Static Saints Rout", new Vector3(-560f, 0f, 600f), 4, WeaponId.ArcCarbine, 30, 150f, 8000);
         }
 
         private void AddRampage(CityLayout L, string id, string name, Vector3 near, int gang, WeaponId weapon, int kills, float seconds, int prize)
@@ -514,7 +514,7 @@ namespace NeonSyndicate
                 "You bring the keys, I bring the silence. The Brass Tower Union parked a van full of evidence in the projects. Get it to the crusher at Battery Yard.",
                 ContractKeys);
             AddContract("contract_5", "Patrol Wake", 8000,
-                "Captain Harlan Voss runs the dirtiest precinct in Old Silver. Take him off the board. Every patrol car in the grid will wake up, so have an exit.",
+                "Captain Harlan Voss runs the dirtiest ward house in Old Silver. Take him off the board. Every warden ride in the grid will wake up, so have a way out.",
                 ContractPatrolWake);
         }
 
@@ -620,7 +620,7 @@ namespace NeonSyndicate
             _ringing = phone;
             _ringUntil = Time.time + seconds;
             Vector3 pos = PedManager.Ground(phone.Position);
-            _ringBlip = Blip.Add(BlipKind.Activity, null, pos, PhoneColor, "P", "Ringing payphone (Iris Moon contract)", true);
+            _ringBlip = Blip.Add(BlipKind.Activity, null, pos, PhoneColor, "P", "Singing calling stone (Iris Moon contract)", true);
             _ringBlip.Flash = true;
             _ringBlip.Size = 1.3f;
             _ringObject = new GameObject("Ringing Payphone");
@@ -628,7 +628,7 @@ namespace NeonSyndicate
             _ringObject.transform.SetParent(transform, true);
             if (Game.Audio != null && Game.Audio.Ready) Game.Audio.CreateLoop(_ringObject.transform, SfxId.PhoneRing, 0.7f, 45f);
             WorldMarker.Create(pos, PhoneColor, 0.7f, _ringObject.transform, true);
-            if (announce && Game.Hud != null) Game.Hud.Notify("A payphone is ringing nearby. Iris Moon has work (green P on the map).", 5f);
+            if (announce && Game.Hud != null) Game.Hud.Notify("A calling stone sings nearby. Iris Moon has work (green P on the map).", 5f);
         }
 
         private void StopRinging()
@@ -730,7 +730,7 @@ namespace NeonSyndicate
                         if (car != null && !car.IsDestroyed && car.Driver == null)
                         {
                             target.MoveTo(car.DoorPoint(0), true, null);
-                            c.Objective("He's running for his car! Don't let him get away.");
+                            c.Objective("He's running for his ride! Don't let him get away.");
                         }
                         else
                         {
@@ -753,7 +753,7 @@ namespace NeonSyndicate
                             ai.IgnoreLights = true;
                             ai.SpeedScale = 0.95f;
                         }
-                        c.Objective("Tobias is fleeing in his car. Stop him!");
+                        c.Objective("Tobias is fleeing on his ride. Stop him!");
                     }
                     else if (runTime > 9f)
                     {
@@ -809,7 +809,7 @@ namespace NeonSyndicate
             if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the wardens before the drop.");
             Vector3 dropFacing;
             Vector3 drop = PoiNear(new Vector3(0f, 0f, 500f), PoiType.Payphone, out dropFacing);
-            yield return c.GoTo(drop + dropFacing * 1.5f, 3f, "Leave the ledger at Iris Moon's dead drop (the payphone).", false);
+            yield return c.GoTo(drop + dropFacing * 1.5f, 3f, "Leave the ledger at Iris Moon's dead drop (the calling stone).", false);
             yield return c.Say("Iris Moon", "Every page of it. Pell's partners will be sweating for a month. Good.");
         }
 
@@ -825,7 +825,7 @@ namespace NeonSyndicate
             c.PutInDriverSeat(driver, car);
             Blip vb = c.BlipOn(car.transform, new Color(1f, 0.2f, 0.2f), "Gold Bishop Vektor", BlipKind.VehicleTarget);
             c.Objective("Destroy the gold Bishop Vektor cruising the Mirage Strip.");
-            c.Timer(240f, "CONTRACT", "The Vektor reached its private garage.");
+            c.Timer(240f, "CONTRACT", "The Vektor reached its private ride hall.");
             Escape esc = new Escape();
             float targetTimer = 0f;
             while (car != null && !car.IsDestroyed)
@@ -882,7 +882,7 @@ namespace NeonSyndicate
             if (Game.Wanted != null)
             {
                 Game.Wanted.SetStars(Mathf.Max(Game.Wanted.Stars, 3));
-                if (Game.Hud != null) Game.Hud.Notify("The Saints called it in. There's a helicopter on its way.", 4f);
+                if (Game.Hud != null) Game.Hud.Notify("The Saints called it in. A lantern construct is on its way.", 4f);
             }
             yield return c.LoseWanted("Lose the eye in the sky before you celebrate.");
             yield return c.Say("Iris Moon", "Dead air at last. Listen to that. Lovely.");
@@ -909,10 +909,10 @@ namespace NeonSyndicate
                 g.GuardAt(g.transform.position);
                 StartCoroutine(GuardWatch(g, van));
             }
-            yield return c.EnterVehicle(van, "Steal the Brass Tower Union's evidence van.");
+            yield return c.EnterVehicle(van, "Take the Brass Tower Union's evidence wagon.");
             Vector3 crusher = MissionManager.PoiPos("Battery Yard Scrap Co.", MissionManager.SitePos("Quarry", new Vector3(-1340f, 0f, 700f)));
             Vector3 dropPoint = MissionManager.RoadNear(crusher);
-            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the police. Nobody follows the van to the crusher.");
+            if (Game.Wanted != null && Game.Wanted.Stars > 0) yield return c.LoseWanted("Lose the wardens. Nobody follows the wagon to the crusher.");
             yield return c.DriveTo(dropPoint, 7f, "Take the van to the crusher at Battery Yard Scrap Co.", van);
             c.Objective("Get out and let the crusher do its job.");
             while (c.Player.InVehicle && c.Player.CurrentVehicle == van) yield return null;
@@ -989,10 +989,10 @@ namespace NeonSyndicate
             if (Game.Wanted != null)
             {
                 Game.Wanted.SetStars(Mathf.Max(Game.Wanted.Stars, 4));
-                if (Game.Hud != null) Game.Hud.Notify("Every patrol car in the grid just woke up.", 4f);
+                if (Game.Hud != null) Game.Hud.Notify("Every warden ride in the grid just woke up.", 4f);
             }
             yield return c.LoseWanted("Lose the wardens. All of them.");
-            yield return c.Say("Iris Moon", "The precinct's already fighting over his chair. That's the thing about kings, Malik. There's always a line.");
+            yield return c.Say("Iris Moon", "The ward house is already fighting over his chair. That's the thing about kings, Malik. There's always a line.");
         }
 
         // ================================================================== vehicle jobs (J)
@@ -1031,7 +1031,7 @@ namespace NeonSyndicate
             string kind = JobKindFor(v);
             if (kind == null)
             {
-                if (Game.Hud != null) Game.Hud.Notify("J starts taxi work in a cab, vigilante work in a police vehicle and paramedic work in an ambulance.", 4f);
+                if (Game.Hud != null) Game.Hud.Notify("J starts wayfarer rides in a wayfarer cart, ward watch in a warden ride and healer runs in a healers' wagon.", 4f);
                 return;
             }
             if (Game.Player.Seat != 0)
@@ -1048,11 +1048,11 @@ namespace NeonSyndicate
             MissionDef def = new MissionDef
             {
                 Id = "job_" + JobLabel(kind),
-                Title = kind + " Missions",
-                Chapter = kind,
+                Title = JobShown(kind),
+                Chapter = "Ride work",
                 Contact = "Dispatch",
-                Summary = kind == "Taxi" ? "Pick up fares and drive them where they're going. Fast driving earns tips." :
-                          (kind == "Vigilante" ? "Hunt down armed suspects. Each level sends tougher crews." : "Pick up injured people and rush them to a hospital."),
+                Summary = kind == "Taxi" ? "Pick up wayfarers and carry them where they are going. A fast ride earns more." :
+                          (kind == "Vigilante" ? "Hunt down armed raiders. Each level sends tougher crews." : "Pick up the hurt and rush them to a healers' house."),
                 Reward = 0,
                 Story = false,
                 Quiet = true
@@ -1519,9 +1519,9 @@ namespace NeonSyndicate
                     c.M.Fail("No patients survived.");
                     yield break;
                 }
-                Blip hb = c.BlipAt(hpos, new Color(1f, 0.3f, 0.3f), hospital != null ? hospital.Name : "Hospital");
+                Blip hb = c.BlipAt(hpos, new Color(1f, 0.3f, 0.3f), hospital != null ? LookWords.Shown(hospital.Name) : "Healers' house");
                 WorldMarker hm = c.Marker(hpos, new Color(1f, 0.3f, 0.3f), 4f);
-                c.Objective("Rush the patients to " + (hospital != null ? hospital.Name : "the healers' house") + ".");
+                c.Objective("Rush the patients to " + (hospital != null ? LookWords.Shown(hospital.Name) : "the healers' house") + ".");
                 bool arrived = false;
                 while (!arrived)
                 {
@@ -1661,7 +1661,7 @@ namespace NeonSyndicate
             foreach (ContractInfo k in _contracts) if (Completed.Contains(k.Id)) contracts++;
             sb.Append("<b>IRIS MOON CONTRACTS</b>  ").Append(contracts).Append("/").Append(_contracts.Count);
             if (!IsUnlocked(ContractUnlock)) sb.Append("  (unlocks after False Kings)");
-            else if (contracts < _contracts.Count) sb.Append(_ringing != null ? "  (a payphone is ringing: green P)" : "  (answer ringing payphones)");
+            else if (contracts < _contracts.Count) sb.Append(_ringing != null ? "  (a calling stone sings: green P)" : "  (answer singing calling stones)");
             sb.Append('\n');
             Stats s = Game.Stats;
             if (s != null)

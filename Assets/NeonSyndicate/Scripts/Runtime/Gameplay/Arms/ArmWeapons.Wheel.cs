@@ -152,7 +152,7 @@ namespace NeonSyndicate
                 float size = chosen ? 66f : 54f;
                 UIKit.Tex(new Rect(at.x - size, at.y - size, size * 2f, size * 2f), UIKit.Circle, chosen ? new Color(light.r * 0.30f, light.g * 0.30f, light.b * 0.30f, 0.96f) : new Color(0.05f, 0.05f, 0.08f, 0.90f));
                 UIKit.Tex(new Rect(at.x - size, at.y - size, size * 2f, size * 2f), UIKit.Ring, chosen ? UIKit.Gold : new Color(light.r, light.g, light.b, has ? 0.75f : 0.18f));
-                DrawSign(i, new Vector2(at.x, at.y - 10f), 24f, new Color(light.r, light.g, light.b, has ? 1f : 0.16f));
+                PageIcons.Form(PageIcons.Around(new Vector2(at.x, at.y - 10f), chosen ? 56f : 48f), k, has ? 1f : 0.28f);
                 string hand = !has ? "" : k == main ? "MAIN" : k == off ? "OFF" : "";
                 if (hand.Length > 0) UIKit.Text(new Rect(at.x - 50f, at.y + 18f, 100f, 22f), hand, 15, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
                 else if (has) DrawPips(new Vector2(at.x, at.y + 30f), Gauntlets.Level(k), light, 5f);

@@ -102,7 +102,7 @@ namespace NeonSyndicate
             float y = r.y + 36f;
             if (_filtered.Count == 0)
             {
-                UIKit.Text(new Rect(r.x, y, r.width, 80f), "Nothing here yet. Shard-Touched elites always drop gear; gangs, police and hunters sometimes do.", 18, new Color(0.75f, 0.75f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
+                UIKit.Text(new Rect(r.x, y, r.width, 80f), "Nothing here yet. Shard-Touched elites always drop gear; crews, wardens and hunters sometimes do.", 18, new Color(0.75f, 0.75f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
             }
             for (int i = _page * PerPage; i < Mathf.Min(_filtered.Count, (_page + 1) * PerPage); i++)
             {

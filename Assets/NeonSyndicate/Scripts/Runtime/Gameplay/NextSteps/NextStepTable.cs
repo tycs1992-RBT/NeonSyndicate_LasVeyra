@@ -158,7 +158,7 @@ namespace NeonSyndicate
                 giver + " asks for help, and every quest is a story of its own.", f.Quest.Gives);
             Add(to, f, NextArea.Contracts, "contract", 33f, f.Contract, true, "Take a short contract",
                 "The board of " + Or(f.Contract.By, "the guild") + " has quick jobs for you.", "Money and reputation");
-            Add(to, f, NextArea.Games, "payphone", 62f, f.Payphone, true, "Answer the ringing payphone",
+            Add(to, f, NextArea.Games, "payphone", 62f, f.Payphone, true, "Answer the singing calling stone",
                 "Iris Moon has a job, and the stone does not sing for long.", Or(f.Payphone.Gives, "Good money for one job"));
             Add(to, f, NextArea.Games, "race", 36f, f.Race, true, "Win a street race",
                 "Nobody has seen you win " + Or(f.Race.Name, "this one") + " yet, and the first win pays the full prize.", f.Race.Gives);
@@ -190,7 +190,7 @@ namespace NeonSyndicate
             Add(to, f, NextArea.Rooms, "room", 26f, f.Room, false, "Look behind a door",
                 "The light is on in " + Or(f.Room.Name, "this house") + ", and you have never been inside.", "Another place you know");
             Add(to, f, NextArea.Garage, "ride", 26f, f.Ride, false, "Keep a ride you like",
-                "Drive any car or bike onto the blue ring there, and your slate brings it back.", "A ride of your own");
+                "Bring any ride onto the blue ring there, and your slate brings it back.", "A ride of your own");
             if (f.BeastLeft && f.Allowed[(int)NextArea.Beasts])
                 to.Add(new NextStep
                 {
