@@ -58,6 +58,17 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void AStrikeOnTheCrackedWallIsNotTakenByTheKnotBesideIt()
+        {
+            Vector3 knot = PlaceTidePlan.Knot(3);
+            TideSolid wall = PlaceTidePlan.WallBox();
+            Vector3 face = new Vector3(wall.At.x - wall.Size.x * 0.5f, wall.At.y + 0.4f, 21f);
+            Assert.IsTrue(PlaceTideRules.Reaches(face, 1.6f, knot, PlaceTideRules.KnotReach), "a power on the near face of the wall also reaches the knot");
+            Assert.IsTrue(PlaceTideRules.NearerToBox(face, wall, Vector3.Distance(face, knot)), "but it landed on the wall");
+            Assert.IsFalse(PlaceTideRules.NearerToBox(knot, wall, 0.3f), "a strike on the knot stays with the knot");
+        }
+
+        [Test]
         public void TheWayOfThePlanCanBeGone()
         {
             int count = PlaceTidePlan.RouteData.Length / 4, mode;

@@ -143,18 +143,33 @@ namespace NeonSyndicate
         private static Material Crystal(int family, bool lit)
         {
             WarFamily f = (WarFamily)(family & 3);
-            // Glass is pale by nature: lit it wears a deep blue, and less light, or it burns white when the eye opens at night.
-            if (lit && f == WarFamily.Glass) return LookMats.GearGlow(new Color(0.20f, 0.50f, 0.92f), LitPower * 0.32f) ?? Mats.Emissive(BattleFx.Tint(f), 2f);
-            if (lit) return LookMats.GearGlow(BattleFx.Tint(f), LitPower) ?? Mats.Emissive(BattleFx.Tint(f), 2f);
+            // Glass is clear by nature: lit it stays the same clear crystal with a strong blue light at its heart.
+            if (lit && f != WarFamily.Glass) return LookMats.GearGlow(BattleFx.Tint(f), LitPower) ?? Mats.Emissive(BattleFx.Tint(f), 2f);
             // Shut: its crystal glows from inside, so one sees across a square that this stone is not like the others.
             Material grown = LookMats.FightCrystal(FamilyNames[family & 3]);
             if (grown != null)
             {
                 grown = new Material(grown) { name = "Object crystal " + FamilyNames[family & 3] };
-                if (grown.HasProperty("_Heart")) grown.SetFloat("_Heart", grown.GetFloat("_Heart") * 1.8f);
+                if (lit && grown.HasProperty("_Heart"))
+                {
+                    grown.SetColor("_HeartColor", new Color(0.16f, 0.62f, 1.45f, 1f));
+                    grown.SetColor("_HotColor", new Color(0.42f, 1.05f, 1.70f, 1f));
+                    grown.SetColor("_EmissionColor", new Color(0.05f, 0.22f, 0.46f));
+                    grown.SetVector("_Heart", new Vector4(0.45f, 0.46f, 0.7f, 0.9f));
+                    return grown;
+                }
+                Brighter(grown, "_HeartColor", 1.8f);
+                Brighter(grown, "_HotColor", 1.8f);
                 return grown;
             }
             return LookKit.Surface("obj", "crystal", FamilyNames[family & 3]) ?? Mats.Emissive(BattleFx.Tint(f) * 0.5f, 0.5f);
+        }
+
+        private static void Brighter(Material m, string property, float gain)
+        {
+            if (!m.HasProperty(property)) return;
+            Color c = m.GetColor(property);
+            m.SetColor(property, new Color(c.r * gain, c.g * gain, c.b * gain, c.a));
         }
 
         private static Material Slot(string slot, int family, bool lit)

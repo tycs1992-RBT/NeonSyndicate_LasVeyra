@@ -132,9 +132,16 @@ namespace NeonSyndicate
             for (int i = 0; i < LandmarkRules.Count; i++)
             {
                 LandmarkSpec spec = LandmarkRules.Get(i);
-                float room = spec.Room;
-                Vector3 at;
-                if (!LandmarkRules.Snap(spec.Target, q => LandmarkRules.Free(_layout, taken, places, _reserved, q, room), out at))
+                Vector3 at = spec.Target;
+                bool found = false;
+                // A wide foot may find no free round of its full room: then the tightest one that still clears doors and roads.
+                for (float r = spec.Room; !found && r >= spec.Room * LandmarkRules.TightRoom; r -= 3f)
+                {
+                    float room = r;
+                    found = LandmarkRules.Snap(spec.Target, q => LandmarkRules.Free(_layout, taken, places, _reserved, q, room), out at);
+                    if (found && r < spec.Room) Log.Info("Landmark " + spec.Name + " stands in a room of " + r + " m, it asked for " + spec.Room);
+                }
+                if (!found)
                 {
                     Log.Warn("Landmark " + spec.Name + ": no free ground within " + LandmarkRules.Reach + " m of " + spec.Target.x + ", " + spec.Target.z + ", not built");
                     continue;

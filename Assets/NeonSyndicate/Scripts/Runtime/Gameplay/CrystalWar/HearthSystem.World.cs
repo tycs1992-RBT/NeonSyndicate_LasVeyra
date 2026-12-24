@@ -73,9 +73,13 @@ namespace NeonSyndicate
         }
 
         /// <summary>Two syndicates meet at a street place far from everything else. The player may watch, join or ignore it.</summary>
+        /// <summary>Nothing begins in the streets while he stands in a breach or in the ring: its banner would lie over that fight.</summary>
+        private static bool Fighting { get { return HordeSystem.InBreach || RingSystem.BoutRunning; } }
+
         private string StartSkirmish(bool forced)
         {
-            string why;
+            string why = "he fights in a breach or in the ring.";
+            if (!forced && Fighting) { NoPlace("street fight", why); return why; }
             RivalSkirmish s = RivalSkirmish.Begin(Day, forced, Record, out why);
             // No free place here (out in the wilds, for example): it is tried again in a while.
             if (s != null) _book.LastSkirmishDay = Day;
@@ -86,7 +90,8 @@ namespace NeonSyndicate
 
         private string StartSurge(bool forced)
         {
-            string why;
+            string why = "he fights in a breach or in the ring.";
+            if (!forced && Fighting) { NoPlace("Veil surge", why); return why; }
             VeilSurge s = VeilSurge.Begin(Day, forced, transform, Record, out why);
             if (s != null) _book.LastSurgeDay = Day;
             else NoPlace("Veil surge", why);

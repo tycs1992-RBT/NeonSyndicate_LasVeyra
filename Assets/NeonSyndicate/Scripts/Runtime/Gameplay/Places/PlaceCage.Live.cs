@@ -40,10 +40,12 @@ namespace NeonSyndicate
                 PlaceCage.RaiseWay();
                 return true;
             }
-            for (int i = 0; i < 2; i++)
+            // The rings are pulled from far (13 m), and the engines stand just behind that reach: only a pull may stop here,
+            // every other strike that flies past goes on to what it was meant for.
+            for (int i = 0; i < 2 && PlaceCageRules.Pulls(family); i++)
             {
                 if (!PlaceCageRules.Reaches(local, reach, PlaceCagePlan.Ring(i, 4), PlaceCageRules.RingReach)) continue;
-                if (PlaceCageRules.Pulls(family)) TryPull(i);
+                TryPull(i);
                 return true;
             }
             if (PlaceCageRules.Reaches(local, reach, PlaceCagePlan.BreakerAt, PlaceCageRules.BreakerReach))

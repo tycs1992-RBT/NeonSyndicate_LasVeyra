@@ -175,6 +175,7 @@ namespace NeonSyndicate
             cell.Add(k, m);
             if (owner == null) LookSolid.Note(part, m);
             if (LookNightRules.Glows(part)) LookNight.Note(m, style);
+            LookFarLights.NotePart(part, m, owner);
             f._copies++;
             f._dirty = true;
             return true;
@@ -200,6 +201,7 @@ namespace NeonSyndicate
                 case "dead": return new Reach(16f, 50f, 1000f, 420f, 90f);
                 case "bush": return new Reach(11f, 38f, 1000f, 170f, 45f);
                 case "spire": return new Reach(1.2f, 5f, 1000f, -120f, 9f);
+                case "crown": return new Reach(6f, 20f, 1000f, -260f, 26f);
                 case "merlon": return new Reach(9f, 27f, 1000f, 190f, 45f);
                 case "ivywall": case "ivyhang": return new Reach(10f, 32f, 1000f, 190f, 30f);
                 case "fern": case "weed": case "celandine": case "nettle": case "periwinkle": case "shrub": return new Reach(5f, 14f, 1000f, 46f, 9f);

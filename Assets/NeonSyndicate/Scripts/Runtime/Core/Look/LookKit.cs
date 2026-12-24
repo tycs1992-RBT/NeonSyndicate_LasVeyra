@@ -130,6 +130,11 @@ namespace NeonSyndicate
         /// <summary>The material of a slot of a part in a style, for example stone in pale, rock in red, crystal in teal.</summary>
         public static Material Surface(string part, string slot, string style)
         {
+            if (slot == "crystal" && part.StartsWith("crown_", StringComparison.Ordinal))
+            {
+                Material crown = LookFarLights.CrownSkin(style);
+                if (crown != null) return crown;
+            }
             string key = slot == "leaf" ? "leaf/" + Plant(part) : slot == "bark" ? "bark/" + (part.StartsWith("palm", StringComparison.Ordinal) ? "palm" : part.StartsWith("dead", StringComparison.Ordinal) ? "dead" : "tree") : slot + "/" + style;
             Material m;
             if (Materials.TryGetValue(key, out m) && m != null) return m;

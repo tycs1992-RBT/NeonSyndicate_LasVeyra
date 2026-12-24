@@ -463,6 +463,7 @@ namespace NeonSyndicate
             LookWords.ResetStatics();
             LookSign.ResetStatics();
             LookNight.ResetStatics();
+            LookFarLights.ResetStatics();
             LookSkyLife.ResetStatics();
             LookMachines.ResetStatics();
             LookWayside.ResetStatics();

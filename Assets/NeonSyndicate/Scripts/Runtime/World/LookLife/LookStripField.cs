@@ -19,6 +19,7 @@ namespace NeonSyndicate
         private static StripField _plan;
         private static Mesh _stair;
         private static Vector3 _ruin;
+        private static readonly Dictionary<Material, Material> Joined = new Dictionary<Material, Material>();
 
         /// <summary>How many pieces stand, and how many triangles their near level has (for the debug page and the report).</summary>
         public static int Pieces { get; private set; }
@@ -35,6 +36,7 @@ namespace NeonSyndicate
             _plan = null;
             _stair = null;
             _ruin = Vector3.zero;
+            Joined.Clear();
             Pieces = 0;
             Triangles = 0;
         }
@@ -83,7 +85,36 @@ namespace NeonSyndicate
         {
             string part = StripFieldPlan.Part(kind);
             if (slot != "crystal") return LookKit.Surface(part, "stone", "grey");
-            return LookKit.Surface(part, "crystal", StripFieldPlan.Growth(kind) && !StripFieldPlan.Ember(kind) ? "glass" : "ember");
+            Material grown = LookKit.Surface(part, "crystal", StripFieldPlan.Growth(kind) && !StripFieldPlan.Ember(kind) ? "glass" : "ember"), own;
+            if (grown == null || !grown.HasProperty("_Joined")) return grown;
+            // Many crystals share one mesh here, so the shader finds the heart of each by its corners, not by the mesh's origin.
+            if (Joined.TryGetValue(grown, out own) && own != null) return own;
+            own = new Material(grown) { name = grown.name + " joined" };
+            own.SetFloat("_Joined", 1f);
+            Joined[grown] = own;
+            return own;
+        }
+
+        /// <summary>The ground as a player sees it: the built surface where it lies near the planned height, else the plan.</summary>
+        private static float Seen(CityLayout layout, WildsPlan wilds, Vector3 p)
+        {
+            float plan = LookRoadPlan.GroundAt(layout, wilds, p);
+            RaycastHit hit;
+            bool built = Physics.Raycast(new Vector3(p.x, plan + 2f, p.z), Vector3.down, out hit, 4f, Layers.WorldMask, QueryTriggerInteraction.Ignore);
+            return built && hit.normal.y > 0.85f && Mathf.Abs(hit.point.y - plan) < 0.45f ? hit.point.y : plan;
+        }
+
+        /// <summary>
+        /// Lays a slab of the way on the ground under its two ends and its two sides, so each slab meets the next without a
+        /// step, and lifts it where the ground between its ends stands higher. Gives the height of its middle.
+        /// </summary>
+        private static float Lay(CityLayout layout, WildsPlan wilds, Vector3 at, float half, ref Quaternion turn)
+        {
+            Vector3 ahead = turn * Vector3.forward * half, side = turn * Vector3.right * (half * 0.7f);
+            float back = Seen(layout, wilds, at - ahead), front = Seen(layout, wilds, at + ahead), left = Seen(layout, wilds, at - side), right = Seen(layout, wilds, at + side);
+            Vector3 along = ahead * 2f + Vector3.up * (front - back), across = side * 2f + Vector3.up * (right - left), up = Vector3.Cross(along, across).normalized;
+            if (up.y > 0.94f) turn = Quaternion.LookRotation(along.normalized, up);
+            return Mathf.Max((back + front) * 0.5f, Mathf.Max((left + right) * 0.5f, Seen(layout, wilds, at))) + 0.012f;
         }
 
         private static void Emit(CityLayout layout, WildsPlan wilds, Vector3 bloom)
@@ -94,6 +125,7 @@ namespace NeonSyndicate
             _root.layer = world;
             float baseY = LookRoadPlan.GroundAt(layout, wilds, bloom);
             _root.transform.position = new Vector3(bloom.x, baseY, bloom.z);
+            Physics.SyncTransforms();
             int blocks = Mathf.Max(1, _plan.Blocks);
             Dictionary<Material, List<CombineInstance>>[,] sets = new Dictionary<Material, List<CombineInstance>>[blocks, 2];
             for (int b = 0; b < blocks; b++)
@@ -113,9 +145,9 @@ namespace NeonSyndicate
                     continue;
                 }
                 Vector3 at = new Vector3(p.X, 0f, p.Z);
-                at.y = LookRoadPlan.GroundAt(layout, wilds, at) + (p.Kind == StripKind.Way ? 0.012f : 0f);
-                Vector3 local = at - _root.transform.position;
                 Quaternion turn = Quaternion.AngleAxis(p.Yaw, Vector3.up);
+                at.y = p.Kind == StripKind.Way ? Lay(layout, wilds, at, 2.5f * p.Scale, ref turn) : LookRoadPlan.GroundAt(layout, wilds, at);
+                Vector3 local = at - _root.transform.position;
                 Matrix4x4 matrix = Matrix4x4.TRS(local, turn, Vector3.one * p.Scale);
                 int block = Mathf.Clamp(p.Block, 0, blocks - 1);
                 for (int l = 0; l < 2; l++)

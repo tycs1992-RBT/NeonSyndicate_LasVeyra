@@ -104,6 +104,13 @@ namespace NeonSyndicate
         /// <summary>True when slab i may come: the fourth waits behind the cracked wall until that is burst.</summary>
         public static bool SlabFree(int slab, bool wallStands) { return slab != 3 || !wallStands; }
 
+        /// <summary>True when a point lies nearer to the skin of an upright box than the given distance.</summary>
+        public static bool NearerToBox(Vector3 p, TideSolid box, float than)
+        {
+            float x = Mathf.Max(0f, Mathf.Abs(p.x - box.At.x) - box.Size.x * 0.5f), y = Mathf.Max(0f, Mathf.Abs(p.y - box.At.y) - box.Size.y * 0.5f), z = Mathf.Max(0f, Mathf.Abs(p.z - box.At.z) - box.Size.z * 0.5f);
+            return x * x + y * y + z * z < than * than;
+        }
+
         /// <summary>True when a strike at a point with a reach touches a thing of a size at another point.</summary>
         public static bool Reaches(Vector3 strike, float reach, Vector3 thing, float size)
         {

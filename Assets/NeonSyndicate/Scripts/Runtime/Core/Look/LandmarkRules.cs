@@ -30,6 +30,8 @@ namespace NeonSyndicate
     public static class LandmarkRules
     {
         public const int Count = 7;
+        /// <summary>A landmark that finds no round of its full room may stand in one this much tighter, never less.</summary>
+        public const float TightRoom = 0.6f;
         /// <summary>How far a landmark may move from its wished place.</summary>
         public const float Reach = 80f;
         /// <summary>Room to any road and to any building, measured from the edge of the foot's own room.</summary>

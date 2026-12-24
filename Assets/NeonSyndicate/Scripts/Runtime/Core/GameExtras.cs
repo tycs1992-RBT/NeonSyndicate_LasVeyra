@@ -27,6 +27,7 @@ namespace NeonSyndicate
             Step("Rain", () => Add<LookRain>(systems, "Rain").Init());
             Step("Landmarks", () => LookLandmarks.Build(layout, null));
             Step("Night look", () => LookNight.Begin(layout));
+            Step("Far lights", () => LookFarLights.Begin(layout));
             Step("Wild detail", () => LookWildDetail.Build(layout));
             Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());

@@ -26,6 +26,8 @@ Shader "NeonSyndicate/Look Crystal"
         [HDR] _ArcColor("Lightning", Color) = (2.2,5.2,6.4,1)
         _Heart("Heart: height, radius, glowing cracks, breathing", Vector) = (0.25,0.30,0,0)
         _Kit("Blender part (baked shade, edges, root at 0 and tip at 1)", Float) = 0
+        // 1: many crystals lie in one mesh, so height and middle of each come from its corners, not from the mesh's origin.
+        _Joined("Many crystals in one mesh", Float) = 0
         // 1: its own light looks as strong at night as by day (lamps of a place), 0.45: it wins a little when the eye opens.
         _EyeOwn("How much its own light follows the eye", Range(0,1)) = 0.45
         // Older code asks every material for these maps and refuses its art without them; they are carried, not drawn.
@@ -40,7 +42,7 @@ Shader "NeonSyndicate/Look Crystal"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart, _NightLook;
-    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue, _Deep, _EyeOwn;
+    float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue, _Deep, _EyeOwn, _Joined;
     CBUFFER_END
     // Lightning is drawn in three sets (.1 .3 .5 in the spare vertex channel); each flashes up for a moment, the others fold away.
     #define LOOK_ARC 1
@@ -183,6 +185,7 @@ Shader "NeonSyndicate/Look Crystal"
                     {
                         float3 at = i.os + go * (k + 0.35), u = at / size;
                         float wideH = _Heart.y * lerp(1.0, 0.58, grown), r2 = dot(u.xz, u.xz) / (wideH * wideH), y = (u.y - _Heart.x) / (wideH * 1.7);
+                        if (_Joined > 0.5) { r2 = (1.0 - nv) * (1.0 - nv) * 1.6 + 0.10 * k; y = (saturate(i.c.a * 4.0 - 3.0) - _Heart.x) / (wideH * 2.4); }
                         float fall = kit ? exp(-(r2 + y * y)) : 0.20, wide = kit ? exp(-(r2 * 0.35 + y * y * 0.30)) : 0.45;
                         float4 q = LookNLod(at / max(_Scale, 0.05) * 0.85 + 7.1);
                         float reach = lerp(wide, kit ? exp(-(r2 * 0.95 + y * y * 0.80)) : wide, grown);

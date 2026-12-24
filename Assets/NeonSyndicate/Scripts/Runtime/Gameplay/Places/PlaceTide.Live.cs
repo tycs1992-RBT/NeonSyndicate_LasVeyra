@@ -28,6 +28,8 @@ namespace NeonSyndicate
                 float d = (local - k).sqrMagnitude;
                 if (d < best && PlaceTideRules.Reaches(local, reach, k, PlaceTideRules.KnotReach)) { best = d; knot = i; }
             }
+            // The fourth knot stands three metres from the cracked wall that holds its slab: a strike on the wall is for the wall.
+            if (knot >= 0 && _wallStands && !PlaceTideRules.SlabFree(knot, true) && PlaceTideRules.NearerToBox(local, PlaceTidePlan.WallBox(), Mathf.Sqrt(best))) knot = -1;
             if (knot >= 0)
             {
                 if (!PlaceTideRules.Pulls(family)) return true;
