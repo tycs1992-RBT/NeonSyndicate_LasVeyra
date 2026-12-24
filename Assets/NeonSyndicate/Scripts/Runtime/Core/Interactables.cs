@@ -207,8 +207,17 @@ namespace NeonSyndicate
             return m;
         }
 
+        /// <summary>In a breach no shop, door or practice marker stands in the picture.</summary>
+        private void Quiet(bool quiet)
+        {
+            if (_ring != null && _ring.gameObject.activeSelf == quiet) _ring.gameObject.SetActive(!quiet);
+            if (_chevron != null && _chevron.gameObject.activeSelf == quiet) _chevron.gameObject.SetActive(!quiet);
+        }
+
         private void Update()
         {
+            Quiet(HordeSystem.InBreach);
+            if (HordeSystem.InBreach) return;
             _phase += Time.deltaTime;
             if (_chevron != null)
             {

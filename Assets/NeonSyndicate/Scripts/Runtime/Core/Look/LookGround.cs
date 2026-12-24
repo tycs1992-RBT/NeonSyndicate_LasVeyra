@@ -26,6 +26,34 @@ namespace NeonSyndicate
             if (f != null && f.GetComponent<LookGround>() == null) f.gameObject.AddComponent<LookGround>();
         }
 
+        /// <summary>Round floors that were built on open ground: middle x, middle z, radius squared.</summary>
+        private static readonly List<Vector3> Floors = new List<Vector3>();
+
+        /// <summary>Forgets every built floor (a new game or Enter Play Mode without a domain reload).</summary>
+        public static void ResetStatics() { Floors.Clear(); }
+
+        /// <summary>
+        /// Keeps a round floor free of plants and stones for good and lets the rest grow anew. A floor that lies flat on the desert
+        /// looks like desert to the ray that seeks the ground, so whoever builds one tells it here.
+        /// </summary>
+        public static void Bare(Vector3 middle, float radius)
+        {
+            Vector3 floor = new Vector3(middle.x, middle.z, radius * radius);
+            if (!Floors.Contains(floor)) Floors.Add(floor);
+            Regrow();
+        }
+
+        /// <summary>True on a floor that was told to stay bare.</summary>
+        public static bool IsBare(float x, float z)
+        {
+            for (int i = 0; i < Floors.Count; i++)
+            {
+                float dx = x - Floors[i].x, dz = z - Floors[i].y;
+                if (dx * dx + dz * dz < Floors[i].z) return true;
+            }
+            return false;
+        }
+
         /// <summary>Lets every plant near the camera grow anew (something was built on the ground after they came up).</summary>
         public static void Regrow()
         {
@@ -131,7 +159,7 @@ namespace NeonSyndicate
             paved = false;
             at = new Vector3(x, 0f, z);
             up = Vector3.up;
-            if (RingPlace.Covers(x, z)) return false;
+            if (RingPlace.Covers(x, z) || IsBare(x, z)) return false;
             float from = city ? 7f : 45f;
             RaycastHit h;
             // The nearest surface, so nothing grows through a paved walk that lies on the open ground.

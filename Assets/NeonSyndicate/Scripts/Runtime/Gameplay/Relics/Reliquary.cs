@@ -47,7 +47,7 @@ namespace NeonSyndicate
                 _view.Show(_owned, _worn, _newest);
                 ReliquaryPath.Lay(go.transform, ground);
                 // Grass and stones that came up before the hall stood would grow through its floor.
-                LookGround.Regrow();
+                LookGround.Bare(at, ReliquaryLayout.Radius + 1.4f);
                 PlaceSounds.Reliquary(_view.transform, _owned, _newest);
                 Log.Info("Reliquary built at " + at);
             }

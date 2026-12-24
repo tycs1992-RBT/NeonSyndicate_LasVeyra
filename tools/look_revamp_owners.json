@@ -626,6 +626,12 @@
     "Assets/NeonSyndicate/Tests/EditMode/Builds04ETests.cs",
     "Docs/CHEATS.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): roads, pets, words, third hidden place, guardians round two, breach camera and faster hordes",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CastMarker04E.cs"
+   ]
   }
  ],
  "new_in": [

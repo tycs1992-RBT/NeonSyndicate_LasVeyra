@@ -188,5 +188,14 @@ namespace NeonSyndicate.Tests.EditMode
             HashSet<int> crews = new HashSet<int>();
             foreach (WarFamily f in Families) Assert.IsTrue(crews.Add(GuardianRules.Crew(f)));
         }
+
+        [Test]
+        public void ClothesUnderTheDressAreNearBlack()
+        {
+            Appearance a = GuardianRules.Iron(Appearance.Random(new System.Random(5)));
+            Color[] worn = { CharacterPaletteData.Albedo(a.ShirtRow, a.Shirt), CharacterPaletteData.Albedo(a.PantsRow, a.Pants), CharacterPaletteData.Albedo(a.ShoesRow, a.Shoes), CharacterPaletteData.Albedo(a.JacketRow, a.JacketColor) };
+            for (int i = 0; i < worn.Length; i++) Assert.Less(Mathf.Max(worn[i].r, Mathf.Max(worn[i].g, worn[i].b)), 0.15f, "piece " + i);
+            Assert.IsTrue(a.Headwear == Headwear.None || a.Headwear == Headwear.Helmet || a.Headwear == Headwear.PoliceCap);
+        }
     }
 }

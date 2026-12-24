@@ -182,6 +182,13 @@ namespace NeonSyndicate
         private static Material Solid(string slot, string style)
         {
             Material m;
+            // Fable F4 name boards ("carve_ember"): the oak is carved pale stone, the iron is brass, the lamps are grown crystal of the family.
+            if (style.StartsWith(LookSign.CarveStyle, StringComparison.Ordinal))
+            {
+                if (slot == "wood") return Surface("sign_mid", "stone", "pale");
+                if (slot == "iron") return Surface("sign_mid", "gild", "pale");
+                if (slot == "lamp") return LookMats.FamilyCrystal(style.Substring(LookSign.CarveStyle.Length));
+            }
             switch (slot)
             {
                 case "stone": return LookMats.Make("Look kit stone " + style, StoneRow(style));

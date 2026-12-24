@@ -19,7 +19,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed class LookAutopilot : MonoBehaviour
     {
-        private enum Kind { Walk, Fight, Drive, Beasts, Ten }
+        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde }
 
         private struct Leg
         {
@@ -37,7 +37,7 @@ namespace NeonSyndicate
             new Leg("strip", 372f, 0.3f, -280f, 0.2f, Kind.Walk), new Leg("waterside", -200f, -5.2f, -560f, 90f, Kind.Walk),
             new Leg("beasts", 6f, 0.3f, 14f, 353.5f, Kind.Beasts), new Leg("badlands", -1123.7f, 0.3f, -71.5f, 301f, Kind.Walk),
             new Leg("keep", -899f, 0.3f, -1064.5f, 191.7f, Kind.Walk), new Leg("snow", -350f, 0.3f, 1150f, 135f, Kind.Walk),
-            new Leg("fight_ten", 2f, 0.3f, 20f, 350.5f, Kind.Ten)
+            new Leg("fight_ten", 2f, 0.3f, 20f, 350.5f, Kind.Ten), new Leg("horde", 1130f, 0.3f, -560f, 0f, Kind.Horde)
         };
 
         private static readonly float[] Hours = { 10f, 13f, 16.5f, 19.3f, 22f, 8f, 11f };
@@ -54,6 +54,9 @@ namespace NeonSyndicate
         private readonly Dictionary<string, int> _errors = new Dictionary<string, int>();
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private Vehicle _car;
+        /// <summary>Swarmers alive in every measured frame of a horde leg, added up, and how many frames that were.</summary>
+        private long _alive;
+        private int _aliveFrames;
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
         private Gamepad _pad;
 #endif
@@ -210,6 +213,8 @@ namespace NeonSyndicate
             catch (Exception e) { Log.Exception("Look autopilot " + leg.Name, e); }
             yield return new WaitForSecondsRealtime(1f);
             _frames.Clear();
+            _alive = 0;
+            _aliveFrames = 0;
             _measure = true;
             float start = Time.realtimeSinceStartup, stuckAt = start, turnUntil = 0f, turnTo = 0.35f;
             Vector3 last = Game.Player.transform.position;
@@ -221,7 +226,7 @@ namespace NeonSyndicate
                 if (Time.realtimeSinceStartup - stuckAt > 2f)
                 {
                     Vector3 now = Game.Player.transform.position;
-                    if (leg.Do != Kind.Fight && leg.Do != Kind.Ten && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
+                    if (leg.Do != Kind.Fight && leg.Do != Kind.Ten && leg.Do != Kind.Horde && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
                     last = now;
                     stuckAt = Time.realtimeSinceStartup;
                 }
@@ -238,6 +243,9 @@ namespace NeonSyndicate
                     case Kind.Ten:
                     case Kind.Beasts:
                         Fight(t);
+                        break;
+                    case Kind.Horde:
+                        Horde(t);
                         break;
                     default:
                         _run = t % 12f > 5f;
@@ -263,7 +271,8 @@ namespace NeonSyndicate
             }
             _measure = false;
             LetGo();
-            Row(number, leg.Name, hour, rain, Time.realtimeSinceStartup - start);
+            // The name of a horde row says how many swarmers were alive on average while it was measured.
+            Row(number, leg.Do == Kind.Horde && _aliveFrames > 0 ? leg.Name + "_" + _alive / _aliveFrames : leg.Name, hour, rain, Time.realtimeSinceStartup - start);
             try { Clear(); }
             catch (Exception e) { Log.Exception("Look autopilot clean-up", e); }
             yield return null;
@@ -312,7 +321,24 @@ namespace NeonSyndicate
                     if (c != null) _spawned.Add(c.gameObject);
                 }
             }
+            else if (leg.Do == Kind.Horde)
+            {
+                // Sixty swarmers at once from a tear of the second tier, whatever the frame time says, fought with the gauntlets.
+                HordeSystem.DebugCap(60);
+                Log.Info("Look autopilot horde: " + HordeSystem.DebugSwarm(400));
+            }
             if (leg.Do == Kind.Fight || leg.Do == Kind.Beasts || leg.Do == Kind.Ten) Game.Player.Weapons.Inventory.Select(WeaponId.ArcCarbine);
+        }
+
+        /// <summary>Stays in the thick of it, turns slowly and strikes heavy blows without a pause.</summary>
+        private void Horde(float t)
+        {
+            HordeSwarm swarm = HordeSwarm.Instance;
+            if (swarm != null) { _alive += swarm.Alive; _aliveFrames++; }
+            _aim = _run = false;
+            _move = new Vector2(Mathf.Sin(t * 0.8f) * 0.6f, Mathf.Sin(t * 0.5f) * 0.6f);
+            _turn = new Vector2(0.3f, 0f);
+            _fire = t % 0.7f < 0.12f ? 1f : 0f;
         }
 
         /// <summary>Turns the camera to the nearest one that still stands, shoots in bursts and steps from side to side.</summary>
@@ -353,6 +379,11 @@ namespace NeonSyndicate
             if (Game.Player != null && Game.Player.InVehicle) Game.Player.ExitVehicleImmediate(false);
             if (_car != null) Destroy(_car.gameObject);
             _car = null;
+            if (HordeSystem.InBreach)
+            {
+                HordeSystem.DebugFold();
+                HordeSystem.DebugCap(0);
+            }
             if (Game.Creatures != null) Game.Creatures.DespawnTag("look_auto");
             foreach (GameObject g in _spawned) if (g != null) Destroy(g);
             _spawned.Clear();

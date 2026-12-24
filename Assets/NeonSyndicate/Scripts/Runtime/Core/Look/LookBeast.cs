@@ -28,6 +28,8 @@ namespace NeonSyndicate
             public int[] T;
             /// <summary>The body without the crystals only an elite grows.</summary>
             public int[] Calm;
+            /// <summary>A pet only: the triangles shown at heart level 1 to 5 (null when the file has no steps).</summary>
+            public int[][] Level;
         }
 
         private static readonly Dictionary<string, Beast> All = new Dictionary<string, Beast>(StringComparer.Ordinal);
@@ -105,9 +107,22 @@ namespace NeonSyndicate
         {
             if (!LookMats.On || mesh == null) return old;
             if (mesh.StartsWith("Look pet_quartz_guide", StringComparison.Ordinal))
-                return _glint != null ? _glint : _glint = Own("Look glint", Drake(old), new Color(0.84f, 0.91f, 1.0f, 0.94f), new Color(0.90f, 0.80f, 0.83f));
+            {
+                LookPetGrow.Wake();
+                if (_glint != null) return _glint;
+                // The body with real scale shingles wears a deep clear ice blue on the scale faces only (wing alpha 1 tells the shader);
+                // the older smooth body keeps its pearl.
+                bool scaled = Stepped(mesh);
+                if (!scaled) Log.Warn("Look pets: Glint's body has no scale shingles (an older file): the pearl look is kept.");
+                return _glint = scaled ? Own("Look glint", Drake(old), new Color(0.50f, 0.66f, 0.86f, 0.80f), new Color(0.40f, 0.68f, 0.88f, 1f))
+                    : Own("Look glint", Drake(old), new Color(0.84f, 0.91f, 1.0f, 0.94f), new Color(0.90f, 0.80f, 0.83f, 0f));
+            }
             if (mesh.StartsWith("Look pet_storm_skimmer", StringComparison.Ordinal))
-                return _skein != null ? _skein : _skein = Own("Look skein", Mats.CharacterMaterial, new Color(0.62f, 0.71f, 0.78f, 0.80f), new Color(0.64f, 0.80f, 0.94f));
+            {
+                LookPetGrow.Wake();
+                return _skein != null ? _skein : _skein = Own("Look skein", Mats.CharacterMaterial, new Color(0.62f, 0.71f, 0.78f, 0.80f), new Color(0.64f, 0.80f, 0.94f, 0f));
+            }
+            if (mesh.StartsWith("Look pet_", StringComparison.Ordinal)) LookPetGrow.Wake();
             return old;
         }
 
@@ -118,6 +133,40 @@ namespace NeonSyndicate
             m.SetColor("_LookWing", wing);
             return m;
         }
+
+        /// <summary>True when the body behind this mesh name carries the crystal steps of the heart levels (the bodies of sprint F4).</summary>
+        private static bool Stepped(string mesh)
+        {
+            Beast b;
+            return mesh != null && mesh.Length > 5 && All.TryGetValue(mesh.Substring(5), out b) && b != null && b.Level != null;
+        }
+
+        /// <summary>
+        /// Shows the crystal a pet's heart has grown: level 1 is the plain body, each level up to 5 adds one visible step.
+        /// False when this mesh is no pet body with steps (nothing is changed then).
+        /// </summary>
+        public static bool Grow(Mesh mesh, int level)
+        {
+            if (mesh == null || mesh.name == null || !mesh.name.StartsWith("Look pet_", StringComparison.Ordinal)) return false;
+            Beast b;
+            if (!All.TryGetValue(mesh.name.Substring(5), out b) || b == null || b.Level == null) return false;
+            mesh.SetTriangles(b.Level[Mathf.Clamp(level, 1, 5) - 1], 0, false);
+            return true;
+        }
+
+        /// <summary>The triangles of a mesh at a heart level, for the numbers of the debug page (0 when it has no steps).</summary>
+        public static int Triangles(Mesh mesh, int level)
+        {
+            Beast b;
+            if (mesh == null || mesh.name == null || mesh.name.Length <= 5 || !All.TryGetValue(mesh.name.Substring(5), out b) || b == null || b.Level == null) return 0;
+            return b.Level[Mathf.Clamp(level, 1, 5) - 1].Length / 3;
+        }
+
+        /// <summary>
+        /// Debug: stands Glint, Hob and Skein in a row three steps before the camera, grown, with heart levels 1, 3 and 5.
+        /// Call it again to take them away.
+        /// </summary>
+        public static void DebugRow() { LookPetGrow.Row(); }
 
         private static Mesh Build(string key, IList<string> names, Vector3[] at, Vector2Int[] cells, bool grown)
         {
@@ -178,7 +227,7 @@ namespace NeonSyndicate
             mesh.SetUVs(3, b.N);
             mesh.SetColors(b.Shade);
             mesh.boneWeights = folded ? Moved(b.W, to) : b.W;
-            mesh.SetTriangles(grown ? b.T : b.Calm, 0);
+            mesh.SetTriangles(grown && b.Level == null ? b.T : b.Calm, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
@@ -281,6 +330,19 @@ namespace NeonSyndicate
                 List<int> calm = new List<int>(b.T.Length);
                 for (int i = 0; i < b.T.Length; i += 3) if (b.Kind[b.T[i]] < 32) { calm.Add(b.T[i]); calm.Add(b.T[i + 1]); calm.Add(b.T[i + 2]); }
                 b.Calm = calm.Count == b.T.Length ? b.T : calm.ToArray();
+                if (key.StartsWith("pet_", StringComparison.Ordinal) && calm.Count != b.T.Length)
+                {
+                    // The step of a triangle rides in the high bits of its kind: 0 always, 1 to 4 from heart level 2 to 5.
+                    b.Level = new int[5][];
+                    b.Level[0] = b.Calm;
+                    b.Level[4] = b.T;
+                    for (int level = 2; level < 5; level++)
+                    {
+                        List<int> shown = new List<int>(b.T.Length);
+                        for (int i = 0; i < b.T.Length; i += 3) if (b.Kind[b.T[i]] >> 5 < level) { shown.Add(b.T[i]); shown.Add(b.T[i + 1]); shown.Add(b.T[i + 2]); }
+                        b.Level[level - 1] = shown.ToArray();
+                    }
+                }
                 return b;
             }
         }

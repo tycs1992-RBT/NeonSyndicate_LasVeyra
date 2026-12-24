@@ -83,8 +83,6 @@ namespace NeonSyndicate
             GearPart hull = LookGear.Get(m.Part, 0);
             p.LookBody = true;
             p.BodyMaterials = new[] { p.Paint, p.BodyMaterials[1], Mats.Chrome, LookGear.Worn("dark", LookGear.Usual("dark")), Mats.CarInterior, Accent(d, p) };
-            if (!Hulls.ContainsKey(d.Name)) b.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, false, -1), fit);
-
             // The lamps sit in the noses and tails of the fenders.
             float cx = m.W * 0.5f - 0.205f, zf = 0.3f * m.L, lampZ = Mathf.Min(zf + 0.70f, m.L * 0.5f - 0.12f), cut = m.R * 0.92f, top = 2f * m.R + m.Rise;
             for (int i = 0; i < 2; i++)
@@ -93,12 +91,19 @@ namespace NeonSyndicate
                 p.HeadlightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.60f), lampZ + 0.012f));
                 p.TaillightLocal[i] = fit.MultiplyPoint3x4(new Vector3(side * cx, Mathf.Lerp(cut, top, 0.55f) + 0.007f, Mathf.Max(-zf - 0.80f, -m.L * 0.5f + 0.10f) - 0.072f));
             }
+            if (!Hulls.ContainsKey(d.Name))
+            {
+                // F4: the brass prow, ribs, strakes and lamp collars go into the same body mesh, before the hull itself.
+                LookCarParts.Brass(b, 2, fit, LookCarParts.Nose(hull), m.L, m.W, m.C, top, p.HeadlightLocal, LookFleet.LampSize(d, 0.091f));
+                b.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, false, -1), fit);
+            }
             p.DoorL = Door(d, m, p, root, fit, -1f);
             p.DoorR = Door(d, m, p, root, fit, 1f);
 
             // The crystals light in the colour of the pads.
             MeshBuilder c = new MeshBuilder(1);
             c.AddPart(hull.Points, hull.Normals, hull.Uv, hull.Shade, hull.Faces, Subs(hull, true, 0), fit);
+            LookCarParts.Keel(c, fit, LookCarParts.Nose(hull), m.L, m.C, top, p.TaillightLocal);
             if (c.VertexCount > 0) Crystal(root, OwnedMeshes.Track(root.gameObject, c.ToMesh("Crystal")), neon);
         }
 

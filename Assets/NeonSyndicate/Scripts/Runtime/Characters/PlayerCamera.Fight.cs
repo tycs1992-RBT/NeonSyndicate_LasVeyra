@@ -70,6 +70,21 @@ namespace NeonSyndicate
             return n;
         }
 
+        /// <summary>Seconds since he last tilted the view himself.</summary>
+        private float _noTilt;
+
+        /// <summary>
+        /// In a fight without a lock the view goes home by itself when he leaves the tilt alone: a lock on something that flew, an
+        /// aimed far move or a tall boss must not leave it tipped to the sky for the rest of the fight.
+        /// </summary>
+        private void FightLevel(bool locked, float tilt, float dt)
+        {
+            _noTilt = Mathf.Abs(tilt) > 0.01f ? 0f : _noTilt + dt;
+            if (locked || _fight < 0.5f || _noTilt < FightCamRules.LevelAfter) return;
+            float home = FightCamRules.Level(Pitch);
+            if (Mathf.Abs(home - Pitch) > 0.05f) Pitch = Mathf.Lerp(Pitch, home, MathUtil.Damp(FightCamRules.LevelSpeed, dt));
+        }
+
         /// <summary>Metres the view point rises in a fight.</summary>
         private float FightRise() { return FightCamRules.Rise * Smooth(_fight); }
 

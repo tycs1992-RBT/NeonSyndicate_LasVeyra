@@ -8,6 +8,14 @@ namespace NeonSyndicate.Tests
     public sealed class FightCamTests
     {
         [Test]
+        public void WithoutALockTheViewGoesHomeFromTheSkyAndFromTheFloor()
+        {
+            Assert.That(FightCamRules.Level(-35f), Is.EqualTo(FightCamRules.LevelLow));
+            Assert.That(FightCamRules.Level(60f), Is.EqualTo(FightCamRules.LevelHigh));
+            Assert.That(FightCamRules.Level(11f), Is.EqualTo(11f), "his own tilt inside the band stays");
+        }
+
+        [Test]
         public void ItEasesBackByTheOrderedAmounts()
         {
             Assert.AreEqual(FightCamRules.PullOne, FightCamRules.Pull(1f), 0.001f);

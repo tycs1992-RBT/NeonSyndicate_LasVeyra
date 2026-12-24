@@ -147,7 +147,7 @@ namespace NeonSyndicate
                 text.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 TextMesh tm = text.AddComponent<TextMesh>();
                 tm.font = font;
-                tm.text = site.Name.ToUpperInvariant();
+                tm.text = LookWords.Sign(site.Name.ToUpperInvariant());
                 tm.fontSize = 64;
                 tm.characterSize = 0.045f;
                 tm.anchor = TextAnchor.MiddleCenter;

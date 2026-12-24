@@ -79,7 +79,9 @@ Shader "NeonSyndicate/Character URP"
         // A body that hangs in front of the camera dissolves grain by grain, so the player keeps seeing.
         void LookNear(float2 pixel)
         {
-            if (_LookFade > 0.01) clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - _LookFade);
+            // It starts later and never takes more than two grains of three, so a pet a few steps away is no cloud of loose dots.
+            float lookGone = saturate(_LookFade * 1.6 - 0.6) * 0.66;
+            if (lookGone > 0.01) clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - lookGone);
         }
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
@@ -328,7 +330,12 @@ Shader "NeonSyndicate/Character URP"
                 {
                     // A companion with colours of its own: hide, wing skin and pale clear crystal.
                     bool cut = (kind > 8.5 && kind < 9.5) || (kind > 11.5 && kind < 12.5); float3 own = input.tone.rgb * _LookTone.rgb;
-                    if (kind < 9.5 || cut) own = lerp(own, (cut ? lerp(_LookPearl.rgb, float3(0.78, 0.94, 1.0), 0.75) : kind > 6.5 && kind < 7.5 ? _LookWing.rgb : _LookPearl.rgb) * lerp(0.80, 1.12, saturate(dot(input.tone.rgb, 0.6))), _LookPearl.a);
+                    // A pet with real scale shingles (_LookWing.a = 1, Glint): the pearl lies on the pale scale faces only. The dark skin between
+                    // them, the claws and the eye rims keep their own dark, and the warm belly keeps most of its warmth.
+                    float lookLum = saturate(dot(input.tone.rgb, 0.6)), lookShare = _LookPearl.a;
+                    bool lookScaled = _LookWing.a > 0.5 && !cut && !(kind > 6.5 && kind < 7.5);
+                    if (lookScaled) lookShare *= smoothstep(0.25, 0.75, lookLum) * (1.0 - 0.8 * saturate((input.tone.r - input.tone.b) * 4.0));
+                    if (kind < 9.5 || cut) own = lerp(own, (cut ? lerp(_LookPearl.rgb, float3(0.78, 0.94, 1.0), _LookWing.a > 0.5 ? 0.45 : 0.75) : kind > 6.5 && kind < 7.5 ? _LookWing.rgb : _LookPearl.rgb) * lerp(0.80, 1.12, lookLum), lookShare);
                     // The crystal heart a pet carries: its crystals, eyes, wings and seams take the heart's colour, the hide drifts after it.
                     float lookLit = saturate(dot(input.tone.rgb, float3(0.35, 0.5, 0.15)) * 1.6), lookLamp = max(input.glow.r, max(input.glow.g, input.glow.b));
                     bool lookWing = kind > 6.5 && kind < 7.5, lookIris = kind > 13.5 && kind < 14.5;
@@ -344,7 +351,7 @@ Shader "NeonSyndicate/Character URP"
                     float smooth = mg.a, metal = mg.r, glow; float3 lean, col = c.rgb;
                     float height = LookCover(input.restPose.xyz, normalize(input.restNormal + 1e-5), kind, col, smooth, metal, lean, glow); em *= glow; em /= 1.0 + dot(em, float3(0.3, 0.5, 0.2)) * 0.4;
                     // Young pale hide: the grooves between the scales stay soft.
-                    if (kind < 8.5) col = lerp(col, own * 1.05, _LookPearl.a * 0.62);
+                    if (kind < 8.5) col = lerp(col, own * 1.05, _LookPearl.a * (_LookWing.a > 0.5 ? 0.22 * saturate(input.shade.y * 2.0 - 0.4) : 0.62));
                     if (kind < 8.5 || (kind > 10.5 && kind < 11.5)) { col = lerp(col, col * 1.7 + 0.03, wear * (kind > 3.5 ? 0.55 : 0.30)) * (1.0 - 0.45 * dent) * lerp(0.42, 1.0, shade); smooth *= 1.0 - 0.4 * dent; }
                     c.rgb = saturate(col); mg.a = saturate(smooth); mg.r = saturate(metal);
                     // The bump from the height itself, so no tangents are needed; the scan leans the normal in the rest pose.

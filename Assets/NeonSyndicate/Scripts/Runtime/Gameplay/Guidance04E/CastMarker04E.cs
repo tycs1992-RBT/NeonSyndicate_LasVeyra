@@ -61,13 +61,14 @@ namespace NeonSyndicate
                 label.transform.SetParent(go.transform, false);
                 label.transform.localPosition = new Vector3(0f, 0.52f, 0f);
                 m._nameplate = label.AddComponent<TextMesh>();
-                m._nameplate.font = Mats.UIFont;
+                Font face = UIHead.Font != null ? UIHead.Font : Mats.UIFont;
+                m._nameplate.font = face;
                 m._nameplate.fontSize = 48;
                 m._nameplate.characterSize = 0.04f;
                 m._nameplate.anchor = TextAnchor.MiddleCenter;
                 m._nameplate.alignment = TextAlignment.Center;
                 MeshRenderer textRenderer = label.GetComponent<MeshRenderer>();
-                textRenderer.sharedMaterial = Mats.UIFont.material;
+                textRenderer.sharedMaterial = face.material;
                 textRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 textRenderer.receiveShadows = false;
                 label.SetActive(false);
@@ -96,7 +97,7 @@ namespace NeonSyndicate
         {
             if (_nameplate == null) return;
             bool progress = _progressH8S.Length > 0 && distance <= 14f && !GuidanceRules04E.OverheadVisible(_state, distance);
-            bool visible = progress || (distance <= 32f && GuidanceRules04E.OverheadVisible(_state, distance));
+            bool visible = !HordeSystem.InBreach && (progress || (distance <= 32f && GuidanceRules04E.OverheadVisible(_state, distance)));
             _nameplate.gameObject.SetActive(visible);
             if (!visible) return;
             string text = progress ? _person + (_terminal ? " (terminal)" : "") + "\nIN PROGRESS: " + _progressH8S
@@ -144,6 +145,8 @@ namespace NeonSyndicate
                 // TextMesh reads from local -Z. Keep text level, oriented toward the actual camera.
                 float textYaw = QuestWorld.YawToward(_nameplate.transform.position, camPos) + 180f;
                 _nameplate.transform.rotation = Quaternion.Euler(0f, textYaw, 0f);
+                // Near by the words keep the size they have at 16 m instead of filling the picture.
+                _nameplate.transform.localScale = Vector3.one * Mathf.Clamp(Vector3.Distance(camPos, _nameplate.transform.position) / 16f, 0.22f, 1f);
             }
             float bob = Mathf.Sin(_phase * 2.4f) * 0.06f;
             _pivot.localPosition = new Vector3(0f, bob, 0f);

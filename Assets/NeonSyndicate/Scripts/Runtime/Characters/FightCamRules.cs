@@ -11,6 +11,12 @@ namespace NeonSyndicate
     public static class FightCamRules
     {
         // ---- the numbers to tune ----
+        /// <summary>Without a lock the tilt goes home after this many seconds without a tilt of his own, this fast, into this band (degrees, down is positive).</summary>
+        public const float LevelAfter = 1f, LevelSpeed = 1.8f, LevelLow = 3f, LevelHigh = 24f;
+
+        /// <summary>The tilt the view goes home to in a fight without a lock: his own when it lies in the band, else the band's edge.</summary>
+        public static float Level(float pitch) { return Mathf.Clamp(pitch, LevelLow, LevelHigh); }
+
         /// <summary>Metres the camera eases back in a fight with one enemy, and with many.</summary>
         public const float PullOne = 0.7f, PullMany = 1.6f;
         /// <summary>The tilt it likes with one enemy, and over a crowd (degrees). Low, so the fighters stand tall in the picture.</summary>

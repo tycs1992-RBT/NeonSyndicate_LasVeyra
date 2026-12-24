@@ -48,8 +48,12 @@ namespace NeonSyndicate
         public const int MarkDays = 2, TopStreak = 5;
         /// <summary>A wave is won when this share of it fell or after this many seconds; then a pause that gives this share of health back.</summary>
         public const float WaveDone = 0.9f, WaveLongest = 75f, Breath = 4f, BreathHeals = 0.15f;
-        /// <summary>Swarmers that pour out in a second.</summary>
-        public const float PourPerSecond = 15f;
+        /// <summary>Swarmers that pour out in a second at the first tier, and how many more with every tier: a trickle, then a flood.</summary>
+        public const float PourPerSecond = 15f, PourPerTier = 5f;
+
+        /// <summary>Swarmers that pour out in a second at this tier (a good fighter fells about ten a second, so a flood has to be faster).</summary>
+        public static float Pour(int tier) { return PourPerSecond + PourPerTier * Mathf.Clamp(tier - 1, 0, 4); }
+
         /// <summary>Share of a wave that breaks out of the ground around him instead of running out of the tear, and how near and far.</summary>
         public const float GroundShare = 0.45f, GroundNear = 7f, GroundFar = 14f;
         /// <summary>Share of a wave that is of the family the breach's own family beats, and the chance that a swarmer drops a crystal.</summary>

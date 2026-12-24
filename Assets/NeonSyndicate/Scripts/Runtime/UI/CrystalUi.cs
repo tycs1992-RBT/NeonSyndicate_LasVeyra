@@ -273,7 +273,7 @@ namespace NeonSyndicate
         public static void Head(Rect r, string text, int size, Color c, TextAnchor anchor)
         {
             if (string.IsNullOrEmpty(text) || CalmFade.Hides()) return;
-            string words = Spaced(text);
+            string words = Spaced(LookWords.Seen(text));
             GUIStyle s = HeadStyle(size, anchor);
             Color old = GUI.color;
             c = CalmFade.Of(c);
@@ -288,7 +288,7 @@ namespace NeonSyndicate
         public static float HeadWidth(string text, int size)
         {
             if (string.IsNullOrEmpty(text)) return 0f;
-            Measured.text = Spaced(text);
+            Measured.text = Spaced(LookWords.Seen(text));
             return HeadStyle(size, TextAnchor.UpperLeft).CalcSize(Measured).x;
         }
 

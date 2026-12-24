@@ -276,7 +276,8 @@ namespace NeonSyndicate
                 case "denim": return Rgb(0.31f, 0.295f, 0.29f);
                 case "leather": return bad ? Rgb(0.38f, 0.26f, 0.18f) : Rgb(0.33f, 0.245f, 0.18f);
                 case "steel": return swat ? Rgb(0.46f, 0.47f, 0.51f) : bad ? Rgb(0.56f, 0.53f, 0.51f) : c;
-                case "metal": return elite ? Rgb(0.78f, 0.62f, 0.30f) : bad ? Rgb(0.52f, 0.42f, 0.30f) : c;
+                // Fable F4: a warden's collar ring, buckles and trims are brass, so the watch reads as lantern keepers and not as a uniformed force.
+                case "metal": return elite ? Rgb(0.78f, 0.62f, 0.30f) : bad ? Rgb(0.52f, 0.42f, 0.30f) : police ? Rgb(0.70f, 0.54f, 0.26f) : c;
                 default: return c;
             }
         }

@@ -347,6 +347,8 @@ namespace NeonSyndicate
             Vector3 right = MathUtil.RightOf(dir);
             float hw = e.Width * 0.5f;
             Material surface = e.Kind == RoadKind.Highway ? Mats.Highway : Mats.Asphalt;
+            // F4: a stone road (LookRoadStone) takes the place of the surface and of every painted or set marking on it.
+            bool stoneRoad = RoadStoneEdge(e, start, end);
 
             // Road surface in chunk-sized pieces.
             int pieces = Mathf.Max(1, Mathf.CeilToInt(len / ChunkSize * 2f));
@@ -372,7 +374,8 @@ namespace NeonSyndicate
                 Material stripSurface = promenade ? DistrictMaterials.Get("promenade") : surface;
                 if (L.Revision04O == CityRevision04O.Crystalline04O && e.Kind == RoadKind.Street)
                     stripSurface = RebirthSurface04O(centre,"paving",Mats.Concrete);
-                AddFlatStrip(stripSurface, p0, p1, right, -hw, hw, 0f, 6f);
+                if (stoneRoad) RoadStoneStrip(e, p0, p1, right, hw);
+                else AddFlatStrip(stripSurface, p0, p1, right, -hw, hw, 0f, 6f);
             }
 
             // Markings.
@@ -382,6 +385,16 @@ namespace NeonSyndicate
             Vector3 mEnd = end - dir * crossB;
             float mLen = Vector3.Distance(mStart, mEnd);
             bool mineralLane04O = L.Revision04O == CityRevision04O.Crystalline04O && e.Kind == RoadKind.Street;
+            if (stoneRoad)
+            {
+                // Only the planted or walled medians are built; lines, crossings and stop lines are inlaid in the stone.
+                if (mLen > 2f && e.Kind == RoadKind.Boulevard) BuildMedian(e, mStart, mEnd, right, e.Median * 0.5f - 0.2f, 0.2f, Mats.Grass);
+                if (mLen > 2f && e.Kind == RoadKind.Highway) BuildMedian(e, mStart, mEnd, right, 0.35f, 0.85f, Mats.Concrete);
+                RoadStoneCrossing(e, L.Nodes[e.A], dir);
+                RoadStoneCrossing(e, L.Nodes[e.B], -dir);
+                if (e.HasBridge) BuildBridge(e);
+                return;
+            }
             if (mLen > 2f && mineralLane04O)
             {
                 SolidLine(Mats.Trim,mStart,mEnd,right,hw-.65f,.12f);
@@ -547,6 +560,7 @@ namespace NeonSyndicate
 
         private void BuildIntersection(RoadNode n)
         {
+            if (RoadStoneJunction(n)) return;
             Material surface = Mathf.Abs(Mathf.Abs(n.Pos.x) - CityLayout.RingHalf) < 1f || Mathf.Abs(Mathf.Abs(n.Pos.z) - CityLayout.RingHalf) < 1f ? Mats.Highway : Mats.Asphalt;
             if (surface != Mats.Highway && Mathf.Abs(n.Pos.x) < CityLayout.CoreHalf && Mathf.Abs(n.Pos.z) < CityLayout.CoreHalf)
                 surface = DistrictMaterials.Get("promenade");
@@ -845,7 +859,8 @@ namespace NeonSyndicate
             // Corner neon strips for casinos and hotels.
             if (bld.Style == FacadeStyle.Casino)
             {
-                Material neon = Mats.Neon(bld.NeonColor);
+                // Fable F4: seams of grown crystal up the corners of a gamehouse instead of neon tubes (the old neon when the look is off).
+                Material neon = LookSign.Crystal(bld.NeonColor);
                 float top = baseY + bld.Height;
                 Vector3[] corners = { new Vector3(fp.X0, 0f, fp.Z0), new Vector3(fp.X1, 0f, fp.Z0), new Vector3(fp.X1, 0f, fp.Z1), new Vector3(fp.X0, 0f, fp.Z1) };
                 foreach (Vector3 cc in corners)

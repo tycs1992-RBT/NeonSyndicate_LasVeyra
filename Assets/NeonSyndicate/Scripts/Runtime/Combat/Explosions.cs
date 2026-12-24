@@ -108,7 +108,12 @@ namespace NeonSyndicate
                     }
                     float amount = damage * Mathf.Pow(fall, 0.8f) * los;
                     // His own blast may sting him. A wide swing beside a barrel must not take half his life.
-                    if (mine && dmg is CharacterHealth && c.GetComponentInParent<PlayerController>() != null) amount *= OwnShare;
+                    if (mine && dmg is CharacterHealth && c.GetComponentInParent<PlayerController>() != null)
+                    {
+                        // A crystal power of his own never hurts him: in a horde every Sunbolt lands at his feet.
+                        if (kind == ExplosionKind.Power) continue;
+                        amount *= OwnShare;
+                    }
                     DamageInfo info = DamageInfo.Make(amount, center, (center - pos), source, DamageType.Explosion);
                     info.Force = Mathf.Lerp(3f, 16f, fall) * los;
                     dmg.TakeDamage(info);

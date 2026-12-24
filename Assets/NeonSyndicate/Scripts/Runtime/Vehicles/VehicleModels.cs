@@ -109,10 +109,13 @@ namespace NeonSyndicate
 
         public static VehicleParts Build(VehicleDef d, Transform root, Color paint)
         {
+            LookCarParts.Begin(root);
             if (d.IsBike) return BikeModels.Build(d, root, paint);
+            // F4: deep lacquer in place of bright paint, smoked glass (wardens, healers and wayfarers keep their colours).
+            paint = LookCarParts.Paint(d, paint);
             VehicleParts p = new VehicleParts();
             p.Paint = Mats.CarPaint(paint);
-            p.BodyMaterials = new[] { p.Paint, GlassMaterial, Mats.Chrome, Mats.Rubber, Mats.CarInterior, AccentMaterial(d) };
+            p.BodyMaterials = new[] { p.Paint, LookCarParts.Glass(GlassMaterial), Mats.Chrome, Mats.Rubber, Mats.CarInterior, AccentMaterial(d) };
             MeshBuilder b = new MeshBuilder(6);
             b.FixedUV = new Vector2(0.5f, 0.5f);
 
@@ -267,9 +270,12 @@ namespace NeonSyndicate
             if (p.LookBody) LookFleet.Far(d, p, root, paint, HoverColor(d, paint));
 
             // Lights as separate renderers so their materials can switch on and off.
-            p.Headlights = p.LookBody ? LookVehicle.Lamps(root, "Headlights", p.HeadlightLocal, LookFleet.LampSize(d, 0.091f), Mats.Headlight)
+            bool gems = p.LookBody && LookCarParts.On && !LookFleet.Has(d);
+            p.Headlights = gems ? LookCarParts.FrontGems(root, p.HeadlightLocal, LookFleet.LampSize(d, 0.091f), Mats.Headlight)
+                : p.LookBody ? LookVehicle.Lamps(root, "Headlights", p.HeadlightLocal, LookFleet.LampSize(d, 0.091f), Mats.Headlight)
                 : LightCluster(root, "Headlights", p.HeadlightLocal, new Vector3(0.34f, 0.12f, 0.05f), Mats.Headlight);
-            p.Taillights = p.LookBody ? LookVehicle.Lamps(root, "Taillights", p.TaillightLocal, 0.053f, Mats.Taillight)
+            p.Taillights = gems ? LookCarParts.SternGem(root, p.TaillightLocal, Mats.Taillight)
+                : p.LookBody ? LookVehicle.Lamps(root, "Taillights", p.TaillightLocal, 0.053f, Mats.Taillight)
                 : LightCluster(root, "Taillights", p.TaillightLocal, new Vector3(0.3f, 0.12f, 0.05f), Mats.Taillight);
 
             // Wheels, or (Las Veyra's hover traffic) glowing thruster pads in the same places.
@@ -671,7 +677,8 @@ namespace NeonSyndicate
                 case VehicleClass.Taxi: return new Color(1f, 0.8f, 0.15f);
             }
             int k = Mathf.Abs(Mathf.RoundToInt(paint.r * 97f + paint.g * 61f + paint.b * 31f)) % Mats.NeonColors.Length;
-            return Mats.NeonColors[k];
+            // F4: an ordinary car's keel, pads and under-glow take the crystal colour of the land, no longer a neon from its paint.
+            return LookCarParts.Glow(Mats.NeonColors[k]);
         }
 
         private static int ColorKey(Color c)

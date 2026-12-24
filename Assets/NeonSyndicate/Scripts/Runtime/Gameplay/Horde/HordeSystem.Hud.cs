@@ -18,7 +18,7 @@ namespace NeonSyndicate
         {
             if (Event.current != null && Event.current.type != EventType.Repaint) return;
             if (_run != null) DrawRun(_run, W, H);
-            else if (_streak > 0) DrawStreak(W);
+            else if (_streak > 0 && !RingSystem.BoutRunning) DrawStreak(W);
         }
 
         // ================================================================== while it runs

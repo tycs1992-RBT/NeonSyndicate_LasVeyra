@@ -265,7 +265,7 @@ namespace NeonSyndicate
             else if (r.T >= HordeRules.WaveLongest && HordeRules.TimeEnds(r.Kind == HordeKind.Endless, left, r.Total, r.T)) EndWave(r);
         }
 
-        /// <summary>Lets the rest of a wave or a pack out of the tear, eight a second, as many at once as the tier and the PC allow.</summary>
+        /// <summary>Lets the rest of a wave or a pack out of the tear, faster with every tier, as many at once as the tier and the PC allow.</summary>
         private void PourOut(Run r, PlayerController p, float dt)
         {
             if (r.Poured >= r.Total)
@@ -280,7 +280,7 @@ namespace NeonSyndicate
                 BreachLook.Pour(r.Tear, true);
             }
             if (r.Swarm.Alive >= most) return;
-            r.Pour = Mathf.Min(r.Pour + HordeRules.PourPerSecond * dt, 6f);
+            r.Pour = Mathf.Min(r.Pour + HordeRules.Pour(r.Tier) * dt, 6f);
             while (r.Pour >= 1f && r.Poured < r.Total && r.Swarm.Alive < most)
             {
                 r.Pour -= 1f;

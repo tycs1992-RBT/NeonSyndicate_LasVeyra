@@ -267,6 +267,13 @@ def write(path,lods):
     vertices (float3 position, snorm8x4 normal, unorm8x4 colour, half2 uv) and uint32 indices."""
     out=[b'LKM1',struct.pack('<i',len(lods))]
     for V,T,N,C,sl,names,uv in lods:
+        # The crystal shader draws every corner under 0.7 of the fourth value as flat lightning (0.1, 0.3, 0.5 are its three
+        # flickering sets). Anything else that a part script wrote there means root 0 to tip 1 and is lifted into 0.75 to 1.
+        C=np.array(C,float)
+        for k,name in enumerate(names):
+            if name not in ('crystal','scale','membrane'): continue
+            w=np.nonzero(sl==k)[0];a=C[w][...,3];low=a<.7;arc=np.min(np.abs(a[...,None]-np.array([.1,.3,.5])),-1)<.02
+            if low.any() and not arc[low].all(): C[w,:,3]=.75+.25*np.clip(a,0,1)
         c=T.reshape(-1);P=V[c].astype(np.float32);n=N.reshape(-1,3);col=C.reshape(-1,4);u=uv[c]
         P=P[:,[0,2,1]];n=n[:,[0,2,1]]
         q=np.concatenate([np.round(P*4000).astype(np.int64),np.round(n*60).astype(np.int64),np.round(col*40).astype(np.int64),np.round(u*2000).astype(np.int64)],1)

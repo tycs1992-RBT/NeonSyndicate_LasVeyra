@@ -270,6 +270,8 @@ namespace NeonSyndicate
         {
             if (string.IsNullOrEmpty(text)) return;
             if (CalmFade.Hides()) return;
+            // Fable F4: every drawn text reads in this world's words (keys and ids keep their old names).
+            text = LookWords.Seen(text);
             c = CalmFade.Of(c);
             GUIStyle st = Style(size, fs, anchor, wrap);
             // Run 3: an amount that stands alone ("5,000 vey") gets the city's coin drawn beside it.
@@ -305,14 +307,14 @@ namespace NeonSyndicate
 
         public static Vector2 Measure(string text, int size, FontStyle fs = FontStyle.Normal)
         {
-            return Style(size, fs, TextAnchor.UpperLeft).CalcSize(new GUIContent(text));
+            return Style(size, fs, TextAnchor.UpperLeft).CalcSize(new GUIContent(LookWords.Seen(text)));
         }
 
         /// <summary>How tall a text becomes when it is broken into lines of this width.</summary>
         public static float TextHeight(string text, int size, float width)
         {
             if (string.IsNullOrEmpty(text)) return 0f;
-            Measured.text = text;
+            Measured.text = LookWords.Seen(text);
             return Style(size, FontStyle.Normal, TextAnchor.UpperLeft, true).CalcHeight(Measured, width);
         }
 

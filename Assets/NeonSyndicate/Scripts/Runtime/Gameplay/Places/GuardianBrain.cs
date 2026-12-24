@@ -82,7 +82,7 @@ namespace NeonSyndicate
             NpcController n = null;
             try
             {
-                Appearance look = Gangs.Look(Gangs.Get(GuardianRules.Crew(f)), new System.Random(seed));
+                Appearance look = GuardianRules.Iron(Gangs.Look(Gangs.Get(GuardianRules.Crew(f)), new System.Random(seed)));
                 look.Height = GuardianRules.RigTall;
                 look.Bulk = Mathf.Max(look.Bulk, 1.3f);
                 n = NpcController.Spawn(at + Vector3.up * 0.05f, yaw, NpcRole.Enemy, look, -1);
@@ -198,7 +198,7 @@ namespace NeonSyndicate
             _stage = Stage.Entrance;
             _t = 0f;
             Vector3 feet = Npc.transform.position, mid = feet + Vector3.up * 1.6f;
-            if (_look != null) _look.SetSeal(false);
+            if (_look != null) _look.Break();
             BattleFx.Shards(Family, mid, Vector3.up, 9f, 1f, 0.45f, 1.1f, 40);
             BattleFx.Ring(Family, feet + Vector3.up * 0.1f, Vector3.up, 1.2f, 7f, 0.35f, 0.6f, true);
             BattleFx.Glint(mid, Family, 7f, 18f, 0.35f);

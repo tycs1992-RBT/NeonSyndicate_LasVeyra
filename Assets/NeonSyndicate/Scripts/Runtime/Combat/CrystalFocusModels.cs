@@ -455,6 +455,13 @@ namespace NeonSyndicate
             LookConduits.ResetStatics();
             LookSkyDrift.ResetStatics();
             LookIcons.ResetStatics();
+            LookRoadStone.ResetStatics();
+            LookRoadStoneLamp.ResetStatics();
+            LookCarParts.ResetStatics();
+            LookPetArcs.ResetStatics();
+            LookPetGrow.ResetStatics();
+            LookWords.ResetStatics();
+            LookSign.ResetStatics();
         }
     }
 }

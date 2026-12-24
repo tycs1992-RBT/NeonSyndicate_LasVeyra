@@ -229,6 +229,7 @@ namespace NeonSyndicate
             Yaw += look.x * sens;
             Pitch -= look.y * sens;
             Pitch = Mathf.Clamp(Pitch, -70f, 78f);
+            FightLevel(locked, look.y, dt);
             if (look.sqrMagnitude > 0.0004f) _noLookTime = 0f;
             else _noLookTime += dt;
             if (!blocked && Act.CameraView)

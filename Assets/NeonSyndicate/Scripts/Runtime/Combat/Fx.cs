@@ -303,6 +303,10 @@ namespace NeonSyndicate
             if (LookMats.On) intensity = SoftFlash(intensity);
             // The eye opens at night: a flash of the same strength would bleach the ground and everybody on it.
             if (LookMats.On) intensity *= Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.75f);
+            // Several blows in one moment (a mark set off, the pet, a kill) must not add up to one white ball.
+            int near = 0;
+            for (int i = 0; i < _flashes.Count; i++) if (_flashLife[i] > 0f && (_flashes[i].transform.position - pos).sqrMagnitude < 64f) near++;
+            intensity /= 1f + 0.8f * near;
             int best = 0;
             for (int i = 0; i < _flashes.Count; i++)
             {

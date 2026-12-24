@@ -262,7 +262,7 @@ Shader "NeonSyndicate/Swarm URP"
                 e += float3(2.9, 0.72, 0.08) * ((fire * (0.10 + 1.0 * vein) * (0.55 + 0.45 * lick) + 0.05 * vein) * saturate(burn * 4.0));
                 col *= 1.0 - 0.55 * under * saturate(burn * 2.0);
                 // Frozen: pale, still, the light inside almost out, a bright cold rim.
-                col = lerp(col, float3(0.70, 0.85, 0.96), frozen * 0.78);
+                col = lerp(col, float3(0.16, 0.42, 0.72), frozen * 0.78);
                 e *= 1.0 - 0.75 * frozen;
                 e += float3(0.55, 0.85, 1.25) * (frozen * (pow(1.0 - nv, 2.2) * 1.0 + 0.04));
                 // A crystal mark shows as an outline in the colour of its family.

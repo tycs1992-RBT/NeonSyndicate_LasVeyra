@@ -7,7 +7,7 @@ namespace NeonSyndicate
     /// files this pass must not change. The id stays as it is; only the shown text is swapped here, at the moment it is
     /// put on the screen. Engine-free, so it is tested offline.
     /// </summary>
-    public static class LookWords
+    public static partial class LookWords
     {
         private static readonly Dictionary<string, string> Whole = new Dictionary<string, string>
         {
@@ -106,10 +106,10 @@ namespace NeonSyndicate
         {
             if (string.IsNullOrEmpty(text)) return text;
             string whole;
-            if (Whole.TryGetValue(text, out whole)) return whole;
+            if (Whole.TryGetValue(text, out whole) || CityWhole.TryGetValue(text, out whole)) return whole;
             for (int i = 0; i < Parts.Length; i += 2)
                 if (text.IndexOf(Parts[i], System.StringComparison.Ordinal) >= 0) text = text.Replace(Parts[i], Parts[i + 1]);
-            return text;
+            return City(text);
         }
     }
 }

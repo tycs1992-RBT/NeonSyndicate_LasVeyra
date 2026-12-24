@@ -8,7 +8,13 @@ rigid parts on his bones, so his arms stay free:
   guard_<place>_crown  on the Head bone       what nobody else wears on his head
   guard_<place>_torso  on the Chest bone      shoulders and the piece on his back (they do not ride on the arms)
   guard_<place>_arm    on the right Forearm   the weapon grown over his right arm, pointing past the hand
-and one part all six share: guard_seal, the crystal casket he stands in until his ward is broken.
+  guard_<place>_bracer on the left Forearm    a heavy vambrace (the crew's own loose arm crystal is taken off)
+  guard_<place>_skirt  on the Hips            a belt with tassets or hanging plates over the thighs
+  guard_<place>_greave on a Shin (both, the left one mirrored)   knee piece and greave
+  guard_<place>_boot   on a Foot (both, the left one mirrored)   a heavy boot or claw
+and six parts all share: guard_seal_0 to _5, the clusters of dark crystal that stand around him until his ward is
+broken (each flies outward on its own). Crystal carries in its colour alpha how far a point is from the root of its
+piece (0.75 root, 1 tip), as LookCrystal.shader reads it: dark and milky at the root, clear at the tip.
 Slots: rock, stone, iron, gild, crystal, lamp (five materials a guardian at most). One level of detail: there is one guardian.
 Numbers are in the game's space (x right, y up, z forward, metres) on the rig at rest; every part is written around its bone.
 Every piece is a closed solid whose faces look outwards (the game draws one side of a face only).
@@ -28,6 +34,9 @@ TITLES = ['Slag Warden', 'Bell Warden', 'Drowned Warden', 'Cage Warden', 'Rime W
 FAMILY = ['ember', 'glass', 'void', 'storm', 'ember', 'ember']
 # The people rig at Height 1.2, Bulk 1.4 (RigLayout.From): where the three bones stand at rest.
 HEAD, CHEST, FORE = (0, 1.956, 0), (0, 1.548, 0), (0.2514, 1.428, 0)
+FOREL, HIPS, SHIN, FOOT = (-0.2514, 1.428, 0), (0, 1.14, 0), (0.12, 0.564, 0), (0.12, 0.06, 0)
+BOOT = 1.3                  # the boots are worn this much larger (GuardianLook.cs has the same number)
+LEG = 0.12                  # how far a leg stands from the middle
 BODY = 1.3 / 1.2            # the whole body is scaled by this in the game
 # Parts of older bosses a guardian also wears: file, level, bone, place, turn (degrees about x, y, z), size, mirrored too.
 BORROWED = {
@@ -37,7 +46,20 @@ BORROWED = {
 
 
 class G(hb.Grow):
-    """The piece helpers of the horde boss parts, and a few more."""
+    """The piece helpers of the horde boss parts, and a few more. Crystal pieces note in uv.y how far each point is from the root of its piece."""
+
+    def put(s, slot, V, F, smooth=False, rnd=None):
+        V, F = hb.outward(V, F); s.k.add(V - s.o, F, rnd, smooth, slot, uv=s.tip(slot, V))
+
+    def tip(s, slot, V):
+        """0 at the end of a crystal piece that is nearer to the bone, 1 at the far end, along the piece's longest way"""
+        V = np.asarray(V, float); uv = np.zeros((len(V), 2))
+        if slot != 'crystal' or len(V) < 3: return uv
+        c = V.mean(0); d = np.linalg.svd(V - c, full_matrices=False)[2][0]; t = (V - c) @ d
+        if np.abs(c + d * t.max() - s.o).sum() < np.abs(c + d * t.min() - s.o).sum(): t = -t
+        if getattr(s, 'down', False): t = V[:, 2]                   # a piece of the seal grows up out of the floor
+        uv[:, 0] = .5
+        uv[:, 1] = (t - t.min()) / max(t.max() - t.min(), 1e-6); return uv
 
     def box(s, slot, c, size, turn=0., lean=0., rnd=None):
         """a block around c; turn about y and lean about z in degrees"""
@@ -57,7 +79,7 @@ class G(hb.Grow):
         F = np.array(F); nrm = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); mid = V[F].mean(1) - p; rad = mid - np.outer(mid @ d, d)
         far = np.argmax(np.linalg.norm(rad, axis=1) * (np.linalg.norm(nrm, axis=1) > 1e-9))
         if nrm[far] @ rad[far] < 0: F = F[:, ::-1]
-        s.k.add(V - s.o, F, None, smooth, slot)
+        s.k.add(V - s.o, F, None, smooth, slot, uv=s.tip(slot, V))
 
     def hoop(s, slot, c, d, R, r, n=14, seg=5):
         """a closed ring of radius R around c, lying across d"""
@@ -243,7 +265,9 @@ def rime_crown(k):
 def rime_torso(k):
     g = G(k, CHEST)
     for x in (-1, 1):                                                                                                                                           # square blocks of ice for shoulders
-        g.box('crystal', A(x * .47, 1.90, .0), (.40, .27, .38), x * 9, x * -7); g.box('crystal', A(x * .53, 2.08, -.04), (.24, .17, .25), x * -16, x * 6)
+        g.blob('rock', A(x * .40, 1.86, 0), (.20, .12, .19), 1, .25)
+        for q, (dx, dy, dz, l, r) in enumerate(((1, .55, .1, .46, .12), (.7, 1, -.2, .52, .11), (.35, 1, .3, .38, .10), (1, .1, -.3, .40, .10), (1, -.25, .25, .30, .09), (.2, 1, -.05, .30, .08))):
+            g.shard('crystal', A(x * (.36 + .05 * (q % 3)), 1.84, .02 * (q % 2)), A(x * dx, dy, dz), l, r, 5, .45, .9, .75, q)
         g.slab('rock', [A(x * .24, 1.76, .20), A(x * .68, 1.74, .22), A(x * .70, 1.73, -.20), A(x * .24, 1.75, -.20)][::x], .04)
     g.box('rock', A(0, 2.00, -.27), (.84, .14, .20))                                                                                                            # the lip of the fall
     for x, w, l in ((-.27, .25, 1.30), (0, .27, 1.48), (.27, .25, 1.22)):                                                                                       # the frozen fall down his back
@@ -256,7 +280,8 @@ def rime_torso(k):
 
 def rime_arm(k):
     g = G(k, FORE); x = FORE[0]
-    g.box('crystal', A(x, 1.27, 0), (.25, .22, .25), 20); g.box('crystal', A(x + .02, 1.11, 0), (.19, .14, .20), -15)
+    g.turn('rock', A(x, 1.41, 0), A(0, -1, 0), [(0, 0), (.11, 0), (.12, .2), (.10, .3), (0, .3)], 6, False)
+    for q, (dx, dz, l) in enumerate(((1, .2, .26), (-.6, .8, .22), (.3, -1, .24), (-1, -.3, .20))): g.shard('crystal', A(x + dx * .06, 1.22, dz * .06), A(dx, .9, dz), l, .07, 5, .5, .9, .8, q)
     g.shard('crystal', A(x, 1.10, 0), A(0, -1, 0), 1.0, .062, 5, .32, .9)                                                                                       # the lance
     g.slab('crystal', [A(x + .04, .80, 0), A(x + .30, .90, 0), A(x + .37, .66, 0), A(x + .26, .40, 0), A(x + .04, .50, 0)], .035)                               # its axe blade of ice
     g.post('rock', A(x, .83, 0), A(0, -1, 0), .07, .078, 6); g.post('rock', A(x, .49, 0), A(0, -1, 0), .06, .07, 6)
@@ -266,28 +291,30 @@ def rime_arm(k):
 
 def well_crown(k):
     g = G(k, HEAD)
-    g.hoop('gild', A(0, 2.11, 0), A(0, 1, 0), .255, .02, 12, 4)
-    hs = (.34, .27, .38, .25, .36, .29)                                                                                                                         # a circle of standing stones round his brow
-    for i in range(6):
-        a = i * PI / 3 + PI / 6; g.box('stone', A(.255 * math.sin(a), 2.11 + hs[i] / 2, .255 * math.cos(a)), (.085, hs[i], .05), math.degrees(a), (i % 3 - 1) * 5)
-    a0, a1 = 7 * PI / 6, 3 * PI / 2                                                                                                                             # one lintel, at the back left
-    p0, p1 = A(.255 * math.sin(a0), 2.11 + hs[3] + .02, .255 * math.cos(a0)), A(.255 * math.sin(a1), 2.11 + hs[3] + .02, .255 * math.cos(a1)); g.box('stone', (p0 + p1) / 2, (.34, .05, .07), math.degrees((a0 + a1) / 2) + 90)
-    for x in (-1, 1): g.limb('gild', [A(x * .17, 2.09, 0), A(x * .255, 2.11, 0)], .018, 4)
-    g.gem('lamp', A(0, 2.14, .25), (.035, .045, .03), 6)
+    g.hoop('gild', A(0, 2.11, 0), A(0, 1, 0), .172, .024, 12, 4)                                                                                                # a plain circlet
+    for q, h in ((-28, .13), (0, .20), (28, .13)):
+        a = math.radians(q); g.shard('gild', A(.172 * math.sin(a), 2.12, .172 * math.cos(a)), A(0, 1, 0), h, .028, 4, .6, 1, .6)
+    g.gem('lamp', A(0, 2.115, .19), (.03, .035, .02), 6)
+
+
+WELL_STONES = (('ember', 135), ('glass', 45), ('storm', 225), ('void', 315))
 
 
 def well_torso(k):
-    g = G(k, CHEST); c = np.array([0, 1.63, -.31]); R = .74
-    g.hoop('stone', A(*c), A(0, 0, 1), R, .068, 20, 6)                                                                                                           # the great wheel behind him
-    for q in (45, 135, 225, 315):                                                                                                                               # its four sockets
-        a = math.radians(q); p = A(c[0] + R * math.cos(a), c[1] + R * math.sin(a), c[2]); g.turn('gild', p + A(0, 0, -.085), A(0, 0, 1), [(0, 0), (.115, 0), (.115, .17), (0, .17)], 8, False)
-        g.gem('lamp', p + A(0, 0, .095), (.075, .075, .035), 6)
-    for q in (0, 90, 180, 270):                                                                                                                                 # four spokes of crystal
-        a = math.radians(q); g.shard('crystal', A(c[0] + .16 * math.cos(a), c[1] + .16 * math.sin(a), c[2]), A(math.cos(a), math.sin(a), 0), R - .2, .05, 4, .25, .9, .6)
-    g.blob('stone', A(0, 1.63, -.27), (.22, .24, .11), 1, .12)
-    for x in (-1, 1):                                                                                                                                           # a standing stone on each shoulder
-        g.box('stone', A(x * .40, 2.02, -.02), (.19, .50, .13), x * 12, x * -11); g.box('stone', A(x * .37, 1.80, 0), (.30, .08, .30), 0, x * -10)
-        g.shard('crystal', A(x * .50, 1.84, .06), A(x, .5, .3), .20, .045, 5, .5, .8)
+    g = G(k, CHEST); c = np.array([0, 2.20, -.27]); R = .64; n = 18
+    for q in range(n):                                                                                                                                          # a broken ring of masonry behind his head
+        if q in (4, 13, 14): continue                                                                                                                           # where stones fell out
+        a = math.radians(q * 360. / n + 10); deep = .15 + .04 * (q % 3 == 0); tall = .17 + .03 * (q % 2)
+        g.box('stone', A(c[0] + R * math.cos(a), c[1] + R * math.sin(a), c[2] + .012 * (q % 3 - 1)), (.205, tall, deep), 0, math.degrees(a) - 90)
+    for name, q in WELL_STONES:                                                                                                                                 # the four family stones set into it
+        a = math.radians(q); p = A(c[0] + R * math.cos(a), c[1] + R * math.sin(a), c[2])
+        g.turn('gild', p + A(0, 0, -.10), A(0, 0, 1), [(0, 0), (.125, 0), (.125, .19), (.09, .21), (0, .21)], 8, False); g.gem(name, p + A(0, 0, .125), (.085, .085, .04), 6)
+    for x in (-1, 1):
+        g.limb('gild', [A(x * .16, 1.78, -.22), A(x * .30, 1.88, -.27), A(x * .46, 1.80, -.27)], (.04, .035, .03), 5)                                           # two arms of the back hold it
+        g.turn('stone', A(x * .37, 1.80, 0), A(x * .3, 1, 0), [(0, 0), (.20, 0), (.20, .05), (.17, .06), (.15, .12), (.08, .17), (0, .17)], 6, False)           # cut stone shoulders
+        g.hoop('gild', A(x * .37, 1.805, 0), A(x * .3, 1, 0), .20, .018, 6, 4)
+        g.shard('crystal', A(x * .50, 1.84, .02), A(x, .7, .1), .22, .05, 5, .5, .8)
+    g.blob('stone', A(0, 1.66, -.25), (.22, .26, .10), 1, .12)
 
 
 def well_arm(k):
@@ -299,22 +326,113 @@ def well_arm(k):
     g.gem('lamp', A(x + .075, 1.075, 0), (.03, .04, .04), 6)
 
 
+# ---------------------------------------------------------------------- below the belt, and the left arm
+# What each place makes its plates and its trim of, and what it grows on them.
+STYLE = [('rock', 'iron'), ('stone', 'gild'), ('rock', 'iron'), ('iron', 'gild'), ('rock', 'rock'), ('stone', 'gild')]
+
+
+def skirt(i):
+    def fn(k):
+        g = G(k, HIPS); plate, trim = STYLE[i]; rx, rz = .30, .215; n = 16
+        ring = [A(rx * math.sin(q * 2 * PI / n), 1.17, rz * math.cos(q * 2 * PI / n)) for q in range(n + 1)]
+        g.limb(trim, ring, .05, 6)                                                                                                                             # the belt
+        g.turn(trim, A(0, 1.17, rz + .03), A(0, 0, 1), [(0, 0), (.085, 0), (.085, .04), (.05, .06), (0, .06)], 6 if i != 3 else 10, False)                      # its clasp
+        g.gem('lamp', A(0, 1.17, rz + .10), (.035, .035, .02), 6)
+        # Plates that hang from the belt over the thighs: fastened along their whole top edge, wider and further out below.
+        long = {2: (.62, .86), 1: (.50, .60), 4: (.46, .52)}.get(i, (.44, .50))
+        for q, deg in enumerate((38, 90, 142, 180, 218, 270, 322)):
+            a = math.radians(deg); sa, ca = math.sin(a), math.cos(a); back = abs(deg - 180) < 60; L = long[1] if back else long[0]; L *= 1 - .12 * (q % 2)
+            top = A(rx * sa, 1.15, rz * ca); out = U(A(sa * rz, 0, ca * rx)); side = U(A(ca, 0, -sa)); w0, w1 = .135, .175
+            low = top + out * (.10 + .05 * back) - A(0, L, 0)
+            pts = [top - side * w0, top + side * w0, low + side * w1 + A(0, .10, 0), low + side * w1 * .35 - A(0, .02, 0), low - side * w1 * .35 - A(0, .02, 0), low - side * w1 + A(0, .10, 0)]
+            if (np.cross(pts[1] - pts[0], pts[2] - pts[0]) @ out) < 0: pts = pts[::-1]
+            g.slab(plate, pts, .035 if i != 2 else .022)
+            mid = (top + low) / 2 + out * .035
+            if i == 0: g.shard('crystal', low + out * .02, U(out * .5 - A(0, 1, 0)), .17, .05, 5, .5, .9)                                                       # an ember tooth at each tip
+            elif i == 1: g.pane('crystal', low + A(0, .06, 0) + out * .02, A(0, -1, 0), side, .26, .12, .02)                                                    # a glass blade under each plate
+            elif i == 2: g.limb('iron', [top + out * .05, mid + out * .03, low + out * .03 - A(0, .10, 0)], .02, 4); g.gem('crystal', low + out * .03 - A(0, .15, 0), (.035, .06, .035), 6)   # a chain and its weight
+            elif i == 3: g.box('gild', mid, (.05, .30, .03), math.degrees(a)) if q % 2 else g.turn('gild', mid - out * .01, out, [(0, 0), (.075, 0), (.075, .04), (0, .04)], 8, False)
+            elif i == 4: [g.shard('crystal', low + side * w1 * u + A(0, .04, 0), A(0, -1, 0), .12 + .08 * ((q + int(u * 3)) % 2), .03, 4, .8, 1) for u in (-.6, 0, .6)]    # icicles
+            else: g.box('gild', mid, (.24, .03, .02), math.degrees(a))
+        for x in (-1, 1): g.blob(plate, A(x * (rx + .02), 1.10, 0), (.11, .13, .15), 1, .2)                                                                     # a hip piece on each side
+    return fn
+
+
+def greave(i):
+    def fn(k):
+        g = G(k, SHIN); plate, trim = STYLE[i]; x = LEG
+        g.turn(plate, A(x, .55, .012), A(0, -1, 0), [(0, 0), (.118, 0), (.132, .06), (.125, .22), (.105, .40), (.115, .44), (0, .44)], 7, False)               # the greave
+        for h in (.10, .40): g.hoop(trim, A(x, .55 - h, .012), A(0, 1, 0), .128 if h < .2 else .112, .017, 8, 4)
+        g.blob(plate, A(x, .575, .115), (.095, .10, .065), 1, .18)                                                                                             # the knee piece
+        g.slab(plate, [A(x, .52, .12), A(x, .30, .135), A(x, .14, .105), A(x, .14, .19), A(x, .34, .21), A(x, .52, .17)], .028)                                 # a ridge down the shin
+        if i == 0: g.shard('rock', A(x, .60, .15), A(0, .8, .7), .17, .05, 5, .5, .9); g.shard('crystal', A(x + .10, .46, 0), A(1, .9, 0), .16, .045, 5, .5, .9)
+        elif i == 1: g.pane('crystal', A(x + .11, .30, -.02), A(.35, 1, -.2), A(0, 0, 1), .42, .13, .02); g.shard('gild', A(x, .62, .15), A(0, 1, .3), .11, .03, 4, .7, 1)
+        elif i == 2: g.limb('iron', [A(x + .12, .50, 0), A(x + .15, .34, 0), A(x + .13, .18, 0)], .02, 4); g.shard('crystal', A(x, .60, .16), A(0, .5, 1), .13, .045, 5, .5, .9)
+        elif i == 3: [g.turn('gild', A(x, .46 - h, .012), A(0, -1, 0), [(0, 0), (.15, 0), (.15, .03), (0, .03)], 9, False) for h in (0., .085, .17)]; g.shard('crystal', A(x, .61, .15), A(0, 1, .4), .16, .03, 4, .4, 1)
+        elif i == 4: [g.shard('crystal', A(x + dx, .56, .11), A(dx * 4, 1, .5), l, .05, 5, .5, .9, .8) for dx, l in ((-.04, .17), (.02, .24), (.07, .15))]
+        else: g.box('stone', A(x, .575, .15), (.15, .15, .06)); g.gem('lamp', A(x, .575, .185), (.035, .035, .02), 6)
+    return fn
+
+
+def boot(i):
+    def fn(k):
+        g = G(k, FOOT); plate, trim = STYLE[i]; x = LEG
+        g.box(trim, A(x, .022, .07), (.215, .045, .42))                                                                                                        # the sole
+        g.blob(plate, A(x, .095, .10), (.105, .085, .175), 1, .16); g.blob(plate, A(x, .10, -.07), (.10, .10, .09), 1, .16)                                    # toe and heel
+        g.hoop(trim, A(x, .165, 0), A(0, 1, 0), .125, .02, 8, 4)                                                                                               # the ankle collar
+        if i == 0: [g.shard('rock', A(x + dx, .06, .22), A(dx * 2, -.05, 1), .17, .045, 5, .6, .9) for dx in (-.065, 0, .065)]; g.gem('lamp', A(x, .15, .13), (.04, .02, .04), 6)   # three claws, a seam of fire
+        elif i == 1: g.shard('gild', A(x, .07, .22), A(0, .25, 1), .24, .05, 4, .7, 1, .7); g.pane('crystal', A(x, .16, -.12), A(0, .7, -1), A(1, 0, 0), .22, .11, .02)
+        elif i == 2: [g.limb('iron', [A(x + dx, .08, .20), A(x + dx * 1.6, .05, .32), A(x + dx * 1.9, .10, .40)], (.035, .03, .02), 5) for dx in (-.06, .06)]; g.shard('crystal', A(x, .15, -.12), A(0, .5, -1), .14, .04, 5, .5, .9)
+        elif i == 3: g.box('iron', A(x, .11, .12), (.20, .13, .24)); g.turn('gild', A(x + .105, .10, .10), A(1, 0, 0), [(0, 0), (.065, 0), (.065, .03), (0, .03)], 8, False); g.shard('crystal', A(x, .10, .22), A(0, .1, 1), .15, .03, 4, .4, 1)
+        elif i == 4: [g.shard('crystal', A(x + dx, .07, .20), A(dx * 3, .35, 1), l, .05, 5, .5, .9, .8) for dx, l in ((-.06, .15), (0, .22), (.06, .16))]; g.shard('crystal', A(x, .16, -.12), A(0, .8, -1), .16, .045, 5, .5, .9)
+        else: g.box('stone', A(x, .12, .15), (.20, .15, .20), 0, 0); g.box('gild', A(x, .185, .15), (.21, .025, .21))
+    return fn
+
+
+def bracer(i):
+    def fn(k):
+        g = G(k, FOREL); plate, trim = STYLE[i]; x = FOREL[0]
+        g.turn(plate, A(x, 1.42, 0), A(0, -1, 0), [(0, 0), (.105, 0), (.122, .05), (.112, .22), (.098, .30), (0, .30)], 7, False)
+        for h in (.05, .28): g.hoop(trim, A(x, 1.42 - h, 0), A(0, 1, 0), .118 if h < .1 else .102, .016, 8, 4)
+        g.blob(plate, A(x - .02, 1.44, -.03), (.085, .08, .09), 1, .2)                                                                                         # the elbow piece
+        g.slab(plate, [A(x - .11, 1.36, -.05), A(x - .11, 1.36, .05), A(x - .15, 1.16, .075), A(x - .13, 1.05, 0), A(x - .15, 1.16, -.075)], .03)              # a plate over the back of the hand
+        if i in (0, 2, 4, 5): [g.shard('crystal', A(x - .10, 1.30 - .08 * q, 0), A(-1, .7, .15 * (q - 1)), .15 + .04 * (q % 2), .045, 5, .5, .9, .8) for q in range(3)]
+        elif i == 1: g.pane('crystal', A(x - .11, 1.20, 0), A(-.3, 1, 0), A(0, 0, 1), .34, .13, .02)
+        else: [g.turn('gild', A(x, 1.36 - h, 0), A(0, -1, 0), [(0, 0), (.135, 0), (.135, .03), (0, .03)], 9, False) for h in (0., .08, .16)]
+    return fn
+
+
 # ---------------------------------------------------------------------- the seal all six stand in
 
-def seal(k):
-    g = G(k, (0, 0, 0))
-    g.turn('rock', A(0, 0, 0), A(0, 1, 0), [(1.02, 0), (1.34, 0), (1.30, .12), (1.20, .16), (1.02, .16)], 12, False)                                             # a kerb of rock on the floor
-    for i in range(6):
-        a = i * PI / 3; ca, sa = math.cos(a), math.sin(a); p = A(sa * 1.16, .10, ca * 1.16); h = 3.05 + .28 * (i % 2)
-        g.pane('crystal', p, A(-sa * .085, 1, -ca * .085), A(ca, 0, -sa), h, .66, .07, .16, .12 * (1 if i % 2 else -1))                                          # six tall panes that lean in over him
-        g.shard('crystal', A(sa * 1.22 + ca * .36, .1, ca * 1.22 - sa * .36), A(sa * .2, 1, ca * .2), .55 + .2 * (i % 3), .09, 5, .5, .8)
-        g.gem('lamp', A(sa * 1.17, .34, ca * 1.17), (.07, .10, .07), 6)                                                                                         # a lock stone at the foot of each pane
+SEAL_R = 1.42
+
+
+def seal_at(i):
+    """where cluster i stands (game space, from the middle of the seal): the part is written around this point, so it can tip and fly on its own"""
+    a = math.radians(30 + 60 * i); return (SEAL_R * math.sin(a), 0., SEAL_R * math.cos(a))
+
+
+def seal_cluster(i):
+    """one of the six clusters of crystal that stand around him: it grows out of the floor at 30 + 60 i degrees (0 is in front of him)"""
+    def fn(k):
+        g = G(k, seal_at(i)); g.down = True; rng = np.random.default_rng(40 + i); a = math.radians(30 + 60 * i); ca, sa = math.cos(a), math.sin(a)
+        front = i in (0, 5)                                                 # the two in front of him stay low: he is seen over them
+        def at(r, side, y=0.): return A(sa * r + ca * side, y, ca * r - sa * side)
+        tall = (1.25, 2.5, 3.3, 2.9, 3.1, 1.05)[i]
+        g.shard('crystal', at(1.42, 0), U(A(sa * (-.16 if i % 2 else .10) + ca * .12 * (1 if i % 3 else -1), 1, ca * (-.16 if i % 2 else .10))), tall, .15, 5, .34, .85, .55, i * .7)
+        for q in range(3 if front else 4):
+            side = (-.46, .40, -.18, .62)[q]; r = 1.32 + .22 * rng.random(); l = (.55 + .5 * rng.random()) * (.8 if front else 1.) + (.9 if q == 3 else 0)
+            g.shard('crystal', at(r, side), U(A(sa * rng.uniform(-.25, .45) + ca * side * .5, 1, ca * rng.uniform(-.25, .45) - sa * side * .5)), l, .085 + .03 * rng.random(), 5, .4, .8, .6, q + i)
+        g.blob('rock', at(1.42, 0, .03), (.34, .10, .30), 1, .3); g.blob('rock', at(1.36, .5, .02), (.20, .07, .18), 1, .3)
+        g.gem('lamp', at(1.20, -.10, .16), (.05, .07, .05), 6)             # a lock stone at its foot
+    return fn
 
 
 PARTS = {}
 for _i, _p in enumerate(PLACES):
     for _kind, _bone in (('crown', HEAD), ('torso', CHEST), ('arm', FORE)): PARTS['guard_%s_%s' % (_p, _kind)] = (_i, _bone, globals()['%s_%s' % (_p, _kind)])
-PARTS['guard_seal'] = (-1, (0, 0, 0), seal)
+    for _kind, _bone in (('bracer', FOREL), ('skirt', HIPS), ('greave', SHIN), ('boot', FOOT)): PARTS['guard_%s_%s' % (_p, _kind)] = (_i, _bone, globals()[_kind](_i))
+for _i in range(6): PARTS['guard_seal_%d' % _i] = (-1, seal_at(_i), seal_cluster(_i))
 
 
 def raw(name, seed=7):
@@ -339,10 +457,22 @@ def read_kit(path, level):
     raise ValueError(path)
 
 
+def check(name, lod):
+    """every closed piece must look outwards: its faces, taken with their normals, enclose a positive volume"""
+    V, T = lod[0], lod[1]; vol = (np.cross(V[T[:, 0]], V[T[:, 1]]) * V[T[:, 2]]).sum() / 6.
+    if vol <= 0: print('INSIDE OUT', name, vol, flush=True)
+
+
 def bake(out):
     total = {}
     for name, (place, bone, fn) in PARTS.items():
-        res = kitlib.make(name, fn, out, seed=7, lods=1, ao=1.2, samples=16, ground=False); total[place] = total.get(place, 0) + len(res[0][1])
+        box = {}
+
+        def keep(k, fn=fn, box=box): box['k'] = k; fn(k)
+
+        def alpha(V, T, box=box): uv = np.concatenate(box['k'].uv)[T]; return np.where(uv[:, :, 0] > .25, .75 + .25 * np.clip(uv[:, :, 1], 0, 1), 1.)
+        res = kitlib.make(name, keep, out, seed=7, lods=1, ao=1.2, samples=16, ground=False, extra=alpha); n = len(res[0][1])
+        total[place] = total.get(place, 0) + n * (2 if name.endswith(('_greave', '_boot')) else 1); check(name, res[0])
     kit = out
     for i, p in enumerate(PLACES):
         old = 0
@@ -356,8 +486,8 @@ def bake(out):
 # ---------------------------------------------------------------------- the pictures (no part of the game)
 
 FAMS = ['ember', 'glass', 'void', 'storm']
-CRY = {'ember': ((.34, .03, .02), (1.0, .16, .02), 1.6, .25), 'storm': ((.10, .62, .62), (.03, .50, .52), .9, .2), 'void': ((.05, .02, .10), (.30, .05, .85), .28, .18), 'glass': ((.40, .62, .78), (.12, .30, .42), .5, .06),
-       'ice': ((.72, .86, .95), (.20, .45, .70), .35, .08)}
+CRY = {'ember': ((.15, .022, .005), (.95, .25, .03), .55, .12), 'storm': ((.06, .34, .36), (.06, .70, .78), .45, .12), 'void': ((.03, .02, .05), (.42, .10, .95), .3, .12), 'glass': ((.10, .27, .38), (.16, .62, .80), .35, .05),
+       'ice': ((.20, .42, .55), (.16, .62, .80), .3, .05)}
 LAMPS = {'ember': (1.0, .26, .03), 'storm': (.04, .85, .80), 'void': (.55, .10, 1.0), 'glass': (.30, .72, 1.0)}
 # The colours that stand in for the game's materials, by place: body, rock, stone, iron, gild, the crystal's own look.
 PAL = [
@@ -398,21 +528,26 @@ def show(args):
             else: g.limb('rock', [A(x * .13, 1.14, 0), A(x * .14, .60, .02), A(x * .14, .08, 0)], (.115, .095, .07), 6); g.blob('rock', A(x * .14, .05, .07), (.07, .05, .15), 1, 0.)
 
     def mats(i, fam, lit, black):
-        if black: return {s: black for s in ('body', 'rock', 'stone', 'iron', 'gild', 'crystal', 'lamp')}
+        if black: return {s: black for s in ('body', 'rock', 'stone', 'iron', 'gild', 'crystal', 'lamp', 'ember', 'glass', 'storm', 'void')}
         pal = PAL[i]; cry = pal['cry'] or fam; cb, ce, cs, cr = CRY[cry]; lamp = LAMPS[fam]; m = {}
         for s in ('body', 'rock', 'stone', 'iron', 'gild'): m[s] = hs.mat('%s %d' % (s, i), pal[s], rough=.3 if (i == 2 or s == 'gild') else .75)
         m['crystal'] = hs.mat('cry %s %.2f' % (cry, lit), tuple(np.array(cb) * (.35 + .65 * lit)), ce, cs * lit, cr)
-        m['lamp'] = hs.mat('lamp %s %.2f' % (fam, lit), tuple(np.array(lamp) * max(lit, .04)), lamp, 2.6 * lit, .3); return m
+        m['lamp'] = hs.mat('lamp %s %.2f' % (fam, lit), tuple(np.array(lamp) * max(lit, .04)), lamp, 2.6 * lit, .3)
+        for f in FAMS: m[f] = m['lamp'] if f == fam else hs.mat('dull stone', (.05, .05, .055), rough=.5)
+        m['body'] = hs.mat('body dark', (.035, .035, .04), rough=.55); return m
 
     def guardian(i, at=(0, 0, 0), yaw=0., arm=0., kneel=0., lit=1., hands=None, fam=None, black=None):
         """one guardian in the picture. arm: the weapon arm raised (radians). hands: how lit the weapon arm is, if not as the rest."""
         fam = fam or FAMILY[i]; p = PLACES[i]; M = mats(i, fam, lit, black); MH = mats(i, fam, lit if hands is None else hands, black)
         for part in ('core', 'arm'):
             k = kitlib.Kit(3, 0); body(k, kneel, part); V, T, rnd, sm, sl, uv, pc = k.arrays(); hs.mesh('body', place_xf(V[:, [0, 2, 1]], at, yaw, kneel, arm, part == 'arm'), T, M['body'], True)
-        for kind, bone in (('crown', HEAD), ('torso', CHEST), ('arm', FORE)):
-            V, T, sl, slots = raw('guard_%s_%s' % (p, kind)); Vg = (V + A(*bone))[:, [0, 2, 1]]; W = place_xf(Vg, at, yaw, kneel, arm, kind == 'arm')
-            for j, s in enumerate(slots):
-                if (sl == j).any(): hs.mesh(kind + s, W, T[sl == j], (MH if kind == 'arm' else M)[s], False)
+        for kind, bone, both in (('crown', HEAD, 0), ('torso', CHEST, 0), ('arm', FORE, 0), ('bracer', FOREL, 0), ('skirt', HIPS, 0), ('greave', SHIN, 1), ('boot', FOOT, 1)):
+            if kneel > .3 and both: continue
+            V, T, sl, slots = raw('guard_%s_%s' % (p, kind)); Vg = (V * (BOOT if kind == 'boot' else 1.) + A(*bone))[:, [0, 2, 1]]
+            for side in ((1, -1) if both else (1,)):
+                W = place_xf(Vg * np.array([side, 1, 1.]), at, yaw, kneel, arm, kind == 'arm'); Ts = T if side > 0 else T[:, ::-1]
+                for j, s in enumerate(slots):
+                    if (sl == j).any(): hs.mesh(kind + s, W, Ts[sl == j], (MH if kind in ('arm', 'bracer') else M)[s], False)
         for file, level, bone, off, turn, size, both in BORROWED.get(p, []):
             P, I, sl, slots = read_kit(os.path.join(kit, file + '.bytes'), level)
             for side in ((1, -1) if both else (1,)):
@@ -426,9 +561,12 @@ def show(args):
                     if (sl == j).any(): hs.mesh(file + s, W, T[sl == j], M[key], False)
 
     def casket(i, at=(0, 0, 0), black=None, lit=1.):
-        V, T, sl, slots = raw('guard_seal'); M = mats(i, FAMILY[i], lit, black)
-        for j, s in enumerate(slots):
-            if (sl == j).any(): hs.mesh('seal' + s, V + A(*at), T[sl == j], M[s], False)
+        M = mats(i, FAMILY[i], lit, black); M = dict(M); cb, ce, cs, cr = CRY[FAMILY[i]]
+        if not black: M['crystal'] = hs.mat('seal ' + FAMILY[i], tuple(np.array(cb) * .35), ce, cs * .5, .08)
+        for q in range(6):
+            V, T, sl, slots = raw('guard_seal_%d' % q); V = V + A(*seal_at(q))
+            for j, s in enumerate(slots):
+                if (sl == j).any(): hs.mesh('seal' + s, V + A(*at), T[sl == j], M[s], False)
 
     def burst(i, at, n, r0, r1, y0, y1, size, seed=1, fam=None, lit=1.):
         """loose shards in the air: a stand-in for BattleFx.Shards and Shatter"""
@@ -445,19 +583,24 @@ def show(args):
 
     tmp = os.path.join(out, '_tmp.png')
     if 'sheets' in what:
+        # All six from the front, the side and the back, free and sealed, from 6 m; and the same tiles at the size they have from 20 m.
+        views = (('front free', 0., False), ('side free', PI / 2, False), ('back free', PI, False), ('front sealed', 0., True), ('side sealed', PI / 2, True))
         for day in (True, False):
             rows = []
-            for view in ('front', 'back'):
+            for name, yaw, sealed in views:
                 tiles = []
-                for half in (0, 1):
-                    hs.clear(); hs.ground(); hs.light(day); night_ground(day)
-                    for j in range(3):
-                        i = half * 3 + j; x = (1 - j) * 4.4; guardian(i, (x, 0, 0), 0 if view == 'front' else PI * .80); hs.man(A(x - 1.75, 0, .2))
-                    cam = hs.camera(A(0, 1.9, 17.5), A(0, 1.75, 0), 50.)
-                    for j in range(3): hs.label('%d %s' % (half * 3 + j + 1, TITLES[half * 3 + j]), cam, -.52 + j * .50 - .2, -.27, .020)
-                    tiles.append(shot(tmp, 1500, 640))
+                for i in range(6):
+                    hs.clear(); hs.ground(); hs.light(day); night_ground(day); guardian(i, (0, 0, 0), yaw)
+                    if sealed: casket(i, (0, 0, 0))
+                    hs.man(A(-1.9 if not sealed else -2.3, 0, 0))
+                    cam = hs.camera(A(0, 1.7, 6.), A(-.35, 1.85, 0), 26.); hs.label('%d %s, %s' % (i + 1, TITLES[i], name), cam, -.80, -1.02, .05)
+                    tiles.append(shot(tmp, 460, 520))
                 rows.append(np.concatenate(tiles, 1))
-            hs.save(os.path.join(out, 'guardians_%s.png' % ('day' if day else 'night')), np.concatenate(rows[::-1], 0)); print('SHEET', day, flush=True)
+            big = np.concatenate(rows[::-1], 0); tag = 'day' if day else 'night'
+            hs.save(os.path.join(out, 'sheet2_%s_6m_free.png' % tag), np.concatenate(rows[2::-1], 0)); hs.save(os.path.join(out, 'sheet2_%s_6m_sealed.png' % tag), np.concatenate(rows[:2:-1], 0))
+            k = 10; small = big[:big.shape[0] // k * k, :big.shape[1] // k * k].reshape(big.shape[0] // k, k, big.shape[1] // k, k, 4).mean((1, 3))[:, :, :]
+            small = np.concatenate([small[::1], ], 0); small3 = small.repeat(3, 0).repeat(3, 1)       # 3 to 10 is 6 m to 20 m; shown three times enlarged without smoothing
+            hs.save(os.path.join(out, 'sheet2_%s_20m.png' % tag), small3); print('SHEET', day, flush=True)
     if 'close' in what:
         for i in [int(a[6:]) for a in what if a.startswith('place=')] or range(6):
             hs.clear(); hs.ground(); hs.light(True); night_ground(True); guardian(i, (-1.6, 0, 0), .5); guardian(i, (1.6, 0, 0), PI + .6); hs.man(A(0, 0, .6))

@@ -598,9 +598,7 @@ namespace NeonSyndicate
         private static void Arc(Vector3 from, Vector3 to, Color c)
         {
             if (Game.Fx == null) return;
-            Game.Fx.Tracer(from, to);
-            Vector3 mid = Vector3.Lerp(from, to, 0.5f) + Random.insideUnitSphere * 0.25f;
-            Game.Fx.Tracer(from, mid);
+            LookPetArcs.Play(from, to, 0.3f);
             Game.Fx.Sparks(to, Vector3.up * 2f, 10);
             Game.Fx.Flash(to, c, 2.2f, 5f, 0.15f);
         }

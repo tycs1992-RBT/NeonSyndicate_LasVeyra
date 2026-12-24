@@ -173,7 +173,9 @@ namespace NeonSyndicate
             {
                 case PropKind.StreetLamp:
                     {
-                        if (!StreetLamp02E(p, rot))
+                        // F4: stone foot, twisted iron stem, caged crystal (same place, lamp material, collider and light).
+                        if (LookRoadStoneLamp.On) LookRoadStoneLamp.Build((at, mat) => Get(at, mat, 1f), p.Pos, rot, Mats.LampHead);
+                        else if (!StreetLamp02E(p, rot))
                         {
                             // Run 3: a carved stone post with a foot and a collar, a dark arm, and a lantern crystal hanging
                             // where the lamp head was (same place, same lit material, same collision, no new light).
@@ -742,17 +744,26 @@ namespace NeonSyndicate
                     case PoiType.Property: label = p.Name.ToUpperInvariant(); col = new Color(0.95f, 0.9f, 0.7f); break;
                 }
                 if (label == null) continue;
+                label = LookWords.Sign(label);
                 Vector3 facing = p.Facing;
                 Vector3 pos = p.Position - facing * (CityLayout.SidewalkWidth * 0.5f + 0.4f) + Vector3.up * 5.2f;
                 Quaternion rot = Quaternion.LookRotation(-facing, Vector3.up);
                 float wide = Mathf.Clamp(label.Length * 0.62f, 2f, 9f);
                 int lamps = LookSign.Nearest(col);
                 bool made = LookSign.Put(pos, facing, wide, 1.25f, lamps);
-                LookMats.Narrow(MakeText(label, pos + facing * (made ? LookSign.Face(1.25f) : 0.12f), rot, label.Length > 12 ? 0.1f : 0.14f, made ? LookSign.Letters(lamps) : col, signRoot), wide * 0.92f);
+                // Fable F4: the glyph of the trade at the reader's left, the name inlaid beside it on a dark bed.
+                float mark = made ? 0.78f : 0f;
+                Vector3 words = pos + rot * Vector3.right * (mark * 0.6f);
+                if (made)
+                {
+                    Get(pos, Mats.DarkMetal, 1f).Box(0, pos + facing * (LookSign.Face(1.25f) - 0.012f), new Vector3(wide * 0.94f, 0.74f, 0.012f), rot, UVMode.Unit);
+                    LookSign.Glyph(Get(pos, LookSign.Crystal(lamps), 1f), SignGlyphs.Trade(label), pos + facing * LookSign.Face(1.25f) - rot * Vector3.right * (wide * 0.47f - mark * 0.56f), rot, mark * 0.8f);
+                }
+                LookMats.Narrow(MakeText(label, words + facing * (made ? LookSign.Face(1.25f) : 0.12f), rot, label.Length > 12 ? 0.1f : 0.14f, made ? LookSign.Letters(lamps) : col, signRoot), wide * 0.92f - mark * 1.2f);
                 Vector3 board = pos;
                 // Behind the oak a thin dark board stays: it is what one sees from very far away.
                 Get(board, Mats.DarkMetal, 1f).Box(0, board, new Vector3(wide, 1.1f, made ? 0.05f : 0.15f), rot, UVMode.Unit);
-                if (p.Type == PoiType.Hospital || p.Type == PoiType.Clinic)
+                if (!made && (p.Type == PoiType.Hospital || p.Type == PoiType.Clinic))
                 {
                     Vector3 cross = pos + Vector3.up * 1.6f + facing * 0.1f;
                     Material red = Mats.Emissive(new Color(1f, 0.05f, 0.05f), 2.5f);
@@ -777,13 +788,18 @@ namespace NeonSyndicate
             Vector3 pos = front + facing * 0.45f + Vector3.up * (CityLayout.CurbHeight + h);
             Quaternion rot = Quaternion.LookRotation(-facing, Vector3.up);
             Material neon = Mats.Neon(bld.NeonColor);
-            float width = Mathf.Clamp(bld.Sign.Length * (big ? 1.5f : 0.75f), 3f, Mathf.Max(3f, (Mathf.Abs(facing.x) > 0.5f ? fp.Depth : fp.Width) * 0.95f));
+            string name = LookWords.Sign(bld.Sign);
+            float width = Mathf.Clamp(name.Length * (big ? 1.5f : 0.75f), 3f, Mathf.Max(3f, (Mathf.Abs(facing.x) > 0.5f ? fp.Depth : fp.Width) * 0.95f));
             float height = big ? 3.4f : 1.4f;
-            float charSize = big ? Mathf.Min(0.42f, width / Mathf.Max(1, bld.Sign.Length) * 0.38f) : Mathf.Min(0.17f, width / Mathf.Max(1, bld.Sign.Length) * 0.3f);
+            float charSize = big ? Mathf.Min(0.42f, width / Mathf.Max(1, name.Length) * 0.38f) : Mathf.Min(0.17f, width / Mathf.Max(1, name.Length) * 0.3f);
             if (LookSign.Put(pos, facing, width, height, bld.NeonColor))
             {
                 Get(pos, Surface02E(pos, "roof", Mats.DarkMetal), 1f).Box(0, pos - facing * 0.15f, new Vector3(width, height * 0.9f, 0.25f), rot, UVMode.Unit);
-                LookMats.Narrow(MakeText(bld.Sign, pos + facing * LookSign.Face(height), rot, charSize, LookSign.Letters(bld.NeonColor), signRoot), width * 0.92f);
+                // Fable F4: a dark bed for the inlaid name, and the glyph of the trade at the reader's left.
+                float face = LookSign.Face(height), mark = Mathf.Min(height * 0.62f, width * 0.22f);
+                Get(pos, Mats.DarkMetal, 1f).Box(0, pos + facing * (face - 0.012f), new Vector3(width * 0.94f, height * 0.6f, 0.012f), rot, UVMode.Unit);
+                LookSign.Glyph(Get(pos, LookSign.Crystal(bld.NeonColor), 1f), SignGlyphs.Trade(name, bld.Style == FacadeStyle.Casino ? SignGlyphs.Gamehouse : SignGlyphs.Crystal), pos + facing * face - (rot * Vector3.right) * (width * 0.47f - mark * 0.7f), rot, mark * 0.8f);
+                LookMats.Narrow(MakeText(name, pos + facing * face + (rot * Vector3.right) * (mark * 0.6f), rot, charSize, LookSign.Letters(bld.NeonColor), signRoot), width * 0.92f - mark * 1.2f);
                 return;
             }
             Get(pos, Surface02E(pos, "roof", Mats.DarkMetal), 1f).Box(0, pos - facing * 0.15f, new Vector3(width, height, 0.25f), rot, UVMode.Unit);
@@ -792,7 +808,7 @@ namespace NeonSyndicate
             Get(pos, neon, 1f).Box(0, pos - Vector3.up * (height * 0.5f), new Vector3(width + 0.2f, 0.12f, 0.12f), rot, UVMode.Unit);
             Get(pos, neon, 1f).Box(0, pos + right * (width * 0.5f), new Vector3(0.12f, height, 0.12f), rot, UVMode.Unit);
             Get(pos, neon, 1f).Box(0, pos - right * (width * 0.5f), new Vector3(0.12f, height, 0.12f), rot, UVMode.Unit);
-            MakeText(bld.Sign, pos + facing * 0.05f, rot, charSize, Color.Lerp(Mats.NeonColors[bld.NeonColor % Mats.NeonColors.Length], Color.white, 0.35f), signRoot);
+            MakeText(name, pos + facing * 0.05f, rot, charSize, Color.Lerp(Mats.NeonColors[bld.NeonColor % Mats.NeonColors.Length], Color.white, 0.35f), signRoot);
         }
 
         private void BuildDesertSites(Transform signRoot)
@@ -812,7 +828,7 @@ namespace NeonSyndicate
                 Vector3 c = lot.Area.Center(0f);
                 Vector3 canopy = c + Vector3.up * 5f;
                 Get(canopy, CrystalCity02EAssets.Surface(c, "wall"), 1f).Box(0, canopy, new Vector3(14f, 0.6f, 14f), Quaternion.identity, UVMode.Unit);
-                Get(canopy, Mats.Neon(1), 1f).Box(0, canopy + Vector3.down * 0.35f, new Vector3(14.1f, 0.12f, 14.1f), Quaternion.identity, UVMode.Unit, 1 | 2 | 16 | 32);
+                Get(canopy, LookSign.Crystal(5), 1f).Box(0, canopy + Vector3.down * 0.35f, new Vector3(14.1f, 0.12f, 14.1f), Quaternion.identity, UVMode.Unit, 1 | 2 | 16 | 32);
                 for (int i = 0; i < 4; i++)
                 {
                     Vector3 pillar = c + new Vector3(i < 2 ? -5f : 5f, 2.4f, i % 2 == 0 ? -5f : 5f);

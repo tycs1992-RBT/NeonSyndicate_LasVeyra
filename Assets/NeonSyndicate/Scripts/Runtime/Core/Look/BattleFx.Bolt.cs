@@ -275,6 +275,8 @@ namespace NeonSyndicate
                 {
                     b.Trail.Clear();
                     b.Trail.emitting = true;
+                    // Skein's own bolt flies as thin jagged arcs instead of the ribbon (LookPetArcs).
+                    if (b.Family == WarFamily.Storm && LookPetArcs.Fly(b.transform)) b.Trail.widthMultiplier = 0.02f * b.Size;
                     if (b.Seam != null)
                     {
                         b.Seam.Clear();

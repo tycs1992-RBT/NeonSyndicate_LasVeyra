@@ -72,6 +72,22 @@ namespace NeonSyndicate
         /// <summary>How high the top of his crown stands.</summary>
         public static float Top(int place) { return Tops[Place(place)]; }
 
+        /// <summary>
+        /// The clothes under the dress in near black iron tones (palette row 5, armour): no coloured trousers, no white
+        /// shoes, no cloth cap (a helmet stays, in iron). Everything else of the look stays.
+        /// </summary>
+        public static Appearance Iron(Appearance a)
+        {
+            a.ShirtRow = 5; a.Shirt = 5;
+            a.PantsRow = 5; a.Pants = 13;
+            a.ShoesRow = 5; a.Shoes = 15;
+            a.Jacket = true; a.JacketRow = 5; a.JacketColor = 2;
+            a.LongSleeves = true;
+            if (a.Headwear == Headwear.Cap || a.Headwear == Headwear.Bandana || a.Headwear == Headwear.Beanie) a.Headwear = Headwear.None;
+            a.HatRow = 5; a.Hat = 13;
+            return a;
+        }
+
         /// <summary>The crew whose clothes he wears under the dress, by family.</summary>
         public static int Crew(WarFamily f)
         {

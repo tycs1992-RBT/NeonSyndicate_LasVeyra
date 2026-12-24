@@ -48,6 +48,7 @@ namespace NeonSyndicate
         public static void Metal(Rect r, string text, int size, Color top, Color middle, Color foot, float alpha)
         {
             if (string.IsNullOrEmpty(text) || alpha <= 0f) return;
+            text = LookWords.Seen(text);
             GUIStyle s = Style(size);
             Color old = GUI.color;
             float d = Mathf.Max(1f, size * 0.03f);
