@@ -40,7 +40,20 @@ namespace NeonSyndicate
                 bool ward = n.Ward != null && n.Ward.Up, fresh = Time.time - n.Health.LastDamageTime < 5f || ward;
                 if (n == locked || fresh || d < 9f) DrawStone(g, n, ward, n == locked);
             }
+            DrawSignOf(BossShow.Sign, cam, here, w, h);
             if (p.Combat.HasCaught) DrawCaught(w, h, p.Combat);
+        }
+
+        /// <summary>The same ring for a boss who winds up a crystal attack: over his head, on his chest when that is all one sees of him, else at the edge.</summary>
+        private static void DrawSignOf(ICrystalSign who, Camera cam, Vector3 here, float w, float h)
+        {
+            BattleAnswer best;
+            float run, left;
+            if (who == null || !who.CrystalSign(out best, out run, out left)) return;
+            Vector2 g;
+            Vector3 chest = who.SignChest;
+            bool seen = OnScreen(cam, who.SignHead, w, h, out g) || OnScreen(cam, chest, w, h, out g);
+            DrawSign(seen ? g : AtTheEdge(cam, chest, w, h), best, run, Vector3.Distance(chest, here), !seen);
         }
 
         private static bool OnScreen(Camera cam, Vector3 at, float w, float h, out Vector2 g)

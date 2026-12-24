@@ -33,14 +33,14 @@ namespace NeonSyndicate
             Row("Thunderclap", "A cone of thunder that jumps on.", MeleeAnim.ShieldBash, 0.50f, 0.18f, 6.5f, 34f, 36f, 55f, 8f, 5f),
             Row("Ground slam", "Drags everyone close to you.", MeleeAnim.Slam, 0.78f, 0.36f, 5.5f, 180f, 40f, 90f, 10f, 6f),
             Row("Splinters", "A fan of ice that staggers.", MeleeAnim.SlashRight, 0.50f, 0.18f, 5.5f, 70f, 34f, 100f, 8f, 5f),
-            Row("Burning leap", "Leaps on one enemy and tears.", MeleeAnim.Flurry, 0.60f, 0.24f, 7.5f, 60f, 64f, 70f, 9f, 5f),
-            Row("Live noose", "Pulls everyone in front to you.", MeleeAnim.SlashRight, 0.60f, 0.24f, 9f, 42f, 30f, 60f, 9f, 6f),
-            Row("Black tide", "A dark ring that drags and cuts.", MeleeAnim.SpinSlash, 0.70f, 0.30f, 6f, 180f, 44f, 80f, 10f, 6f),
-            Row("Five arrows", "A fan of arrows of ice.", MeleeAnim.Thrust, 0.56f, 0.22f, 26f, 26f, 26f, 40f, 9f, 5f),
+            Row("Rending turn", "Two turns of burning claws around you.", MeleeAnim.SpinSlash, 0.62f, 0.18f, 3.0f, 180f, 25f, 40f, 9f, 5f),
+            Row("Lightning ring", "A ring of wire that ties up to three.", MeleeAnim.SpinSlash, 0.60f, 0.24f, 5f, 180f, 28f, 60f, 9f, 6f),
+            Row("Reaping pull", "A dark ring that drags them in and cuts.", MeleeAnim.SpinSlash, 0.70f, 0.30f, 6f, 180f, 42f, 80f, 10f, 6f),
+            Row("Glass rain", "Five arrows of ice fall on one place.", MeleeAnim.Overhead, 0.56f, 0.22f, 26f, 26f, 20f, 40f, 9f, 5f),
             Row("Fault line", "The ground bursts in a line.", MeleeAnim.Slam, 0.86f, 0.42f, 11f, 14f, 58f, 120f, 11f, 6.5f),
-            Row("Lightning rod", "Plants the spear: lightning all round.", MeleeAnim.Overhead, 0.66f, 0.30f, 6f, 180f, 40f, 70f, 9f, 6f),
-            Row("Haul", "Hooks one enemy and pulls it in.", MeleeAnim.HomeRun, 0.60f, 0.22f, 14f, 22f, 46f, 110f, 8f, 5f),
-            Row("Mirror turn", "Turns every bolt back and cuts.", MeleeAnim.SpinSlash, 0.80f, 0.16f, 3.6f, 180f, 38f, 50f, 9f, 6f)
+            Row("Storm spear", "Plants a spear that shocks for a while.", MeleeAnim.Overhead, 0.66f, 0.30f, 4.2f, 180f, 22f, 70f, 9f, 7f),
+            Row("Throw down", "Throws one enemy down on the others.", MeleeAnim.Overhead, 0.70f, 0.26f, 10f, 30f, 44f, 110f, 9f, 5.5f),
+            Row("Mirror pair", "Two fans turn bolts back for a while.", MeleeAnim.SpinSlash, 0.60f, 0.16f, 3.6f, 180f, 24f, 50f, 9f, 7f)
         };
 
         /// <summary>The special of a form.</summary>

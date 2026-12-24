@@ -102,7 +102,7 @@ namespace NeonSyndicate
                 button.width = pw * 0.5f - 6f;
                 if (UIKit.Button(new Rect(button.xMax + 12f, button.y, button.width, button.height), "INFUSE THEM HERE", false, 18)) InfuseEchoes(Game.PlayerPosition);
             }
-            if (UIKit.Button(button, "CORE, SOCKETS AND STRAINS", false, 18) && Game.Menus != null) Game.Menus.OpenPage(CrystalPage.Title);
+            if (UIKit.Button(button, "CORE, SOCKETS AND STRAINS", false, 18) && Game.Menus != null) GauntletsPage.OpenCrystals();
         }
     }
 

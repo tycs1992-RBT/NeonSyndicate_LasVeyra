@@ -30,6 +30,7 @@ namespace NeonSyndicate
             if (f.Shield && Time.time >= f.PauseUntil) EndPause(f);
             TickOpen(f);
             TickMoves(f, dt);
+            TickCrystal(f, dt);
         }
 
         // ================================================================== the pause between two phases
@@ -38,6 +39,7 @@ namespace NeonSyndicate
         private void BeginPause(Fight f)
         {
             _moves.Clear();
+            StopCrystal(f, BossShowRules.PauseSeconds + 3f);
             f.OpenUntil = 0f;
             SetBonus(f, false);
             if (!f.Shield)

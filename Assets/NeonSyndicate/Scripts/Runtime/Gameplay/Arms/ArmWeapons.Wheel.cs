@@ -100,9 +100,10 @@ namespace NeonSyndicate
             else DrawPanel(w, h);
         }
 
-        /// <summary>A small sign made of diamonds: a tall one, a crown, a heavy block, a broad pane.</summary>
+        /// <summary>A small sign made of diamonds: a tall one, a crown, a heavy block, a broad pane. The eight newer forms have their own (FormSign).</summary>
         private static void DrawSign(int kind, Vector2 c, float s, Color light)
         {
+            if (kind >= 4 && FormSign(kind, c, s, light)) return;
             switch (kind % 4)
             {
                 case 0:

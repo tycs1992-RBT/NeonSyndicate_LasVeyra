@@ -924,6 +924,7 @@ namespace NeonSyndicate
             bool frontal = toAttacker.sqrMagnitude < 0.01f || Vector3.Angle(P.transform.forward, toAttacker) < 75f;
             bool guardable = info.Type == DamageType.Melee || info.Type == DamageType.Bullet || info.Type == DamageType.Explosion || info.Type == DamageType.Power;
             bool unblockable = (info.Flags & DamageFlags.Unblockable) != 0;
+            if (info.Crew && info.Best == BattleAnswer.Catch && MirrorTurn(info)) return false;
             if (Guarding && frontal && guardable && !unblockable)
             {
                 CharacterBase attacker = info.Source != null ? info.Source.GetComponentInParent<CharacterBase>() : null;

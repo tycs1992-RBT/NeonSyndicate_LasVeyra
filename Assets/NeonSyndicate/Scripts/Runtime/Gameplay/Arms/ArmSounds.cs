@@ -42,7 +42,7 @@ namespace NeonSyndicate
                 clips[i] = AudioClip.Create("Arm " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
                 clips[i].SetData(data, 0);
             }
-            AudioSource[] pool = new AudioSource[7];
+            AudioSource[] pool = new AudioSource[10];
             for (int i = 0; i < pool.Length; i++) pool[i] = Source(parent, "Arm Sound " + i);
             _charge = Source(parent, "Arm Charge");
             _clips = clips;
@@ -81,6 +81,47 @@ namespace NeonSyndicate
             s.pitch = pitch;
             s.maxDistance = far;
             s.Play();
+        }
+
+        /// <summary>One sound of a form: two clips at their own pitch, played together.</summary>
+        public struct FormSound
+        {
+            public Clip A, B;
+            public float PitchA, PitchB;
+        }
+
+        private static FormSound S(Clip a, float pa, Clip b, float pb) { return new FormSound { A = a, B = b, PitchA = pa, PitchB = pb }; }
+
+        /// <summary>Four sounds for each of the twelve forms (light hit, big hit, far move, special), mixed from the clips above.</summary>
+        private static readonly FormSound[] Forms =
+        {
+            S(Clip.Slash, 1.05f, Clip.Count, 1f), S(Clip.SlashHeavy, 0.95f, Clip.Count, 1f), S(Clip.SlashHeavy, 1f, Clip.Count, 1f), S(Clip.Burn, 1.1f, Clip.SlashHeavy, 0.85f),
+            S(Clip.Bolt, 1.35f, Clip.Count, 1f), S(Clip.BigBolt, 1.25f, Clip.Count, 1f), S(Clip.Bolt, 1.06f, Clip.Count, 1f), S(Clip.BigBolt, 1.18f, Clip.Count, 1f),
+            S(Clip.Lunge, 1.18f, Clip.Count, 1f), S(Clip.Punch, 0.9f, Clip.Count, 1f), S(Clip.Lunge, 1f, Clip.Count, 1f), S(Clip.Slam, 1f, Clip.Count, 1f),
+            S(Clip.Throw, 1.22f, Clip.Count, 1f), S(Clip.Reflect, 0.95f, Clip.Count, 1f), S(Clip.Throw, 1f, Clip.Count, 1f), S(Clip.Shatter, 1.12f, Clip.Count, 1f),
+            S(Clip.Slash, 1.5f, Clip.Tick, 0.9f), S(Clip.Slash, 1.3f, Clip.Burn, 1.4f), S(Clip.Lunge, 1.5f, Clip.Slash, 1.4f), S(Clip.Burn, 1.3f, Clip.SlashHeavy, 1.2f),
+            S(Clip.Bolt, 1.7f, Clip.Throw, 1.5f), S(Clip.Bolt, 1.2f, Clip.SlashHeavy, 1.3f), S(Clip.Throw, 1.3f, Clip.Bolt, 1.5f), S(Clip.BigBolt, 1.4f, Clip.Reflect, 1.3f),
+            S(Clip.SlashHeavy, 1.25f, Clip.Lunge, 0.9f), S(Clip.SlashHeavy, 0.8f, Clip.Punch, 0.75f), S(Clip.Lunge, 0.8f, Clip.SlashHeavy, 0.9f), S(Clip.Slam, 1.15f, Clip.SlashHeavy, 0.7f),
+            S(Clip.Throw, 1.6f, Clip.ShieldHit, 1.4f), S(Clip.Reflect, 1.2f, Clip.Throw, 0.9f), S(Clip.Throw, 1.9f, Clip.Tick, 1.2f), S(Clip.Shatter, 1.3f, Clip.Throw, 0.8f),
+            S(Clip.SlashHeavy, 0.7f, Clip.Punch, 1.1f), S(Clip.Slam, 0.9f, Clip.Burn, 0.8f), S(Clip.Slam, 0.8f, Clip.Burn, 0.9f), S(Clip.Slam, 0.7f, Clip.Wall, 0.8f),
+            S(Clip.Bolt, 1.5f, Clip.Slash, 1.3f), S(Clip.BigBolt, 1.35f, Clip.Slash, 0.9f), S(Clip.Throw, 0.8f, Clip.Bolt, 1.25f), S(Clip.BigBolt, 0.9f, Clip.Wall, 1.2f),
+            S(Clip.Lunge, 1.3f, Clip.ShieldHit, 0.6f), S(Clip.Punch, 1.05f, Clip.Wall, 1f), S(Clip.Throw, 0.6f, Clip.Wall, 1.3f), S(Clip.Slam, 1.05f, Clip.Wall, 0.7f),
+            S(Clip.Throw, 1.45f, Clip.Catch, 1.3f), S(Clip.Reflect, 1.15f, Clip.Slash, 1.4f), S(Clip.Throw, 1.2f, Clip.Catch, 0.9f), S(Clip.Reflect, 0.85f, Clip.ShieldUp, 1.2f)
+        };
+
+        /// <summary>The recipe of a form's sound: what is 0 for a light hit, 1 for a big hit, 2 for the far move, 3 for the special.</summary>
+        public static FormSound Recipe(ArmKind k, int what)
+        {
+            return Forms[Mathf.Clamp((int)k, 0, GauntletRules.Forms - 1) * 4 + Mathf.Clamp(what, 0, 3)];
+        }
+
+        /// <summary>Plays a sound of a form (see Recipe).</summary>
+        public static void Form(ArmKind k, int what, Vector3 at, float volume)
+        {
+            FormSound s = Recipe(k, what);
+            float wobble = what == 0 ? Random.Range(0.96f, 1.06f) : 1f;
+            Play(s.A, at, volume, s.PitchA * wobble, what >= 2 ? 90f : 60f);
+            if (s.B != Clip.Count) Play(s.B, at, volume * 0.6f, s.PitchB * wobble, 60f);
         }
 
         /// <summary>The rising hum while the cannon charges; it follows the arm until it is stopped.</summary>

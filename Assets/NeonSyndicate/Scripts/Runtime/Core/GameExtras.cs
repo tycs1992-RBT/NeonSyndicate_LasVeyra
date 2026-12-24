@@ -28,6 +28,7 @@ namespace NeonSyndicate
             Step("Street life", () => Add<LookStreetLife>(systems, "Street life").Init());
             Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
             Step("Home base", () => Add<HearthSystem>(systems, "Home base").Init());
+            Step("Proving Ring", () => Add<RingSystem>(systems, "Proving Ring").Init());
             Step("Gun traits", () => Add<GunTraitSystem>(systems, "Gun traits").Init());
             Step("Turf", () => Add<TurfSystem>(systems, "Turf").Init());
             Step("Music on foot", () => Add<FootMusic>(systems, "Music on foot").Init());
@@ -56,6 +57,7 @@ namespace NeonSyndicate
             MarkFusionSystem.ResetStatics();
             ArmWeapons.ResetStatics();
             StoryWalk.ResetStatics();
+            FightWalk.ResetStatics();
             StoryEnding.ResetStatics();
             StoryTune.ResetStatics();
             CreditsRoll.ResetStatics();
@@ -68,6 +70,8 @@ namespace NeonSyndicate
             LookStreetMusic.ResetStatics();
             LookVeil.ResetStatics();
             HearthSystem.ResetStatics();
+            RingSystem.ResetStatics();
+            RingPlace.ResetStatics();
             GunTraitSystem.ResetStatics();
             TurfSystem.ResetStatics();
             FootMusic.ResetStatics();

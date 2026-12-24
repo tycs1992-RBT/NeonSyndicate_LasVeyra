@@ -12,7 +12,7 @@ namespace NeonSyndicate
     [DefaultExecutionOrder(100)]
     public sealed partial class ArmWeapons : MonoBehaviour
     {
-        private enum Move { None, Wave, Charge, Shot, Punch, Throw, Special }
+        private enum Move { None, Wave, Charge, Shot, Punch, Throw, Special, Own }
 
         /// <summary>The running system, or null.</summary>
         public static ArmWeapons Instance { get; private set; }
@@ -207,7 +207,7 @@ namespace NeonSyndicate
             CharacterBase target = Best(p, Mathf.Max(4.5f, row.Reach), row.Half >= 179f ? 180f : 80f);
             Begin(Move.Special, p, YawTo(p, target));
             _aimed = target;
-            ArmSounds.Play(GauntletRules.Family(k) == WarFamily.Void ? ArmSounds.Clip.Lunge : ArmSounds.Clip.Grow, p.ChestPosition, 0.7f, 0.9f + 0.06f * ((int)k % 4));
+            ArmSounds.Play(GauntletRules.Family(k) == WarFamily.Void ? ArmSounds.Clip.Lunge : ArmSounds.Clip.Grow, p.ChestPosition, 0.7f, 0.9f + 0.06f * ((int)k % 4) + 0.05f * ((int)k / 4));
             MoveBook.Used("battle.special");
             Alarm(p);
         }
@@ -275,6 +275,7 @@ namespace NeonSyndicate
         private void StopMove(PlayerController p)
         {
             if (_move == Move.Charge) ArmSounds.Charging(false, Vector3.zero);
+            if (_move == Move.Own) StopOwn(p);
             _move = Move.None;
             LookArms look = LookArms.Of(p);
             if (look != null)
@@ -303,6 +304,7 @@ namespace NeonSyndicate
                 case Move.Punch: TickPunch(p, dt); break;
                 case Move.Throw: TickThrow(p, look, dt); break;
                 case Move.Special: TickSpecial(p, look, dt); break;
+                case Move.Own: TickOwn(p, look, dt); break;
             }
         }
 
@@ -341,7 +343,7 @@ namespace NeonSyndicate
             a.TwoHanded = false;
             a.PairedBlades = false;
             a.Guard = 0f;
-            if (_move != Move.Charge && _move != Move.Shot) return;
+            if (_move != Move.Charge && _move != Move.Shot && !OwnAims) return;
             Vector3 aim = p.AimPoint - p.ChestPosition;
             a.Hold = HoldType.Pistol;
             a.Aiming = true;

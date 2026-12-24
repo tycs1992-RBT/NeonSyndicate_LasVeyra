@@ -32,6 +32,12 @@ namespace NeonSyndicate
             return BossShow.Instance != null ? BossShow.Instance.DebugWeaken() : Off;
         }
 
+        /// <summary>The boss being fought uses its crystal attack now (the six of BossCrystalRules: 0, 1, 2, 7, 8, 9).</summary>
+        public static string Crystal()
+        {
+            return BossCrystal.DebugNow(null);
+        }
+
         /// <summary>Plays the full entrance of a boss as at the first meeting.</summary>
         public static string Entrance(int index)
         {

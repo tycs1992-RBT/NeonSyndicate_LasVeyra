@@ -107,6 +107,9 @@ namespace NeonSyndicate
             catch (Exception e) { Log.Exception("Clash", e); }
         }
 
+        /// <summary>The enemy cannot go on (a boss begins a new phase, or his fight is over): nobody wins this clash.</summary>
+        internal static void BreakOff() { if (Instance != null) Instance.CancelClash(); }
+
         /// <summary>Ends a clash without a winner (somebody left, died or the game went to a menu).</summary>
         private void CancelClash()
         {

@@ -20,7 +20,7 @@ namespace NeonSyndicate
     /// Its first win grants uh_regent_pinnacle and uh_bond_awaken (token + ":bond"). Contain or shut down is the quest's.
     /// Lights (BossLightBudget04E): one key light on the regulator; the four furnaces burn on emissive materials only.
     /// </summary>
-    public sealed class KilnRegentFight : UnderBossFight
+    public sealed partial class KilnRegentFight : UnderBossFight
     {
         public const int FurnaceCount = 4;
 

@@ -5,7 +5,7 @@ namespace NeonSyndicate
     /// <summary>
     /// The WAR pause tab (Order 36, beside STRONGHOLDS): its registration and the chosen keep's details with a button that
     /// marks it on the GPS. The page itself (the list of keeps, the Resonator in short) is drawn in
-    /// CrystalWarSystem.WarPage.cs. The core, the sockets and the Strains stand on CRYSTALS (Order 8, CrystalPage).
+    /// CrystalWarSystem.WarPage.cs. The core, the sockets and the Strains stand on GAUNTLETS, sub tab CRYSTALS (GauntletsPage).
     /// </summary>
     public sealed partial class CrystalWarSystem
     {
@@ -18,7 +18,7 @@ namespace NeonSyndicate
         {
             _page = new MenuPage { Title = "WAR", Order = PageOrder, Draw = DrawWarPage, Visible = delegate { return Book != null; } };
             MenuPages.Register(_page);
-            _crystals = CrystalPage.Make();
+            _crystals = GauntletsPage.Make();
             MenuPages.Register(_crystals);
         }
 

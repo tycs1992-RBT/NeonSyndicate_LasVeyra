@@ -26,6 +26,33 @@ namespace NeonSyndicate
 
         private bool _debugSpecial;
 
+        /// <summary>Wears a form at once, earned or not: 0 to 11, in the main hand or (off) in the off hand.</summary>
+        public static void DebugForm(int kind, bool off)
+        {
+            ArmKind k = (ArmKind)Mathf.Clamp(kind, 0, GauntletRules.Forms - 1);
+            PlayerController p = Game.Player;
+            if (p != null && !p.InVehicle) p.PutGunAway();
+            Gauntlets.Grant(k);
+            if (off) Gauntlets.SetOff(k);
+            else Gauntlets.SetMain(k);
+            Log.Info("Gauntlets: " + GauntletRules.Names[(int)k] + " in the " + (off ? "off hand" : "main hand") + ", main " + Gauntlets.Main + ", off " + Gauntlets.Off + ".");
+        }
+
+        /// <summary>Presses the far move of the main hand once (a tap: the bow and the cannon loose at once), with its cost and cooldown.</summary>
+        public static void DebugFar()
+        {
+            if (Instance == null || !CanUse(Game.Player)) return;
+            Instance._askFar = Time.time;
+            Instance._held = false;
+        }
+
+        /// <summary>Presses the special of the off hand once, with its cost and cooldown.</summary>
+        public static void DebugSpecial()
+        {
+            if (Instance == null || !CanUse(Game.Player)) return;
+            Instance._debugSpecial = true;
+        }
+
         /// <summary>Unlocks all four without cost or cooldown until the next start.</summary>
         public static void DebugUnlock() { if (Instance != null) Instance._free = true; }
 

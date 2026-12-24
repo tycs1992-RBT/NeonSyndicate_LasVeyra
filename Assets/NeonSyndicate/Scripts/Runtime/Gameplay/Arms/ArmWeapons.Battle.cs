@@ -54,7 +54,8 @@ namespace NeonSyndicate
             string family = ArmRules.Family(form);
             bool plunge = m.Kind == MoveKind.Air && m.Area, big = plunge || ender || hit == GauntletHit.Heavy || hit == GauntletHit.Charged || hit == GauntletHit.Launcher || hit == GauntletHit.Riposte;
             Vector3 ahead = Quaternion.Euler(0f, p.Combat.Facing, 0f) * Vector3.forward, chest = p.ChestPosition;
-            FamilySound(f, chest + ahead * 0.6f, big, big ? 0.9f : 0.7f);
+            if ((int)form < 4) FamilySound(f, chest + ahead * 0.6f, big, big ? 0.9f : 0.7f);
+            else ArmSounds.Form(form, big ? 1 : 0, chest + ahead * 0.6f, big ? 0.9f : 0.7f);
             LookArms look = LookArms.Of(p);
             if (look != null) look.Kick(big ? 0.9f : 0.35f);
             if (burst) return;

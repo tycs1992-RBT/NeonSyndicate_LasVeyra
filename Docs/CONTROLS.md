@@ -212,10 +212,14 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Break a crystal prison | Left mouse | RT |
 | Raise the Resonator's core (at Hearthspire's core, with the price in hand) | E | Y |
 | Hearthspire's desk (beside the core): build modules, repair, call the Shatter Night early | E | Y (Triangle) |
+| Proving Ring (the keeper beside the round floor outside Hearthspire): the first bout, afterwards the panel | E | Y (Triangle) |
+| Proving Ring panel: choose and press; the first button begins the bout | Mouse, or arrows and Enter | D-pad or left stick, A (Cross) |
+| Proving Ring panel: back or leave | Esc or Backspace | B (Circle) |
+| Proving Ring, during a bout: end it (in the first bout: skip it) | Backspace, or leave the floor for 3 seconds | Hold View (Share), or leave the floor for 3 seconds |
 | Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
 | Open the night's chest in the yard | E | Y (Triangle) |
 | Collect the vey of your streets: speaking slate, Voices, The Collector | P | Hold View / Back |
-| Put a Strain in or out, change a socket, raise the core, choose hands and facets | Pause > CRYSTALS, click | Pause > CRYSTALS, A |
+| Wear a form, put a Strain in or out, change a socket, raise the core (facets: at a shrine) | Pause > GAUNTLETS, click | Pause > GAUNTLETS, A |
 | Scan a creature for the bestiary | With the Third Eye on, keep it near the middle of the screen (within 35 m) for 1.2 s | Same, with the right stick |
 
 Powers use the crystal bar. It refills over time and with takedowns. The Focus attribute and gear with power affixes make them hit harder.

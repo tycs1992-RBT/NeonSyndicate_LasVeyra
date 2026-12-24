@@ -102,11 +102,96 @@ The pet fights the whole fight beside Malik with the crystal of its heart (`PetB
   crystal heart has levels 1 to 5 as well: stronger, wider, longer burning, more hops of lightning. Pause > BONDS shows both.
 - **Falling:** a pet that falls gets up after 20 seconds, or after 2 when you stand beside it. It never ends a fight.
 
+## 7. The eight newer forms
+
+Each has its own far move and its own off hand special (`FormMoveRules`, `SpecialRules`, `ArmWeapons.Forms*`). A crowd form does
+less to one enemy, a form for one enemy more.
+
+| Form | Far move | Off hand special |
+|---|---|---|
+| Ember claws | Pounce: a leap at one enemy and two rakes | Rending turn: two burning turns around you |
+| Storm whip | Long lash: 8 m through a line, drags the light ones a step closer | Lightning ring: ties up to three |
+| Void scythe | Crescent: a wide low wave through everybody | Reaping pull: drags a crowd to you |
+| Glass bow | Arrow of ice: hold to draw, a full draw pierces | Glass rain: five arrows on one place |
+| Ember maul | Falling forge: a leap that ends in a slam | Fault line: the ground bursts in a line |
+| Storm spear | Thrown spear: sticks, then returns through whoever stands between | Storm spear: planted, it shocks for 4 seconds |
+| Void hook | Chain pull: brings an ordinary enemy to you, or you to a big one or a wall | Throw down: one enemy thrown on the others |
+| Glass fans | Flying fans: two fans out in a curve and back | Mirror pair: turns bolts and beams back for 2.5 seconds |
+
+To try them in the running game: `ArmWeapons.DebugForm(kind, off)`, `ArmWeapons.DebugFar()`, `ArmWeapons.DebugSpecial()`.
+
+## 8. Forms and how they are earned
+
+Pause > GAUNTLETS (the first tab after GEAR) shows both arms, all twelve forms with their mastery, the core, the sockets and the
+powers. A form that is not owned yet shows a lock and the place below. Each earned form gets one short moment after the fight:
+the crystal grows, its name, one line, and the buttons WEAR IT, OFF HAND and LATER. A save that already shows the win gets the
+form when it is loaded. In Free Roam the first four are owned from the start and the others are earned the same way.
+
+| Form | Family | How it is earned |
+|---|---|---|
+| Ember blade | Ember | The story (mission by mission) |
+| Storm cannon | Storm | The story |
+| Void fist | Void | The story |
+| Glass shield | Glass | The story |
+| Ember claws | Ember | Its trial in the Proving Ring at Hearthspire |
+| Storm whip | Storm | The first win against a keep captain (the first one: the Ash Marshal at Cinderhall) |
+| Void scythe | Void | The first win against the Shard Golem Foreman, on the quarry floor |
+| Glass bow | Glass | Its trial in the Proving Ring at Hearthspire |
+| Ember maul | Ember | A Forge, tab GAUNTLETS: 30 Ember Crystals, 6 Shard Chunks, 4 Jackal Fangs |
+| Storm spear | Storm | A Forge: 30 Storm Crystals, 6 Shard Chunks, 5 Glass Chitin |
+| Void hook | Void | A Forge: 30 Void Crystals, 5 Hollow Essence, 6 Mite Dust |
+| Glass fans | Glass | The first win against the Mirage Djinn, on the Mirage Flats at night |
+
+An hour of fighting one crew leaves about 65 crystals of its family (`FormEarnRules.HourOfOneCrew`). The Forge's GAUNTLETS tab
+also raises the Resonator's core for its usual price. Facets are shown on the page and changed at a shrine.
+
+## 9. The Proving Ring
+
+A round floor right outside Hearthspire, with its keeper Ser Brannoch (an old crystal knight with one arm of grown glass). It
+stands as soon as home is Malik's, and from the start in Free Roam. Pause > NEXT shows "Try the new fighting" until the first
+bout is done; the button sets the way marker there. The keeper also calls once.
+
+- **The first bout:** the first use of the prompt "Proving Ring" starts a guided minute and a half: PARRY a slow Ember striker,
+  CATCH a Storm bolt, SWAP HANDS on three mixed echoes with a warder, CLASH with a Void captain (the Bond bar is filled before
+  him). An echo keeps offering the attack of its lesson until it was answered once or 12 seconds passed. Nobody is punished: at
+  low health Malik is healed. It ends with PROVEN, 3 crystals of each family, and the panel. Backspace (or holding View) skips.
+- **The panel** (three columns): opponents (kind, crystal, 1 to 10, ordinary, elite or captain, slower signs), Malik (main and
+  off hand out of all twelve forms, four quick powers out of all 17), pet (his own or one of the five lent ones with a chosen
+  heart, Bond bar full or empty). BEGIN is the first button, so a bout is one press away. Things he does not own carry a small
+  crystal and the word "lent". The choice is remembered while the game runs.
+- **A bout:** the opponents are echoes of crystal. They step out of the gates one after the other (at most four on the floor),
+  bow and fight like the real crews, and break into shards when they fall: no body, no drop, no coin, no wardens, no faction
+  change, no quest count. A small line at the top shows count, time and answers. The ring catches Malik before death (the light
+  goes red, he stands up healed, no penalty). More than 3 seconds off the floor, or 20 m from its middle, ends the bout kindly.
+  A mission, a Shatter Night, a boss, the Veil, a load or leaving to the title end it at once and clean up.
+- **Lending:** during a bout every form may be worn, every power cast and a pet borrowed. Afterwards exactly his own things come
+  back: main and off hand, quick powers, facets, pet, energy. A save made in the middle of a bout holds his own things, never
+  the lent ones. Mastery counts only for forms he owns, at half rate.
+- **The twelve trials** (medals by time; each medal pays family crystals once, some gold medals a facet stone):
+
+| Trial | What to do | Gives |
+|---|---|---|
+| Trial of Claws | Beat five Glass echoes with the Ember claws | The Ember claws for good |
+| Trial of the Bow | Beat five Storm echoes with the Glass bow | The Glass bow for good |
+| Guard, Parry, Catch, Slip, Clash | Give that answer 6, 5, 5, 5 and 2 times | Crystals; Catch and Clash a facet stone for gold |
+| Trial of Fusion | Three different Fusions | Crystals of all four, a facet stone for gold |
+| Trial of the Bond | A Link Strike and the Bond Form | Crystals of all four |
+| Ten at Once | Ten echoes together | Crystals of all four |
+| The Captain | A Void captain and two guards | Void crystals, a facet stone for gold |
+| The Long Proof | Five waves, health comes back between them | Crystals of all four, a facet stone for gold |
+
+Wins are bits in `BattleSave.Trials` by id (ids never change), best times in `BattleSave.TrialBest`, the best medal in
+`BattleSave.TrialMedal`, and `BattleSave.Ring` remembers the first bout and the keeper's call.
+
+For testing: F2 > Proving Ring, or `RingSystem.DebugFirstBout()`, `DebugBout("5 ember striker elite")`, `DebugBout("trial:claws")`,
+`DebugWin()`, `DebugEnd()`, `DebugPanel()`, `DebugState()`, and the readouts `RingSystem.LastWon`, `LastSeconds`, `LastAnswers`,
+`LastDamage`, `LastFallen`, `LastEnd`, `BoutRunning`, `FoesAlive`. Console prefix `[RING]`.
+
 ## Where the code is
 
 | What | Files |
 |---|---|
-| Pure rules | `Combat/Battle/GauntletRules`, `GauntletMoves`, `MarkRules`, `SpecialRules`, `QuickPowerRules` |
+| Pure rules | `Combat/Battle/GauntletRules`, `GauntletMoves`, `MarkRules`, `SpecialRules`, `FormMoveRules`, `QuickPowerRules` |
 | Who owns what, main and off hand, mastery | `Gameplay/Arms/Gauntlets` (saved in `CrystalWarSave.Battle`, see `BattleSave`) |
 | Moves on the body | `Characters/PlayerCombat.Gauntlet`, `Gameplay/Arms/ArmWeapons.*` |
 | Buttons | `Core/Act.Battle` |
@@ -114,6 +199,8 @@ The pet fights the whole fight beside Malik with the crystal of its heart (`PetB
 | Crystal fighters: rules, wards, bolts, clash | `Combat/Battle/CrewRules`, `CrewWard`, `CrewBattle`, `AI/NpcController.Crystal` |
 | The five answers and their signs | `Characters/PlayerCombat.Answers`, `UI/Hud.Answers` |
 | The pet: rules, own attacks, tag moves, stepping in, Bond Form, levels, loan | `Gameplay/Bonds/PetBattleRules`, `BondSystem.Fight`, `.Tag`, `.StepIn`, `.Form`, `.Growth`, `.Loan`, `Creatures/PetStandIn`, `Core/Look/BondFormParts` |
+| Where forms are earned, the GAUNTLETS page | `Combat/Battle/FormEarnRules`, `Gameplay/Arms/FormRewards`, `UI/GauntletsPage.*`, `UI/GauntletsPageLayout`, `UI/ForgeScreen.Gauntlets` |
+| The Proving Ring | `Gameplay/Ring/RingSystem.*` (bout, first bout, loan, HUD, debug), `RingPanel`, `RingRules`, `RingTrials`, `RingNext`, `RingPlace`, `RingLayout`, `AI/NpcController.Ring`, `Gameplay/Abilities.Loan` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
-| Tests | `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `LookArmTests` |
+| Tests | `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests` |

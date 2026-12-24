@@ -140,7 +140,7 @@ namespace NeonSyndicate
                 R("Raise the Resonator core", "E at the core", "{Y} at the core"),
                 R("Build, repair, call the night", "E at the desk", "{Y} at the desk"),
                 R("Waygate, chest of the night", "E", "{Y}"),
-                R("Strains and sockets", "Pause > WEAPONS > CRYSTALS", "Pause > WEAPONS > CRYSTALS")),
+                R("Forms, Strains and sockets", "Pause > MALIK > GAUNTLETS", "Pause > MALIK > GAUNTLETS")),
             new ControlsSection("MAP AND MENUS",
                 R("Pause", "Esc", "{Start}"),
                 R("Map", "M", "{Select}"),

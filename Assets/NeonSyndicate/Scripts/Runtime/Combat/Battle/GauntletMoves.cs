@@ -190,12 +190,12 @@ namespace NeonSyndicate
                 Base = 20f,
                 Lights = new[]
                 {
-                    Light("Reap", MeleeAnim.SlashRight, 0.19f, 0.14f, 0.26f, 1.00f, 1.6f, 12f, 2.8f, 190f, 0.5f, 4f),
-                    Light("Reap back", MeleeAnim.SlashLeft, 0.19f, 0.14f, 0.26f, 1.05f, 1.6f, 12f, 2.8f, 190f, 0.5f, 4f),
-                    Light("Crescent", MeleeAnim.SpinSlash, 0.22f, 0.24f, 0.32f, 1.35f, 2.2f, 15f, 2.9f, 320f, 0.4f, 5f)
+                    Light("Reap", MeleeAnim.SlashRight, 0.19f, 0.14f, 0.26f, 1.00f, 1.6f, 12f, 2.5f, 190f, 0.5f, 4f),
+                    Light("Reap back", MeleeAnim.SlashLeft, 0.19f, 0.14f, 0.26f, 1.05f, 1.6f, 12f, 2.5f, 190f, 0.5f, 4f),
+                    Light("Crescent", MeleeAnim.SpinSlash, 0.22f, 0.24f, 0.32f, 1.35f, 2.2f, 15f, 2.6f, 320f, 0.4f, 5f)
                 },
-                More = new[] { Light("Moonset", MeleeAnim.Overhead, 0.22f, 0.12f, 0.34f, 1.8f, 2.8f, 15f, 2.9f, 100f, 0.8f, 7f) },
-                Heavy = Heavy("Harvest", MeleeAnim.SpinSlash, 0.42f, 0.28f, 0.44f, 2.5f, 4.4f, 26f, 3.3f, 320f, 0.6f, 10f, true, 0.60f),
+                More = new[] { Light("Moonset", MeleeAnim.Overhead, 0.22f, 0.12f, 0.34f, 1.8f, 2.8f, 15f, 2.6f, 100f, 0.8f, 7f) },
+                Heavy = Heavy("Harvest", MeleeAnim.SpinSlash, 0.42f, 0.28f, 0.44f, 2.5f, 4.4f, 26f, 3.0f, 320f, 0.6f, 10f, true, 0.60f),
                 Dash = Run("Gravewind", MeleeAnim.SlashRight, 0.16f, 0.16f, 0.34f, 1.6f, 2.6f, 15f, 2.9f, 190f, 3.2f, 6f),
                 Roll = Rise("Hook the heel", MeleeAnim.RisingSlash, 0.12f, 0.12f, 0.30f, 1.3f, 2.2f, 13f, 2.7f, 150f, 0.8f),
                 Riposte = Counter("Last crescent", MeleeAnim.SlashRight, 0.20f, 0.14f, 0.46f, 4.0f, 2.8f, 10f),
@@ -240,10 +240,10 @@ namespace NeonSyndicate
                 Base = 27f,
                 Lights = new[]
                 {
-                    Light("Forge swing", MeleeAnim.HomeRun, 0.28f, 0.14f, 0.34f, 1.00f, 2.8f, 16f, 2.5f, 170f, 0.6f, 8f),
-                    Light("Forge fall", MeleeAnim.Overhead, 0.30f, 0.14f, 0.36f, 1.25f, 3.4f, 18f, 2.5f, 90f, 0.7f, 9f)
+                    Light("Forge swing", MeleeAnim.HomeRun, 0.28f, 0.14f, 0.34f, 1.00f, 2.8f, 16f, 2.1f, 170f, 0.6f, 8f),
+                    Light("Forge fall", MeleeAnim.Overhead, 0.30f, 0.14f, 0.36f, 1.25f, 3.4f, 18f, 2.1f, 90f, 0.7f, 9f)
                 },
-                More = new[] { Light("Forge sweep", MeleeAnim.SpinSlash, 0.30f, 0.26f, 0.38f, 1.5f, 3.6f, 20f, 2.7f, 320f, 0.4f, 9f) },
+                More = new[] { Light("Forge sweep", MeleeAnim.SpinSlash, 0.30f, 0.26f, 0.38f, 1.5f, 3.6f, 20f, 2.3f, 320f, 0.4f, 9f) },
                 Heavy = Heavy("Eruption", MeleeAnim.Slam, 0.54f, 0.16f, 0.52f, 2.9f, 8.0f, 31f, 3.6f, 320f, 0.5f, 13f, true, 0.70f),
                 Dash = Run("Rolling mountain", MeleeAnim.Overhead, 0.24f, 0.14f, 0.40f, 1.6f, 4.4f, 19f, 2.6f, 110f, 3.0f, 10f),
                 Roll = Rise("Anvil lift", MeleeAnim.Uppercut, 0.18f, 0.14f, 0.38f, 1.4f, 3.4f, 17f, 2.4f, 110f, 0.7f),

@@ -25,6 +25,17 @@ namespace NeonSyndicate
         /// <summary>The shield itself stands in front of him (its grip stays on the arm without it).</summary>
         public bool PaneUp;
 
+        /// <summary>
+        /// The whip or the hook chain lashes to this point now: share runs 0 to 1 over the blow (below 0: it hangs at rest),
+        /// and it is the chain of the left arm. Set every frame while the blow runs.
+        /// </summary>
+        public float LashShare = -1f;
+        public Vector3 LashTo;
+        public bool LashLeft;
+
+        /// <summary>The spear, or the fans, left the hand: only their roots stay on the arm until they are back.</summary>
+        public bool SpearOut, FansOut;
+
         /// <summary>One of the two arms.</summary>
         private sealed class Side
         {
@@ -35,6 +46,9 @@ namespace NeonSyndicate
             public float Growth, Pane, Kick;
             public Light Lamp;
             public Transform Stand;
+            public readonly int[] Built = new int[GauntletRules.Forms];
+            public LookWhip Whip, Chain;
+            public LookBow Bow;
         }
 
         private readonly Side _right = new Side(), _left = new Side { Left = true };
@@ -45,7 +59,7 @@ namespace NeonSyndicate
         private TrailRenderer _trail;
         private WarFamily _trailOf;
         private float _nextSpark;
-        private int _warm;
+        private int _warm, _core = 1;
 
         /// <summary>Forgets the live one (the objects went with the scene).</summary>
         public static void ResetStatics()
@@ -132,10 +146,59 @@ namespace NeonSyndicate
 
         private LookArmShape Shape(Side s, ArmKind kind)
         {
-            int i = (int)kind;
+            int i = (int)kind, level = Gauntlets.Level(kind), key = level * 100 + _core;
+            if (s.Shapes[i] != null && s.Built[i] != key)
+            {
+                // A new level of mastery or a grown core: the arm is built again with its new crystal.
+                s.Shapes[i].Remove();
+                s.Shapes[i] = null;
+            }
             if (s.Shapes[i] == null)
-                s.Shapes[i] = new LookArmShape(kind, s.Left ? _rig.ForearmL : _rig.ForearmR, s.Left ? _rig.HandL : _rig.HandR, s.Stand, Mathf.Max(0.3f, _rig.Scale), s.Left);
+            {
+                s.Built[i] = key;
+                s.Shapes[i] = new LookArmShape(kind, Whole(kind, level, _core), s.Left ? _rig.ForearmL : _rig.ForearmR, s.Left ? _rig.HandL : _rig.HandR, s.Stand,
+                    s.Left ? _rig.UpperArmL : _rig.UpperArmR, Mathf.Max(0.3f, _rig.Scale), s.Left);
+            }
             return s.Shapes[i];
+        }
+
+        /// <summary>Everything an arm wears: the form, the clusters of its mastery and the core.</summary>
+        private static ArmPiece[] Whole(ArmKind kind, int level, int core)
+        {
+            ArmPiece[] form = LookArmRules.Pieces(kind), ranks = LookArmRules.Ranks(GauntletRules.Family(kind), level), heart = LookArmRules.Core(core);
+            ArmPiece[] all = new ArmPiece[form.Length + ranks.Length + heart.Length];
+            form.CopyTo(all, 0);
+            ranks.CopyTo(all, form.Length);
+            heart.CopyTo(all, form.Length + ranks.Length);
+            return all;
+        }
+
+        /// <summary>The whip and the hook chain hang or lash, the bow shows its string and arrow.</summary>
+        private void Extras(Side s)
+        {
+            Transform forearm = s.Left ? _rig.ForearmL : _rig.ForearmR, hand = s.Left ? _rig.HandL : _rig.HandR;
+            float scale = Mathf.Max(0.3f, _rig.Scale), floor = _player.transform.position.y;
+            bool lash = LashShare >= 0f && LashLeft == s.Left;
+            if (s.Kind == ArmKind.StormWhip)
+            {
+                if (s.Whip == null) s.Whip = new LookWhip(transform, scale);
+                if (lash) s.Whip.Lash(Fist(s.Left), LashTo, LashShare, floor);
+                else s.Whip.Rest(forearm, hand, s.Growth, floor);
+            }
+            else if (s.Whip != null) s.Whip.Hide();
+            if (s.Kind == ArmKind.VoidHook)
+            {
+                if (s.Chain == null) s.Chain = new LookWhip(transform, scale, true);
+                if (lash) s.Chain.Lash(Fist(s.Left), LashTo, LashShare, float.NegativeInfinity);
+                else s.Chain.Rest(forearm, hand, s.Growth, floor);
+            }
+            else if (s.Chain != null) s.Chain.Hide();
+            if (s.Kind == ArmKind.GlassBow)
+            {
+                if (s.Bow == null) s.Bow = new LookBow(transform, scale, s.Left);
+                s.Bow.Draw(forearm, s.Left ? _rig.HandR : _rig.HandL, s.Left ? 0f : Charge, s.Growth);
+            }
+            else if (s.Bow != null) s.Bow.Hide();
         }
 
         private void Prepare()
@@ -188,6 +251,7 @@ namespace NeonSyndicate
                 return;
             }
             float dt = Time.deltaTime;
+            if (Time.frameCount % 30 == 0) _core = HearthCore.Level();
             Side cannon = null;
             for (int i = 0; i < 2; i++)
             {
@@ -198,7 +262,9 @@ namespace NeonSyndicate
                 s.Kick = Mathf.MoveTowards(s.Kick, 0f, dt * 4f);
                 if (s.Kind == ArmKind.Glass) PlaceStand(s);
                 LookArmShape shape = Shape(s, s.Kind);
-                shape.Pose(s.Growth, s.Pane, 1f + Charge * 9f + s.Kick * 4f, dt);
+                bool away = (s.Kind == ArmKind.StormSpear && SpearOut) || (s.Kind == ArmKind.GlassFans && FansOut);
+                shape.Pose(away ? Mathf.Min(s.Growth, 0.45f) : s.Growth, s.Pane, 1f + Charge * 9f + s.Kick * 4f, dt);
+                Extras(s);
                 if (s.Kind == ArmKind.Glass) shape.Crack(Cracks);
                 if (s.Kind == ArmKind.Storm) cannon = s;
                 Shine(s);
@@ -222,8 +288,9 @@ namespace NeonSyndicate
                 _trail.Clear();
                 _trail.sharedMaterial = LookArmFx.Streak(f);
             }
-            float reach = s.Kind == ArmKind.Ember ? LookArmRules.BladeTip * 0.72f : LookArmRules.ArmLength + 0.12f;
-            _trail.widthMultiplier = s.Kind == ArmKind.Ember ? 0.62f : 0.36f;
+            // The streak runs where the tip of the form is; a whip or a chain is not stiff, so its streak stays within reach of the arm.
+            float reach = Mathf.Max(LookArmRules.ArmLength + 0.12f, Mathf.Min(LookArmRules.Tip(s.Kind), 1.7f) * 0.72f);
+            _trail.widthMultiplier = Mathf.Lerp(0.36f, 0.62f, Mathf.InverseLerp(LookArmRules.ArmLength + 0.12f, LookArmRules.BladeTip * 0.72f, reach));
             _trail.transform.position = arm.TransformPoint((s.Left ? -0.05f : 0.05f) * _rig.Scale, -reach * _rig.Scale, 0f);
         }
 
@@ -305,6 +372,13 @@ namespace NeonSyndicate
             {
                 if (_right.Shapes[i] != null) _right.Shapes[i].Remove();
                 if (_left.Shapes[i] != null) _left.Shapes[i].Remove();
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                Side s = i == 0 ? _right : _left;
+                if (s.Whip != null) s.Whip.Remove();
+                if (s.Chain != null) s.Chain.Remove();
+                if (s.Bow != null) s.Bow.Remove();
             }
             if (_live == this) _live = null;
         }

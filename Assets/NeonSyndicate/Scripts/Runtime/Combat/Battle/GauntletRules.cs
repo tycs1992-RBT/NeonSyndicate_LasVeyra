@@ -31,13 +31,13 @@ namespace NeonSyndicate
             "Slow and heavy. Far: a lunge that throws them into walls.",
             "Turns blows aside. Far: a thrown pane that comes back.",
             "Very fast, one enemy at a time. Far: a burning pounce.",
-            "Wide reach around you. Far: a lash that pulls you in.",
-            "Great sweeps through a crowd. Far: a cut that drags them together.",
+            "Wide reach around you. Far: a long lash that drags them closer.",
+            "Great sweeps through a crowd. Far: a low crescent through all.",
             "Keeps its distance. Far: arrows of ice, held for a piercing one.",
-            "Slow, splits the ground. Far: a line of eruptions.",
-            "Long thrusts. Far: a thrown spear that calls the lightning.",
+            "Slow, splits the ground. Far: a leap that ends in a slam.",
+            "Long thrusts. Far: a thrown spear that sticks and returns.",
             "Hooks and slams. Far: a chain that pulls them, or you.",
-            "Dancing cuts that turn bolts back. Far: two fans that fly in a circle."
+            "Dancing cuts. Far: two fans that fly out in a curve and back."
         };
 
         private static readonly FormSource[] Sources =
@@ -55,6 +55,9 @@ namespace NeonSyndicate
 
         /// <summary>Where a form comes from.</summary>
         public static FormSource Source(ArmKind k) { return Sources[Mathf.Clamp((int)k, 0, Forms - 1)]; }
+
+        /// <summary>The exact place where a form is earned, one line for the page (the table is in FormEarnRules).</summary>
+        public static string Where(ArmKind k) { return FormEarnRules.Where(k); }
 
         /// <summary>Mastery level 1 to 5 for these points.</summary>
         public static int Level(int points)

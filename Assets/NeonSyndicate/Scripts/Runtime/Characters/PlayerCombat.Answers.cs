@@ -99,6 +99,20 @@ namespace NeonSyndicate
             MoveBook.Teach("answer.caught");
         }
 
+        /// <summary>
+        /// The mirror pair of the Glass fans stands (ArmWeapons.Mirrors): a bolt or beam that would be caught is turned back at
+        /// its sender without a raised guard. True when nothing of it lands.
+        /// </summary>
+        private bool MirrorTurn(DamageInfo info)
+        {
+            ArmWeapons arms = ArmWeapons.Instance;
+            if (arms == null || !arms.Mirrors || !GauntletsOn) return false;
+            CharacterBase attacker = info.Source != null ? info.Source.GetComponentInParent<CharacterBase>() : null;
+            Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
+            arms.TurnBack(P, attacker, info);
+            return true;
+        }
+
         /// <summary>The caught attack goes into the next heavy hit or power. False when there is none.</summary>
         public bool SpendCaught()
         {

@@ -36,6 +36,9 @@ namespace NeonSyndicate
         /// <summary>Fusions made and answers given so far (index: BattleAnswer), for the page and the fight tester.</summary>
         public int Fusions;
         public int[] Answers = new int[6];
+        /// <summary>The Proving Ring: the best medal of each trial (0 none, 1 bronze, 2 silver, 3 gold) and what happened there once (bit 1: the first bout was finished, bit 2: the keeper called).</summary>
+        public int[] TrialMedal = new int[12];
+        public int Ring;
 
         /// <summary>A copy with every list at its right length and every number in its range; a missing block gives a fresh one.</summary>
         public static BattleSave Fixed(BattleSave from)
@@ -60,6 +63,8 @@ namespace NeonSyndicate
                 s.TrialBest[i] = from.TrialBest[i] > 0f && from.TrialBest[i] < 100000f ? from.TrialBest[i] : 0f;
             s.Fusions = Math.Max(0, from.Fusions);
             Fill(s.Answers, from.Answers, 0, 10000000);
+            Fill(s.TrialMedal, from.TrialMedal, 0, 3);
+            s.Ring = Math.Max(0, from.Ring);
             return s;
         }
 

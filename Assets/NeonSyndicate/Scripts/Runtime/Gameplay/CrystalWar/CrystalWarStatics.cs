@@ -15,6 +15,8 @@ namespace NeonSyndicate
             HorizonLook.ResetStatics();
             KeepLook.ResetStatics();
             CrystalPage.ResetStatics();
+            GauntletsPage.ResetStatics();
+            FormRewards.ResetStatics();
         }
     }
 }

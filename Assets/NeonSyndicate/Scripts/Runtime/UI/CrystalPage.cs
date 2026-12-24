@@ -61,6 +61,7 @@ namespace NeonSyndicate
             FacetLine = delegate { return ""; };
             FacetHow = delegate { return "Use this power more often to open it."; };
             ChooseFacet = PlainFacet;
+            FacetBlock = null;
         }
 
         /// <summary>The tab for the pause menu.</summary>

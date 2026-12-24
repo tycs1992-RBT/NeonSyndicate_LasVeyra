@@ -16,6 +16,8 @@ namespace NeonSyndicate
             CrystalPage.FacetHow = (p, f) => FacetRules.HowToOpen(Gauntlets.Save, p, f);
             CrystalPage.ChooseFacet = (p, f) => { if (FacetRules.Choose(Gauntlets.Save, p, f)) PowerFacets.Chose(); };
             MarkFusionSystem.OffHand = () => Gauntlets.Two ? GauntletRules.Family(Gauntlets.Off) : (WarFamily?)null;
+            // The forms won from captains, bosses and the Forge, and the moment each one is shown.
+            if (Instance != null) FormRewards.Boot(Instance.transform.parent);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace NeonSyndicate
     /// sooner) and two ash burrowers break through the floor (announced, the rest of the budget).
     /// Its first win grants uh_vault_module (the Fracture Lattice focus module).
     /// </summary>
-    public sealed class VaultbreakerFight : UnderBossFight
+    public sealed partial class VaultbreakerFight : UnderBossFight
     {
         private MachineRig _rig;
         private Transform _hull, _head, _hatchL, _hatchR, _armL, _armR, _foreL, _foreR;

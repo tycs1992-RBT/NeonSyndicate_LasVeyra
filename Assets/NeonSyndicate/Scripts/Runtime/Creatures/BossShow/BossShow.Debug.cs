@@ -168,11 +168,11 @@ namespace NeonSyndicate
             float x = body.x, y = body.y, wide = 292f, tall = 40f;
             UIKit.Text(new Rect(x, y, body.width, 28f), Summary, 18, Color.white, TextAnchor.UpperLeft);
             y += 36f;
-            string[] names = { "Phase 2", "Phase 3", "Weaken (3 percent)", "Stop" };
+            string[] names = { "Phase 2", "Phase 3", "Weaken (3 percent)", "Stop", "Crystal attack" };
             for (int i = 0; i < names.Length; i++)
             {
-                if (!UIKit.Button(new Rect(x + i * (wide + 10f), y, wide, tall), names[i], false, 18)) continue;
-                _say = i == 0 ? DebugPhase(2) : i == 1 ? DebugPhase(3) : i == 2 ? DebugWeaken() : DebugStop();
+                if (!UIKit.Button(new Rect(x + i * (wide * 0.8f + 8f), y, wide * 0.8f, tall), names[i], false, 17)) continue;
+                _say = i == 0 ? DebugPhase(2) : i == 1 ? DebugPhase(3) : i == 2 ? DebugWeaken() : i == 3 ? DebugStop() : DebugCrystal(null);
             }
             y += tall + 14f;
             for (int i = 0; i < BossCatalog.All.Length; i++)

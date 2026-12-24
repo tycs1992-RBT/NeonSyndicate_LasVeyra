@@ -243,7 +243,7 @@ namespace NeonSyndicate
             if (State == FightState.Ended) return;
             UpdateHazards(dt, now);
             UpdateArena(dt, now);
-            try { AnimateBody(dt, now); }
+            try { PoseBody(dt, now); }
             catch (Exception e) { Log.Exception("Underheart boss animation " + Profile.Id, e); }
             UpdateLockPoint(now, false);
             if (Handle != null)
@@ -326,9 +326,12 @@ namespace NeonSyndicate
                 return;
             }
             EvaluatePhase();
+            Vector3 stood = Body.position;
+            float looked = BodyYaw;
             try { OnFightTick(dt, now); }
             catch (Exception e) { Log.Exception("Underheart boss tick " + Profile.Id, e); }
             if (State != FightState.Fighting) return;
+            StandForCrystal(stood, looked, dt);
             UpdateBeats(now);
         }
 
@@ -594,6 +597,12 @@ namespace NeonSyndicate
             {
                 if (State == FightState.Dormant && MathUtil.FlatDistance(PlayerFeet, ArenaCenter) < ArenaRadius * 1.6f) Wake();
                 return false;
+            }
+            if (_crystalHurt)
+            {
+                // A lost clash runs through the whole body, whatever part stands nearest (UnderBossFight.Crystal).
+                LastHitAt = Time.time;
+                return true;
             }
             UBossPartTag tag = PartAt(info.Point);
             // The damage number that follows this hit (UnderBossFight.Lock) is grouped per struck part.

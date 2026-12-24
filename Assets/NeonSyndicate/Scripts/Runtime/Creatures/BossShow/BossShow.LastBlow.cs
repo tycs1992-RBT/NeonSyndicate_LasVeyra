@@ -57,6 +57,7 @@ namespace NeonSyndicate
         {
             // The hit that ends the fight is reported just before the death: nothing has been given yet.
             if (_fight != null && _fight.Health != null && _fight.Health.Health <= 0f) TakeSnapshot();
+            _crystal.Struck(info);
         }
 
         // ================================================================== the last blow
@@ -73,6 +74,7 @@ namespace NeonSyndicate
             if (p == null || p.IsDead || Game.State == GameState.Title || Game.State == GameState.Loading) return;
             EndEntrance(false);
             _moves.Clear();
+            _crystal.Stop();
             _card = null;
             Blow b = new Blow
             {

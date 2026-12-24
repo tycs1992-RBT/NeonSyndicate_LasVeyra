@@ -17,7 +17,7 @@ namespace NeonSyndicate
     /// cooled plate is the only safe place, and she is exhausted afterwards. Her first win grants uh_matron_aspect
     /// (the Ember Mantle) and uh_matron_gear_choice (token + ":gear").
     /// </summary>
-    public sealed class CinderMatronFight : UnderBossFight
+    public sealed partial class CinderMatronFight : UnderBossFight
     {
         public const int LureCount = 3;
         public const int PlateCount = 3;

@@ -41,6 +41,10 @@ namespace NeonSyndicate
             public int Phase, Turn;
             public float PauseUntil, OpenUntil, NextMove, Hit, StaggeredAt = -99f;
             public bool Shield, OwnShield, Bonus, Open, Stagger, Posed;
+            // The crystal attack of the six bosses that had no new one (BossShow.Crystal.cs).
+            public BossCrystalMove Crystal;
+            public float CrystalAt, CrystalBy;
+            public bool Swing;
         }
 
         private Fight _fight;
@@ -119,7 +123,7 @@ namespace NeonSyndicate
                 Fight f = _fight;
                 if (f == null) return "No boss fight. Met " + _met.Count + " of " + BossCatalog.All.Length + ".";
                 return f.Name + ": phase " + (f.Phase + 1) + " of 3, health " + Mathf.RoundToInt(f.Health.Health) + " of " + Mathf.RoundToInt(f.Health.MaxHealth)
-                    + (f.Shield ? ", safe pause" : f.Open ? ", open" : "") + (_moves.Busy ? ", attack with " + _moves.Left + " strikes left" : "")
+                    + (f.Shield ? ", safe pause" : f.Open ? ", open" : "") + (_moves.Busy ? ", attack with " + _moves.Left + " strikes left" : "") + (_crystal.Busy ? ", " + _crystal.Move.Name : "")
                     + ", lost " + BossShowRules.Losses(_lossIds, _lossCounts, f.Entry.Id) + " times.";
             }
         }
@@ -163,6 +167,14 @@ namespace NeonSyndicate
             // The pose of a cast: written after the fights have thought and before the bodies are posed.
             Fight f = _fight;
             if (f == null || f.Person == null || f.Person.Anim == null) return;
+            if (_crystal.Busy && !f.Person.IsDead)
+            {
+                f.Posed = true;
+                f.Swing = true;
+                _crystal.Pose(f.Person.Anim);
+                return;
+            }
+            DropSwing(f);
             bool roaring = Running && _age > RoarAt && _age < RoarAt + 1.4f;
             bool cast = (_moves.Busy || f.Shield || roaring) && !f.Stagger && !f.Person.IsDead;
             if (!cast && !f.Posed) return;
@@ -236,13 +248,15 @@ namespace NeonSyndicate
                 Under = under,
                 Person = body as NpcController,
                 Beast = body as Creature,
-                Hit = e.Hit * BossShowRules.DamageFactor(GearScore.PlayerLevel, 1f)
+                Hit = e.Hit * BossShowRules.DamageFactor(GearScore.PlayerLevel, 1f),
+                Crystal = brain != null || under != null ? BossCrystalRules.Of(e.Id) : null
             };
             int key = body.GetInstanceID();
             f.Scaled = _scaled.Contains(key);
             f.Introduced = _introduced.Contains(key);
             f.Phase = PhaseNow(f);
             f.NextMove = Time.time + 4f;
+            f.CrystalAt = Time.time + BossCrystalRules.First;
             f.Health.Damaged += OnHurt;
             f.Health.Died += OnDied;
             _fight = f;
@@ -317,7 +331,9 @@ namespace NeonSyndicate
             _fight = null;
             EndEntrance(false);
             _moves.Clear();
+            _crystal.Stop();
             if (f == null) return;
+            DropSwing(f);
             if (f.Health != null)
             {
                 f.Health.Damaged -= OnHurt;

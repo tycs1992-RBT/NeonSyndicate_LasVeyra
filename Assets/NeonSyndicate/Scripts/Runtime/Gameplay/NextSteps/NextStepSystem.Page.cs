@@ -35,6 +35,8 @@ namespace NeonSyndicate
             float y = body.y, head = small ? 32f : 40f, line = small ? 21f : 27f;
             Heading(new Rect(body.x, y, body.width, head), NextAreas.Percent(f), small);
             y += head + 4f;
+            // Run 3: until the first bout at the Proving Ring is done, its line comes first.
+            y = RingNext.Top(body, y, small, _pretend != null);
             string news = _pretend != null ? "A sample of the page (\"" + _pretend + "\"). The buttons do nothing here, and nothing is saved."
                 : _note.Length > 0 ? _note
                 : f.Running.Length > 0 ? "Running now: " + f.Running + ". Finish it or leave it before you begin something new." : "";
@@ -149,6 +151,7 @@ namespace NeonSyndicate
             float head = small ? 24f : 34f, gap = 28f, wide = (r.width - gap * (Columns - 1)) / Columns;
             float step = Mathf.Clamp((r.height - head) / Rows, 24f, 52f);
             UIKit.Text(new Rect(r.x, r.y, r.width, head - 4f), "THE WHOLE GAME", small ? 16 : 20, UIKit.Cyan, TextAnchor.MiddleLeft, FontStyle.Bold);
+            RingNext.Low(new Rect(r.xMax - 250f, r.y, 250f, head - 6f), small, _pretend != null);
             for (int i = 0; i < NextAreas.Count; i++)
                 Area(new Rect(r.x + i / Rows * (wide + gap), r.y + head + i % Rows * step, wide, step - (step < 34f ? 3f : 6f)), (NextArea)i, f);
         }

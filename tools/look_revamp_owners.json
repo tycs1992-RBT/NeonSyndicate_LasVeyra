@@ -586,6 +586,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/AI/NpcController.TellsH8S.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/Damage.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, Run 3 (the crystal battle system): new forms, the GAUNTLETS page, the Proving Ring, boss crystal attacks and the fight tester",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/CinderMatronFight.cs"
+   ]
   }
  ],
  "new_in": [

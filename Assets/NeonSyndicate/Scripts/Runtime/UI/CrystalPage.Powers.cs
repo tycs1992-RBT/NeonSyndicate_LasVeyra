@@ -72,6 +72,12 @@ namespace NeonSyndicate
                 _facetNote = "<b>" + name + "</b> (closed). " + (string.IsNullOrEmpty(line) ? "" : line + " ") + FacetHow(power, facet);
                 return;
             }
+            string block = FacetBlock != null ? FacetBlock() : null;
+            if (block != null)
+            {
+                _facetNote = "<b>" + what + ": " + name + ".</b> " + line + " <color=#FFD24D>" + block + "</color>";
+                return;
+            }
             ChooseFacet(power, on ? 0 : facet);
             _facetNote = on ? "<b>" + what + "</b> is the plain power again." : "<b>" + what + ": " + name + ".</b> " + line;
         }

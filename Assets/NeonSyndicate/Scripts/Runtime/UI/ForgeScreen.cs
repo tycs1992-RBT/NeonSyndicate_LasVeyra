@@ -12,7 +12,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class ForgeScreen : MonoBehaviour
     {
-        private enum Tab { Gear, Infuse, Brews, Upgrades, Salvage, Wardens, Armory }
+        private enum Tab { Gear, Infuse, Brews, Upgrades, Salvage, Wardens, Armory, Gauntlets }
 
         private bool _open;
         private bool _closeRequested;
@@ -84,6 +84,7 @@ namespace NeonSyndicate
             if (_station == ForgeStation.Forgewright) _tabs.Add(Tab.Salvage);
             if (_station == ForgeStation.Outpost) _tabs.Add(Tab.Wardens);
             if (_station != ForgeStation.Shrine && Game.Loot != null) _tabs.Add(Tab.Armory);
+            if (_station != ForgeStation.Shrine) _tabs.Add(Tab.Gauntlets);
         }
 
         private static string TabName(Tab t)
@@ -96,6 +97,7 @@ namespace NeonSyndicate
                 case Tab.Upgrades: return "UPGRADES";
                 case Tab.Salvage: return "SALVAGE";
                 case Tab.Armory: return "ARMORY";
+                case Tab.Gauntlets: return "GAUNTLETS";
                 default: return "WARDENS";
             }
         }
@@ -201,6 +203,7 @@ namespace NeonSyndicate
                 case Tab.Salvage: DrawSalvage(left, right, c); break;
                 case Tab.Wardens: DrawWardens(left, right, c); break;
                 case Tab.Armory: DrawArmory(left, right, c); break;
+                case Tab.Gauntlets: DrawGauntlets(left, right); break;
             }
             if (Time.unscaledTime < _statusUntil && !string.IsNullOrEmpty(_status))
                 UIKit.Text(new Rect(panel.x + 30f, panel.yMax - 112f, panel.width - 300f, 50f), _status, 20, _statusGood ? ProgressionUI.Good : ProgressionUI.Bad, TextAnchor.UpperLeft, FontStyle.Bold, true, true);
