@@ -33,6 +33,7 @@ namespace NeonSyndicate
             Step("Richer Veil", () => Add<LookVeil>(systems, "Richer Veil").Init());
             Step("Home base", () => Add<HearthSystem>(systems, "Home base").Init());
             Step("Proving Ring", () => Add<RingSystem>(systems, "Proving Ring").Init());
+            Step("Hordes", () => Add<HordeSystem>(systems, "Hordes").Init());
             Step("Gun traits", () => Add<GunTraitSystem>(systems, "Gun traits").Init());
             Step("Turf", () => Add<TurfSystem>(systems, "Turf").Init());
             Step("Music on foot", () => Add<FootMusic>(systems, "Music on foot").Init());
@@ -60,6 +61,11 @@ namespace NeonSyndicate
             PowerWheel.ResetStatics();
             MarkFusionSystem.ResetStatics();
             ArmWeapons.ResetStatics();
+            WorldObjectLook.ResetStatics();
+            Reliquary.ResetStatics();
+            ArtifactLook.ResetStatics();
+            GuardianBrain.ResetStatics();
+            PlaceKiln.ResetStatics();
             StoryWalk.ResetStatics();
             PrologueDuel.ResetStatics();
             FightWalk.ResetStatics();
@@ -77,6 +83,7 @@ namespace NeonSyndicate
             HearthSystem.ResetStatics();
             RingSystem.ResetStatics();
             RingPlace.ResetStatics();
+            HordeSystem.ResetStatics();
             GunTraitSystem.ResetStatics();
             TurfSystem.ResetStatics();
             FootMusic.ResetStatics();

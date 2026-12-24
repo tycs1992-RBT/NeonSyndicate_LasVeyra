@@ -496,7 +496,7 @@ namespace NeonSyndicate
                 RaycastHit h = _hits[i];
                 if (h.collider == null) continue;
                 if (ignore != null && h.collider.attachedRigidbody == ignore.Body) continue;
-                if (h.distance <= 0f) continue;
+                if (h.distance <= 0f || RingPlace.LooksThrough(h.collider)) continue;
                 if (h.distance < best) best = h.distance;
             }
             return Mathf.Max(0.35f, best - 0.08f);

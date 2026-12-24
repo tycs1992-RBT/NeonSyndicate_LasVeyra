@@ -450,6 +450,8 @@ namespace NeonSyndicate
             CrystalFocusModels.ResetStatics();
             CrystalSounds.ResetStatics();
             LookLandmarks.ResetStatics();
+            LoadingStages.ResetStatics();
+            TitleStage.ResetStatics();
             LookConduits.ResetStatics();
             LookSkyDrift.ResetStatics();
             LookIcons.ResetStatics();

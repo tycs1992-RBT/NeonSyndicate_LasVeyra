@@ -12,7 +12,7 @@ namespace NeonSyndicate
     public sealed class RingPanel : MonoBehaviour
     {
         public enum Page { Choose, Trials, Result }
-        private enum Then { Nothing, Begin, First, Trial, Again }
+        private enum Then { Nothing, Begin, First, Trial, Again, Endless }
 
         /// <summary>The ring this screen belongs to.</summary>
         public RingSystem Ring;
@@ -75,6 +75,7 @@ namespace NeonSyndicate
             bool ok = then == Then.Begin ? Ring.BeginChosen(out why)
                 : then == Then.First ? Ring.Begin(RingMode.First, null, out why)
                 : then == Then.Again ? Ring.Again(out why)
+                : then == Then.Endless ? Ring.Begin(RingMode.Endless, null, out why)
                 : Ring.Begin(RingMode.Trial, RingTrials.Get(trial), out why);
             if (!ok && Game.Hud != null && !string.IsNullOrEmpty(why)) Game.Hud.Notify(why, 4f);
         }
@@ -173,7 +174,7 @@ namespace NeonSyndicate
             Head(p, "THE PROVING RING", RingRules.KeeperName + ": \"" + (RingSystem.FirstDone ? RingRules.KeeperAgain : "Take the first bout. It is short.") + "\"", out x, out w, out y);
 
             // The row that starts things comes first: the pad begins on BEGIN, so a bout is one press away.
-            float bw = (w - 3f * 14f) / 4f;
+            float bw = (w - 4f * 14f) / 5f;
             if (UIKit.Button(new Rect(x, y, bw, 64f), "BEGIN", false, 30)) Start(Then.Begin);
             if (UIKit.Button(new Rect(x + (bw + 14f), y, bw, 64f), RingSystem.FirstDone ? "FIRST BOUT AGAIN" : "FIRST BOUT", false, 24)) Start(Then.First);
             if (UIKit.Button(new Rect(x + 2f * (bw + 14f), y, bw, 64f), "TRIALS", false, 26))
@@ -181,9 +182,11 @@ namespace NeonSyndicate
                 _page = Page.Trials;
                 _note = "";
             }
-            if (UIKit.Button(new Rect(x + 3f * (bw + 14f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
+            if (UIKit.Button(new Rect(x + 3f * (bw + 14f), y, bw, 64f), "ENDLESS BREACH", false, 24)) Start(Then.Endless);
+            if (UIKit.Button(new Rect(x + 4f * (bw + 14f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
             y += 78f;
-            UIKit.Text(new Rect(x, y, w, 26f), "Now: " + RingRules.Describe(s) + ". " + GauntletRules.Names[s.Main] + " and " + GauntletRules.Names[s.Off] + ".", 20, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x + w * 0.66f, y, w * 0.34f, 26f), HordeSystem.EndlessBest > 0 ? "Endless breach: best wave " + HordeSystem.EndlessBest : "Endless breach: waves until it catches you", 18, UIKit.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
+            UIKit.Text(new Rect(x, y, w * 0.66f, 26f), "Now: " + RingRules.Describe(s) + ". " + GauntletRules.Names[s.Main] + " and " + GauntletRules.Names[s.Off] + ".", 20, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             y += 36f;
 
             float gap = 22f, cw = (w - 2f * gap) / 3f, top = y;
@@ -334,15 +337,24 @@ namespace NeonSyndicate
                 _page = Page.Choose;
                 return;
             }
-            bool won = r.End == RingEnd.Won;
+            bool won = r.End == RingEnd.Won, endless = r.Mode == RingMode.Endless && r.Waves > 0;
             float x = p.x + 36f, w = p.width - 72f, y = p.y + 22f;
-            Color c = won ? UIKit.Gold : new Color(1f, 0.45f, 0.45f);
-            UIKit.Text(new Rect(x, y, w, 60f), won ? "WON" : "THE RING CAUGHT YOU", 50, c, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Color c = won || endless ? UIKit.Gold : new Color(1f, 0.45f, 0.45f);
+            UIKit.Text(new Rect(x, y, w, 60f), endless ? "WAVE " + r.Waves : won ? "WON" : "THE RING CAUGHT YOU", 50, c, TextAnchor.MiddleCenter, FontStyle.Bold);
             y += 62f;
             UIKit.Text(new Rect(x, y, w, 30f), r.Title, 24, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             y += 44f;
-            Line(x, ref y, w, "Time", RingRules.Clock(r.Seconds) + (r.NewBest ? "   NEW BEST" : ""), r.NewBest ? UIKit.Gold : Color.white);
-            Line(x, ref y, w, "Best time", RingRules.Clock(r.Best), Color.white);
+            if (r.Mode == RingMode.Endless)
+            {
+                Line(x, ref y, w, "Best wave", r.BestWave + (r.NewBest ? "   NEW BEST" : ""), r.NewBest ? UIKit.Gold : Color.white);
+                Line(x, ref y, w, "Swarmers broken", r.Fallen.ToString(), Color.white);
+                Line(x, ref y, w, "Time", RingRules.Clock(r.Seconds), Color.white);
+            }
+            else
+            {
+                Line(x, ref y, w, "Time", RingRules.Clock(r.Seconds) + (r.NewBest ? "   NEW BEST" : ""), r.NewBest ? UIKit.Gold : Color.white);
+                Line(x, ref y, w, "Best time", RingRules.Clock(r.Best), Color.white);
+            }
             Line(x, ref y, w, "Answers used", r.Answers.ToString(), Color.white);
             Line(x, ref y, w, "Damage taken", Mathf.RoundToInt(r.Damage).ToString(), r.Damage < 1f && won ? UIKit.Health : Color.white);
             if (r.Mode == RingMode.Trial && won) Line(x, ref y, w, "Medal", RingTrials.MedalNames[Mathf.Clamp(r.Medal, 0, 3)], r.Medal >= 3 ? UIKit.Gold : Color.white);

@@ -13,6 +13,13 @@ namespace NeonSyndicate
         private readonly List<Renderer> _tall = new List<Renderer>();
         private readonly List<float> _shut = new List<float>();
         private bool _anyShut;
+        private Transform _posts;
+
+        /// <summary>The camera is not pushed by the posts, gates and stones of the ring: a fight at the rim keeps its distance.</summary>
+        internal static bool LooksThrough(Collider c)
+        {
+            return _instance != null && _instance._posts != null && c.transform.parent == _instance._posts;
+        }
 
         private void NoteTall(Renderer r)
         {
@@ -45,6 +52,19 @@ namespace NeonSyndicate
                 if (now >= 1f && was < 1f) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 else if (now <= 0f && was > 0f) r.shadowCastingMode = ShadowCastingMode.On;
             }
+        }
+
+        /// <summary>An echo that a blow throws towards the rim is stopped there and drawn back in, so a bout never leaves its floor.</summary>
+        internal static Vector3 Hold(Vector3 at, ref Vector3 speed, float dt)
+        {
+            if (_instance == null) return at;
+            Vector3 away = MathUtil.Flat(at - _instance.transform.position);
+            float d = away.magnitude, rim = Radius - 1f;
+            if (d <= rim || d < 0.1f) return at;
+            away /= d;
+            float outward = Vector3.Dot(speed, away);
+            if (outward > 0f) speed -= away * outward;
+            return at - away * Mathf.Min(d - rim, 5f * dt);
         }
 
         /// <summary>

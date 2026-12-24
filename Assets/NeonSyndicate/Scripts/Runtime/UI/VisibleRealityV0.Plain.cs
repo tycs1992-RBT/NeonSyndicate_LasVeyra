@@ -39,6 +39,7 @@ namespace NeonSyndicate
                 y += 52f;
             }
             if (_places.Count == 0) Line(r, ref y, "The places are still being built. Look again in a moment.", Color.white);
+            HordeSystem.ExploreRows(r, ref y);
             OutlandPage.Rows(r, ref y);
             TravelPowers t = Game.Travel;
             Line(r, ref y, VisibleRealityRulesV0.Ability(t != null && t.SurgeUnlocked, t != null && t.LeapUnlocked, t != null && t.FlightUnlocked), UIKit.Cyan);

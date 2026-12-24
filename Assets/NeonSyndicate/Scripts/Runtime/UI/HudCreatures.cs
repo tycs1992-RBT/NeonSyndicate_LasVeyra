@@ -77,6 +77,7 @@ namespace NeonSyndicate
             bool recent = Time.time - c.Health.LastDamageTime < 6f && c.Health.Health < c.Health.MaxHealth;
             if (!recent && !(c.Elite && c.IsEngaged)) return;
             if (c.IsBossLike && c.IsEngaged) return; // the boss bar shows it
+            if (HordeBoss.Instance != null && HordeBoss.Instance.Body == c) return; // and the boss of a breach too
             Vector2 g;
             if (!ToGui(cam, c.HeadPosition + Vector3.up * (0.35f + c.Size * 0.08f), W, H, out g)) return;
             float w = Mathf.Clamp(50f + c.Size * 28f, 54f, 150f);
@@ -131,6 +132,15 @@ namespace NeonSyndicate
             poise = 0f;
             label = "";
             if (p == null) return false;
+            HordeBoss horde = HordeBoss.Instance;
+            if (horde != null && !horde.Beaten && horde.Body != null && !horde.Body.IsDead)
+            {
+                boss = horde.Body;
+                Creature beast = horde.Body as Creature;
+                if (beast != null) poise = Mathf.Clamp01(beast.Poise / Mathf.Max(1f, beast.MaxPoise));
+                label = "BREACH";
+                return true;
+            }
             if (Game.Creatures != null && Game.Creatures.ActiveBoss != null)
             {
                 NpcController n = Game.Creatures.ActiveBoss as NpcController;

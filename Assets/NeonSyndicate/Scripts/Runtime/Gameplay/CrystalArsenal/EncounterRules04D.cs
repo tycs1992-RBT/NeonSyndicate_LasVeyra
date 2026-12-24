@@ -333,7 +333,7 @@ namespace NeonSyndicate
         {
             switch (r)
             {
-                case EncounterAbortReason.LeftArea: return "you left the breach";
+                case EncounterAbortReason.LeftArea: return "you left the patrol";
                 case EncounterAbortReason.PlayerDowned: return "you were downed";
                 case EncounterAbortReason.SessionReset: return "the session ended";
                 case EncounterAbortReason.VeilCrossed: return "you crossed the Veil";
@@ -341,7 +341,7 @@ namespace NeonSyndicate
                 case EncounterAbortReason.OtherCombatOwner: return "another fight took over the area";
                 case EncounterAbortReason.ActorLost: return "an opponent was lost (removed, not defeated)";
                 case EncounterAbortReason.SpawnFailed: return "the opponents could not appear";
-                case EncounterAbortReason.ApproachTimeout: return "the breach closed before you arrived";
+                case EncounterAbortReason.ApproachTimeout: return "the patrol moved on before you arrived";
                 case EncounterAbortReason.Disabled: return "the encounter system stopped";
                 case EncounterAbortReason.DebugForced: return "it was cancelled from the debug menu";
                 default: return "it ended";
@@ -373,8 +373,8 @@ namespace NeonSyndicate
         {
             if (!f.Playing || f.QaBusy) return "Only available during free play.";
             if (f.PlayerDown) return "Get back on your feet first.";
-            if (f.RunActive) return "The breach is already open.";
-            if (f.RetryWait > 0f) return "The breach is settling. Try again in " + Mathf.CeilToInt(f.RetryWait) + " s.";
+            if (f.RunActive) return "The patrol is already here.";
+            if (f.RetryWait > 0f) return "The patrol rests. Try again in " + Mathf.CeilToInt(f.RetryWait) + " s.";
             if (f.MissionActive) return "Finish or leave your current mission first.";
             if (f.WantedStars > 0) return "Lose the wardens first: a contract cannot start while they hunt you.";
             if (f.BossFight) return "A boss fight is under way.";
@@ -383,7 +383,7 @@ namespace NeonSyndicate
             if (f.DepotActive) return "The depot operation is still running.";
             if (f.EventNear) return "A world event is happening nearby. Wait for it to end.";
             if (f.InVeil) return "Step back out of the Veil first.";
-            if (!f.SiteValid) return string.IsNullOrEmpty(f.SiteReason) ? "No safe open ground for the breach right now." : f.SiteReason;
+            if (!f.SiteValid) return string.IsNullOrEmpty(f.SiteReason) ? "No safe open ground for the patrol right now." : f.SiteReason;
             return null;
         }
 

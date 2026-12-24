@@ -25,6 +25,8 @@ namespace NeonSyndicate
         public const float FoeRange = 14f;
         /// <summary>How fast it eases out (per second, about 0.7 s) and home (about 2.5 s, after the fight itself has ended).</summary>
         public const float EaseIn = 1.4f, EaseHome = 0.4f;
+        /// <summary>While a breach runs the camera stands this much farther back and sees this many degrees more; it takes 1.5 s to get there.</summary>
+        public const float BreachBack = 1.2f, BreachWide = 8f, BreachEase = 0.65f;
         /// <summary>Share of the half picture a locked target may use, sideways and up or down.</summary>
         public const float KeepSide = 0.7f, KeepTall = 0.8f;
         /// <summary>A near target stands at least this many degrees beside Malik on the screen, so his back never hides it.</summary>

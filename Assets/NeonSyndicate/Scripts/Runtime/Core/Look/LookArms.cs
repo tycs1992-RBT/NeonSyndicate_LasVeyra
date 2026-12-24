@@ -147,6 +147,17 @@ namespace NeonSyndicate
             return hand != null ? hand.position : transform.position;
         }
 
+        /// <summary>The body these arms sit on (for looks that hang more on its bones).</summary>
+        public HumanoidRig Rig { get { return _rig; } }
+
+        /// <summary>What an arm wears now and how far it is out, for looks that grow over a form. False for a bare arm.</summary>
+        public bool Worn(bool left, out ArmKind kind, out float growth, out float pane)
+        {
+            Side s = left ? _left : _right;
+            kind = s.Kind; growth = s.Growth; pane = s.Pane;
+            return s.Worn;
+        }
+
         private LookArmShape Shape(Side s, ArmKind kind)
         {
             int i = (int)kind, level = Gauntlets.Level(kind), key = level * 100 + _core;

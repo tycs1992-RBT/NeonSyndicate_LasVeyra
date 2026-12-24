@@ -9,6 +9,13 @@ namespace NeonSyndicate
         private void DrawHud(float W, float H)
         {
             if (!_fighting || (_panel != null && _panel.IsOpen)) return;
+            if (_mode == RingMode.Endless)
+            {
+                // The breach draws its own counter at the top (HordeSystem.Hud); here only the way out is said.
+                UIKit.Text(new Rect((W - 500f) * 0.5f, 98f, 500f, 22f), (PadInUse ? "Hold View" : "Backspace") + ": end the bout", 15, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+                OffFloor(W, H);
+                return;
+            }
             Color tint = CrystalUi.Family(_family);
             string line;
             if (_mode == RingMode.Trial)
@@ -28,13 +35,17 @@ namespace NeonSyndicate
             if (_mode == RingMode.First && _lesson != null) Lesson(W, top.yMax + 30f, _lesson.Title, _lesson.Hint, PadInUse ? _lesson.Pad : _lesson.Keys, _lessonMet, tint);
             else if (_mode == RingMode.Trial && (_clock < 14f || RingTrials.Endless(_trial))) Lesson(W, top.yMax + 30f, null, _trial.Task, PadInUse ? _trial.Pad : _trial.Keys, false, tint);
 
-            if (_off > 0.15f)
-            {
-                int left = Mathf.Max(1, Mathf.CeilToInt(RingRules.AwaySeconds - _off));
-                Rect warn = new Rect((W - 560f) * 0.5f, H * 0.36f, 560f, 56f);
-                CrystalUi.Panel(warn, new Color(1f, 0.35f, 0.35f), 0.9f);
-                UIKit.Text(warn, "Back to the floor, or the bout ends: " + left, 26, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            }
+            OffFloor(W, H);
+        }
+
+        /// <summary>The warning while he stands outside the floor.</summary>
+        private void OffFloor(float W, float H)
+        {
+            if (_off <= 0.15f) return;
+            int left = Mathf.Max(1, Mathf.CeilToInt(RingRules.AwaySeconds - _off));
+            Rect warn = new Rect((W - 560f) * 0.5f, H * 0.36f, 560f, 56f);
+            CrystalUi.Panel(warn, new Color(1f, 0.35f, 0.35f), 0.9f);
+            UIKit.Text(warn, "Back to the floor, or the bout ends: " + left, 26, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         /// <summary>The big hint: one word, one plain sentence, the buttons.</summary>

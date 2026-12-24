@@ -106,7 +106,7 @@ namespace NeonSyndicate
                 Log.Exception("Contract start", e);
                 why = "The contract could not start.";
             }
-            if (Game.Hud != null) Game.Hud.Notify(ok ? "Resonance Breach started. Follow the marker." : (string.IsNullOrEmpty(why) ? "The contract could not start." : why), 4f);
+            if (Game.Hud != null) Game.Hud.Notify(ok ? "The Resonance Patrol is on its way. Follow the marker." : (string.IsNullOrEmpty(why) ? "The contract could not start." : why), 4f);
         }
 
         private void Status(string s, bool good)
@@ -250,7 +250,7 @@ namespace NeonSyndicate
             if (token == BoardKey)
             {
                 title = "Contract board";
-                sub = "Resonance Breach and the Foreman's trail";
+                sub = "Resonance Patrol and the Foreman's trail";
                 c = new Color(1f, 0.6f, 0.2f);
                 return;
             }

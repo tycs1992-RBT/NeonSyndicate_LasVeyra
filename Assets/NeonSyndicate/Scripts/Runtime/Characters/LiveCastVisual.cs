@@ -335,7 +335,10 @@ namespace NeonSyndicate
                         _block.SetColor(_colorId, _tints[start + m]);
                         _block.SetColor(_baseColorId, _tints[start + m]);
                     }
-                    _block.SetColor(_emissionId, MalikReviewH6.SurfaceEmission(_emission[start + m], glow, flash * HitGlow));
+                    int crystal = HitTint.Crystal(flash);
+                    Color light = MalikReviewH6.SurfaceEmission(_emission[start + m], glow, crystal == 0 ? flash * HitGlow : 0f);
+                    if (crystal != 0) light += HitTint.Light(crystal) * (HitTint.Strength(flash) * HitGlow);
+                    _block.SetColor(_emissionId, light);
                     renderer.SetPropertyBlock(_block, m);
                 }
             }

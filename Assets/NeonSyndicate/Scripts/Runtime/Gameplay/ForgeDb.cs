@@ -354,7 +354,7 @@ namespace NeonSyndicate
         /// <summary>Why a gear order cannot be forged as asked (null when it can). Uses the gear rules in GearSystem.</summary>
         public static string GearOrderProblem(GearOrder o)
         {
-            if (o.Set >= 0 && !GearSystem.SetAllowed(o.Slot, o.Rarity)) return "Sets come on Rare or better Visors, Shells, Gauntlets and Striders.";
+            if (o.Set >= 0 && !GearSystem.SetAllowed(o.Slot, o.Rarity)) return "Sets come on Rare or better Visors, Shells, Bracers and Striders.";
             if (o.Set >= GearSystem.SetNames.Length) return "Unknown set.";
             if (o.Element != Element.None && !GearSystem.ElementAllowed(o.Slot, o.Rarity)) return "Only Weapon Cores and Epic or better pieces carry an element.";
             if (o.Element == Element.None && GearSystem.ElementRequired(o.Slot)) return "A Weapon Core needs an element.";

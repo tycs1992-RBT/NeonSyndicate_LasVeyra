@@ -112,7 +112,7 @@ namespace NeonSyndicate
             }
             _rig.Body.GetPropertyBlock(_read);
             bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
-            float pulse = Show >= 0f ? Show : _read.HasFloat(Pulse) ? _read.GetFloat(Pulse) : 1f, flash = _read.HasFloat(Flash) ? Mathf.Clamp01(_read.GetFloat(Flash)) : 0f;
+            float pulse = Show >= 0f ? Show : _read.HasFloat(Pulse) ? _read.GetFloat(Pulse) : 1f, flash = _read.HasFloat(Flash) ? HitTint.Strength(_read.GetFloat(Flash)) : 0f;
             if (_owner != null && _owner.IsDead) _gone = Mathf.MoveTowards(_gone, 1f, Time.deltaTime / 1.6f);
             float light = LookBossBodyRules.Shine(pulse, _gone, calm);
             if (Mathf.Abs(light - _sentLight) > 0.02f)

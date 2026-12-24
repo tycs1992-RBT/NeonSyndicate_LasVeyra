@@ -246,6 +246,16 @@ it. The first gunfight comes after it. Code: `Gameplay/PrologueDuel` and the pur
   family; his crystals fly into Malik's hand (`BattleFx.Shatter`, `ShatterQuick`, `Stump`, pure `ShatterRules`: the whole show
   for elites, captains and the last one, a quick one in a crowd, a pop far away).
 
+## 13. Breaches: many against one
+Tears open across the map and pour out waves of small swarmers, 40 to 60 at once, with up to four full crystal fighters among them, a
+horde boss and a chest at the end. The whole page is `Docs/HORDES.md`. What it changes in a fight:
+- **Swarmers** fall to one or two light hits and never wait for their turn like a fighter does. Wide hits, thrown bodies and powers
+  break many at once. The wheel of four holds for them too.
+- **Marks:** every third one that the main hand breaks marks the five nearest. Setting one off runs a chain from body to body.
+- **Pressure:** all four full enemies of a breach may press him at once (two on Story). Everywhere else it stays at two and one.
+- **Camera:** 1.2 m farther back and 8 degrees wider for the whole breach.
+- **The endless breach** is a button at the Proving Ring: waves until the ring catches him.
+
 ## Where the code is
 
 | What | Files |
@@ -261,7 +271,8 @@ it. The first gunfight comes after it. Code: `Gameplay/PrologueDuel` and the pur
 | Family crystals: names, drops, what keeps pay, which creature leaves which | `Gameplay/CrystalWar/FamilyCrystals`, `CreatureCrystals`, given in `CreatureDirector.ReportDeath`, `UnderBossFight.CompleteVictory`, `HearthSystem.EndNight`, `CrystalWarSystem.SiphonFilled` |
 | Where forms are earned, the GAUNTLETS page | `Combat/Battle/FormEarnRules`, `Gameplay/Arms/FormRewards`, `UI/GauntletsPage.*`, `UI/GauntletsPageLayout`, `UI/ForgeScreen.Gauntlets` |
 | The Proving Ring | `Gameplay/Ring/RingSystem.*` (bout, first bout, loan, HUD, debug), `RingPanel`, `RingRules`, `RingTrials`, `RingNext`, `RingPlace`, `RingLayout`, `AI/NpcController.Ring`, `Gameplay/Abilities.Loan` |
+| Breaches: marks, waves, boss, chest, streak, endless | `Gameplay/Horde/HordeSystem.*`, `HordeRules`, `HordeSites`, `HordeSwarm.*`, `Creatures/Horde/*`, `Core/Look/BreachLook.*` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
 | Fight camera, feel rules | `Characters/PlayerCamera.Fight`, `FightCamRules`, `CameraScenery`, `Combat/Battle/FightFeelRules` |
-| Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests` |
+| Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests`, `HordeRulesTests`, `SwarmRulesTests` |

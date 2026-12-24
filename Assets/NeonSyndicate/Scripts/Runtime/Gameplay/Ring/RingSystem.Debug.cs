@@ -10,13 +10,14 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Begins a bout now. "" is the bout the panel shows; words choose it ("5 ember striker elite slow", "3 mixed",
-        /// "1 void captain"); "trial:claws" or "trial:9" begins a trial.
+        /// "1 void captain"); "trial:claws" or "trial:9" begins a trial; "endless" the breach without an end.
         /// </summary>
         public static bool DebugBout(string what)
         {
             RingSystem r = Instance;
             if (r == null) return false;
             what = (what ?? "").Trim().ToLowerInvariant();
+            if (what == "endless") return r.DebugBegin(RingMode.Endless, null);
             if (what.StartsWith("trial:"))
             {
                 TrialDef d = RingTrials.Find(what.Substring(6).Trim());

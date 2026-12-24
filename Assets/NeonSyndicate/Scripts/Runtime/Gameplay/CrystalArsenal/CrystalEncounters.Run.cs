@@ -100,7 +100,7 @@ namespace NeonSyndicate
                 r.WaypointSet = true;
             }
             if (Game.Hud != null)
-                Game.Hud.Banner("RESONANCE BREACH", "A crystal breach opened " + DistanceLine(r.Origin) + ". Four opponents, one reinforcement. Leave the area and it closes.", BreachColor, 5f);
+                Game.Hud.Banner("RESONANCE PATROL", "Crystal fighters gather " + DistanceLine(r.Origin) + ". Four opponents, one reinforcement. Leave the area and they go.", BreachColor, 5f);
             return true;
         }
 
@@ -184,7 +184,7 @@ namespace NeonSyndicate
                 {
                     r.Engaged = true;
                     Note("the player arrived (" + f.PlayerDistanceFromOrigin.ToString("0") + " m from the origin)");
-                    if (Game.Hud != null) Game.Hud.Notify("Resonance Breach: break the warden's guard after its slam, keep the refractor moving, and watch for the reinforcement.", 5f);
+                    if (Game.Hud != null) Game.Hud.Notify("Resonance Patrol: break the warden's guard after its slam, keep the refractor moving, and watch for the reinforcement.", 5f);
                 }
             }
             if (r.Engaged) TickReinforcement(r, dt, active);
@@ -447,7 +447,7 @@ namespace NeonSyndicate
             ClearMarkers(r);
             for (int i = 0; i < r.Actors.Count; i++) Detach(r.Actors[i]);
             _lastResult = reward;
-            if (Game.Hud != null) Game.Hud.Banner("BREACH SEALED", reward + ". The area stays quiet for a while.", BreachColor, 5f);
+            if (Game.Hud != null) Game.Hud.Banner("PATROL BROKEN", reward + ". The area stays quiet for a while.", BreachColor, 5f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.MissionPassed, 0.5f, 1.15f);
             _run = null;
             SetState(EncounterState.Cleared, "reward handled and the quiet aftermath set");
@@ -521,7 +521,7 @@ namespace NeonSyndicate
             }
             Note("aborted: " + EncounterRules04D.AbortLine(reason) + "; " + cancelled + " reservation(s) released, no reward");
             if (notify && Game.Hud != null && reason != EncounterAbortReason.SessionReset)
-                Game.Hud.Notify("Resonance Breach failed: " + EncounterRules04D.AbortLine(reason) + ". No reward. You can try again in " + EncounterRules04D.RetrySeconds.ToString("0") + " s.", 5f);
+                Game.Hud.Notify("Resonance Patrol failed: " + EncounterRules04D.AbortLine(reason) + ". No reward. You can try again in " + EncounterRules04D.RetrySeconds.ToString("0") + " s.", 5f);
         }
 
         /// <summary>Aborts and removes every owned body at once (a failed opening, a reset, a shutdown).</summary>

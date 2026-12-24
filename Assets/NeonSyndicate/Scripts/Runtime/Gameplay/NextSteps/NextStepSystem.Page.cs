@@ -37,6 +37,8 @@ namespace NeonSyndicate
             y += head + 4f;
             // Run 3: until the first bout at the Proving Ring is done, its line comes first.
             y = RingNext.Top(body, y, small, _pretend != null);
+            // Run 3, F2: a breach that stands on the map.
+            y = HordeSystem.NextLine(body, y, small, _pretend != null);
             string news = _pretend != null ? "A sample of the page (\"" + _pretend + "\"). The buttons do nothing here, and nothing is saved."
                 : _note.Length > 0 ? _note
                 : f.Running.Length > 0 ? "Running now: " + f.Running + ". Finish it or leave it before you begin something new." : "";

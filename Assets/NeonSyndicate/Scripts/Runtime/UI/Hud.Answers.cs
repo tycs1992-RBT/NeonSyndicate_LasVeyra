@@ -41,6 +41,7 @@ namespace NeonSyndicate
             }
             DrawSignOf(BossShow.Sign, cam, here, w, h);
             DrawSignOf(HordeBoss.Sign, cam, here, w, h);
+            DrawSignOf(GuardianBrain.Sign, cam, here, w, h);
             if (p.Combat.HasCaught) DrawCaught(w, h, p.Combat);
         }
 

@@ -7,7 +7,8 @@ using UnityEngine.Rendering;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The picture a player sees while Las Veyra is being built: a gothic hall with a great crystal, made once from the
+    /// The picture a player sees while Las Veyra is being built: one of the five stages of LoadingStages (by the day), or,
+    /// when a part of it is missing, a gothic hall with a great crystal, made once from the
     /// game's own building parts in the first moment of the start, then drawn as a still with breathing light, drifting
     /// motes, a gold bar and one useful hint at a time. When something goes wrong the plain page of GameRoot shows instead.
     /// It also measures how long each part of the start takes (one line in the log).
@@ -18,6 +19,8 @@ namespace NeonSyndicate
 
         private RenderTexture _calm, _bright;
         private bool _tried, _done;
+        /// <summary>Which of the five stages was painted; -1 while the plain hall (or nothing) shows.</summary>
+        private int _stage = -1;
         private float _clock, _endAt = -1f;
         private string _status = "";
         private float _statusAt;
@@ -41,8 +44,13 @@ namespace NeonSyndicate
             if (!_tried)
             {
                 _tried = true;
-                try { Paint(); }
-                catch (Exception e) { Log.Warn("Loading picture: " + e.Message); Drop(); }
+                try
+                {
+                    // Today's stage; when a part of it is missing, the plain hall as before.
+                    _stage = LoadingStages.Today();
+                    if (!LoadingStages.Paint(_stage, out _calm, out _bright)) { _stage = -1; Paint(); }
+                }
+                catch (Exception e) { Log.Warn("Loading picture: " + e.Message); _stage = -1; Drop(); }
             }
             Measure(root);
             if (!root.Booting && _endAt < 0f)
@@ -62,6 +70,7 @@ namespace NeonSyndicate
             Drop();
             if (_shade != null) Destroy(_shade);
             if (_dot != null) Destroy(_dot);
+            LoadingStages.Release();
         }
 
         private void Drop()
@@ -230,7 +239,12 @@ namespace NeonSyndicate
             UIKit.BeginScaled();
             float w = UIKit.Width, h = UIKit.Height;
             UIKit.Rect(new Rect(0f, 0f, w, h), new Color(0.020f, 0.015f, 0.035f, alpha));
-            if (_calm != null)
+            if (_calm != null && _stage >= 0)
+            {
+                // One of the five stages: its own drift, breath and motes.
+                LoadingStages.Draw(_stage, _calm, _bright, _clock, w, h, alpha);
+            }
+            else if (_calm != null)
             {
                 // A very slow walk toward the crystal, and light that breathes.
                 float near = 1.02f + 0.0011f * Mathf.Min(_clock, 90f), pw = Mathf.Max(w, h * 16f / 9f) * near, ph = pw * 9f / 16f;
@@ -241,11 +255,14 @@ namespace NeonSyndicate
             // Dark edges above and below keep the words readable.
             if (_shade == null) _shade = Shade();
             if (_dot == null) _dot = Dot();
-            GUI.color = new Color(0f, 0f, 0f, 0.80f * alpha);
+            // A stage keeps its sky: the upper edge is lighter and shorter there, the foot a little darker for the hint.
+            bool staged = _stage >= 0;
+            GUI.color = new Color(0f, 0f, 0f, (staged ? 0.82f : 0.80f) * alpha);
             GUI.DrawTexture(new Rect(0f, h * 0.56f, w, h * 0.44f), _shade);
-            GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, w, h * 0.40f), _shade, new Rect(0f, 1f, 1f, -1f));
+            GUI.color = new Color(0f, 0f, 0f, (staged ? 0.62f : 0.80f) * alpha);
+            GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, w, h * (staged ? 0.34f : 0.40f)), _shade, new Rect(0f, 1f, 1f, -1f));
             GUI.color = Color.white;
-            Motes(w, h, alpha);
+            if (!staged) Motes(w, h, alpha);
             UIHead.GameTitle(w, h * 0.085f, alpha);
             Bar(root, _dot, w, h, alpha);
             Tip(w, h, alpha);

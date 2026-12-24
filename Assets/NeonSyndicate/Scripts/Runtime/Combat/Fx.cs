@@ -40,6 +40,7 @@ namespace NeonSyndicate
         private int _muzzleNext;
         private readonly List<GameObject> _decals = new List<GameObject>();
         private int _decalNext;
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
         private readonly List<Light> _flashes = new List<Light>();
         private readonly List<float> _flashLife = new List<float>();
         private readonly List<float> _flashMax = new List<float>();
@@ -298,6 +299,8 @@ namespace NeonSyndicate
             if(Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects)
             { intensity*=.25f;range*=.7f;duration=Mathf.Min(duration,.12f); }
             if (LookMats.On) intensity = SoftFlash(intensity);
+            // The eye opens at night: a flash of the same strength would bleach the ground and everybody on it.
+            if (LookMats.On) intensity *= Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.75f);
             int best = 0;
             for (int i = 0; i < _flashes.Count; i++)
             {

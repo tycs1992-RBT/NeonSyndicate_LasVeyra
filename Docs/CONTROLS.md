@@ -217,6 +217,7 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Proving Ring panel: choose and press; the first button begins the bout | Mouse, or arrows and Enter | D-pad or left stick, A (Cross) |
 | Proving Ring panel: back or leave | Esc or Backspace | B (Circle) |
 | Proving Ring, during a bout: end it (in the first bout: skip it) | Backspace, or leave the floor for 3 seconds | Hold View (Share), or leave the floor for 3 seconds |
+| A breach (the pillar of light, a torn diamond on the map): open it under the tear, and open its chest afterwards | E | Y (Triangle) |
 | Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
 | Open the night's chest in the yard | E | Y (Triangle) |
 | Collect the vey of your streets: speaking slate, Voices, The Collector | P | Hold View / Back |

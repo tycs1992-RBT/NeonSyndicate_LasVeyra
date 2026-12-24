@@ -134,6 +134,9 @@ namespace NeonSyndicate
                 case AffixType.LumenFind: return 0.38f;
                 case AffixType.ElementPower: return 0.26f;
                 case AffixType.MoveSpeed: return 0.08f;
+                case AffixType.SwarmDamage:
+                case AffixType.CrystalFind: return 0.3f;
+                case AffixType.ChainReach: return 0.32f;
                 default: return 1f;
             }
         }
@@ -157,7 +160,7 @@ namespace NeonSyndicate
                 new PresetDef04E
                 {
                     Id = BuildSystem.Wardkeeper, Title = "Wardkeeper", Color = new Color(0.45f, 0.75f, 1f),
-                    Tools = "Shardwake, the directional ward, a defensive Shell and guard-friendly Gauntlets.",
+                    Tools = "Shardwake, the directional ward, a defensive Shell and guard-friendly Bracers.",
                     Tradeoff = "Forgiving counters and protection. Not the highest sustained damage, and the ward is never free invulnerability: it breaks and must recover.",
                     KeySlots = new[] { GearSlot.Shell, GearSlot.Gauntlets, GearSlot.Visor },
                     Weights = W(AffixType.MaxHealth, 1f, AffixType.Armor, 1.2f, AffixType.BulletResist, 1f, AffixType.MeleeResist, 0.9f, AffixType.BlastResist, 0.9f,

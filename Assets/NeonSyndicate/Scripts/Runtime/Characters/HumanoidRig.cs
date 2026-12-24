@@ -25,6 +25,7 @@ namespace NeonSyndicate
         public int Detail = 1;
         private MaterialPropertyBlock _mpb;
         private float _hitFlash;
+        private int _hitCrystal;
         private float _glowPulse = 1f;
 
         public static HumanoidRig Build(GameObject root, Appearance look)
@@ -207,6 +208,12 @@ namespace NeonSyndicate
             _hitFlash = Mathf.Max(_hitFlash, amount);
         }
 
+        /// <summary>The crystal that struck colours the flash of this blow (1 Ember to 4 Glass).</summary>
+        internal void HitCrystal(int crystal)
+        {
+            _hitCrystal = crystal;
+        }
+
         /// <summary>Implant and seam glow intensity (pulses for enemy wind-ups and elites).</summary>
         public void SetGlow(float k)
         {
@@ -219,12 +226,13 @@ namespace NeonSyndicate
         {
             if (Body == null) return;
             _hitFlash = Mathf.MoveTowards(_hitFlash, 0f, Time.deltaTime * 6f);
+            if (_hitFlash <= 0f) _hitCrystal = 0;
             if (Mathf.Abs(_hitFlash - _sentFlash) < 0.01f && Mathf.Abs(_glowPulse - _sentGlow) < 0.01f) return;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             _sentFlash = _hitFlash;
             _sentGlow = _glowPulse;
             Body.GetPropertyBlock(_mpb);
-            _mpb.SetFloat("_HitFlash", _hitFlash);
+            _mpb.SetFloat("_HitFlash", HitTint.Pack(_hitFlash, _hitCrystal));
             _mpb.SetFloat("_Glow", _glowPulse);
             Body.SetPropertyBlock(_mpb);
         }

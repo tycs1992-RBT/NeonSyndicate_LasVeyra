@@ -298,7 +298,7 @@ namespace NeonSyndicate
                 if (ProgressionUI.Button(br, i < 0 ? "None" : SetShort[i], _order.Set == i, 16, enabled))
                 {
                     if (enabled) _order.Set = i;
-                    else Status("Sets come on Rare or better Visors, Shells, Gauntlets and Striders.", false);
+                    else Status("Sets come on Rare or better Visors, Shells, Bracers and Striders.", false);
                 }
             }
             y += 58f;

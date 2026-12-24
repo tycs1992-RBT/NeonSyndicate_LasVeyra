@@ -17,7 +17,7 @@ namespace NeonSyndicate
         public const string LogPrefix = "[HOME] ";
         private const string HudKey = "hearthspire home", LeadKey = "home.night", QuietKey = "hearth night";
         private const int DebugOrder = 61;
-        private const float PollEvery = 0.5f, ShowRange = 130f;
+        private const float PollEvery = 0.5f, ShowRange = 130f, HallRange = 190f;
 
         /// <summary>The live home base, or null before the boot step.</summary>
         public static HearthSystem Instance { get; private set; }
@@ -147,7 +147,9 @@ namespace NeonSyndicate
             HearthSounds.Init(transform);
             HearthSounds.Warm();
             Vector3 core = Vector3.zero;
-            _mine = Game.Strongholds != null && Game.Strongholds.CrystalWarHomeCore(out core) && Game.Strongholds.Book != null && Game.Strongholds.Book.Tier > 0;
+            bool known = Game.Strongholds != null && Game.Strongholds.CrystalWarHomeCore(out core);
+            _mine = known && Game.Strongholds.Book != null && Game.Strongholds.Book.Tier > 0;
+            if (known) FitHall(core - new Vector3(0f, 0.07f, 2.65f));
             if (_mine)
             {
                 _ground = core - new Vector3(0f, 0.07f, 2.65f);
@@ -161,6 +163,14 @@ namespace NeonSyndicate
                 ClearYard();
             }
             PollWorld();
+        }
+
+        /// <summary>The hall of Artifacts beside the home stands for everybody, claimed or not, while he is near enough to see it.</summary>
+        private void FitHall(Vector3 ground)
+        {
+            bool near = MathUtil.FlatDistance(Game.PlayerPosition, ground) < HallRange;
+            if (near && !Reliquary.Built) Reliquary.Build(transform, ground);
+            Reliquary.Stand(near);
         }
 
         private void Answer(NightCue cue)

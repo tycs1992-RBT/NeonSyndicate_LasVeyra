@@ -13,8 +13,9 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class PlayerCamera
     {
-        private float _fight, _fightFoes = 1f, _fightScanAt = -9f, _fightExtra, _sceneLift, _sceneScanAt = -9f;
+        private float _fight, _fightFoes = 1f, _fightScanAt = -9f, _fightExtra, _sceneLift, _sceneScanAt = -9f, _breach;
         private int _foesNear = 1;
+        private float _ownPitch, _ownLast, _ownAt = -9f;
         private readonly List<Vector3> _sceneMin = new List<Vector3>(), _sceneMax = new List<Vector3>();
 
         /// <summary>0 to 1: how far the fight camera is out (for the debug read out and tests in the running game).</summary>
@@ -35,8 +36,10 @@ namespace NeonSyndicate
         private void FightTick(PlayerController p, bool aim, CharacterBase locked, float dt)
         {
             bool free = FightCamFree(p, aim);
-            bool on = free && (CombatDirector.InCombat || locked != null);
+            // A breach holds it for its whole run: in the breath between two waves the camera would else creep in and out.
+            bool on = free && (CombatDirector.InCombat || locked != null || HordeSystem.InBreach);
             _fight = Mathf.MoveTowards(_fight, on ? 1f : 0f, dt * (on ? FightCamRules.EaseIn : free ? FightCamRules.EaseHome : 3f));
+            _breach = Mathf.MoveTowards(_breach, HordeSystem.InBreach ? 1f : 0f, dt * FightCamRules.BreachEase);
             if (_fight <= 0f)
             {
                 _fightFoes = 1f;
@@ -78,6 +81,11 @@ namespace NeonSyndicate
             bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             dist += (FightCamRules.Pull(_fightFoes) + _fightExtra) * k;
             fov += FightCamRules.Fov(_fightFoes, reduced) * k;
+            // A swarm is more than the count of foes can say: one more step back and a wider view while a breach runs.
+            if (_breach <= 0f) return;
+            float b = Smooth(_breach) * k;
+            dist += FightCamRules.BreachBack * b;
+            if (!reduced) fov += FightCamRules.BreachWide * b;
         }
 
         private static float Smooth(float k) { return k * k * (3f - 2f * k); }
@@ -109,11 +117,19 @@ namespace NeonSyndicate
             // Up and down: Malik from feet to head and the target from feet to head, also when it flies.
             float feet = p.transform.position.y - _pivot.y, low = t.transform.position.y - _pivot.y, high = low + Mathf.Max(1f, t.BodyHeight);
             float rest = FightCamRules.Rest(low, high, feet, 0.3f, away, _fightFoes);
-            float wish = _noLookTime > 1.5f ? rest : Pitch;
+            // The tilt he asked for himself: his own look moves it, left alone it goes home. What the camera had to add to keep both
+            // in the picture is never taken for his wish, or one squeeze against a wall would leave the view tipped for good.
+            if (Time.unscaledTime - _ownAt > 0.5f) _ownPitch = Mathf.Clamp(Pitch, -20f, 24f);
+            else _ownPitch = Mathf.Clamp(_ownPitch + (Pitch - _ownLast), -25f, 45f);
+            _ownAt = Time.unscaledTime;
+            _ownPitch = Mathf.Lerp(_ownPitch, rest, MathUtil.Damp(_noLookTime > 1.5f ? 3f : 0.3f, dt));
+            // A wall at his back takes the distance, not the angle.
+            float open = Mathf.Max(dist, _dist * 0.85f);
             float extra;
-            float fit = FightCamRules.FitPitch(away, want, low, high, feet, 0.3f, dist - _fightExtra * Smooth(_fight), wish, _fov * 0.5f * FightCamRules.KeepTall, out extra);
+            float fit = FightCamRules.FitPitch(away, want, low, high, feet, 0.3f, open - _fightExtra * Smooth(_fight), _ownPitch, _fov * 0.5f * FightCamRules.KeepTall, out extra);
             Pitch = Mathf.Lerp(Pitch, fit, MathUtil.Damp(Mathf.Abs(fit - Pitch) > 10f ? 8f : 4f, dt));
             _fightExtra = Mathf.Lerp(_fightExtra, extra, MathUtil.Damp(extra > _fightExtra ? 6f : 2f, dt));
+            _ownLast = Pitch;
             return true;
         }
 

@@ -43,6 +43,14 @@ Shader "NeonSyndicate/Crystal Drake"
             float3 viewDir;
         };
 
+        // The light of a blow: which crystal struck rides in the whole part of the number (Core/Look/HitTint.cs).
+        half3 HitLight(float packed)
+        {
+            float k = floor(packed * 0.5 + 0.0005), s = saturate(packed - 2.0 * k);
+            half3 c = k < 0.5 ? half3(1.0, 0.72, 0.48) : k < 1.5 ? half3(1.35, 0.42, 0.06) : k < 2.5 ? half3(0.06, 1.15, 0.95) : k < 3.5 ? half3(0.80, 0.20, 1.45) : half3(0.62, 1.05, 1.35);
+            return c * s;
+        }
+
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             fixed4 c = tex2D(_MainTex, IN.uv_MainTex);
@@ -63,7 +71,7 @@ Shader "NeonSyndicate/Crystal Drake"
             o.Smoothness = saturate(mg.a + (scale.g - 0.5) * mask * 0.28 + _Wet * 0.35);
             o.Occlusion = lerp(1.0, scale.r, mask * 0.6);
             half rim = pow(1.0 - saturate(dot(normalize(IN.viewDir), o.Normal)), 3.0);
-            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + _HitFlash * half3(1.0, 0.72, 0.48) * (0.05 + 0.75 * rim);
+            o.Emission = em * _EmissionBoost * _Glow + _RimColor.rgb * (rim * _RimColor.a) + HitLight(_HitFlash) * (0.05 + 0.75 * rim);
         }
         ENDCG
     }

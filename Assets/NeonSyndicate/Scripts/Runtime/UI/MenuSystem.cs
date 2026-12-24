@@ -171,6 +171,7 @@ namespace NeonSyndicate
                 return;
             }
             Open(MenuScreen.Shop, true);
+            HordeSystem.WentShopping();
         }
 
         public void OpenSafehouse(string name)
@@ -331,13 +332,16 @@ namespace NeonSyndicate
                 if (afterPrologue) Game.Missions.RequestPrologueSkip();
                 else Game.Missions.CancelPrologueSkip();
             }
+            TitleStage.Hold(false);
             Game.Root.NewGame();
         }
 
         private void DrawTitle(float W, float H)
         {
-            UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0f, 0f, 0f, 0.85f));
-            UIHead.GameTitle(W, H * 0.085f, 1f);
+            TitleStage.Hold(true);
+            UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0f, 0f, 0f, TitleStage.Active ? 0.45f : 0.85f));
+            if (TitleStage.Active) TitleStage.DrawName(W, H * 0.085f, 1f);
+            else UIHead.GameTitle(W, H * 0.085f, 1f);
             UIKit.Text(new Rect(0f, H * 0.085f + 184f, W, 40f), "Malik Veyr wakes in the ruins of Crystal Manor. His daughter hears another world calling her name.", 22, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
             if (_titleSettings)
             {
@@ -424,6 +428,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(bx, by, 360f, 58f), "Free Roam", false, 24))
             {
                 if (Game.Missions != null) Game.Missions.CancelPrologueSkip();
+                TitleStage.Hold(false);
                 Game.Root.NewGame(true);
                 return;
             }
@@ -740,6 +745,7 @@ namespace NeonSyndicate
             if (s == null) return;
             PagePanel.Title(new Rect(r.x + 30f, r.y + 20f, 600f, 40f), "COMPLETION " + s.CompletionPercent.ToString("0.0") + "%");
             float colW = (r.width - 90f) / 3f;
+            HordeSystem.StatsLine(new Rect(r.x + 400f, r.y + 24f, colW * 2f - 370f, 32f));
             float y0 = r.y + 80f;
             int idx = 0;
             for (int i = 0; i < (int)StatId.Count; i++)
@@ -996,6 +1002,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(r.x + 210f, y + 10f, r.width - 640f, 50f), info ?? "Empty", 20, info != null ? new Color(0.85f, 0.85f, 0.85f) : new Color(0.5f, 0.5f, 0.5f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
                 if (info != null && UIKit.Button(new Rect(r.xMax - 410f, y + 10f, 180f, 44f), "Load", false, 20))
                 {
+                    TitleStage.Hold(false);
                     if (Game.Root.LoadGame(slot, _slotBankRevision04OB)) { _titleLoad = false; return; }
                     Status("That save could not be loaded.");
                 }

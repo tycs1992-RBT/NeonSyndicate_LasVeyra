@@ -108,7 +108,7 @@ namespace NeonSyndicate
             }
             s.Valid = false;
             s.Anchors.Clear();
-            s.Reason = "The breach ground near Veyra Lofts is blocked right now (" + first + ").";
+            s.Reason = "The open ground near Veyra Lofts is blocked right now (" + first + ").";
             return s;
         }
 

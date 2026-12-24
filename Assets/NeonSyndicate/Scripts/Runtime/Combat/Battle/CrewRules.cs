@@ -41,8 +41,12 @@ namespace NeonSyndicate
         public const float MinTell = 0.45f;
         /// <summary>From this share of a wind-up on, a light hit no longer stops him. A heavy one does.</summary>
         public const float CommitAt = 0.4f;
-        /// <summary>So many enemies press the player at once: one on Story, two on the other levels.</summary>
-        public static int MostPressing(DifficultyLevel d) { return d == DifficultyLevel.Story ? 1 : 2; }
+        /// <summary>So many enemies press the player at once: one on Story, two on the other levels. In a breach all four full enemies (two on Story).</summary>
+        public static int MostPressing(DifficultyLevel d)
+        {
+            int most = d == DifficultyLevel.Story ? 1 : 2;
+            return HordeSystem.InBreach ? most * 2 : most;
+        }
 
         /// <summary>
         /// Health of a crystal fighter against the same person with a gun: ordinary ones by kind, elites and captains by rank

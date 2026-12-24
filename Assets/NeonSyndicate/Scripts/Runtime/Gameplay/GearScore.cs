@@ -182,7 +182,8 @@ namespace NeonSyndicate
             for (int i = 0; i < cs.Count; i++)
             {
                 Creature c = cs[i];
-                if (c == null || c.IsDead || c.Health == null) continue;
+                // A swarmer already comes with the health of the city tier (HordeSystem gives it to the swarm).
+                if (c == null || c.IsDead || c.Health == null || c.IsSwarmer) continue;
                 if (!_scaled.Add(c.GetInstanceID())) continue;
                 if (hs == 1f) continue;
                 c.Health.MaxHealth *= hs;

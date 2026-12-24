@@ -30,21 +30,21 @@ namespace NeonSyndicate
 
         private string BuildHudLine()
         {
-            const string Head = "<color=#73f2ff><b>RESONANCE BREACH</b></color>   ";
+            const string Head = "<color=#73f2ff><b>RESONANCE PATROL</b></color>   ";
             EncounterRun04D r = _run;
             if (r != null)
             {
                 switch (_state)
                 {
                     case EncounterState.Preparing:
-                        return Head + "the breach is opening";
+                        return Head + "the patrol gathers";
                     case EncounterState.Active:
                     {
-                        if (!r.Engaged) return Head + "travel to the breach: " + DistanceLine(r.Origin);
+                        if (!r.Engaged) return Head + "go to the patrol: " + DistanceLine(r.Origin);
                         float d = MathUtil.FlatDistance(Game.PlayerPosition, r.Origin);
                         string line = Head + r.Budget.Defeated + " of " + r.Budget.Total + " opponents down";
                         if (r.ReinforceScheduled && !r.ReinforceSpawned) line += "   <color=#66ffd9>reinforcement incoming</color>";
-                        if (d > EncounterRules04D.HardLeash) line += "   <color=#ff8a66>leaving the breach: " + Mathf.RoundToInt(EncounterRules04D.AbortRadius - d) + " m left</color>";
+                        if (d > EncounterRules04D.HardLeash) line += "   <color=#ff8a66>leaving the patrol: " + Mathf.RoundToInt(EncounterRules04D.AbortRadius - d) + " m left</color>";
                         return line;
                     }
                     case EncounterState.Retreating:
@@ -70,7 +70,7 @@ namespace NeonSyndicate
         {
             float x = r.x, y = r.y;
             Color info = new Color(0.85f, 0.95f, 1f);
-            UIKit.Text(new Rect(x, y, r.width, 26f), "Resonance Breach: " + _state + "   " + ContractStatus(ResonanceBreach), 18, info, TextAnchor.UpperLeft);
+            UIKit.Text(new Rect(x, y, r.width, 26f), "Resonance Patrol: " + _state + "   " + ContractStatus(ResonanceBreach), 18, info, TextAnchor.UpperLeft);
             y += 28f;
             string why;
             bool ok = ContractAvailable(ResonanceBreach, out why);
@@ -88,11 +88,11 @@ namespace NeonSyndicate
                 if (!StartContract(ResonanceBreach, true, out reason) && Game.Hud != null) Game.Hud.Notify("Refused: " + reason, 3f);
             }
             if (UIKit.Button(new Rect(x + (bw + 10f) * 2f, y, bw, 42f), "Force victory", false, 16) && !DebugForceVictory() && Game.Hud != null)
-                Game.Hud.Notify("No active breach.", 2f);
+                Game.Hud.Notify("No active patrol.", 2f);
             if (UIKit.Button(new Rect(x + (bw + 10f) * 3f, y, bw, 42f), "Force abort", false, 16) && !DebugForceAbort() && Game.Hud != null)
-                Game.Hud.Notify("No open breach.", 2f);
+                Game.Hud.Notify("No patrol is here.", 2f);
             y += 50f;
-            if (UIKit.Button(new Rect(x, y, bw, 42f), "Teleport to the breach", false, 16))
+            if (UIKit.Button(new Rect(x, y, bw, 42f), "Teleport to the patrol", false, 16))
             {
                 EnsureSite(false);
                 Vector3 to = _run != null ? _run.Origin : (_site != null && _site.Valid ? _site.Center : Vector3.zero);
@@ -121,7 +121,7 @@ namespace NeonSyndicate
             EncounterRun04D run = _run;
             UIKit.Text(new Rect(x, y, 600f, 24f), "Owned opponents", 19, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             y += 26f;
-            if (run == null) { UIKit.Text(new Rect(x, y, r.width, 24f), "none (no open breach)", 16, info, TextAnchor.UpperLeft); y += 26f; }
+            if (run == null) { UIKit.Text(new Rect(x, y, r.width, 24f), "none (no patrol)", 16, info, TextAnchor.UpperLeft); y += 26f; }
             else
             {
                 UIKit.Text(new Rect(x, y, r.width, 24f), "Run #" + run.Serial + "   " + run.Budget + "   engaged " + run.Engaged + "   reinforcement "

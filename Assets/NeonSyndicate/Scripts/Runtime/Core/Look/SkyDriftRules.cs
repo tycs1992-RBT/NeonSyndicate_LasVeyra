@@ -44,11 +44,11 @@ namespace NeonSyndicate
 
         private static readonly SkyIsle[] Table =
         {
-            new SkyIsle { Shape = 0, Family = 0, Size = 160f, Bearing = 20f, Far = 700f, Elevation = 25f, Drift = 0.45f, Yaw = 30f },
-            new SkyIsle { Shape = 1, Family = 1, Size = 120f, Bearing = 205f, Far = 760f, Elevation = 30f, Drift = 0.35f, Yaw = 200f },
-            new SkyIsle { Shape = 2, Family = 1, Size = 58f, Bearing = 47f, Far = 720f, Elevation = 36f, Drift = 0.60f, Yaw = 110f },
-            new SkyIsle { Shape = 3, Family = 2, Size = 44f, Bearing = 128f, Far = 860f, Elevation = 21f, Drift = -0.50f, Yaw = 300f },
-            new SkyIsle { Shape = 2, Family = 0, Size = 36f, Bearing = 287f, Far = 1000f, Elevation = 40f, Drift = 0.75f, Yaw = 250f },
+            new SkyIsle { Shape = 0, Family = 0, Size = 200f, Bearing = 20f, Far = 700f, Elevation = 25f, Drift = 0.45f, Yaw = 30f },
+            new SkyIsle { Shape = 1, Family = 1, Size = 165f, Bearing = 205f, Far = 760f, Elevation = 30f, Drift = 0.35f, Yaw = 200f },
+            new SkyIsle { Shape = 2, Family = 1, Size = 86f, Bearing = 47f, Far = 720f, Elevation = 36f, Drift = 0.60f, Yaw = 110f },
+            new SkyIsle { Shape = 3, Family = 2, Size = 68f, Bearing = 128f, Far = 860f, Elevation = 21f, Drift = -0.50f, Yaw = 300f },
+            new SkyIsle { Shape = 2, Family = 0, Size = 58f, Bearing = 287f, Far = 1000f, Elevation = 40f, Drift = 0.75f, Yaw = 250f },
         };
 
         // The height of the root plane in each kit shape (it is one unit tall, lowest point at 0) and how far the shape

@@ -152,6 +152,21 @@ namespace NeonSyndicate
             }
         }
 
+        // ------------------------------------------------------------------ how many the PC can hold
+
+        private static readonly int[] Caps = { 60, 52, 46, 40, 32 };
+
+        /// <summary>The most bodies at once at a step: 0 is a fast PC, every further step holds fewer.</summary>
+        public static int Cap(int step) { return Caps[Mathf.Clamp(step, 0, Caps.Length - 1)]; }
+
+        /// <summary>The step after a few seconds of fighting: one down when the frames were long, one up again when they were short.</summary>
+        public static int CapStep(int step, float frameMs)
+        {
+            if (frameMs > 20f) step++;
+            else if (frameMs < 17.4f) step--;
+            return Mathf.Clamp(step, 0, Caps.Length - 1);
+        }
+
         // ------------------------------------------------------------------ what it pays
 
         /// <summary>Crystals after a wave: many of the breach's own family, a few of each other one.</summary>
@@ -184,14 +199,45 @@ namespace NeonSyndicate
         public static bool ChestHoldsShell(GRand r) { return r.Chance(0.6f); }
         public static int ChestThings(int streak) { return streak >= 3 ? 2 : 1; }
 
+        /// <summary>The chance that a boss leaves the named gauntlet of its family, and else an ordinary one.</summary>
+        public const float BossNamed = 0.06f, BossShell = 0.25f;
+
+        /// <summary>Three gear pieces in ten of a chest carry a trait that only breaches give; Count means none.</summary>
+        public static AffixType ChestTrait(GRand r)
+        {
+            if (!r.Chance(0.3f)) return AffixType.Count;
+            int which = r.Range(0, 3);
+            return which == 0 ? AffixType.SwarmDamage : which == 1 ? AffixType.CrystalFind : AffixType.ChainReach;
+        }
+
+        /// <summary>
+        /// The longest time of a wave is over: does it end with bodies left? In a breach always. The endless one counts waves, so
+        /// there half of the wave must have fallen first (after four minutes it ends in any case, something may be stuck).
+        /// </summary>
+        public static bool TimeEnds(bool endless, int left, int total, float seconds)
+        {
+            if (seconds < WaveLongest) return false;
+            return !endless || seconds >= 240f || left * 2 <= total;
+        }
+
         // ------------------------------------------------------------------ the endless breach in the Proving Ring
 
-        public static int EndlessBodies(int wave, int cap) { return Mathf.Clamp(16 + 4 * Mathf.Max(1, wave), 8, Mathf.Clamp(cap, 8, SwarmMesh.Most)); }
+        /// <summary>The swarmers of an endless wave: twenty, then four more each time. How many of them stand at once is the business of the cap.</summary>
+        public static int EndlessBodies(int wave) { return 16 + 4 * Mathf.Max(1, wave); }
         public static int EndlessTier(int wave) { return Mathf.Clamp(1 + (Mathf.Max(1, wave) - 1) / 5, 1, Tiers); }
         public static bool EndlessFull(int wave) { return wave > 0 && wave % 3 == 0; }
         public static bool EndlessBoss(int wave) { return wave > 0 && wave % 10 == 0; }
+        /// <summary>The boss after a tenth wave: the five of them one after the other, then always the last.</summary>
+        public static int EndlessBossTier(int wave) { return Mathf.Clamp(wave / 10, 1, Tiers); }
 
         // ------------------------------------------------------------------ where one may open
+
+        /// <summary>The tier of a new mark: the one of its place, but lower when he could win none of the marks that stand (the least of them is given).</summary>
+        public static int MarkTier(int place, int bestWon, int least)
+        {
+            int can = Mathf.Clamp(bestWon + 1, 1, Tiers);
+            return Mathf.Clamp(least <= can ? place : Mathf.Min(place, can), 1, Tiers);
+        }
 
         /// <summary>True when the ground heights of a site differ little enough to fight on.</summary>
         public static bool Flat(IList<float> heights)

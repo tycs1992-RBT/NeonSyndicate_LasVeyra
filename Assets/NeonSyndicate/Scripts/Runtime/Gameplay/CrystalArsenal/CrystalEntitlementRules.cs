@@ -95,7 +95,7 @@ namespace NeonSyndicate
             if (string.IsNullOrEmpty(token)) return "Unknown";
             if (token == StarterToken) return "Resonance case";
             if (token == CalibrationToken) return "Resonance case calibration";
-            if (token == ContractToken("resonance_breach")) return "Resonance Breach";
+            if (token == ContractToken("resonance_breach")) return "Resonance Patrol";
             if (token == BossToken("golem_foreman")) return "Foreman signature";
             if (token == BossToken("mirage_djinn")) return "Djinn signature";
             if (token == BossToken("wraith_queen")) return "Queen signature";

@@ -66,8 +66,8 @@ namespace NeonSyndicate
             D(m, "uh_ward_starter", "Starter Ward", RewardKind04E.Ward, 1, "Early: the Buckler at 80% capacity until level 11, then full",
                 "Unlocks the handheld Lattice Shield (Buckler) now, whatever your level, and puts it in a free gadget slot. Raise it to soak hits from the front.",
                 "A Knock Beneath Home (Nessa, Cinder Dispatch)", "Gadget mods (Overclock) and the Kiln Crown raise its capacity; aspects add functions.");
-            D(m, "uh_kit_wardkeeper", "Wardkeeper starter kit", RewardKind04E.Kit, 1, "Early: Rare Shell and Uncommon Gauntlets, item power 1 to 3",
-                "A defensive Shell (health, armor, bullet resistance) and guard Gauntlets (guard cost, parry window). Pieces you already beat are skipped.",
+            D(m, "uh_kit_wardkeeper", "Wardkeeper starter kit", RewardKind04E.Kit, 1, "Early: Rare Shell and Uncommon Bracers, item power 1 to 3",
+                "A defensive Shell (health, armor, bullet resistance) and guard Bracers (guard cost, parry window). Pieces you already beat are skipped.",
                 "First Wardkeeper fitting (once per save)", "Upgrade at a shrine with Lumen (+12% affixes per step, five steps).");
             D(m, "uh_kit_conduit", "Conduit starter kit", RewardKind04E.Kit, 1, "Early: Rare Implant and Uncommon Visor, item power 1 to 3, plus 4 Coolant Salt",
                 "An energy Implant (crystal energy, power damage), a Visor (energy, critical chance) and Coolant Salt for the Coolant Draught. Pieces you already beat are skipped.",

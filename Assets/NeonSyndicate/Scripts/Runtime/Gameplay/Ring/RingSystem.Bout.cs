@@ -11,7 +11,7 @@ namespace NeonSyndicate
         public RingMode Mode;
         public string Title = "", Says = "";
         public float Seconds, Best, Damage;
-        public int Answers, Fallen, Medal;
+        public int Answers, Fallen, Medal, Waves, BestWave;
         public bool NewBest;
         public readonly List<string> Gains = new List<string>();
     }
@@ -105,11 +105,18 @@ namespace NeonSyndicate
                 p.Health.Burning = 0f;
                 p.Teleport(_place.StartSpot, _place.StartYaw);
                 _lastHealth = p.Health.Health + p.Health.Armor;
-                LoadWave(0);
-                _total = mode == RingMode.Free ? _queue.Count : mode == RingMode.First ? FirstFoes() : RingTrials.Foes(_trial);
-                _family = _queue.Count > 0 ? _queue[0].Family : WarFamily.Glass;
+                if (mode != RingMode.Endless) LoadWave(0);
+                _total = mode == RingMode.Trial ? RingTrials.Foes(_trial) : mode == RingMode.First ? FirstFoes() : _queue.Count;
+                _family = _queue.Count > 0 ? _queue[0].Family : mode == RingMode.Endless ? (WarFamily)_rand.Next(4) : WarFamily.Glass;
                 _place.Curtain(true, _family);
                 _place.SetMood(RingMood.Bout, _family);
+                if (mode == RingMode.Endless)
+                {
+                    // The tear opens at the far side of the floor, where he looks when he begins.
+                    Vector3 far = _place.Centre + MathUtil.Flat(_place.Centre - _place.StartSpot).normalized * (RingPlace.Radius * 0.78f);
+                    if (!HordeSystem.BeginEndless(_place.Centre, RingPlace.Radius, far, _family)) throw new InvalidOperationException("The endless breach did not open.");
+                    _clockOn = true;
+                }
             }
             catch (Exception e)
             {
@@ -118,8 +125,13 @@ namespace NeonSyndicate
                 why = "Not now.";
                 return false;
             }
-            Log.Info(LogPrefix + "Bout begins: " + (mode == RingMode.Trial ? _trial.Name : mode == RingMode.First ? "the first bout" : RingRules.Describe(_setup)) + ".");
+            Log.Info(LogPrefix + "Bout begins: " + Title(mode) + ".");
             return true;
+        }
+
+        private string Title(RingMode mode)
+        {
+            return mode == RingMode.Trial ? _trial.Name : mode == RingMode.First ? "The first bout" : mode == RingMode.Endless ? "The endless breach" : RingRules.Describe(_setup);
         }
 
         /// <summary>Begins the bout the panel shows. For the panel and the result card.</summary>
@@ -227,6 +239,12 @@ namespace NeonSyndicate
             {
                 _crowd = 1f;
                 KeepOthersOut();
+            }
+            if (_mode == RingMode.Endless)
+            {
+                // HordeSystem runs the waves. When it had to stop by itself, the bout stops with it.
+                if (!HordeSystem.EndlessRunning) Finish(RingEnd.Broken, "The breach closed by itself. Nothing is lost.");
+                return;
             }
             if (_mode == RingMode.Trial && RingTrials.Endless(_trial) && RingTrials.Won(_trial, _tally, _total))
             {
@@ -451,6 +469,11 @@ namespace NeonSyndicate
             if (!_fighting && !_loan) return;
             bool fought = _fighting;
             _fighting = false;
+            if (_mode == RingMode.Endless)
+            {
+                HordeSystem.EndEndless();
+                _tally.Fallen = HordeSystem.EndlessKills;
+            }
             SendEchoesAway(1.4f);
             GiveBack(true);
             if (_place != null)
@@ -468,10 +491,10 @@ namespace NeonSyndicate
             LastFallen = _tally.Fallen;
             LastEnd = end.ToString();
             RingResult r = new RingResult { End = end, Mode = _mode, Seconds = _clock, Answers = _tally.AnswersGiven, Damage = _tally.DamageTaken, Fallen = _tally.Fallen };
-            r.Title = _mode == RingMode.Trial ? _trial.Name : _mode == RingMode.First ? "The first bout" : RingRules.Describe(_setup);
+            r.Title = Title(_mode);
             try { Reward(r); }
             catch (Exception e) { Log.Exception(LogPrefix + "Rewards", e); }
-            r.Says = RingRules.KeeperSays(end == RingEnd.Won, end == RingEnd.Left || end == RingEnd.Skipped || end == RingEnd.Broken, _clock, r.NewBest);
+            r.Says = RingRules.KeeperSays(end == RingEnd.Won || (_mode == RingMode.Endless && r.NewBest), end == RingEnd.Left || end == RingEnd.Skipped || end == RingEnd.Broken, _clock, r.NewBest);
             _result = r;
             Log.Info(LogPrefix + "Bout over: " + end + ", " + RingRules.Clock(_clock) + ", answers " + r.Answers + ", damage " + r.Damage.ToString("0") + ", fallen " + r.Fallen + ".");
             if (!string.IsNullOrEmpty(note)) Note(note, 4f);
@@ -484,7 +507,8 @@ namespace NeonSyndicate
                     _cardAt = Time.time + (_mode == RingMode.First ? 2.6f : 1.8f);
                     break;
                 case RingEnd.Lost:
-                    if (Game.Hud != null) Game.Hud.Banner("THE RING CAUGHT YOU", "No harm done. You stand up whole.", new Color(1f, 0.35f, 0.35f), 3f);
+                    if (r.Waves > 0 && Game.Hud != null) Game.Hud.Banner((r.NewBest ? "NEW BEST: WAVE " : "WAVE ") + r.Waves, "The ring caught you. No harm done, you stand up whole.", UIKit.Gold, 3f);
+                    else if (Game.Hud != null) Game.Hud.Banner("THE RING CAUGHT YOU", "No harm done. You stand up whole.", new Color(1f, 0.35f, 0.35f), 3f);
                     _cardAt = Time.time + 1.8f;
                     break;
                 case RingEnd.Skipped:
@@ -492,6 +516,8 @@ namespace NeonSyndicate
                     break;
                 case RingEnd.Left:
                     if (string.IsNullOrEmpty(note)) Note("You left the floor. The bout ends, and nothing is lost.", 4f);
+                    // The endless breach only ends this way or by being caught, so its score is shown here too.
+                    if (string.IsNullOrEmpty(note) && r.Waves > 0) _cardAt = Time.time + 1f;
                     break;
             }
         }
@@ -506,6 +532,7 @@ namespace NeonSyndicate
             if (_panel != null) _panel.CloseSilently();
             if (!_fighting && !_loan && _slots.Count == 0) return;
             _fighting = false;
+            if (_mode == RingMode.Endless) HordeSystem.EndEndless();
             SendEchoesAway(0f);
             GiveBack(back);
             if (_place != null)
@@ -556,6 +583,15 @@ namespace NeonSyndicate
         private void Reward(RingResult r)
         {
             BattleSave s = Save;
+            if (_mode == RingMode.Endless)
+            {
+                // The waves have paid already; the card only says it.
+                r.Waves = HordeSystem.EndlessWaves;
+                r.BestWave = HordeSystem.EndlessBest;
+                r.NewBest = HordeSystem.EndlessNewBest;
+                if (HordeSystem.EndlessPaid > 0) r.Gains.Add(HordeSystem.EndlessPaid + " crystals of each family");
+                return;
+            }
             if (_mode == RingMode.Free)
             {
                 string key = RingRules.Key(_setup);

@@ -1542,6 +1542,7 @@ namespace NeonSyndicate
             float accel = speed > 3f ? 10f : 7f;
             _vel = Vector3.MoveTowards(_vel, desired, accel * dt);
             pos += _vel * dt;
+            if (MissionTag == RingSystem.FoeTag) pos = RingPlace.Hold(pos, ref _vel, dt);
 
             // Ground snap.
             RaycastHit hit;

@@ -116,7 +116,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_whiteLine == null) _whiteLine = Mats.Additive("Fusion line", new Color(3.6f, 3.6f, 3.6f, 1f), null);
+                if (_whiteLine == null) _whiteLine = BattleFx.LightMat("Fusion line", new Color(3.6f, 3.6f, 3.6f, 1f), null);
                 return _whiteLine;
             }
         }
@@ -126,7 +126,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_softLine == null) _softLine = Mats.Additive("Fusion soft line", new Color(2.2f, 2.2f, 2.2f, 1f), Tex.SoftDot());
+                if (_softLine == null) _softLine = BattleFx.LightMat("Fusion soft line", new Color(2.2f, 2.2f, 2.2f, 1f), Tex.SoftDot());
                 return _softLine;
             }
         }
@@ -137,7 +137,7 @@ namespace NeonSyndicate
             string key = ColorUtility.ToHtmlStringRGB(c) + " " + Mathf.RoundToInt(power * 10f);
             Material m;
             if (Lines.TryGetValue(key, out m) && m != null) return m;
-            m = Mats.Additive("Fusion light " + key, new Color(c.r * power, c.g * power, c.b * power, 1f), null);
+            m = BattleFx.LightMat("Fusion light " + key, new Color(c.r * power, c.g * power, c.b * power, 1f), null);
             Lines[key] = m;
             return m;
         }

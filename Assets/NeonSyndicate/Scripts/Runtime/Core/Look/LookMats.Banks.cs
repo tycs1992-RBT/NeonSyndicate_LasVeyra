@@ -206,6 +206,7 @@ namespace NeonSyndicate
             {
                 case "ember":
                     m = Crystal("Look ember crystal", C(0.34f, 0.026f, 0.022f), C(0.060f, 0.004f, 0.006f), C(0.60f, 0.07f, 0.02f), 0.04f);
+                    if (m != null) m.SetFloat("_Hue", 0.85f);
                     return Heart(m, new Color(1.75f, 0.22f, 0.022f), new Color(3.0f, 1.05f, 0.14f), new Vector4(0.22f, 0.22f, 1.05f, 1f));
                 case "storm":
                     m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);

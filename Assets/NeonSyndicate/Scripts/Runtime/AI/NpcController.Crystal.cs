@@ -36,6 +36,17 @@ namespace NeonSyndicate
         public bool FightsWithCrystal { get { return _crewOn; } }
         public CrewKind CrewKind { get; private set; }
         public WarFamily CrewFamily { get; private set; }
+
+        /// <summary>The Warden of the Veilwell takes another crystal in the middle of the fight: moves, body crystal and marks follow.</summary>
+        internal void CrewTurn(WarFamily family)
+        {
+            if (_crewMoves == null || family == CrewFamily) return;
+            CancelCrew();
+            CrewFamily = family;
+            _crewMoves = CrewRules.Moves(CrewKind, family, CrewRank);
+            _crewReady = new float[_crewMoves.Length];
+            _crewLook = BattleFx.Crew(this, family, (int)CrewKind);
+        }
         /// <summary>0 an ordinary fighter, 1 an elite, 2 a champion or captain.</summary>
         public int CrewRank { get { return _crewRank; } }
         public CrewWard Ward { get { return _crewWard; } }

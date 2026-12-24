@@ -39,11 +39,11 @@ namespace NeonSyndicate
             if (Game.Abilities != null) Game.Abilities.LendAll();
         }
 
-        /// <summary>Puts on what the panel shows (a free bout) or what the trial asks for. The first bout leaves his hands as they are.</summary>
+        /// <summary>Puts on what the panel shows (a free bout, the endless breach) or what the trial asks for. The first bout leaves his hands as they are.</summary>
         private void ApplySetup()
         {
             BattleSave s = Save;
-            if (_mode == RingMode.Free)
+            if (_mode == RingMode.Free || _mode == RingMode.Endless)
             {
                 _setup.Fix(BondSystem.LoanNames.Length);
                 Gauntlets.SetMain((ArmKind)_setup.Main);

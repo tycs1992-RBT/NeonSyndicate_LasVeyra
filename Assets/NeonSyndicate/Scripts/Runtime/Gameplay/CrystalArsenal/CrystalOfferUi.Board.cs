@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The contract board at the resonance case: start "Resonance Breach" through the encounter interface (its
+    /// The contract board at the resonance case: start the "Resonance Patrol" through the encounter interface (its
     /// availability reason and live status are shown as the encounters system reports them), and "Track the Foreman"
     /// (reveals its quarry arena and sets a GPS waypoint). One line explains the Djinn's night and the Queen's Veil.
     /// </summary>
@@ -43,7 +43,7 @@ namespace NeonSyndicate
             const string id = CrystalEncounters.ResonanceBreach;
             Rect box = new Rect(x, y, w, 150f);
             UIKit.Rect(box, new Color(1f, 1f, 1f, 0.05f));
-            UIKit.Text(new Rect(x + 12f, y + 8f, w - 260f, 28f), "Resonance Breach", 22, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x + 12f, y + 8f, w - 260f, 28f), "Resonance Patrol", 22, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x + 12f, y + 38f, w - 260f, 44f), "A short fight near the Lofts against crystal-touched foes. One more group joins them halfway. The first win gives the Gyre Crescent.",
                 15, new Color(0.85f, 0.86f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             CrystalEncounters enc = Game.Encounters;

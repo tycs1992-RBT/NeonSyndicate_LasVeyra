@@ -19,8 +19,8 @@ namespace NeonSyndicate
         public const string ResonanceBreach = "resonance_breach";
         /// <summary>The durable entitlement the first victory grants (ContractCleared reads it back).</summary>
         public const string RewardToken = "contract:resonance_breach";
-        public const string RewardSource = "Resonance Breach";
-        public const string Title = "Resonance Breach";
+        public const string RewardSource = "Resonance Patrol";
+        public const string Title = "Resonance Patrol";
         /// <summary>Every quiet lease this system owns starts with this.</summary>
         public const string LeasePrefix = "encounter:";
         /// <summary>The breach's quiet aftermath owner (a replay refreshes it instead of stacking a second one).</summary>
@@ -81,7 +81,7 @@ namespace NeonSyndicate
             }
             if (_run != null || EncounterRules04D.IsRunning(_state))
             {
-                reason = "The breach is already open.";
+                reason = "The patrol is already here.";
                 return false;
             }
             if (!skipAdmission)
@@ -97,7 +97,7 @@ namespace NeonSyndicate
             EnsureSite(true);
             if (_site == null || !_site.Valid)
             {
-                reason = _site != null && !string.IsNullOrEmpty(_site.Reason) ? _site.Reason : "No safe open ground for the breach right now.";
+                reason = _site != null && !string.IsNullOrEmpty(_site.Reason) ? _site.Reason : "No safe open ground for the patrol right now.";
                 return false;
             }
             if (_state == EncounterState.Aborted) SetState(EncounterState.AvailableAfterRetry, "debug start skips the retry wait");
@@ -110,7 +110,7 @@ namespace NeonSyndicate
             {
                 if (!BeginRun())
                 {
-                    reason = "The breach could not open.";
+                    reason = "The patrol could not come.";
                     return false;
                 }
             }
@@ -118,7 +118,7 @@ namespace NeonSyndicate
             {
                 Log.Exception("Encounter start", e);
                 EndRunImmediately(EncounterAbortReason.SpawnFailed, false);
-                reason = "The breach could not open (see the log).";
+                reason = "The patrol could not come (see the log).";
                 return false;
             }
             reason = null;
@@ -136,10 +136,10 @@ namespace NeonSyndicate
                 case EncounterState.Unavailable:
                     return "Unavailable: " + (_site != null && !string.IsNullOrEmpty(_site.Reason) ? _site.Reason : "no safe ground");
                 case EncounterState.Preparing:
-                    return "Opening the breach...";
+                    return "The patrol gathers...";
                 case EncounterState.Active:
                     if (r == null) return "Active";
-                    if (!r.Engaged) return "Active: travel to the breach, " + DistanceLine(r.Origin) + " (GPS set)";
+                    if (!r.Engaged) return "Active: go to the patrol, " + DistanceLine(r.Origin) + " (GPS set)";
                     return "Active: " + r.Budget.Defeated + " of " + r.Budget.Total + " defeated" + (r.ReinforceScheduled && !r.ReinforceSpawned ? ", reinforcement incoming" : "");
                 case EncounterState.Victory:
                     return "Victory";
@@ -153,7 +153,7 @@ namespace NeonSyndicate
                     return "Cleared" + (string.IsNullOrEmpty(_lastResult) ? "" : ": " + _lastResult) + ". Replay available (no new reward).";
                 default:
                     if (cleared) return "Cleared. Replay available (no new reward).";
-                    return _site != null && _site.Valid ? "Available: a resonance breach " + DistanceLine(_site.Center) : "Available";
+                    return _site != null && _site.Valid ? "Available: a resonance patrol " + DistanceLine(_site.Center) : "Available";
             }
         }
 
@@ -205,7 +205,7 @@ namespace NeonSyndicate
             f.EventNear = WorldEventNear();
             f.InVeil = Game.Inner != null && Game.Inner.IsInner;
             f.SiteValid = _site != null && _site.Valid;
-            f.SiteReason = _site != null ? _site.Reason : "The breach site is still being surveyed.";
+            f.SiteReason = _site != null ? _site.Reason : "The ground for the patrol is still being looked at.";
             return EncounterRules04D.Refusal(f);
         }
 

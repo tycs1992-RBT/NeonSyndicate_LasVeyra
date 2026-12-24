@@ -58,6 +58,21 @@ namespace NeonSyndicate
         /// <summary>The family of a gate and of its quarter of the floor, as the number of the family (0 Ember to 3 Glass).</summary>
         public static int GateFamily(int gate) { return gate & 3; }
 
+        /// <summary>How many banners hang behind the rim.</summary>
+        public static int Banners { get { return BannerAt.Length; } }
+
+        /// <summary>The banner whose cloth, bar or upper pole a point belongs to, or -1.</summary>
+        public static int BannerNear(Vector3 local)
+        {
+            if (local.y < 1.35f) return -1;
+            for (int i = 0; i < BannerAt.Length; i++)
+            {
+                Vector3 p = Polar(RimOuter + 0.25f, BannerAt[i]);
+                if (new Vector2(local.x - p.x, local.z - p.z).sqrMagnitude < 0.75f * 0.75f) return i;
+            }
+            return -1;
+        }
+
         /// <summary>The gate of a family.</summary>
         public static int GateOfFamily(int family) { return family & 3; }
 

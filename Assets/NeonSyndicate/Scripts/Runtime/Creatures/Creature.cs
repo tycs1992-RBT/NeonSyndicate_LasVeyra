@@ -309,6 +309,11 @@ namespace NeonSyndicate
             return false;
         }
 
+        internal override void HitCrystal(WarFamily f)
+        {
+            if (CRig != null) CRig.HitCrystal((int)f + 1);
+        }
+
         private void OnHurt(DamageInfo info)
         {
             if (Swarm != null) { SwarmHurt(info); return; }

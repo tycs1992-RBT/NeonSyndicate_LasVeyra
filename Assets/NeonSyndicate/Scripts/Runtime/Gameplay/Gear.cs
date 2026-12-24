@@ -24,6 +24,8 @@ namespace NeonSyndicate
         ElementPower,
         /// <summary>04E: on-foot movement speed (fraction), capped by BuildStatRules04E.MaxMoveAffix.</summary>
         MoveSpeed,
+        /// <summary>F2: only the chests of breaches give these three: more damage to swarmers, more crystals from breaches, longer chains.</summary>
+        SwarmDamage, CrystalFind, ChainReach,
         Count
     }
 
@@ -175,7 +177,7 @@ namespace NeonSyndicate
             {
                 case GearSlot.Visor: return "Visor";
                 case GearSlot.Shell: return "Shell";
-                case GearSlot.Gauntlets: return "Gauntlets";
+                case GearSlot.Gauntlets: return "Bracers";
                 case GearSlot.Striders: return "Striders";
                 case GearSlot.Implant: return "Implant";
                 default: return "Weapon Core";
@@ -229,6 +231,9 @@ namespace NeonSyndicate
                 case AffixType.LumenFind: return "+" + Pct(v) + " Lumen from enemies";
                 case AffixType.ElementPower: return "+" + Pct(v) + " elemental proc chance";
                 case AffixType.MoveSpeed: return "+" + Pct(v) + " movement speed";
+                case AffixType.SwarmDamage: return "+" + Pct(v) + " damage to swarmers";
+                case AffixType.CrystalFind: return "+" + Pct(v) + " crystals from breaches";
+                case AffixType.ChainReach: return "+" + Pct(v) + " chain reach in a swarm (a hop for every 10%)";
                 default: return t.ToString();
             }
         }
@@ -250,7 +255,7 @@ namespace NeonSyndicate
         {
             "Visor|Halo|Crown|Mask|Lens",
             "Carapace|Shell|Mantle|Aegis|Rig",
-            "Gauntlets|Grips|Knuckles|Bracers|Hands",
+            "Vambraces|Grips|Knuckles|Bracers|Hands",
             "Striders|Greaves|Treads|Boots|Stilts",
             "Implant|Lattice|Spine|Engram|Seed",
             "Core|Heart|Coil|Prism|Battery"
@@ -297,6 +302,9 @@ namespace NeonSyndicate
                 case AffixType.LumenFind: return 0.08f + 0.35f * k;
                 case AffixType.ElementPower: return 0.06f + 0.24f * k;
                 case AffixType.MoveSpeed: return 0.02f + 0.07f * k;
+                case AffixType.SwarmDamage:
+                case AffixType.CrystalFind: return 0.08f + 0.27f * k;
+                case AffixType.ChainReach: return 0.1f + 0.25f * k;
                 default: return 0f;
             }
         }
@@ -740,7 +748,8 @@ namespace NeonSyndicate
 
         public void OnEnemyKilled(NpcController n)
         {
-            if (n == null) return;
+            // A breach pays by its own chest: its fighters leave no gear on the ground.
+            if (n == null || n.MissionTag == HordeSystem.FoeTag) return;
             float chance;
             switch (n.Role)
             {

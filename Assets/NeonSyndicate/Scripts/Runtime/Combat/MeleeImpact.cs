@@ -108,6 +108,7 @@ namespace NeonSyndicate
             {
                 // Crystal on a body: the burst of its family, not the sparks of a blade.
                 BattleFx.Hit(GauntletRules.Family(c.MoveForm), at, -dir, c.Charged >= 0.99f ? 1.6f : heavy ? 1f : 0.5f);
+                target.HitCrystal(GauntletRules.Family(c.MoveForm));
                 if (heavy || broke) Game.Fx.Dust(target.transform.position + Vector3.up * 0.08f, MathUtil.Flat(dir) * 0.8f + Vector3.up * 0.3f, broke ? 0.9f : 0.6f);
                 return;
             }

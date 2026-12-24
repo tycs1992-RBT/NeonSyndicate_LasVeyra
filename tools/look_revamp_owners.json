@@ -611,6 +611,21 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/UI/GearMenu.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): hordes, twelve named gauntlets, guardians, the first hidden place, hall of Artifacts, loading stages, world objects, fight camera at the rim",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/CharacterBase.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Builds/BuildPresetRules04E.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEncounters.Run.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEncounters.Site.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEncounters.Ui.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEncounters.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalEntitlementRules.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/GearScore.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/Builds04ETests.cs",
+    "Docs/CHEATS.md"
+   ]
   }
  ],
  "new_in": [

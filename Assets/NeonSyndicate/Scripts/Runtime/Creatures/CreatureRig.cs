@@ -28,6 +28,7 @@ namespace NeonSyndicate
 
         private MaterialPropertyBlock _mpb;
         private float _flash;
+        private int _hitCrystal;
         private float _glow = 1f;
         private float _sentFlash = -1f, _sentGlow = -1f, _sentVis = -1f;
         private float _visibility = 1f;
@@ -225,6 +226,12 @@ namespace NeonSyndicate
             for (int i = 0; i < Bones.Length; i++) Bones[i].SetLocalPositionAndRotation(p[i], r[i]);
         }
 
+        /// <summary>The crystal that struck colours the flash of this blow (1 Ember to 4 Glass).</summary>
+        internal void HitCrystal(int crystal)
+        {
+            _hitCrystal = crystal;
+        }
+
         /// <summary>A white-hot flash across the body on a hit (decays on its own).</summary>
         public void HitFlash(float amount)
         {
@@ -310,13 +317,14 @@ namespace NeonSyndicate
             if (Renderer == null) return;
             CreatureSurfaceH8S.SyncRim();
             _flash = Mathf.MoveTowards(_flash, 0f, Time.deltaTime * 6f);
+            if (_flash <= 0f) _hitCrystal = 0;
             if (Mathf.Abs(_flash - _sentFlash) < 0.01f && Mathf.Abs(_glow - _sentGlow) < 0.01f && Mathf.Abs(_visibility - _sentVis) < 0.01f) return;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             _sentFlash = _flash;
             _sentGlow = _glow;
             _sentVis = _visibility;
             Renderer.GetPropertyBlock(_mpb);
-            _mpb.SetFloat(FlashId, _flash);
+            _mpb.SetFloat(FlashId, HitTint.Pack(_flash, _hitCrystal));
             _mpb.SetFloat(GlowId, _glow);
             if (_ghost)
             {

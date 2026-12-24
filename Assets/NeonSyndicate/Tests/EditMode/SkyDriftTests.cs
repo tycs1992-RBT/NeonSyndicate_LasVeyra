@@ -22,13 +22,13 @@ namespace NeonSyndicate.Tests
                 SkyIsle s = SkyDriftRules.Get(i);
                 Assert.That(s.Shape, Is.InRange(0, SkyDriftRules.Shapes - 1));
                 Assert.That(s.Family, Is.InRange(0, SkyDriftRules.Families - 1));
-                if (s.Size >= 90f && s.Size <= 160f) { large++; Assert.That(s.Shape, Is.LessThan(2), "a large island wears a large shape"); }
-                else if (s.Size >= 35f && s.Size <= 60f) { middle++; Assert.That(s.Shape, Is.GreaterThanOrEqualTo(2)); }
+                if (s.Size >= 120f && s.Size <= 200f) { large++; Assert.That(s.Shape, Is.LessThan(2), "a large island wears a large shape"); }
+                else if (s.Size >= 50f && s.Size <= 90f) { middle++; Assert.That(s.Shape, Is.GreaterThanOrEqualTo(2)); }
                 else Assert.Fail("island " + i + " has a size outside the design: " + s.Size);
             }
             Assert.That(large, Is.EqualTo(2));
             Assert.That(middle, Is.EqualTo(3));
-            for (int i = 0; i < SkyDriftRules.Riders; i++) Assert.That(SkyDriftRules.RiderSize(i), Is.InRange(8f, 18f));
+            for (int i = 0; i < SkyDriftRules.Riders; i++) Assert.That(SkyDriftRules.RiderSize(i), Is.InRange(8f, 20f));
         }
 
         [Test]

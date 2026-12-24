@@ -96,7 +96,7 @@ namespace NeonSyndicate
         /// </summary>
         private Material IsleMaterial(SkyIsle s)
         {
-            Color body = s.Family == 0 ? C(0.13f, 0.055f, 0.34f) : s.Family == 1 ? C(0.028f, 0.21f, 0.25f) : C(0.40f, 0.12f, 0.028f);
+            Color body = s.Family == 0 ? C(0.20f, 0.07f, 0.56f) : s.Family == 1 ? C(0.02f, 0.34f, 0.42f) : C(0.66f, 0.17f, 0.025f);
             Color deep = s.Family == 0 ? C(0.022f, 0.008f, 0.07f) : s.Family == 1 ? C(0.006f, 0.045f, 0.08f) : C(0.08f, 0.015f, 0.008f);
             Color rim = s.Family == 0 ? C(0.85f, 0.55f, 1.0f) : s.Family == 1 ? C(0.55f, 1.0f, 0.95f) : C(1.0f, 0.72f, 0.30f);
             Shader shader = LookMats.On ? LookMats.LoadShader("LookLandmark", "NeonSyndicate/Look Landmark") : null;

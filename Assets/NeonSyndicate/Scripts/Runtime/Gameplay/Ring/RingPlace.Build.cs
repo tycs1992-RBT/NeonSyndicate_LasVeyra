@@ -61,7 +61,9 @@ namespace NeonSyndicate
             string[] slots = part.Slots[0];
             Material[] mats = new Material[slots.Length];
             for (int i = 0; i < mats.Length; i++) mats[i] = surface(slots[i]);
-            GameObject go = Shapes.MeshObject(name, part.Levels[0], mats, transform, shadows);
+            Mesh mesh = part.Levels[0];
+            if (name == "Ring stone" || name == "Ring light") mesh = CutBanners(mesh, mats, name, shadows);
+            GameObject go = Shapes.MeshObject(name, mesh, mats, transform, shadows);
             go.transform.localPosition = at;
             go.transform.localRotation = turn;
             go.transform.localScale = Vector3.one * scale;
@@ -127,6 +129,7 @@ namespace NeonSyndicate
                     light = new Color(0.30f, 0.045f, 0.004f);
                     hot = new Color(0.95f, 0.25f, 0.03f);
                     if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.15f, 0.022f, 0.005f));
+                    m.SetFloat("_Hue", 0.9f);
                 }
                 // Void is black stone with violet in its cracks, never a lilac lamp.
                 if (family == "void")
@@ -151,12 +154,16 @@ namespace NeonSyndicate
             GameObject root = new GameObject("Ring solids");
             root.transform.SetParent(transform, false);
             root.layer = Layers.World;
+            GameObject posts = new GameObject("Ring posts");
+            posts.transform.SetParent(root.transform, false);
+            posts.layer = Layers.World;
+            _posts = posts.transform;
             RingSolid[] solids = RingLayout.Solids();
             for (int i = 0; i < solids.Length; i++)
             {
                 GameObject go = new GameObject("Solid");
                 go.layer = Layers.World;
-                go.transform.SetParent(root.transform, false);
+                go.transform.SetParent(i < solids.Length - RingLayout.FloorBoxes ? _posts : root.transform, false);
                 go.transform.localPosition = solids[i].At;
                 go.transform.localRotation = Quaternion.Euler(0f, solids[i].Yaw, 0f);
                 go.AddComponent<BoxCollider>().size = solids[i].Size;

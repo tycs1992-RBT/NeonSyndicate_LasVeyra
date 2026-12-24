@@ -54,16 +54,20 @@ namespace NeonSyndicate.Tests
             string[] frozen =
             {
                 "MaxHealth", "MaxStamina", "MaxEnergy", "MeleeDamage", "GunDamage", "PowerDamage", "Armor", "BulletResist", "MeleeResist", "BlastResist",
-                "GuardEfficiency", "ParryWindow", "DodgeFrames", "CritChance", "LifeSteal", "TonicPotency", "LumenFind", "ElementPower", "MoveSpeed"
+                "GuardEfficiency", "ParryWindow", "DodgeFrames", "CritChance", "LifeSteal", "TonicPotency", "LumenFind", "ElementPower", "MoveSpeed",
+                "SwarmDamage", "CrystalFind", "ChainReach"
             };
             for (int i = 0; i < frozen.Length; i++)
                 Assert.That((int)Enum.Parse(typeof(AffixType), frozen[i]), Is.EqualTo(i), frozen[i] + " keeps its saved number");
             Assert.That((int)AffixType.ElementPower, Is.EqualTo(17));
             Assert.That((int)AffixType.MoveSpeed, Is.EqualTo(18));
-            Assert.That((int)AffixType.Count, Is.EqualTo(19), "Count is never saved; it only sizes arrays");
+            Assert.That((int)AffixType.Count, Is.EqualTo(22), "Count is never saved; it only sizes arrays");
             Assert.That(GearSystem.AffixText(AffixType.MoveSpeed, 0.05f), Does.Contain("movement speed"));
             Assert.That(Array.IndexOf(GearSystem.PoolOf(GearSlot.Striders), AffixType.MoveSpeed), Is.GreaterThanOrEqualTo(0), "movement Striders can roll it");
             Assert.That(Array.IndexOf(GearSystem.PoolOf(GearSlot.Shell), AffixType.MoveSpeed), Is.LessThan(0));
+            for (int slot = 0; slot < GearSystem.SlotCount; slot++)
+                foreach (AffixType horde in new[] { AffixType.SwarmDamage, AffixType.CrystalFind, AffixType.ChainReach })
+                    Assert.That(Array.IndexOf(GearSystem.PoolOf((GearSlot)slot), horde), Is.LessThan(0), horde + " comes from the chests of breaches only");
         }
 
         private static void CheckFields(Type type, string[] frozen)

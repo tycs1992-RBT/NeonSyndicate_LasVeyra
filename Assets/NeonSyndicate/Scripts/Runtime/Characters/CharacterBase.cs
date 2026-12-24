@@ -102,6 +102,12 @@ namespace NeonSyndicate
             Rig.HitFlash(Mathf.Clamp(info.Amount / Mathf.Max(1f, Health.MaxHealth) * 4f, 0.35f, 1f));
         }
 
+        /// <summary>The crystal that struck colours the flash of the blow.</summary>
+        internal virtual void HitCrystal(WarFamily f)
+        {
+            if (Rig != null) Rig.HitCrystal((int)f + 1);
+        }
+
         protected virtual void OnDied(DamageInfo info)
         {
             if (InVehicle) ExitVehicleImmediate(true);
