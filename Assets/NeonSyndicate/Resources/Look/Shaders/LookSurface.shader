@@ -156,6 +156,10 @@ Shader "NeonSyndicate/Look Surface"
                 {
                     shade = lerp(0.36, 1.0, pow(saturate(i.c.r), 1.15));
                     s.col *= (0.80 + 0.40 * stone) * (1.0 + (i.c.g - 0.5) * 0.75) * lerp(0.80, 1.0, saturate(i.c.r * 1.5));
+                    // Small chips at the edges a Blender part knows about: fresh pale stone in cells of a few centimetres.
+                    float3 cell = floor(i.p2 * 36.0 + stone * 9.0);
+                    float chip = smoothstep(0.66, 0.74, i.c.g + (LookHash(cell.xy + cell.z * 7.3) - 0.5) * 0.22) * (1.0 - _MetalMap);
+                    s.col = lerp(s.col, s.col * 1.30 + 0.03, chip * 0.55);
                 }
                 s.n = N;
                 s.ao = mask.r * shade;

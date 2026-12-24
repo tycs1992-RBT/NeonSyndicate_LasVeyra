@@ -18,6 +18,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             Skins.Clear();
+            _sweepAt = 64;
             _skin = null;
             _hide = null;
             _tried = false;
@@ -53,6 +54,23 @@ namespace NeonSyndicate
             }
         }
 
+        private static int _sweepAt = 64;
+
+        /// <summary>Gives back the living skins of people who left: their plain skin is gone, nobody asks for the pair again.</summary>
+        private static void Sweep()
+        {
+            if (Skins.Count < _sweepAt) return;
+            List<Material> gone = new List<Material>();
+            foreach (KeyValuePair<Material, Material> pair in Skins) if (pair.Key == null) gone.Add(pair.Key);
+            foreach (Material key in gone)
+            {
+                Material skin;
+                if (Skins.TryGetValue(key, out skin) && skin != null) UnityEngine.Object.Destroy(skin);
+                Skins.Remove(key);
+            }
+            _sweepAt = Mathf.Max(64, Skins.Count * 2);
+        }
+
         private static Material SkinOf(Material from)
         {
             if (from == null || from.shader == _skin || !from.HasProperty("_BaseMap")) return null;
@@ -60,6 +78,7 @@ namespace NeonSyndicate
             if (Skins.TryGetValue(from, out m) && m != null) return m;
             string name = from.name.ToLowerInvariant();
             if (!name.Contains("_skin") && !name.Contains("_complexion")) return null;
+            Sweep();
             m = new Material(_skin) { name = from.name + " Look" };
             m.SetTexture("_BaseMap", from.GetTexture("_BaseMap"));
             m.SetTextureScale("_BaseMap", from.GetTextureScale("_BaseMap"));

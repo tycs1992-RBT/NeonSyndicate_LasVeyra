@@ -462,6 +462,8 @@ namespace NeonSyndicate
             LookPetGrow.ResetStatics();
             LookWords.ResetStatics();
             LookSign.ResetStatics();
+            LookNight.ResetStatics();
+            LookWildDetail.ResetStatics();
         }
     }
 }

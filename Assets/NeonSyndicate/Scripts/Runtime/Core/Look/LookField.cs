@@ -174,6 +174,7 @@ namespace NeonSyndicate
             }
             cell.Add(k, m);
             if (owner == null) LookSolid.Note(part, m);
+            if (LookNightRules.Glows(part)) LookNight.Note(m, style);
             f._copies++;
             f._dirty = true;
             return true;
@@ -204,6 +205,11 @@ namespace NeonSyndicate
                 case "fern": case "weed": case "celandine": case "nettle": case "periwinkle": case "shrub": return new Reach(5f, 14f, 1000f, 46f, 9f);
                 case "grass": case "meadow": return new Reach(6f, 17f, 1000f, 44f, 0f);
                 case "grassfar": return new Reach(0f, 42f, 1000f, 84f, 0f) { From = 20f };
+                // The small things of the empty lands: ruins are seen from far, sprouts from a walk away, flat clay and tracks only near.
+                case "wild":
+                    if (part.StartsWith("wild_clay", System.StringComparison.Ordinal) || part.StartsWith("wild_track", System.StringComparison.Ordinal)) return new Reach(12f, 1000f, 1000f, 80f, 0f);
+                    if (part.StartsWith("wild_sprout", System.StringComparison.Ordinal)) return new Reach(9f, 1000f, 1000f, -150f, 14f);
+                    return new Reach(14f, 42f, 1000f, 280f, 55f);
                 case "tuft": case "reeds": return new Reach(8f, 24f, 1000f, 95f, 16f);
                 case "kerb": return new Reach(7f, 20f, 1000f, 80f, 0f);
                 case "sign": return new Reach(10f, 1000f, 1000f, -150f, 40f);

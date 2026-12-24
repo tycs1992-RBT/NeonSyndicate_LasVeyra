@@ -26,6 +26,8 @@ namespace NeonSyndicate
             Step("Loot gauntlet card", LootGauntletCard.Init);
             Step("Rain", () => Add<LookRain>(systems, "Rain").Init());
             Step("Landmarks", () => LookLandmarks.Build(layout, null));
+            Step("Night look", () => LookNight.Begin(layout));
+            Step("Wild detail", () => LookWildDetail.Build(layout));
             Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
             Step("Sky drift", () => { LookSkyDrift.Build(systems); LookSkyDrift.Show(Settings.SkySights); });
@@ -69,6 +71,7 @@ namespace NeonSyndicate
             PlaceChoir.ResetStatics();
             PlaceTide.ResetStatics();
             LookGround.ResetStatics();
+            LookPowerBurst.ResetStatics();
             PlaceSounds.ResetStatics();
             ObjectSounds.ResetStatics();
             StoryWalk.ResetStatics();

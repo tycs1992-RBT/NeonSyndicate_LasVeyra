@@ -25,6 +25,23 @@ namespace NeonSyndicate
             return _glows.TryGetValue(key, out m) && m != null;
         }
 
+        /// <summary>
+        /// Gives a grown crystal its look after dark (LookCrystal.shader: _NightDark, _NightGlow, _NightLook): dark stone
+        /// with a burning heart, facets told apart, a thin rim and light that dies toward the tip. Ember gets a crust with
+        /// glowing seams, Storm thin flickering threads. "veil" and unknown styles are left alone; by day nothing changes.
+        /// Returns the same material (null stays null), so a maker can wrap its result.
+        /// </summary>
+        public static Material NightFamily(Material m, string style)
+        {
+            if (m == null || style == "veil") return m;
+            NightFamilyLook look = LookNightRules.Family(Family(style));
+            if (look.Dark <= 0f) return m;
+            m.SetFloat("_NightDark", look.Dark);
+            m.SetFloat("_NightGlow", look.Glow);
+            m.SetVector("_NightLook", look.Look);
+            return m;
+        }
+
         /// <summary>Cut crystal with power in it, for the lit parts of guns and gadgets. Its light still follows "_EmissionColor".</summary>
         public static Material GearGlow(Color c, float intensity)
         {

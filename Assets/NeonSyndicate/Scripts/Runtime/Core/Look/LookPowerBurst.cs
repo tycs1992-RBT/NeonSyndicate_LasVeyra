@@ -20,6 +20,18 @@ namespace NeonSyndicate
         private float _age, _size, _next;
         private bool _counted;
 
+        private static Material _boltMat;
+
+        /// <summary>One material for the lightning of every burst: a new one for each burst was never given back.</summary>
+        private static Material BoltMat(Color light)
+        {
+            if (_boltMat == null) _boltMat = BattleFx.LightMat("Look bolt", new Color(light.r * 3.6f, light.g * 3.6f, light.b * 3.6f, 1f), null);
+            return _boltMat;
+        }
+
+        /// <summary>Clears the shared lightning material (Enter Play Mode without a domain reload).</summary>
+        public static void ResetStatics() { _boltMat = null; }
+
         public void Play(string family, float size, bool calm)
         {
             LookPower.Live++;
@@ -38,7 +50,7 @@ namespace NeonSyndicate
             Color light = LookPower.Light(family);
             if (family == "storm" && !calm)
             {
-                Material m = BattleFx.LightMat("Look bolt", new Color(light.r * 3.6f, light.g * 3.6f, light.b * 3.6f, 1f), null);
+                Material m = BoltMat(light);
                 for (int i = 0; i < 7; i++)
                 {
                     GameObject go = new GameObject("Bolt");

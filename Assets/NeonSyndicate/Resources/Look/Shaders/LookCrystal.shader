@@ -14,6 +14,9 @@ Shader "NeonSyndicate/Look Crystal"
         _NightGlow("Glow gained at night", Range(0,4)) = 1.4
         // Void: at night the body stays dark and only the rim and the cracks carry light. 0 leaves a crystal as it always was.
         _NightDark("Dark body at night, light in rim and cracks only", Range(0,1)) = 0
+        // What the night adds to a grown crystal of a family: Ember a crust with glowing cracks, Storm thin threads that flicker
+        // slowly, every family a heart that burns stronger while the faces go dark, and light that fades towards the tip.
+        _NightLook("Night: crust cracks, threads, heart gain, fade to the tip", Vector) = (0,0,1,0)
         // Thin edges and tips let the sky through nearly unstained: how much of the stone's own hue even the shortest way keeps.
         _Hue("Hue kept by the shortest way of light", Range(0,1)) = 0.5
         // The four crystal families differ in what glows inside: a molten or violet heart, glowing cracks, lightning between tips.
@@ -33,7 +36,7 @@ Shader "NeonSyndicate/Look Crystal"
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart;
+    float4 _BaseMap_ST, _BaseColor, _DeepColor, _EmissionColor, _HeartColor, _HotColor, _ArcColor, _Heart, _NightLook;
     float _Smoothness, _Metallic, _Scale, _Frost, _NightGlow, _Cull, _Kit, _NightDark, _Hue;
     CBUFFER_END
     // Lightning is drawn in three sets (.1 .3 .5 in the spare vertex channel); each flashes up for a moment, the others fold away.
@@ -106,7 +109,7 @@ Shader "NeonSyndicate/Look Crystal"
                 float3 ng = normalize(i.nw) * (front ? 1 : -1);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);
                 bool kit = _Kit > 0.5, gear = _Scale < 0.3;
-                if (kit && i.c.a < 0.7) return half4(MixFog(_ArcColor.rgb * (0.7 + 0.6 * i.c.b), i.fog), 1);
+                if (kit && i.c.a < 0.7) return half4(MixFog(_ArcColor.rgb * (0.7 + 0.6 * i.c.b) * LookEyeDim(1.0), i.fog), 1);
                 float3 p = i.os / max(_Scale, 0.05);
                 // In the body's own axes but in metres, so a crystal stretched tall is not bent out of shape.
                 float3 size = LookScale();
@@ -159,7 +162,16 @@ Shader "NeonSyndicate/Look Crystal"
                 // The heart: light held deep in the body, seen through the facets that bend the view, with cracks that carry it outwards.
                 float3 heart = 0;
                 // How much of the light of whole faces is kept (1 by day and for every crystal that does not ask), and how much the rim gains.
-                float dark = saturate(_NightDark * _LookWeather.y), faces = 1.0 - 0.88 * dark, edges = 1.0 + 1.6 * dark;
+                // Every kit crystal turns into dark stone with a heart after dark, also one whose maker never asked (floor 0.85):
+                // left bright, the grey of its worn edges, a pale inner glow and cracks spread over the whole body add up to a flat
+                // pale beige with speckles (the landmark of the Proving Ring). A negative _NightLook.w opts a material out.
+                float night = _LookWeather.y, dark = saturate(max(_NightDark, kit && _NightLook.w >= 0.0 ? 0.85 : 0.0) * night), faces = 1.0 - 0.88 * dark, edges = 1.0 + 1.6 * dark;
+                // A grown crystal at night: the heart burns (core), its cracks stay near it and grow thin, and all of its light
+                // fades towards the tip (low), so the stone stands dark with a lit foot and middle.
+                float grown = kit ? dark : 0.0, core = kit ? lerp(1.0, _NightLook.z, grown) : faces;
+                float low = 1.0 - grown * (_NightLook.w == 0.0 ? 0.6 : max(_NightLook.w, 0.0)) * smoothstep(0.22, 0.92, tip);
+                // After dark the inner glow takes the hue of the body as far as _Hue asks: amber glass glows amber, not ice blue.
+                float3 glowTint = _EmissionColor.rgb * lerp(float3(1, 1, 1), saturate(_BaseColor.rgb / max(max(_BaseColor.r, max(_BaseColor.g, _BaseColor.b)), 0.02) + 0.04), _Hue * grown);
                 if (_HeartColor.a > 0.01)
                 {
                     float3 go = rd * (kit ? min(size.y, size.x * 2.0) * 0.060 : _Scale * 0.22);
@@ -167,14 +179,30 @@ Shader "NeonSyndicate/Look Crystal"
                     [unroll] for (int k = 0; k < 4; k++)
                     {
                         float3 at = i.os + go * (k + 0.35), u = at / size;
-                        float r2 = dot(u.xz, u.xz) / (_Heart.y * _Heart.y), y = (u.y - _Heart.x) / (_Heart.y * 1.7);
+                        float wideH = _Heart.y * lerp(1.0, 0.58, grown), r2 = dot(u.xz, u.xz) / (wideH * wideH), y = (u.y - _Heart.x) / (wideH * 1.7);
                         float fall = kit ? exp(-(r2 + y * y)) : 0.20, wide = kit ? exp(-(r2 * 0.35 + y * y * 0.30)) : 0.45;
                         float4 q = LookNLod(at / max(_Scale, 0.05) * 0.85 + 7.1);
-                        float crack = pow(saturate(1.0 - abs(q.r + q.b * 0.35) * 5.0), 3.0) * far, g1 = fall * saturate(0.62 + q.g * 0.7);
-                        heart += (_HeartColor.rgb * (g1 * faces + crack * wide * _Heart.z) + _HotColor.rgb * (g1 * g1 * faces + crack * fall * _Heart.z * 0.8)) * fade;
+                        float reach = lerp(wide, kit ? exp(-(r2 * 0.95 + y * y * 0.80)) : wide, grown);
+                        float crack = pow(saturate(1.0 - abs(q.r + q.b * 0.35) * lerp(5.0, 8.5, grown)), 3.0) * far, g1 = fall * saturate(0.62 + q.g * 0.7);
+                        heart += (_HeartColor.rgb * (g1 * core + crack * reach * _Heart.z) + _HotColor.rgb * (g1 * g1 * core + crack * fall * _Heart.z * 0.8)) * fade;
                         fade *= 0.78;
                     }
-                    heart *= breath * (1.0 - rim * 0.75) * (1.0 - cloudy * 0.35) * lerp(0.75, 1.0, shade);
+                    heart *= breath * (1.0 - rim * 0.75) * (1.0 - cloudy * 0.35) * lerp(0.75, 1.0, shade) * low;
+                }
+                // Ember at night: a dark crust, and the fire shows in the cracks of the skin itself.
+                float crust = grown * _NightLook.x, seam = 0;
+                if (crust > 0.01)
+                {
+                    float4 k = LookN(p * 1.7 + 2.3);
+                    seam = pow(saturate(1.0 - abs(k.r + g.b * 0.30) * 6.0), 2.0) * saturate(1.6 - length(fwidth(p)) * 2.6);
+                    heart += (_HeartColor.rgb * 0.50 + _HotColor.rgb * 0.42 * seam) * seam * crust * low * lerp(0.75, 1.0, shade);
+                }
+                // Storm at night: thin bright threads wander through the body and flicker slowly.
+                if (night * _NightLook.y > 0.01 && kit)
+                {
+                    float4 k = LookN(p * 0.9 + float3(0.0, _Time.y * 0.021, 0.0) + 3.7);
+                    float thread = pow(saturate(1.0 - abs(k.g) * 11.0), 2.0) + 0.6 * pow(saturate(1.0 - abs(k.a + k.r * 0.5) * 9.0), 2.0);
+                    heart += _ArcColor.rgb * (0.15 * thread * (0.55 + 0.45 * sin(_Time.y * 1.1 + k.b * 9.0 + i.ws.x)) * night * _NightLook.y * saturate(1.5 - length(fwidth(p)) * 2.4) * lerp(1.0, 0.45, 1.0 - low));
                 }
                 float way = lerp(0.40, 1.10, nv) * lerp(1.35, 0.55, tip) * (gear ? 1.0 : 0.62 + depth * 1.3);
                 float3 stain = pow(saturate(_BaseColor.rgb * glass * 1.25 + 0.10), way);
@@ -183,7 +211,7 @@ Shader "NeonSyndicate/Look Crystal"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float back = pow(saturate(dot(v, -normalize(sun.direction + n * 0.5))), 4.0);
                 LookSurfaceData s;
-                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.16 + _BaseColor.rgb * 0.40)) * lerp(0.75, 1.0, shade);
+                s.col = saturate(lerp(body, body * 0.42, see) + edge * (0.16 * (1.0 - grown) + _BaseColor.rgb * 0.40)) * lerp(0.75, 1.0, shade) * (1.0 - 0.55 * crust * (1.0 - seam)) * (1.0 - 0.82 * grown);
                 s.n = n;
                 s.smooth = _Smoothness - cloudy * 0.30 - saturate(g.a) * 0.05;
                 s.metal = _Metallic;
@@ -191,14 +219,28 @@ Shader "NeonSyndicate/Look Crystal"
                 s.height = 0.8;
                 // Daylight comes through thin edges; a low inner glow wakes up at night.
                 float3 flash = pow(saturate(dot(n, normalize(sun.direction + v))), 48.0) * (0.10 + _BaseColor.rgb * 0.5) * sun.color * sun.shadowAttenuation;
-                s.emission = heart + behind * stain * see * shade * (gear ? 0.85 : 1.55) * faces + (gear ? 0.0 : flash)
-                    + _EmissionColor.rgb * (gear ? 0.10 + 0.55 * c1 * c1 + 0.45 * rim + 0.35 * saturate(a.r) : ((0.02 + 0.07 * c1 + 0.05 * tip) * faces + 0.10 * rim * edges) * lerp(0.25, 1.0 + _NightGlow, _LookWeather.y) * shade)
+                // At night every facet keeps its own share of the little light that is left, the rim grows thin, and the
+                // arrises catch the light from inside: facets can be told apart on a dark stone.
+                float facet = lerp(1.0, 0.35 + 1.3 * i.c.b, grown), thin = lerp(rim, pow(1.0 - nv, 6.5), grown);
+                s.emission = heart + behind * stain * see * shade * (gear ? 0.85 : 1.55) * faces * facet + (gear ? 0.0 : flash)
+                    + glowTint * (gear ? 0.10 + 0.55 * c1 * c1 + 0.45 * rim + 0.35 * saturate(a.r) : ((0.02 + 0.07 * c1 + 0.05 * tip * (1.0 - grown)) * faces * facet + (0.10 * thin * edges + 0.045 * edge * grown) * low) * lerp(0.25, 1.0 + _NightGlow, night) * shade)
                     + _BaseColor.rgb * (back * 0.8 + rim * 0.10 + edge * 0.10) * sun.color * sun.shadowAttenuation * 0.45;
+                // Never plain white: at night no light of a grown crystal is paler than a pale tint of its own family.
+                if (grown > 0.001)
+                {
+                    float3 fam = _HeartColor.rgb + glowTint;
+                    fam = saturate(fam / max(max(fam.r, max(fam.g, fam.b)), 1e-3));
+                    s.emission = min(s.emission, max(s.emission.r, max(s.emission.g, s.emission.b)) * lerp(float3(1, 1, 1), fam * 0.80 + 0.20, grown));
+                }
                 s.col = lerp(s.col, float3(0.055, 0.055, 0.060), lead); s.metal = lerp(s.metal, 0.55, lead); s.smooth = lerp(s.smooth, 0.42, lead); s.emission *= 1.0 - lead;
                 // At night the eye opens: a crystal keeps its facets and its colour instead of burning out flat.
                 s.emission *= LookEyeDim(0.45);
                 LookWear w;
                 w.macro = 0.18; w.grime = kit ? 0.30 : 0.18; w.moss = 0.12; w.dust = 0.40; w.snow = 0.8; w.wet = 0.5; w.puddle = 0;
+                // After dark a kit crystal sheds most of its dust, soot and green: lit by the opened night eye those read as
+                // blurry brown speckles on a pale body (seen on the landmark of the Proving Ring). By day nothing changes.
+                float clean = kit ? lerp(1.0, 0.22, night) : 1.0;
+                w.grime *= clean; w.dust *= clean; w.moss *= clean;
                 LookWeathering(s, w, i.ws, ng, i.region);
                 return LookLight(s, i.ws, i.pos, i.fog);
             }

@@ -19,6 +19,13 @@ float4 _LookAir;         // rgb haze tint towards the sun, w strength
 float4 _LookMist;        // x ground mist density, y how fast it thins with height, z the height it lies on
 float _LookInside;       // 1 while the camera is under a roof: rooms near it stay dry and unmossed
 float _LookPuddle;       // 0 to 1, how far the rain has filled the puddles (LookRain.cs)
+// The night of LookNight.cs. All of it is zero while that code does not run, and then nothing here changes a picture.
+float4 _LookMoon;        // rgb the cool light the moon lays on everything outdoors, w how much of it also draws a rim
+float4 _LookMoonDir;     // xyz towards the moon
+float4 _LookPool[8];     // xyz the foot of a crystal near the camera, w how far its light reaches over the ground (metres)
+float4 _LookPoolTint[8]; // rgb the light it lays on the ground
+float4 _LookSoot[4];     // xyz a fire near the camera, w how far its soot reaches (metres)
+float4 _LookNightCount;  // x crystals in _LookPool, y fires in _LookSoot
 
 // Four independent smooth noises, -1..1: r 4 cells, g 8 cells, b 4 cells, a 16 cells per period of 1.
 float4 LookN(float3 p) { return SAMPLE_TEXTURE3D(_LookNoise, sampler_LookNoise, p) * 2.0 - 1.0; }
@@ -142,15 +149,55 @@ float2 LookRipples(float2 p, float time)
     return sum;
 }
 
+// Coloured light that the crystals near the camera lay on the ground and on the foot of walls: no real light, a short list.
+float3 LookPools(float3 ws, float3 n)
+{
+    float3 sum = 0;
+    int count = (int)min(_LookNightCount.x, 8.0);
+    for (int i = 0; i < count; i++)
+    {
+        float4 q = _LookPool[i];
+        // The light sits in the heart, a little above the foot, so the ground right beside the stone is lit from above.
+        float3 to = float3(q.x, q.y + q.w * 0.16, q.z) - ws;
+        float d2 = dot(to, to), r2 = q.w * q.w;
+        if (d2 >= r2) continue;
+        float fall = 1.0 - d2 / r2;
+        sum += _LookPoolTint[i].rgb * (fall * fall * fall * saturate(dot(n, to * rsqrt(d2 + 1e-4)) * 0.7 + 0.3));
+    }
+    return sum;
+}
+
+// Soot of the fires near the camera: a black tongue up the wall above a brazier, a dark ring on the ground around it.
+float LookSootAt(float3 ws)
+{
+    float soot = 0;
+    int count = (int)min(_LookNightCount.y, 4.0);
+    for (int i = 0; i < count; i++)
+    {
+        float4 q = _LookSoot[i];
+        float3 d = ws - q.xyz;
+        d.y *= d.y > 0 ? 0.42 : 1.7;
+        soot = max(soot, saturate(1.0 - dot(d, d) / max(q.w * q.w, 1e-3)));
+    }
+    return soot;
+}
+
 // Everything the world does to a surface over the years: applied after the scanned maps, the same way everywhere.
 void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, float4 region)
 {
     float4 a = LookN(ws / 13.0), b = LookN(ws / 61.0 + 0.37);
+    // One fine tap (cells of 30 and 7 cm) breaks the edge of the damp band, the chips and the worn tops.
+    float4 f = LookN(ws * 0.83 + 0.19);
     float up = saturate(ng.y), wall = saturate(1.0 - abs(ng.y) * 1.6);
     float cav = saturate(1.0 - s.ao * lerp(1.0, saturate(s.height * 1.5 + 0.2), 0.5));
     float lum = dot(s.col, float3(0.3, 0.6, 0.1));
     float sheltered = _LookInside * (1.0 - smoothstep(14.0, 26.0, distance(ws, _WorldSpaceCameraPos)));
     region.r *= 1.0 - sheltered;
+    float open = step(ws.y, 700.0) * step(-30.0, ws.y) * (1.0 - sheltered);
+    // Height over the ground: the street lies at zero, and a part that stands on a low terrace knows its own foot.
+    float own = UNITY_MATRIX_M._m13, over = min(abs(ws.y), abs(ws.y - own) + step(1.2, abs(own)) * 1e3);
+    // The foot of a wall or pillar, with an uneven upper edge: water stays here, so does moss.
+    float foot = wall * open * (1.0 - smoothstep(0.09 + 0.07 * f.r + 0.04 * a.g, 0.24 + 0.09 * f.r + 0.06 * a.g, over));
     // Broad stains so no two metres match, with a slow drift between warm and cool.
     s.col *= 1.0 + w.macro * (a.r * 0.20 + b.r * 0.26 + a.a * 0.06);
     s.col *= lerp(float3(1, 1, 1), lerp(float3(0.93, 0.98, 1.05), float3(1.08, 1.0, 0.88), saturate(b.g * 0.7 + 0.5)), w.macro);
@@ -165,17 +212,37 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         float soot = smoothstep(-0.05, 0.75, a.b + b.r * 0.6 + wall * 0.12 + low * 0.7) * w.grime;
         s.col *= lerp(float3(1, 1, 1), float3(0.50, 0.49, 0.44), soot * 0.75);
         s.col *= lerp(1.0, 0.32, saturate(cav * 1.35 - 0.12) * saturate(w.grime * 1.4));
+        // Small chips where a stone's edge was knocked: pale fresh stone, rough, a little of it on every edge.
+        float chip = smoothstep(0.22, 0.36, s.height) * (1.0 - smoothstep(0.42, 0.60, s.height)) * smoothstep(0.30, 0.42, f.a) * saturate(f.r + 0.65) * saturate(w.grime * 2.0);
+        s.col = lerp(s.col, s.col * 1.28 + 0.03, chip * 0.6);
+        s.smooth *= 1.0 - chip * 0.45;
+        // Feet polish the tops of the stones along winding lines: a pale worn track on paving and steps near the ground.
+        float track = smoothstep(0.20, 0.02, abs(b.r + a.b * 0.16)) * smoothstep(0.90, 0.985, ng.y) * smoothstep(0.50, 0.78, s.height) * (1.0 - smoothstep(1.5, 4.0, over)) * step(0.001, w.puddle) * (1.0 - s.metal);
+        s.col = lerp(s.col, s.col * 1.16 + lum * 0.10, track * 0.55);
+        s.smooth += track * 0.09;
+        // Soot under lamps and braziers.
+        float fire = LookSootAt(ws) * open;
+        s.col *= lerp(float3(1, 1, 1), float3(0.20, 0.185, 0.17), fire * fire * (0.62 + 0.30 * f.g) * saturate(w.grime * 2.0 + 0.3));
+        s.smooth *= 1.0 - fire * 0.5;
     }
+    // The damp band: dark stone up to a hand or a foot above the ground, where the wall drinks from the street.
+    float soak = foot * saturate(w.wet * 2.0) * (1.0 - region.b * 0.65) * (1.0 - region.g) * (1.0 - s.metal);
+    s.col *= lerp(float3(1, 1, 1), float3(0.56, 0.585, 0.57), soak * 0.85);
+    s.smooth = lerp(s.smooth, max(s.smooth, 0.46), soak * 0.6);
     // Dust lies on ledges and in the open desert.
     float du = w.dust * region.b * saturate(up * 1.4 - 0.25 + a.g * 0.35 + cav * 0.3 - w.dust * 0.1);
     s.col = lerp(s.col, float3(0.46, 0.33, 0.22) * (0.8 + 0.35 * a.a), saturate(du) * 0.75);
     s.smooth *= 1.0 - saturate(du) * 0.7;
-    // Moss on tops, in joints and low on shaded walls.
+    // Moss only where water stays: in joints, at the foot of walls, on north sides, under ledges, and on tops nobody
+    // walks on (sills, wall heads, boulders). Open paving keeps it in its joints and never grows round green stains.
     float mossy = w.moss * region.r;
     if (mossy > 0.01)
     {
-        float shade = saturate(0.5 - dot(ng, _MainLightPosition.xyz) * 0.35);
-        float m = mossy * (saturate(s.n.y * 1.35 - 0.18) * 1.0 + cav * 0.8 + wall * shade * 0.30) + a.r * 0.45 + a.a * 0.22 - 0.50 - (lum - 0.3) * 0.3;
+        float shade = saturate(0.5 - dot(ng, _MainLightPosition.xyz) * 0.35), north = saturate(ng.z * 0.9 + 0.1);
+        float ledge = saturate(s.n.y * 1.35 - 0.18) * smoothstep(0.25, 0.60, abs(ws.y)), under = saturate(0.5 - ng.y * 2.0) * wall;
+        float high = smoothstep(0.25, 1.4, over);
+        float seat = saturate(cav * (0.75 + 0.35 * up) * (1.0 - wall * high * 0.75) + foot * 0.6 + wall * ((north * 0.22 + shade * 0.12) * (1.0 - high) + under * 0.4) + ledge * 0.55);
+        float m = mossy * seat * 1.15 + seat * (a.r * 0.35 + a.a * 0.20 + f.g * 0.10) - 0.30 - (lum - 0.3) * 0.25;
         float mk = smoothstep(0.03, 0.42, m) * saturate(mossy * 2.0);
         float2 mu = up > 0.6 ? ws.xz : (abs(ng.x) > abs(ng.z) ? ws.zy : ws.xy);
         float3 mc = SAMPLE_TEXTURE2D(_LookMossC, sampler_LookMossC, mu / 1.1).rgb;
@@ -183,7 +250,7 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         mc *= lerp(0.6, 1.15, saturate(a.g * 0.6 + 0.5)) * float3(0.50, 0.45, 0.37);
         mc = lerp(dot(mc, float3(0.3, 0.6, 0.1)), mc, 0.78);
         mc = lerp(mc, mc * float3(1.35, 1.15, 0.6), saturate(b.b * 0.7 + 0.2));
-        s.col = lerp(lerp(s.col, s.col * float3(0.80, 0.93, 0.58), saturate(m * 1.2 + 0.35) * 0.5 * saturate(mossy * 2.0)), mc, mk);
+        s.col = lerp(lerp(s.col, s.col * float3(0.80, 0.93, 0.58), saturate(m * 2.0 + 0.25) * 0.4 * saturate(mossy * 2.0)), mc, mk);
         float3 mn = up > 0.6 ? float3(ng.x + mt.x, ng.y, ng.z + mt.y) : (abs(ng.x) > abs(ng.z) ? float3(ng.x, ng.y + mt.y, ng.z + mt.x) : float3(ng.x + mt.x, ng.y + mt.y, ng.z));
         s.n = normalize(lerp(s.n, normalize(mn), mk * 0.8));
         s.smooth *= 1.0 - mk * 0.75;
@@ -201,7 +268,6 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         s.ao = lerp(s.ao, 1.0, k * 0.7);
     }
     // Rain darkens pores, fills joints and pools on flat ground.
-    float open = step(ws.y, 700.0) * step(-30.0, ws.y) * (1.0 - sheltered);
     float wet = saturate(_LookWeather.x * w.wet) * open * (1.0 - region.g);
     float pool = 0, rim = 0;
     if (w.puddle > 0.001)
@@ -292,6 +358,16 @@ half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
     f.normalTS = half3(0, 0, 1);
     half4 c = UniversalFragmentPBR(d, f);
     c.rgb += f.albedo * (1.0 - f.metallic * 0.6) * f.occlusion * LOOK_BOUNCE * LookBounce(ws, s.n);
+    // The night: a cool moon over everything outdoors, so stone keeps its joints and a body its outline between the warm
+    // lamps, and the coloured pools of the crystals. Both are laid on the surface's own colour and shade.
+    float outdoors = step(ws.y, 700.0) * step(-30.0, ws.y) * (1.0 - _LookInside);
+    if (_LookMoon.w * outdoors > 0.001)
+    {
+        float toMoon = dot(s.n, _LookMoonDir.xyz), nv = saturate(dot(s.n, d.viewDirectionWS));
+        float rim = pow(1.0 - nv, 3.0) * saturate(toMoon * 0.6 + 0.5) * _LookMoon.w;
+        c.rgb += (f.albedo * (1.0 - f.metallic * 0.6) * (saturate(toMoon * 0.55 + 0.45) + rim * 1.6) + rim * 0.05) * f.occlusion * _LookMoon.rgb * outdoors;
+    }
+    if (_LookNightCount.x > 0.5) c.rgb += f.albedo * (1.0 - f.metallic * 0.6) * lerp(0.55, 1.0, f.occlusion) * LookPools(ws, s.n) * LookEyeDim(0.75) * outdoors;
     c.rgb = LookFog(c.rgb, ws, d.fogCoord);
     // The sun on something wet (an eye) can be brighter than the picture format holds; the camera's blur would smear that one
     // pixel into a black disc.

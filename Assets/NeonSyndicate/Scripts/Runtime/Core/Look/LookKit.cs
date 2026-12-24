@@ -199,7 +199,7 @@ namespace NeonSyndicate
                     m = LookMats.Make("Look kit rock " + style, RockRow(style));
                     if (m != null && style == "peak") m.SetFloat("_SnowLine", 62f);
                     return m;
-                case "crystal": return LookMats.FamilyCrystal(style);
+                case "crystal": return LookMats.NightFamily(LookMats.FamilyCrystal(style), style);
                 case "gild": return LookMats.Make("Look kit gild", new LookRow { Map = "MetalPlate2", Tile = 0.7f, Desat = 1f, Tint = C(0.86f, 0.60f, 0.26f), Metal = 0.85f, Smooth = 0.9f, SmoothAdd = 0.05f, Grime = 0.6f });
                 case "lamp": return LookMats.GearGlow(LookSign.Lamp(style), 1.9f);
                 case "bark":
