@@ -732,7 +732,8 @@ namespace NeonSyndicate
         public void OnPerfectDodge()
         {
             if (!Set4(2) || Game.Abilities == null) return;
-            CombatDirector.Slow(2f, 0.4f);
+            // The set bonus stretches the Slip he earned: it replaces the Slip's own moment, it is not put on top.
+            CombatDirector.Slow(2f, 0.4f, true);
         }
 
         // ------------------------------------------------------------------ drops

@@ -581,6 +581,7 @@ namespace NeonSyndicate
                     bool elite = IsEliteBody(body);
                     if (Game.Compendium != null) Game.Compendium.RecordKill(sp.Id);
                     GiveLoot(sp, elite, at);
+                    GiveCrystals(sp, body.DisplayName, elite);
                     GiveLumen(sp, elite, at);
                     if (Game.Stats != null)
                     {
@@ -605,6 +606,14 @@ namespace NeonSyndicate
             CreatureLoot.Roll(sp.Loot, SkillMods.MaterialFind, elite, _lootRng, _lootScratch);
             for (int i = 0; i < _lootScratch.Count; i++) Game.Materials.Add(_lootScratch[i].Key, _lootScratch[i].Value, true);
             if (_lootScratch.Count > 0 && Game.Audio != null) Game.Audio.PlayAt(SfxId.CrystalChime, at, 0.35f, 1.3f, 30f);
+        }
+
+        /// <summary>Family crystals for a kill (CreatureCrystals): bosses, great beasts and elites always, ordinary crystal creatures now and then.</summary>
+        private static void GiveCrystals(CreatureSpecies sp, string name, bool elite)
+        {
+            WarFamily family;
+            int n = CreatureCrystals.Drop(sp, name, elite, UnityEngine.Random.value, out family);
+            FamilyCrystals.Give(family, n);
         }
 
         /// <summary>Lumen for a kill: the species' value, more for elites, the difficulty and gear bonuses on top.</summary>

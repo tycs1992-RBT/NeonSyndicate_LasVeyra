@@ -49,6 +49,16 @@ namespace NeonSyndicate
             return Amounts[Math.Min(tier, Boss)];
         }
 
+        /// <summary>
+        /// What a keep pays in the crystal of its own family. A full siphon: as many as a boss leaves, and two more for every
+        /// level above the first. A counterattack that was held: as many as a captain leaves, and one more for every level.
+        /// </summary>
+        public static int OfKeep(int level, bool siphon)
+        {
+            int above = Math.Max(1, Math.Min(SiegeBook.MaxLevel, level)) - 1;
+            return siphon ? Drop(Boss) + 2 * above : Drop(Captain) + above;
+        }
+
         /// <summary>How many crystals of a family the player carries.</summary>
         public static int Count(WarFamily f)
         {

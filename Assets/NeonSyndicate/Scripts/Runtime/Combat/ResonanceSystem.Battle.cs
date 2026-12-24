@@ -25,6 +25,13 @@ namespace NeonSyndicate
         internal static void ResetBattle() { PowerMarks.Clear(); }
 
         /// <summary>
+        /// What the Resonator's core makes of every mark that goes off: 1 to level 5, 1.1 from 6, 1.2 at 10. It is counted once,
+        /// where the damage lands: in the splash of a burst, in every hit of a Fusion (MarkFusionSystem.Hurt), in the extra blow of
+        /// SetOff and in the hit of a gun that sets a mark off. The numbers handed around before that never hold it.
+        /// </summary>
+        public static float MarkPower { get { return ResonatorRules.MarkPower(HearthCore.Level()); } }
+
+        /// <summary>
         /// Sets off the mark on an enemy with a family. hit is what the blow was worth, source who did it. False when there is no
         /// mark. The caller asks GauntletMarks.MaySetOff first when the player himself does it.
         /// </summary>
@@ -47,7 +54,7 @@ namespace NeonSyndicate
             }
             if (!target.IsDead)
             {
-                DamageInfo more = DamageInfo.Make(MarkRules.SetOffDamage(hit, boss, mark == by) * Abilities.PowerScale, target.ChestPosition, way, source, DamageType.Power);
+                DamageInfo more = DamageInfo.Make(MarkRules.SetOffDamage(hit, boss, mark == by) * Abilities.PowerScale * MarkPower, target.ChestPosition, way, source, DamageType.Power);
                 more.Force = boss ? 0f : 4f;
                 more.Poise = boss ? 0f : 45f;
                 more.HasFamily = true;
@@ -63,6 +70,8 @@ namespace NeonSyndicate
             }
             CombatDirector.MarkCombat();
             Gauntlets.Save.Fusions++;
+            // A Fusion (two different crystals) on an elite, a captain or a boss is a big move: one short slow moment.
+            if (mark != by && CombatDirector.Ranked(target) && !(Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects)) CombatDirector.BigMoment();
             BattleHooks.RaiseSetOff(target, mark, by, how);
             return true;
         }

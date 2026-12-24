@@ -20,6 +20,9 @@ namespace NeonSyndicate
     /// </summary>
     public static class RingLayout
     {
+        /// <summary>The solid floor: how many boxes make the round, how far they reach and how thick they are.</summary>
+        public const int FloorBoxes = 6;
+        public const float FloorReach = 11.9f, FloorThick = 0.3f;
         public const float Radius = 11f, FoeRadius = 8.5f, Top = 0.07f, RimInner = 11.75f, RimOuter = 12.30f;
         public const float GateRadius = 12f, GateHalf = 1.55f, GateScale = 4f, StoneRadius = 12.05f, StoneOffset = 15.2f;
         public const float StandRadius = 14.3f, StandFrom = 231f, StandTo = 257f, FormHang = 1.84f;
@@ -134,7 +137,7 @@ namespace NeonSyndicate
         /// <summary>Every solid thing: the rim, the standing stones, the piers, braziers, banner poles, the stand, the lectern and the landmark.</summary>
         public static RingSolid[] Solids()
         {
-            RingSolid[] s = new RingSolid[54];
+            RingSolid[] s = new RingSolid[54 + FloorBoxes];
             int n = 0;
             float mid = (RimInner + RimOuter) * 0.5f;
             for (int q = 0; q < 4; q++)
@@ -162,6 +165,11 @@ namespace NeonSyndicate
             s[n++] = new RingSolid { At = new Vector3(l.x, 0.6f, l.z), Size = new Vector3(0.5f, 1.1f, 0.62f), Yaw = KeeperYaw };
             Vector3 m = Mark;
             s[n++] = new RingSolid { At = new Vector3(m.x, 3f, m.z), Size = new Vector3(2.0f, 6f, 2.0f), Yaw = 0f };
+            // The floor: flat boxes turned against each other fill the round, with their tops at the height one sees. Feet, blows
+            // and warning signs all stand on it (the ground of the court lies 7 cm lower).
+            float half = 90f / FloorBoxes * Mathf.Deg2Rad, r = FloorReach;
+            for (int i = 0; i < FloorBoxes; i++)
+                s[n++] = new RingSolid { At = new Vector3(0f, Top - FloorThick * 0.5f, 0f), Size = new Vector3(2f * r * Mathf.Cos(half), FloorThick, 2f * r * Mathf.Sin(half)), Yaw = i * 180f / FloorBoxes };
             return s;
         }
 
@@ -171,6 +179,8 @@ namespace NeonSyndicate
             for (int i = 0; i < solids.Length; i++)
             {
                 RingSolid b = solids[i];
+                // What one walks on blocks nobody.
+                if (b.At.y + b.Size.y * 0.5f <= Top + 0.01f) continue;
                 float a = b.Yaw * Mathf.Deg2Rad, c = Mathf.Cos(a), q = Mathf.Sin(a), dx = local.x - b.At.x, dz = local.z - b.At.z;
                 // Into the box's own axes: a turn of Yaw about the upright axis carries x to (cos, 0, -sin).
                 float x = dx * c - dz * q, z = dx * q + dz * c;

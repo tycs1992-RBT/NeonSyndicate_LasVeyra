@@ -23,12 +23,13 @@ namespace NeonSyndicate
             _lmbDownAt = -1f;
             _guardPrev = false;
             _guardStart = -99f;
+            _askAt = -9f;
         }
 
         private void BufferDodge04G(Vector3 wish)
         {
-            // A fresh dodge cannot cancel another dodge, hit reaction, or a drink before its committed sip.
-            if (State != Phase.Free && State != Phase.Attacking && State != Phase.Drinking) return;
+            // A fresh dodge cannot cancel another dodge, a hit reaction, or a drink before its committed sip (TryDodge refuses those),
+            // but the press is remembered for a quarter of a second in every state, so it goes off the moment he is free again.
             _dodgeWish04G = wish;
             _dodgeBufferedUntil04G = Time.time + CombatResponse04G.DodgeBuffer;
         }

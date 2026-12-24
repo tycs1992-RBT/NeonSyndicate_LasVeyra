@@ -32,6 +32,9 @@ Everything here is on by default in New Game and in Free Roam.
   the pet or a gun. Another family makes a Fusion, the same family an Overtone (25 percent more).
 - After a set off that enemy takes no new mark for 5 seconds, and the player waits at least 2.5 seconds between two of his own.
   That keeps a Fusion at about every third exchange.
+- The Resonator's core makes every mark that goes off stronger: 10 percent from level 6, 20 percent at level 10. There is one
+  number for it, `ResonanceSystem.MarkPower`, and it is counted once, where the damage lands: in the splash of a burst, in every
+  hit of a Fusion, in the extra blow of a set off and in the gun hit that set the mark off. A mark set off by the pet counts too.
 
 ## 3. Four quick powers
 
@@ -145,6 +148,21 @@ form when it is loaded. In Free Roam the first four are owned from the start and
 An hour of fighting one crew leaves about 65 crystals of its family (`FormEarnRules.HourOfOneCrew`). The Forge's GAUNTLETS tab
 also raises the Resonator's core for its usual price. Facets are shown on the page and changed at a shrine.
 
+**Where family crystals come from** (they pay for the Resonator's core, the Strains and the three Forge forms):
+
+| Who | How many |
+|---|---|
+| A crystal fighter | Ordinary: one, every second time. Elite 2, champion or captain 4 |
+| A creature with crystal in it (`CreatureCrystals`: 21 species, the family is the light it wears) | Ordinary: one, now and then. Elite 2, great beast 4 |
+| Every boss, also the four of the Underheart and the boss of a Shatter Night | 10, of the family on its card |
+| A held Shatter Night | 3 to 6 of all four (4 to 8 when it was called early) |
+| A keep: full siphon, counterattack held | 10 and 2 more per keep level, 4 and 1 more per keep level, of its family |
+| The Proving Ring | Medals, see below |
+
+Echoes of the Ring, practice targets, pets and everything that is spawned without rewards leave nothing. The first crystal
+shows a short lesson about what they are for (`battle.crystals` in Pause > MOVES). From level 7 the core also gives the player
+15 more crystal energy, 30 at level 10.
+
 ## 9. The Proving Ring
 
 A round floor right outside Hearthspire, with its keeper Ser Brannoch (an old crystal knight with one arm of grown glass). It
@@ -187,6 +205,29 @@ For testing: F2 > Proving Ring, or `RingSystem.DebugFirstBout()`, `DebugBout("5 
 `DebugWin()`, `DebugEnd()`, `DebugPanel()`, `DebugState()`, and the readouts `RingSystem.LastWon`, `LastSeconds`, `LastAnswers`,
 `LastDamage`, `LastFallen`, `LastEnd`, `BoutRunning`, `FoesAlive`. Console prefix `[RING]`.
 
+## 10. The camera and the feel of a fight
+
+- **Fight camera** (`PlayerCamera.Fight`, numbers in `FightCamRules`): with the gauntlets out it eases 1.2 to 1.8 m further back
+  (more with up to five enemies within 14 m), 0.28 m up and 3 to 5 degrees wider, and home about 2.5 seconds after the fight has
+  ended. With a locked target of man size it keeps Malik and the target in the picture: beside the line between them when the
+  target is near, never further round than the picture allows, tilted (and up to 3.75 m further back) when the target is in the
+  air. Stick and mouse still turn it at 60 percent inside those limits; a flick still changes the target. Great beasts, a gun,
+  aiming, cover, travel powers, free running, vehicles and cutscenes keep their own camera.
+- **Scenery that is only drawn** (a stall's cloth roof) has no collider: its builder calls `CameraScenery.Note(renderer)` and the
+  fight camera looks over it (up to 40 degrees more tilt) or stops in front of it.
+- **Feel rules** (`FightFeelRules`): a press is remembered 0.25 s (light, heavy, dodge, swap, special, far move); every attack
+  breaks off into a dodge or a guard as soon as its hit is out; a hit pauses 0.05 to 0.12 s by weight; one short slow moment
+  for a big move (a won Clash, a charged hit or the end of a chain that kills, a finisher that kills, a Fusion on an elite, captain
+  or boss, the Bond Form, striking together), at most one every 2.5 s and 0.6 s long, except the Slip, which is earned; at most
+  three flashes of the whole screen in ten seconds, counted together (`ScreenFlashes`: the red hit picture, the Veil's pulse, strong
+  wide lights near the camera).
+
+## 11. The first duel
+In New Game the first fight is with gauntlets. At the cyan light, before the Third Eye wakes, an echo of crystal steps out and
+teaches five things one after the other: three light hits, a guard or parry, a slip or catch, swapping hands, and breaking it.
+A lesson he does not take is passed over after 8 to 12 seconds, the whole duel is over after about a minute, and he cannot die in
+it. The first gunfight comes after it. Code: `Gameplay/PrologueDuel` and the pure `PrologueDuelRules`.
+
 ## Where the code is
 
 | What | Files |
@@ -199,8 +240,10 @@ For testing: F2 > Proving Ring, or `RingSystem.DebugFirstBout()`, `DebugBout("5 
 | Crystal fighters: rules, wards, bolts, clash | `Combat/Battle/CrewRules`, `CrewWard`, `CrewBattle`, `AI/NpcController.Crystal` |
 | The five answers and their signs | `Characters/PlayerCombat.Answers`, `UI/Hud.Answers` |
 | The pet: rules, own attacks, tag moves, stepping in, Bond Form, levels, loan | `Gameplay/Bonds/PetBattleRules`, `BondSystem.Fight`, `.Tag`, `.StepIn`, `.Form`, `.Growth`, `.Loan`, `Creatures/PetStandIn`, `Core/Look/BondFormParts` |
+| Family crystals: names, drops, what keeps pay, which creature leaves which | `Gameplay/CrystalWar/FamilyCrystals`, `CreatureCrystals`, given in `CreatureDirector.ReportDeath`, `UnderBossFight.CompleteVictory`, `HearthSystem.EndNight`, `CrystalWarSystem.SiphonFilled` |
 | Where forms are earned, the GAUNTLETS page | `Combat/Battle/FormEarnRules`, `Gameplay/Arms/FormRewards`, `UI/GauntletsPage.*`, `UI/GauntletsPageLayout`, `UI/ForgeScreen.Gauntlets` |
 | The Proving Ring | `Gameplay/Ring/RingSystem.*` (bout, first bout, loan, HUD, debug), `RingPanel`, `RingRules`, `RingTrials`, `RingNext`, `RingPlace`, `RingLayout`, `AI/NpcController.Ring`, `Gameplay/Abilities.Loan` |
 | Events other systems hear | `Combat/Battle/BattleHooks` (hit, swapped, answered, set off, pet tag, bond form) |
 | The arms themselves | `Core/Look/LookArms`, `LookArmRules`, `LookArmFx` |
-| Tests | `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests` |
+| Fight camera, feel rules | `Characters/PlayerCamera.Fight`, `FightCamRules`, `CameraScenery`, `Combat/Battle/FightFeelRules` |
+| Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests` |

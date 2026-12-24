@@ -291,7 +291,9 @@ namespace NeonSyndicate
             if (Game.Abilities != null)
             {
                 float baseMax = Game.Abilities.BaseMaxEnergy;
-                Game.Abilities.MaxEnergy = baseMax + Focus * 6f + (Game.Gear != null ? Game.Gear.BonusEnergy : 0f) + SkillMods.EnergyMaxBonus;
+                // The Resonator's core adds its share from level 7 (CrystalWarSystem calls this again when the level changes).
+                Game.Abilities.MaxEnergy = baseMax + Focus * 6f + (Game.Gear != null ? Game.Gear.BonusEnergy : 0f) + SkillMods.EnergyMaxBonus
+                    + ResonatorRules.PowerEnergy(HearthCore.Level());
             }
         }
 

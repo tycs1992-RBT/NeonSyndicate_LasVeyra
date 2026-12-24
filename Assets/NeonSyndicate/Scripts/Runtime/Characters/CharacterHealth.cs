@@ -102,6 +102,7 @@ namespace NeonSyndicate
             {
                 amount *= ResonanceRules.BurstDamageMultiplier(ResonanceSystem.IsBossLike(owner)) * MarkFusionRules.OvertoneFactor(burst, info.Element);
                 burstHit = amount;
+                amount *= ResonanceSystem.MarkPower;
             }
             float armorDealt = 0f;
             if (Plates != null && Plates.Worn)

@@ -58,8 +58,18 @@ namespace NeonSyndicate
                 return null;
             }
             _instance = ring;
+            LookGround.Regrow();
             ring.SetMood(RingMood.Quiet, WarFamily.Ember);
             return ring;
+        }
+
+        /// <summary>True where the ring's floor and rim lie: nothing grows there.</summary>
+        internal static bool Covers(float x, float z)
+        {
+            if (_instance == null) return false;
+            Vector3 c = _instance.transform.position;
+            float dx = x - c.x, dz = z - c.z, r = RingLayout.RimOuter + 0.3f;
+            return dx * dx + dz * dz < r * r;
         }
 
         private static bool GroundAt(Vector3 p, out float height)

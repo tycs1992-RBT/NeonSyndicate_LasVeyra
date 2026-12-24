@@ -55,7 +55,7 @@ namespace NeonSyndicate
             if (Game.Cam != null) Game.Cam.Shake(0.25f);
             Pad.Rumble(0.6f, 0.5f, 0.2f);
             CombatDirector.MarkCombat();
-            CombatDirector.Slow(0.22f, 0.35f);
+            CombatDirector.HitStop(0.08f);
             HurtActive(Mathf.Min(info.Amount * 0.6f, MaxHealthOf(r) * 0.3f), info.Direction);
             // Whoever struck reels from the crystal he hit.
             if (attacker != null && !attacker.IsDead && !attacker.IsPlayer && (attacker.transform.position - pl.transform.position).magnitude < 5f) Pin(attacker, 1f);

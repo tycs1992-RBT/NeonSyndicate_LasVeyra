@@ -370,7 +370,10 @@ namespace NeonSyndicate
                 List<string> ids = new List<string>();
                 List<int> counts = new List<int>();
                 ShatterNightRules.Materials(f.Waves, early, ids, counts);
-                string got = MathUtil.Money(money);
+                // Fighters and beasts of all four families came, so the night pays in all four crystals.
+                int each = ShatterNightRules.Crystals(f.Waves, early);
+                for (int i = 0; i < FamilyCrystals.Families; i++) FamilyCrystals.Give((WarFamily)i, each, false);
+                string got = MathUtil.Money(money) + ", " + each + " crystals of every family";
                 for (int i = 0; i < ids.Count; i++)
                 {
                     if (Game.Materials != null) Game.Materials.Add(ids[i], counts[i], false);

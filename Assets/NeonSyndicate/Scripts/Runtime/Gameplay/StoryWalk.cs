@@ -239,6 +239,8 @@ namespace NeonSyndicate
                     if (p.InVehicle) p.ExitVehicleImmediate(false);
                     break;
                 case StepKind.Kill:
+                    // The echo of the first duel (PrologueDuel) is struck down the same way: the blow goes through its own
+                    // rule for falling, so it breaks into crystal as it does for a player, lessons or not.
                     for (int i = 0; s.Targets != null && i < s.Targets.Count; i++)
                     {
                         NpcController n = s.Targets[i];

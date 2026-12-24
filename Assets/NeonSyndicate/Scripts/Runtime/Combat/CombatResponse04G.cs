@@ -11,10 +11,8 @@ namespace NeonSyndicate
         public static float DefenseTime(MeleeMove move, MeleeClass style)
         {
             if (move == null) return float.PositiveInfinity;
-            // A gauntlet hit can be broken off as soon as it is out.
-            if (GauntletMoves.Is(style)) return move.Windup + move.Active;
-            float recovery = style == MeleeClass.Maul ? 0.65f : style == MeleeClass.Blade ? 0.12f : 0.32f;
-            return move.Windup + move.Active + move.Recovery * recovery;
+            // Every attack can be broken off into a dodge or a guard as soon as its hit is out, whatever the weapon.
+            return move.Windup + move.Active;
         }
 
         public static bool CanDefend(MeleeMove move, float elapsed, MeleeClass style)

@@ -29,6 +29,8 @@ namespace NeonSyndicate
             Part("Reset siege", ResetSiege);
             Part("Clear garrison", delegate { ClearGarrison("the war was replaced"); _records.Clear(); });
             Part("Refresh keeps", delegate { RefreshViews(true); });
+            // A load counts the player's numbers before the book is there, so they are counted again in any case.
+            Part("Core energy", delegate { _coreCounted = 0; SyncCoreEnergy(); });
         }
 
         private void DisposeParts()
@@ -57,6 +59,7 @@ namespace NeonSyndicate
             {
                 _events.Clear();
                 float dt = Time.deltaTime;
+                SyncCoreEnergy();
                 string present = PresentAt();
                 // CW3: while a Shatter Night runs at home the War Clock waits, so there are never two attacks at once.
                 Book.Tick(dt, NowHours, present, StoryMission || HearthSystem.HoldsWarClock, _events);
@@ -106,6 +109,8 @@ namespace NeonSyndicate
                     Banner("HOLD " + title.ToUpperInvariant(), "The syndicate is attacking. Stay at the keep until the attack breaks.", UIKit.Pink, 6f);
                     break;
                 case WarEventKind.AttackHeld:
+                    KeepView held = View(e.KeepId);
+                    if (held != null) FamilyCrystals.Give(held.Family, FamilyCrystals.OfKeep(KeepLevel(held), false));
                     Banner("KEEP HELD", title + " is still yours. The aftershock ward keeps the next attack away for a day.", UIKit.Cyan, 6f);
                     break;
                 case WarEventKind.AttackLost:

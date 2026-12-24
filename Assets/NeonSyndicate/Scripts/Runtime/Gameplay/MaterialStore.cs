@@ -194,6 +194,8 @@ namespace NeonSyndicate
             {
                 MaterialDef d = MaterialDb.Get(id);
                 Game.Hud.CombatText("+" + amount + " " + d.Name, d.RarityColor);
+                WarFamily family;
+                if (FamilyCrystals.TryFamily(id, out family)) MoveBook.Teach("battle.crystals");
             }
             Raise(id);
         }

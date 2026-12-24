@@ -53,6 +53,8 @@ namespace NeonSyndicate
         private static void AddLessons()
         {
             const string group = "Forms and how they are earned";
+            // Shown with the first crystal he gets (MaterialStore.Add).
+            MoveBook.Add("battle.crystals", group, "Family crystals", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "Crystal fighters, beasts and bosses leave crystals of their family. They raise your core, buy Strains and make new forms.");
             MoveBook.Add("form.page", group, "The GAUNTLETS page", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "One page shows both arms, all twelve forms, the core, the sockets and your powers. Press a form, then MAIN HAND or OFF HAND.");
             MoveBook.Add("form.story", group, "Blade, cannon, fist, shield", "Your story", "Your story", "The first four forms wake with your story. In Free Roam they are yours from the start.");
             MoveBook.Add("form.trial", group, "Claws and bow", "Proving Ring", "Proving Ring", "Win their trials in the Proving Ring at Hearthspire.");

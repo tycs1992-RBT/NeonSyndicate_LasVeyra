@@ -288,6 +288,13 @@ namespace NeonSyndicate
 
         public void Flash(Vector3 pos, Color color, float intensity, float range, float duration)
         {
+            // A strong wide light close to the camera lights the whole picture: such a flash shares the three in ten seconds
+            // (ScreenFlashes). A refused one still glows, small and close.
+            if (FightFeelRules.WholeScreen(intensity, range, Game.Cam != null ? (Game.Cam.transform.position - pos).magnitude : 0f) && !ScreenFlashes.Ask())
+            {
+                intensity *= FightFeelRules.SmallShare * 1.5f;
+                range = Mathf.Min(range, FightFeelRules.WideLight * 0.5f);
+            }
             if(Game.CrystalCombat!=null && Game.CrystalCombat.ReducedEffects)
             { intensity*=.25f;range*=.7f;duration=Mathf.Min(duration,.12f); }
             if (LookMats.On) intensity = SoftFlash(intensity);

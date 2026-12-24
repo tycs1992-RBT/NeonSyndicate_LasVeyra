@@ -188,8 +188,9 @@ namespace NeonSyndicate
             t.Health.TakeDamage(info);
             if (!BlowSounds.Finish(t, weapon, b.Anim, last, at)) Sound(weapon, b.Anim, last, last, at);
             bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
-            CombatDirector.HitStop(last ? (reduced ? 0.03f : 0.1f) : (reduced ? 0.015f : 0.045f));
-            if (last && !reduced) CombatDirector.Slow(0.42f, 0.38f);
+            CombatDirector.HitStop(last ? (reduced ? 0.03f : 0.1f) : (reduced ? 0.015f : 0.05f));
+            // A finishing hit that kills is a big move: its one short slow moment.
+            if (last && !reduced && t.IsDead) CombatDirector.Slow(0.42f, 0.38f);
             if (Game.Cam != null)
             {
                 Game.Cam.Kick(MeleeComboRules.CameraKick(b.Anim, mirror, true) * (last ? 1.4f : 0.8f), last ? 0.2f : 0.08f);

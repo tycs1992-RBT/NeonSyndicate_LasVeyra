@@ -40,7 +40,8 @@ namespace NeonSyndicate
         /// <summary>A line on the ground that fills from its start to its end; full means it lands now.</summary>
         public static TellMark Line(Vector3 from, Vector3 to, float width, WarFamily f, float seconds)
         {
-            return Sign(BattleFxMath.Line, from, to, Mathf.Max(0.2f, width), 0f, f, seconds);
+            // A line's length comes from its two points; its width is the second measure (BattleFxMath.Point).
+            return Sign(BattleFxMath.Line, from, to, 1f, Mathf.Max(0.2f, width), f, seconds);
         }
 
         /// <summary>A ring on the ground that fills from its centre to its rim.</summary>

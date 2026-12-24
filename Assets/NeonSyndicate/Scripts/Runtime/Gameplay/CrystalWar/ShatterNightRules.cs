@@ -252,6 +252,13 @@ namespace NeonSyndicate
             if (waves >= 7) Put(ids, counts, "rift_shard", 2, k);
         }
 
+        /// <summary>The family crystals of a held night: this many of each of the four, three for the shortest night, six for the longest.</summary>
+        public static int Crystals(int waves, bool early)
+        {
+            int n = Math.Max(MinWaves, Math.Min(MaxWaves, waves)) - 2;
+            return (int)Math.Ceiling(n * (early ? EarlyBonus : 1f) - 0.001f);
+        }
+
         private static void Put(List<string> ids, List<int> counts, string id, int n, float k)
         {
             ids.Add(id);

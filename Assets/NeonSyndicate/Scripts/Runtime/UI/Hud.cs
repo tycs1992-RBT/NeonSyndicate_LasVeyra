@@ -193,18 +193,14 @@ namespace NeonSyndicate
             }
         }
 
-        private readonly float[] _redAt = { -99f, -99f, -99f };
-
-        /// <summary>A full red picture at most three times in ten seconds; a hit that comes while one still fades belongs to it.</summary>
+        /// <summary>
+        /// A full red picture counts as one flash of the whole screen: at most three of those in ten seconds, whoever makes them
+        /// (ScreenFlashes). A hit that comes while a red picture still fades belongs to it.
+        /// </summary>
         private bool RedFlashAllowed()
         {
-            float now = Time.unscaledTime;
             if (_damageAlpha > SeeingRules.SmallRed) return true;
-            if (now - _redAt[0] < SeeingRules.RedWindow) return false;
-            _redAt[0] = _redAt[1];
-            _redAt[1] = _redAt[2];
-            _redAt[2] = now;
-            return true;
+            return ScreenFlashes.Ask();
         }
 
         public void MoneyPopup(int amount)

@@ -125,6 +125,8 @@ namespace NeonSyndicate
             LODGroup group = go.AddComponent<LODGroup>();
             group.SetLODs(lods);
             group.RecalculateBounds();
+            // Drawn only, never solid: the camera is told, so it does not sit behind a stall's roof (CameraScenery).
+            if (!small) CameraScenery.Note(near);
             return go.transform;
         }
 

@@ -122,15 +122,25 @@ namespace NeonSyndicate
             CrystalWarSounds.Play(CrystalWarSounds.Clip.SiphonDone, heart, 1f, 1f, 160f);
             if (Game.Cam != null) Game.Cam.Shake(0.3f);
             EndWaves();
+            // Every won siege pays in the crystals of the keep's family (the book reports a full siphon once per siege).
+            int crystals = FamilyCrystals.OfKeep(KeepLevel(view), true);
+            FamilyCrystals.Give(view.Family, crystals);
             string strain = StrainRules.NameOf(view.Definition.strain);
             if (first) GrantFirstSiphon(view);
             // A keep that was built up again holds the echo of a Strain of the battle, as long as its family has one left.
             else strain = BringEcho(view.Family);
             Banner("SIPHON COMPLETE", strain != null ? "You carry the echo of " + strain + ". Infuse it at the Hearthspire core. Now decide the Heartshard's fate."
                                                      : "Decide the Heartshard's fate: Claim or Shatter.", glow, 7f);
-            Log.Info(LogPrefix + view.Definition.title + ": siphon complete" + (first ? " (first: " + strain + " echo and a guaranteed gun)." : "."));
+            Log.Info(LogPrefix + view.Definition.title + ": siphon complete, " + crystals + " " + FamilyCrystals.Name(view.Family) + (first ? " (first: " + strain + " echo and a guaranteed gun)." : "."));
             RefreshViews(true);
             OpenChoice(view);
+        }
+
+        /// <summary>The level of a keep now (it grows with every rebuild).</summary>
+        private int KeepLevel(KeepView view)
+        {
+            KeepStatus s = Book.Status(view.Definition.id);
+            return s != null ? s.Level : view.Definition.level;
         }
 
         /// <summary>The first siphon at a keep gives one guaranteed loot gun (the gear score may raise its rarity).</summary>

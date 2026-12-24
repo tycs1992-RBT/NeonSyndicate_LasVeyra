@@ -92,7 +92,8 @@ namespace NeonSyndicate
             P.Anim.GuardHit = 1f;
             if (Game.Abilities != null) Game.Abilities.AddEnergy(6f);
             if (n != null) n.Drunk();
-            CombatDirector.Slow(0.22f, 0.4f);
+            // A catch is a small thing: a pause by its weight, no slow moment.
+            CombatDirector.HitStop(0.07f);
             Pad.Rumble(0.4f, 0.9f, 0.16f);
             if (Game.Cam != null) Game.Cam.Shake(0.12f);
             Answered(BattleAnswer.Catch, attacker, info.Family, info.Point, true);
@@ -133,7 +134,8 @@ namespace NeonSyndicate
             _perfectUsed = true;
             _perfectCooldown = 1f;
             _slippedAt = Time.time;
-            CombatDirector.Slow(0.5f, 0.32f);
+            // The Slip is the one slow moment the player earns himself: it is never refused.
+            CombatDirector.Slow(0.5f, 0.32f, true);
             Stamina = Mathf.Min(MaxStamina, Stamina + 18f);
             if (Game.Gear != null) Game.Gear.OnPerfectDodge();
             ProgressionHooks.OnPerfectDodge();

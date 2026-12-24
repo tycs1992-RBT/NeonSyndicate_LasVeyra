@@ -496,19 +496,26 @@ namespace NeonSyndicate
             return list;
         }
 
+        private LineRenderer NewBeamLine(string label)
+        {
+            GameObject go = new GameObject(label);
+            go.transform.SetParent(transform, false);
+            LineRenderer lr = go.AddComponent<LineRenderer>();
+            lr.positionCount = 2;
+            lr.useWorldSpace = true;
+            lr.widthMultiplier = 0.12f;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return lr;
+        }
+
+        /// <summary>The light of one cast, gone after a quarter second. For a beam that is held every frame see BeamVisualH8S.</summary>
         private void Beam(Vector3 a, Vector3 b, Color c)
         {
             LineRenderer lr = null;
             foreach (LineRenderer l in _beams) if (!l.enabled) { lr = l; break; }
             if (lr == null)
             {
-                GameObject go = new GameObject("Spell Beam");
-                go.transform.SetParent(transform, false);
-                lr = go.AddComponent<LineRenderer>();
-                lr.positionCount = 2;
-                lr.useWorldSpace = true;
-                lr.widthMultiplier = 0.12f;
-                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr = NewBeamLine("Spell Beam");
                 _beams.Add(lr);
             }
             lr.sharedMaterial = Mats.Glow(c);
@@ -521,6 +528,7 @@ namespace NeonSyndicate
         private void UpdateEffects(float dt, float unscaled)
         {
             PlayerController p = Game.Player;
+            HideGazeLine();
             if (_beamTimer > 0f)
             {
                 _beamTimer -= unscaled;

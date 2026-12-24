@@ -363,7 +363,7 @@ namespace NeonSyndicate
             bool boss = ResonanceSystem.IsBossLike(who);
             // A power hit without a weapon would mark an Underheart boss again; a blast never does.
             if (type == DamageType.Power && ResonanceSystem.IsUnderBoss(who)) type = DamageType.Explosion;
-            Strike(c, who, MarkFusionRules.Damage(c.Hit, share, boss), type, from, boss ? 0f : force, boss ? 0f : poise);
+            Strike(c, who, MarkFusionRules.Damage(c.Hit, share, boss) * ResonanceSystem.MarkPower, type, from, boss ? 0f : force, boss ? 0f : poise);
         }
 
         /// <summary>True while a fusion deals its own damage: these hits never break a prison.</summary>

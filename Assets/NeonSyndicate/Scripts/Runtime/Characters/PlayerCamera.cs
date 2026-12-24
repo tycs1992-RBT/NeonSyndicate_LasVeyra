@@ -215,7 +215,7 @@ namespace NeonSyndicate
             if (blocked) look = Vector2.zero;
             // Locked on: the camera frames the fight by itself (the stick and mouse switch targets instead).
             bool locked = p.Combat != null && p.Combat.LockTarget != null && !p.InVehicle && !p.IsDead;
-            if (locked) look = Vector2.zero;
+            if (locked) look = FightLook(p, look);
             if (_recenter > 0f)
             {
                 _recenter -= dt;
@@ -272,10 +272,11 @@ namespace NeonSyndicate
             float combat = CombatDirector.CombatFactor;
             CharacterBase lockT = p.Combat != null ? p.Combat.LockTarget : null;
             _lockBlend = Mathf.MoveTowards(_lockBlend, lockT != null ? 1f : 0f, dt * 3f);
+            FightTick(p, aim, lockT, dt);
             float pull = Mathf.Max(combat, _lockBlend);
             viewDist = Mathf.Lerp(viewDist, Mathf.Max(viewDist, 5.6f), pull);
             viewShoulder = Mathf.Lerp(viewShoulder, 0.05f, pull);
-            viewHeight += 0.18f * pull;
+            viewHeight += 0.18f * pull + FightRise();
             // Great beasts and bosses: pull well back and up so the whole body and its rings stay in frame.
             float big = Game.Creatures != null ? Game.Creatures.FramingSize(p.transform.position, lockT) : 0f;
             _bigBlend = Mathf.MoveTowards(_bigBlend, Mathf.Clamp01((big - 2.2f) / 6f), dt * 0.8f);
@@ -288,7 +289,7 @@ namespace NeonSyndicate
                 if (lockT.BodyHeight > 2.6f) tp = Vector3.Lerp(lockT.transform.position, tp, 0.55f);
                 Vector3 flat = MathUtil.Flat(tp - me);
                 float fd = flat.magnitude;
-                if (fd > 0.4f)
+                if (fd > 0.4f && !FightLock(p, lockT, flat, dt))
                 {
                     float wantYaw = MathUtil.YawOf(flat);
                     float wantPitch = Mathf.Clamp(13f + Mathf.Atan2(me.y - tp.y, Mathf.Max(1f, fd)) * Mathf.Rad2Deg * 0.6f, -5f, 38f);
@@ -343,6 +344,7 @@ namespace NeonSyndicate
             if (!aim) TravelFraming(p, ref wantDist, ref wantShoulder, ref wantFov);
             CoverFraming(p, aim, ref wantDist, ref wantShoulder, ref wantFov);
             DuelFraming(p, aim, dt, ref wantDist, ref wantShoulder);
+            FightFraming(ref wantDist, ref wantFov);
             // Local framing preserves the selected view, first-person option and all outdoor travel camera settings.
             if (Game.Inhabited != null && Game.Inhabited.isActiveAndEnabled && Game.Inhabited.IsOperational && Game.Inhabited.Inside)
             {
@@ -367,7 +369,7 @@ namespace NeonSyndicate
             _fov = Mathf.Lerp(_fov, wantFov, MathUtil.Damp(10f, dt));
             SetFov(_fov);
 
-            Quaternion rot = Quaternion.Euler(Pitch - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
+            Quaternion rot = Quaternion.Euler(Mathf.Min(78f, Pitch + FightSceneLift(p, Yaw + _recoilYaw, dt)) - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
             Vector3 right = rot * Vector3.right;
             Vector3 shoulderPivot = _pivot + right * _shoulder;
             // Keep the shoulder offset out of walls.
@@ -375,7 +377,7 @@ namespace NeonSyndicate
             if (Physics.SphereCast(_pivot, 0.18f, right * Mathf.Sign(_shoulder), out sh, Mathf.Abs(_shoulder), Layers.CameraMask, QueryTriggerInteraction.Ignore))
                 shoulderPivot = _pivot + right * Mathf.Sign(_shoulder) * Mathf.Max(0f, sh.distance - 0.05f);
             Vector3 back = rot * Vector3.back;
-            float allowed = CollideDistance(shoulderPivot, back, _dist, null);
+            float allowed = FightSceneClamp(shoulderPivot, back, CollideDistance(shoulderPivot, back, _dist, null));
             if(_footClearance04H<0f || allowed<_footClearance04H) _footClearance04H=allowed;
             else _footClearance04H=Mathf.Min(allowed,Mathf.Lerp(_footClearance04H,allowed,MathUtil.Damp(6f,dt)));
             float dist = _footClearance04H;

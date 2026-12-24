@@ -68,6 +68,25 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheFloorIsSolidWhereOneSeesIt()
+        {
+            RingSolid[] solids = RingLayout.Solids();
+            for (float x = -RingLayout.Radius; x <= RingLayout.Radius; x += 0.5f)
+                for (float z = -RingLayout.Radius; z <= RingLayout.Radius; z += 0.5f)
+                {
+                    if (x * x + z * z > RingLayout.Radius * RingLayout.Radius) continue;
+                    float top = -1f;
+                    for (int i = 0; i < solids.Length; i++)
+                    {
+                        RingSolid b = solids[i];
+                        float a = b.Yaw * Mathf.Deg2Rad, c = Mathf.Cos(a), q = Mathf.Sin(a), dx = x - b.At.x, dz = z - b.At.z;
+                        if (Mathf.Abs(dx * c - dz * q) <= b.Size.x * 0.5f && Mathf.Abs(dx * q + dz * c) <= b.Size.z * 0.5f) top = Mathf.Max(top, b.At.y + b.Size.y * 0.5f);
+                    }
+                    Assert.AreEqual(RingLayout.Top, top, 0.001f, "floor at " + x + ", " + z);
+                }
+        }
+
+        [Test]
         public void GatesCanBeWalkedThroughAndSolidsAreAllThere()
         {
             RingSolid[] solids = RingLayout.Solids();

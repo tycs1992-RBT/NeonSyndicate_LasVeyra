@@ -26,6 +26,16 @@ namespace NeonSyndicate
         /// <summary>The Resonator's core level, 1 to 10.</summary>
         public int CoreLevel { get { return Book != null ? Book.CoreLevel : 1; } }
 
+        private int _coreCounted;
+
+        /// <summary>The core's level changed (raised, loaded, a new game, the debug page): the player's crystal energy is counted again.</summary>
+        private void SyncCoreEnergy()
+        {
+            if (_coreCounted == CoreLevel) return;
+            _coreCounted = CoreLevel;
+            if (Game.Progress != null) Game.Progress.ApplyToPlayer(false);
+        }
+
         /// <summary>
         /// Raises the core by one level: checks the place, the calm and the price, takes the price and opens what the
         /// level gives. False with a short reason when it cannot be done now.

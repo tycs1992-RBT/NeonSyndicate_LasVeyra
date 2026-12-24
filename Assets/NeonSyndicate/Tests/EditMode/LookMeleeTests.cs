@@ -90,14 +90,14 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void PausesStayBetweenThirtyAndAHundredMilliseconds()
+        public void PausesStayBetweenFiftyAndAHundredAndTwentyMilliseconds()
         {
             foreach (MoveKind k in new[] { MoveKind.Light, MoveKind.Heavy, MoveKind.Running, MoveKind.Roll, MoveKind.Riposte })
                 foreach (bool kill in new[] { false, true })
                 {
                     float s = MeleeComboRules.Pause(k, kill, kill, false);
-                    Assert.GreaterOrEqual(s, 0.03f);
-                    Assert.LessOrEqual(s, 0.1f);
+                    Assert.GreaterOrEqual(s, 0.05f);
+                    Assert.LessOrEqual(s, 0.12f);
                     Assert.Less(MeleeComboRules.Pause(k, kill, kill, true), s);
                 }
         }

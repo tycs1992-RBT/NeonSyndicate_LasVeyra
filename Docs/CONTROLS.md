@@ -35,6 +35,7 @@ button below means this then. Nothing in a fight needs more than two buttons at 
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |
 | Finisher (FINISH shows on the enemy) | E | Y (Triangle) |
 | Lock on, switch target | Z or middle mouse, then move the mouse | R3, then flick the right stick |
+| Look around while locked on (gauntlets out) | Move the mouse gently | Push the right stick gently |
 | Drink a Shard Tonic | Q | Hold X (Square) |
 | Form wheel: choose the main hand | Hold Y, point, let go | Hold LB + D-pad right, right stick, let go |
 | Form wheel: choose the off hand | The same with the right mouse button pressed | The same with RB (R1) pressed |

@@ -57,6 +57,7 @@ namespace NeonSyndicate
             MarkFusionSystem.ResetStatics();
             ArmWeapons.ResetStatics();
             StoryWalk.ResetStatics();
+            PrologueDuel.ResetStatics();
             FightWalk.ResetStatics();
             StoryEnding.ResetStatics();
             StoryTune.ResetStatics();

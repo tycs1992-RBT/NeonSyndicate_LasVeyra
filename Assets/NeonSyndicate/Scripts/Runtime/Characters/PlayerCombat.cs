@@ -256,6 +256,8 @@ namespace NeonSyndicate
             {
                 _lmbDownAt = Time.unscaledTime;
                 _lmbConverted = false;
+                // The click shows on him at once: the fists come up while the game still tells a tap from a hold.
+                if (State == Phase.Free) _ready = 1f;
             }
             bool light = Act.PadLight || (melee && !lmbHeld && _lmbDownAt >= 0f && !_lmbConverted);
             bool heavy = melee && Act.PadHeavy;
@@ -264,7 +266,13 @@ namespace NeonSyndicate
                 _lmbConverted = true;
                 heavy = true;
             }
-            if (!light && !heavy) return;
+            if (!light && !heavy)
+            {
+                // A press made a moment too early (in a stagger, a sip, a backstep, the start of a roll) is remembered.
+                if (State != Phase.Free || !FightFeelRules.Remembered(Time.time, _askAt)) return;
+                heavy = _askKind == MoveKind.Heavy;
+            }
+            _askAt = -9f;
             MoveKind kind = heavy ? MoveKind.Heavy : MoveKind.Light;
             if (State == Phase.Attacking)
             {
@@ -281,9 +289,10 @@ namespace NeonSyndicate
                     _hasQueue = true;
                     _queuedAt = Time.time;
                 }
+                else RememberAttack(kind);
                 return;
             }
-            if (State != Phase.Free) return;
+            if (State != Phase.Free) { RememberAttack(kind); return; }
             BeginAttack(kind, d, melee);
             if (kind == MoveKind.Heavy && State == Phase.Attacking && _move != null && _move.Kind == MoveKind.Heavy)
             {
@@ -294,6 +303,14 @@ namespace NeonSyndicate
 
         private bool _chainFromStart;
         private float _maulWaveReadyAt;
+        private MoveKind _askKind;
+        private float _askAt = -9f;
+
+        private void RememberAttack(MoveKind kind)
+        {
+            _askKind = kind;
+            _askAt = Time.time;
+        }
 
         private void BeginAttack(MoveKind kind, WeaponDef d, bool melee)
         {
@@ -520,6 +537,9 @@ namespace NeonSyndicate
             if(Game.Crafting!=null && Game.Fx!=null && Game.Crafting.BuffLeft("brew_vanguard_edge_04k")>0f)
                 Game.Fx.RockBurst(P.ChestPosition+P.transform.forward,new Color(.6f,.85f,1f),
                     Game.CrystalCombat!=null&&Game.CrystalCombat.ReducedEffects?1:3,.22f);
+            // A charged hit or the ending of a chain that kills: the one short slow moment of a big move.
+            bool reducedFx = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
+            if (killed && !reducedFx && (_ender || (m.ChargeMax > 0f && _charge / m.ChargeMax >= FightFeelRules.ChargedFrom))) CombatDirector.BigMoment();
             MeleeImpact.Landed(P, m, killed, _hits.Count > 0 ? _hits[_hits.Count - 1] : null, Weapons.Get(_moveWeapon), P.Anim != null && P.Anim.AttackMirror, _ender);
             if (Game.Gear != null) Game.Gear.OnMeleeHit(_hits.Count > 0 ? _hits[_hits.Count - 1] : null, m);
             Stamina = Mathf.Min(MaxStamina, Stamina + 2f);
@@ -972,7 +992,7 @@ namespace NeonSyndicate
                 if (!(melee && BlowSounds.Guard(BlowGuard.Block, P.ChestPosition)) && Game.Audio != null) Game.Audio.PlayVar(melee ? SfxId.MetalHit : SfxId.Ricochet, P.ChestPosition, melee ? 0.7f : 0.4f, 0.1f, 25f);
                 if (melee)
                 {
-                    CombatDirector.HitStop(0.04f);
+                    CombatDirector.HitStop(0.05f);
                     Pad.Rumble(0.4f, 0.3f, 0.12f);
                 }
                 P.Anim.GuardHit = 1f;
@@ -1046,7 +1066,7 @@ namespace NeonSyndicate
                 // Parrying a creature's bite or claw knocks it off balance: it reels, open to punishment.
                 creature.OnParried(P);
                 OpenCounter(creature);
-                CombatDirector.Slow(0.35f, 0.25f);
+                CombatDirector.HitStop(0.1f);
                 if (Game.Hud != null) Game.Hud.CombatText("PARRY", new Color(0.55f, 0.95f, 1f));
                 if (Game.Cam != null) Game.Cam.Shake(0.18f);
                 if (Game.Gear != null) Game.Gear.OnParry(null);
@@ -1058,13 +1078,13 @@ namespace NeonSyndicate
                 MoveBook.Teach("fight.counter");
                 _riposteTarget = npc;
                 if (Game.Gear != null) Game.Gear.OnParry(npc);
-                CombatDirector.Slow(0.35f, 0.25f);
+                CombatDirector.HitStop(0.1f);
                 if (Game.Hud != null) Game.Hud.CombatText("PARRY", new Color(0.55f, 0.95f, 1f));
                 if (Game.Cam != null) Game.Cam.Shake(0.18f);
             }
             else
             {
-                CombatDirector.Slow(0.12f, 0.4f);
+                CombatDirector.HitStop(0.06f);
                 if (Game.Hud != null) Game.Hud.CombatText("Deflect", new Color(0.55f, 0.95f, 1f));
             }
         }

@@ -21,6 +21,7 @@ namespace NeonSyndicate
         private static readonly List<Creature> _creatureRanged = new List<Creature>();
         private static float _hitStopUntil;
         private static float _slowUntil;
+        private static float _slowBegan = -99f, _stopBegan = -99f;
         private static float _lastPlayerHostile = -99f;
         private static float _combat;
 
@@ -35,6 +36,9 @@ namespace NeonSyndicate
             _creatureRanged.Clear();
             _hitStopUntil = 0f;
             _slowUntil = 0f;
+            _slowBegan = _stopBegan = -99f;
+            ScreenFlashes.ResetStatics();
+            CameraScenery.ResetStatics();
             _lastPlayerHostile = -99f;
             _combat = 0f;
             _hitScratch.Clear();
@@ -237,18 +241,48 @@ namespace NeonSyndicate
         public static void HitStop(float seconds)
         {
             Ensure();
+            // 0.05 to 0.12 seconds by weight (FightFeelRules); reduced effects keep their own shorter pauses.
+            bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
+            seconds = FightFeelRules.Pause(seconds, reduced, Time.unscaledTime - _stopBegan);
             if (seconds <= 0f) return;
-            _hitStopUntil = Mathf.Max(_hitStopUntil, Time.unscaledTime + Mathf.Min(seconds, 0.12f));
+            _stopBegan = Time.unscaledTime;
+            _hitStopUntil = Mathf.Max(_hitStopUntil, Time.unscaledTime + seconds);
             GameTime.Request("hitstop", 0.06f);
         }
 
-        /// <summary>Short slow-motion beat (parries, perfect dodges, last stands).</summary>
-        public static void Slow(float seconds, float scale)
+        /// <summary>
+        /// One short slow moment for a big move. They never add up: at most one every 2.5 seconds, never longer than 0.6 seconds
+        /// (FightFeelRules). Smaller things do not call this at all.
+        /// </summary>
+        public static void Slow(float seconds, float scale) { Slow(seconds, scale, false); }
+
+        /// <summary>earned: the player made this one himself with a Slip, so it is never refused. False when it was refused.</summary>
+        public static bool Slow(float seconds, float scale, bool earned)
         {
             Ensure();
-            _slowUntil = Mathf.Max(_slowUntil, Time.unscaledTime + seconds);
-            GameTime.Request("combatslow", scale);
+            float now = Time.unscaledTime;
+            earned |= seconds >= FightFeelRules.ShowFrom;
+            if (seconds <= 0f || !FightFeelRules.SlowAllowed(now, _slowBegan, earned)) return false;
+            // An earned moment that comes while another one runs takes its place, it is not put on top.
+            _slowBegan = now;
+            _slowUntil = earned ? Mathf.Max(_slowUntil, now + seconds) : now + FightFeelRules.SlowSeconds(seconds, false);
+            GameTime.Request("combatslow", Mathf.Max(scale, FightFeelRules.SlowSlowest));
+            return true;
         }
+
+        /// <summary>The slow moment of a big move, with the usual length and speed.</summary>
+        public static bool BigMoment() { return Slow(FightFeelRules.BigSeconds, FightFeelRules.BigSpeed, false); }
+
+        /// <summary>An elite, a champion or captain, or a boss: a Fusion on one of them is a big moment.</summary>
+        public static bool Ranked(CharacterBase who)
+        {
+            NpcController n = who as NpcController;
+            Creature c = who as Creature;
+            return who != null && ((n != null && (n.Elite || n.IsChampion)) || (c != null && c.Elite) || ResonanceSystem.IsBossLike(who));
+        }
+
+        /// <summary>Seconds since the last slow moment began (for the debug read out).</summary>
+        public static float SinceSlow { get { return Time.unscaledTime - _slowBegan; } }
 
         private void Update()
         {

@@ -53,13 +53,16 @@ def shard(k, p, d, r, h, slot, sides=6, tip=.28, foot=.8, rnd=None, lean=0.):
     k.add(np.array(V), F, rnd, False, slot, free=np.array(W))
 
 
+def face_up(V, F):
+    """the game draws one side only: every flat piece has to look up"""
+    V = np.asarray(V, float); return [tuple(f) if np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])[2] >= 0 else tuple(f)[::-1] for f in F]
 def flat(k, pts, slot, z, rnd=.5):
     """a flat inlaid shape from a convex outline of (radius, degrees)"""
-    V = [pol(r, a, z) for r, a in pts]; n = len(V); k.add(V, [(0, i, i + 1) for i in range(1, n - 1)], rnd, False, slot, nrm=np.tile([0, 0, 1.], (n, 1)), occ=np.ones(n))
+    V = [pol(r, a, z) for r, a in pts]; n = len(V); k.add(V, face_up(V, [(0, i, i + 1) for i in range(1, n - 1)]), rnd, False, slot, nrm=np.tile([0, 0, 1.], (n, 1)), occ=np.ones(n))
 def band(k, r0, r1, a0, a1, slot, z, step=3., rnd=.5):
     n = max(1, int(math.ceil(abs(a1 - a0) / step))); A = np.linspace(a0, a1, n + 1); V = [pol(r0, a, z) for a in A] + [pol(r1, a, z) for a in A]
     F = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)] if a1 > a0 else [(i + 1, i, n + 1 + i, n + 2 + i) for i in range(n)]
-    k.add(V, F, rnd, False, slot, nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V)))
+    k.add(V, face_up(V, F), rnd, False, slot, nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V)))
 def stroke(k, pts, width, slot, z, rnd=.5):
     """a line of even width through points of (radius, degrees)"""
     P = np.array([pol(r, a, z) for r, a in pts]); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.stack([-T[:, 1], T[:, 0], T[:, 2] * 0], 1) * width * .5
@@ -136,9 +139,9 @@ def works(k):
     # the floor: one polished disc with a sloping kerb, so nothing on the ways is a step
     rings = (0., 2.6, 5.4, 8.2, R); seg = 72; A = np.arange(seg) * 360. / seg
     V = [pol(r, a, TOP) for r in rings[1:] for a in A] + [np.array([0, 0, TOP])]; F = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(rings) - 2) for j in range(seg)]
-    k.add(V, F, .5, True, 'floor', nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V))); k.add(V, [(len(V) - 1, j, (j + 1) % seg) for j in range(seg)], .5, True, 'floor', nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V)))
+    k.add(V, face_up(V, F), .5, True, 'floor', nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V))); k.add(V, face_up(V, [(len(V) - 1, j, (j + 1) % seg) for j in range(seg)]), .5, True, 'floor', nrm=np.tile([0, 0, 1.], (len(V), 1)), occ=np.ones(len(V)))
     V = [pol(R, a, TOP) for a in A] + [pol(R + .32, a, TOP - .015) for a in A] + [pol(R + .62, a, -.14) for a in A]
-    k.add(V, [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(2) for j in range(seg)], .4, True, 'stone', occ=np.full(len(V), .9))
+    k.add(V, face_up(V, [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(2) for j in range(seg)]), .4, True, 'stone', occ=np.full(len(V), .9))
     for q in range(4):
         way = q * 90.
         for a0, a1 in ARC:

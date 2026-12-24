@@ -620,6 +620,7 @@ namespace NeonSyndicate
             info.Amount *= mul;
             // 04E: a Resonance Burst on a marked boss (UnderBossFight.Resonance), x1.75 like every boss.
             info.Amount *= ResonanceBurstFor(info);
+            if (_pendingBurst != ResonanceState.None) info.Amount *= ResonanceSystem.MarkPower;
             info.Headshot = false;
             if (part == UBossPart.Weak || (s.CoreOpen && (part == UBossPart.Core || part == UBossPart.Regulator))) info.Crit = true;
             LastHitAt = now;
@@ -705,6 +706,10 @@ namespace NeonSyndicate
                 catch (Exception e) { Log.Exception("Underheart boss cleared room " + Profile.Id, e); }
             }
             _rewardLine = Owner != null ? Owner.GrantFirstWin(Profile) : "";
+            // Like every boss it breaks into the crystals of its family (its death never passes the CreatureDirector).
+            WarFamily family;
+            int crystals = CreatureCrystals.OfBoss(BossCatalog.Find(Profile.Id), out family);
+            FamilyCrystals.Give(family, crystals);
             if (Handle != null)
             {
                 Handle.Done = true;

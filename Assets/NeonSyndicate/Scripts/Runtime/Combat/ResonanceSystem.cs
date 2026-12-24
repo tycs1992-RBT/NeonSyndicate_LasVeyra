@@ -173,6 +173,8 @@ namespace NeonSyndicate
             _bursts++;
             _burstMarkerUntil = Time.unscaledTime + 0.9f;
             _burstMarkerState = s;
+            // An Underheart boss reports what its body took, with the core's share in it. The splash and the Fusion add their own.
+            if (IsUnderBoss(target)) burstHit /= MarkPower;
             // A gun of another element turns the burst into a fusion; the same element makes it a quarter bigger.
             MarkFusionKind fusion = MarkFusionSystem.OnBurst(target, info, s, burstHit);
             if (fusion != MarkFusionKind.None) _burstMarkerUntil = 0f;
@@ -242,7 +244,7 @@ namespace NeonSyndicate
         /// <summary>What a burst does to the foes around the target, by mark.</summary>
         private static void Splash(CharacterBase target, Vector3 at, ResonanceState s, float burstHit, GameObject shooter, float wide)
         {
-            float dmg = ResonanceRules.SplashDamage(s, burstHit);
+            float dmg = ResonanceRules.SplashDamage(s, burstHit) * MarkPower;
             float radius = ResonanceRules.SplashRadius(s) * wide;
             if (dmg <= 0f || radius <= 0f) return;
             if (s == ResonanceState.Stormlit)

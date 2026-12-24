@@ -332,6 +332,17 @@ Notes of this run:
   by trial (claws, bow), first keep captain (whip), first boss (scythe, fans) and Forge (maul, spear, hook).
 - The owner's saves were copied to `Builds/TylerSavesBackup_RUN3_20261223` before the run.
 
+## Fable sprints (order of 2026-12-24 03:18, until Friday 2026-12-25 08:00)
+
+The order replaces the rest of Run 3's timetable: F1 battle feel and battle graphics (finishes Run 3), F2 hordes and loot gauntlets,
+F3 places, Artifacts and objects, F4 the world looks fantasy sci-fi. Fable helpers design, make and judge; the main worker merges,
+plays, tests and commits. All rules of Run 3 stay. Times are local (date where it changes).
+
+| When | What | State, numbers |
+|---|---|---|
+| 24th 03:18 | Order received. Weekly use: 40 percent all models, 18 percent Fable, reset Friday 08:00 | design pages of F1, F2 and F3 started, F4 follows |
+| 24th 03:52 | All four design pages are written. Merged: the first duel of New Game, the fight camera and feel rules, crystals from every boss and creature, core levels 6 to 10. Found and fixed: warning lines of enemy attacks (rush, snare, beam, bolt) had no width since they were made, so nobody ever saw them; the Proving Ring's solid floor lay 7 cm under the one you see. | 739 of 740 fight tests, the last one fixed since. Bot fights in the ring: 0 errors. Five Fable helpers at work. Weekly use 42 percent, Fable 21. |
+
 ## Hours worked
 
 6.7 at 21:42 on 2026-12-22, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all.

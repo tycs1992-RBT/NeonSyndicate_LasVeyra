@@ -282,10 +282,8 @@ namespace NeonSyndicate
         /// <summary>The short pause of a landed hit in seconds.</summary>
         public static float Pause(MoveKind kind, bool killed, bool broke, bool reduced)
         {
-            float s = kind == MoveKind.Riposte ? 0.085f : (kind == MoveKind.Heavy ? 0.056f : 0.034f);
-            if (broke) s += 0.014f;
-            if (killed) s += 0.014f;
-            return Mathf.Min(s, 0.1f) * (reduced ? 0.35f : 1f);
+            // 0.05 to 0.12 seconds by weight (FightFeelRules); reduced effects keep a third of it.
+            return FightFeelRules.BlowPause(kind == MoveKind.Heavy, kind == MoveKind.Riposte, killed, broke) * (reduced ? 0.35f : 1f);
         }
 
         /// <summary>The way the weapon travels when it connects (x right, y up, z forward).</summary>

@@ -54,12 +54,18 @@ namespace NeonSyndicate
             }
         }
 
+        private float _veilPulseWas;
+        private bool _veilPulseFull = true;
+
         /// <summary>A soft violet edge while inside the Veil and a bright violet flash at each shift.</summary>
         private void DrawVeilVignette(float W, float H)
         {
             InnerWorld iw = Game.Inner;
             if (iw == null) return;
-            float a = Mathf.Max(iw.Pulse * 0.85f, iw.Blend * 0.22f);
+            // The violet pulse of a shift is a flash of the whole screen: it shares the three in ten seconds with the others.
+            if (iw.Pulse > _veilPulseWas + 0.3f) _veilPulseFull = ScreenFlashes.Ask();
+            _veilPulseWas = iw.Pulse;
+            float a = Mathf.Max(iw.Pulse * (_veilPulseFull ? 0.85f : 0.85f * FightFeelRules.SmallShare), iw.Blend * 0.22f);
             if (a > 0.01f) UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0.62f, 0.16f, 1f, a));
         }
 

@@ -592,6 +592,12 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/CinderMatronFight.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): the first gauntlet duel, the fight camera and feel rules, crystals from bosses and creatures, warning lines one can see, a solid ring floor",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/UI/HudZones.cs"
+   ]
   }
  ],
  "new_in": [

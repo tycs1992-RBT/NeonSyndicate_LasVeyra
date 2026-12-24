@@ -953,7 +953,8 @@ namespace NeonSyndicate
             if (Physics.Raycast(at + Vector3.up * 2f, Vector3.down, out floor, 6f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) at = floor.point;
             _crewBeast = Game.Creatures.Spawn(CrewRules.Beast(CrewFamily), at, transform.eulerAngles.y, new CreatureSpawnOptions
             {
-                Tag = MissionTag, Hostile = true, HealthScale = 0.7f, DamageScale = 0.7f, NoRewards = false
+                // Where the handler carries nothing (an echo of the Proving Ring), his beast carries nothing either.
+                Tag = MissionTag, Hostile = true, HealthScale = 0.7f, DamageScale = 0.7f, NoRewards = !DropsLoot
             });
             Creature fresh = _crewBeast as Creature;
             if (fresh != null && PetStandIn.Active != null) fresh.Provoke(PetStandIn.Active);

@@ -26,6 +26,18 @@ namespace NeonSyndicate
             if (f != null && f.GetComponent<LookGround>() == null) f.gameObject.AddComponent<LookGround>();
         }
 
+        /// <summary>Lets every plant near the camera grow anew (something was built on the ground after they came up).</summary>
+        public static void Regrow()
+        {
+            LookGround g = LookField.Instance != null ? LookField.Instance.GetComponent<LookGround>() : null;
+            if (g == null) return;
+            foreach (KeyValuePair<long, LookField.Cell> c in g._near) g._field.Hide(c.Value);
+            foreach (KeyValuePair<long, LookField.Cell> c in g._far) g._field.Hide(c.Value);
+            g._near.Clear();
+            g._far.Clear();
+            g._last = new Vector3(0f, -9999f, 0f);
+        }
+
         private LookField.Kind[] Kinds(string style, params string[] parts)
         {
             List<LookField.Kind> k = new List<LookField.Kind>();
@@ -119,6 +131,7 @@ namespace NeonSyndicate
             paved = false;
             at = new Vector3(x, 0f, z);
             up = Vector3.up;
+            if (RingPlace.Covers(x, z)) return false;
             float from = city ? 7f : 45f;
             RaycastHit h;
             // The nearest surface, so nothing grows through a paved walk that lies on the open ground.

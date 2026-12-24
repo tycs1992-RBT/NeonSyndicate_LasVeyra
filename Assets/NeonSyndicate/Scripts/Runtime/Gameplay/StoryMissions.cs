@@ -380,6 +380,9 @@ namespace NeonSyndicate
             Vector3 crystalPos = PrologueLayout.Crystal(manor);
             GameObject crystal = Crystal(c, crystalPos, new Color(0.2f, 0.95f, 1f), 1.6f);
             yield return c.GoTo(crystalPos, 3f, "Find the Third Eye: the cyan light past the broken wall.", false);
+            // The first duel (Run 3): one echo of crystal steps out of the light and tries his hands before the Third Eye
+            // wakes, so before any hunter and before the first weapon lesson. It can not be lost and never holds the story up.
+            yield return PrologueDuel.Run(c, crystalPos);
             Object.Destroy(crystal);
             if (Game.Fx != null) Game.Fx.Flash(crystalPos + Vector3.up, new Color(0.2f, 0.95f, 1f), 8f, 30f, 1.2f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 1f, 0.7f);
