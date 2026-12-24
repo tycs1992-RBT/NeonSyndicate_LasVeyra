@@ -4,59 +4,33 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The Glass shield: while the button is held nothing from the front gets through but a part of blasts and fire. A hit in
-    /// the first moment flies back. Letting go throws the front pane, which cuts through enemies and comes back, or shatters
-    /// on a wall. The shield has no collider, so it never blocks a door, a shot of his own or the camera.
+    /// The Glass shield from afar: he throws the front pane, which cuts through enemies and comes back, or shatters on a wall.
+    /// Raising it is the ordinary guard; with this form in either hand the guard costs less and lets nothing of a bolt through.
     /// </summary>
     public sealed partial class ArmWeapons
     {
         private readonly List<CharacterBase> _sliced = new List<CharacterBase>(16);
         private GameObject _disc;
         private Vector3 _discAt, _discWay;
-        private float _taken, _drain, _discGone, _discAge;
+        private float _discGone, _discAge;
         private bool _discOn, _discBack;
 
         private void PressGlass(PlayerController p)
         {
-            if (_move != Move.None || !Ready(p, ArmKind.Glass) || !Pay(ArmRules.Cost(ArmKind.Glass, 0f, false))) return;
-            Begin(Move.Guard, p, CameraYaw(p));
-            _taken = 0f;
-            _drain = 0f;
-            LookArms look = LookArms.Of(p);
-            if (look != null)
-            {
-                look.Cracks = 0f;
-                look.PaneUp = true;
-            }
-            ArmSounds.Play(ArmSounds.Clip.ShieldUp, p.ChestPosition, 0.7f);
-        }
-
-        private void TickGuard(PlayerController p, LookArms look, float dt)
-        {
-            CharacterBase locked = p.Combat != null ? p.Combat.LockTarget : null;
-            _wantYaw = Fair(locked) ? YawTo(p, locked) : CameraYaw(p);
-            Brake(p, 0.45f, dt);
-            _drain += dt;
-            if (_drain > 0.5f)
-            {
-                _drain -= 0.5f;
-                if (!Pay(ArmRules.GuardDrain * 0.5f)) _letGo = true;
-            }
-            if (look != null) look.Cracks = ArmRules.Cracks(_taken);
-            if (!_letGo || _t < ArmRules.ShortestGuard) return;
-            _move = Move.Throw;
-            _t = 0f;
-            _struck = false;
+            PayFar(ArmRules.Cost(ArmKind.Glass, 0f, false));
+            Begin(Move.Throw, p, CameraYaw(p));
+            CharacterBase locked = p.Combat.LockTarget;
+            if (Fair(locked)) _wantYaw = YawTo(p, locked);
             CharacterBase target = InSight(p, p.ChestPosition, Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward, 14f);
             if (target != null) _wantYaw = YawTo(p, target);
             _discWay = target != null ? (target.ChestPosition - p.ChestPosition).normalized : Vector3.zero;
-            Cool(ArmKind.Glass, ArmRules.Cooldown(ArmKind.Glass, 0f));
+            Cool(_kind, ArmRules.Cooldown(ArmKind.Glass, 0f));
         }
 
         private void TickThrow(PlayerController p, LookArms look, float dt)
         {
             const float whole = 0.44f;
-            Swing(p, MeleeAnim.SlashRight, true, _t / whole, 0.26f, 0.26f);
+            Swing(p, MeleeAnim.SlashRight, false, _t / whole, 0.26f, 0.26f);
             Brake(p, 0.5f, dt);
             if (!_struck && _t >= 0.15f)
             {
@@ -64,103 +38,6 @@ namespace NeonSyndicate
                 Launch(p, look);
             }
             if (_t >= whole) StopMove(p);
-        }
-
-        // ================================================================== stopping hits
-
-        /// <summary>
-        /// Sits in front of the player's own damage filter, so the raised shield takes a hit before the ordinary guard does: on a
-        /// controller LB is part of the arm button and would raise that guard too. It does nothing while the shield is down.
-        /// </summary>
-        private sealed class ShieldFirst : IDamageFilter
-        {
-            private readonly ArmWeapons _arms;
-            private readonly IDamageFilter _inner;
-
-            public ShieldFirst(ArmWeapons arms, IDamageFilter inner)
-            {
-                _arms = arms;
-                _inner = inner;
-            }
-
-            public bool FilterDamage(ref DamageInfo info)
-            {
-                if (_arms != null && !_arms.Block(ref info)) return false;
-                return _inner == null || _inner.FilterDamage(ref info);
-            }
-        }
-
-        /// <summary>Done once per body, before he can ever take cover: the cover filter then wraps both, as it always did.</summary>
-        private void StandInFront(PlayerController p)
-        {
-            if (p.Combat != null && p.Health != null && ReferenceEquals(p.Health.Filter, p.Combat)) p.Health.Filter = new ShieldFirst(this, p.Combat);
-        }
-
-        /// <summary>The shield looks at every hit first. False cancels the hit; what gets past goes on to dodge, armour and the rest.</summary>
-        private bool Block(ref DamageInfo info)
-        {
-            PlayerController p = Game.Player;
-            if (_move != Move.Guard || p == null || info.Amount <= 0f) return true;
-            bool heavy = (info.Flags & DamageFlags.Unblockable) != 0;
-            float past = ArmRules.PastShield(info.Type, heavy);
-            Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
-            if (past >= 1f || !ArmRules.Frontal(ahead, info.Direction)) return true;
-            LookArms look = LookArms.Of(p);
-            Vector3 at = look != null ? look.PaneCentre : p.ChestPosition + ahead * 0.6f;
-            if (look != null) look.Kick(1f);
-            if (info.Source != null) CombatDirector.MarkCombat();
-            if (_t <= ArmRules.ParrySeconds && !heavy && (info.Source != null || info.Type != DamageType.Fire))
-            {
-                Reflect(p, info, at);
-                return false;
-            }
-            _taken += info.Amount;
-            ArmSounds.Play(ArmSounds.Clip.ShieldHit, at, 0.75f, 1.05f - 0.25f * ArmRules.Cracks(_taken));
-            Jolt(0.10f, 0.35f, 0.35f, 0.08f);
-            if (Game.Fx != null) Game.Fx.GlassBurst(at + ahead * 0.1f, LookPower.Light("glass"), Calm ? 2 : 5);
-            if (_taken >= ArmRules.ShieldStrength) Break(p, look, at);
-            info.Amount *= past;
-            info.Force = Mathf.Min(info.Force, 4f);
-            // The rest has been through the shield: the ordinary guard must not take stamina for it once more.
-            info.Flags = (info.Flags & ~DamageFlags.Knockdown) | DamageFlags.Unblockable;
-            return past > 0f;
-        }
-
-        /// <summary>A hit in the first moment goes back to where it came from.</summary>
-        private void Reflect(PlayerController p, DamageInfo info, Vector3 at)
-        {
-            ArmSounds.Play(ArmSounds.Clip.Reflect, at, 0.95f, 1f, 80f);
-            Jolt(0.25f, 0.5f, 0.9f, 0.16f);
-            CombatDirector.Slow(0.22f, 0.4f);
-            if (Game.Hud != null) Game.Hud.CombatText("Reflected", LookPower.Light("glass"));
-            if (Game.Fx != null)
-            {
-                Game.Fx.GlassBurst(at, LookPower.Light("glass"), Calm ? 6 : 16);
-                if (!Calm) Game.Fx.Flash(at, LookPower.Light("glass"), 7f, 8f, 0.16f);
-            }
-            CharacterBase who = info.Source != null ? info.Source.GetComponentInParent<CharacterBase>() : null;
-            if (!Fair(who) || !LootCombat.IsFoe(who, p.gameObject)) return;
-            LookArmFx.Strike(at, who.ChestPosition, 0.07f, 0.22f);
-            if (Game.Fx != null) Game.Fx.Tracer(at, who.ChestPosition);
-            if (info.Type == DamageType.Melee && !ResonanceSystem.IsBossLike(who))
-            {
-                NpcController man = who as NpcController;
-                Creature beast = who as Creature;
-                if (man != null) man.OnParried(p);
-                else if (beast != null) beast.OnParried(p);
-            }
-            Hit(p, who, ArmKind.Glass, ArmRules.Reflect(info.Amount), who.ChestPosition - at, DamageType.Power, 0f);
-        }
-
-        /// <summary>It has taken all it can: it bursts and needs longer to grow again.</summary>
-        private void Break(PlayerController p, LookArms look, Vector3 at)
-        {
-            StopMove(p);
-            if (look != null) look.DropPane();
-            Cool(ArmKind.Glass, 6f);
-            Shatter(at);
-            Jolt(0.4f, 0.8f, 0.8f, 0.25f);
-            if (Game.Hud != null) Game.Hud.CombatText("Shield broken", LookPower.Light("glass"));
         }
 
         private static void Shatter(Vector3 at)
@@ -227,7 +104,7 @@ namespace NeonSyndicate
                 CharacterBase c = foes[i];
                 if (_sliced.Contains(c)) continue;
                 _sliced.Add(c);
-                Hit(p, c, ArmKind.Glass, ArmRules.DiscDamage, _discWay, DamageType.Power, 0f);
+                Hit(p, c, ArmKind.Glass, ArmRules.DiscDamage, _discWay, DamageType.Power, 30f, GauntletHit.Far);
                 ArmSounds.Play(ArmSounds.Clip.ShieldHit, c.ChestPosition, 0.8f, 1.2f);
                 if (Game.Fx != null) Game.Fx.GlassBurst(c.ChestPosition, LookPower.Light("glass"), Calm ? 3 : 9);
             }

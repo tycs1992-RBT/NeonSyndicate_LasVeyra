@@ -95,6 +95,7 @@ namespace NeonSyndicate
         /// <summary>The four enders of a weapon class.</summary>
         public static MeleeMove[] Enders(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.Enders(c);
             switch (c)
             {
                 case MeleeClass.Blade: return BladeEnders;
@@ -250,7 +251,19 @@ namespace NeonSyndicate
                     case MeleeClass.Katana: set = KatanaFinish; break;
                     case MeleeClass.Blunt:
                     case MeleeClass.Maul: set = BluntFinish; break;
-                    case MeleeClass.Gauntlet: set = GauntletFinish; break;
+                    case MeleeClass.Gauntlet:
+                    case MeleeClass.StormCannon:
+                    case MeleeClass.VoidFist:
+                    case MeleeClass.GlassShield: set = GauntletFinish; break;
+                    case MeleeClass.EmberBlade:
+                    case MeleeClass.EmberClaws:
+                    case MeleeClass.GlassFans: set = BladeFinish; break;
+                    case MeleeClass.StormSpear:
+                    case MeleeClass.GlassBow:
+                    case MeleeClass.StormWhip:
+                    case MeleeClass.VoidScythe: set = KatanaFinish; break;
+                    case MeleeClass.EmberMaul:
+                    case MeleeClass.VoidHook: set = BluntFinish; break;
                     default: set = FistFinish; break;
                 }
             }

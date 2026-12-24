@@ -39,10 +39,10 @@ namespace NeonSyndicate
             ResonanceSystem.BurstFired += OnBurstForLink;
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
             DebugPages.Register(new MenuPage { Title = "Pets", Order = 57, Draw = PetDebug.Draw });
-            MoveBook.Add("pet.assist", "Pets", "Pet attack", "U", "LB + D-pad up", "Your pet leaps at the enemy you look at, bites and comes back. Shoot the marked enemy for a burst.");
-            MoveBook.Add("pet.heart", "Pets", "Crystal hearts", "Hold U", "Hold LB + D-pad up", "Pick another heart. It changes the pet's colours, the mark it leaves and what its bite does.");
+            MoveBook.Add("pet.assist", "Pets", "Pet attack", "C (or U)", "Y in a fight", "Your pet leaps at the enemy you look at, bites and leaves its mark. Set the mark off with a gauntlet, a power or a gun.");
+            MoveBook.Add("pet.heart", "Pets", "Crystal hearts", "Hold C (or U)", "Hold LB + D-pad up", "Pick another heart. It changes the pet's colours, the mark it leaves and what its bite does.");
             MoveBook.Add("pet.link", "Pets", "Link Strike", "Hit with any power", "Hit with any power", "Mark an enemy with a power. If your pet carries another crystal, it dives at him and both burst.");
-            MoveBook.Add("pet.together", "Pets", "Strike together", "U when the link is full", "LB + D-pad up when full", "Marks, bursts and pet attacks fill the link. When it is full, you and your pet strike as one.");
+            MoveBook.Add("pet.together", "Pets", "Strike together", "C when the link is full", "Y when the link is full", "Marks, bursts and pet attacks fill the link. When it is full, you and your pet strike as one.");
         }
 
         private void CloseHearts()

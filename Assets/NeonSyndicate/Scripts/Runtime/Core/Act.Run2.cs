@@ -11,12 +11,6 @@ namespace NeonSyndicate
         public const KeyCode ArmKey = KeyCode.Y;
         public const KeyCode PowerWheelKey = KeyCode.O;
 
-        /// <summary>The arm weapon button went down (Y, the front side button of a mouse, or LB with D-pad right). Tap: attack. Hold: the arm wheel.</summary>
-        public static bool ArmDown { get { return Free && (GInput.Down(ArmKey) || Side(true, true) || PadChordDown(PadButton.DRight)); } }
-
-        /// <summary>The arm weapon button is held, also while a wheel owns the input.</summary>
-        public static bool ArmHeldRaw { get { return GInput.Held(ArmKey) || Side(true, false) || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DRight)); } }
-
         /// <summary>The power wheel button went down (O, the back side button of a mouse, or LB with D-pad left).</summary>
         public static bool PowerWheelDown { get { return Free && (GInput.Down(PowerWheelKey) || Side(false, true) || ((Game.Player == null || !Game.Player.InVehicle) && PadChordDown(PadButton.DLeft))); } }
 

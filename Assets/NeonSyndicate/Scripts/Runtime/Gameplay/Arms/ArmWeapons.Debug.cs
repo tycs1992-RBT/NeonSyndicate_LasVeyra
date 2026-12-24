@@ -6,11 +6,25 @@ namespace NeonSyndicate
     /// <summary>One line each to look at an arm weapon in Play mode without earning it, for captures and checks.</summary>
     public sealed partial class ArmWeapons
     {
-        /// <summary>Chooses an arm weapon and uses it in full, without cost: 0 blade (all three cuts), 1 cannon (full charge), 2 fist (punch and slam), 3 shield (up, then thrown).</summary>
+        /// <summary>Puts a form into the main hand and plays its far move, without cost: 0 to 11, the cannon fully charged.</summary>
         public static void DebugUse(int kind)
         {
-            if (Instance != null) Instance.StartCoroutine(Instance.Demo((ArmKind)Mathf.Clamp(kind, 0, ArmRules.Count - 1)));
+            if (Instance != null) Instance.StartCoroutine(Instance.Demo((ArmKind)Mathf.Clamp(kind, 0, GauntletRules.Forms - 1)));
         }
+
+        /// <summary>Plays the special of a form in the off hand, without cost.</summary>
+        public static void DebugSpecial(int kind)
+        {
+            PlayerController p = Game.Player;
+            if (Instance == null || !CanUse(p)) return;
+            Instance._free = true;
+            Gauntlets.Grant((ArmKind)kind);
+            Gauntlets.SetOff((ArmKind)kind);
+            Instance._askSpecial = Time.time;
+            Instance._debugSpecial = true;
+        }
+
+        private bool _debugSpecial;
 
         /// <summary>Unlocks all four without cost or cooldown until the next start.</summary>
         public static void DebugUnlock() { if (Instance != null) Instance._free = true; }
@@ -31,32 +45,21 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (!CanUse(p) || _wheel)
             {
-                Log.Info("Arm weapons: he has to stand on his own feet, in play, with no menu open.");
+                Log.Info("Gauntlets: he has to stand on his own feet, in play, with no menu open.");
                 yield break;
             }
             _free = true;
-            if (_out) PutAway(p);
-            _kind = k;
-            BringOut(p);
+            p.PutGunAway();
+            Gauntlets.Grant(k);
+            Gauntlets.SetMain(k);
             yield return new WaitForSeconds(0.45f);
-            Press(p);
-            if (k == ArmKind.Ember)
-            {
-                yield return new WaitForSeconds(0.25f);
-                Press(p);
-                yield return new WaitForSeconds(0.45f);
-                Press(p);
-            }
-            else if (k == ArmKind.Void)
-            {
-                yield return new WaitForSeconds(0.75f);
-                Press(p);
-            }
-            else
-            {
-                yield return new WaitForSeconds(k == ArmKind.Storm ? 1.35f : 1.8f);
-                Release();
-            }
+            if (_move != Move.None) StopMove(p);
+            _kind = k;
+            _held = true;
+            StartFar(p);
+            yield return new WaitForSeconds(1.35f);
+            _held = false;
+            _letGo = true;
         }
     }
 }

@@ -3,99 +3,49 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>The Ember blade: three burning cuts (left, right, overhead). The last one throws a wave of fire crystals.</summary>
+    /// <summary>The Ember blade from afar: one cut that throws a wave of fire crystals along the ground. The same wave runs in the
+    /// other families when a well known form ends a charged hit with it.</summary>
     public sealed partial class ArmWeapons
     {
         private readonly List<CharacterBase> _burned = new List<CharacterBase>(16);
-        private int _combo;
-        private float _comboUntil, _waveLeft, _waveNext;
-        private bool _waved;
+        private float _waveLeft, _waveNext, _waveDamage;
         private Vector3 _waveAt, _waveWay;
+        private ArmKind _waveKind;
 
         private void PressEmber(PlayerController p)
         {
-            if (_move == Move.Slash) { _queued = true; return; }
-            if (_move != Move.None) return;
-            if (_combo == 0 || Time.time > _comboUntil)
-            {
-                if (!Ready(p, ArmKind.Ember) || !Pay(ArmRules.Cost(ArmKind.Ember, 0f, false))) return;
-                _combo = 0;
-                Alarm(p);
-            }
-            StartSlash(p);
+            PayFar(ArmRules.Cost(ArmKind.Ember, 0f, false));
+            Cool(_kind, ArmRules.Cooldown(ArmKind.Ember, 0f));
+            Begin(Move.Wave, p, YawTo(p, Best(p, ArmRules.WaveRange, 60f)));
+            ArmSounds.Play(ArmSounds.Clip.SlashHeavy, p.ChestPosition, 0.8f);
+            Alarm(p);
         }
 
-        private void StartSlash(PlayerController p)
+        private void TickCut(PlayerController p, LookArms look, float dt)
         {
-            Begin(Move.Slash, p, YawTo(p, Best(p, 4.5f, 80f)));
-            _waved = false;
-            ArmSounds.Play(_combo == 2 ? ArmSounds.Clip.SlashHeavy : ArmSounds.Clip.Slash, p.ChestPosition, 0.8f, _combo == 1 ? 1.08f : 1f);
-        }
-
-        private void TickSlash(PlayerController p, LookArms look, float dt)
-        {
-            ArmSlash s = ArmRules.Slashes[_combo];
-            float f = _t / s.Seconds;
-            Swing(p, s.Anim, false, f, s.Windup, s.Active);
-            Brake(p, _combo == 2 ? 0.6f : 0.35f, dt);
-            if (look != null) look.Cutting = f > s.Windup - 0.05f && f < s.Windup + s.Active + 0.10f;
-            if (!_struck && f >= s.Windup + s.Active * 0.35f)
+            const float whole = 0.46f, windup = 0.30f, active = 0.24f;
+            float f = _t / whole;
+            Swing(p, MeleeAnim.Overhead, false, f, windup, active);
+            Brake(p, 0.5f, dt);
+            if (look != null) look.Cutting = f > windup - 0.05f && f < windup + active + 0.10f;
+            if (!_struck && f >= windup + active * 0.4f)
             {
                 _struck = true;
-                Cut(p, s);
+                Vector3 way = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
+                ThrowFire(p, _kind, p.transform.position + way * 1.2f, way, ArmRules.WaveDamage, ArmRules.WaveRange);
             }
-            if (_combo == 2 && !_waved && f >= s.Windup + s.Active * 0.8f)
-            {
-                _waved = true;
-                ThrowFire(p);
-            }
-            if (f < 1f && !(_queued && f > 0.84f && _combo < 2)) return;
-            bool more = _queued;
-            StopMove(p);
-            _combo++;
-            _comboUntil = Time.time + ArmRules.ComboWindow;
-            if (_combo > 2)
-            {
-                _combo = 0;
-                Cool(ArmKind.Ember, ArmRules.Cooldown(ArmKind.Ember, 0f));
-            }
-            else if (more) StartSlash(p);
-        }
-
-        /// <summary>The arc of one cut: everybody in reach and in front, once.</summary>
-        private void Cut(PlayerController p, ArmSlash s)
-        {
-            Vector3 ahead = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward, chest = p.ChestPosition;
-            List<CharacterBase> foes = Foes(p, chest, s.Range);
-            int hits = 0;
-            for (int i = 0; i < foes.Count; i++)
-            {
-                CharacterBase c = foes[i];
-                Vector3 to = Flat(c.ChestPosition - chest);
-                float slack = Mathf.Atan2(Girth(c), Mathf.Max(0.3f, to.magnitude)) * Mathf.Rad2Deg;
-                if (Vector3.Angle(ahead, to) > s.Arc + slack || !Seen(chest, c)) continue;
-                Vector3 way = (to.normalized + p.transform.right * (_combo == 0 ? -0.5f : _combo == 1 ? 0.5f : 0f)).normalized;
-                Hit(p, c, ArmKind.Ember, s.Damage, way, DamageType.Melee, s.Poise);
-                Creature beast = c as Creature;
-                if (beast != null && !beast.IsDead && !beast.IsBossLike) beast.DrainPoise(s.Poise * 0.5f);
-                hits++;
-                if (Game.Fx == null) continue;
-                Game.Fx.FirePuff(c.ChestPosition, 0.55f);
-                Game.Fx.CrystalBurst(c.ChestPosition, LookPower.Light("ember"), Calm ? 4 : 9, 2.4f);
-            }
-            if (hits == 0) return;
-            CombatDirector.HitStop(_combo == 2 ? 0.07f : 0.04f);
-            Jolt(_combo == 2 ? 0.32f : 0.16f, 0.4f, 0.6f, 0.12f);
-            ArmSounds.Play(ArmSounds.Clip.Burn, chest + ahead, 0.55f);
+            if (f >= 1f) StopMove(p);
         }
 
         // ------------------------------------------------------------------ the wave
 
-        private void ThrowFire(PlayerController p)
+        private void ThrowFire(PlayerController p, ArmKind kind, Vector3 from, Vector3 way, float damage, float range)
         {
-            _waveWay = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
-            _waveAt = p.transform.position + _waveWay * 1.2f + Vector3.up * 0.4f;
-            _waveLeft = ArmRules.WaveRange;
+            _waveKind = kind;
+            _waveDamage = damage;
+            _waveWay = way;
+            _waveAt = from + Vector3.up * 0.4f;
+            _waveLeft = range;
             _waveNext = 0f;
             _burned.Clear();
             Jolt(0.25f, 0.5f, 0.3f, 0.15f);
@@ -110,7 +60,7 @@ namespace NeonSyndicate
             if (Physics.Raycast(_waveAt, _waveWay, out wall, step + 0.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore) && wall.normal.y < 0.6f)
             {
                 _waveLeft = 0f;
-                if (Game.Fx != null) Game.Fx.CrystalBurst(wall.point, LookPower.Light("ember"), 14, 3f);
+                if (Game.Fx != null) Game.Fx.CrystalBurst(wall.point, LookPower.Light(ArmRules.Family(_waveKind)), 14, 3f);
                 return;
             }
             _waveAt += _waveWay * step;
@@ -124,16 +74,16 @@ namespace NeonSyndicate
                 _waveAt.y = ground.y + 0.4f;
                 float size = Mathf.Lerp(0.75f, 1.25f, _waveLeft / ArmRules.WaveRange);
                 Vector3 side = Vector3.Cross(Vector3.up, _waveWay);
-                LookArmFx.Rise(ground + side * Random.Range(-0.35f, 0.35f), _waveWay * 0.45f, "ember", size, 0.55f);
-                if (!Calm) LookArmFx.Rise(ground + side * Random.Range(-0.8f, 0.8f), _waveWay * 0.5f + side * Random.Range(-0.4f, 0.4f), "ember", size * 0.6f, 0.5f);
-                if (Game.Fx != null) Game.Fx.FirePuff(ground + Vector3.up * 0.3f, 0.6f);
+                LookArmFx.Rise(ground + side * Random.Range(-0.35f, 0.35f), _waveWay * 0.45f, ArmRules.Family(_waveKind), size, 0.55f);
+                if (!Calm) LookArmFx.Rise(ground + side * Random.Range(-0.8f, 0.8f), _waveWay * 0.5f + side * Random.Range(-0.4f, 0.4f), ArmRules.Family(_waveKind), size * 0.6f, 0.5f);
+                if (Game.Fx != null && GauntletRules.Family(_waveKind) == WarFamily.Ember) Game.Fx.FirePuff(ground + Vector3.up * 0.3f, 0.6f);
             }
             List<CharacterBase> foes = Foes(p, _waveAt + Vector3.up * 0.6f, ArmRules.WaveWidth);
             for (int i = 0; i < foes.Count; i++)
             {
                 if (_burned.Contains(foes[i])) continue;
                 _burned.Add(foes[i]);
-                Hit(p, foes[i], ArmKind.Ember, ArmRules.WaveDamage, _waveWay, DamageType.Fire, 0f);
+                Hit(p, foes[i], _waveKind, _waveDamage, _waveWay, GauntletRules.Family(_waveKind) == WarFamily.Ember ? DamageType.Fire : DamageType.Power, 20f, GauntletHit.Far);
             }
         }
     }

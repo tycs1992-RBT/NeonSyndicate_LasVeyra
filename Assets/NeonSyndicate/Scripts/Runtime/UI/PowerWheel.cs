@@ -79,6 +79,7 @@ namespace NeonSyndicate
             }
             int was = _hot;
             _hot = PowerWheelRules.Pick(_point, _hot);
+            PutOnButton();
             if (_hot != was && Game.Audio != null) Game.Audio.Play2D(SfxId.UIHover, 0.35f);
         }
 
@@ -103,7 +104,12 @@ namespace NeonSyndicate
             if (!taken) GInput.GameplayBlocked = false;
             GameTime.Release(SlowKey);
             Abilities a = Game.Abilities;
-            if (choose && a != null && Act.PowerTap(Time.unscaledTime - _openAt)) _hot = PadChords.PowerBefore(a.Unlocked, a.Selected);
+            if (choose && a != null && Act.PowerTap(Time.unscaledTime - _openAt))
+            {
+                // With bare hands a tap casts the chosen power; with a gun out it still goes back to the power before.
+                if (Act.Bare) { a.Cast(a.Selected); return; }
+                _hot = PadChords.PowerBefore(a.Unlocked, a.Selected);
+            }
             if (!choose || a == null || _hot < 0 || _hot >= a.Unlocked.Length) return;
             if (!a.Unlocked[_hot])
             {
@@ -115,6 +121,17 @@ namespace NeonSyndicate
             a.Selected = _hot;
             if (Game.Hud != null) Game.Hud.Notify("Power: " + Abilities.Spells[_hot].Name, 1.5f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.UIClick, 0.5f);
+        }
+
+        /// <summary>A quick button pressed while the wheel is open: the power under the pointer sits there from now on.</summary>
+        private void PutOnButton()
+        {
+            int slot = Act.QuickSlotRaw;
+            Abilities a = Game.Abilities;
+            if (slot < 0 || a == null || _hot < 0 || _hot >= a.Unlocked.Length || !a.Unlocked[_hot]) return;
+            QuickPowerRules.Put(Gauntlets.Save.Quick, slot, _hot);
+            if (Game.Hud != null) Game.Hud.Notify(Abilities.Spells[_hot].Name + " sits on quick button " + (slot + 1) + ".", 2f);
+            if (Game.Audio != null) Game.Audio.Play2D(SfxId.UIClick, 0.6f);
         }
 
         private void OnDisable()

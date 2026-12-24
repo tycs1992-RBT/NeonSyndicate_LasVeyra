@@ -1,0 +1,133 @@
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// The buttons of the crystal battle. "Bare" means on foot with the gauntlets or another close weapon in hand, no gun: then
+    /// the buttons that belong to guns do something for the gauntlets instead. R (X on a controller) swaps the hands, X (LB with
+    /// RT) is the off hand special, C (Y in a fight) calls the pet, 1 to 4 (the D-pad) are the quick powers, and an attack with
+    /// the guard or aim button held is the far move. With a gun out every one of them has its old meaning.
+    /// </summary>
+    public static partial class Act
+    {
+        /// <summary>A press shorter than this is a tap where the same button also has a hold.</summary>
+        public const float TapTime = 0.22f;
+
+        /// <summary>On foot, with no gun and nothing to throw in his hands.</summary>
+        public static bool Bare
+        {
+            get
+            {
+                PlayerController p = Game.Player;
+                return p != null && !p.InVehicle && p.Weapons != null && p.Weapons.Current != null && p.Weapons.Current.Fire == FireKind.Melee;
+            }
+        }
+
+        /// <summary>A fight is on and his hands are bare: the context button of the pad calls the pet, held it still uses things.</summary>
+        public static bool BareFight { get { return Bare && CombatDirector.InCombat; } }
+
+        /// <summary>The far move is aimed: right mouse button (which also guards) or LT.</summary>
+        public static bool FarAimHeld { get { return Free && Bare && (GInput.GameMouse(1) || (PadFree && Pad.Held(PadButton.LT))); } }
+
+        /// <summary>The attack button went down while the far move is aimed.</summary>
+        public static bool FarDown
+        {
+            get { return FarAimHeld && (GInput.GameMouseDown(0) || (PadFree && !Pad.Held(PadButton.LB) && (Pad.Down(PadButton.RB) || Pad.Down(PadButton.RT)))); }
+        }
+
+        /// <summary>The attack button is still held (it charges the cannon and draws the bow).</summary>
+        public static bool FarHeld { get { return Free && (GInput.GameMouse(0) || (PadFree && (Pad.Held(PadButton.RB) || Pad.Held(PadButton.RT)))); } }
+
+        /// <summary>Main and off hand change places: R, or a tap of X on a controller.</summary>
+        public static bool SwapHands { get { return Free && Bare && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.West))); } }
+
+        /// <summary>The special of the off hand: X, the front side button of a mouse, or LB with RT.</summary>
+        public static bool HandSpecial { get { return Free && Bare && (GInput.Down(Keys.Cover) || Side(true, true) || (PadFree && Pad.Held(PadButton.LB) && Pad.Down(PadButton.RT))); } }
+
+        /// <summary>The form wheel: Y held, or LB with D-pad right held. Down starts it, HeldRaw also reads while the wheel owns the input.</summary>
+        public static bool FormWheelDown { get { return Free && (GInput.Down(ArmKey) || PadChordDown(PadButton.DRight)); } }
+        public static bool FormWheelHeldRaw { get { return GInput.Held(ArmKey) || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DRight)); } }
+
+        /// <summary>In an open form wheel this button gives the form to the off hand: the right mouse button or RB.</summary>
+        public static bool WheelOffHand { get { return GInput.MouseDown(1) || (Pad.Connected && Pad.Down(PadButton.RB)); } }
+
+        // ------------------------------------------------------------------ the four quick powers
+
+        private static readonly float[] NumberAt = { -9f, -9f };
+        private static readonly bool[] NumberDone = { true, true };
+        private static int _numberFrame = -1;
+        private static readonly bool[] NumberTap = new bool[2], NumberHold = new bool[2];
+
+        private static bool HasGadget(int slot) { return Game.Gadgets != null && Game.Gadgets.ClaimsNumberKey(slot + 1); }
+
+        /// <summary>Keys 1 and 2 are shared: a tap casts the quick power, a hold readies the gadget. Worked out once per frame.</summary>
+        private static void TickNumbers()
+        {
+            if (_numberFrame == Time.frameCount) return;
+            _numberFrame = Time.frameCount;
+            for (int i = 0; i < 2; i++)
+            {
+                NumberTap[i] = NumberHold[i] = false;
+                bool down = GInput.Down(GadgetKey(i)) || GInput.Down(GadgetPadKey(i)), held = GInput.Held(GadgetKey(i)) || GInput.Held(GadgetPadKey(i));
+                if (down)
+                {
+                    NumberAt[i] = Time.unscaledTime;
+                    NumberDone[i] = false;
+                    // Without a gadget in the slot there is nothing to wait for.
+                    if (!HasGadget(i)) { NumberTap[i] = true; NumberDone[i] = true; }
+                }
+                if (NumberDone[i]) continue;
+                if (held && Time.unscaledTime - NumberAt[i] >= TapTime) { NumberHold[i] = true; NumberDone[i] = true; }
+                else if (!held) { NumberTap[i] = Time.unscaledTime - NumberAt[i] < TapTime + 0.05f; NumberDone[i] = true; }
+            }
+        }
+
+        /// <summary>One of the four quick powers (0 to 3) was asked for: keys 1 to 4, or a tap of the D-pad (left, up, right, down).</summary>
+        public static bool QuickPower(int i)
+        {
+            if (!Free || !Bare || i < 0 || i > 3) return false;
+            if (i < 2)
+            {
+                TickNumbers();
+                if (NumberTap[i]) return true;
+            }
+            else if (GInput.Down(i == 2 ? KeyCode.Alpha3 : KeyCode.Alpha4)) return true;
+            if (!PadFree || Pad.Held(PadButton.LB)) return false;
+            return Pad.Tapped(i == 0 ? PadButton.DLeft : i == 1 ? PadButton.DUp : i == 2 ? PadButton.DRight : PadButton.DDown);
+        }
+
+        /// <summary>The same keys while a wheel owns the input: they put the chosen power on a quick button.</summary>
+        public static int QuickSlotRaw
+        {
+            get
+            {
+                for (int i = 0; i < 4; i++) if (GInput.Down(KeyCode.Alpha1 + i)) return i;
+                if (!Pad.Connected) return -1;
+                if (Pad.Down(PadButton.DUp)) return 1;
+                if (Pad.Down(PadButton.DRight)) return 2;
+                if (Pad.Down(PadButton.DDown)) return 3;
+                return Pad.Down(PadButton.West) ? 0 : -1;
+            }
+        }
+
+        // ------------------------------------------------------------------ the pet and the context button
+
+        /// <summary>The pet is called with C while no gun is out.</summary>
+        private static bool PetKeyDown { get { return Bare && GInput.Down(Keys.Shoulder); } }
+        private static bool PetKeyHeld { get { return Bare && GInput.Held(Keys.Shoulder); } }
+
+        /// <summary>Y on a controller in a fight: a tap calls the pet unless an enemy can be finished.</summary>
+        private static bool PadPetTap
+        {
+            get
+            {
+                if (!PadFree || !BareFight || !Pad.Tapped(PadButton.North)) return false;
+                PlayerController p = Game.Player;
+                return p.Combat == null || (p.Combat.FinishTarget == null && !p.Combat.Finishing);
+            }
+        }
+
+        /// <summary>Y on a controller in a fight ends a dazed enemy at once.</summary>
+        public static bool PadFinish { get { return PadFree && BareFight && Pad.Down(PadButton.North); } }
+    }
+}

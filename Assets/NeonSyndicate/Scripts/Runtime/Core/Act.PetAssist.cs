@@ -9,7 +9,7 @@ namespace NeonSyndicate
         /// <summary>The pet assist button is held, also while a wheel owns the input. On a pad letting go of either button ends it.</summary>
         public static bool CompanionAssistHeldRaw
         {
-            get { return !GInput.Broken && (GInput.Held(Keys.CompanionAssist) || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DUp))); }
+            get { return !GInput.Broken && (GInput.Held(Keys.CompanionAssist) || PetKeyHeld || (Pad.Connected && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DUp))); }
         }
     }
 }

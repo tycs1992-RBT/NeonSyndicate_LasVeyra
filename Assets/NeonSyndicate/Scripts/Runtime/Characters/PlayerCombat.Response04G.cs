@@ -5,7 +5,7 @@ namespace NeonSyndicate
     public sealed partial class PlayerCombat
     {
         public bool DefenseReady04H { get { return State==Phase.Free || State==Phase.Attacking && _move!=null &&
-            CombatResponse04G.CanDefend(_move,_t,MeleeMoves.ClassOf(_moveWeapon)); } }
+            CombatResponse04G.CanDefend(_move,_t,_moveClass); } }
 
         private float _dodgeBufferedUntil04G = -1f;
         private Vector3 _dodgeWish04G;

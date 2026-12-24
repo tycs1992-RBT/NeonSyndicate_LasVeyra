@@ -198,18 +198,25 @@ namespace NeonSyndicate
             bool guardHeld = canControl && (Act.PadGuardHeld || (!gun && d.Fire != FireKind.Throw && GInput.GameMouse(1)));
             if (guardHeld && !_guardPrev) _guardStart = GuardRaised();
             _guardPrev = guardHeld;
-            if (guardHeld && State == Phase.Attacking && _move != null && CombatResponse04G.CanDefend(_move, _t, MeleeMoves.ClassOf(_moveWeapon)))
+            if (guardHeld && State == Phase.Attacking && _move != null && CombatResponse04G.CanDefend(_move, _t, _moveClass))
             {
                 EndAttack04G();
                 _guardStart = Time.time; // Parry timing begins when the arms can actually rise.
             }
-            Guarding = guardHeld && State == Phase.Free && Stamina > 0f && !P.InVehicle;
+            Guarding = guardHeld && State == Phase.Free && Stamina > 0f && !P.InVehicle && !HandsTaken;
             GuardWeight = Mathf.MoveTowards(GuardWeight, Guarding ? 1f : 0f, dt * 9f);
 
             // Attacks.
             if (canControl && !P.InVehicle && !Finishing)
             {
-                if (melee || (gun && Act.PadLight)) HandleAttackInput(d, melee);
+                TickSwap(canControl);
+                if (HandsTaken || (GauntletsOn && Act.FarAimHeld && !RiposteReady() && !CounterBeastReady() && State == Phase.Free))
+                {
+                    // With the guard or aim button held the attack buttons belong to the far move (ArmWeapons).
+                    _lmbDownAt = -1f;
+                    _lmbConverted = true;
+                }
+                else if (melee || (gun && Act.PadLight)) HandleAttackInput(d, melee);
             }
             if (!GInput.GameMouse(0)) _lmbDownAt = -1f;
 
@@ -226,7 +233,7 @@ namespace NeonSyndicate
             HumanoidAnimator a = P.Anim;
             a.Guard = GuardWeight;
             // Guns and arc gauntlets block with a palm barrier; fists use a boxer's guard.
-            a.EnergyGuard = gun || d.Id == WeaponId.ArcGauntlets;
+            a.EnergyGuard = gun || d.Id == WeaponId.ArcGauntlets || d.Id == WeaponId.Fists;
             a.TwoHanded = d.Id == WeaponId.CrystalMaul || d.Id == WeaponId.SluggerBat;
             a.HoldBlade = melee && d.Id != WeaponId.Fists && d.Id != WeaponId.ArcGauntlets;
             a.PairedBlades = d.Id == WeaponId.Switchblade;
@@ -294,12 +301,18 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.CombatText("Out of stamina", new Color(0.6f, 0.8f, 0.3f));
                 return;
             }
-            MeleeClass c = MeleeMoves.ClassOf(d.Id);
+            MeleeClass c = StyleOf(d.Id);
             MeleeMove move;
             _chainFromStart = false;
             if (!melee)
             {
                 move = MeleeMoves.GunBash;
+            }
+            else if (GauntletMoves.Is(c) && InTheAir)
+            {
+                move = GauntletMoves.InAir(c, kind == MoveKind.Heavy);
+                _airFrom = Time.time;
+                if (move.Area) _airLocked = Time.time + 1f;
             }
             else if (kind == MoveKind.Light && (RiposteReady() || CounterBeastReady()))
             {
@@ -319,7 +332,7 @@ namespace NeonSyndicate
             }
             else
             {
-                MeleeMove[] chain = MeleeMoves.Lights(c);
+                MeleeMove[] chain = LightsOf(c);
                 if (Time.time > _chainUntil) _chain = 0;
                 move = chain[_chain % chain.Length];
                 _chainFromStart = _chain == 0 || Time.time > _chainUntil;
@@ -330,7 +343,7 @@ namespace NeonSyndicate
             move=RegionalArsenal04OE.Move(move,d.Loot);
             move=RegionalGear04OD.Move(move,c,Game.Crafting);
             bool admitted = StartMove(move, d, 0f);
-            if (admitted && move.Kind == MoveKind.Light && kind == MoveKind.Light && melee) _chain = (_chain + 1) % MeleeMoves.Lights(c).Length;
+            if (admitted && move.Kind == MoveKind.Light && kind == MoveKind.Light && melee) _chain = (_chain + 1) % LightsOf(c).Length;
             if (admitted && melee) OnSwingAdmitted(kind, move);
             if (admitted && State == Phase.Attacking && _move == move)
             {
@@ -362,6 +375,7 @@ namespace NeonSyndicate
             _hasQueue = false;
             _moveWeapon = d.Id;
             _moveBaseDamage = d.Fire == FireKind.Melee ? d.Damage : MeleeMoves.GunBashDamage;
+            NoteMove(move, d);
             Stamina = Mathf.Max(-10f, Stamina - move.Stamina);
             _staminaDelay = 0.6f;
             State = Phase.Attacking;
@@ -413,7 +427,7 @@ namespace NeonSyndicate
                 else _charging = false;
             }
             float prevT = _t;
-            _t += dt;
+            _t += AirStep(m, dt);
             float lungeStart = m.Windup * 0.55f;
             float lungeEnd = m.Windup + m.Active;
             // Track the target through most of the wind-up, then commit.
@@ -441,7 +455,8 @@ namespace NeonSyndicate
             {
                 _swingCued04G = true;
                 if (!BlowSounds.Swing(P, m, _moveWeapon, _charge / Mathf.Max(0.01f, m.ChargeMax)) && Game.Audio != null) Game.Audio.PlayAt(SfxId.Swing, P.ChestPosition, m.Kind == MoveKind.Heavy ? 0.62f : 0.4f,
-                    CombatResponse04G.SwingPitch(MeleeMoves.ClassOf(_moveWeapon)), 22f);
+                    CombatResponse04G.SwingPitch(_moveClass), 22f);
+                OnGauntletSwing(m);
             }
             if (_t >= m.Windup && prevT < m.Windup + m.Active)
             {
@@ -452,6 +467,7 @@ namespace NeonSyndicate
                     Mathf.Clamp01((prevT-m.Windup)/Mathf.Max(.01f,m.Active)),
                     Mathf.Clamp01((_t-m.Windup)/Mathf.Max(.01f,m.Active)),P.Anim.AttackMirror,!_propsResolved04H);
                 _propsResolved04H=true;
+                if (_hits.Count > before) ReportHits(m, before);
                 if (_skillCrit && _hits.Count > before) ProgressionHooks.ShowMeleeCrit();
                 if (n > 0 && _hits.Count > before && !_hitAny)
                 {
@@ -565,7 +581,7 @@ namespace NeonSyndicate
             if (State == Phase.Attacking)
             {
                 // Rolls cancel an attack only once its hit has gone out.
-                if (_move == null || !CombatResponse04G.CanDefend(_move, _t, MeleeMoves.ClassOf(_moveWeapon))) return;
+                if (_move == null || !CombatResponse04G.CanDefend(_move, _t, _moveClass)) return;
             }
             else if (State != Phase.Free && State != Phase.Drinking) return;
             if (State == Phase.Drinking && _drinkT < 0.5f) return;
@@ -916,13 +932,19 @@ namespace NeonSyndicate
                 float keep;
                 switch (info.Type)
                 {
-                    case DamageType.Melee: cost = info.Amount * 0.75f + 6f; keep = P.Weapons.Current.Id == WeaponId.Fists ? 0.15f : 0f; break;
+                    case DamageType.Melee: cost = info.Amount * 0.75f + 6f; keep = 0f; break;
                     case DamageType.Bullet: cost = 3f + info.Amount * 0.05f; keep = 0.2f; break;
                     case DamageType.Explosion: cost = 22f; keep = 0.5f; break;
                     default: cost = 6f; keep = 0.3f; break;
                 }
                 if (Game.Gear != null) cost *= Game.Gear.GuardCostMultiplier;
                 cost *= SkillMods.GuardCost;
+                if (GlassGuard)
+                {
+                    // A pane of glass on either arm takes the blow: cheaper, and nothing of a bolt comes through.
+                    cost *= GlassGuardCost;
+                    if (info.Type != DamageType.Explosion) keep = 0f;
+                }
                 if (P.Weapons.Current.Id == WeaponId.Switchblade) cost *= 1.5f;
                 _staminaDelay = 0.8f;
                 if (Stamina < cost)

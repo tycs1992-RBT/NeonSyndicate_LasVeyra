@@ -3,31 +3,52 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// Choosing and learning: the arm wheel (time slows, four quarters, mouse or right stick, let go to take it), the small
-    /// icon next to the map, and the banners and move cards when a new arm weapon wakes up.
+    /// Choosing and learning: the form wheel (time slows, four quarters with three forms each, mouse or right stick, let go to
+    /// put the form into the main hand, one button gives it to the off hand), the gauntlet panel at the bottom of the screen,
+    /// and the banners and move cards.
     /// </summary>
     public sealed partial class ArmWeapons
     {
         private const string WheelKey = "arm wheel";
-        private static readonly string[] Signs = { "EMBER", "STORM", "VOID", "GLASS" };
 
-        private bool _wheel;
+        private bool _wheel, _pointed, _gaveOff;
         private Vector2 _wheelMouse;
         private int _pick, _owned = -1, _news = -1;
-        private float _newsIn, _nextLook;
+        private float _newsIn, _nextLook, _wheelAsk = -1f;
 
         // ================================================================== the wheel
+
+        /// <summary>True while the form wheel is open.</summary>
+        public bool WheelOpen { get { return _wheel; } }
+
+        /// <summary>Y opens the wheel at once. On a controller a tap of LB with D-pad right draws or puts away the gun, held it is the wheel.</summary>
+        private void ReadWheelButton(PlayerController p)
+        {
+            if (Act.FormWheelDown) _wheelAsk = Time.unscaledTime;
+            if (_wheelAsk < 0f) return;
+            bool key = GInput.Held(Act.ArmKey);
+            if (!Act.FormWheelHeldRaw)
+            {
+                if (Time.unscaledTime - _wheelAsk < Act.TapTime + 0.05f) p.ToggleGun();
+                _wheelAsk = -1f;
+                return;
+            }
+            if (!key && Time.unscaledTime - _wheelAsk < Act.TapTime) return;
+            _wheelAsk = -1f;
+            if (_move != Move.None) StopMove(p);
+            OpenWheel(p);
+        }
 
         private void OpenWheel(PlayerController p)
         {
             if (Game.Hud != null && Game.Hud.WheelOpen) return;
             _wheel = true;
-            _pressed = false;
-            _pick = (int)_kind;
+            _pointed = false;
+            _gaveOff = false;
+            _pick = (int)Gauntlets.Main;
             _wheelMouse = Vector2.zero;
             GInput.GameplayBlocked = true;
             GameTime.Request(WheelKey, 0.2f);
-            BringOut(p);
             MoveBook.Used("arm.wheel");
         }
 
@@ -37,26 +58,36 @@ namespace NeonSyndicate
             GameTime.Release(WheelKey);
             bool menu = (Game.Menus != null && Game.Menus.IsOpen) || (Game.Phone != null && Game.Phone.IsOpen) || (Game.Hud != null && Game.Hud.WheelOpen) || GameTime.Paused || Game.State == GameState.Loading || Game.State == GameState.Title;
             if (!menu) GInput.GameplayBlocked = false;
-            if (!take) return;
-            _idle = 0f;
-            _kind = (ArmKind)_pick;
-            PlayerPrefs.SetInt(Pref, _pick);
+            PlayerController p = Game.Player;
+            if (!take || p == null) return;
+            if (_pointed && !_gaveOff && Gauntlets.Owns((ArmKind)_pick) && (ArmKind)_pick != Gauntlets.Main) Gauntlets.SetMain((ArmKind)_pick);
+            p.PutGunAway();
         }
 
         private void TickWheel(PlayerController p)
         {
-            if (!Act.ArmHeldRaw) { CloseWheel(true); return; }
-            if (p.Weapons != null) p.Weapons.SetHidden(true);
+            if (!Act.FormWheelHeldRaw) { CloseWheel(true); return; }
             _wheelMouse += GInput.RawMouseDelta * 8f;
             if (_wheelMouse.magnitude > 60f) _wheelMouse = _wheelMouse.normalized * 60f;
-            int want = ArmRules.Pick(_wheelMouse.x, _wheelMouse.y, 25f, _pick);
-            if (Pad.Connected) want = ArmRules.Pick(Pad.RightStick.x, Pad.RightStick.y, 0.5f, want);
-            if (want == _pick || !Has((ArmKind)want)) return;
-            _pick = want;
-            _kind = (ArmKind)want;
-            LookArms look = LookArms.Of(p);
-            if (look != null) look.Grow(_kind);
-            ArmSounds.Play(ArmSounds.Clip.Tick, p.ChestPosition, 0.6f, 1f + 0.08f * want);
+            int want = FormWheelRules.Pick(_wheelMouse.x, _wheelMouse.y, 25f, _pick);
+            bool moved = _wheelMouse.magnitude >= 25f;
+            if (Pad.Connected && Pad.RightStick.magnitude > 0.5f)
+            {
+                want = FormWheelRules.Pick(Pad.RightStick.x, Pad.RightStick.y, 0.5f, want);
+                moved = true;
+            }
+            if (moved && (want != _pick || !_pointed))
+            {
+                _pointed = true;
+                _gaveOff = false;
+                _pick = want;
+                ArmSounds.Play(ArmSounds.Clip.Tick, p.ChestPosition, 0.6f, 1f + 0.05f * want);
+            }
+            if (!Act.WheelOffHand || !_pointed) return;
+            if (!Gauntlets.Owns((ArmKind)_pick)) { ArmSounds.Play(ArmSounds.Clip.Denied, p.ChestPosition, 0.5f); return; }
+            Gauntlets.SetOff((ArmKind)_pick);
+            _gaveOff = true;
+            ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 0.8f, 1.1f);
         }
 
         // ================================================================== drawing
@@ -66,36 +97,13 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             if (p == null || p.InVehicle || p.IsDead) return;
             if (_wheel) DrawWheel(w, h);
-            else if (Has(ArmKind.Ember)) DrawCalmIcon(h);
-        }
-
-        /// <summary>Right of the map: the sign of the chosen weapon, its cooldown, its button and what it costs.</summary>
-        private void DrawIcon(float h)
-        {
-            int k = (int)_kind;
-            Color light = LookPower.Light(ArmRules.Family(_kind));
-            float left = Mathf.Max(0f, _ready[k] - Time.time), part = _wait[k] > 0f ? Mathf.Clamp01(left / _wait[k]) : 0f;
-            float cost = ArmRules.Cost(_kind, 0f, false) * SkillMods.PowerCost;
-            bool poor = !_free && Game.Abilities != null && Game.Abilities.Energy < cost;
-            float dim = poor ? 0.40f : part > 0f ? 0.55f : 1f;
-            Rect r = new Rect(380f, h - 128f, 60f, 60f);
-            UIKit.Tex(r, UIKit.Circle, new Color(0f, 0f, 0f, 0.58f));
-            UIKit.Tex(r, UIKit.Ring, new Color(light.r, light.g, light.b, _out ? 1f : 0.55f * dim));
-            DrawSign(k, r.center, 21f, new Color(light.r, light.g, light.b, dim));
-            if (part > 0f)
-            {
-                UIKit.Tex(r, UIKit.Circle, new Color(0f, 0f, 0f, 0.45f));
-                UIKit.Text(r, left.ToString("0.0"), 20, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            }
-            string key = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + " " + Pad.Tag(PadButton.DRight) : "Y";
-            UIKit.Text(new Rect(372f, h - 66f, 132f, 20f), key, 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(444f, h - 112f, 70f, 22f), Mathf.CeilToInt(cost).ToString(), 18, poor ? new Color(1f, 0.35f, 0.3f) : UIKit.Energy, TextAnchor.MiddleLeft, FontStyle.Bold);
+            else DrawPanel(w, h);
         }
 
         /// <summary>A small sign made of diamonds: a tall one, a crown, a heavy block, a broad pane.</summary>
         private static void DrawSign(int kind, Vector2 c, float s, Color light)
         {
-            switch (kind)
+            switch (kind % 4)
             {
                 case 0:
                     Gem(c + new Vector2(0f, -s * 0.10f), s * 0.42f, s * 1.75f, 24f, light);
@@ -130,43 +138,79 @@ namespace NeonSyndicate
         private void DrawWheel(float w, float h)
         {
             Vector2 c = new Vector2(w * 0.5f, h * 0.5f);
-            const float radius = 230f;
-            UIKit.Tex(new Rect(c.x - radius - 90f, c.y - radius - 90f, (radius + 90f) * 2f, (radius + 90f) * 2f), UIKit.Circle, new Color(0f, 0f, 0f, 0.58f));
-            for (int i = 0; i < ArmRules.Count; i++)
+            const float radius = 300f;
+            UIKit.Tex(new Rect(c.x - radius - 100f, c.y - radius - 100f, (radius + 100f) * 2f, (radius + 100f) * 2f), UIKit.Circle, new Color(0.01f, 0.01f, 0.03f, 0.66f));
+            ArmKind main = Gauntlets.Main, off = Gauntlets.Off;
+            for (int i = 0; i < GauntletRules.Forms; i++)
             {
-                float a = i * 90f * Mathf.Deg2Rad;
+                ArmKind k = (ArmKind)i;
+                float a = FormWheelRules.Angle(k) * Mathf.Deg2Rad;
                 Vector2 at = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * radius;
-                bool has = Has((ArmKind)i), chosen = i == _pick;
-                Color light = LookPower.Light(ArmRules.Family((ArmKind)i));
-                Rect box = new Rect(at.x - 105f, at.y - 60f, 210f, 120f);
-                UIKit.Rect(box, chosen ? new Color(light.r * 0.30f, light.g * 0.30f, light.b * 0.30f, 0.95f) : new Color(0.07f, 0.07f, 0.09f, 0.88f));
-                UIKit.Frame(box, chosen ? UIKit.Gold : new Color(light.r, light.g, light.b, has ? 0.5f : 0.15f), chosen ? 3f : 1f);
-                DrawSign(i, new Vector2(at.x, at.y - 18f), 26f, new Color(light.r, light.g, light.b, has ? 1f : 0.18f));
-                float left = _ready[i] - Time.time;
-                string line = has ? left > 0.05f ? Signs[i] + "  " + left.ToString("0.0") : Signs[i] : i == 0 ? "After the first night" : "After story mission " + i;
-                UIKit.Text(new Rect(box.x, box.yMax - 34f, box.width, 28f), line, has ? 20 : 16, has ? Color.white : new Color(1f, 1f, 1f, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                bool has = Gauntlets.Owns(k), chosen = i == _pick;
+                Color light = LookPower.Light(ArmRules.Family(k));
+                float size = chosen ? 66f : 54f;
+                UIKit.Tex(new Rect(at.x - size, at.y - size, size * 2f, size * 2f), UIKit.Circle, chosen ? new Color(light.r * 0.30f, light.g * 0.30f, light.b * 0.30f, 0.96f) : new Color(0.05f, 0.05f, 0.08f, 0.90f));
+                UIKit.Tex(new Rect(at.x - size, at.y - size, size * 2f, size * 2f), UIKit.Ring, chosen ? UIKit.Gold : new Color(light.r, light.g, light.b, has ? 0.75f : 0.18f));
+                DrawSign(i, new Vector2(at.x, at.y - 10f), 24f, new Color(light.r, light.g, light.b, has ? 1f : 0.16f));
+                string hand = !has ? "" : k == main ? "MAIN" : k == off ? "OFF" : "";
+                if (hand.Length > 0) UIKit.Text(new Rect(at.x - 50f, at.y + 18f, 100f, 22f), hand, 15, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                else if (has) DrawPips(new Vector2(at.x, at.y + 30f), Gauntlets.Level(k), light, 5f);
             }
-            UIKit.Text(new Rect(c.x - 170f, c.y - 48f, 340f, 40f), ArmRules.Names[_pick], 30, UIKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(c.x - 130f, c.y - 6f, 260f, 64f), ArmRules.Blurbs[_pick], 17, Color.white, TextAnchor.UpperCenter, FontStyle.Normal, true, true);
-            string help = Pad.Connected && Pad.LastUsed ? "Right stick: choose. Let go: take it." : "Mouse: choose. Let go of Y: take it.";
-            UIKit.Text(new Rect(c.x - 300f, c.y + radius + 98f, 600f, 28f), help, 18, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleCenter);
+            ArmKind pick = (ArmKind)_pick;
+            Color own = LookPower.Light(ArmRules.Family(pick));
+            bool mine = Gauntlets.Owns(pick);
+            UIKit.Text(new Rect(c.x - 190f, c.y - 104f, 380f, 40f), GauntletRules.Names[_pick], 32, Color.Lerp(own, Color.white, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            DrawPips(new Vector2(c.x, c.y - 52f), Gauntlets.Level(pick), own, 8f);
+            UIKit.Text(new Rect(c.x - 175f, c.y - 34f, 350f, 74f), mine ? GauntletRules.Blurbs[_pick] : HowToEarn(pick), 18, mine ? Color.white : UIKit.Gold, TextAnchor.UpperCenter, FontStyle.Normal, true, true);
+            if (mine)
+            {
+                HandSpecial special = SpecialRules.Of(pick);
+                UIKit.Text(new Rect(c.x - 175f, c.y + 44f, 350f, 50f), "Off hand: " + special.Name + ". " + special.Text, 16, new Color(1f, 1f, 1f, 0.72f), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
+            }
+            bool pad = Pad.Connected && Pad.LastUsed;
+            string help = pad ? "Right stick: choose.  Let go: main hand.  " + Pad.Tag(PadButton.RB) + ": off hand." : "Mouse: choose.  Let go of Y: main hand.  Right mouse button: off hand.";
+            UIKit.Text(new Rect(c.x - 420f, c.y + radius + 84f, 840f, 28f), help, 19, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>One to five small stones: how well he knows a form.</summary>
+        private static void DrawPips(Vector2 c, int level, Color light, float size)
+        {
+            for (int i = 0; i < GauntletRules.MasteryLevels; i++)
+                Gem(c + new Vector2((i - 2) * size * 2.1f, 0f), size * 1.1f, size * 1.7f, 0f, i < level ? light : new Color(1f, 1f, 1f, 0.16f));
+        }
+
+        /// <summary>Where a form that he does not have yet is earned.</summary>
+        public static string HowToEarn(ArmKind k)
+        {
+            switch (GauntletRules.Source(k))
+            {
+                case FormSource.Story: return "Your story wakes it.";
+                case FormSource.Trial: return "Win its trial in the Proving Ring at Hearthspire.";
+                case FormSource.Captain: return "Beat a keep captain.";
+                case FormSource.Boss: return "Beat one of the great bosses.";
+                default: return "Grow it at the Forge with family crystals.";
+            }
         }
 
         // ================================================================== earning them
 
         private static string Lesson(ArmKind k) { return "arm." + ArmRules.Family(k); }
 
-        /// <summary>True when this weapon has been earned (Free Roam has all four).</summary>
-        public bool Has(ArmKind k)
-        {
-            return _free || ArmRules.Unlocked(k, Game.Missions != null ? Game.Missions.StoryProgress : 0, Game.Root != null && Game.Root.FreeRoam);
-        }
-
         private static void AddLessons()
         {
+            const string group = "Crystal gauntlets";
+            MoveBook.Add("battle.far", group, "Far move", "Right mouse + left mouse", "LT + RB", "Hold guard and attack: the main gauntlet strikes from afar. Every form does it in its own way.");
+            MoveBook.Add("battle.special", group, "Off hand special", "X", "LB + RT", "The gauntlet on your other arm has one strong move. It sets off the marks on your enemies.");
+            MoveBook.Add("battle.swap", group, "Swap hands", "R", "X", "Main and off hand change places with a burst, also in the middle of a chain. The next hit sets a mark off.");
+            MoveBook.Add("battle.mark", group, "Marks", "Hit", "Hit", "Your hits left a mark. Set it off: with the off hand special, a swap, a power or your pet. Two crystal families make a Fusion.");
+            MoveBook.Add("battle.setoff", group, "Fusion", "X, R, 1 to 4 or C", "LB + RT, X, D-pad or Y", "Another crystal family on a marked enemy makes a Fusion, the same family an Overtone.");
+            MoveBook.Add("battle.quick", group, "Quick powers", "1 to 4", "D-pad", "Four crystal powers sit on four buttons. In the power wheel the same buttons put another power there.");
+            MoveBook.Add("arm.wheel", group, "Form wheel", "Hold Y", "Hold LB + D-pad right", "Point at a form and let go: main hand. Right mouse button (RB) while you point: off hand.");
+            MoveBook.Add("battle.charge", group, "Charged hit", "Hold left mouse", "Hold RT", "Hold the heavy attack: the crystal charges, and the hit breaks the ground open.");
+            MoveBook.Add("battle.air", group, "Air attack", "Space, then left mouse", "A, then RB or RT", "A light hit hangs in the air. A heavy one drops you like a stone, and the ground bursts.");
+            MoveBook.Add("battle.gun", group, "Draw a gun", "Tab (tap)", "LB + D-pad right (tap)", "A gun is a tool among others: tap to draw it or to put it away. After a fight it goes away by itself.");
             for (int i = 0; i < ArmRules.Count; i++)
-                MoveBook.Add(Lesson((ArmKind)i), "Arm weapons", ArmRules.Names[i], i == (int)ArmKind.Ember || i == (int)ArmKind.Void ? "Y" : "Y (hold)", i == (int)ArmKind.Ember || i == (int)ArmKind.Void ? "LB + D-pad right" : "LB + D-pad right (hold)", ArmRules.Lessons[i]);
-            MoveBook.Add("arm.wheel", "Arm weapons", "Arm wheel", "Hold Y", "Hold LB + D-pad right", "Hold the button while the arm is folded, point at a weapon and let go. It folds back by itself, or when you fire or aim.");
+                MoveBook.Add(Lesson((ArmKind)i), group, GauntletRules.Names[i], "Y (hold)", "LB + D-pad right (hold)", GauntletRules.Blurbs[i]);
         }
 
         /// <summary>Looks at the story now and then. A new weapon gets its banner and its move card once nothing else is going on.</summary>
@@ -187,7 +231,6 @@ namespace NeonSyndicate
                 }
                 _owned = owned;
                 if (_news >= owned) _news = -1;
-                if (!Has(_kind)) _kind = ArmKind.Ember;
             }
             if (_news < 0) return;
             bool busy = (Game.Missions != null && Game.Missions.Active != null) || (Game.Cam != null && Game.Cam.InCinematic) || CombatDirector.InCombat || !CanUse(Game.Player);
@@ -200,26 +243,33 @@ namespace NeonSyndicate
 
         private void Announce(int from, int to)
         {
-            string key = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + " + D-pad right" : "Y";
+            bool pad = Pad.Connected && Pad.LastUsed;
+            string wheel = pad ? "Hold " + Pad.Tag(PadButton.LB) + " + D-pad right" : "Hold Y";
             if (to - from > 1)
             {
-                Game.Hud.Banner("ARM WEAPONS", "Crystal grows out of your bracer. Tap " + key + " to strike, hold it to choose one of " + to + ".", UIKit.Cyan, 6.5f);
-                MoveBook.Teach(Lesson(_kind));
+                Game.Hud.Banner("CRYSTAL GAUNTLETS", "Two gauntlets grow on your arms. " + wheel + " to choose what each hand wears.", UIKit.Cyan, 6.5f);
                 MoveBook.Teach("arm.wheel");
+                MoveBook.Teach("battle.special");
+                MoveBook.Teach("battle.swap");
                 return;
             }
-            _kind = (ArmKind)from;
-            PlayerPrefs.SetInt(Pref, from);
+            ArmKind k = (ArmKind)from;
             string[] wake =
             {
-                "Your bracer wakes. Tap " + key + " and a burning blade grows out of it.",
-                "Lightning answers the bracer. Tap " + key + " to shoot. While the cannon is out, hold it to charge.",
-                "The bracer grows heavy. Tap " + key + " to punch, tap again to slam.",
-                "The bracer turns to ice. Tap " + key + " to throw a pane of it. While the shield is out, hold it to stand behind it."
+                "Crystal wakes on your arms and burns. Strike with your bare hands: they are never bare again.",
+                "Lightning answers. Your second gauntlet is awake: " + (pad ? "X" : "R") + " swaps your hands in the middle of a chain.",
+                "The stone grows heavy. " + wheel + " to choose which hand wears it.",
+                "The crystal turns to ice. In either hand its shield guards you."
             };
-            Game.Hud.Banner("ARM WEAPON: " + ArmRules.Names[from].ToUpperInvariant(), wake[from], LookPower.Light(ArmRules.Family(_kind)), 6.5f);
-            MoveBook.Teach(Lesson(_kind));
-            if (from == 1) MoveBook.Teach("arm.wheel");
+            Game.Hud.Banner("GAUNTLET: " + GauntletRules.Names[from].ToUpperInvariant(), wake[from], LookPower.Light(ArmRules.Family(k)), 6.5f);
+            MoveBook.Teach(Lesson(k));
+            if (from == 1)
+            {
+                Gauntlets.SetOff(k);
+                MoveBook.Teach("battle.swap");
+                MoveBook.Teach("battle.special");
+            }
+            if (from == 2) MoveBook.Teach("arm.wheel");
         }
     }
 }

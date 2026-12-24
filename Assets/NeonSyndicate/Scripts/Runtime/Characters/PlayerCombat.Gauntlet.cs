@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Fighting with the two crystal gauntlets. With no gun and no blade in hand the main gauntlet's form gives him his moves
+    /// (GauntletMoves), a press swaps main and off hand in the middle of a chain, and every landed hit goes to the marks.
+    /// </summary>
+    public sealed partial class PlayerCombat
+    {
+        private const float GlassGuardCost = 0.6f;
+
+        /// <summary>One of the two gauntlets has a Glass form: its pane guards.</summary>
+        public bool GlassGuard { get { return GauntletsOn && (GauntletRules.Family(Gauntlets.Main) == WarFamily.Glass || GauntletRules.Family(Gauntlets.Off) == WarFamily.Glass); } }
+
+        private static readonly MeleeMove SwapStrike = new MeleeMove
+        {
+            Name = "Swap", Kind = MoveKind.Light, Anim = MeleeAnim.SpinSlash, Windup = 0.07f, Active = 0.15f, Recovery = 0.16f, Damage = 1f, Poise = 1.2f,
+            Stamina = 4f, Range = 2.4f, Arc = 320f, Lunge = 0.6f, Force = 4f, HyperArmor = true, CancelAt = 0.05f
+        };
+
+        /// <summary>What the burst of a swap is worth.</summary>
+        public const float SwapDamage = 14f;
+
+        private MeleeClass _moveClass;
+        private ArmKind _moveForm;
+        private bool _gaunt, _burst;
+        private float _swapUntil, _swapAsked = -9f, _airLocked;
+
+        /// <summary>True while his hands are free for the gauntlets: no gun and no other weapon in them.</summary>
+        public bool GauntletsOn { get { return P.Weapons != null && P.Weapons.Current != null && P.Weapons.Current.Id == WeaponId.Fists; } }
+
+        /// <summary>Set while a far move or an off hand special leads him: he cannot guard in that moment.</summary>
+        public bool HandsTaken { get; set; }
+
+        /// <summary>True while a gauntlet move runs, and the form that makes it.</summary>
+        public bool GauntletMove { get { return State == Phase.Attacking && _gaunt; } }
+        public ArmKind MoveForm { get { return _moveForm; } }
+
+        /// <summary>0 to 1 while a heavy hit is being charged.</summary>
+        public float Charged { get { return _move != null && _move.ChargeMax > 0f ? Mathf.Clamp01(_charge / _move.ChargeMax) : 0f; } }
+
+        /// <summary>True while the next hit of the fresh main hand sets a mark off.</summary>
+        public bool FreshHand { get { return Time.time < _swapUntil; } }
+
+        /// <summary>The move class of a weapon in his hands; bare hands fight like the main gauntlet.</summary>
+        private MeleeClass StyleOf(WeaponId id) { return id == WeaponId.Fists ? GauntletMoves.ClassOf(Gauntlets.Main) : MeleeMoves.ClassOf(id); }
+
+        private static MeleeMove[] LightsOf(MeleeClass c)
+        {
+            return GauntletMoves.Is(c) ? GauntletMoves.Lights(c, Gauntlets.Level(GauntletMoves.FormOf(c))) : MeleeMoves.Lights(c);
+        }
+
+        /// <summary>What a move of the main gauntlet is worth: its form, how well he knows it and the core of the Resonator.</summary>
+        public static float GauntletWorth(ArmKind form)
+        {
+            return GauntletMoves.BaseDamage(form) * (1f + 0.05f * (Gauntlets.Level(form) - 1)) * CoreBonus;
+        }
+
+        /// <summary>The Resonator's core is the core of the gauntlets: four percent for each level above the first.</summary>
+        public static float CoreBonus
+        {
+            get
+            {
+                CrystalWarSystem war = CrystalWarSystem.Instance;
+                return war != null && war.Book != null ? 1f + 0.04f * Mathf.Max(0, war.Book.CoreLevel - 1) : 1f;
+            }
+        }
+
+        private void NoteMove(MeleeMove move, WeaponDef d)
+        {
+            _gaunt = d.Id == WeaponId.Fists && move != MeleeMoves.GunBash;
+            _moveForm = Gauntlets.Main;
+            _moveClass = _gaunt ? GauntletMoves.ClassOf(_moveForm) : MeleeMoves.ClassOf(d.Id);
+            _burst = move == SwapStrike;
+            if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm);
+        }
+
+        /// <summary>He is off the ground and not flying: an attack there is an air attack.</summary>
+        private bool InTheAir { get { return !P.IsGroundedPublic && P.TravelState == TravelMode.None && !P.Gliding && Time.time > _airLocked; } }
+
+        // ------------------------------------------------------------------ the swap
+
+        private void TickSwap(bool canControl)
+        {
+            if (!canControl || !GauntletsOn || P.InVehicle || Finishing) return;
+            if (Act.SwapHands) _swapAsked = Time.time;
+            if (Time.time - _swapAsked > CombatResponse04G.DodgeBuffer || HandsTaken) return;
+            bool now = State == Phase.Free || (State == Phase.Attacking && _move != null && !_burst && (_t >= _move.Windup + _move.Active * 0.6f || _t < _move.Windup * 0.5f))
+                || (State == Phase.Attacking && _burst && _t > _move.Windup + _move.Active);
+            if (!now) return;
+            _swapAsked = -9f;
+            if (!Gauntlets.Swap())
+            {
+                if (Game.Hud != null) Game.Hud.Notify("The second gauntlet still sleeps. Your story wakes it.", 2.5f);
+                return;
+            }
+            float keep = Mathf.Max(_comboUntil, Time.time) + 0.4f;
+            if (State == Phase.Attacking) EndAttack04G();
+            if (Stamina < SwapStrike.Stamina) Stamina = SwapStrike.Stamina;
+            _swapUntil = Time.time + MarkRules.SwapWindow;
+            _ender = false;
+            StartMove(SwapStrike, P.Weapons.Current, 0f);
+            _comboUntil = keep;
+            if (ArmWeapons.Instance != null) ArmWeapons.Instance.Swapped(P);
+            MoveBook.Used("battle.swap");
+        }
+
+        /// <summary>
+        /// The off hand wants to act: ends his swing when its hit is out (or has not begun yet). False while the swing has to run.
+        /// The chain goes on afterwards.
+        /// </summary>
+        public bool MakeRoom()
+        {
+            if (State != Phase.Attacking || _move == null || Finishing) return State == Phase.Free;
+            if (_t < _move.Windup + _move.Active * 0.6f && _t >= _move.Windup * 0.5f) return false;
+            float keep = Mathf.Max(_comboUntil, Time.time) + 0.7f;
+            EndAttack04G();
+            _comboUntil = keep;
+            return true;
+        }
+
+        // ------------------------------------------------------------------ moves with a life of their own
+
+        /// <summary>Holds an air plunge until he meets the ground, and lets a light air hit hang for a moment. Returns the time step to use.</summary>
+        private float AirStep(MeleeMove m, float dt)
+        {
+            if (m.Kind != MoveKind.Air || !_gaunt) return dt;
+            if (m.Area)
+            {
+                if (_t >= m.Windup * 0.9f && _t < m.Windup && !P.IsGroundedPublic && Time.time - _airFrom < 1.1f)
+                {
+                    P.FallAt(-24f);
+                    return 0f;
+                }
+            }
+            else if (_t < m.Windup + m.Active) P.HangAt(0.6f);
+            return dt;
+        }
+
+        private float _airFrom;
+
+        /// <summary>The active part of a gauntlet move begins: its sound, its light, and what mastery adds.</summary>
+        private void OnGauntletSwing(MeleeMove m)
+        {
+            if (!_gaunt || ArmWeapons.Instance == null) return;
+            ArmWeapons.Instance.Strikes(P, _moveForm, m, GauntletMoves.HitOf(_moveClass, m, Charged), _burst, _ender);
+        }
+
+        /// <summary>Everybody this swing touched for the first time goes to the marks.</summary>
+        private void ReportHits(MeleeMove m, int from)
+        {
+            if (!_gaunt) return;
+            GauntletHit hit = _burst ? GauntletHit.Swap : GauntletMoves.HitOf(_moveClass, m, Charged);
+            float worth = _moveBaseDamage * m.Damage;
+            for (int i = from; i < _hits.Count; i++)
+            {
+                bool fresh = Time.time < _swapUntil;
+                if (GauntletMarks.Landed(_hits[i], _moveForm, hit, fresh, fresh ? BattleSource.Swap : BattleSource.MainHand, worth)) _swapUntil = 0f;
+            }
+            if (Game.Abilities != null && _hits.Count > from) Game.Abilities.AddEnergy(MarkRules.Energy(hit));
+        }
+    }
+}

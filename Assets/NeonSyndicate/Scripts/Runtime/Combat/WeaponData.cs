@@ -178,7 +178,7 @@ namespace NeonSyndicate
         private static WeaponDef[] Build()
         {
             WeaponDef[] w = new WeaponDef[(int)WeaponId.Count];
-            w[(int)WeaponId.Fists] = new WeaponDef { Id = WeaponId.Fists, Name = "Fists", Blurb = "Bare knuckles.", Slot = WeaponSlot.Unarmed, Fire = FireKind.Melee, Hold = HoldType.None, Damage = 9f, Interval = 0.42f, MeleeRange = 1.4f, MeleeForce = 3f, Sound = SfxId.Punch };
+            w[(int)WeaponId.Fists] = new WeaponDef { Id = WeaponId.Fists, Name = "Crystal gauntlets", Blurb = "Two arms of living crystal. They are always there.", Slot = WeaponSlot.Unarmed, Fire = FireKind.Melee, Hold = HoldType.None, Damage = 9f, Interval = 0.42f, MeleeRange = 1.4f, MeleeForce = 3f, Sound = SfxId.Punch };
             w[(int)WeaponId.Switchblade] = new WeaponDef { Id = WeaponId.Switchblade, Name = "Switchblade", Blurb = "Quick, quiet, close.", Slot = WeaponSlot.Melee, Fire = FireKind.Melee, Hold = HoldType.Melee, Damage = 36f, Interval = 0.48f, MeleeRange = 1.5f, MeleeForce = 2f, Sound = SfxId.KnifeSlash, Price = 150 };
             w[(int)WeaponId.SluggerBat] = new WeaponDef { Id = WeaponId.SluggerBat, Name = "Slugger Bat", Blurb = "Home-run swings that knock people flat.", Slot = WeaponSlot.Melee, Fire = FireKind.Melee, Hold = HoldType.Melee, Damage = 30f, Interval = 0.8f, MeleeRange = 1.9f, MeleeForce = 9f, Sound = SfxId.BatHit, Price = 100 };
             w[(int)WeaponId.TireIron] = new WeaponDef { Id = WeaponId.TireIron, Name = "Tire Iron", Blurb = "Every mechanic's argument settler.", Slot = WeaponSlot.Melee, Fire = FireKind.Melee, Hold = HoldType.Melee, Damage = 25f, Interval = 0.6f, MeleeRange = 1.6f, MeleeForce = 6f, Sound = SfxId.MetalHit, Price = 80 };

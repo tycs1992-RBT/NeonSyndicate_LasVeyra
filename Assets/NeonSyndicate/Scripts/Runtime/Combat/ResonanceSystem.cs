@@ -120,6 +120,7 @@ namespace NeonSyndicate
         /// <summary>Marks a power's targets by its spell id (Abilities.Spells).</summary>
         public static void PrimeSpell(CharacterBase c, string spellId)
         {
+            if (PowerSetsOff(c, spellId, ResonanceRules.StateForSpell(spellId))) return;
             Prime(c, ResonanceRules.StateForSpell(spellId));
             NotePlayerMark(c, ResonanceRules.StateForSpell(spellId));
         }
@@ -140,6 +141,7 @@ namespace NeonSyndicate
             {
                 CharacterBase c = _work[i];
                 if (frontOnly && Vector3.Dot(MathUtil.Flat(c.transform.position - center).normalized, fwd) < 0.2f) continue;
+                if (PowerSetsOff(c, "around", s)) { n++; continue; }
                 Prime(c, s);
                 if (StateOf(c) == s) n++;
                 NotePlayerMark(c, s);

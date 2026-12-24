@@ -147,7 +147,8 @@ namespace NeonSyndicate
             Right.Step(Bit(RightPickup, Facts.Pickup) | Bit(RightGear, gear) | Bit(RightToast, Time.frameCount - _toastFrame <= 2) | Bit(RightSite, site != null && Alpha(CalmBlock.SiteHint) > 0f) | Bit(RightCard, MoveBook.Busy || NextStepSystem.CardShows), dt);
             Low.Step(Bit(LowLink, Shows(Role.Link)) | Bit(LowPrompt, prompt) | Bit(LowChain, Shows(Role.Chain)), dt);
             Foot.Step(Bit(FootCover, Facts.InCover) | Bit(FootTravel, Shows(Role.Travel)) | Bit(FootLine, Shows(Role.Line)) | Bit(FootWarn, warn), dt);
-            _foot = Mathf.MoveTowards(_foot, Foot.Holder < 0 ? 0f : Foot.Holder == FootCover && Facts.CoverHint ? CalmLayout.TallFoot : 1f, dt / CalmRules.FadeSeconds);
+            float foot = Foot.Holder < 0 ? 0f : Foot.Holder == FootCover && Facts.CoverHint ? CalmLayout.TallFoot : 1f;
+            _foot = Mathf.MoveTowards(_foot, GauntletPanel ? Mathf.Max(foot, CalmLayout.TallFoot) : foot, dt / CalmRules.FadeSeconds);
             StepOverlays(dt);
         }
 
@@ -223,6 +224,9 @@ namespace NeonSyndicate
         // Sizes that give way in the calm screen.
         internal static float SaidFloor { get { return On ? CalmLayout.SaidFloor(_foot) : 72f; } }
         internal static float FootTall { get { return _foot; } }
+
+        /// <summary>The panel with the two gauntlets and the four quick powers stands at the bottom of the screen: nothing else goes there.</summary>
+        internal static bool GauntletPanel { get { return On && Act.Bare && Alpha(CalmBlock.ArmIcon) > 0.02f; } }
         internal static float SubtitleWidth(float w) { return On ? CalmLayout.SubtitleWidth(w, Facts.Vehicle) : w * 0.6f; }
         internal static float BossWidth(float w) { return On ? CalmLayout.BossWidth(w, Facts.Vehicle) : Mathf.Min(900f, w * 0.55f); }
         internal static int MaxCallouts { get { return On ? CalmLayout.MaxCallouts : HudLayout04E.MaxCallouts; } }

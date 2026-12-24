@@ -66,7 +66,7 @@ namespace NeonSyndicate
             if (!canControl || Finishing || P.InVehicle || (State != Phase.Free && State != Phase.Attacking)) return;
             CharacterBase t = FinishTarget;
             if (t == null) return;
-            bool use = Act.Hands;
+            bool use = Act.Hands || Act.PadFinish;
             bool heavy = P.Weapons.Current.Fire == FireKind.Melee && _hasQueue && _queued == MoveKind.Heavy && State == Phase.Attacking && _move != null && _t >= _move.Windup + _move.Active;
             if (use || heavy) BeginFinisher(t);
         }
@@ -88,7 +88,7 @@ namespace NeonSyndicate
             if (State == Phase.Attacking) EndAttack04G();
             _bladePending04N = false;
             _finish = t;
-            _beats = MeleeComboRules.Finisher(MeleeMoves.ClassOf(d.Id), d.Fire != FireKind.Melee, n == null, _finishVariant++);
+            _beats = MeleeComboRules.Finisher(StyleOf(d.Id), d.Fire != FireKind.Melee, n == null, _finishVariant++);
             _beat = 0;
             _beatHit = false;
             _finishT = 0f;

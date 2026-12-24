@@ -4,66 +4,79 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The four weapons that grow out of Malik's bracer: Ember blade, Storm cannon, Void fist and Glass shield. One button:
-    /// a tap grows the chosen one and attacks at once, holding it opens the arm wheel. While a weapon is out the button is
-    /// its trigger, so holding charges the cannon or keeps the shield up. They cost crystal energy, leave their family's mark
-    /// for guns to burst, and fold back a few seconds after the last use or as soon as he fires, aims or dodges.
+    /// The two crystal gauntlets at work: the far move of the main hand (guard or aim button held, then attack), the special of
+    /// the off hand, the burst of a swap, the light of every close hit, the form wheel, and how far the crystal has grown. The
+    /// close combat itself runs in PlayerCombat. They cost a little crystal energy; without energy they still work, weaker.
     /// This system runs after the player's own update: it never edits his state, it only leads him while a move runs.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed partial class ArmWeapons : MonoBehaviour
     {
-        private enum Move { None, Slash, Charge, Shot, Punch, Slam, Guard, Throw }
-
-        private const string Pref = "NSLV_arm_weapon";
+        private enum Move { None, Wave, Charge, Shot, Punch, Throw, Special }
 
         /// <summary>The running system, or null.</summary>
         public static ArmWeapons Instance { get; private set; }
 
-        private readonly float[] _ready = new float[ArmRules.Count], _wait = new float[ArmRules.Count];
+        private readonly float[] _ready = new float[GauntletRules.Forms], _wait = new float[GauntletRules.Forms];
+        private readonly float[] _specialReady = new float[GauntletRules.Forms];
         private readonly List<CharacterBase> _near = new List<CharacterBase>(32), _hit = new List<CharacterBase>(32);
         private ArmKind _kind;
         private Move _move;
-        private float _t, _idle, _pressFor, _yaw, _wantYaw;
-        private bool _out, _pressed, _wasOut, _turned, _struck, _queued, _letGo, _free, _again, _aimed;
+        private HandSpecial _row;
+        private float _t, _yaw, _wantYaw, _askFar = -9f, _askSpecial = -9f, _weak = 1f;
+        private bool _turned, _struck, _queued, _letGo, _free, _held, _dressed;
+        private int _setOffs;
 
-        /// <summary>The arm weapon the button uses.</summary>
-        public ArmKind Selected { get { return _kind; } }
-
-        /// <summary>True while a weapon has grown out of the bracer.</summary>
-        public bool IsOut { get { return _out; } }
-
-        /// <summary>True while the Glass shield is up.</summary>
-        public bool Shielding { get { return _move == Move.Guard; } }
-
-        /// <summary>True while an attack, a charge or the shield is running.</summary>
+        /// <summary>True while a far move or a special runs.</summary>
         public bool Busy { get { return _move != Move.None; } }
 
-        /// <summary>Clears everything static of the arm weapons: this system, its sounds and its looks.</summary>
+        /// <summary>True while the off hand special runs.</summary>
+        public bool Special { get { return _move == Move.Special; } }
+
+        /// <summary>0 to 1 of the charge of the cannon or the bow.</summary>
+        public float Charge { get { return _move == Move.Charge ? _charge : 0f; } }
+
+        /// <summary>The far move of the main hand may start now (the aiming cross is bright).</summary>
+        public bool FarReady { get { return _free || Time.time >= _ready[(int)Gauntlets.Main]; } }
+
+        /// <summary>Seconds until the far move and the special of a form are ready again.</summary>
+        public float FarLeft(ArmKind k) { return Mathf.Max(0f, _ready[(int)k] - Time.time); }
+        public float SpecialLeft(ArmKind k) { return Mathf.Max(0f, _specialReady[(int)k] - Time.time); }
+
+        /// <summary>Clears everything static of the gauntlets: this system, its state, its sounds and its looks, and the battle around it.</summary>
         public static void ResetStatics()
         {
             Instance = null;
             ArmSounds.ResetStatics();
             LookArms.ResetStatics();
+            BattleHooks.ResetStatics();
+            Gauntlets.ResetStatics();
+            GauntletMarks.ResetStatics();
+            ResonanceSystem.ResetBattle();
         }
 
         /// <summary>Called once while the game starts.</summary>
         public void Init()
         {
             Instance = this;
-            _kind = (ArmKind)Mathf.Clamp(PlayerPrefs.GetInt(Pref, 0), 0, ArmRules.Count - 1);
             ArmSounds.Init(transform);
             AddLessons();
+            Gauntlets.LevelUp += OnLevelUp;
+            Gauntlets.Granted += OnGranted;
             HudOverlays.Register("arm weapons", DrawHud);
+            HudOverlays.Register("gauntlet marks", Hud.DrawFills);
         }
 
         private void OnDestroy()
         {
             if (_wheel) CloseWheel(false);
             if (_disc != null) Destroy(_disc);
+            Gauntlets.LevelUp -= OnLevelUp;
+            Gauntlets.Granted -= OnGranted;
             if (Instance != this) return;
             Instance = null;
             HudOverlays.Unregister("arm weapons");
+            HudOverlays.Unregister("gauntlet marks");
         }
 
         private void Update()
@@ -71,141 +84,142 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             float dt = Time.deltaTime;
             TickLearning();
+            // Every playthrough begins with the gauntlets in hand, not with the gun of the last save.
+            if (Game.State == GameState.Loading || Game.State == GameState.Title) _dressed = false;
             if (Game.IsPlaying && p != null)
             {
-                StandInFront(p);
+                if (!_dressed && p.Weapons != null)
+                {
+                    _dressed = true;
+                    if (!p.InVehicle) p.PutGunAway();
+                }
                 TickWave(p, dt);
                 TickThrown(p, dt);
                 TickDisc(p, dt);
+                TickForms(p, dt);
+                if (!_wheel && Act.Bare) ReadQuickPowers(p);
             }
-            if (!CanUse(p))
+            bool can = CanUse(p);
+            if (!can)
             {
                 if (_wheel) CloseWheel(false);
-                if (_out || _move != Move.None) PutAway(p);
-                _pressed = false;
-                if (!Game.IsPlaying) return;
-                _turned = false;
-                if (p != null && p.InCover && Act.ArmDown && Game.Hud != null) Game.Hud.Notify("Step out of cover to use the arm.", 1.8f);
+                if (_move != Move.None) StopMove(p);
+                _held = false;
+                if (Game.IsPlaying) _turned = false;
+                Dress(p);
                 return;
             }
-            if (Time.frameCount % 30 == 0 && Has(ArmKind.Ember)) LookArms.Of(p);
             if (_wheel)
             {
                 TickWheel(p);
-                Pose(p);
+                Dress(p);
                 return;
             }
-            if (_out && WantsHands(p)) PutAway(p);
-            _aimed = GInput.Aim;
-            ReadButton(p);
+            ReadWheelButton(p);
+            if (_move != Move.None && ((p.Combat != null && p.Combat.State != PlayerCombat.Phase.Free) || !p.Combat.GauntletsOn)) StopMove(p);
+            if (p.Combat.GauntletsOn)
+            {
+                ReadFar(p);
+                ReadSpecial(p);
+            }
+            else if (Act.HandSpecial || Act.FarDown)
+            {
+                // Another close weapon is in his hands: the gauntlets are one press away.
+                if (Act.HandSpecial) p.PutGunAway();
+            }
             TickMove(p, dt);
             Turn(p, dt);
             Pose(p);
-        }
-
-        /// <summary>
-        /// He dodges, staggers or strikes, or the player reaches for the gun: the arm folds at once. Aim or fire held down from
-        /// before the tap do not count until the move and the time for the next tap of it are over.
-        /// </summary>
-        private bool WantsHands(PlayerController p)
-        {
-            if (p.Combat != null && p.Combat.State != PlayerCombat.Phase.Free) return true;
-            bool aim = GInput.Aim;
-            if (GInput.FireDown || (aim && !_aimed)) return true;
-            bool more = (_combo > 0 && Time.time < _comboUntil) || Time.time < _slamUntil;
-            return (aim || GInput.Fire) && _move == Move.None && !_pressed && !more && _idle > 0.15f;
+            Dress(p);
         }
 
         /// <summary>On his own two feet, in play, with nothing else holding his hands.</summary>
         private static bool CanUse(PlayerController p)
         {
-            if (!Game.IsPlaying || p == null || p.Rig == null || p.Anim == null || p.Controller == null || !p.Controller.enabled) return false;
+            if (!Game.IsPlaying || p == null || p.Rig == null || p.Anim == null || p.Combat == null || p.Weapons == null || p.Controller == null || !p.Controller.enabled) return false;
             if (p.IsDead || p.IsRagdolled || p.InVehicle || p.Entering || p.Climbing || !p.ControlsEnabled || GInput.Broken) return false;
             if (p.TravelState != TravelMode.None || p.Gliding || p.FreeRunState != FreeRunState.None || p.InCover) return false;
             if (Game.Cam != null && Game.Cam.InCinematic) return false;
             return (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Phone == null || !Game.Phone.IsOpen) && (Game.Hud == null || !Game.Hud.WheelOpen);
         }
 
-        // ================================================================== the button
+        // ================================================================== the buttons
 
-        private void ReadButton(PlayerController p)
+        /// <summary>Guard or aim held, then attack: the far move of the main hand. A press a moment too early is remembered.</summary>
+        private void ReadFar(PlayerController p)
         {
-            bool held = Act.ArmHeldRaw;
-            if (Act.ArmDown && !_pressed)
+            if (Act.FarDown) { _askFar = Time.time; _held = true; }
+            if (_held && !Act.FarHeld)
             {
-                _again = false;
-                if (!Has(_kind)) { Refuse(p); return; }
-                _pressed = true;
-                _pressFor = 0f;
-                _wasOut = _out;
-                if (_out) Press(p);
-                else
-                {
-                    LookArms look = LookArms.Of(p);
-                    if (look != null) look.Grow(_kind);
-                }
+                _held = false;
+                if (_move == Move.Charge) _letGo = true;
             }
-            if (!_pressed) return;
-            _pressFor += Time.unscaledDeltaTime;
-            if (held)
-            {
-                bool trigger = _wasOut && (_kind == ArmKind.Storm || _kind == ArmKind.Glass);
-                if (trigger && _again && _move == Move.None && Time.time >= _ready[(int)_kind])
-                {
-                    // Pressed a moment too early and still held: it starts as soon as it is ready.
-                    _again = false;
-                    Press(p);
-                }
-                if (!trigger && _move == Move.None && _pressFor >= (_wasOut ? ArmRules.WheelHoldOut : ArmRules.WheelHold)) OpenWheel(p);
-                return;
-            }
-            _pressed = false;
-            if (!_wasOut) Press(p);
-            Release();
-            if (!_out && _move == Move.None)
-            {
-                LookArms look = LookArms.Of(p);
-                if (look != null) look.Fold();
-            }
+            if (Time.time - _askFar > CombatResponse04G.DodgeBuffer) return;
+            if (_move == Move.Punch) { _queued = true; _askFar = -9f; return; }
+            if (_move != Move.None || p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
+            ArmKind k = Gauntlets.Main;
+            if (!_free && Time.time < _ready[(int)k]) return;
+            _askFar = -9f;
+            _kind = k;
+            StartFar(p);
         }
 
-        /// <summary>The button acts: every weapon has its own answer.</summary>
-        private void Press(PlayerController p)
+        /// <summary>The far move starts: every form has its own.</summary>
+        private void StartFar(PlayerController p)
         {
-            if (p.Combat != null && p.Combat.State != PlayerCombat.Phase.Free) return;
-            switch (_kind)
+            if (StartOwnFar(p)) return;
+            switch (GauntletRules.Family(_kind))
             {
-                case ArmKind.Ember: PressEmber(p); break;
-                case ArmKind.Storm: PressStorm(p); break;
-                case ArmKind.Void: PressVoid(p); break;
+                case WarFamily.Ember: PressEmber(p); break;
+                case WarFamily.Storm: PressStorm(p); break;
+                case WarFamily.Void: PressVoid(p); break;
                 default: PressGlass(p); break;
             }
         }
 
-        private void Release()
+        /// <summary>The special of the off hand; it may cut into a chain as soon as the hit before it is out.</summary>
+        private void ReadSpecial(PlayerController p)
         {
-            if (_move == Move.Charge || _move == Move.Guard) _letGo = true;
+            if (Act.HandSpecial || _debugSpecial) _askSpecial = Time.time;
+            _debugSpecial = false;
+            if (Time.time - _askSpecial > CombatResponse04G.DodgeBuffer || _move != Move.None) return;
+            if (p.Combat.State != PlayerCombat.Phase.Free && !p.Combat.MakeRoom()) return;
+            _askSpecial = -9f;
+            ArmKind k = Gauntlets.Off;
+            HandSpecial row = SpecialRules.Of(k);
+            if (!_free && Time.time < _specialReady[(int)k])
+            {
+                ArmSounds.Play(ArmSounds.Clip.Denied, p.ChestPosition, 0.35f);
+                return;
+            }
+            _kind = k;
+            _row = row;
+            _setOffs = 0;
+            _weak = Pay(row.Cost) ? 1f : 0.6f;
+            _specialReady[(int)k] = Time.time + row.Wait * SpecialWait(k);
+            CharacterBase target = Best(p, Mathf.Max(4.5f, row.Reach), row.Half >= 179f ? 180f : 80f);
+            Begin(Move.Special, p, YawTo(p, target));
+            _aimed = target;
+            ArmSounds.Play(GauntletRules.Family(k) == WarFamily.Void ? ArmSounds.Clip.Lunge : ArmSounds.Clip.Grow, p.ChestPosition, 0.7f, 0.9f + 0.06f * ((int)k % 4));
+            MoveBook.Used("battle.special");
+            Alarm(p);
         }
 
-        private void Refuse(PlayerController p)
-        {
-            ArmSounds.Play(ArmSounds.Clip.Denied, p.ChestPosition, 0.4f);
-            if (Game.Hud != null) Game.Hud.Notify("The bracer is still asleep. Finish the first night.", 2.5f);
-        }
+        private CharacterBase _aimed;
 
-        /// <summary>True when the weapon is not cooling down; otherwise a short dull tone.</summary>
-        private bool Ready(PlayerController p, ArmKind k)
-        {
-            if (_free || Time.time >= _ready[(int)k]) return true;
-            _again = true;
-            ArmSounds.Play(ArmSounds.Clip.Denied, p.ChestPosition, 0.35f);
-            return false;
-        }
+        /// <summary>Mastery level 4 makes the special of a form ready a quarter sooner.</summary>
+        private static float SpecialWait(ArmKind k) { return Gauntlets.Level(k) >= 4 ? 0.75f : 1f; }
+
+        /// <summary>True when the weapon is not cooling down.</summary>
+        private bool Ready(PlayerController p, ArmKind k) { return _free || Time.time >= _ready[(int)k]; }
 
         private bool Pay(float cost)
         {
             return _free || cost <= 0f || Game.Abilities == null || Game.Abilities.SpendHeroEnergyH8S(cost * SkillMods.PowerCost);
         }
+
+        /// <summary>Pays for a far move. Without the energy it still goes, at a little more than half its strength.</summary>
+        private void PayFar(float cost) { _weak = Pay(cost) ? 1f : 0.55f; }
 
         private void Cool(ArmKind k, float seconds)
         {
@@ -213,84 +227,75 @@ namespace NeonSyndicate
             _ready[(int)k] = Time.time + seconds;
         }
 
-        // ================================================================== growing, folding, moving
+        // ================================================================== growing and moving
 
-        /// <summary>The weapon grows and what he holds goes out of the way.</summary>
-        private LookArms BringOut(PlayerController p)
+        /// <summary>How far both gauntlets have grown: whole in a fight, awake at rest, only their roots with a gun or in a vehicle.</summary>
+        private void Dress(PlayerController p)
         {
             LookArms look = LookArms.Of(p);
-            if (!_out) ArmSounds.Play(ArmSounds.Clip.Grow, look != null ? look.Wrist(_kind) : p.ChestPosition, 0.6f, 1f + 0.05f * (int)_kind);
-            _out = true;
-            _idle = 0f;
-            if (look != null) look.Grow(_kind);
-            return look;
+            if (look == null) return;
+            PlayerCombat c = p.Combat;
+            ArmKind main = Gauntlets.Main, off = Gauntlets.Off;
+            bool bare = !p.InVehicle && c != null && c.GauntletsOn;
+            bool fight = bare && !p.IsDead && (_wheel || _move != Move.None || CombatDirector.InCombat || c.LockTarget != null || c.State == PlayerCombat.Phase.Attacking || c.Guarding);
+            look.Wear(main, off, Gauntlets.Level(main), Gauntlets.Level(off));
+            look.Want = fight ? 1f : bare ? LookArms.Rest : LookArms.Roots;
+            bool pane = bare && c.Guarding && (main == ArmKind.Glass || off == ArmKind.Glass) && _move == Move.None;
+            look.PaneUp = pane || (_wheel && (main == ArmKind.Glass || off == ArmKind.Glass));
+            if (_move == Move.None)
+            {
+                look.Cutting = c != null && c.GauntletMove && c.SwingLive;
+                look.CutLeft = false;
+            }
         }
 
-        /// <summary>Folds the weapon at once and gives him back his gun.</summary>
-        private void PutAway(PlayerController p)
-        {
-            StopMove(p);
-            if (_out) ArmSounds.Play(ArmSounds.Clip.Fold, p != null ? p.ChestPosition : transform.position, 0.4f);
-            _out = false;
-            _combo = 0;
-            LookArms look = LookArms.Of(p);
-            if (look != null) look.Fold();
-            if (p != null && p.Weapons != null && !p.InVehicle && !p.IsDead && !p.IsRagdolled && !p.HandsBusy) p.Weapons.SetHidden(false);
-        }
+        private LookArms BringOut(PlayerController p) { return LookArms.Of(p); }
 
         private void Begin(Move m, PlayerController p, float yaw)
         {
-            BringOut(p);
             _move = m;
             _t = 0f;
             _struck = false;
             _queued = false;
-            _letGo = false;
+            _letGo = m == Move.Charge && !_held;
             _wantYaw = yaw;
             _hit.Clear();
-            MoveBook.Used(Lesson(_kind));
+            p.Combat.HandsTaken = true;
+            CombatDirector.MarkCombat();
+            if (m != Move.Special) MoveBook.Used("battle.far");
         }
 
         private void StopMove(PlayerController p)
         {
             if (_move == Move.Charge) ArmSounds.Charging(false, Vector3.zero);
-            if (_move == Move.Guard) Cool(ArmKind.Glass, ArmRules.Cooldown(ArmKind.Glass, 0f));
             _move = Move.None;
-            _idle = 0f;
             LookArms look = LookArms.Of(p);
             if (look != null)
             {
                 look.Cutting = false;
                 look.Charge = 0f;
-                look.PaneUp = false;
             }
-            if (p != null && p.Anim != null && (p.Combat == null || p.Combat.State != PlayerCombat.Phase.Attacking)) p.Anim.AttackT = -1f;
+            if (p == null) return;
+            if (p.Combat != null) p.Combat.HandsTaken = false;
+            if (p.Anim != null && (p.Combat == null || p.Combat.State != PlayerCombat.Phase.Attacking)) p.Anim.AttackT = -1f;
         }
 
         private void TickMove(PlayerController p, float dt)
         {
-            if (!_out) return;
-            if (p.Weapons != null) p.Weapons.SetHidden(true);
-            if (_move == Move.None)
-            {
-                _idle += dt;
-                if (_idle > ArmRules.StayOut && !_pressed) PutAway(p);
-                return;
-            }
+            if (_move == Move.None) return;
             _t += dt;
             LookArms look = LookArms.Of(p);
             switch (_move)
             {
-                case Move.Slash: TickSlash(p, look, dt); break;
+                case Move.Wave: TickCut(p, look, dt); break;
                 case Move.Charge: TickCharge(p, look, dt); break;
                 case Move.Shot:
                     Brake(p, 0.6f, dt);
-                    if (_t > 0.30f) StopMove(p);
+                    if (_t > 0.24f) StopMove(p);
                     break;
                 case Move.Punch: TickPunch(p, dt); break;
-                case Move.Slam: TickSlam(p, dt); break;
-                case Move.Guard: TickGuard(p, look, dt); break;
                 case Move.Throw: TickThrow(p, look, dt); break;
+                case Move.Special: TickSpecial(p, look, dt); break;
             }
         }
 
@@ -311,25 +316,24 @@ namespace NeonSyndicate
             }
             else if (_turned)
             {
-                bool rests = Flat(p.FlatVelocity).sqrMagnitude < 0.2f && !p.Aiming && (p.Combat == null || p.Combat.State == PlayerCombat.Phase.Free);
-                if (!rests) _yaw = Mathf.MoveTowardsAngle(_yaw, p.Yaw, 620f * dt);
-                if (Mathf.Abs(Mathf.DeltaAngle(_yaw, p.Yaw)) < 1f) _turned = false;
+                bool rests = Flat(p.FlatVelocity).sqrMagnitude < 0.2f && !p.Aiming && p.Combat.State == PlayerCombat.Phase.Free && !p.Combat.Guarding;
+                if (!rests) _yaw = Mathf.MoveTowardsAngle(_yaw, p.Yaw, 900f * dt);
+                if (p.Combat.State != PlayerCombat.Phase.Free || Mathf.Abs(Mathf.DeltaAngle(_yaw, p.Yaw)) < 1f) _turned = false;
             }
             if (_turned) p.transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
         }
 
-        /// <summary>Holds his arms the way the weapon needs. The pose solver reads this later in the frame.</summary>
+        /// <summary>Holds his arms the way a far move needs. The pose solver reads this later in the frame.</summary>
         private void Pose(PlayerController p)
         {
-            if (!_out) return;
+            if (_move == Move.None) return;
             HumanoidAnimator a = p.Anim;
             a.Hold = HoldType.None;
             a.Aiming = false;
             a.HoldBlade = false;
             a.TwoHanded = false;
             a.PairedBlades = false;
-            a.EnergyGuard = false;
-            a.Guard = _move == Move.Guard ? Mathf.Clamp01(_t / 0.10f) : 0f;
+            a.Guard = 0f;
             if (_move != Move.Charge && _move != Move.Shot) return;
             Vector3 aim = p.AimPoint - p.ChestPosition;
             a.Hold = HoldType.Pistol;
@@ -426,21 +430,26 @@ namespace NeonSyndicate
 
         private static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
-        /// <summary>One hit of an arm weapon: damage with the bonuses of the powers, then the family's mark.</summary>
+        /// <summary>One hit of a far move: damage with the bonuses of the powers, then it counts towards the family's mark.</summary>
         private void Hit(PlayerController p, CharacterBase c, ArmKind kind, float damage, Vector3 direction, DamageType type, float poise)
         {
+            Hit(p, c, kind, damage, direction, type, poise, _move == Move.Special ? GauntletHit.Special : GauntletHit.Far);
+        }
+
+        /// <summary>One hit of the gauntlets that is not a close swing. A special sets marks off, up to two of them.</summary>
+        private void Hit(PlayerController p, CharacterBase c, ArmKind kind, float damage, Vector3 direction, DamageType type, float poise, GauntletHit how)
+        {
             if (!Fair(c)) return;
-            bool boss = ResonanceSystem.IsBossLike(c);
+            bool boss = ResonanceSystem.IsBossLike(c), special = how == GauntletHit.Special;
             // A boss takes the damage and nothing else: as a power hit it does not wear down its stance.
             if (boss && type == DamageType.Melee) type = DamageType.Power;
-            DamageInfo info = DamageInfo.Make(damage * Abilities.PowerScale, c.ChestPosition - direction.normalized * (Girth(c) * 0.6f), direction, p.gameObject, type);
+            float worth = damage * _weak * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus;
+            DamageInfo info = DamageInfo.Make(worth * Abilities.PowerScale, c.ChestPosition - direction.normalized * (Girth(c) * 0.6f), direction, p.gameObject, type);
             info.Force = boss ? 0f : 5f;
-            info.Poise = boss ? 0f : poise;
+            info.Poise = boss ? 0f : poise * _weak;
             c.Health.TakeDamage(info);
             CombatDirector.MarkCombat();
-            ResonanceSystem.Prime(c, ArmRules.Mark(kind));
-            // The pet answers marks Malik has left himself: the arm weapons count like his powers.
-            ResonanceSystem.NotePlayerMark(c, ArmRules.Mark(kind));
+            if (GauntletMarks.Landed(c, kind, how, special && _setOffs < MarkRules.SpecialMost, special ? BattleSource.OffHand : BattleSource.MainHand, worth)) _setOffs++;
             if (Game.Hud != null) Game.Hud.HitMarker(c.IsDead);
         }
 

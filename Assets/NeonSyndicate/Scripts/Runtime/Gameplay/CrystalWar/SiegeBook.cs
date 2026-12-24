@@ -135,8 +135,12 @@ namespace NeonSyndicate
         }
 
         /// <summary>A fresh war: every keep dormant with its ward up, no Strains, empty sockets.</summary>
+        /// <summary>What the crystal battle remembers: the forms in both hands, mastery, quick powers, facets and the pets' experience.</summary>
+        public BattleSave Battle { get; private set; } = new BattleSave();
+
         public void Reset()
         {
+            Battle = new BattleSave();
             _keeps.Clear();
             for (int i = 0; i < _catalog.keeps.Count; i++)
             {
@@ -648,6 +652,8 @@ namespace NeonSyndicate
             s.StrainsOwned.AddRange(_owned);
             s.Sockets.AddRange(_sockets);
             s.PendingEchoes.AddRange(_pending);
+            s.Battle = BattleSave.Fixed(Battle);
+            s.Battle.Version = 1;
             return s;
         }
 
@@ -701,6 +707,7 @@ namespace NeonSyndicate
                     if (id.Length > 0 && _owned.Contains(id) && !_sockets.Contains(id)) _sockets[i] = id;
                 }
             _serial = Math.Max(0, save.Serial);
+            Battle = BattleSave.Fixed(save.Battle);
             _lastNow = -1f;
             Changed();
         }

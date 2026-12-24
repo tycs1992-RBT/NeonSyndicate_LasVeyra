@@ -12,16 +12,17 @@ namespace NeonSyndicate.Tests
         private static readonly ArmKind[] All = { ArmKind.Ember, ArmKind.Storm, ArmKind.Void, ArmKind.Glass };
 
         [Test]
-        public void OneIsEarnedAfterEachOfTheFirstFourChaptersAndFreeRoamHasAll()
+        public void TheBladeIsThereFromTheStartOneMoreAfterEachChapterAndFreeRoamHasAll()
         {
             for (int done = 0; done <= 10; done++)
             {
                 int count = 0;
                 foreach (ArmKind k in All) if (ArmRules.Unlocked(k, done, false)) count++;
-                Assert.AreEqual(Mathf.Min(done, 4), count, "after " + done);
+                Assert.AreEqual(Mathf.Min(done + 1, 4), count, "after " + done);
                 Assert.AreEqual(count, ArmRules.Owned(done, false));
             }
-            Assert.IsTrue(ArmRules.Unlocked(ArmKind.Ember, 1, false), "the blade comes right after the prologue");
+            Assert.IsTrue(ArmRules.Unlocked(ArmKind.Ember, 0, false), "the blade is awake for the first duel");
+            Assert.IsFalse(ArmRules.Unlocked(ArmKind.Storm, 0, false), "the second gauntlet wakes after the prologue");
             Assert.AreEqual(4, ArmRules.Owned(0, true));
             foreach (ArmKind k in All) Assert.IsTrue(ArmRules.Unlocked(k, 0, true));
         }

@@ -524,6 +524,15 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.TrackerH8S.cs",
     "Docs/CrystalCombat04F/GUIDANCE_AND_INTERIORS.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Run 3 part 1: crystal gauntlets replace bare fists, quick powers, guns drawn on purpose",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerCombat.Response04G.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/CombatResponse04G.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Combat/MeleeMoves.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/GInput.cs"
+   ]
   }
  ],
  "new_in": [

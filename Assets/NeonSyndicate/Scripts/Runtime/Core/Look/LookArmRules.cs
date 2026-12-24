@@ -81,7 +81,7 @@ namespace NeonSyndicate
         };
 
         /// <summary>The pieces of one weapon.</summary>
-        public static ArmPiece[] Pieces(ArmKind k) { return Table[(int)k]; }
+        public static ArmPiece[] Pieces(ArmKind k) { return Table[(int)k % Table.Length]; }
 
         /// <summary>The shield is worn on the left arm, everything else on the right one.</summary>
         public static bool LeftArm(ArmKind k) { return k == ArmKind.Glass; }

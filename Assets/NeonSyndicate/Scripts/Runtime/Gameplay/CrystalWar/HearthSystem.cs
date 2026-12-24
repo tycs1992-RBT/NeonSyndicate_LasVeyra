@@ -59,7 +59,7 @@ namespace NeonSyndicate
             _panel.Home = this;
             MoveBook.Add("home.core", "Home base", "Hearthspire", "E", "Y", "Use the crystal desk beside the core to build turrets, a gate, a roost and a waygate.");
             MoveBook.Add("home.night", "Home base", "Shatter Night", "E at the desk", "Y at the desk", "Every third night the ward is tested. Keep attackers from the gate and the core. Calling it early pays a quarter more.");
-            MoveBook.Add("home.mark", "Home base", "Turret marks", "Left mouse", "RT", "Your turrets leave a storm mark. Shoot a marked attacker to set off a Resonance Burst.");
+            MoveBook.Add("home.mark", "Home base", "Turret marks", "Left mouse", "RT", "Your turrets leave a storm mark. Strike a marked attacker with another crystal, or shoot it, and the mark goes off.");
             MoveBook.Add("home.waygate", "Home base", "Waygate", "E", "Y", "Step up to the two leaning crystals at home or at your keeps to travel between them.");
         }
 

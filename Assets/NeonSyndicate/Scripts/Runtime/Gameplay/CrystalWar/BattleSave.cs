@@ -36,5 +36,38 @@ namespace NeonSyndicate
         /// <summary>Fusions made and answers given so far (index: BattleAnswer), for the page and the fight tester.</summary>
         public int Fusions;
         public int[] Answers = new int[6];
+
+        /// <summary>A copy with every list at its right length and every number in its range; a missing block gives a fresh one.</summary>
+        public static BattleSave Fixed(BattleSave from)
+        {
+            BattleSave s = new BattleSave();
+            if (from == null) return s;
+            s.Version = Math.Max(0, from.Version);
+            s.Main = Limit(from.Main, 0, 11);
+            s.Off = Limit(from.Off, 0, 11);
+            s.Forms = from.Forms & 0xfff;
+            Fill(s.FormUse, from.FormUse, 0, 1000000);
+            Fill(s.Quick, from.Quick, -1, 16);
+            Fill(s.Facet, from.Facet, 0, 2);
+            Fill(s.FacetOpen, from.FacetOpen, 0, 3);
+            Fill(s.PowerUse, from.PowerUse, 0, 1000000);
+            Fill(s.PetXp, from.PetXp, 0, 10000000);
+            Fill(s.HeartXp, from.HeartXp, 0, 10000000);
+            s.Trials = Math.Max(0, from.Trials);
+            s.Taught = from.Taught;
+            s.Once = from.Once;
+            for (int i = 0; from.TrialBest != null && i < Math.Min(s.TrialBest.Length, from.TrialBest.Length); i++)
+                s.TrialBest[i] = from.TrialBest[i] > 0f && from.TrialBest[i] < 100000f ? from.TrialBest[i] : 0f;
+            s.Fusions = Math.Max(0, from.Fusions);
+            Fill(s.Answers, from.Answers, 0, 10000000);
+            return s;
+        }
+
+        private static int Limit(int v, int least, int most) { return Math.Max(least, Math.Min(most, v)); }
+
+        private static void Fill(int[] to, int[] from, int least, int most)
+        {
+            for (int i = 0; from != null && i < Math.Min(to.Length, from.Length); i++) to[i] = Limit(from[i], least, most);
+        }
     }
 }

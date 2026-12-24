@@ -163,7 +163,8 @@ namespace NeonSyndicate
         {
             WeaponController wc = p.Weapons;
             WeaponDef d = wc.Current;
-            float card = CalmHud.Alpha(CalmBlock.Weapon), line = CalmHud.Alpha(CalmBlock.WeaponLine), left = x - CalmLayout.RightWidth;
+            bool bare = d.Id == WeaponId.Fists;
+            float card = bare ? 0f : CalmHud.Alpha(CalmBlock.Weapon), line = bare ? 0f : CalmHud.Alpha(CalmBlock.WeaponLine), left = x - CalmLayout.RightWidth;
             if (card > 0f)
             {
                 CalmHud.Part(CalmBlock.Weapon);
@@ -295,7 +296,7 @@ namespace NeonSyndicate
                 UIKit.Text(line, _wordFloor.Text, 15, new Color(1f, 0.8f, 0.45f), TextAnchor.MiddleLeft);
                 return;
             }
-            float a = Game.Abilities != null && Game.Abilities.AnyUnlocked ? CalmHud.Alpha(CalmBlock.PowerLine) : 0f;
+            float a = Game.Abilities != null && Game.Abilities.AnyUnlocked && !Act.Bare ? CalmHud.Alpha(CalmBlock.PowerLine) : 0f;
             if (a > 0f)
             {
                 Spell s = Abilities.Spells[Game.Abilities.Selected];

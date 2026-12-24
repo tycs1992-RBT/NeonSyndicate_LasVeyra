@@ -643,14 +643,14 @@ namespace NeonSyndicate
         public static bool InteractKey { get { return Free && GInput.Down(Keys.Interact); } }
         public static bool VehicleKey { get { return Free && GInput.Down(Keys.Vehicle); } }
         /// <summary>The pad's one context button: talk, use, open, or get into the nearest car.</summary>
-        public static bool PadUse { get { return PadFree && Pad.Down(PadButton.North); } }
+        public static bool PadUse { get { return PadFree && (BareFight ? Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
 
         // ------------------------------------------------------------------ on foot: combat
 
-        public static bool LockOn { get { return Free && (GInput.Down(Keys.LockOn) || GInput.MouseDown(2) || (PadFree && Pad.Down(PadButton.R3) && !Pad.Held(PadButton.LT))); } }
-        public static bool Heal { get { return Free && (GInput.Down(Keys.Heal) || (PadFree && Pad.Down(PadButton.West))); } }
-        public static bool PadLight { get { return PadFree && Pad.Down(PadButton.RB) && !Pad.Held(PadButton.LB); } }
-        public static bool PadHeavy { get { return PadFree && Pad.Down(PadButton.RT) && !Pad.Held(PadButton.LB); } }
+        public static bool LockOn { get { return Free && (GInput.Down(Keys.LockOn) || GInput.MouseDown(2) || (PadFree && Pad.Down(PadButton.R3) && (Bare || !Pad.Held(PadButton.LT)))); } }
+        public static bool Heal { get { return Free && (GInput.Down(Keys.Heal) || (PadFree && (Bare ? Pad.HoldStarted(PadButton.West) : Pad.Down(PadButton.West)))); } }
+        public static bool PadLight { get { return PadFree && Pad.Down(PadButton.RB) && !Pad.Held(PadButton.LB) && !(Bare && Pad.Held(PadButton.LT)); } }
+        public static bool PadHeavy { get { return PadFree && Pad.Down(PadButton.RT) && !Pad.Held(PadButton.LB) && !(Bare && Pad.Held(PadButton.LT)); } }
         public static bool PadHeavyHeld { get { return PadFree && Pad.Held(PadButton.RT) && !Pad.Held(PadButton.LB); } }
         public static bool PadGuardHeld { get { return PadFree && Pad.Held(PadButton.LB); } }
         public static bool PadGuardPressed { get { return PadFree && Pad.Down(PadButton.LB); } }
@@ -673,7 +673,7 @@ namespace NeonSyndicate
             {
                 if (!Free) return false;
                 if (GInput.Down(Keys.Power)) return true;
-                return PadFree && Pad.Down(PadButton.RT) && Pad.Held(PadButton.LB);
+                return PadFree && !Bare && Pad.Down(PadButton.RT) && Pad.Held(PadButton.LB);
             }
         }
 
@@ -772,14 +772,14 @@ namespace NeonSyndicate
             }
         }
 
-        public static bool NextPower { get { return Free && (GInput.Down(Keys.PowerNext) || (PadFree && Pad.Tapped(PadButton.DUp))); } }
-        public static bool PrevPower { get { return Free && GInput.Down(Keys.PowerPrev); } }
+        public static bool NextPower { get { return Free && (GInput.Down(Keys.PowerNext) || (Bare && GInput.Scroll > 0.01f) || (PadFree && !Bare && Pad.Tapped(PadButton.DUp))); } }
+        public static bool PrevPower { get { return Free && (GInput.Down(Keys.PowerPrev) || (Bare && GInput.Scroll < -0.01f)); } }
         public static bool CameraView { get { return Free && (GInput.Down(Keys.Camera) || (PadFree && Pad.HoldStarted(PadButton.DUp))); } }
-        public static bool Reload { get { return Free && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.DDown))); } }
+        public static bool Reload { get { return Free && !Bare && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.DDown))); } }
         public static bool Throw { get { return Free && (GInput.Down(Keys.Throw) || (PadFree && Pad.HoldStarted(PadButton.DDown))); } }
         // D-pad left and right: a tap switches weapons (decided on release), a hold uses the gadget in slot 1 or 2.
-        public static bool WeaponNext { get { return Free && PadFree && Pad.Tapped(PadButton.DRight); } }
-        public static bool WeaponPrev { get { return Free && PadFree && Pad.Tapped(PadButton.DLeft); } }
+        public static bool WeaponNext { get { return Free && PadFree && !Bare && Pad.Tapped(PadButton.DRight); } }
+        public static bool WeaponPrev { get { return Free && PadFree && !Bare && Pad.Tapped(PadButton.DLeft); } }
 
         // ------------------------------------------------------------------ gadgets (GadgetSystem)
 
@@ -788,7 +788,13 @@ namespace NeonSyndicate
         private static PadButton GadgetButton(int slot) { return slot == 0 ? PadButton.DLeft : PadButton.DRight; }
 
         /// <summary>Gadget key 1 or 2 (number row or keypad) pressed this frame.</summary>
-        public static bool GadgetKeyDown(int slot) { return Free && (GInput.Down(GadgetKey(slot)) || GInput.Down(GadgetPadKey(slot))); }
+        public static bool GadgetKeyDown(int slot)
+        {
+            if (!Free) return false;
+            if (!Bare) return GInput.Down(GadgetKey(slot)) || GInput.Down(GadgetPadKey(slot));
+            TickNumbers();
+            return NumberHold[slot == 0 ? 0 : 1];
+        }
         public static bool GadgetKeyHeld(int slot) { return Free && (GInput.Held(GadgetKey(slot)) || GInput.Held(GadgetPadKey(slot))); }
         /// <summary>True on the frame a D-pad left (slot 1) or right (slot 2) press becomes a hold. Call it only for a filled slot.</summary>
         public static bool GadgetPadHoldStarted(int slot) { return Free && PadFree && Pad.HoldStarted(GadgetButton(slot)); }
@@ -797,7 +803,7 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ on foot: cover (Docs/COVER.md)
 
         /// <summary>The keyboard cover key (X) went down / is held.</summary>
-        public static bool CoverKey { get { return Free && GInput.Down(Keys.Cover); } }
+        public static bool CoverKey { get { return Free && (!Bare || Game.Player.InCover) && GInput.Down(Keys.Cover); } }
         public static bool CoverKeyHeld { get { return Free && GInput.Held(Keys.Cover); } }
         /// <summary>The pad's A (Cross) went down / is held: cover when a cover prompt shows or in cover, else jump.</summary>
         public static bool PadCoverDown { get { return PadFree && Pad.Down(PadButton.South); } }
@@ -807,7 +813,7 @@ namespace NeonSyndicate
 
         public static bool Shoulder(bool aiming)
         {
-            return Free && (GInput.Down(Keys.Shoulder) || (aiming && PadFree && Pad.Down(PadButton.R3)));
+            return Free && ((!Bare && GInput.Down(Keys.Shoulder)) || (aiming && PadFree && Pad.Down(PadButton.R3)));
         }
 
         // ------------------------------------------------------------------ 04E bonds and fusion (Docs/CONTROLS.md)
@@ -828,9 +834,9 @@ namespace NeonSyndicate
         /// <summary>The companion command is held (N, or LB + D-pad Down).</summary>
         public static bool CompanionHeld { get { return Free && (GInput.Held(Keys.Companion) || (PadFree && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DDown))); } }
         /// <summary>Companion assist (on foot) or the fused form ability (on a bike): U, or LB + D-pad Up.</summary>
-        public static bool CompanionAssist { get { return Free && (GInput.Down(Keys.CompanionAssist) || PadChordDown(PadButton.DUp)); } }
+        public static bool CompanionAssist { get { return Free && (GInput.Down(Keys.CompanionAssist) || PetKeyDown || PadPetTap || PadChordDown(PadButton.DUp)); } }
         /// <summary>The assist / form ability button is held (U, or LB + D-pad Up), for charged or sustained form abilities.</summary>
-        public static bool CompanionAssistHeld { get { return Free && (GInput.Held(Keys.CompanionAssist) || (PadFree && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DUp))); } }
+        public static bool CompanionAssistHeld { get { return Free && (GInput.Held(Keys.CompanionAssist) || PetKeyHeld || (PadFree && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DUp))); } }
         /// <summary>K opens the BUILD page (pad players reach it as a pause tab).</summary>
         public static bool BuildMenu { get { return GInput.Down(Keys.Build); } }
 

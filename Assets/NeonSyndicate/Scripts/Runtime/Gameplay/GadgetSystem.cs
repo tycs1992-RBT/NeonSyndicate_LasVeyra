@@ -40,6 +40,7 @@ namespace NeonSyndicate
             WorldSystems.Register(this);
             // Resonance Bursts feed the Resonant Circuit set bonus (gadget cooldown cut).
             ResonanceSystem.BurstFired += (target, state) => OnResonanceBurst();
+            BattleHooks.SetOff += (target, mark, by, how) => { if (how != BattleSource.Gun) OnResonanceBurst(); };
             // Shield faces only stop bullets: their layer collides with nothing.
             for (int i = 0; i < 32; i++) Physics.IgnoreLayerCollision(GadgetModels.ShieldLayer, i, true);
             try { GadgetSounds.Init(transform); }
@@ -448,7 +449,8 @@ namespace NeonSyndicate
         /// <summary>The short label over a HUD slot ("1", or "HOLD D-LEFT" on a controller).</summary>
         public static string HudKeyLabel(int slot)
         {
-            if (PadPrompts) return slot == 0 ? "HOLD LEFT" : "RIGHT";
+            if (PadPrompts) return slot == 0 ? "HOLD LEFT" : Act.Bare ? "HOLD RIGHT" : "RIGHT";
+            if (Act.Bare) return slot == 0 ? "HOLD 1" : "HOLD 2";
             return slot == 0 ? "1" : "2";
         }
 
@@ -571,7 +573,7 @@ namespace NeonSyndicate
             {
                 GadgetSpec spec = SpecIn(s);
                 if (spec == null || !Cooldowns[s].Ready) continue;
-                Game.Hud.Notify(GadgetRules.HintText(spec, KeyLabel(s), PadPrompts), 5f);
+                Game.Hud.Notify(GadgetRules.HintText(spec, KeyLabel(s), PadPrompts || Act.Bare), 5f);
                 _hintsShown++;
                 _hintTimer = 75f;
                 return;

@@ -6,6 +6,52 @@ No new input binding. Existing keyboard/controller Pause > EXPLORE and PLAY FANT
 
 Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most others). The game switches the moment you touch either one, and button prompts follow the device you used last. Click the game window once to capture the mouse. **F1** in game shows a quick reference.
 
+## The gauntlets: fighting with crystal
+
+Full guide: `Docs/BATTLE.md`. Malik always wears two crystal gauntlets. They are in his hands whenever no gun is out, and every
+button below means this then. Nothing in a fight needs more than two buttons at once.
+
+| Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
+|---|---|---|
+| Light hit (tap again to chain) | Left mouse | RB (R1) |
+| Heavy hit | Hold left mouse | RT (R2) |
+| Charged hit | Keep holding left mouse | Keep holding RT (R2) |
+| Launcher: throw the enemy up | One or two light hits, then the heavy one | The same |
+| Air hit, or plunge | Jump, then left mouse, or hold it | A (Cross), then RB (R1), or RT (R2) |
+| Dash hit | Attack while sprinting or right after a dodge | The same |
+| Guard, and parry at the right moment | Right mouse | LB (L1) |
+| Far move of the main hand | Hold right mouse, then left mouse | Hold LT (L2), then RB or RT (R1 or R2) |
+| Dodge | Tap Left Shift | B (Circle) |
+| Swap main and off hand, also in the middle of a chain | R | Tap X (Square) |
+| Special of the off hand | X, or the front mouse side button | LB + RT (L1 + R2) |
+| Pet attack | C (or U) | Y (Triangle) in a fight, or LB + D-pad up |
+| Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
+| Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |
+| Finisher (FINISH shows on the enemy) | E | Y (Triangle) |
+| Lock on, switch target | Z or middle mouse, then move the mouse | R3, then flick the right stick |
+| Drink a Shard Tonic | Q | Hold X (Square) |
+| Form wheel: choose the main hand | Hold Y, point, let go | Hold LB + D-pad right, right stick, let go |
+| Form wheel: choose the off hand | The same with the right mouse button pressed | The same with RB (R1) pressed |
+| Draw the last gun, or put it away | Tap Tab | Tap LB + D-pad right |
+| Gadgets 1 and 2 while no gun is out | Hold 1 or 2, let go | Hold D-pad left or right, let go |
+
+## Guns
+
+A gun is drawn on purpose and goes away by itself about six seconds after the fight. While it is out the buttons have their old
+meaning, and only then the cover prompts show.
+
+| Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
+|---|---|---|
+| Draw the last gun, or put it away | Tap Tab | Tap LB + D-pad right |
+| Aim a gun | Right mouse | LT (L2) |
+| Fire (hold it for submachine guns, rifles and beams; press for pistols, shotguns and hand cannons; hold and let go for sniper rifles) | Left mouse while aiming | RT (R2) |
+| Reload (vents the heat of a crystal gun) | R | Tap D-pad down |
+| Perfect reload: press again while the marker is in the gold part of the ring | R | D-pad down |
+| Quick-throw a grenade or fire bottle | G | Hold D-pad down |
+| Next or previous weapon | Mouse wheel | Tap D-pad right or left |
+| Weapon wheel | Hold Tab, point, let go | Hold LB + View (L1 + Create), right stick points, RB (R1) shows the next gun of the slot |
+| Swap shoulder | C | R3 while aiming |
+
 ## On foot
 
 | Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
@@ -17,34 +63,20 @@ Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most
 | Walk | Left Alt | Push the stick part way |
 | Jump, climb a ledge, vault a fence | Space | A (Cross) |
 | Crouch on or off | Left Ctrl | L3 |
-| Light attack (tap again to combo) | Left mouse | RB (R1) |
-| Heavy attack (hold to charge) | Hold left mouse | RT (R2) |
-| Guard (tap at the right moment to parry) | Right mouse with fists or a melee weapon | LB (L1) |
-| Aim a gun | Right mouse | LT (L2) |
-| Fire (hold it for submachine guns, rifles and beams; press for pistols, shotguns and hand cannons; hold and let go for sniper rifles) | Left mouse while aiming | RT (R2) |
-| Riposte a staggered or parried enemy | Light attack when RIPOSTE shows | RB (R1) |
-| End a combo: one, two or three light hits, then a heavy one (each count has its own ending) | Click one to three times, then hold | RB (R1) one to three times, then RT (R2) |
+| Riposte a staggered or parried enemy | Light hit when RIPOSTE shows | RB (R1) |
+| End a chain: one, two or three light hits, then a heavy one (each count has its own ending) | Click one to three times, then hold | RB (R1) one to three times, then RT (R2) |
 | Counter hit after a parry | Right mouse just before the blow lands, then left mouse | LB (L1) just before the blow lands, then RB (R1) |
-| Finisher on an enemy that lost its balance (FINISH shows on it) | E, or a heavy attack | Y (Triangle), or RT (R2) |
 | Choose who the next blow goes to (it also closes the gap) | Movement keys while you strike | Left stick while you strike |
 | Every special move with its buttons | Pause > MOVES | Pause > MOVES |
-| Lock on, switch target | Middle mouse or Z (mouse movement switches) | R3, then flick the right stick |
-| Drink a Shard Tonic (heal) | Q | X (Square) |
-| Reload (vents the heat of a crystal gun) | R | Tap D-pad down |
-| Perfect reload: press again while the marker is in the gold part of the ring | R | D-pad down |
-| Quick-throw a grenade or fire bottle | G | Hold D-pad down |
-| Next or previous weapon | Mouse wheel | Tap D-pad right or left |
 | Gadget in slot 1 (hold to see where it lands, let go to deploy) | Hold 1, let go | Hold D-pad left, let go |
 | Gadget in slot 2 | Hold 2, let go | Hold D-pad right, let go |
 | Choose gadgets, socket gadget mods | Pause menu > GADGETS | Pause menu > GADGETS (LB and RB switch tabs) |
-| Weapon wheel | Hold Tab, point, let go | Hold LB + View (L1 + Create), right stick points, RB (R1) shows the next gun of the slot |
 | Use: shops, doors, payphones, shrines, prompts | E | Y (Triangle) |
 | Get in a vehicle (pulls the driver out) | F | Y (Triangle) |
-| Swap shoulder | C | R3 while aiming |
 | Camera: standard, far, first person, close | V | Hold D-pad up |
 | Gear and inventory | I | LB + Menu (L1 + Options), or Pause > MALIK > GEAR |
 
-Gadgets (turret, homing mine, hover drone, shield, scanner, vapor launcher) run on cooldowns, not crystal energy. While a gadget sits in slot 1 or 2, the number key 1 or 2 uses it instead of picking the melee weapon or the handgun (the mouse wheel, the weapon wheel and keys 3 to 8 still switch weapons). On a controller a quick tap of D-pad left or right still switches weapons; holding it past 0.3 s starts the gadget. Self-cast gadgets (drone, handheld shield, Ripple scanner) work the moment you let go. Full guide: `Docs/GADGETS.md`.
+Gadgets (turret, homing mine, hover drone, shield, scanner, vapor launcher) run on cooldowns, not crystal energy. With a gun out the number key 1 or 2 uses the gadget in that slot; with the gauntlets a tap is a quick power and holding it is the gadget (the mouse wheel, the weapon wheel and keys 3 to 8 still switch weapons). On a controller a quick tap of D-pad left or right still switches weapons; holding it past 0.3 s starts the gadget. Self-cast gadgets (drone, handheld shield, Ripple scanner) work the moment you let go. Full guide: `Docs/GADGETS.md`.
 
 Fights are deliberate: enemies flash and glow before they swing, so watch for the wind-up, then roll through it or parry. Heavy hitters can be staggered by breaking their poise. Rolling has a stamina cost; guarding drains stamina per hit and an empty bar breaks your guard.
 
@@ -56,7 +88,7 @@ Full guide: `Docs/COVER.md`. Walls, parked cars, crates, barriers and low walls 
 
 | Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
 |---|---|---|
-| Take cover at the marked spot | X | A (Cross) while the cover prompt shows (with no prompt, A jumps as usual) |
+| Take cover at the marked spot (only while a gun is out) | X | A (Cross) while the cover prompt shows (with no prompt, A jumps as usual) |
 | Move along the cover | A D (any direction along it) | Left stick |
 | Pop out and aim (up over low cover, a step out at an edge of high cover) | Hold right mouse | Hold LT (L2) |
 | Fire aimed / blind fire (fire without aiming, wide spread, body stays down) | Left mouse | RT (R2) |
@@ -137,7 +169,7 @@ Full guide: `Docs/FREERUN_STEALTH_POWERS.md`. These open with the Super Leap (af
 | Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
 |---|---|---|
 | Dive slam: arm it with a second press of crouch during a high dive (20 crystal energy); the landing throws a shockwave | Left Ctrl again while diving | L3 again while diving |
-| Shard Gaze beam: select it, then cast and keep the button held (10 energy, then 14 a second) | [ and ] to select, hold B | D-pad up to select, hold LB + RT |
+| Shard Gaze beam: put it on a quick button, press and keep it held (10 energy, then 14 a second) | Hold 1 to 4, or hold B | Hold that D-pad side |
 | Aim the beam | Mouse | Right stick |
 | Surge rush strike: a blitz through a line of enemies at speed in a Surge (15 energy, 3 second cooldown) | Left mouse while Surging at speed | RB (R1) while Surging at speed |
 | Lift a person who has noticed you (an unnoticed one gets the takedown) | E | Y (Triangle) |
@@ -164,16 +196,14 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 |---|---|---|
 | Third Eye on or off (bullet time) | Tap Caps Lock or T | Tap LB + RB together |
 | Shift through the Veil into the Inner World, or back out | Hold T or Caps Lock for 0.7 s | Hold LB + RB for 0.7 s |
-| Cast the selected power | B | LB + RT together |
-| Keep the Shard Gaze burning (the hero beam) | Hold B after the cast | Hold LB + RT after the cast |
+| Cast one of the four quick powers | 1, 2, 3, 4 | D-pad left, up, right, down |
+| Cast the selected power | B, or tap O | Tap LB + D-pad left (with a gun out: LB + RT) |
+| Keep the Shard Gaze burning (the hero beam) | Keep its button held after the cast | Keep its button held after the cast |
 | Power wheel: every crystal power in a ring, sorted by family, in slow motion | Hold O or the back mouse button, point with the mouse, let go to choose | Hold LB + D-pad left, point with the right stick, let go to choose |
-| Choose a power: next, the one before | ] and [ | Tap D-pad up for the next power, tap LB + D-pad left for the one before |
-| Fusion: mark an enemy with a power, then shoot it with a gun of another element | B, then left mouse | LB + RT, then RT |
-| Overtone: the same with a gun of the same element | B, then left mouse | LB + RT, then RT |
+| Choose a power: next, the one before | ] and [, or the mouse wheel while no gun is out | In the power wheel |
+| Fusion: mark an enemy with one crystal family, set the mark off with another | Light hits, then X, R, 1 to 4 or C | RB hits, then LB + RT, X, the D-pad or Y |
+| Overtone: the same with the same family (a gun of that element works too) | The same | The same |
 | Break a crystal prison | Left mouse | RT |
-| Arm weapon: tap to grow it and strike | Y or front mouse side button | LB + D-pad right (L1 + D-pad right) |
-| Arm weapon: charge the cannon, keep the shield up | Hold Y while it is out | Hold LB + D-pad right while it is out |
-| Arm wheel (choose the arm weapon) | Hold Y while it is folded, mouse, let go | Hold LB + D-pad right, right stick, let go |
 | Raise the Resonator's core (at Hearthspire's core, with the price in hand) | E | Y |
 | Hearthspire's desk (beside the core): build modules, repair, call the Shatter Night early | E | Y (Triangle) |
 | Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
@@ -367,11 +397,11 @@ Pause > **PLACES** uses the existing keyboard/controller menu navigation and con
 |---|---|---|
 | Companion: follow or wait (on foot) | Tap N | Hold LB (L1), tap D-pad down |
 | Companion: recall to your side (on foot) | Hold N | Hold LB (L1), hold D-pad down |
-| Companion assist: reveal the nearby route, or leap at the aimed foe (tap) | U | Hold LB (L1), tap D-pad up |
-| Companion: crystal heart wheel (on foot) | Hold U, point with the mouse, let go | Hold LB (L1) and D-pad up, point with the right stick, let go |
+| Companion assist: reveal the nearby route, or leap at the aimed foe (tap) | C while no gun is out, or U | Y (Triangle) in a fight, or hold LB (L1) and tap D-pad up |
+| Companion: crystal heart wheel (on foot) | Hold C or U, point with the mouse, let go | Hold LB (L1) and D-pad up, point with the right stick, let go |
 | Tame a wild Neon Jackal or Violet Wyvern (weaken it, or crouch close to a calm one until it kneels) | Hold E, let go inside the ring, three times | Hold Y (Triangle), let go inside the ring, three times |
 | Den at the sanctuary: bring a resting companion along | E | Y (Triangle) |
-| Strike together with the companion (link bar full, enemy near) | U | Hold LB (L1), tap D-pad up |
+| Strike together with the companion (link bar full, enemy near) | C or U | Y (Triangle) in a fight, or hold LB (L1) and tap D-pad up |
 | Link Strike | Hit an enemy with a power of another crystal than the pet's heart | The same |
 | Fuse with your companion, or separate (on your own bike) | Hold N | Hold LB (L1), hold D-pad down |
 | Fused form ability (glide, brace, arc dash) | U | Hold LB (L1), press D-pad up |

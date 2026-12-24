@@ -66,15 +66,15 @@ namespace NeonSyndicate
         /// <summary>The punch: longest lunge, how far it looks for somebody to hit, and the time in which a second tap slams.</summary>
         public const float LungeLength = 5f, LungeLook = 7.5f, SlamWindow = 1f, SlamRadius = 6f;
         /// <summary>Damage of the punch, of a wall behind the target, and of the slam.</summary>
-        public const float PunchDamage = 120f, WallDamage = 70f, SlamDamage = 55f, WallSeconds = 1.1f;
+        public const float PunchDamage = 62f, WallDamage = 36f, SlamDamage = 40f, WallSeconds = 1.1f;
         /// <summary>The shield: seconds in which a hit is thrown back, half the angle it covers, and how much it can take.</summary>
         public const float ParrySeconds = 0.25f, ShieldAngle = 75f, ShieldStrength = 260f;
         /// <summary>Crystal energy a raised shield uses per second, and the shortest time it stays up after a tap.</summary>
         public const float GuardDrain = 3f, ShortestGuard = 0.45f;
         /// <summary>The thrown pane: speed, how far it flies, how wide it cuts and its damage on each way.</summary>
-        public const float DiscSpeed = 25f, DiscRange = 17f, DiscWidth = 1.0f, DiscDamage = 62f;
+        public const float DiscSpeed = 25f, DiscRange = 17f, DiscWidth = 1.0f, DiscDamage = 34f;
         /// <summary>The fire wave of the last slash: how far, how fast, how wide and its damage.</summary>
-        public const float WaveRange = 14f, WaveSpeed = 24f, WaveWidth = 1.3f, WaveDamage = 48f;
+        public const float WaveRange = 14f, WaveSpeed = 24f, WaveWidth = 1.3f, WaveDamage = 38f;
 
         /// <summary>The names the player reads.</summary>
         public static readonly string[] Names = { "Ember blade", "Storm cannon", "Void fist", "Glass shield" };
@@ -109,26 +109,26 @@ namespace NeonSyndicate
         private static readonly ResonanceState[] Marks = { ResonanceState.Kindled, ResonanceState.Stormlit, ResonanceState.Unmoored, ResonanceState.Glassbound };
 
         /// <summary>The crystal family a weapon is made of.</summary>
-        public static string Family(ArmKind k) { return Families[(int)k]; }
+        public static string Family(ArmKind k) { return Families[(int)k % 4]; }
 
         /// <summary>The mark it leaves, so a gun can burst it.</summary>
-        public static ResonanceState Mark(ArmKind k) { return Marks[(int)k]; }
+        public static ResonanceState Mark(ArmKind k) { return Marks[(int)k % 4]; }
 
-        /// <summary>Earned one after another: the blade after the prologue, then one more after each story mission. Free Roam has all four.</summary>
-        public static bool Unlocked(ArmKind k, int storyDone, bool freeRoam) { return freeRoam || storyDone >= (int)k + 1; }
+        /// <summary>The four story forms, one after another: the blade from the very first minute, then one more after each story mission. Free Roam has all four.</summary>
+        public static bool Unlocked(ArmKind k, int storyDone, bool freeRoam) { return (int)k < Count && (freeRoam || storyDone >= (int)k); }
 
-        /// <summary>How many are there now.</summary>
-        public static int Owned(int storyDone, bool freeRoam) { return freeRoam ? Count : Mathf.Clamp(storyDone, 0, Count); }
+        /// <summary>How many of the four are there now.</summary>
+        public static int Owned(int storyDone, bool freeRoam) { return freeRoam ? Count : Mathf.Clamp(storyDone + 1, 0, Count); }
 
         /// <summary>Crystal energy for one use. Follow means the next slash of a combo or the slam after a punch.</summary>
         public static float Cost(ArmKind k, float charge, bool follow)
         {
             switch (k)
             {
-                case ArmKind.Ember: return follow ? 0f : 10f;
-                case ArmKind.Storm: return Mathf.Lerp(6f, 22f, Mathf.Clamp01(charge));
-                case ArmKind.Void: return follow ? 8f : 16f;
-                default: return 8f;
+                case ArmKind.Ember: return follow ? 0f : 7f;
+                case ArmKind.Storm: return Mathf.Lerp(4f, 16f, Mathf.Clamp01(charge));
+                case ArmKind.Void: return follow ? 6f : 9f;
+                default: return 6f;
             }
         }
 
@@ -137,10 +137,10 @@ namespace NeonSyndicate
         {
             switch (k)
             {
-                case ArmKind.Ember: return 1.6f;
-                case ArmKind.Storm: return Mathf.Lerp(0.45f, 2.4f, Mathf.Clamp01(charge));
-                case ArmKind.Void: return 3.2f;
-                default: return 2.4f;
+                case ArmKind.Ember: return 1.2f;
+                case ArmKind.Storm: return Mathf.Lerp(0.40f, 1.8f, Mathf.Clamp01(charge));
+                case ArmKind.Void: return 2.2f;
+                default: return 1.8f;
             }
         }
 
@@ -148,7 +148,7 @@ namespace NeonSyndicate
         public static float Charge(float held) { return held < ChargeFrom ? 0f : Mathf.Clamp01((held - ChargeFrom) / (FullCharge - ChargeFrom)); }
 
         /// <summary>Damage of a bolt.</summary>
-        public static float BoltDamage(float charge) { return Mathf.Lerp(38f, 170f, Mathf.Pow(Mathf.Clamp01(charge), 1.25f)); }
+        public static float BoltDamage(float charge) { return Mathf.Lerp(22f, 96f, Mathf.Pow(Mathf.Clamp01(charge), 1.25f)); }
 
         /// <summary>How many more enemies a bolt jumps to.</summary>
         public static int Jumps(float charge) { return charge < 0.2f ? 0 : charge < 0.6f ? 2 : 3; }

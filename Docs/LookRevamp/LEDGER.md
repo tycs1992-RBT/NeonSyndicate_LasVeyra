@@ -304,6 +304,30 @@ Notes of this run:
   scales coarse and eyes round, no lightning in Skein's wings; three machine-like creatures plain; Glass burst a white glow;
   jagged glove and scarf edges; rain keeps a blue sky with hardly any drops; a cutscene camera stops about 1.5 m short.
 
+## Whole Game Run 3: the crystal battle system (owner order 2026-12-23 23:50, 8 hours, nobody watching)
+
+Started 2026-12-23 23:53, ends about 07:53, closing checks from 07:08. Order: big fights at 60 frames, part 1 crystal first,
+part 2 the exchange, part 3 the pet as a partner, halfway checks, part 4 forms and Proving Ring, part 5 crystals, part 6 look,
+part 7 bosses and fight tester, closing checks. How it plays: `Docs/BATTLE.md`. After any interruption: look for empty files,
+read this part, carry on from the first part that is not done. The visual jobs are made by helpers on the Fable model (owner
+wish at 00:43).
+
+| Time | Item | State |
+|---|---|---|
+| 00:20 | Big fights at 60 frames | Done, commit fd54e413. Built game, High, 1920x1080, by day: fight with five 16.60 ms, with ten enemies and the pet 15.75 ms (63 frames per second; Run 2: 20.16 ms). Cause: shadow maps of every light on every person, the soft corner shadow at full size, the small map drawn twice |
+| 01:16 | Part 1, crystal first | Done, played in Unity with a simulated controller in three rounds (pictures `Builds/Look/R3/duel` and `R3/p1`, opened). Two gauntlets always on, main and off hand, chains, charged, air and dash hits for all twelve forms, far move, off hand special, swap, marks filled by hits and set off by special, swap, power or pet, four quick powers, guns drawn on purpose and put away after the fight |
+
+Notes of this run:
+- The owner's question "I found no crew enemy that fights with crystal (check this)": right for ordinary crews. Every armed person
+  already fires a crystal bolt, but one purple bolt from a gun for all, without family, answer or role; only 70 percent of the
+  crew LEADERS had one of four crystal roles. Part 2 builds the four kinds.
+- The invisible walls task was parked by the owner's order. It had ended with a report and no change: `Builds/LookTools/walls_parked/NOTE.md`.
+  23,508 marks are left; many are false (3,518 of 5,196 in hollow tower legs), 1,390 are radio masts in one closed box.
+- Choices: the right arm is the main hand; three points make a mark; a set off enemy takes no new mark for 5 seconds, the player
+  waits 2.5 seconds between two set offs; the far move is never refused for lack of energy (55 percent then); forms are earned
+  by trial (claws, bow), first keep captain (whip), first boss (scythe, fans) and Forge (maul, spear, hook).
+- The owner's saves were copied to `Builds/TylerSavesBackup_RUN3_20261223` before the run.
+
 ## Hours worked
 
 6.7 at 21:42 on 2026-12-22, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all.

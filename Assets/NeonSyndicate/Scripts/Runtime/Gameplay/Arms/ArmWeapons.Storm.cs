@@ -10,22 +10,16 @@ namespace NeonSyndicate
 
         private void PressStorm(PlayerController p)
         {
-            if (_move != Move.None || !Ready(p, ArmKind.Storm)) return;
-            if (Affordable() < 0f)
-            {
-                if (Game.Hud != null) Game.Hud.Notify("Not enough crystal energy.", 1.5f);
-                return;
-            }
             Begin(Move.Charge, p, CameraYaw(p));
             _charge = 0f;
         }
 
-        /// <summary>The fullest charge his crystal energy pays for; below 0 when even a small bolt is too much.</summary>
+        /// <summary>The fullest charge his crystal energy pays for.</summary>
         private float Affordable()
         {
             if (_free || Game.Abilities == null) return 1f;
             float energy = Game.Abilities.Energy / Mathf.Max(0.05f, SkillMods.PowerCost), least = ArmRules.Cost(ArmKind.Storm, 0f, false);
-            return energy < least ? -1f : Mathf.Clamp01((energy - least) / (ArmRules.Cost(ArmKind.Storm, 1f, false) - least));
+            return Mathf.Clamp01((energy - least) / (ArmRules.Cost(ArmKind.Storm, 1f, false) - least));
         }
 
         private static float CameraYaw(PlayerController p) { return Game.Cam != null ? Game.Cam.Yaw : p.Yaw; }
@@ -55,8 +49,8 @@ namespace NeonSyndicate
         {
             ArmSounds.Charging(false, muzzle);
             float charge = _charge;
-            if (!Pay(ArmRules.Cost(ArmKind.Storm, charge, false))) { StopMove(p); return; }
-            Cool(ArmKind.Storm, ArmRules.Cooldown(ArmKind.Storm, charge));
+            PayFar(ArmRules.Cost(ArmKind.Storm, charge, false));
+            Cool(_kind, ArmRules.Cooldown(ArmKind.Storm, charge));
             _move = Move.Shot;
             _t = 0f;
             if (look != null) { look.Charge = 0f; look.Kick(1f); }
@@ -70,7 +64,7 @@ namespace NeonSyndicate
             LookArmFx.Strike(muzzle, end, thick * 0.4f, Mathf.Lerp(0.16f, 0.50f, charge));
             if (target != null)
             {
-                Hit(p, target, ArmKind.Storm, ArmRules.BoltDamage(charge), target.ChestPosition - muzzle, DamageType.Power, 0f);
+                Hit(p, target, _kind, ArmRules.BoltDamage(charge), target.ChestPosition - muzzle, DamageType.Power, 25f + 70f * charge);
                 _hit.Add(target);
                 Jump(p, target, charge);
             }
@@ -148,7 +142,7 @@ namespace NeonSyndicate
                 if (next == null) return;
                 Vector3 to = next.ChestPosition;
                 LookArmFx.Strike(at, to, 0.13f, 0.34f + 0.06f * j);
-                Hit(p, next, ArmKind.Storm, ArmRules.JumpDamage(charge, j), to - at, DamageType.Power, 0f);
+                Hit(p, next, _kind, ArmRules.JumpDamage(charge, j), to - at, DamageType.Power, 20f);
                 if (Game.Fx != null) Game.Fx.Sparks(to, Vector3.up * 3f, 10);
                 _hit.Add(next);
                 at = to;

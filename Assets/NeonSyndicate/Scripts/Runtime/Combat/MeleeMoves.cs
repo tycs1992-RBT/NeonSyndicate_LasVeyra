@@ -2,9 +2,14 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    public enum MeleeClass { Fists, Blade, Blunt, Katana, Maul, Gauntlet }
+    /// <summary>How a weapon fights. The last twelve are the forms of the crystal gauntlets, in the order of ArmKind (GauntletMoves).</summary>
+    public enum MeleeClass
+    {
+        Fists, Blade, Blunt, Katana, Maul, Gauntlet,
+        EmberBlade, StormCannon, VoidFist, GlassShield, EmberClaws, StormWhip, VoidScythe, GlassBow, EmberMaul, StormSpear, VoidHook, GlassFans
+    }
 
-    public enum MoveKind { Light, Heavy, Running, Roll, Riposte }
+    public enum MoveKind { Light, Heavy, Running, Roll, Riposte, Air }
 
     /// <summary>
     /// One attack: wind-up (telegraph, can be read and dodged), active frames (the hit), recovery (the punish window).
@@ -107,6 +112,7 @@ namespace NeonSyndicate
 
         public static MeleeMove[] Lights(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.Lights(c, 1);
             switch (c)
             {
                 case MeleeClass.Blade: return BladeLights;
@@ -127,6 +133,7 @@ namespace NeonSyndicate
 
         public static MeleeMove Heavy(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.Heavy(c);
             switch (c)
             {
                 case MeleeClass.Blade: return BladeHeavy;
@@ -143,6 +150,7 @@ namespace NeonSyndicate
 
         public static MeleeMove Running(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.Running(c);
             return c == MeleeClass.Maul ? MaulAdvance04G : c == MeleeClass.Blade ? FangAdvance04G : c == MeleeClass.Fists || c == MeleeClass.Gauntlet ? RunPunch : RunSlash;
         }
 
@@ -155,6 +163,7 @@ namespace NeonSyndicate
 
         public static MeleeMove RollAttack(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.RollAttack(c);
             return c == MeleeClass.Maul ? MaulRoll04G : c == MeleeClass.Blade ? FangRoll04G : RollStrike;
         }
 
@@ -164,6 +173,7 @@ namespace NeonSyndicate
 
         public static MeleeMove Riposte(MeleeClass c)
         {
+            if (GauntletMoves.Is(c)) return GauntletMoves.Riposte(c);
             switch (c)
             {
                 case MeleeClass.Blade:

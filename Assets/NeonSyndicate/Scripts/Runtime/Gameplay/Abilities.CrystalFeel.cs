@@ -98,11 +98,11 @@ namespace NeonSyndicate
             const string group = "Crystal powers";
             MoveBook.Add("power.wheel", group, "Power wheel", "Hold O (or the back mouse button)", "Hold LB + D-pad left",
                 "Time slows and all your crystal powers stand around you, sorted by family. Point at one with the mouse or the right stick and let go to choose it.");
-            MoveBook.Add(MoveIds[0], group, "Cinderfall", "B", "LB + RT", "Ember, heavy. Aim at the street up to 35 m away: a burning crystal comes down there, throws foes apart and leaves crystals that burn for 4 seconds.");
-            MoveBook.Add(MoveIds[1], group, "Volt Dash", "B", "LB + RT", "Storm, movement. You become a bolt for 12 m the way you walk, or straight ahead. Every foe on the line is struck.");
-            MoveBook.Add(MoveIds[2], group, "Null Dart", "B", "LB + RT", "Void, fast. Three shards that turn toward the foe in front of you. The last one marks it and pulls it a step closer.");
-            MoveBook.Add(MoveIds[3], group, "Glass Needles", "B", "LB + RT", "Glass, fast. Five splinters in a fan, strongest up close. Two in the same foe leave the Glassbound mark.");
-            MoveBook.Add(MoveIds[4], group, "Shardfall Garden", "B", "LB + RT", "Glass, heavy. Blades of glass break out of the ground in a line of 14 m and lift whoever stands there.");
+            MoveBook.Add(MoveIds[0], group, "Cinderfall", "1 to 4, or B", "D-pad", "Ember, heavy. Aim at the street up to 35 m away: a burning crystal comes down there, throws foes apart and leaves crystals that burn for 4 seconds.");
+            MoveBook.Add(MoveIds[1], group, "Volt Dash", "1 to 4, or B", "D-pad", "Storm, movement. You become a bolt for 12 m the way you walk, or straight ahead. Every foe on the line is struck.");
+            MoveBook.Add(MoveIds[2], group, "Null Dart", "1 to 4, or B", "D-pad", "Void, fast. Three shards that turn toward the foe in front of you. The last one marks it and pulls it a step closer.");
+            MoveBook.Add(MoveIds[3], group, "Glass Needles", "1 to 4, or B", "D-pad", "Glass, fast. Five splinters in a fan, strongest up close. Two in the same foe leave the Glassbound mark.");
+            MoveBook.Add(MoveIds[4], group, "Shardfall Garden", "1 to 4, or B", "D-pad", "Glass, heavy. Blades of glass break out of the ground in a line of 14 m and lift whoever stands there.");
         }
 
         // ================================================================== unlocking

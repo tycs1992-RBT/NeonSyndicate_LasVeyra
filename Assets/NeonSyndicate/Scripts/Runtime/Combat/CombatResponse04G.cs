@@ -6,11 +6,13 @@ namespace NeonSyndicate
     public static class CombatResponse04G
     {
         public static void ResetStatics() { }
-        public const float DodgeBuffer = 0.18f;
+        public const float DodgeBuffer = 0.25f;
 
         public static float DefenseTime(MeleeMove move, MeleeClass style)
         {
             if (move == null) return float.PositiveInfinity;
+            // A gauntlet hit can be broken off as soon as it is out.
+            if (GauntletMoves.Is(style)) return move.Windup + move.Active;
             float recovery = style == MeleeClass.Maul ? 0.65f : style == MeleeClass.Blade ? 0.12f : 0.32f;
             return move.Windup + move.Active + move.Recovery * recovery;
         }

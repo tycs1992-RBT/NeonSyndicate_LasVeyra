@@ -330,7 +330,7 @@ namespace NeonSyndicate
             else
             {
                 _vy -= (MoonJump ? 7f : 19.6f) * dt;
-                _airPeakSpeed = MoonJump ? 0f : Mathf.Max(_airPeakSpeed, -_vy);
+                _airPeakSpeed = MoonJump || _plunging ? 0f : Mathf.Max(_airPeakSpeed, -_vy);
                 if (jump && TryClimb()) return;
                 TravelAirborne(jump, canControl);
             }
@@ -346,7 +346,7 @@ namespace NeonSyndicate
                 if (_travel != TravelMode.None) TravelTouchdown(-_vy, _vel.magnitude);
                 else OnLanded(_airPeakSpeed);
             }
-            if (_grounded) _airPeakSpeed = 0f;
+            if (_grounded) { _airPeakSpeed = 0f; _plunging = false; }
             if (transform.position.y < WorldBounds.KillY) Respawn(Game.Root != null ? Game.Root.SafeRespawnPoint(transform.position) : Vector3.up * 2f, _yaw);
 
             // Footsteps.
@@ -539,10 +539,12 @@ namespace NeonSyndicate
         {
             if (_hipFire > 0f) _hipFire -= dt;
             if (!canControl) return;
+            TickGuns(canControl);
             WeaponInventory inv = Weapons.Inventory;
             bool inCar = InVehicle;
             bool scoped = Game.Cam != null && Game.Cam.ScopeActive;
-            if (!scoped && !(Game.Hud != null && Game.Hud.WheelOpen))
+            // With bare hands the wheel of the mouse chooses the crystal power (Act.Battle.cs), not a gun.
+            if (!scoped && !Act.Bare && !(Game.Hud != null && Game.Hud.WheelOpen))
             {
                 float scroll = GInput.Scroll;
                 if (scroll > 0.01f) CycleWeapon(1, inCar);
@@ -551,7 +553,8 @@ namespace NeonSyndicate
                 if (!inCar && Act.WeaponPrev) CycleWeapon(-1, false);
             }
             int num = GInput.NumberKeyDown();
-            if (num >= 1 && num <= 8)
+            if (num == 1 && !inCar && GunOut) PutGunAway();
+            else if (num >= 1 && num <= 8 && (num > 4 || !Act.Bare))
             {
                 WeaponSlot slot = num == 1 ? WeaponSlot.Melee : (WeaponSlot)num;
                 if (!inCar || slot == WeaponSlot.Handgun || slot == WeaponSlot.SMG) inv.SelectSlot(slot);

@@ -100,7 +100,7 @@ namespace NeonSyndicate
             int n = reduced ? 3 : (heavy ? 16 : 8);
             Game.Fx.Sparks(at, dir * (heavy ? 6.5f : 4.2f) + Vector3.up * 0.8f, n);
             if (reduced) return;
-            Color c = weapon == WeaponId.ArcGauntlets ? LookPower.Light("storm") : (weapon == WeaponId.CrystalMaul || weapon == WeaponId.VoltKatana ? LookPower.Light("void") : new Color(1f, 0.82f, 0.55f));
+            Color c = weapon == WeaponId.Fists && Game.Player != null && Game.Player.Combat != null && Game.Player.Combat.GauntletMove ? LookPower.Light(ArmRules.Family(Game.Player.Combat.MoveForm)) : weapon == WeaponId.ArcGauntlets ? LookPower.Light("storm") : (weapon == WeaponId.CrystalMaul || weapon == WeaponId.VoltKatana ? LookPower.Light("void") : new Color(1f, 0.82f, 0.55f));
             Game.Fx.Flash(at - dir * 0.45f + Vector3.up * 0.3f, c, heavy ? 0.75f : 0.35f, heavy ? 3.4f : 2.4f, 0.09f);
             if (heavy || broke) Game.Fx.Dust(target.transform.position + Vector3.up * 0.08f, MathUtil.Flat(dir) * 0.8f + Vector3.up * 0.3f, broke ? 0.9f : 0.6f);
         }

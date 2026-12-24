@@ -30,7 +30,11 @@ namespace NeonSyndicate
         /// <summary>Clears everything (chained from LookGunFx.ResetStatics).</summary>
         public static void ResetStatics()
         {
-            if (_hooked) ResonanceSystem.BurstFired -= OnBurst;
+            if (_hooked)
+            {
+                ResonanceSystem.BurstFired -= OnBurst;
+                BattleHooks.SetOff -= OnSetOff;
+            }
             _hooked = false;
             _kind = HitMarkKind.None;
             _at = -99f;
@@ -50,6 +54,8 @@ namespace NeonSyndicate
             HudOverlays.Register("hit marks", Draw);
             ResonanceSystem.BurstFired -= OnBurst;
             ResonanceSystem.BurstFired += OnBurst;
+            BattleHooks.SetOff -= OnSetOff;
+            BattleHooks.SetOff += OnSetOff;
             _hooked = true;
         }
 
@@ -112,6 +118,14 @@ namespace NeonSyndicate
         }
 
         private static bool Muted { get { return _muteFrame == Time.frameCount; } }
+
+        /// <summary>A gauntlet, a power or the pet set a mark off: the marker takes the colour of the crystal that did it.</summary>
+        private static void OnSetOff(CharacterBase target, WarFamily mark, WarFamily by, BattleSource how)
+        {
+            if (how == BattleSource.Gun || how == BattleSource.Pet) return;
+            _burstFrame = Time.frameCount;
+            _burstColor = LookPower.Light(ArmRules.Family((ArmKind)(int)by));
+        }
 
         private static void OnBurst(CharacterBase target, ResonanceState state)
         {

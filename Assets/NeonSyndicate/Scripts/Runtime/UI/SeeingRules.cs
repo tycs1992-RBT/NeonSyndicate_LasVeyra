@@ -83,14 +83,14 @@ namespace NeonSyndicate
             float full = Mathf.Max(Mathf.Clamp01(hit) * 0.8f, Mathf.Max(0f, low) * 0.7f);
             switch (level)
             {
-                case HitRedLevel.Little: return Mathf.Min(full * 0.45f, 0.26f);
-                case HitRedLevel.Medium: return Mathf.Min(full * 0.7f, 0.46f);
+                case HitRedLevel.Little: return Mathf.Min(full * 0.35f, 0.20f);
+                case HitRedLevel.Medium: return Mathf.Min(full * 0.6f, 0.36f);
                 default: return full;
             }
         }
 
         /// <summary>Times the size of the red picture: a larger one leaves the middle of the screen free, only the rim is red.</summary>
-        public static float RedSpread(HitRedLevel level) { return level == HitRedLevel.Little ? 1.3f : level == HitRedLevel.Medium ? 1.18f : 1f; }
+        public static float RedSpread(HitRedLevel level) { return level == HitRedLevel.Little ? 1.5f : level == HitRedLevel.Medium ? 1.35f : 1f; }
 
         /// <summary>The word on the button.</summary>
         public static string RedName(HitRedLevel level) { return level == HitRedLevel.Little ? "A little" : level == HitRedLevel.Medium ? "Medium" : "Full"; }

@@ -282,6 +282,9 @@ namespace NeonSyndicate
             UpdateCalm(dt);
         }
 
+        private float _wheelOpenAt;
+        private bool _wheelPointed;
+
         private void UpdateWheel()
         {
             bool canOpen = Game.IsPlaying && Game.Player != null && !Game.Player.IsDead && !GInput.Broken && (Game.Menus == null || !Game.Menus.IsOpen) && (Game.Phone == null || !Game.Phone.IsOpen);
@@ -289,6 +292,8 @@ namespace NeonSyndicate
             if (held && !WheelOpen)
             {
                 WheelOpen = true;
+                _wheelOpenAt = Time.unscaledTime;
+                _wheelPointed = false;
                 _wheelMouse = Vector2.zero;
                 _wheelSlot = SlotIndexOf(Game.Player.Weapons.Current.Slot);
                 GInput.GameplayBlocked = true;
@@ -299,7 +304,9 @@ namespace NeonSyndicate
                 WheelOpen = false;
                 GInput.GameplayBlocked = false;
                 GameTime.Release("wheel");
-                if (_wheelSlot >= 0 && Game.Player != null) SelectWheelSlot(_wheelSlot);
+                // A short tap draws the last gun or puts it away; held, the wheel chooses.
+                if (Game.Player != null && !Game.Player.InVehicle && !_wheelPointed && Time.unscaledTime - _wheelOpenAt < PadChords.TapSeconds) Game.Player.ToggleGun();
+                else if (_wheelSlot >= 0 && Game.Player != null) SelectWheelSlot(_wheelSlot);
             }
             if (WheelOpen)
             {
@@ -308,12 +315,14 @@ namespace NeonSyndicate
                 if (_wheelMouse.magnitude > 60f) _wheelMouse = _wheelMouse.normalized * 60f;
                 if (_wheelMouse.magnitude > 25f)
                 {
+                    _wheelPointed = true;
                     float ang = Mathf.Atan2(_wheelMouse.x, _wheelMouse.y) * Mathf.Rad2Deg;
                     _wheelSlot = Mathf.RoundToInt(Mathf.Repeat(ang, 360f) / 45f) % 8;
                 }
                 float scroll = Act.WheelNext ? 1f : GInput.Scroll;
                 if (Mathf.Abs(scroll) > 0.01f && _wheelSlot >= 0)
                 {
+                    _wheelPointed = true;
                     // Scroll cycles weapons inside the highlighted slot.
                     WeaponSlot slot = WheelSlots[_wheelSlot];
                     Game.Player.Weapons.Inventory.SelectSlot(slot);
@@ -516,6 +525,11 @@ namespace NeonSyndicate
             if (Game.Cam != null && Game.Cam.ScopeActive)
             {
                 DrawScope(W, H);
+                return;
+            }
+            if (Act.FarAimHeld)
+            {
+                DrawFarCross(W, H, p);
                 return;
             }
             WeaponDef d = p.Weapons.Current;

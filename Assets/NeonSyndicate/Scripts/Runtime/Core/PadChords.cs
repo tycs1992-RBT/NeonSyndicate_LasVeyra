@@ -48,11 +48,13 @@ namespace NeonSyndicate
         public static readonly PadChord[] Taken =
         {
             new PadChord(PadButton.LB, PadButton.RB, true), // Third Eye, held: the Veil
-            new PadChord(PadButton.LB, PadButton.RT, false), // cast the power
+            new PadChord(PadButton.LB, PadButton.RT, false), // off hand special (with a gun out: cast the power)
             new PadChord(PadButton.LB, PadButton.DDown, true), // pet: follow, wait, call
             new PadChord(PadButton.LB, PadButton.DUp, true), // pet: assist, heart wheel
-            new PadChord(PadButton.LB, PadButton.DLeft, false), // power wheel
-            new PadChord(PadButton.LB, PadButton.DRight, false), // arm weapon
+            new PadChord(PadButton.LB, PadButton.DLeft, false), // power wheel; a tap casts the chosen power with bare hands
+            new PadChord(PadButton.LB, PadButton.DRight, false), // form wheel; a tap draws or puts away the gun
+            new PadChord(PadButton.LT, PadButton.RB, false), // far move of the main gauntlet
+            new PadChord(PadButton.LT, PadButton.RT, false), // the same with the heavy button
             new PadChord(PadButton.LT, PadButton.R3, false) // other shoulder
         };
 

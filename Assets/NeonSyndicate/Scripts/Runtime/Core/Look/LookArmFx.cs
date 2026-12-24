@@ -28,7 +28,8 @@ namespace NeonSyndicate
         }
 
         private static LookArmFx _live;
-        private static Material _bolt, _streak;
+        private static Material _bolt;
+        private static readonly Material[] Streaks = new Material[4];
         private static readonly Dictionary<string, Material[]> Skins = new Dictionary<string, Material[]>(StringComparer.Ordinal);
 
         private readonly Bolt[] _bolts = new Bolt[Bolts];
@@ -40,7 +41,7 @@ namespace NeonSyndicate
         {
             _live = null;
             _bolt = null;
-            _streak = null;
+            for (int i = 0; i < Streaks.Length; i++) Streaks[i] = null;
             Skins.Clear();
         }
 
@@ -53,11 +54,17 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>The streak behind the burning blade.</summary>
-        public static Material Streak()
+        /// <summary>The streak behind a cut, in the light of the form's family.</summary>
+        public static Material Streak(WarFamily family)
         {
-            if (_streak == null) _streak = Mats.Additive("Look arm streak", new Color(1.7f, 0.42f, 0.08f, 1f), Tex.SoftDot());
-            return _streak;
+            int i = (int)family;
+            if (Streaks[i] == null)
+            {
+                Color c = family == WarFamily.Ember ? new Color(1.7f, 0.42f, 0.08f, 1f) : family == WarFamily.Storm ? new Color(0.30f, 1.55f, 1.70f, 1f)
+                    : family == WarFamily.Void ? new Color(0.85f, 0.26f, 1.90f, 1f) : new Color(0.70f, 1.25f, 1.70f, 1f);
+                Streaks[i] = Mats.Additive("Look arm streak " + family, c, Tex.SoftDot());
+            }
+            return Streaks[i];
         }
 
         /// <summary>A thin line of lightning with this many points.</summary>

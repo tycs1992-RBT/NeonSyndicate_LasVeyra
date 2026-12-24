@@ -108,8 +108,9 @@ namespace NeonSyndicate
             }
             if (!_cover)
             {
-                UpdateCoverPrompt(dt, canControl);
-                if (_hasPrompt && canControl && Combat.State == PlayerCombat.Phase.Free && !Combat.Guarding && (Act.CoverKey || Act.PadCoverDown))
+                if (GunOut) UpdateCoverPrompt(dt, canControl);
+                else _hasPrompt = false;
+                if (_hasPrompt && canControl && Combat.State == PlayerCombat.Phase.Free && !Combat.Guarding && GunOut && (Act.CoverKey || Act.PadCoverDown))
                 {
                     EnterCover(_prompt);
                     return true;

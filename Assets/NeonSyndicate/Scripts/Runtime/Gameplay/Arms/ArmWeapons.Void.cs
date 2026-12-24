@@ -17,24 +17,17 @@ namespace NeonSyndicate
         }
 
         private readonly List<Thrown> _thrown = new List<Thrown>(8);
-        private float _lunge, _slamUntil;
+        private float _lunge;
         private Vector3 _lungeWay;
 
         private void PressVoid(PlayerController p)
         {
-            if (_move == Move.Punch) { _queued = true; return; }
-            if (_move != Move.None) return;
-            if (Time.time < _slamUntil)
-            {
-                if (Pay(ArmRules.Cost(ArmKind.Void, 0f, true))) StartSlam(p);
-                return;
-            }
-            if (!Ready(p, ArmKind.Void) || !Pay(ArmRules.Cost(ArmKind.Void, 0f, false))) return;
+            PayFar(ArmRules.Cost(ArmKind.Void, 0f, false));
             CharacterBase target = Best(p, ArmRules.LungeLook, 55f);
             Begin(Move.Punch, p, YawTo(p, target));
             _lungeWay = Quaternion.Euler(0f, _wantYaw, 0f) * Vector3.forward;
             _lunge = ArmRules.Lunge(target != null ? Flat(target.transform.position - p.transform.position).magnitude - Girth(target) * 0.7f : 0f, target != null);
-            Cool(ArmKind.Void, ArmRules.Cooldown(ArmKind.Void, 0f));
+            Cool(_kind, ArmRules.Cooldown(ArmKind.Void, 0f));
             ArmSounds.Play(ArmSounds.Clip.Lunge, p.ChestPosition, 0.8f);
             Alarm(p);
         }
@@ -58,11 +51,7 @@ namespace NeonSyndicate
                 }
             }
             if (_t >= from && _t <= to + 0.10f) Knock(p);
-            if (_t < whole && !(_queued && _t > 0.46f)) return;
-            bool more = _queued;
-            StopMove(p);
-            _slamUntil = Time.time + ArmRules.SlamWindow;
-            if (more && Pay(ArmRules.Cost(ArmKind.Void, 0f, true))) StartSlam(p);
+            if (_t >= whole || (_queued && _t > 0.46f)) StopMove(p);
         }
 
         private void Knock(PlayerController p)
@@ -81,7 +70,7 @@ namespace NeonSyndicate
                     c.Knockdown(_lungeWay * 13f + Vector3.up * 3.6f, at, 1.9f);
                     if (_thrown.Count < 8) _thrown.Add(new Thrown { Who = c, Last = at, Until = Time.time + ArmRules.WallSeconds });
                 }
-                Hit(p, c, ArmKind.Void, ArmRules.PunchDamage, _lungeWay, DamageType.Melee, 120f);
+                Hit(p, c, _kind, ArmRules.PunchDamage, _lungeWay, DamageType.Melee, 120f);
                 if (_struck) continue;
                 _struck = true;
                 _lunge = 0f;
@@ -112,7 +101,7 @@ namespace NeonSyndicate
                 RaycastHit wall;
                 if (fly.magnitude < 3.5f || !Physics.Raycast(at - Vector3.up * 0.1f, fly.normalized, out wall, 0.75f + fly.magnitude * dt, Layers.WorldMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(wall.normal.y) > 0.5f) continue;
                 _thrown.RemoveAt(i);
-                Hit(p, t.Who, ArmKind.Void, ArmRules.WallDamage, -wall.normal, DamageType.Melee, 0f);
+                Hit(p, t.Who, ArmKind.Void, ArmRules.WallDamage, -wall.normal, DamageType.Melee, 0f, GauntletHit.Far);
                 ArmSounds.Play(ArmSounds.Clip.Wall, wall.point, 0.95f, 1f, 80f);
                 Jolt(0.22f, 0.6f, 0.2f, 0.12f);
                 if (Game.Hud != null) Game.Hud.CombatText("Wall hit", LookPower.Light("void"));
@@ -123,27 +112,7 @@ namespace NeonSyndicate
             }
         }
 
-        // ------------------------------------------------------------------ the slam
-
-        private void StartSlam(PlayerController p)
-        {
-            _slamUntil = 0f;
-            Begin(Move.Slam, p, _wantYaw);
-            ArmSounds.Play(ArmSounds.Clip.Lunge, p.ChestPosition, 0.6f, 0.8f);
-        }
-
-        private void TickSlam(PlayerController p, float dt)
-        {
-            const float whole = 0.80f, hit = 0.38f;
-            Swing(p, MeleeAnim.Slam, false, _t / whole, 0.42f, 0.14f);
-            Brake(p, 1f, dt);
-            if (!_struck && _t >= hit)
-            {
-                _struck = true;
-                Slam(p);
-            }
-            if (_t >= whole) StopMove(p);
-        }
+        // ------------------------------------------------------------------ the slam (the special of the off hand)
 
         private void Slam(PlayerController p)
         {
@@ -151,14 +120,14 @@ namespace NeonSyndicate
             Vector3 centre = PedManager.Ground(p.transform.position + ahead * 1.3f + Vector3.up * 0.5f);
             if (Mathf.Abs(centre.y - p.transform.position.y) > 1.2f) centre = p.transform.position + ahead * 0.8f;
             Vector3 middle = centre + Vector3.up * 0.9f;
-            List<CharacterBase> foes = Foes(p, middle, ArmRules.SlamRadius);
+            List<CharacterBase> foes = Foes(p, middle, _row.Reach);
             for (int i = 0; i < foes.Count; i++)
             {
                 CharacterBase c = foes[i];
                 if (!Seen(middle, c)) continue;
                 Vector3 pull = ArmRules.Pull(centre, c.transform.position);
                 if (!ResonanceSystem.IsBossLike(c)) c.Knockdown(pull, c.ChestPosition, 1.4f);
-                Hit(p, c, ArmKind.Void, ArmRules.SlamDamage, Flat(pull).sqrMagnitude > 0.1f ? Flat(pull) : Vector3.down, DamageType.Power, 0f);
+                Hit(p, c, _kind, _row.Damage, Flat(pull).sqrMagnitude > 0.1f ? Flat(pull) : Vector3.down, DamageType.Power, _row.Poise);
             }
             LookPower.Burst(centre, middle, ResonanceState.Unmoored, 1.35f);
             for (int i = 0; i < (Calm ? 5 : 9); i++)

@@ -312,7 +312,8 @@ namespace NeonSyndicate
                     if (inv.Has(p.Weapon) && d.UsesAmmo && inv.Ammo[(int)d.Ammo] >= inv.MaxAmmoFor(d.Ammo)) return false;
                     if (inv.Has(p.Weapon) && !d.UsesAmmo) return false;
                     bool isNew = inv.Give(p.Weapon, p.Amount);
-                    if (isNew && !pl.InVehicle && pl.Weapons.Current.Id == WeaponId.Fists) inv.Select(p.Weapon);
+                    // The gauntlets stay in hand: a gun is drawn on purpose (PlayerController.Guns.cs).
+                    if (isNew) MoveBook.Teach("battle.gun");
                     if (Game.Audio != null) Game.Audio.Play2D(SfxId.ItemPickup, 0.6f);
                     if (Game.Hud != null) Game.Hud.Notify((isNew ? "Picked up " : "Ammo: ") + d.Name, 1.8f);
                     return true;
