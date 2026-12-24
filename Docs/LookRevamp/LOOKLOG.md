@@ -108,3 +108,6 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 21:47 taming a jackal (RIDE3), back flip and barrel roll on the bike (TRICK1): work, points and money come.
 - 21:48 two outer land tasks won (OUTL2), pages PLACES, TERRITORIES, EXPLORE, JOURNAL, STATS, NEXT (PAGES10): good.
 - 21:51 glass, ice and quartz crystals had the colour of plaster, now blue ice (GLASS1); friends who follow stand beside Malik and not in front of the camera (HELP1).
+- 21:57 a real New Game from the title (NEWG5, LUMA5): Luma has her new body and coat, talks, walks along and sits behind Malik on the bike; good. The bike lamp and the crystals light the grass.
+- 22:02 mission 10 failed once in a story run ("Luma was hurt"): the van appeared inside another car. Every mission car now gets its spot cleared first; six tries with a car on the spot, six good starts.
+- 22:06 the journal with all five tabs and the quest line on the screen (JOURNAL1): clear. One raw place word, replaced by the real name.

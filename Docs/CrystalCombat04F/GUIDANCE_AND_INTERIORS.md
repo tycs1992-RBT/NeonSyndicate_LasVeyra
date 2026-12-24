@@ -4,7 +4,7 @@ Implemented source changes build on the existing CampaignDirector and QuestBook.
 
 ## Start and choices
 
-A new Free Roam save gets one optional first-lead card after eight seconds, while no mission or combat is active. TRACK STORY routes to the real Nessa; DISMISS, Esc or the pad back button leaves the player free. The existing durable OpeningLeadOffered field remembers it. Loaded saves keep their current route and existing update-card behavior.
+(Since 2026-12-23 the first lead is a short note at the left edge of the screen that needs no answer.) A new Free Roam save gets one optional first-lead card after eight seconds, while no mission or combat is active. TRACK STORY routes to the real Nessa; DISMISS, Esc or the pad back button leaves the player free. The existing durable OpeningLeadOffered field remembers it. Loaded saves keep their current route and existing update-card behavior.
 
 After a campaign quest completes, or once after the first successful 04F city encounter, the existing delayed card now offers STORY, CONTRACT, RECHARGE and COMPANION where available, plus LATER. These options track a destination only. None accepts a mission or grants a companion. Recharge points to the actual Cinder Dispatch fitting bench. Contract chooses an available 04F indoor job first, then an existing campaign side lead. The companion route follows the rescue's actual prerequisite JSON rather than guessing an unlock.
 

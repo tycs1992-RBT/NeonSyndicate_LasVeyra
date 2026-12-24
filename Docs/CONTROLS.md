@@ -238,6 +238,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Menu navigation | Mouse | D-pad or left stick, A to confirm, B to go back |
 | Next line of dialogue | Enter | A (Cross) |
 | Skip the rest of a conversation or a whole story scene | Backspace | B (Circle) |
+| Turn down an offer card (a question that decides the story has to be answered) | Esc | B (Circle) |
 | Skip the ending | Hold Backspace | Hold B (Circle) |
 | Skip the entrance of a boss | Any key | Any button |
 | Credits: faster / leave | Hold Space or left mouse / Backspace or Esc | Hold RT (R2) / B (Circle) or Start |

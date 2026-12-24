@@ -99,7 +99,9 @@ namespace NeonSyndicate
                 case PlaceKindH8S.Venue:
                 case PlaceKindH8S.Under:
                 case PlaceKindH8S.Cast: return CampaignPlacesRuntime04E.Label(token);
-                case PlaceKindH8S.Named: return GuideTextRulesH8S.Label(token, null, null, null);
+                case PlaceKindH8S.Named:
+                    SpecialSite site = Game.Layout != null ? Game.Layout.Site(token) : null;
+                    return site != null ? site.Name : GuideTextRulesH8S.Label(token, null, null, null);
                 default: return "";
             }
         }

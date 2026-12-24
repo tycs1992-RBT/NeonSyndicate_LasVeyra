@@ -517,6 +517,13 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Fusion/FusionFormView.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/Helicopter.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Mission cars get their spot cleared; real place names in the journal",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.TrackerH8S.cs",
+    "Docs/CrystalCombat04F/GUIDANCE_AND_INTERIORS.md"
+   ]
   }
  ],
  "new_in": [

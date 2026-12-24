@@ -156,6 +156,7 @@ namespace NeonSyndicate
 
         public Vehicle Car(VehicleDef def, Vector3 pos, float yaw, Color? paint)
         {
+            if (Game.Traffic != null) Game.Traffic.MakeRoom(pos, yaw, 9f);
             Vehicle v = Vehicle.Spawn(def, TrafficManager.GroundAt(pos), yaw, paint, true);
             v.MissionCritical = true;
             v.Locked = false;
