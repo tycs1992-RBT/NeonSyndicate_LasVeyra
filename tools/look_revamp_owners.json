@@ -495,6 +495,17 @@
     "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartWorld.Runtime.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartWorld.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-23, 8 hour run on the whole game: Bug hunt 3: 22 fixes in events, bounties, phone, journal, rooms and menus",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/EventKinds.World.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Events/EventKinds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Gps.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootWorld.Ui.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.Givers.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Quests/QuestBook.Ui.cs"
+   ]
   }
  ],
  "new_in": [

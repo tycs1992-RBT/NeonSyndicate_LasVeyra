@@ -175,7 +175,10 @@ namespace NeonSyndicate
             HashSet<int> open = new HashSet<int>();
             foreach (Chest c in _chests)
             {
-                if (c.Open) open.Add(c.Site.Index);
+                // No price where no crew may come (the protected start) or where no chest can stand: it could not be earned.
+                if (c.Open || !Exists(c) || StarterSafety.BlockAmbientAggression(c.Site.Pos)) open.Add(c.Site.Index);
+                // A posted crew that stands there right now keeps its price: the day may change in the middle of the fight.
+                if (c.Bounty && !c.BountyPaid && c.CrewSpawned && !c.CrewDown) continue;
                 c.Bounty = false;
                 c.BountyPaid = false;
             }
@@ -184,7 +187,9 @@ namespace NeonSyndicate
                 Chest c = ChestAt(i);
                 if (c == null) continue;
                 c.Bounty = true;
-                // A crew already standing there keeps its size; the price still applies.
+                // A crew already standing there keeps its size; the price still applies. Where the old crew was beaten but the chest
+                // stayed shut a new one moves in: otherwise nobody would come and the price could never be earned.
+                c.CrewDown = false;
             }
             _bountyDay = day;
             RefreshBlips();

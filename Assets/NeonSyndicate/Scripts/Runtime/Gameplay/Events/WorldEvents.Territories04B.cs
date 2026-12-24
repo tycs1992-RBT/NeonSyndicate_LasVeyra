@@ -67,10 +67,12 @@ namespace NeonSyndicate
             else if (QaTools.Busy) reason = "Finish the visual review first.";
             else if (Game.Territories != null && Game.Territories.HasActiveEncounter) reason = "Finish the relay challenge first.";
             else if (Game.Strongholds != null && Game.Strongholds.Book != null && Game.Strongholds.Book.ActiveRaid != null) reason = "Finish the stronghold raid first.";
-            else if (AnyEventActive) reason = "Finish the active world event first.";
+            else if (PlayerInEvent) reason = "Finish the active world event first.";
             else if (TerritoryCooldown(eventId, siteId) > 0f) reason = "This activity is resting for " + Mathf.CeilToInt(TerritoryCooldown(eventId, siteId)) + " more seconds of play.";
             else if (t.ThirdEye && (Game.Abilities == null || !Game.Abilities.ThirdEyeUnlocked)) reason = "Unlock the Third Eye first.";
             if (reason != null) return false;
+            // An event elsewhere on the map makes room, as it does when a quest begins.
+            if (AnyEventActive) EndAll(true);
 
             EventInstance e = null;
             try

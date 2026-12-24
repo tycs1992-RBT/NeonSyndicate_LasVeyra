@@ -180,7 +180,7 @@ namespace NeonSyndicate
             }
             if (s.Discovered != null) foreach (int i in s.Discovered) { Chest c = ChestAt(i); if (c != null) c.Discovered = true; }
             if (s.CrewDown != null) foreach (int i in s.CrewDown) { Chest c = ChestAt(i); if (c != null) c.CrewDown = true; }
-            if (s.Bounties != null) foreach (int i in s.Bounties) { Chest c = ChestAt(i); if (c != null && c.Site.Kind == LootChestKind.Sealed) c.Bounty = true; }
+            if (s.Bounties != null) foreach (int i in s.Bounties) { Chest c = ChestAt(i); if (c != null && c.Site.Kind == LootChestKind.Sealed) { c.Bounty = true; c.CrewDown = false; } }
             RestoreCaches(s);
             RefreshBlips();
             RaiseChanged();

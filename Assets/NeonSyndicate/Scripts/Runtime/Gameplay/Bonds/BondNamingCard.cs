@@ -20,6 +20,7 @@ namespace NeonSyndicate
         private bool _open;
         private bool _focusSet;
         private bool _wasPaused;
+        private bool _keep;
         private GameState _stateBefore;
         private GUIStyle _field;
 
@@ -55,7 +56,12 @@ namespace NeonSyndicate
         {
             if (_open)
             {
-                if (Act.Pause || (Pad.Connected && Pad.Down(PadButton.East))) Finish(_default);
+                if (Act.Pause || (Pad.Connected && Pad.Down(PadButton.East)))
+                {
+                    // The release of B must not become a dodge once gameplay has the pad again.
+                    Pad.Consume(PadButton.East);
+                    _keep = true;
+                }
                 return;
             }
             if (!_pending) return;
@@ -63,6 +69,14 @@ namespace NeonSyndicate
             if (Game.Menus != null && (Game.Menus.IsOpen || Game.Menus.TitleOpen)) return;
             if (Game.Phone != null && Game.Phone.IsOpen) return;
             Open();
+        }
+
+        // Closing waits for LateUpdate, so the same Esc press cannot also open the pause menu.
+        private void LateUpdate()
+        {
+            if (!_keep) return;
+            _keep = false;
+            if (_open) Finish(_default);
         }
 
         private void Open()

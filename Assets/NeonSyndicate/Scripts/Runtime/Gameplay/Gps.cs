@@ -39,7 +39,9 @@ namespace NeonSyndicate
 
         public void SetWaypoint(Vector3 p)
         {
-            Waypoint = new Vector3(p.x, 0f, p.z);
+            // On the land's own height: on a hill a waypoint at height 0 said "Go down" and above 6 m it was never reached.
+            float land = Game.Layout != null ? LookRoadPlan.GroundAt(Game.Layout, Game.Wilds != null ? Game.Wilds.Plan : null, p) : 0f;
+            Waypoint = new Vector3(p.x, land, p.z);
             HasWaypoint = true;
             Replan();
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.Beep, 0.5f, 1.2f);

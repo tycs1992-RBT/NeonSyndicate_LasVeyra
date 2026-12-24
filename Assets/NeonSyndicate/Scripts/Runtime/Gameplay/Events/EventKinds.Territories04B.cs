@@ -44,7 +44,7 @@ namespace NeonSyndicate
                 patient.SetState(NpcState.Cower);
                 initialHealth = patient.Health.Health;
                 Interactable aid = e.AddInteract(at, "Press E to give the courier the gathered supplies", () => work.Reported = true, false);
-                aid.Condition = () => !e.Done && work.Done >= points.Count && patient != null && !patient.IsDead;
+                aid.Condition = () => !e.Done && !work.Reported && work.Done >= points.Count && patient != null && !patient.IsDead;
             }
             else if (t.Activity == "Observe")
             {
@@ -76,7 +76,7 @@ namespace NeonSyndicate
                         }
                         else if (!work.Collected[node]) { work.Active = node; work.Channel = 0f; }
                     }, false);
-                    it.Condition = () => !e.Done && (t.Activity == "Resonance" || !work.Collected[node]);
+                    it.Condition = () => !e.Done && (t.Activity == "Resonance" ? work.Done < points.Count : !work.Collected[node] && work.Active != node);
                 }
             }
             float lastPlayerHealth = TerritoryPlayerHealth();

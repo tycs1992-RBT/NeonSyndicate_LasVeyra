@@ -401,7 +401,7 @@ namespace NeonSyndicate
                 int done = 0, total = 0;
                 foreach (QuestDef q in Quests) if (q.Arc == arc) { total++; if (_completed.Contains(q.Id)) done++; }
                 string label = "<color=" + Hex(ArcColor(arc)) + ">" + ArcName(arc) + "</color>   " + done + " / " + total;
-                if (UIKit.Button(new Rect(r.x, y, lw, 56f), label, _selArc == arc, 19)) _selArc = arc;
+                if (UIKit.Button(new Rect(r.x, y, lw, 56f), label, _selArc == arc, 19) && _selArc != arc) { _selArc = arc; _page = 0; }
                 y += 64f;
             }
             float x = r.x + lw + 30f, w = r.xMax - x;
@@ -417,9 +417,21 @@ namespace NeonSyndicate
                 y += 40f;
             }
             QuestProgress p = Progress();
-            foreach (QuestDef q in Quests)
+            // Long chapters have more quests than fit: pages, so every one can be read.
+            List<QuestDef> mine = new List<QuestDef>();
+            foreach (QuestDef q in Quests) if (q.Arc == _selArc) mine.Add(q);
+            int per = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 52f - y) / 80f));
+            int pages = Mathf.Max(1, (mine.Count + per - 1) / per);
+            _page = Mathf.Clamp(_page, 0, pages - 1);
+            if (pages > 1)
             {
-                if (q.Arc != _selArc) continue;
+                if (UIKit.Button(new Rect(x, r.yMax - 46f, 160f, 42f), "Prev page", false, 18)) _page = (_page + pages - 1) % pages;
+                if (UIKit.Button(new Rect(x + 170f, r.yMax - 46f, 160f, 42f), "Next page", false, 18)) _page = (_page + 1) % pages;
+                UIKit.Text(new Rect(x + 346f, r.yMax - 46f, 260f, 42f), "Page " + (_page + 1) + " of " + pages, 18, Color.white, TextAnchor.MiddleLeft);
+            }
+            for (int i = _page * per; i < Mathf.Min(mine.Count, (_page + 1) * per); i++)
+            {
+                QuestDef q = mine[i];
                 bool done = _completed.Contains(q.Id);
                 string why = done ? null : WhyLocked(q, p);
                 string status = done ? "<color=#60ff80>DONE</color>" : (q.Id == _active ? "<color=#ffd24d>ACCEPTED</color>" : (why == null ? "<color=#ffd24d>AVAILABLE</color>" : "<color=#888888>LOCKED</color>"));
@@ -428,7 +440,6 @@ namespace NeonSyndicate
                 string sub = done ? q.Done : (why != null ? why + "." : q.Summary);
                 UIKit.Text(new Rect(x + 24f, y, w - 24f, 50f), sub, 17, new Color(0.75f, 0.75f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, false, true);
                 y += 52f;
-                if (y > r.yMax - 40f) break;
             }
         }
 

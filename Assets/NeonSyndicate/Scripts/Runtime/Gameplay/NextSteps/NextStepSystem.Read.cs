@@ -359,7 +359,7 @@ namespace NeonSyndicate
             foreach (InteriorSite s in c.Sites)
             {
                 float m = Far(f, s.Outside);
-                if (c.Visited(s) || m >= nearest) continue;
+                if (c.Visited(s) || m >= nearest || !c.HasDoor(s)) continue;
                 nearest = m;
                 f.Room = NextThing.There(s.Name, s.Outside);
             }

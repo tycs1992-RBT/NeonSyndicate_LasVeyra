@@ -61,9 +61,19 @@ namespace NeonSyndicate
             OnBuild();
             _start = Interactable.Create("Outland " + Task.Title, At + Vector3.up * 0.6f, 2.7f, Prompt, Begin, Root);
             _start.Condition = () => !Running && !Done && Sys.MayStart();
+            _start.Blocked = WhyClosed;
             _start.InVehicle = FromVehicle;
             _start.HeightTolerance = 3.5f;
             Refresh();
+        }
+
+        /// <summary>Why the start prompt is missing right now (a mission runs, the wardens hunt him), or "".</summary>
+        private string WhyClosed()
+        {
+            if (Running || Done) return "";
+            string task = ClosedBecause.Task();
+            if (task.Length > 0) return task;
+            return Game.Wanted != null && Game.Wanted.Stars > 0 ? "Lose your wanted level first" : "";
         }
 
         /// <summary>Shows or hides the mark of the start.</summary>

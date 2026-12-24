@@ -95,7 +95,7 @@ namespace NeonSyndicate
             new PhoneService { Who = "Luma", Job = PhoneJob.FindChest, Title = "Listen for a chest", Small = "Marks the nearest closed chest. Free.", Wait = 60f },
             new PhoneService { Who = "Mara Solane", Job = PhoneJob.Tonics, Title = "Refill my tonics", Small = "A runner brings them, $60 for each.", Wait = 120f },
             new PhoneService { Who = "Ion Solane", Job = PhoneJob.Parts, Title = "Send a box of parts", Small = "Forge materials, picked at random.", Price = 500, Wait = 300f },
-            new PhoneService { Who = "Jax Calder", Job = PhoneJob.Car, Title = "Bring me a car", Small = "A fast one, parked beside you.", Price = 1000, Wait = 20f },
+            new PhoneService { Who = "Jax Calder", Job = PhoneJob.Car, Title = "Bring me a car", Small = "A fast one, parked near you.", Price = 1000, Wait = 20f },
             new PhoneService { Who = "Jax Calder", Job = PhoneJob.Repair, Title = "Repair my ride here", Small = "The ride you sit in or stand beside.", Wait = 30f },
             new PhoneService { Who = "Nico Ash", Job = PhoneJob.Taxi, Title = "Drive me somewhere", Small = "Pick a place you know. Paid by distance.", Wait = 60f },
             new PhoneService { Who = "Dante Rook", Job = PhoneJob.Helpers, Title = "Send two of your people", Small = "They fight for you for 90 seconds.", Price = 1500, Wait = 300f },

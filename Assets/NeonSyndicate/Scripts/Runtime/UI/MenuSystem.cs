@@ -274,6 +274,8 @@ namespace NeonSyndicate
             {
                 if (_screen == MenuScreen.Choice) return;
                 if (_screen == MenuScreen.Slots && _spinTime > 0f) return;
+                // The release of B must not become a dodge once gameplay has the pad again.
+                if (back) Pad.Consume(PadButton.East);
                 Close();
             }
         }
@@ -727,14 +729,13 @@ namespace NeonSyndicate
             }
             float ax = r.x + 60f + colW * 2f;
             UIKit.Text(new Rect(ax, y0 - 40f, colW, 30f), "ACHIEVEMENTS " + s.Unlocked.Count + "/" + Stats.Achievements.Length, 22, UIKit.Cyan, TextAnchor.UpperLeft, FontStyle.Bold);
-            float ay = y0;
+            float ay = y0, step = Mathf.Min(42f, (r.yMax - 48f - y0) / Mathf.Max(1, Stats.Achievements.Length));
             foreach (Achievement a in Stats.Achievements)
             {
                 bool got = s.Unlocked.Contains(a.Id);
                 UIKit.Text(new Rect(ax, ay, colW, 24f), (got ? "<color=#60ff80>[x]</color> " : "[ ] ") + a.Name, 18, got ? Color.white : new Color(0.6f, 0.6f, 0.6f), TextAnchor.UpperLeft, FontStyle.Bold);
-                UIKit.Text(new Rect(ax + 34f, ay + 20f, colW - 34f, 20f), a.Description, 15, new Color(0.65f, 0.65f, 0.65f), TextAnchor.UpperLeft);
-                ay += 42f;
-                if (ay > r.yMax - 40f) break;
+                UIKit.Text(new Rect(ax + 34f, ay + Mathf.Clamp(step - 16f, 14f, 20f), colW - 34f, 20f), a.Description, 15, new Color(0.65f, 0.65f, 0.65f), TextAnchor.UpperLeft);
+                ay += step;
             }
             if (Game.Collectibles != null)
             {

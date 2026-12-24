@@ -96,6 +96,8 @@ One line per round: time, what changed, places checked, what still looks cheapes
 - 21:08 the Underheart (UNDER1): all seven regions work but were almost pitch black, a player saw nothing.
 - 21:18 the Underheart (UNDER2): scanned rock, stronger lamps, boulders, crystals and piers; lamp colours painted everything teal or orange.
 - 21:20 chests (CHESTS1): common, sealed and Veil chest open, drop guns with light beams and pay.
-- 21:24 world events (EVENTS1, EVENTS2): 72 of 81 start anywhere, six wait at their territory posts, no errors.
+- 21:24 world events (EVENTS1, EVENTS2): all 81 tried, no errors: 71 ran, two left at once because they need their own district, eight belong to one post or one map.
 - 21:25 far lands (LANDS1): Badlands, Frostline and wilds read well; pages (PAGES9, MAPPHONE1): three still showed programmer words, now plain words.
 - 21:29 the Underheart (UNDER3): lamps keep only part of their colour, stone and cloth show their own; good. Far ends of big halls stay dark.
+- 21:30 sneaking and climbing (SNK7, CLM3, CLM4): a crouched Malik stays unseen behind a guard, climbs out of high cover, his fists hang low now; good.
+- 21:38 the whole story m00 to m11 walked again on the code with 22 more fixes, one planned failure at every checkpoint: 12 of 12 passed, 0 problems.

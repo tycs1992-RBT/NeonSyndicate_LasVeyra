@@ -235,7 +235,13 @@ namespace NeonSyndicate
                 if (_skipRest) break;
                 if (GInput.DialogueInputReady && Time.frameCount != shownFrame)
                 {
-                    if (GInput.UiBack) { _skipRest = true; break; }
+                    if (GInput.UiBack)
+                    {
+                        // In a scene the release of B must not become a dodge once the player has the controls again.
+                        if (Game.State == GameState.Cutscene) Pad.Consume(PadButton.East);
+                        _skipRest = true;
+                        break;
+                    }
                     if (GInput.UiConfirm) break;
                 }
                 yield return null;
@@ -433,7 +439,11 @@ namespace NeonSyndicate
                     int startFrame = Time.frameCount;
                     while (Time.time < end)
                     {
-                        if (Time.frameCount != startFrame && GInput.DialogueInputReady && GInput.UiBack) break;
+                        if (Time.frameCount != startFrame && GInput.DialogueInputReady && GInput.UiBack)
+                        {
+                            Pad.Consume(PadButton.East);
+                            break;
+                        }
                         yield return null;
                     }
                 }

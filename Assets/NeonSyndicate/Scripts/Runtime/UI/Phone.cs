@@ -47,7 +47,12 @@ namespace NeonSyndicate
             bool back = IsOpen && (GInput.Down(KeyCode.Backspace) || Pad.Down(PadButton.East));
             if (Act.Phone || (back && _app == App.Home))
             {
-                if (IsOpen) Close();
+                if (IsOpen)
+                {
+                    // The release of B must not become a dodge once gameplay has the pad again.
+                    if (back) Pad.Consume(PadButton.East);
+                    Close();
+                }
                 else if (Game.IsPlaying && (Game.Hud == null || !Game.Hud.WheelOpen) && (Game.Menus == null || !Game.Menus.IsOpen) && Game.Player != null && !Game.Player.IsDead) Open();
                 return;
             }

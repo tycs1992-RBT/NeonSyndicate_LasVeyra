@@ -40,6 +40,12 @@ namespace NeonSyndicate
         private string _calloutBearing = "";
         private float _calloutBearingAt;
 
+        private float _hudBottom;
+        private int _hudBottomFrame = -10;
+
+        /// <summary>Where the event lines at the top centre end now, 0 when there are none: other boxes stand below them.</summary>
+        public float HudBottom { get { return Time.frameCount - _hudBottomFrame <= 1 ? _hudBottom : 0f; } }
+
         /// <summary>The callout panel at the top centre for a new event, then one status line per nearby event (lines rebuilt a few times a second).</summary>
         private void DrawCallout(float W, float H)
         {
@@ -79,7 +85,7 @@ namespace NeonSyndicate
                 {
                     e.HudAt = now + EventInstance.StatusInterval;
                     e.HudStatus = e.Status;
-                    string what = string.IsNullOrEmpty(e.Status) ? e.T.Objective : e.Status;
+                    string what = PadWords.Now(string.IsNullOrEmpty(e.Status) ? e.T.Objective : e.Status);
                     e.HudLine = "<color=" + Hex(KindColor(e.T, e.Inner)) + "><b>" + e.T.Title + "</b></color>   " + what + "   <color=#bbbbbb>" + Bearing(e.FocusPos) + "</color>";
                     e.HudWidth = Mathf.Clamp(UIKit.Measure(e.HudLine, 18).x + 40f, 320f, 900f);
                 }
@@ -90,6 +96,9 @@ namespace NeonSyndicate
                 y += 38f;
                 shown++;
             }
+            if (y <= 106f) return;
+            _hudBottom = y;
+            _hudBottomFrame = Time.frameCount;
         }
 
         // ================================================================== debug

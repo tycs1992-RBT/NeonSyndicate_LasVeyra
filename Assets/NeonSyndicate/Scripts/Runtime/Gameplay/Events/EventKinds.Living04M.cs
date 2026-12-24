@@ -53,7 +53,9 @@ namespace NeonSyndicate
             }
             Vector3 court;
             if(!CitySafeGround04F(e.Pos+Vector3.back*7,e.Pos,out court)){e.Miss("No safe observer approach.");yield break;}
-            e.AddInteract(court,"Press E to record and challenge the finite crystal muster",()=>accepted=true,false);
+            Interactable challenge=e.AddInteract(court,"Press E to record and challenge the finite crystal muster",()=>accepted=true,false);
+            // Once it is recorded the prompt goes; who attacked first can still record it during the fight.
+            challenge.Condition=()=>!e.PlayerAccepted;
             float until=e.Age+Mathf.Min(180f,e.T.Duration);
             while(!accepted && !contributed && e.Age<until && !e.Done)
             {

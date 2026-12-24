@@ -391,6 +391,8 @@ namespace NeonSyndicate
                 if (use != null) use();
             }, Root);
             it.AutoTrigger = auto;
+            // Riding over it counts too.
+            it.InVehicle = auto;
             Objects.Add(it.gameObject);
             return it;
         }

@@ -197,11 +197,25 @@ namespace NeonSyndicate
         {
             if (Game.Missions != null && Game.Missions.Active != null) { Say("Jax Calder", "You're working. Call me when the heat's off."); return false; }
             if (Game.Player.InVehicle) { Say("Jax Calder", "You've already got wheels, genius."); return false; }
-            if (Game.Cheats == null || !Pay(price, "Delivery")) return false;
+            if (Game.Traffic == null || Game.Layout == null) return false;
             VehicleDef[] picks = { VehicleDb.Find("Vanta Arrow"), VehicleDb.Find("Torque Falcon"), VehicleDb.Find("Mistral Comet"), VehicleDb.Find("Anvil Ridge") };
             VehicleDef d = picks[Random.Range(0, picks.Length)] ?? VehicleDb.All[0];
-            Game.Cheats.SpawnVehicle(d);
-            Say("Jax Calder", "One " + d.Name + ", parked right by you. Like it? Drive it onto a blue ring and keep it.");
+            // A free place first, then the money: in a room, underground or in front of a wall the car would stand on a roof or in a house.
+            Vector3 here = Game.Player.transform.position, spot = here;
+            float yaw = 0f;
+            bool outside = (Game.Inner == null || !Game.Inner.IsInner) && WorldContext.RegionAt(here, true) == WorldRegion.Surface;
+            if (!outside || !Game.Traffic.FindRidePlace(here, d, out spot, out yaw))
+            {
+                Say("Jax Calder", "I can't get a car to you there. Go out to a street and call again.");
+                return false;
+            }
+            if (!Pay(price, "Delivery")) return false;
+            Vehicle v = Game.Traffic.SpawnParkedAt(d, spot, yaw, null);
+            v.Parked = false;
+            v.Locked = false;
+            v.StolenByPlayer = true;
+            Game.Traffic.MarkRide(v);
+            Say("Jax Calder", "One " + d.Name + ", " + Mathf.RoundToInt(MathUtil.FlatDistance(spot, here)) + " m from you, blue marker. Like it? Drive it onto a blue ring and keep it.");
             return true;
         }
 

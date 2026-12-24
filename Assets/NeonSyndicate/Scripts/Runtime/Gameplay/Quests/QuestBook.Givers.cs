@@ -97,6 +97,8 @@ namespace NeonSyndicate
             s.Board = QuestProps.Build("Board", s.BoardPos, QuestWorld.YawToward(s.BoardPos, s.Pos) + 90f, _markerRoot, c);
             s.BoardUse = Interactable.Create("Contract board " + s.Def.Guild, s.BoardPos, 2f, "Press E to read the " + BoardTitle(s), () => ShowBoard(spot), _markerRoot);
             s.BoardUse.Condition = () => spot.BoardOpen;
+            // The board still stands there during a mission: say why it cannot be read now.
+            s.BoardUse.Blocked = () => spot.Board != null && spot.Board.gameObject.activeSelf ? ClosedBecause.Task() : "";
             s.BoardBlip = Blip.Add(BlipKind.Activity, null, s.BoardPos, c, "C", BoardTitle(s), false);
             s.Board.gameObject.SetActive(false);
         }
@@ -160,6 +162,7 @@ namespace NeonSyndicate
             }
             if (Act.Pause || (Pad.Connected && Pad.Down(PadButton.East)))
             {
+                Pad.Consume(PadButton.East);
                 _campaignOfferOpen = false;
                 _pendingOffer = null;
                 Game.Menus.Close();

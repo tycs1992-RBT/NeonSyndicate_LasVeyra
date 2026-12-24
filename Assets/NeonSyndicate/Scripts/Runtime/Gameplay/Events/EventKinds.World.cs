@@ -221,7 +221,9 @@ namespace NeonSyndicate
                 fires[i].SetLit(false);
                 int k = i;
                 QuestProp f = fires[i];
-                e.AddInteract(p, "Press E to light the brazier", () => { if (!lit[k]) { lit[k] = true; f.SetLit(true); if (Game.Audio != null) Game.Audio.Play2D(SfxId.Whoosh, 0.6f, 1.4f); } }, false);
+                Interactable flame = e.AddInteract(p, "Press E to light the brazier", () => { if (!lit[k]) { lit[k] = true; f.SetLit(true); if (Game.Audio != null) Game.Audio.Play2D(SfxId.Whoosh, 0.6f, 1.4f); } }, false);
+                // A lit one is done: its prompt goes, so it never takes the press from another one close beside it.
+                flame.Condition = () => !lit[k];
             }
             yield return e.WaitForPlayer(60f);
             if (!string.IsNullOrEmpty(t.Species)) yield return e.SpawnPack(null, t.Species, t.Count > 0 ? t.Count : 2, e.Pos, 14f, true, false, 1f);

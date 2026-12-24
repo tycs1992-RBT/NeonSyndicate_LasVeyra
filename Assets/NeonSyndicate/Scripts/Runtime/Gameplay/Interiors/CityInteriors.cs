@@ -51,6 +51,8 @@ namespace NeonSyndicate
         public int DoorCount { get { return _doors.Count; } }
         public int VisitedCount { get { return _visited.Count; } }
         public bool Visited(InteriorSite s) { return s != null && _visited.Contains(s.Id); }
+        /// <summary>True when this interior really has a door on the street (some buildings have no wall where it should be).</summary>
+        public bool HasDoor(InteriorSite s) { return s != null && _doors.Exists(d => d.Site == s); }
 
         /// <summary>Picks the buildings (venue buildings excluded). The doors go up in ActivateWorld once the city is built.</summary>
         public void Init(CityLayout layout)

@@ -271,7 +271,8 @@ namespace NeonSyndicate
             if (!string.IsNullOrEmpty(t.Prop)) e.AddProp(t.Prop, e.Pos, e.Yaw, Accent(e));
             List<NpcController> civs = new List<NpcController>();
             for (int i = 0; i < t.Civilians; i++) civs.Add(e.SpawnCivilian(QuestWorld.Around(e.Pos, 3f, i, t.Civilians, 0.2f), t.Look, null, true));
-            yield return e.WaitForPlayer(EngageRange);
+            // Only who really comes to the spot starts it: passing by must not end in "You left them to it".
+            yield return e.WaitForPlayer(26f);
             float seconds = Mathf.Max(20f, t.Seconds);
             int waves = t.Points > 0 ? t.Points : 3;
             float left = seconds;

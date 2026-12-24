@@ -32,6 +32,8 @@ namespace NeonSyndicate
             if (Game.Missions != null && Game.Missions.Active != null) { line = "You're on a job. My people don't walk into somebody else's plan."; return false; }
             if (Game.Wanted != null && Game.Wanted.Stars > 0) { line = "With wardens on you? My people have families. Lose them first."; return false; }
             if (_team.Count > 0) { line = "You already have my people. Use them."; return false; }
+            // A room stands high above the street and goes away behind him: they would be left hanging in the air.
+            if (WorldContext.RegionAt(p.transform.position, true) == WorldRegion.Interior) { line = "They can't get to you in there. Go somewhere more open."; return false; }
             Vector3 a, b;
             if (!Spots(out a, out b)) { line = "They can't get to you in there. Go somewhere more open."; return false; }
             return true;

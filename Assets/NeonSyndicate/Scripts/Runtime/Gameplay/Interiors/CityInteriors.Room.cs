@@ -158,6 +158,11 @@ namespace NeonSyndicate
             }
             PlayerController p = Game.Player;
             if (p == null || p.Health == null || Game.Economy == null) return;
+            if (p.Health.Health >= p.Health.MaxHealth - 0.5f)
+            {
+                if (Game.Hud != null) Game.Hud.Notify("You are in full health. Come back when you need it.", 3f);
+                return;
+            }
             if (!Game.Economy.Spend(price, site.Name))
             {
                 if (Game.Hud != null) Game.Hud.Notify("Not enough money for " + what + ".", 2.5f);

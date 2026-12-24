@@ -434,7 +434,7 @@ namespace NeonSyndicate
 
         private static bool PlayerUnderground()
         {
-            return Game.Player != null && WorldBounds.IsUnderground(Game.PlayerPosition);
+            return Game.Player != null && (WorldBounds.IsUnderground(Game.PlayerPosition) || (Game.Interiors != null && Game.Interiors.Inside));
         }
 
         private bool Place(EventTemplate t, bool force, out Vector3 pos)

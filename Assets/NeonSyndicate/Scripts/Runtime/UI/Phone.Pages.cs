@@ -28,6 +28,17 @@ namespace NeonSyndicate
             if (GetComponent<PhoneNews>() == null) gameObject.AddComponent<PhoneNews>();
             if (GetComponent<HiredHelpers>() == null) gameObject.AddComponent<HiredHelpers>();
             if (GetComponent<PhotoMode>() == null) gameObject.AddComponent<PhotoMode>();
+            WorldSystems.Register(new WaitLifetime(this));
+        }
+
+        /// <summary>The waiting times of the contacts belong to one playthrough: a new game or a load starts without them.</summary>
+        private sealed class WaitLifetime : IWorldSystem
+        {
+            private readonly Phone _phone;
+            public WaitLifetime(Phone phone) { _phone = phone; }
+            public void ResetAll() { _phone._ready.Clear(); }
+            public void Capture(SaveData d) { }
+            public void Restore(SaveData d) { _phone._ready.Clear(); }
         }
 
         /// <summary>Opens the phone at the list of kept rides (the posts at the garage doors use this).</summary>

@@ -106,6 +106,7 @@ namespace NeonSyndicate
             if (!_cardOpen || Game.Menus == null || !Game.Menus.ChoiceOpen) return;
             if (Act.Pause || (Pad.Connected && Pad.Down(PadButton.East)))
             {
+                Pad.Consume(PadButton.East);
                 _cardOpen = false;
                 Game.Menus.Close();
             }
