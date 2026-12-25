@@ -216,7 +216,8 @@ namespace NeonSyndicate
                         float a = k * 6.2832f / Sides;
                         Vector3 next = p.P + (p.U * Mathf.Cos(a) + p.W * Mathf.Sin(a)) * r;
                         FistTri(true, p.P, prev, next, FsFade(body, 0.96f), FsFade(body, 0.9f), FsFade(body, 0.9f));
-                        FistFlat(false, prev, next, Vector3.Cross(p.U, p.W), 0.05f, 0.05f, FsFade(light, 0.9f), FsFade(edge, 0.9f));
+                        // Its rim is three open arcs that turn: a closed ring would be an enemy's sign.
+                        if ((k + p.Seed) % 5 < 3) FistFlat(false, prev, next, Vector3.Cross(p.U, p.W), 0.05f, 0.05f, FsFade(light, 0.9f), FsFade(edge, 0.9f));
                         prev = next;
                     }
                     break;
@@ -272,7 +273,10 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>The wave that runs outward: Ember a ring of teeth of slag, Storm a zigzag, Void a black band with a violet rim, Glass a straight sided ring of blades.</summary>
+        /// <summary>
+        /// The wave that runs outward, always open: Ember arcs of teeth of slag, Storm runs of zigzag, Void three black crescents
+        /// that turn, Glass single straight blades.
+        /// </summary>
         private static void DrawFistWave(ref FistPiece p, float t, float dt)
         {
             p.P += p.V * dt;
@@ -285,11 +289,11 @@ namespace NeonSyndicate
             for (int k = 0; k <= sides; k++)
             {
                 int j = k % sides;
-                float ang = j * 6.2832f / sides + (p.Seed % 100) * 0.01f;
+                float ang = j * 6.2832f / sides + (p.Seed % 100) * 0.01f + (p.F == WarFamily.Void ? p.Age * 2.5f : 0f);
                 Vector3 dir = p.U * Mathf.Cos(ang) + p.W * Mathf.Sin(ang);
-                float jit = p.F == WarFamily.Storm ? 1f + 0.16f * (BattleSounds.Jit(seed, j) - 0.5f) * ((j & 1) == 0 ? 2f : -2f) : p.F == WarFamily.Ember ? 1f + 0.08f * (BattleSounds.Jit(seed, j) - 0.5f) : 1f;
+                float jit = p.F == WarFamily.Storm ? 1f + 0.16f * (BattleSounds.Jit(seed, j) - 0.5f) * ((j & 1) == 0 ? 2f : -2f) : p.F == WarFamily.Ember ? 1f + 0.08f * (BattleSounds.Jit(seed, j) - 0.5f) : p.F == WarFamily.Void ? 0.86f + 0.13f * (k / 5 % 3) : 1f;
                 Vector3 at = p.P + dir * (r * jit);
-                if (k > 0)
+                if (k > 0 && !HandFistRules.Gap(p.F, k))
                 {
                     switch (p.F)
                     {
@@ -314,8 +318,9 @@ namespace NeonSyndicate
                             break;
                         default:
                             FistQuad(false, prev - prevDir * (thick * 1.2f), prev, at, at - dir * (thick * 1.2f), FsFade(light, 0f), FsFade(light, 0.45f * a), FsFade(light, 0.45f * a), FsFade(light, 0f));
-                            FistFlat(true, prev, at, n, thick * 0.9f, thick * 0.9f, FsFade(body, 0.85f * a), FsFade(body, 0.85f * a));
-                            FistFlat(false, prev, at, n, thick * 0.16f, thick * 0.16f, FsFade(edge, a), FsFade(edge, a));
+                            Vector3 b0 = Vector3.Lerp(prev, at, HandFistRules.BladeGap), b1 = Vector3.Lerp(at, prev, HandFistRules.BladeGap);
+                            FistFlat(true, b0, b1, n, thick * 0.9f, thick * 0.3f, FsFade(body, 0.85f * a), FsFade(body, 0.85f * a));
+                            FistFlat(false, b0, b1, n, thick * 0.16f, thick * 0.05f, FsFade(edge, a), FsFade(edge, a));
                             // A blade stands on every corner and points outward.
                             FistTri(false, at - prevDir * (thick * 0.3f), at + prevDir * (thick * 0.3f), at + dir * (thick * 2.2f) + n * (thick * 2.6f * (1f - t)), FsFade(light, 0.5f * a), FsFade(light, 0.5f * a), FsFade(edge, a));
                             break;

@@ -18,6 +18,32 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void HisOwnWavesAreNeverClosedRings()
+        {
+            Assert.Greater(HandFistRules.BurstScale(0.5f), 1.4f, "a light hit has to be seen from the camera behind him");
+            Assert.Greater(HandFistRules.BurstScale(1f), HandFistRules.BurstScale(0.5f));
+            foreach (WarFamily f in All)
+            {
+                int sides = f == WarFamily.Storm ? 26 : f == WarFamily.Void ? 16 : 20, open = 0;
+                for (int k = 1; k <= sides; k++) if (HandFistRules.Gap(f, k)) open++;
+                if (f == WarFamily.Glass) Assert.Greater(HandFistRules.BladeGap, 0.05f, "single blades with air between them");
+                else Assert.GreaterOrEqual(open, 3, f + " closes its ring");
+                Assert.Less(open, sides / 2, f + " is more hole than wave");
+            }
+        }
+
+        [Test]
+        public void TheCrystalOfAPoundIsLowWhereThePlayerLooks()
+        {
+            Vector3 view = new Vector3(0f, -0.4f, 1f);
+            Assert.AreEqual(0.42f, HandFistRules.Sight(Vector3.forward, view), 1e-3f);
+            Assert.AreEqual(1f, HandFistRules.Sight(Vector3.right, view), 1e-3f);
+            Assert.AreEqual(1f, HandFistRules.Sight(Vector3.back, view), 1e-3f);
+            Assert.AreEqual(1f, HandFistRules.Sight(Vector3.forward, Vector3.zero), 1e-3f, "no camera, no change");
+            Assert.Greater(HandFistRules.Sight(new Vector3(1f, 0f, 1f), view), 0.6f);
+        }
+
+        [Test]
         public void ReducedEffectsHalveTheAmountButNeverToNothing()
         {
             Assert.AreEqual(10, HandFistRules.Count(10, false));

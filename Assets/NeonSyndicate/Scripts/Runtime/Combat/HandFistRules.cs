@@ -9,10 +9,30 @@ namespace NeonSyndicate
     public static class HandFistRules
     {
         /// <summary>The length of the echo fist of a light punch, how far of the reach it flies, and how long the wave of a pound runs.</summary>
-        public const float PunchFist = 0.45f, PunchFly = 0.6f, WaveSeconds = 0.25f, CrystalHold = 0.6f, ChargedFist = 1.8f, CrowdWide = 1.6f;
+        public const float PunchFist = 0.6f, PunchFly = 0.6f, WaveSeconds = 0.25f, CrystalHold = 0.6f, ChargedFist = 1.8f, CrowdWide = 1.6f;
 
         /// <summary>How much bigger a punch is drawn: 1 for a light hit (power 0.5), 2 for the end of the chain (power 1).</summary>
         public static float PunchScale(float power) { return 1f + Mathf.Clamp01((power - 0.5f) / 0.5f); }
+
+        /// <summary>How big the burst at the front of a punch is: it has to read from the camera behind him, five metres away.</summary>
+        public static float BurstScale(float power) { return 1.1f + 0.55f * PunchScale(power); }
+
+        /// <summary>The pieces of a wave that are left out, and how much of a glass blade is missing at both its ends: a closed ring is an enemy's warning, so his own waves are always open.</summary>
+        public const float BladeGap = 0.13f;
+        public static bool Gap(WarFamily f, int piece) { return f == WarFamily.Void ? piece % 5 >= 3 : f == WarFamily.Storm ? piece % 7 >= 5 : f == WarFamily.Ember && piece % 5 == 4; }
+
+        /// <summary>
+        /// How high a crystal of a ground blast may stand in this direction: low where the player looks, so the enemies behind it
+        /// stay in sight, full at the sides and behind.
+        /// </summary>
+        public static float Sight(Vector3 dir, Vector3 view)
+        {
+            dir.y = 0f;
+            view.y = 0f;
+            if (dir.sqrMagnitude < 1e-4f || view.sqrMagnitude < 1e-4f) return 1f;
+            float along = Vector3.Dot(dir.normalized, view.normalized);
+            return along <= 0f ? 1f : Mathf.Lerp(1f, 0.42f, along * along);
+        }
 
         /// <summary>Half the amount with reduced effects, never less than one.</summary>
         public static int Count(int full, bool calm) { return calm ? Mathf.Max(1, (full + 1) / 2) : full; }

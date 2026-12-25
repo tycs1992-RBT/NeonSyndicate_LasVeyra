@@ -156,10 +156,10 @@ namespace NeonSyndicate
         {
             switch (f)
             {
-                case WarFamily.Ember: return new Color(1f, 0.30f, 0.04f);
-                case WarFamily.Storm: return new Color(0.10f, 0.92f, 0.80f);
-                case WarFamily.Void: return new Color(0.55f, 0.18f, 1f);
-                default: return new Color(0.30f, 0.66f, 1f);
+                case WarFamily.Ember: return new Color(1f, 0.15f, 0.015f);
+                case WarFamily.Storm: return new Color(0.05f, 0.62f, 0.50f);
+                case WarFamily.Void: return new Color(0.27f, 0.06f, 0.82f);
+                default: return new Color(0.14f, 0.42f, 0.92f);
             }
         }
 
@@ -168,10 +168,10 @@ namespace NeonSyndicate
         {
             switch (f)
             {
-                case WarFamily.Ember: return new Color(1f, 0.72f, 0.22f);
-                case WarFamily.Storm: return new Color(0.66f, 1f, 0.94f);
-                case WarFamily.Void: return new Color(0.82f, 0.56f, 1f);
-                default: return new Color(0.78f, 0.93f, 1f);
+                case WarFamily.Ember: return new Color(1f, 0.33f, 0.045f);
+                case WarFamily.Storm: return new Color(0.28f, 1f, 0.82f);
+                case WarFamily.Void: return new Color(0.44f, 0.20f, 1f);
+                default: return new Color(0.42f, 0.74f, 1f);
             }
         }
 

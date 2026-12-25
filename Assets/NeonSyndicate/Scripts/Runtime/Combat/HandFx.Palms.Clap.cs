@@ -85,7 +85,9 @@ namespace NeonSyndicate
                         Vector3 lean = Norm(Vector3.up + (a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an)) * 0.28f + a.S * ((PH(a.Seed + flick, i + 5) - 0.5f) * 0.3f), Vector3.up);
                         float w = Mathf.Min(1.15f, (d * a.Half * 2f / n) * 2.2f);
                         Sliver(true, foot - lean * 0.1f, lean, h * 1.1f, w * 1.3f, Al(dk, k * 0.75f), Al(dk, k * 0.3f));
-                        Sliver(false, foot, lean, h, w, Al(body, k), Al(core, k));
+                        // A deep orange tongue with a hot heart at its foot: all one colour it looked like a paper crown.
+                        Sliver(false, foot, lean, h, w, Al(body, k), Al(body, k * 0.8f));
+                        if (row < 2) Sliver(false, foot + lean * (h * 0.04f), lean, h * 0.55f, w * 0.45f, Al(core, k), Al(body, k));
                         if (row == 0 && i % 2 == 0) Chunk(foot + Vector3.up * (0.15f + h * 0.35f * PH(a.Seed + flick / 3, i)), 0.16f, a.Seed + i, Al(dk, k), Al(core, k));
                     }
                 }

@@ -61,7 +61,7 @@ namespace NeonSyndicate
                         FsChip(f, g + up * FistRnd(0.4f, 2.2f), (FistDir() + up * 0.3f).normalized * FistRnd(6f, 13f), FistRnd(0.09f, 0.2f), 0.6f, 0.02f, true, 12f, 1f, g.y);
                     break;
             }
-            GroundBlast(g, normal, Mathf.Max(1.5f, radius), tone, 0.8f, true);
+            GroundBlast(g, normal, Mathf.Max(1.5f, radius), tone, 0.68f, true);
             HandSounds.Play(HandSound.Slam, f, g, 1f);
             BattleSounds.FamilyPlay(FamilySound.Heavy, f, g, 0.8f);
         }
@@ -81,7 +81,8 @@ namespace NeonSyndicate
             FsWave(f, g, x, z, Vector3.zero, 0.4f, r, thick, HandFistRules.WaveSeconds + 0.07f, wait);
             FsWave(f, g, x, z, Vector3.zero, 0.2f, r * 0.7f, thick * 0.6f, HandFistRules.WaveSeconds + 0.05f, wait + 0.07f);
             // The crystal that stands where the wave passed, as high as a man, leaning outward.
-            int ring = HandFistRules.Ring(f, r, calm);
+            int ring = slam ? Mathf.Max(4, HandFistRules.Ring(f, r, calm) * 2 / 3) : HandFistRules.Ring(f, r, calm);
+            Vector3 view = Game.Cam != null ? g - Game.Cam.transform.position : Vector3.zero;
             float ringAt = r * 0.62f, lean = f == WarFamily.Glass ? 0.5f : f == WarFamily.Storm ? 0.3f : f == WarFamily.Void ? 0.08f : 0.22f;
             for (int k = 0; k < ring; k++)
             {
@@ -89,7 +90,7 @@ namespace NeonSyndicate
                 Vector3 dir = x * Mathf.Cos(a) + z * Mathf.Sin(a), n2, p = FistFloor(g + dir * at, out n2);
                 float near = NearCam(p);
                 if (near <= 0f) continue;
-                FistSoon(f, p, dir * lean, HandFistRules.Tall(f, FistRnd()) * scale * near, wait + HandFistRules.Reach(at, r), HandFistRules.CrystalHold, f != WarFamily.Glass && (k & 1) == 0, f == WarFamily.Ember);
+                FistSoon(f, p, dir * lean, HandFistRules.Tall(f, FistRnd()) * scale * near * HandFistRules.Sight(dir, view), wait + HandFistRules.Reach(at, r), HandFistRules.CrystalHold, f != WarFamily.Glass && (k & 1) == 0, f == WarFamily.Ember);
             }
             for (int k = 0, inner = Mathf.Max(3, ring / 2); k < inner; k++)
             {
@@ -97,7 +98,7 @@ namespace NeonSyndicate
                 Vector3 dir = x * Mathf.Cos(a) + z * Mathf.Sin(a);
                 float near = NearCam(g + dir * (r * 0.3f));
                 if (near <= 0f) continue;
-                FistSoon(f, g + dir * (r * 0.3f), dir * lean, HandFistRules.Tall(f, FistRnd()) * scale * 0.6f * near, wait + HandFistRules.Reach(r * 0.3f, r), HandFistRules.CrystalHold * 0.8f, false, false);
+                FistSoon(f, g + dir * (r * 0.3f), dir * lean, HandFistRules.Tall(f, FistRnd()) * scale * 0.6f * near * HandFistRules.Sight(dir, view), wait + HandFistRules.Reach(r * 0.3f, r), HandFistRules.CrystalHold * 0.8f, false, false);
             }
             int rays = HandFistRules.Count(f == WarFamily.Glass ? 6 : f == WarFamily.Ember ? 5 : 4, calm);
             for (int k = 0; k < rays; k++)

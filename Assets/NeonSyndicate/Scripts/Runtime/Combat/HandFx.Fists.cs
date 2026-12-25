@@ -56,7 +56,10 @@ namespace NeonSyndicate
             Vector3 front = fist + ahead * (reach * HandFistRules.PunchFly), tip = fist + ahead * reach, side = SideOf(ahead) * (left ? -1f : 1f);
             HandLight.Throw(HandShape.Fist, left, fist, front, FsFacing(ahead, Vector3.up), HandFistRules.PunchFist * s, fly, tone);
             FsFlare(f, fist + ahead * 0.08f, 0.34f * s, 0.07f, 0f, HandFistRules.Edge(f));
-            PunchBurst(f, front, ahead, side, s, fly, power >= 0.9f);
+            float burst = HandFistRules.BurstScale(power);
+            PunchBurst(f, front, ahead, side, burst, fly, power >= 0.9f);
+            // Real crystal breaks out where the fist lands, along the blow and away from the arm. Void folds in and grows none.
+            if (f != WarFamily.Void) FistSoon(f, front - ahead * 0.12f, ahead * 1.3f + side * 0.9f, 0.4f * burst, fly, power >= 0.9f ? 0.24f : 0.13f, power >= 0.9f, false);
             // The crack it leaves on the body: one hard slanted line with a twig, dark under the light.
             Vector3 slant = (side * 0.8f + Vector3.up * 0.6f).normalized;
             FsLine(f, tip - slant * (0.3f * s), tip + slant * (0.3f * s), 0.035f * s, 0.1f * s, 0.32f, fly + 0.01f, HandFistRules.Edge(f));
@@ -155,9 +158,13 @@ namespace NeonSyndicate
                     FsCrack(f, g, ahead * reach, normal, 0.16f * wide, 1.3f, 0.05f);
                     for (int k = 1; k <= 3; k++)
                     {
-                        Vector3 n2, at = FistFloor(g + ahead * (reach * k / 3.1f) + side * ((k & 1) == 0 ? -0.55f : 0.55f), out n2);
-                        FistSoon(f, at, ahead * 0.25f, (1.5f + 0.35f * k) * strong, 0.05f + 0.08f * k, 0.5f, true, true);
-                        if (wide > 1f) { FistSoon(f, at + side * 1.3f, side * 0.3f, 1.2f, 0.09f + 0.08f * k, 0.45f, false, true); FistSoon(f, at - side * 1.3f, -side * 0.3f, 1.2f, 0.09f + 0.08f * k, 0.45f, false, true); }
+                        // Coal is thrown up on both sides of the lane, so that the one who is hit stays in sight; fire runs between.
+                        FsFlame(g + ahead * (reach * (k - 0.4f) / 3.1f), Vector3.up * (0.7f + 0.15f * k), 0.2f * wide, 0.45f, 0.03f + 0.08f * k);
+                        for (int e = -1; e <= 1; e += 2)
+                        {
+                            Vector3 n2, at = FistFloor(g + ahead * (reach * k / 3.1f) + side * (e * (0.75f + 0.15f * k) * wide), out n2);
+                            FistSoon(f, at, ahead * 0.06f + side * (0.16f * e), (0.9f + 0.2f * k) * strong * Mathf.Sqrt(wide), 0.05f + 0.08f * k, 0.5f, ((k + e) & 2) == 0, e > 0);
+                        }
                     }
                     break;
                 case WarFamily.Storm:
@@ -186,8 +193,9 @@ namespace NeonSyndicate
                     FsCrack(f, g, ahead * reach, normal, 0.09f, 1.1f, 0.04f);
                     for (int k = HandFistRules.Count(tone.Crowd ? 11 : 7, calm), n = k; k > 0; k--)
                     {
-                        Vector3 n2, at = FistFloor(g + ahead * (reach * (k - 0.3f) / n) + side * FistRnd(-0.25f, 0.25f) * wide * wide, out n2);
-                        FistSoon(f, at, ahead * 0.35f + side * FistRnd(-0.3f, 0.3f), FistRnd(0.9f, 1.6f) * strong, 0.04f + 0.24f * k / n, 0.45f, false, false);
+                        float e = (k & 1) == 0 ? 1f : -1f;
+                        Vector3 n2, at = FistFloor(g + ahead * (reach * (k - 0.3f) / n) + side * (e * FistRnd(0.55f, 0.95f) * wide), out n2);
+                        FistSoon(f, at, ahead * 0.12f + side * (0.24f * e), FistRnd(0.8f, 1.35f) * strong, 0.04f + 0.24f * k / n, 0.45f, false, false);
                     }
                     break;
             }
@@ -233,9 +241,9 @@ namespace NeonSyndicate
                     break;
                 default:
                     // A spire of glass lifts them, two blades beside it, thin rays straight up.
-                    FistSoon(f, g, ahead * 0.06f, height * 1.05f, 0f, 0.35f, false, false);
-                    FistSoon(f, g + side * 0.45f, side * 0.35f, height * 0.55f, 0.03f, 0.3f, false, false);
-                    FistSoon(f, g - side * 0.45f, -side * 0.35f, height * 0.5f, 0.05f, 0.3f, false, false);
+                    FistSoon(f, g, ahead * 0.06f, height * 0.68f, 0f, 0.35f, false, false);
+                    FistSoon(f, g + side * 0.5f, side * 0.5f, height * 0.38f, 0.03f, 0.3f, false, false);
+                    FistSoon(f, g - side * 0.5f, -side * 0.5f, height * 0.34f, 0.05f, 0.3f, false, false);
                     for (int k = HandFistRules.Count(5, calm); k > 0; k--)
                     {
                         Vector3 at = g + (side * FistRnd(-0.6f, 0.6f) + Vector3.Cross(side, up) * FistRnd(-0.6f, 0.6f));
