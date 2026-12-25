@@ -221,9 +221,18 @@ namespace NeonSyndicate
                 case PowerEcho.Pressed:
                     if (row.Leave == PowerHandPlace.Vehicle)
                     {
-                        // The seal: a fist stamps down onto the roof.
-                        Vector3 roof = p.CurrentVehicle != null ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.2f) : chest;
-                        HandLight.Throw(row.EchoShape, left, roof + Vector3.up * 1.8f, roof + Vector3.up * (size * 0.6f), Quaternion.LookRotation(Vector3.down, forward), size, row.Seconds, tone);
+                        // The seal: a fist stamps down onto the nose of the ride, in front of him, and keeps up with it while it drives.
+                        Vehicle ride = p.CurrentVehicle;
+                        Vector3 nose = chest + forward, drift = Vector3.zero;
+                        float stamp = size;
+                        if (ride != null)
+                        {
+                            bool open = ride.Def.IsBike;
+                            nose = ride.transform.position + ride.transform.forward * (ride.Def.Length * (open ? 0.46f : 0.36f)) + Vector3.up * (ride.Def.Height * 0.6f);
+                            drift = ride.Velocity * row.Seconds;
+                            if (open) stamp *= 0.7f;
+                        }
+                        HandLight.Throw(row.EchoShape, left, nose + Vector3.up * 1.8f, nose + drift + Vector3.up * (stamp * 0.6f), Quaternion.LookRotation(Vector3.down, forward), stamp, row.Seconds, tone);
                     }
                     else
                     {
