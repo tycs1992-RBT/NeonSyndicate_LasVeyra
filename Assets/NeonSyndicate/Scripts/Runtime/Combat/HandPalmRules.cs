@@ -8,7 +8,7 @@ namespace NeonSyndicate
     /// </summary>
     public static class HandPalmRules
     {
-        public const float PalmSize = 0.9f, PaneWide = 1.6f, PaneHigh = 2.0f, PaneSeconds = 1.5f;
+        public const float PalmSize = 1.3f, PaneWide = 1.6f, PaneHigh = 2.0f, PaneSeconds = 1.5f;
         public const float ClapPalm = 1.6f, ClapTall = 2.6f, CrowdWide = 1.6f;
         public const float StickSeconds = 0.5f, GoSeconds = 0.18f;
         public const float GiantSize = 3.2f, GripSeconds = 0.25f;

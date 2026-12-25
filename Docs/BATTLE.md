@@ -3,12 +3,39 @@
 How a fight works since Whole Game Run 3 (2026-12-24). The buttons are in `Docs/CONTROLS.md`, the lessons in Pause > MOVES.
 Everything here is on by default in New Game and in Free Roam.
 
-## 1. Two gauntlets
+**Hands first (25 December 2026).** The star is what leaves his hands. Fists and palms do most of the work, and a form adds its flash.
+On screen a form is called a *style*, the main hand is the *first pair*, the off hand the *second pair* and the swap is the *clap*. The
+code, the saves and the rest of this page keep the older names.
 
-- Malik always wears two crystal gauntlets. The right arm is the main hand, the left arm the off hand. They glow at rest, grow
-  in a fight and shrink to the roots of the crystal while a gun is out or he drives. They replace bare fists; the weapon id
+## 1. Two pairs of gauntlets, ten hand moves
+
+- At rest Malik wears two crystal gauntlets and nothing sticks out of them. Both hands show the shell of the first pair with its
+  rarity; the second pair is a small glowing band on both wrists. The clap changes the pairs. They replace bare fists; the weapon id
   `Fists` is the gauntlets now.
-- Each gauntlet holds one form. There are twelve forms, three for each crystal family (`ArmKind`, rules in `GauntletRules`):
+- **One idea carries every picture:** each power has the shape of the hand that made it. Hands of crystal light (fist, open palm,
+  spread fingers, claw, two hands together) leave his real hand, 0.4 to 3.5 m high, and break after 0.15 to 0.6 seconds.
+- **The ten moves** (`HandMove`, numbers in `HandMoveRules`, words in `HandMoveWords`) are the same for all twelve styles, and each of the
+  four families looks and works differently:
+
+| Move | Ember | Storm | Void | Glass |
+|---|---|---|---|---|
+| Crystal Fists | Sets them on fire | Jumps to the next enemy | A fist pushes them back | Splinters hit those behind |
+| Palm Blast | A burst that keeps burning | Jumps on to two more | An open hand pulls them in | A pane that stands and blocks for a moment |
+| Charged Fist | An eruption along the ground | The shock jumps on | One great push | Pins everybody in its way |
+| Ground Pound | Fire breaks out of the ground | Lightning all around | The ground drags them in | A ring of blades |
+| Uppercut and Slam | A pillar of fire | A fork of lightning | Dark slabs | Spikes of glass |
+| Dash Punch | Fire behind him | Jumps on to two more | Throws them out of the way | Splinters fly on |
+| Shard Volley | Coals that stick, then blow up | Each finger's lightning jumps | Every shard pulls | Needles that pin |
+| Crystal Clap | A wall of fire | A wave of lightning | The wave drags them to him | A fan of panes that cuts |
+| Twin Beam | A stream of fire that gets wider | Lightning that runs on to three more | A dark ball that drags them in and bursts | A ray that splits behind the first |
+| Giant Hand | Burns him | Strikes four more when it lets go | Heavy as stone | Leaves him pinned |
+
+- **In a breach** (`HordeSystem.InBreach`) the clap, the beam and the ground pound are 1.6 times as wide.
+- **Styles flash, then break.** The last light hit of a chain, the finisher, the counter, the far move and the special show the weapon of
+  the style, made of crystal light, for the moment of the blow (`HandMoveRules.StyleBlow`, drawn by `HandLight`). Rules, mastery, trials
+  and loot are as they were.
+- **The powers** start with a hand shape of their own and leave a hand, a fist or both palms (`PowerHandLook`, `PowerHands`).
+- Each pair holds one form. There are twelve forms, three for each crystal family (`ArmKind`, rules in `GauntletRules`):
   the family of a form is its number modulo 4.
 
 | Family | Forms | Leaves the mark |
@@ -19,11 +46,11 @@ Everything here is on by default in New Game and in Free Roam.
 | Glass | Shield, bow, fans | Glassbound |
 
 - **Main hand:** a light chain, a heavy ending for each count of light hits, a charged hit, a launcher, an air hit and a
-  plunge, a dash hit. Every form has its own table (`GauntletMoves`).
-- **Far move** (guard button held, then attack): every form can hit at range or close the gap. It is never refused; without
+  plunge, a dash hit. Every form has its own table of damage and timing (`GauntletMoves`); the hand moves use it.
+- **Far move** (guard button held, then X; LT and RT): every form can hit at range or close the gap. It is never refused; without
   crystal energy it lands with 55 percent.
 - **Off hand:** guards on the guard button (a Glass form guards for 40 percent less) and has one special (`SpecialRules`).
-- **Swap:** main and off hand change places with a small burst, also in the middle of a chain. The chain goes on.
+- **Swap:** the clap. Main and off hand change places and a wave runs through the crowd, also in the middle of a chain. The chain goes on.
 - **Outside a fight** gauntlets and powers are keys: Ember melts and burns, Storm wakes dead machines, Void pulls and breaks, Glass
   grows a way. What they open, and the six hidden places, is in `Docs/PLACES.md`.
 
@@ -282,6 +309,11 @@ traits of loot gauntlets and never set anything off by themselves.
 | Pure rules | `Combat/Battle/GauntletRules`, `GauntletMoves`, `MarkRules`, `SpecialRules`, `FormMoveRules`, `QuickPowerRules` |
 | Who owns what, main and off hand, mastery | `Gameplay/Arms/Gauntlets` (saved in `CrystalWarSave.Battle`, see `BattleSave`) |
 | Moves on the body | `Characters/PlayerCombat.Gauntlet`, `Gameplay/Arms/ArmWeapons.*` |
+| The ten hand moves | `Combat/Battle/HandMoveRules`, `HandMoveWords`, `Gameplay/Arms/ArmWeapons.Hands`, `.HandHits`, `.HandBlows`, `Characters/PlayerCombat.Hands`, `.Giant` |
+| What leaves the hands | `Combat/HandFx.*` (fists and palms), `Core/Look/HandLight.*` (hands and weapons of light), `Audio/HandSounds` |
+| Hand shapes and gauntlets | `Characters/HandShapes`, `FormPose.Hands`, `PowerHands`, `Core/Look/LookGlove`, `LookGloveRules`, `LookArms`; Blender: `tools/look/blender/hand_echo.py`, `hand_gloves.py` |
+| How the powers leave the hands | `Gameplay/PowerHandLook`, `Abilities.Hands` |
+| The practice at the ring | `Gameplay/Ring/RingSystem.Hands`, `RingPanel.Hands` |
 | Buttons | `Core/Act.Battle` |
 | Marks | `Combat/Battle/GauntletMarks`, `Combat/ResonanceSystem.Battle` |
 | Crystal fighters: rules, wards, bolts, clash | `Combat/Battle/CrewRules`, `CrewWard`, `CrewBattle`, `AI/NpcController.Crystal` |

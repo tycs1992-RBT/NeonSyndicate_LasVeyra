@@ -105,7 +105,7 @@ namespace NeonSyndicate.Tests
         {
             RingRules.Lesson[] l = RingRules.FirstBout;
             Assert.AreEqual(5, l.Length);
-            string[] titles = { "PARRY", "CATCH", "SWAP HANDS", "PARTNER", "CLASH" };
+            string[] titles = { "PARRY", "CATCH", "CLAP", "PARTNER", "CLASH" };
             for (int i = 0; i < 5; i++) Assert.AreEqual(titles[i], l[i].Title);
             Assert.AreEqual(5, RingRules.TickNames.Length);
             Assert.AreEqual(BattleAnswer.Parry, l[0].Wants);

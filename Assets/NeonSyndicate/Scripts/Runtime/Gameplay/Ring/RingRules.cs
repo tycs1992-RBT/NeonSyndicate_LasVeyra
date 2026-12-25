@@ -301,13 +301,13 @@ namespace NeonSyndicate
             {
                 Title = "CATCH", Hint = "Raise your guard as the bolt arrives.", Keys = "Right mouse", Pad = "LT", Wants = BattleAnswer.Catch,
                 Says = "Now a bolt. Do not run from it. Take it out of the air.", Praise = "You drank it. Hold your heavy hit.",
-                Then = "Your arm is loaded. Hold your heavy hit.", ThenKeys = "Hold left mouse", ThenPad = "Hold RT", PassSeconds = 13f, From = 25f, To = 38f,
+                Then = "Your hand is loaded. Hold your heavy hit.", ThenKeys = "Hold left mouse", ThenPad = "Hold RT", PassSeconds = 13f, From = 25f, To = 38f,
                 Foes = new[] { new RingFoe(CrewKind.Caster, WarFamily.Storm, 0, BattleAnswer.Catch, true) }
             },
             new Lesson
             {
-                Title = "SWAP HANDS", Hint = "Hit one until three crystals stand over him. Then swap hands.", Keys = "R", Pad = "X", Wants = BattleAnswer.None, WantsSwap = true,
-                Says = "Three of them. Mark with one hand. Break with the other.", Praise = "That is a Fusion. Two crystals, one blow.",
+                Title = "CLAP", Hint = "Hit one until three crystals stand over him. Then clap your hands.", Keys = "R", Pad = "X", Wants = BattleAnswer.None, WantsSwap = true,
+                Says = "Three of them. Mark with one pair. Clap, and break it with the other.", Praise = "That is a Fusion. Two crystals, one blow.",
                 Half = "Now hit him: the mark goes off.", Then = "Break the others the same way.", ThenKeys = "R", ThenPad = "X", PassSeconds = 15f, From = 38f, To = 52f,
                 Foes = new[]
                 {
@@ -475,7 +475,7 @@ namespace NeonSyndicate
         public const string KeeperBond = "There. Two hearts, one blow.";
         public const string CardTitle = "PROVEN";
         public const string CardTrials = "Twelve trials wait.";
-        public static readonly string[] TickNames = { "Parry", "Catch", "Swap", "Partner", "Clash" };
+        public static readonly string[] TickNames = { "Parry", "Catch", "Clap", "Partner", "Clash" };
         public const string KeeperCall = "Malik. The Proving Ring beside your gate is awake. Come and try your hands on the echoes.";
         public const string KeeperAgain = "The floor is yours. Choose who steps out.";
 

@@ -41,7 +41,7 @@ namespace NeonSyndicate
     public static class ControlsBook
     {
         public const int OnFoot = 0;
-        public const int Driving = 7;
+        public const int Driving = 8;
 
         private static ControlsRow R(string action, string keys, string buttons) { return new ControlsRow(action, keys, buttons); }
 
@@ -62,6 +62,21 @@ namespace NeonSyndicate
                 R("Next target", "Swipe the mouse", "Flick the right stick"),
                 R("Camera view", "V", "Hold {Up}"),
                 R("Other shoulder", "C", "{R3} while aiming")),
+            new ControlsSection("CRYSTAL HANDS",
+                R("Crystal fists", "Left mouse, again and again", "{RB}, again and again"),
+                R("Charged fist", "Hold left mouse, let go", "Hold {RT}, let go"),
+                R("Uppercut, then slam", "2 hits, then hold it twice", "{RB} twice, {RT} twice"),
+                R("Dash punch", "Left mouse in a sprint", "{RB} in a sprint"),
+                R("Ground pound", "In the air, hold left mouse", "In the air, {RT}"),
+                R("Palm blast", "Hold right mouse, left mouse", "Hold {LT}, tap {RB}"),
+                R("Twin beam", "Hold right mouse, hold left", "Hold {LT}, hold {RB}"),
+                R("Shard volley", "Hold right mouse, tap R", "Hold {LT}, tap {X}"),
+                R("Clap, change your pair", "R", "{X}"),
+                R("Giant hand", "E when an enemy sways", "{Y} when an enemy sways"),
+                R("Far move of your style", "Hold right mouse, tap X", "Hold {LT}, tap {RT}"),
+                R("Special of the second pair", "X", "{LB} + {RT}"),
+                R("Quick powers", "1 to 4", "Tap {Sides}, {Up}, {Down}"),
+                R("Style wheel", "Hold Y, point, let go", "Hold {LB} + {Right}, right stick")),
             new ControlsSection("BLADES AND FISTS",
                 R("Light attack", "Left mouse", "{RB}"),
                 R("Heavy attack", "Hold left mouse", "{RT}, hold to charge"),
@@ -99,10 +114,7 @@ namespace NeonSyndicate
                 R("Resonance burst", "Mark it, then R or X", "Mark it, then {X} or {LB} + {RT}"),
                 R("Fusion of two elements", "Set it off with another element", "Set it off with another element"),
                 R("Third Eye (slow time)", "T or Caps Lock", "{LB} + {RB}"),
-                R("Through the Veil", "Hold T", "Hold {LB} + {RB}"),
-                R("Arm weapon", "Y or front mouse button", "{LB} + {Right}"),
-                R("Charge it, hold the shield", "Hold Y", "Hold {LB} + {Right}"),
-                R("Arm wheel (arm folded)", "Hold Y, point, let go", "Hold {LB} + {Right}, right stick")),
+                R("Through the Veil", "Hold T", "Hold {LB} + {RB}")),
             new ControlsSection("PETS",
                 R("Follow or wait", "N", "{LB} + {Down}"),
                 R("Call it, or fuse on your bike", "Hold N", "Hold {LB} + {Down}"),
@@ -140,7 +152,7 @@ namespace NeonSyndicate
                 R("Raise the Resonator core", "E at the core", "{Y} at the core"),
                 R("Build, repair, call the night", "E at the desk", "{Y} at the desk"),
                 R("Waygate, chest of the night", "E", "{Y}"),
-                R("Forms, Strains and sockets", "Pause > MALIK > GAUNTLETS", "Pause > MALIK > GAUNTLETS")),
+                R("Styles, Strains and sockets", "Pause > MALIK > GAUNTLETS", "Pause > MALIK > GAUNTLETS")),
             new ControlsSection("MAP AND MENUS",
                 R("Pause", "Esc", "{Start}"),
                 R("Map", "M", "{Select}"),

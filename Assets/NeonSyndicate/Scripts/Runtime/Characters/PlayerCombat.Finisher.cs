@@ -50,7 +50,7 @@ namespace NeonSyndicate
             if (c == null || c.IsDead || c.InVehicle || Finishing) return;
             _open = c;
             _openUntil = Time.time + MeleeComboRules.FinishSeconds;
-            MoveBook.Teach("fight.finish");
+            MoveBook.Teach(GauntletsOn ? HandMoveWords.Ids[(int)HandMove.GiantHand] : "fight.finish");
         }
 
         private static bool StillDazed(CharacterBase c)

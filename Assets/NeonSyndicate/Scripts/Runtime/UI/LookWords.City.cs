@@ -39,7 +39,7 @@ namespace NeonSyndicate
             // The controls book.
             { "GUNS", "SHARDFIRE" }, { "DRIVING", "RIDING" }, { "Gas, brake", "Go, brake" }, { "Handbrake", "Hard brake" }, { "Lights", "Lanterns" },
             { "Side jobs", "Ride work" }, { "Get in a vehicle", "Get on a ride" }, { "Pick up a gun", "Pick up a focus" }, { "Throw a grenade", "Throw a burst shard" },
-            { "Weapon wheel", "Form wheel" }, { "Blind fire", "Fire unseen" },
+            { "Weapon wheel", "Style wheel" }, { "Blind fire", "Fire unseen" },
             // Start up steps and pages a player can see.
             { "Wanted system", "Warden hunt" }, { "Wanted System", "Warden Hunt" }, { "Reset wanted", "Reset the hunt" }, { "Traffic", "Rides on the road" },
             { "Pedestrians", "Townspeople" }, { "Clear pedestrians", "Clear townspeople" }, { "Traffic signals", "Road crystals" }, { "Street lights", "Street lanterns" },

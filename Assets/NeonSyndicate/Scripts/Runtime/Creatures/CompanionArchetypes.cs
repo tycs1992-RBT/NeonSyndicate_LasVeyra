@@ -101,7 +101,7 @@ namespace NeonSyndicate
             ExploreTitle = "Resonant Trail",
             ExploreText = "Lights the tracked route ahead, or a hidden cooldown route nearby, with drifting quartz motes.",
             CombatTitle = "Glass Lance",
-            CombatText = "A crystal lance that wounds the target and leaves a Glassbound mark: set it off with your off hand, a swap or a power.",
+            CombatText = "A crystal lance that wounds the target and leaves a Glassbound mark: set it off with a clap, your second pair or a power.",
             Accent = new Color(0.55f, 0.9f, 1f),
             BaseLook = "quartz_drake"
         };

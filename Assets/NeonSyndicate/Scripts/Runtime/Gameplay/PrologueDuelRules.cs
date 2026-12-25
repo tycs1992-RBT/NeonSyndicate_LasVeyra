@@ -154,7 +154,7 @@ namespace NeonSyndicate
                 case DuelStage.Chain: return "Strike the echo three times: " + attack + ".";
                 case DuelStage.Guard: return "Guard: hold " + guard + " as its blow lands.";
                 case DuelStage.Slip: return "Slip: tap " + dodge + " as its great blow falls.";
-                case DuelStage.Swap: return "The stone lends your other hand a storm. Swap hands: " + swap + ".";
+                case DuelStage.Swap: return "The stone lends you a second pair: the storm. Clap your hands: " + swap + ".";
                 case DuelStage.Finish: return "Break the echo.";
                 default: return "";
             }

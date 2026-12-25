@@ -99,7 +99,7 @@ namespace NeonSyndicate
                 {
                     Vector3 at = f == WarFamily.Void ? _e : mouth;
                     float rr = f == WarFamily.Void ? HandPalmRules.VoidRadius(_power) * Wide + 0.14f : w * 0.9f + 0.1f;
-                    Ring(false, at, rr, 0.035f, 12, _pClock * 3f, Al(Rare(_tone.Rarity), k));
+                    Cut(at, rr, 0.05f, _pClock * 0.8f, Al(Rare(_tone.Rarity), k));
                     int ring = HandPalmRules.RingShards(_tone.Rarity);
                     Vector3 s1 = Across(at, dir), s2 = Vector3.Cross(dir, s1);
                     for (int n = 0; n < ring; n++)
@@ -199,10 +199,10 @@ namespace NeonSyndicate
                         last = p;
                     }
                 }
-                Disc(true, c, r, _seed, Al(dk, 0.97f));
-                Ring(false, c, r, 0.13f, 14, -_pClock * 4f, Al(rim, k));
-                Ring(false, c, r * 0.86f, 0.03f, 12, _pClock * 2f, Al(rim, k * 0.55f));
-                Ring(false, c, r * 0.72f, 0.02f, 10, _pClock * 6f, Al(hot, k * 0.6f));
+                Disc(true, c, r * 1.1f, _seed, Al(dk, 0.97f));
+                Ring(false, c, r * 0.98f, 0.13f, 14, -_pClock * 4f, Al(rim, k));
+                Arcs(c, r * 0.80f, 0.09f, 3, _pClock * 2f, Al(rim, k * 0.75f));
+                Arcs(c, r * 0.55f, 0.07f, 2, -_pClock * 6f, Al(hot, k * 0.7f));
                 Vector3 s1 = Across(c, Vector3.up), s2 = Norm(Vector3.Cross(_pEye - c, s1), Vector3.up);
                 float reach = Mathf.Max(0.5f, HandPalmRules.VoidPull * Wide - r);
                 int n = HandPalmRules.Amount(26, _calm);

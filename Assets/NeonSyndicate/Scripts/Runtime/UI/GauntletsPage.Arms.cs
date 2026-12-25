@@ -18,7 +18,7 @@ namespace NeonSyndicate
             if (_form < 0 || _form >= GauntletRules.Forms) _form = (int)main;
             DrawArm(GauntletsPageLayout.Arm(left, 0), 0, main, narrow);
             DrawArm(GauntletsPageLayout.Arm(left, 1), 1, off, narrow);
-            if (UIKit.Button(GauntletsPageLayout.Swap(left), "SWAP HANDS", false, 18))
+            if (UIKit.Button(GauntletsPageLayout.Swap(left), "CHANGE PAIRS", false, 18))
             {
                 if (main == off) CrystalPage.Tell("Your second gauntlet is not awake yet.");
                 else
@@ -27,7 +27,7 @@ namespace NeonSyndicate
                     CrystalPage.Tell(GauntletRules.Names[(int)off] + " attacks now, " + GauntletRules.Names[(int)main] + " guards.");
                 }
             }
-            UIKit.Text(new Rect(middle.x, middle.y, middle.width, 24f), "THE TWELVE FORMS", 19, CrystalUi.Pale, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(middle.x, middle.y, middle.width, 24f), "THE TWELVE STYLES", 19, CrystalUi.Pale, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(middle.x, middle.y, middle.width, 24f), Gauntlets.Count + " of " + GauntletRules.Forms + " are yours", 16, White(0.85f), TextAnchor.MiddleRight);
             for (int f = 0; f < GauntletsPageLayout.Families; f++)
             {
@@ -54,7 +54,7 @@ namespace NeonSyndicate
             Rect crystal = GauntletsPageLayout.ArmCrystal(r);
             BigCrystal(crystal, k, Gauntlets.Level(k), hand * 1.7f, 1f);
             float x = crystal.xMax + 12f, w = r.xMax - 10f - x;
-            UIKit.Text(new Rect(x, r.y + 10f, w, 20f), hand == 0 ? "MAIN HAND" : "OFF HAND", 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(x, r.y + 10f, w, 20f), hand == 0 ? "FIRST PAIR" : "SECOND PAIR", 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             if (!narrow) UIKit.Text(new Rect(x, r.y + 10f, w, 20f), hand == 0 ? "attacks" : "guards", 14, White(0.7f), TextAnchor.MiddleRight);
             UIKit.Text(new Rect(x, r.y + 32f, w, 34f), GauntletRules.Names[(int)k], narrow ? 21 : 26, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
             LootGauntletSave shell = LootGauntlets.WornOf(k);
@@ -146,7 +146,7 @@ namespace NeonSyndicate
             if (chosen && owned && k != main)
             {
                 Gauntlets.SetMain(k);
-                CrystalPage.Tell(GauntletRules.Names[(int)k] + " is in your main hand.");
+                CrystalPage.Tell(GauntletRules.Names[(int)k] + " is your first pair now.");
             }
             _form = (int)k;
         }
@@ -171,14 +171,14 @@ namespace NeonSyndicate
             LookIcons.Draw(new Rect(x - 4f, r.y + 6f, 36f, 36f), IconKind.Form, (int)k, f, -1, owned ? 1f : 0.5f);
             UIKit.Text(new Rect(x + 38f, r.y + 8f, w - 38f, 32f), GauntletRules.Names[(int)k], narrow ? 22 : 26, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
             int level = Gauntlets.Level(k);
-            string state = !owned ? "NOT YOURS YET" : (k == main ? "MAIN HAND" : k == off ? "OFF HAND" : "YOURS") + "   mastery " + level + " of " + GauntletRules.MasteryLevels;
+            string state = !owned ? "NOT YOURS YET" : (k == main ? "FIRST PAIR" : k == off ? "SECOND PAIR" : "YOURS") + "   mastery " + level + " of " + GauntletRules.MasteryLevels;
             UIKit.Text(new Rect(x, r.y + 8f, w, 32f), state, narrow ? 14 : 16, owned ? White(0.85f) : CrystalUi.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
             int size = narrow ? 15 : 17;
             UIKit.Text(new Rect(x, r.y + 42f, w, 44f), GauntletRules.Blurbs[(int)k], size, White(0.95f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (owned)
             {
                 HandSpecial special = SpecialRules.Of(k);
-                UIKit.Text(new Rect(x, r.y + 88f, w, 44f), "In the off hand: " + special.Name + ". " + special.Text, size, White(0.8f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(x, r.y + 88f, w, 44f), "As your second pair: " + special.Name + ". " + special.Text, size, White(0.8f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             }
             else UIKit.Text(new Rect(x, r.y + 88f, w, 44f), "How to earn it: " + FormEarnRules.Where(k), size, CrystalUi.Gold, TextAnchor.UpperLeft, FontStyle.Bold, true, true);
             // Light, heavy and far move of the chosen form, three short pieces beside each other.
@@ -191,19 +191,19 @@ namespace NeonSyndicate
                 if (cell.height >= 30f) UIKit.Text(new Rect(cell.x, cell.y + 14f, cell.width, cell.height - 14f), words, narrow ? 13 : 15, White(0.85f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             }
             string note = CrystalPage.Note;
-            string plain = owned ? "Hits make a form grow, heavy ones faster, marks you set off most." : "The lock opens the moment you earn it.";
+            string plain = owned ? "Hits make a style grow, heavy ones faster, marks you set off most." : "The lock opens the moment you earn it.";
             UIKit.Text(new Rect(x, r.yMax - 82f, w, 24f), note ?? plain, narrow ? 13 : 15, note != null ? CrystalUi.Gold : White(0.6f), TextAnchor.MiddleLeft);
             if (owned)
             {
-                if (UIKit.Button(GauntletsPageLayout.DetailButton(r, 0), "MAIN HAND", k == main, narrow ? 15 : 18) && k != main)
+                if (UIKit.Button(GauntletsPageLayout.DetailButton(r, 0), "FIRST PAIR", k == main, narrow ? 15 : 18) && k != main)
                 {
                     Gauntlets.SetMain(k);
-                    CrystalPage.Tell(GauntletRules.Names[(int)k] + " is in your main hand.");
+                    CrystalPage.Tell(GauntletRules.Names[(int)k] + " is your first pair now.");
                 }
-                if (UIKit.Button(GauntletsPageLayout.DetailButton(r, 1), "OFF HAND", k == off && k != main, narrow ? 15 : 18) && k != off)
+                if (UIKit.Button(GauntletsPageLayout.DetailButton(r, 1), "SECOND PAIR", k == off && k != main, narrow ? 15 : 18) && k != off)
                 {
                     Gauntlets.SetOff(k);
-                    CrystalPage.Tell(GauntletRules.Names[(int)k] + " is in your off hand.");
+                    CrystalPage.Tell(GauntletRules.Names[(int)k] + " is your second pair now.");
                 }
             }
             if (UIKit.Button(GauntletsPageLayout.DetailButton(r, owned ? 2 : 0), "LESSONS", false, narrow ? 15 : 18) && Game.Menus != null) Game.Menus.OpenPage("MOVES");

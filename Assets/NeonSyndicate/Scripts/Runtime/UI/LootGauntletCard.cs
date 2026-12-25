@@ -185,10 +185,10 @@ namespace NeonSyndicate
             {
                 Color good = Good;
                 good.a = a;
-                UIKit.Text(prompt, "On your arm now.", 16, good, TextAnchor.MiddleLeft, FontStyle.Bold);
+                UIKit.Text(prompt, "On your hands now.", 16, good, TextAnchor.MiddleLeft, FontStyle.Bold);
                 return;
             }
-            if (!_open) UIKit.Text(prompt, "Its form is not yours yet. It waits in your bag.", 15, new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
+            if (!_open) UIKit.Text(prompt, "Its style is not yours yet. It waits in your bag.", 15, new Color(CrystalUi.Gold.r, CrystalUi.Gold.g, CrystalUi.Gold.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);
             else
             {
                 UIKit.Text(prompt, Pad.Connected && Pad.LastUsed ? _promptPad : _promptKeys, 16, new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, a), TextAnchor.MiddleLeft, FontStyle.Bold);

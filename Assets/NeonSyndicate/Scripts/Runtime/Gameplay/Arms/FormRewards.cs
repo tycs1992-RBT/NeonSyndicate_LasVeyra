@@ -52,11 +52,11 @@ namespace NeonSyndicate
         /// <summary>The section of Pause > MOVES that says where the forms come from.</summary>
         private static void AddLessons()
         {
-            const string group = "Forms and how they are earned";
+            const string group = "Styles and how they are earned";
             // Shown with the first crystal he gets (MaterialStore.Add).
-            MoveBook.Add("battle.crystals", group, "Family crystals", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "Crystal fighters, beasts and bosses leave crystals of their family. They raise your core, buy Strains and make new forms.");
-            MoveBook.Add("form.page", group, "The GAUNTLETS page", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "One page shows both arms, all twelve forms, the core, the sockets and your powers. Press a form, then MAIN HAND or OFF HAND.");
-            MoveBook.Add("form.story", group, "Blade, cannon, fist, shield", "Your story", "Your story", "The first four forms wake with your story. In Free Roam they are yours from the start.");
+            MoveBook.Add("battle.crystals", group, "Family crystals", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "Crystal fighters, beasts and bosses leave crystals of their family. They raise your core, buy Strains and make new styles.");
+            MoveBook.Add("form.page", group, "The GAUNTLETS page", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "One page shows both pairs, all twelve styles, the core, the sockets and your powers. Press a style, then FIRST PAIR or SECOND PAIR.");
+            MoveBook.Add("form.story", group, "Blade, cannon, fist, shield", "Your story", "Your story", "The first four styles wake with your story. In Free Roam they are yours from the start.");
             MoveBook.Add("form.trial", group, "Claws and bow", "Proving Ring", "Proving Ring", "Win their trials in the Proving Ring in front of Veyra Lofts.");
             MoveBook.Add("form.captain", group, "Whip", "A keep captain", "A keep captain", "Beat a keep captain for the first time. The Ash Marshal at Cinderhall is the first one you meet.");
             MoveBook.Add("form.boss", group, "Scythe and fans", "Two great bosses", "Two great bosses", "The Shard Golem Foreman on the quarry floor gives the scythe. The Mirage Djinn on the Mirage Flats gives the fans.");
@@ -80,7 +80,7 @@ namespace NeonSyndicate
         public static bool Forge(ArmKind k, out string why)
         {
             CoreCost cost = FormEarnRules.Price(k);
-            if (cost == null) { why = "A Forge cannot make this form."; return false; }
+            if (cost == null) { why = "A Forge cannot make this style."; return false; }
             if (Gauntlets.Earned(k)) { why = GauntletRules.Names[(int)k] + " is yours already."; return false; }
             if (Game.Materials == null) { why = "The Forge is not ready."; return false; }
             for (int i = 0; i < cost.Materials.Count; i++)
@@ -289,16 +289,16 @@ namespace NeonSyndicate
             float grown = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - _openedAt) / GrowSeconds));
             GauntletsPage.BigCrystal(FormMomentLayout.Crystal(p), k, 3, 0f, Mathf.Max(0.04f, grown));
             Rect t = FormMomentLayout.Words(p);
-            CrystalUi.Head(new Rect(t.x, t.y, t.width, 30f), "A NEW FORM GROWS ON YOUR ARM", 18, CrystalUi.Gold, TextAnchor.MiddleLeft);
+            CrystalUi.Head(new Rect(t.x, t.y, t.width, 30f), "A NEW STYLE FOR YOUR HANDS", 18, CrystalUi.Gold, TextAnchor.MiddleLeft);
             UIKit.Text(new Rect(t.x, t.y + 36f, t.width, 60f), GauntletRules.Names[_showing], 48, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(t.x, t.y + 100f, t.width, 28f), MarkFusionRules.FamilyName(f) + " crystal", 20, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft);
             UIKit.Text(new Rect(t.x, t.y + 140f, t.width, 70f), GauntletRules.Blurbs[_showing], 24, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             HandSpecial special = SpecialRules.Of(k);
-            UIKit.Text(new Rect(t.x, t.y + 216f, t.width, 56f), "In the off hand: " + special.Name + ".", 19, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(t.x, t.y + 216f, t.width, 56f), "As your second pair: " + special.Name + ".", 19, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (UIKit.Button(FormMomentLayout.Button(p, 0), "WEAR IT", false, 22)) { _wear = 1; _closeRequested = true; }
-            if (UIKit.Button(FormMomentLayout.Button(p, 1), "OFF HAND", false, 20)) { _wear = 2; _closeRequested = true; }
+            if (UIKit.Button(FormMomentLayout.Button(p, 1), "SECOND PAIR", false, 20)) { _wear = 2; _closeRequested = true; }
             if (UIKit.Button(FormMomentLayout.Button(p, 2), "LATER", false, 20)) _closeRequested = true;
-            UIKit.Text(new Rect(p.x, p.yMax - 34f, p.width, 24f), "Pause > GAUNTLETS shows all your forms and where the others are earned.", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(p.x, p.yMax - 34f, p.width, 24f), "Pause > GAUNTLETS shows all your styles and where the others are earned.", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
         }
     }
 

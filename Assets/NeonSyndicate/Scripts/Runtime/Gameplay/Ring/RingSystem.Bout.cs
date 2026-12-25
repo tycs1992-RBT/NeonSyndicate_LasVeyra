@@ -667,7 +667,7 @@ namespace NeonSyndicate
             {
                 string form = GauntletRules.Names[_trial.Grant];
                 r.Gains.Add("The " + form + " is yours for good");
-                if (Game.Hud != null) Game.Hud.Banner("THE " + form.ToUpperInvariant() + " IS YOURS", "Put it on at the form wheel.", CrystalUi.Family((ArmKind)_trial.Grant), 5f);
+                if (Game.Hud != null) Game.Hud.Banner("THE " + form.ToUpperInvariant() + " IS YOURS", "Put it on at the style wheel.", CrystalUi.Family((ArmKind)_trial.Grant), 5f);
             }
         }
 

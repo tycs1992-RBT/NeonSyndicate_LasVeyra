@@ -67,7 +67,7 @@ namespace NeonSyndicate
             },
             new TrialDef
             {
-                Id = Bow, Name = "Trial of the Bow", Task = "Beat five Storm echoes with the Glass bow. Win and the bow is yours.", Keys = "Hold right mouse, then left mouse: arrows", Pad = "Hold LT, then RT: arrows",
+                Id = Bow, Name = "Trial of the Bow", Task = "Beat five Storm echoes with the Glass bow. Win and the bow is yours.", Keys = "Hold right mouse, then X: arrows", Pad = "Hold LT, then RT: arrows",
                 Goal = TrialGoal.Fell, Main = 7, Grant = 7, Crystal = 3, Bronze = 150f, Silver = 85f, Gold = 55f,
                 Waves = new[] { new[] { F(CrewKind.Caster, WarFamily.Storm, 0), F(CrewKind.Striker, WarFamily.Storm, 0), F(CrewKind.Caster, WarFamily.Storm, 0), F(CrewKind.Striker, WarFamily.Storm, 0), F(CrewKind.Caster, WarFamily.Storm, 0) } }
             },
@@ -103,7 +103,7 @@ namespace NeonSyndicate
             },
             new TrialDef
             {
-                Id = Fusion, Name = "Trial of Fusion", Task = "Make three different Fusions. Mark an echo with one family, then set it off with another.", Keys = "R: swap hands. 1 to 4: powers", Pad = "X: swap hands. D-pad: powers",
+                Id = Fusion, Name = "Trial of Fusion", Task = "Make three different Fusions. Mark an echo with one family, then set it off with another.", Keys = "R: clap. 1 to 4: powers", Pad = "X: clap. D-pad: powers",
                 Goal = TrialGoal.Fusions, Need = 3, Crystal = -1, Floor = 3, Stone = true, Bronze = 150f, Silver = 90f, Gold = 55f,
                 Waves = new[] { new[] { F(CrewKind.Striker, WarFamily.Glass, 1), F(CrewKind.Striker, WarFamily.Ember, 1), F(CrewKind.Caster, WarFamily.Void, 1) } }
             },
@@ -227,7 +227,7 @@ namespace NeonSyndicate
         {
             if (d == null) return "";
             string fam = d.Crystal < 0 ? "crystals of all four families" : RingRules.FamilyNames[d.Crystal] + " crystals";
-            string first = d.Grant >= 0 ? "The form for good, " : "";
+            string first = d.Grant >= 0 ? "The style for good, " : "";
             return first + (first.Length > 0 ? fam : char.ToUpperInvariant(fam[0]) + fam.Substring(1)) + " for each medal" + (d.Stone ? ", a facet stone for gold" : "") + ".";
         }
     }

@@ -27,9 +27,9 @@ namespace NeonSyndicate
             // The hard frame: the print of the palm where it stopped, then a fast fall.
             if (since >= 0f && since < 0.24f)
             {
-                float k = HandPalmRules.Fall(since, 0.24f), size = (a.Struck ? 1.5f : 1.0f) * a.Wide * (1f + since * 1.2f);
+                float k = HandPalmRules.Fall(since, 0.24f), size = (a.Struck ? 2.0f : 1.4f) * a.Wide * (1f + since * 1.2f);
                 HandPrint(f, a.B, a.S, Vector3.up, size, 0.3f, 0f, a.Left, k);
-                if (HandPalmRules.Rim(a.Rarity)) Ring(false, a.B, size * (0.62f + since * 2.5f), 0.05f, 14, a.Seed, Al(Rare(a.Rarity), k));
+                if (HandPalmRules.Rim(a.Rarity)) Cut(a.B, size * (0.62f + since * 2.5f), 0.07f, 0.785f + since, Al(Rare(a.Rarity), k));
                 int ring = HandPalmRules.RingShards(a.Rarity);
                 for (int n = 0; n < ring; n++)
                 {
@@ -128,8 +128,8 @@ namespace NeonSyndicate
                 if (since > 0.1f) p += Vector3.down * (9f * (since - 0.1f) * (since - 0.1f));
                 Chunk(p, 0.13f + 0.07f * PH(a.Seed, i + 130), a.Seed + i * 5, Al(dk, 0.96f * Mathf.Clamp01(k * 3f)), Al(rim, k));
             }
-            // After the pull the dark lets go: one hard ring outward.
-            if (since >= 0.28f) Ring(false, a.B, (since - 0.28f) * 7f * a.Wide, 0.07f, 14, a.Seed, Al(rim, HandPalmRules.Fall(since - 0.28f, 0.2f)));
+            // After the pull the dark lets go: broken arcs fly outward.
+            if (since >= 0.28f) Arcs(a.B, (since - 0.28f) * 7f * a.Wide, 0.16f, 5, a.Seed + since * 4f, Al(rim, HandPalmRules.Fall(since - 0.28f, 0.2f)));
         }
 
         /// <summary>A pane the size of a door flies, cuts, stands for a second and a half where it stopped, and breaks.</summary>
@@ -193,7 +193,7 @@ namespace NeonSyndicate
             float kGo = go <= 0f ? 1f : HandPalmRules.Fall(go, HandPalmRules.GoSeconds);
             Color body = Body(s.F), core = Core(s.F), dk = Dusk(s.F);
             Vector3 side = Across(s.A, d);
-            float uc = Mathf.Clamp01(u);
+            float uc = Mathf.Clamp01(u), run = dist * uc + 0.15f;
             switch (s.F)
             {
                 case WarFamily.Ember:
@@ -203,9 +203,9 @@ namespace NeonSyndicate
                     if (go <= 0f)
                     {
                         float pulse = stuck <= 0f ? 1f : 0.55f + 0.45f * Mathf.Sin(stuck * stuck * 90f);
-                        if (stuck <= 0f) { Sliver(true, p, -d, 1.5f, 0.34f, Al(dk, 0.7f), Al(dk, 0f)); Sliver(false, p, -d, 1.3f, 0.22f, Al(core, 1f), Al(body, 0.1f)); }
-                        Chunk(p, 0.2f, s.Seed, Al(dk, 1f), Al(core, pulse));
-                        if (stuck > 0f) Sliver(false, p, Vector3.up, 0.3f + 0.4f * pulse, 0.16f, Al(body, 0.95f), Al(core, 0.95f));
+                        if (stuck <= 0f) { Sliver(true, p, -d, Mathf.Min(run, 2.3f), 0.52f, Al(dk, 0.7f), Al(dk, 0f)); Sliver(false, p, -d, Mathf.Min(run, 2.0f), 0.36f, Al(core, 1f), Al(body, 0.15f)); }
+                        Chunk(p, 0.28f, s.Seed, Al(dk, 1f), Al(core, pulse));
+                        if (stuck > 0f) Sliver(false, p, Vector3.up, 0.45f + 0.6f * pulse, 0.26f, Al(body, 0.95f), Al(core, 0.95f));
                     }
                     else
                     {
@@ -227,14 +227,14 @@ namespace NeonSyndicate
                     {
                         float back = Mathf.Max(0f, uc - 0.35f);
                         Vector3 q = s.A + d * (dist * back) + bend * Mathf.Sin(back * 3.1416f);
-                        Fork(s.F, q, p, 0.05f, 0.14f, s.Seed, 4, Al(core, 1f));
+                        Fork(s.F, q, p, 0.085f, 0.18f, s.Seed, 4, Al(core, 1f));
                     }
                     else if (go <= 0f)
                     {
                         for (int i = 0; i < 2; i++)
                         {
                             Vector3 v = Norm(side * (PH(s.Seed + (int)(_pClock * 24f), i) - 0.5f) + Vector3.up * (PH(s.Seed + (int)(_pClock * 24f), i + 5) - 0.5f), Vector3.up);
-                            Fork(s.F, p - v * 0.45f, p + v * 0.45f, 0.045f, 0.14f, s.Seed + i, 3, Al(i == 0 ? core : body, 1f));
+                            Fork(s.F, p - v * 0.62f, p + v * 0.62f, 0.07f, 0.18f, s.Seed + i, 3, Al(i == 0 ? core : body, 1f));
                         }
                     }
                     else Fork(s.F, p, p + Vector3.up * (1.2f * (1f - kGo) + 0.3f), 0.03f, 0.15f, s.Seed, 4, Al(core, kGo));
@@ -242,12 +242,25 @@ namespace NeonSyndicate
                 }
                 case WarFamily.Void:
                 {
-                    // A small dark ball that curves in from the side, hangs and drags, then folds into nothing.
+                    // A dark splinter that curves in from the side, hangs and drags, then folds into nothing.
                     Vector3 bend = side * ((PH(s.Seed, 1) < 0.5f ? -1f : 1f) * dist * 0.22f);
                     Vector3 p = s.A + d * (dist * uc) + bend * Mathf.Sin(uc * 3.1416f);
-                    float r = 0.2f * (go <= 0f ? 1f : kGo);
-                    Disc(true, p, r, s.Seed, Al(dk, 0.97f));
-                    Ring(false, p, r, 0.035f, 8, -_pClock * 7f + s.Seed, Al(body, 1f));
+                    float r = 0.3f * (go <= 0f ? 1f : kGo);
+                    if (stuck <= 0f)
+                    {
+                        float back = Mathf.Max(0f, uc - 0.12f);
+                        Vector3 was = s.A + d * (dist * back) + bend * Mathf.Sin(back * 3.1416f), way = Norm(p - was, d);
+                        float len = Mathf.Min(run, 1.5f);
+                        Sliver(true, p, -way, len, 0.56f, Al(dk, 0.98f), Al(dk, 0.85f));
+                        Vector3 wing = Across(p, way) * 0.28f, mid = p - way * (len * 0.3f), tail = p - way * len;
+                        PLine(false, p, mid + wing, 0.05f, 0.075f, Al(core, 1f), Al(body, 1f)); PLine(false, mid + wing, tail, 0.075f, 0.01f, Al(body, 1f), Al(body, 0.4f));
+                        PLine(false, p, mid - wing, 0.05f, 0.075f, Al(core, 1f), Al(body, 1f)); PLine(false, mid - wing, tail, 0.075f, 0.01f, Al(body, 1f), Al(body, 0.4f));
+                    }
+                    else
+                    {
+                        Chunk(p, r * 1.15f, s.Seed, Al(dk, 0.98f), Al(body, 1f));
+                        Arcs(p, r * 1.5f, 0.07f, 3, -_pClock * 7f + s.Seed, Al(body, go <= 0f ? 1f : kGo));
+                    }
                     if (stuck > 0f && go <= 0f)
                     {
                         for (int i = 0; i < 3; i++)
@@ -266,9 +279,19 @@ namespace NeonSyndicate
                     Vector3 p = s.A + d * (dist * uc);
                     if (go <= 0f)
                     {
-                        float len = stuck <= 0f ? 1.4f : 0.9f;
-                        PLine(true, p - d * len, p, 0.15f, 0.04f, Al(dk, 0.9f), Al(dk, 0.9f));
-                        PLine(false, p - d * len, p, 0.06f, 0.012f, Al(body, 0.95f), Al(core, 1f));
+                        if (stuck <= 0f)
+                        {
+                            float len = Mathf.Min(run, 2.0f);
+                            PLine(true, p - d * len, p, 0.24f, 0.05f, Al(dk, 0.9f), Al(dk, 0.9f));
+                            PLine(false, p - d * len, p, 0.12f, 0.015f, Al(body, 0.95f), Al(core, 1f));
+                        }
+                        else
+                        {
+                            // It stands slanted out of what it pinned.
+                            Vector3 out0 = Norm(-d + Vector3.up * (0.5f + 0.6f * PH(s.Seed, 4)) + side * (PH(s.Seed, 5) - 0.5f), Vector3.up);
+                            Sliver(true, p, out0, 1.42f, 0.34f, Al(dk, 0.9f), Al(dk, 0.7f));
+                            Sliver(false, p, out0, 1.3f, 0.20f, Al(body, 1f), Al(core, 1f));
+                        }
                         if (stuck > 0f && stuck < 0.12f) Star(p, 0.3f, 4, s.Seed, Al(core, 1f - stuck / 0.12f));
                     }
                     else
@@ -283,7 +306,7 @@ namespace NeonSyndicate
                 }
             }
             if (HandPalmRules.Rim(s.Rarity) && stuck > 0f && stuck < 0.1f)
-                Ring(false, s.B, 0.12f + stuck * 2.5f, 0.025f, 8, s.Seed, Al(Rare(s.Rarity), 1f - stuck / 0.1f));
+                Cut(s.B, 0.18f + stuck * 2.5f, 0.04f, 0.785f + s.Seed, Al(Rare(s.Rarity), 1f - stuck / 0.1f));
         }
 
         // ------------------------------------------------------------------ the last word of a beam or a giant hand
@@ -327,8 +350,8 @@ namespace NeonSyndicate
                     }
                 }
             }
-            if (a.F == WarFamily.Void) { Disc(true, a.A, size * 0.5f * k, a.Seed, Al(dk, 0.97f)); Ring(false, a.A, size * (0.5f + a.Age * 5f), 0.06f, 14, a.Seed, Al(body, k)); }
-            if (HandPalmRules.Rim(a.Rarity)) Ring(false, a.A, size * (0.4f + a.Age * 4f), 0.04f, 12, a.Seed + 3, Al(Rare(a.Rarity), k));
+            if (a.F == WarFamily.Void) { Disc(true, a.A, size * 0.5f * k, a.Seed, Al(dk, 0.97f)); Arcs(a.A, size * (0.5f + a.Age * 5f), 0.16f, 5, a.Seed + a.Age * 4f, Al(body, k)); }
+            if (HandPalmRules.Rim(a.Rarity)) Cut(a.A, size * (0.4f + a.Age * 4f), 0.06f, 0.785f + a.Age, Al(Rare(a.Rarity), k));
         }
     }
 }

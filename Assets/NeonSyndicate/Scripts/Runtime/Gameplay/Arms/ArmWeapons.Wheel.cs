@@ -170,10 +170,10 @@ namespace NeonSyndicate
             if (mine)
             {
                 HandSpecial special = SpecialRules.Of(pick);
-                UIKit.Text(new Rect(c.x - 175f, c.y + 44f, 350f, 50f), "Off hand: " + special.Name + ". " + special.Text, 16, new Color(1f, 1f, 1f, 0.72f), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(c.x - 175f, c.y + 44f, 350f, 50f), "Second pair: " + special.Name + ". " + special.Text, 16, new Color(1f, 1f, 1f, 0.72f), TextAnchor.UpperCenter, FontStyle.Normal, true, true);
             }
             bool pad = Pad.Connected && Pad.LastUsed;
-            string help = pad ? "Right stick: choose.  Let go: main hand.  " + Pad.Tag(PadButton.RB) + ": off hand." : "Mouse: choose.  Let go of Y: main hand.  Right mouse button: off hand.";
+            string help = pad ? "Right stick: choose.  Let go: first pair.  " + Pad.Tag(PadButton.RB) + ": second pair." : "Mouse: choose.  Let go of Y: first pair.  Right mouse button: second pair.";
             UIKit.Text(new Rect(c.x - 420f, c.y + radius + 84f, 840f, 28f), help, 19, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter);
         }
 
@@ -220,7 +220,7 @@ namespace NeonSyndicate
             const string five = "The five answers";
             MoveBook.Add("answer.guard", five, "Guard", "Hold right mouse", "Hold LB", "White G: hold your guard. Raise it just as the blow lands and it costs you nothing.");
             MoveBook.Add("answer.parry", five, "Parry", "Right mouse as it lands", "LB as it lands", "Gold P: raise your guard at the last moment. The blow is turned aside and the enemy stands open.");
-            MoveBook.Add("answer.catch", five, "Catch", "Right mouse as it arrives", "LB as it arrives", "Green C: raise your guard as the bolt or beam arrives. Your off hand drinks it.");
+            MoveBook.Add("answer.catch", five, "Catch", "Right mouse as it arrives", "LB as it arrives", "Green C: raise your guard as the bolt or beam arrives. Your open hand drinks it.");
             MoveBook.Add("answer.caught", five, "Give it back", "Hold left mouse or 1 to 4", "RT or D-pad", "You caught an attack. Your next heavy hit or power is free and much stronger.");
             MoveBook.Add("answer.slip", five, "Slip", "Shift as it lands", "B as it lands", "Blue S: dodge at the last moment. Time slows, and your next light hit is a counter.");
             MoveBook.Add("answer.clash", five, "Clash", "Hold left mouse into it, then press it fast", "Hold RT into it, then press RB fast", "Pink X: meet a great blow with your charged hit. Win the struggle and the enemy reels.");
@@ -267,13 +267,13 @@ namespace NeonSyndicate
                 Game.Hud.Banner("CRYSTAL GAUNTLETS", "Two pairs of gauntlets are yours. " + wheel + " to choose their styles.", UIKit.Cyan, 6.5f);
                 MoveBook.Teach("arm.wheel");
                 MoveBook.Teach("battle.special");
-                MoveBook.Teach("battle.swap");
+                MoveBook.Teach("hands.clap");
                 return;
             }
             ArmKind k = (ArmKind)from;
             string[] wake =
             {
-                "Crystal wakes on your arms and burns. Strike with your bare hands: they are never bare again.",
+                "Crystal wakes on your hands and burns. Strike with them: they are never bare again.",
                 "Lightning answers. Your second pair is awake: clap your hands (" + (pad ? "X" : "R") + ") to change between them.",
                 "The stone grows heavy. " + wheel + " to choose which pair wears it.",
                 "The crystal turns to ice. In either hand its shield guards you."
@@ -283,7 +283,7 @@ namespace NeonSyndicate
             if (from == 1)
             {
                 Gauntlets.SetOff(k);
-                MoveBook.Teach("battle.swap");
+                MoveBook.Teach("hands.clap");
                 MoveBook.Teach("battle.special");
             }
             if (from == 2) MoveBook.Teach("arm.wheel");

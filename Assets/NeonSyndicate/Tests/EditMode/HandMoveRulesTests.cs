@@ -120,5 +120,23 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(4, HandMoveWords.FamilySays.Length);
             Assert.AreEqual("", HandMoveWords.Family(HandMove.Count, WarFamily.Ember));
         }
+
+        [Test]
+        public void AFightTeachesEveryMoveOnceAndTheSimpleOnesFirst()
+        {
+            HashSet<HandMove> known = new HashSet<HandMove>();
+            List<HandMove> told = new List<HandMove>();
+            for (int i = 0; i < 20; i++)
+            {
+                HandMove m = HandMoveRules.NextLesson(known.Contains);
+                if (m == HandMove.Count) break;
+                Assert.IsTrue(known.Add(m), m.ToString());
+                told.Add(m);
+            }
+            Assert.AreEqual(HandMoveRules.Moves - 1, told.Count);
+            Assert.AreEqual(HandMove.Fists, told[0]);
+            Assert.AreEqual(HandMove.Palm, told[1]);
+            Assert.IsFalse(told.Contains(HandMove.GiantHand), "the giant hand waits for a swaying enemy");
+        }
     }
 }

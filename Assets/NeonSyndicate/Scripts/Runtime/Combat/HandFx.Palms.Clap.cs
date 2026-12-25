@@ -201,6 +201,35 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>A row of tall clear panes stands along the front and runs outward as one blade; where the wave ends they burst.</summary>
+        private static void ClapPanes(ref PAct a, float front, float since, float tall)
+        {
+            float k = since < 0f ? 1f : HandPalmRules.Fall(since, 0.16f);
+            if (front < 0.8f || k <= 0.01f) return;
+            Color body = Body(a.F), core = Core(a.F), dk = Dusk(a.F);
+            int n = HandPalmRules.Amount(a.Great ? 15 : 8, a.Calm);
+            float step = 2f * a.Half / n;
+            for (int i = 0; i < n; i++)
+            {
+                float an = -a.Half + (i + 0.5f) * step, turn = (i % 2 == 0 ? 0.35f : -0.30f);
+                Vector3 outward = a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an), along = a.S * Mathf.Cos(an) - a.X * Mathf.Sin(an);
+                Vector3 across = Norm(along + outward * turn, along) * Mathf.Min(1.6f, front * step * 0.44f);
+                Vector3 foot = Fan(ref a, an, front * (0.94f + 0.06f * PH(a.Seed, i + 300)));
+                float h = tall * (0.78f + 0.5f * PH(a.Seed, i + 320));
+                Vector3 lean = outward * (-0.12f * h);
+                Vector3 b0 = foot - across, b1 = foot + across, t1 = foot + across * 0.55f + Vector3.up * h + lean, t0 = foot - across * 0.9f + Vector3.up * (h * 0.74f) + lean * 0.74f;
+                Color low = Al(body, 0.62f * k), high = Al(core, 0.30f * k), rim = Al(core, k), edge = Al(dk, 0.92f * k);
+                PQuad(true, b0, b1, t1, t0, Al(dk, 0.42f * k), Al(dk, 0.42f * k), Al(dk, 0.20f * k), Al(dk, 0.20f * k));
+                PQuad(false, b0, b1, t1, t0, low, low, high, high);
+                PLine(true, t0, t1, 0.15f, 0.15f, edge, edge); PLine(true, b1, t1, 0.13f, 0.13f, edge, edge); PLine(true, b0, t0, 0.13f, 0.13f, edge, edge);
+                PLine(false, t0, t1, 0.065f, 0.065f, rim, rim); PLine(false, b1, t1, 0.05f, 0.05f, rim, rim); PLine(false, b0, t0, 0.05f, 0.05f, rim, rim);
+                // One glint runs over each pane as it flies.
+                float g = HandPalmRules.Loop(PH(a.Seed, i + 340) + a.Age * 3f);
+                Vector3 g0 = Vector3.Lerp(b0, t0, g), g1 = Vector3.Lerp(b1, t1, Mathf.Min(1f, g + 0.25f));
+                PLine(false, g0, g1, 0.10f, 0.03f, Al(Color.white, 0.85f * k), Al(core, 0.5f * k));
+            }
+        }
+
         /// <summary>Two great panes meet and burst: straight needles fly through the whole fan, pin the ground at its end and ring.</summary>
         private static void ClapGlass(ref PAct a, float front, float since, float tall)
         {
@@ -212,7 +241,8 @@ namespace NeonSyndicate
                 Pane(a.F, mid + a.S * (size * 0.33f), Norm(a.S + a.X * 0.5f, a.S), Vector3.up, size * 0.75f, size * 1.25f, 0.35f * k, k);
                 Pane(a.F, mid - a.S * (size * 0.33f), Norm(a.S - a.X * 0.5f, a.S), Vector3.up, size * 0.75f, size * 1.25f, 0.35f * k, k);
             }
-            int n = HandPalmRules.Amount(a.Great ? 46 : 22, a.Calm);
+            ClapPanes(ref a, front, since, tall);
+            int n = HandPalmRules.Amount(a.Great ? 34 : 18, a.Calm);
             float stuck = since, go = since - 0.5f, kGo = go <= 0f ? 1f : HandPalmRules.Fall(go, 0.25f);
             if (kGo <= 0.01f) return;
             for (int i = 0; i < n; i++)
@@ -239,9 +269,9 @@ namespace NeonSyndicate
                 {
                     // Pinned: it stands slanted in the ground and rings.
                     Vector3 slant = Norm(outward * 0.55f - Vector3.up, Vector3.down);
-                    float len = 0.5f + 0.6f * PH(a.Seed, i + 150);
-                    PLine(true, p - slant * len, p, 0.14f, 0.04f, Al(dk, 0.85f * kGo), Al(dk, 0.85f * kGo));
-                    PLine(false, p - slant * len, p, 0.055f, 0.012f, Al(core, kGo), Al(body, kGo));
+                    float len = 0.9f + 0.9f * PH(a.Seed, i + 150);
+                    Sliver(true, p + slant * 0.1f, -slant, len * 1.08f, 0.40f, Al(dk, 0.85f * kGo), Al(dk, 0.5f * kGo));
+                    Sliver(false, p, -slant, len, 0.24f, Al(body, kGo), Al(core, kGo));
                 }
             }
             if (since < 0f && front > 0.3f)

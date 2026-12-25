@@ -221,7 +221,7 @@ namespace NeonSyndicate
 
         private static void HintPrimed()
         {
-            Hint(1, "Marked! Set it off with your off hand, a swap, a power or your pet: big damage and a splash around it.");
+            Hint(1, "Marked! Set it off with a clap, your second pair, a power or your pet: big damage and a splash around it.");
         }
 
         private static void HintBurst()

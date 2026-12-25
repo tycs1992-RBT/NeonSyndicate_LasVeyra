@@ -222,6 +222,22 @@ namespace NeonSyndicate
             return z > -0.3f - girth && z - girth <= reach && Mathf.Abs(x) - girth <= half;
         }
 
+        /// <summary>Seconds of fighting between two lessons of the hands, and how many of them one fight brings.</summary>
+        public const float LessonEvery = 13f;
+        public const int LessonsPerFight = 2;
+
+        private static readonly HandMove[] LessonOrder =
+        {
+            HandMove.Fists, HandMove.Palm, HandMove.Clap, HandMove.Charged, HandMove.UpperSlam, HandMove.Beam, HandMove.Volley, HandMove.Pound, HandMove.Dash
+        };
+
+        /// <summary>The next hand move a player is told about in a fight: the simple ones first. The giant hand waits for a swaying enemy. Count = nothing left.</summary>
+        public static HandMove NextLesson(System.Func<HandMove, bool> known)
+        {
+            for (int i = 0; i < LessonOrder.Length; i++) if (!known(LessonOrder[i])) return LessonOrder[i];
+            return HandMove.Count;
+        }
+
         /// <summary>
         /// Which target a finger of the volley goes for: all five into a single one, else spread over them from the middle outwards.
         /// </summary>

@@ -334,6 +334,43 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>The mark of a rare gauntlet: the four corners of a cut gem. Never a closed ring, because closed rings are what enemies draw.</summary>
+        private static void Cut(Vector3 at, float radius, float width, float turn, Color c)
+        {
+            Vector3 r = Across(at, Vector3.up);
+            Vector3 u = Norm(Vector3.Cross(_pEye - at, r), Vector3.up);
+            Color end = new Color(c.r, c.g, c.b, 0f);
+            for (int k = 0; k < 4; k++)
+            {
+                float a = turn + k * 1.5708f;
+                Vector3 d = r * Mathf.Cos(a) + u * Mathf.Sin(a), s = u * Mathf.Cos(a) - r * Mathf.Sin(a);
+                Vector3 tip = at + d * (radius * 1.12f), back = tip - d * (radius * 0.34f);
+                PLine(false, tip, back + s * (radius * 0.42f), width * 1.6f, width * 0.4f, c, end);
+                PLine(false, tip, back - s * (radius * 0.42f), width * 1.6f, width * 0.4f, c, end);
+            }
+        }
+
+        /// <summary>Broken arcs with pointed ends that turn round something dark. Never a closed ring.</summary>
+        private static void Arcs(Vector3 at, float radius, float width, int count, float turn, Color c)
+        {
+            Vector3 r = Across(at, Vector3.up);
+            Vector3 u = Norm(Vector3.Cross(_pEye - at, r), Vector3.up);
+            float step = 6.2832f / count, half = step * 0.29f;
+            for (int k = 0; k < count; k++)
+            {
+                Vector3 last = Vector3.zero;
+                for (int i = 0; i <= 4; i++)
+                {
+                    float a = turn + k * step + half * (i - 2) * 0.5f;
+                    Vector3 p = at + r * (Mathf.Cos(a) * radius) + u * (Mathf.Sin(a) * radius);
+                    if (i > 0) PLine(false, last, p, width * Swell(i - 1), width * Swell(i), c, c);
+                    last = p;
+                }
+            }
+        }
+
+        private static float Swell(int i) { return i == 2 ? 1f : i == 1 || i == 3 ? 0.7f : 0.08f; }
+
         /// <summary>A pane of glass: a thin clear fill, hard lit edges, one glint across it and a dark frame round it.</summary>
         private static void Pane(WarFamily f, Vector3 mid, Vector3 right, Vector3 up, float w, float h, float fill, float edge)
         {

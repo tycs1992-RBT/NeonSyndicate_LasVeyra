@@ -96,7 +96,7 @@ namespace NeonSyndicate
             BattleHooks.PetTagged += OnPetTagged;
             BattleHooks.BondForm += OnBondForm;
             BattleHooks.Swapped += OnSwapped;
-            MoveBook.Add("ring.place", "Home base", "Proving Ring", "E", "Y", "In front of Veyra Lofts. Choose who steps out, try any form, power and pet, and run the trials. Nothing there can harm you.");
+            MoveBook.Add("ring.place", "Home base", "Proving Ring", "E", "Y", "In front of Veyra Lofts. Practice the ten hand moves, choose who steps out, try any style, power and pet, and run the trials. Nothing there can harm you.");
         }
 
         private void OnDestroy()

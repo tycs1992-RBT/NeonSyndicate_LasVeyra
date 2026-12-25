@@ -250,7 +250,7 @@ namespace NeonSyndicate.Tests
             string all = "";
             for (int i = 0; i < ControlsBook.Count; i++)
                 foreach (ControlsRow r in ControlsBook.Section(i).Rows) all += r.Action + "\n";
-            foreach (string need in new[] { "Combo endings", "Finisher", "Arm weapon", "Arm wheel", "Power wheel", "Fusion", "Heart wheel", "Link Strike", "Blind fire", "Perfect reload", "Strike together", "Resonance burst", "Parry" })
+            foreach (string need in new[] { "Combo endings", "Finisher", "Twin beam", "Shard volley", "Ground pound", "Giant hand", "Style wheel", "Power wheel", "Fusion", "Heart wheel", "Link Strike", "Blind fire", "Perfect reload", "Strike together", "Resonance burst", "Parry" })
                 Assert.That(all.IndexOf(need, StringComparison.Ordinal), Is.GreaterThanOrEqualTo(0), need);
             Assert.That(ControlsBook.Section(ControlsBook.Driving).Title, Is.EqualTo("DRIVING"));
             Assert.That(ControlsBook.Section(ControlsBook.OnFoot).Title, Is.EqualTo("ON FOOT"));

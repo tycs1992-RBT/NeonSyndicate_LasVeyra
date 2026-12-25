@@ -34,7 +34,7 @@ namespace NeonSyndicate
             "Neon Respray ", "Colour Glaze ",
             "Hospital bill ", "Healers' fee ",
             "Brass Projects Hospital", "Brass Projects Healers' House",
-            "Hold Tab for the weapon wheel. The mouse wheel or keys 1-8 cycle weapons instantly.", "Hold Tab for the form wheel. The mouse wheel changes your gauntlet form at once.",
+            "Hold Tab for the weapon wheel. The mouse wheel or keys 1-8 cycle weapons instantly.", "Hold Y for the style wheel. R claps your hands and changes your pair at once.",
             "Press F next to a car to get in. If somebody's driving, Malik pulls them out.", "Press F next to a ride to get in. If somebody is riding it, Malik pulls them off.",
             "Tap E in an emergency vehicle for the siren. Hold it for the horn.", "Tap E in a warden ride for its lanterns and call. Hold it for the horn.",
             "Press J in a taxi, police vehicle or ambulance to start side jobs.", "Press J in a wayfarer cart, warden ride or healers' wagon to start ride work.",

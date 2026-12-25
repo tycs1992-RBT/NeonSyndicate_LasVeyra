@@ -14,7 +14,7 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class GauntletsPage
     {
-        private static readonly string[] SortNames = { "NEW FIRST", "BY WORTH", "BY RARITY", "BY FORM" };
+        private static readonly string[] SortNames = { "NEW FIRST", "BY WORTH", "BY RARITY", "BY STYLE" };
         private static readonly List<LootGauntletSave> View = new List<LootGauntletSave>(LootGauntletRules.MostInBag);
         private static readonly int[] PerForm = new int[GauntletRules.Forms];
         private static readonly Comparison<LootGauntletSave> ByOrder = Order;
@@ -176,7 +176,7 @@ namespace NeonSyndicate
             picked = PickedOf();
             if (picked == null)
             {
-                UIKit.Text(GauntletShellLayout.Card(compare, 0), "No shell of this form in the bag.", narrow ? 17 : 19, White(0.75f), TextAnchor.MiddleCenter);
+                UIKit.Text(GauntletShellLayout.Card(compare, 0), "No shell of this style in the bag.", narrow ? 17 : 19, White(0.75f), TextAnchor.MiddleCenter);
                 return;
             }
             picked.Seen = true;
@@ -331,14 +331,14 @@ namespace NeonSyndicate
             CrystalUi.Panel(r, c, 1f, 0.74f);
             Rect head = GauntletShellLayout.CardHead(r);
             UIKit.Text(head, pickedSide ? "PICKED" : "YOU WEAR", 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            string hand = pickedSide ? (same ? "on your arm" : s.Favorite ? "favourite" : "") : form == Gauntlets.Main ? "main hand" : form == Gauntlets.Off ? "off hand" : "not in a hand now";
+            string hand = pickedSide ? (same ? "on your hands" : s.Favorite ? "favourite" : "") : form == Gauntlets.Main ? "first pair" : form == Gauntlets.Off ? "second pair" : "not worn now";
             UIKit.Text(head, hand, 13, White(0.7f), TextAnchor.MiddleRight);
             Rect icon = GauntletShellLayout.CardIcon(r);
             if (s != null) ShellIcon(icon, s, 1f);
             else LookIcons.Draw(icon, IconKind.Form, (int)form, f, -1, 0.7f);
             string name = s != null ? LootGauntletRules.NameOf(s) : "Bare crystal";
             UIKit.Text(GauntletShellLayout.CardName(r), name, narrow ? 20 : 25, s != null && s.Named >= 0 ? CrystalUi.Gold : Color.Lerp(c, Color.white, 0.35f), TextAnchor.MiddleLeft, FontStyle.Bold, true, true);
-            UIKit.Text(GauntletShellLayout.CardUnder(r, 0), s != null ? ShellUnder(s) : "No shell on this form", narrow ? 15 : 17, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIKit.Text(GauntletShellLayout.CardUnder(r, 0), s != null ? ShellUnder(s) : "No shell on this style", narrow ? 15 : 17, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(GauntletShellLayout.CardUnder(r, 1), GauntletRules.Names[(int)form], narrow ? 13 : 15, Ink(f, 0.9f), TextAnchor.MiddleLeft);
 
             float worth = LootGauntletRules.Worth(s), against = LootGauntletRules.Worth(other);
@@ -346,7 +346,7 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(big.x, big.y, big.width, 14f), "WORTH", 12, White(0.6f), TextAnchor.MiddleLeft, FontStyle.Bold);
             UIKit.Text(new Rect(big.x, big.y + 12f, big.width, big.height - 12f), GauntletShellLayout.Signed(GauntletShellLayout.Percent(worth)), narrow ? 48 : 58, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
             Rect d0 = GauntletShellLayout.CardDiff(r, 0), d1 = GauntletShellLayout.CardDiff(r, 1);
-            if (!pickedSide) UIKit.Text(new Rect(d0.x, d0.y, d0.width, d1.yMax - d0.y), "how much harder this form hits", narrow ? 13 : 15, White(0.6f), TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
+            if (!pickedSide) UIKit.Text(new Rect(d0.x, d0.y, d0.width, d1.yMax - d0.y), "how much harder this style hits", narrow ? 13 : 15, White(0.6f), TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
             else if (same) Badge(d0, "YOU WEAR THIS", Color.white, narrow);
             else
             {
@@ -358,7 +358,7 @@ namespace NeonSyndicate
             }
             if (s == null)
             {
-                UIKit.Text(GauntletShellLayout.Trait(r, 0), "A bare crystal hits as hard as the form itself. Any shell is more.", narrow ? 14 : 16, White(0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(GauntletShellLayout.Trait(r, 0), "A bare crystal hits as hard as the style itself. Any shell is more.", narrow ? 14 : 16, White(0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 return;
             }
             int row = 0;
@@ -385,7 +385,7 @@ namespace NeonSyndicate
                 Rect seal = GauntletShellLayout.Seal(r);
                 UIKit.Rect(seal, new Color(0f, 0f, 0f, 0.35f));
                 Lock(new Vector2(seal.x + 16f, seal.center.y), CrystalUi.Gold);
-                UIKit.Text(new Rect(seal.x + 34f, seal.y + 2f, seal.width - 38f, seal.height - 4f), "Sealed until the form is yours. " + FormEarnRules.Where(form), narrow ? 13 : 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold, true, true);
+                UIKit.Text(new Rect(seal.x + 34f, seal.y + 2f, seal.width - 38f, seal.height - 4f), "Sealed until the style is yours. " + FormEarnRules.Where(form), narrow ? 13 : 14, CrystalUi.Gold, TextAnchor.MiddleLeft, FontStyle.Bold, true, true);
             }
         }
 

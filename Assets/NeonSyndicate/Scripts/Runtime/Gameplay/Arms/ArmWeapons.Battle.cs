@@ -112,10 +112,10 @@ namespace NeonSyndicate
             if (Game.Hud == null) return;
             string[] news =
             {
-                "", "", "Its light chain is one hit longer.", "Its big hits break the ground open.", "In the off hand its special is ready a quarter sooner.",
+                "", "", "Its light chain is one hit longer.", "Its big hits break the ground open.", "As your second pair its special is ready a quarter sooner.",
                 "A fully charged hit sends a wave ahead."
             };
-            string head = GauntletRules.Names[(int)form].ToUpperInvariant() + "  LEVEL " + level, what = news[Mathf.Clamp(level, 0, 5)] + " The crystal on your arm grows.";
+            string head = GauntletRules.Names[(int)form].ToUpperInvariant() + "  LEVEL " + level, what = news[Mathf.Clamp(level, 0, 5)] + " The crystal on your hands grows.";
             if (RingSystem.BoutRunning) Game.Hud.Notify(head + ". " + what, 5f);
             else Game.Hud.Banner(head, what, LookPower.Light(ArmRules.Family(form)), 5f);
             PlayerController p = Game.Player;
@@ -128,7 +128,7 @@ namespace NeonSyndicate
         {
             if (Game.Hud == null) return;
             string key = Pad.Connected && Pad.LastUsed ? "Hold " + Pad.Tag(PadButton.LB) + " + D-pad right" : "Hold Y";
-            Game.Hud.Banner("NEW FORM: " + GauntletRules.Names[(int)form].ToUpperInvariant(), GauntletRules.Blurbs[(int)form] + " " + key + " to put it on.", LookPower.Light(ArmRules.Family(form)), 6.5f);
+            Game.Hud.Banner("NEW STYLE: " + GauntletRules.Names[(int)form].ToUpperInvariant(), GauntletRules.Blurbs[(int)form] + " " + key + " to put it on.", LookPower.Light(ArmRules.Family(form)), 6.5f);
             PlayerController p = Game.Player;
             if (p != null) ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 1f, 0.7f, 90f);
         }

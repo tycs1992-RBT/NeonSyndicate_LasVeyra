@@ -339,7 +339,7 @@ namespace NeonSyndicate
             string first = kind == CombatAssistKind.Brace
                 ? "Slams down between you and the target and takes part of the hits from that side."
                 : (kind == CombatAssistKind.Disruption ? "Dives at the target and staggers it." : "Leaps at the target and wounds it.");
-            return first + " " + PetHeartRules.Effect(f) + " It leaves " + PetHeartRules.MarkName(f) + ": set it off with your off hand, a swap or a power.";
+            return first + " " + PetHeartRules.Effect(f) + " It leaves " + PetHeartRules.MarkName(f) + ": set it off with a clap, your second pair or a power.";
         }
     }
 }

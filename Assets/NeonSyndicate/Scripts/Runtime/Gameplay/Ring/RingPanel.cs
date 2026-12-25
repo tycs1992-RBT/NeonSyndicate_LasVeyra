@@ -216,13 +216,13 @@ namespace NeonSyndicate
             rx = c1.x + 14f;
             rw = c1.width - 28f;
             ry = c1.y + 50f;
-            int main = Turn(s.Main, Row(rx, ref ry, rw, "Main hand", GauntletRules.Names[s.Main], RingSystem.LentForm(s.Main), CrystalUi.Family((ArmKind)s.Main)), 12);
+            int main = Turn(s.Main, Row(rx, ref ry, rw, "First pair", GauntletRules.Names[s.Main], RingSystem.LentForm(s.Main), CrystalUi.Family((ArmKind)s.Main)), 12);
             if (main != s.Main)
             {
                 if (main == s.Off) s.Off = s.Main;
                 s.Main = main;
             }
-            int off = Turn(s.Off, Row(rx, ref ry, rw, "Off hand", GauntletRules.Names[s.Off], RingSystem.LentForm(s.Off), CrystalUi.Family((ArmKind)s.Off)), 12);
+            int off = Turn(s.Off, Row(rx, ref ry, rw, "Second pair", GauntletRules.Names[s.Off], RingSystem.LentForm(s.Off), CrystalUi.Family((ArmKind)s.Off)), 12);
             if (off != s.Off)
             {
                 if (off == s.Main) s.Main = s.Off;

@@ -242,7 +242,7 @@ namespace NeonSyndicate
                             Vector3 p = _at + (right * Mathf.Cos(an) + look * Mathf.Sin(an)) * (size * (0.55f - 0.12f * close)) + Vector3.up * (Mathf.Sin(an * 2f + i) * size * 0.14f);
                             Chunk(p, 0.12f + 0.08f * PH(_seed, i), _seed + i * 3, Al(dk, 0.96f), Al(body, 1f));
                         }
-                        Ring(false, _at, size * 0.34f * (1.2f - 0.2f * close), 0.05f, 12, -_pClock * 3f, Al(body, close));
+                        Arcs(_at, size * 0.34f * (1.2f - 0.2f * close), 0.10f, 4, -_pClock * 3f, Al(body, close));
                         break;
                     }
                     default:
@@ -264,7 +264,7 @@ namespace NeonSyndicate
                         break;
                     }
                 }
-                if (HandPalmRules.Rim(_tone.Rarity)) Ring(false, _at, size * 0.42f, 0.04f, 14, _pClock * 2f, Al(Rare(_tone.Rarity), close));
+                if (HandPalmRules.Rim(_tone.Rarity)) Cut(_at, size * 0.42f, 0.07f, _pClock * 0.8f, Al(Rare(_tone.Rarity), close));
             }
         }
     }

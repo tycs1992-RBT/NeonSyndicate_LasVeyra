@@ -51,7 +51,7 @@ namespace NeonSyndicate
             ExploreTitle = "Sniff Out",
             ExploreText = "Smells the nearest closed chest and lights the way to it. With none near it points at an enemy, in a mission at your goal.",
             CombatTitle = "Storm Bite",
-            CombatText = "Leaps at the target and bites. The lightning runs on to two more enemies. It leaves Stormlit: set it off with your off hand, a swap or a power.",
+            CombatText = "Leaps at the target and bites. The lightning runs on to two more enemies. It leaves Stormlit: set it off with a clap, your second pair or a power.",
             Accent = new Color(0.36f, 0.95f, 0.98f),
             BaseLook = "neon_jackal"
         };
@@ -78,7 +78,7 @@ namespace NeonSyndicate
             ExploreTitle = "High Eye",
             ExploreText = "Flies up, looks over the roofs and lights the way to your goal. It also bridges relays in front of you.",
             CombatTitle = "Void Dive",
-            CombatText = "Dives at the target, staggers it and pulls light enemies around it together. It leaves Unmoored: set it off with your off hand, a swap or a power.",
+            CombatText = "Dives at the target, staggers it and pulls light enemies around it together. It leaves Unmoored: set it off with a clap, your second pair or a power.",
             Accent = new Color(0.76f, 0.52f, 1f),
             BaseLook = "violet_wyvern"
         };
@@ -205,7 +205,7 @@ namespace NeonSyndicate
             string first = archetype == BondIds.NeonJackal
                 ? "Leaps at the target and bites. The bite runs on to more enemies."
                 : "Dives at the target, staggers it and pulls light enemies together.";
-            return first + " " + PetHeartRules.Effect(f) + " It leaves " + PetHeartRules.MarkName(f) + ": set it off with your off hand, a swap or a power.";
+            return first + " " + PetHeartRules.Effect(f) + " It leaves " + PetHeartRules.MarkName(f) + ": set it off with a clap, your second pair or a power.";
         }
 
         /// <summary>How much smaller (or bigger) the pet is than the wild one it was: it changes size while its wild crystals fall off.</summary>

@@ -6,26 +6,30 @@ No new input binding. Existing keyboard/controller Pause > EXPLORE and PLAY FANT
 
 Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most others). The game switches the moment you touch either one, and button prompts follow the device you used last. Click the game window once to capture the mouse. **F1** in game shows a quick reference.
 
-## The gauntlets: fighting with crystal
+## His hands: fighting with crystal
 
-Full guide: `Docs/BATTLE.md`. Malik always wears two crystal gauntlets. They are in his hands whenever no gun is out, and every
-button below means this then. Nothing in a fight needs more than two buttons at once.
+Full guide: `Docs/BATTLE.md`. Malik always wears crystal gauntlets on both hands, and whenever no gun is out the power comes out of
+his fists and palms. Every button below means this then. Nothing in a fight needs more than two buttons at once. All ten hand moves
+are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practice for them (E or Y at the ring, HAND MOVES).
 
 | Action | Keyboard and mouse | Controller (Xbox names, PlayStation in brackets) |
 |---|---|---|
-| Light hit (tap again to chain) | Left mouse | RB (R1) |
-| Heavy hit | Hold left mouse | RT (R2) |
-| Charged hit | Keep holding left mouse | Keep holding RT (R2) |
-| Launcher: throw the enemy up | One or two light hits, then the heavy one | The same |
-| Air hit, or plunge | Jump, then left mouse, or hold it | A (Cross), then RB (R1), or RT (R2) |
-| Dash hit | Attack while sprinting or right after a dodge | The same |
+| **1 Crystal Fists**: the chain, its last hit flashes the weapon of your style | Left mouse, again and again | RB (R1), again and again |
+| **2 Palm Blast** | Hold right mouse, tap left mouse | Hold LT (L2), tap RB (R1) |
+| **3 Charged Fist**: the longer you hold, the further its shockwave runs | Hold left mouse, let go | Hold RT (R2), let go |
+| **4 Ground Pound** (a tap in the air is a light hit) | Jump, then hold left mouse | A (Cross), then RT (R2) |
+| **5 Uppercut and Slam** | Left mouse twice, hold it (they fly up), hold it again (the slam) | RB, RB, RT, then RT again (R1, R1, R2, R2) |
+| **6 Dash Punch** | Left mouse in a sprint or right after a dodge | RB (R1) in a sprint or right after a dodge |
+| **7 Shard Volley** from five spread fingers | Hold right mouse, tap R | Hold LT (L2), tap X (Square) |
+| **8 Crystal Clap**: a wave through the crowd. It changes your first and second pair, also in the middle of a chain | R | Tap X (Square) |
+| **9 Twin Beam** from both palms, as long as the crystal bar lasts | Hold right mouse, then hold left mouse | Hold LT (L2), then hold RB (R1) |
+| **10 Giant Hand** (GIANT HAND shows on the swaying enemy): grabs him and throws him where you look | E | Y (Triangle) |
 | Guard, parry as a blow lands, catch as a bolt or beam arrives | Right mouse | LB (L1) |
-| A light hit out of the guard | Left mouse while guarding is the far move: let the guard go first | RB (R1) while LB (L1) is held longer than a moment |
-| Far move of the main hand | Hold right mouse, then left mouse | Hold LT (L2), then RB or RT (R1 or R2) |
+| A fist out of the guard | Left mouse while guarding is the palm blast: let the guard go first | RB (R1) while LB (L1) is held longer than a moment |
+| Far move of your style (one for each of the twelve) | Hold right mouse, tap X (or the front mouse side button) | Hold LT (L2), tap RT (R2) |
 | Dodge, and slip past an attack at the last moment | Tap Left Shift | B (Circle) |
 | Clash with a great blow (elites, captains, bosses) | Hold left mouse until it lands, then press left mouse again and again | Hold RT (R2) until it lands, then press RB (R1) again and again |
-| Swap main and off hand, also in the middle of a chain | R | Tap X (Square) |
-| Special of the off hand | X, or the front mouse side button | LB + RT (L1 + R2) |
+| Special of your second pair | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |
 | Air dash in Glint's Bond Form | Dodge while in the air | The same |
@@ -33,12 +37,12 @@ button below means this then. Nothing in a fight needs more than two buttons at 
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
 | Second part of a power (the facets Night Door and Shellbreak) | Press the same power again | The same |
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |
-| Finisher (FINISH shows on the enemy) | E | Y (Triangle) |
+| Finisher on a swaying enemy | The heavy hit (with a blade in hand also E) | RT (R2) (with a blade in hand also Y) |
 | Lock on, switch target | Z or middle mouse, then move the mouse | R3, then flick the right stick |
 | Look around while locked on (gauntlets out) | Move the mouse gently | Push the right stick gently |
 | Drink a Shard Tonic | Q | Hold X (Square) |
-| Form wheel: choose the main hand | Hold Y, point, let go | Hold LB + D-pad right, right stick, let go |
-| Form wheel: choose the off hand | The same with the right mouse button pressed | The same with RB (R1) pressed |
+| Style wheel: choose your first pair | Hold Y, point, let go | Hold LB + D-pad right, right stick, let go |
+| Style wheel: choose your second pair | The same with the right mouse button pressed | The same with RB (R1) pressed |
 | Draw the last gun, or put it away (in a fight, D-pad right behind a guard held longer than half a second casts its quick power instead) | Tap Tab | Tap LB + D-pad right |
 | Gadgets 1 and 2 while no gun is out | Hold 1 or 2, let go | Hold D-pad left or right, let go |
 
@@ -224,7 +228,7 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Waygate at home or at a claimed keep (needs the Flight Dais) | E | Y (Triangle) |
 | Open the night's chest in the yard | E | Y (Triangle) |
 | Collect the vey of your streets: speaking slate, Voices, The Collector | P | Hold View / Back |
-| Wear a form, put a Strain in or out, change a socket, raise the core (facets: at a shrine) | Pause > GAUNTLETS, click | Pause > GAUNTLETS, A |
+| Wear a style, put a Strain in or out, change a socket, raise the core (facets: at a shrine) | Pause > GAUNTLETS, click | Pause > GAUNTLETS, A |
 | Loot gauntlets (Pause > GAUNTLETS, tab SHELLS): wear, mark as favourite, break down, scroll the bag | Double click or Enter, F, hold X, mouse wheel | A, X, hold Y, right stick |
 | Wear a loot gauntlet at once from its card on the screen | Hold E | Hold Y |
 | Artifacts (Pause > GAUNTLETS, the ARTIFACT socket under the core): open the shelf, choose, wear or take off, back (not in a fight) | R, arrows, Enter, Esc (or click, twice wears) | X, D-pad, A, B |

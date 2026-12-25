@@ -49,9 +49,9 @@ namespace NeonSyndicate
             T("Twin Mark", "Twin", "A heavy hit fills all three mark crystals at once.", All),
             T("Long Chain", "Chaining", "Fusions jump six enemies farther.", All),
             T("Overtone", "Ringing", "An Overtone (a mark set off by its own family) adds almost half to the hit, not a quarter.", All),
-            T("Quick Hands", "Quick", "Hands swap sooner, and the fresh hand stays fresh for five seconds.", All),
+            T("Quick Hands", "Quick", "You can clap sooner, and the fresh pair stays fresh for five seconds.", All),
             T("Drinker", "Thirsty", "A Catch pays for two heavy hits instead of one.", All),
-            T("Riposte", "Answering", "A Parry throws this form's far move at once, for free.", All),
+            T("Riposte", "Answering", "A Parry throws this style's far move at once, for free.", All),
             T("Slipstream", "Slipping", "Time stays slow a little longer after a Slip.", All),
             T("Bulwark", "Stubborn", "Guarding costs a third less stamina.", Bits(ArmKind.Glass, ArmKind.Void, ArmKind.EmberMaul, ArmKind.VoidHook)),
             T("Titan Grip", "Titan", "In a Clash every press counts twice.", All),
@@ -65,7 +65,7 @@ namespace NeonSyndicate
             T("Juggernaut", "Charging", "The dash hit goes through everything in its way.", All),
             T("Wheelbreaker", "Defiant", "Your crystal is never weak against another family.", All),
             T("Leech", "Hungry", "Every kill heals a little.", All),
-            T("Aftershock", "Trembling", "The off hand special strikes a second time at half strength.", All),
+            T("Aftershock", "Trembling", "The special of the second pair strikes a second time at half strength.", All),
             T("Tide Caller", "Crowded", "Two percent stronger for each enemy close by, up to 40.", All)
         };
 

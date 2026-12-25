@@ -122,6 +122,7 @@ namespace NeonSyndicate
                 TickPane();
                 LootGauntlets.Tick(p);
                 TickNamed(p, dt);
+                TickLessons(p, dt);
                 if (!_wheel && Act.Bare) ReadQuickPowers(p);
             }
             bool can = CanUse(p);

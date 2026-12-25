@@ -32,7 +32,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(row.x + 66f, row.y + 40f, row.width - 76f, 24f), under, 16, chosen ? Color.black : new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleLeft, FontStyle.Normal, !chosen);
                 y += 82f;
             }
-            UIKit.Text(new Rect(left.x, y + 6f, left.width, 80f), "Crystal crews leave the crystals of their family. The other forms come from trials, captains and bosses: Pause > GAUNTLETS says where.", 16, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(left.x, y + 6f, left.width, 80f), "Crystal crews leave the crystals of their family. The other styles come from trials, captains and bosses: Pause > GAUNTLETS says where.", 16, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             if (_gauntletPick > ForgeForms.Length) DrawForgeShell(right);
             else if (_gauntletPick == ForgeForms.Length) DrawForgeCore(right);
             else DrawForgeForm(right, ForgeForms[_gauntletPick]);
@@ -53,14 +53,14 @@ namespace NeonSyndicate
             w -= 200f;
             UIKit.Text(new Rect(x, y, w, 40f), GauntletRules.Names[(int)k], 32, Color.Lerp(c, Color.white, 0.3f), TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(x, y + 44f, w, 60f), GauntletRules.Blurbs[(int)k], 19, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
-            UIKit.Text(new Rect(x, y + 106f, w, 50f), "In the off hand: " + SpecialRules.Of(k).Name + ".", 17, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(x, y + 106f, w, 50f), "As your second pair: " + SpecialRules.Of(k).Name + ".", 17, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             bool mine = Gauntlets.Earned(k);
             CoreCost cost = FormEarnRules.Price(k);
             bool can = !mine && DrawForgePrice(x, y + 164f, w, cost);
             Rect btn = new Rect(x, r.yMax - 70f, Mathf.Min(300f, w), 56f);
             if (mine)
             {
-                UIKit.Text(btn, "This form is yours.", 22, ProgressionUI.Good, TextAnchor.MiddleLeft, FontStyle.Bold);
+                UIKit.Text(btn, "This style is yours.", 22, ProgressionUI.Good, TextAnchor.MiddleLeft, FontStyle.Bold);
                 return;
             }
             if (!ProgressionUI.Button(btn, "GROW IT", false, 24, can)) return;

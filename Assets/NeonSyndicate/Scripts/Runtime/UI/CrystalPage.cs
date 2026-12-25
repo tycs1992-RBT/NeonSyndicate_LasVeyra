@@ -142,7 +142,7 @@ namespace NeonSyndicate
             float x = body.x + CrystalPageLayout.Pad, w = body.width - CrystalPageLayout.Pad * 2f;
             PagePanel.Title(new Rect(x, body.y + 6f, 184f, 34f), Title, 22);
             bool told = _note != null && Time.unscaledTime < _noteUntil;
-            UIKit.Text(new Rect(x, body.y + 38f, w, 24f), told ? _note : "Your hits leave a mark. Your other hand, a swap, a power or your pet sets it off, and your Strains answer.",
+            UIKit.Text(new Rect(x, body.y + 38f, w, 24f), told ? _note : "Your hits leave a mark. A clap, your second pair, a power or your pet sets it off, and your Strains answer.",
                        16, told ? UIKit.Gold : White(0.85f), TextAnchor.MiddleLeft);
             DrawPurse(new Rect(x + 190f, body.y + 8f, w - 190f - 220f, 30f), narrow);
             if (UIKit.Button(new Rect(x + w - 208f, body.y + 6f, 208f, 34f), "ALL FUSIONS", false, 17) && Game.Menus != null) { Game.Menus.OpenPage("FUSIONS"); return; }
@@ -172,7 +172,7 @@ namespace NeonSyndicate
             int owned = 0;
             for (int i = 0; i < GauntletRules.Forms; i++) if (OwnsForm((ArmKind)i)) owned++;
             UIKit.Text(new Rect(r.x, r.y, r.width, 26f), "YOUR TWO HANDS", 20, UIKit.Cyan, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x, r.y, r.width, 26f), owned + " of " + GauntletRules.Forms + " forms", 16, White(0.85f), TextAnchor.MiddleRight);
+            UIKit.Text(new Rect(r.x, r.y, r.width, 26f), owned + " of " + GauntletRules.Forms + " styles", 16, White(0.85f), TextAnchor.MiddleRight);
             ArmKind main = InHand(true), off = InHand(false);
             DrawHand(CrystalPageLayout.Hand(r, 0), 0, main, narrow);
             DrawHand(CrystalPageLayout.Hand(r, 1), 1, off, narrow);
@@ -193,7 +193,7 @@ namespace NeonSyndicate
             WarFamily f = GauntletRules.Family(form);
             if (Cell(r, chosen, f, 1f)) { _hand = hand; _formChosen = false; }
             Color ink = chosen ? Color.black : Color.white;
-            UIKit.Text(new Rect(r.x + 14f, r.y + 6f, r.width - 20f, 22f), hand == 0 ? "MAIN HAND" : "OFF HAND", 14, chosen ? ink : White(0.75f), TextAnchor.MiddleLeft, FontStyle.Bold, !chosen);
+            UIKit.Text(new Rect(r.x + 14f, r.y + 6f, r.width - 20f, 22f), hand == 0 ? "FIRST PAIR" : "SECOND PAIR", 14, chosen ? ink : White(0.75f), TextAnchor.MiddleLeft, FontStyle.Bold, !chosen);
             UIKit.Text(new Rect(r.x + 14f, r.y + 26f, r.width - 20f, 26f), GauntletRules.Names[(int)form], narrow ? 17 : 20, chosen ? ink : Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold, !chosen);
             UIKit.Text(new Rect(r.x + 14f, r.y + 50f, r.width - 20f, 18f), hand == 0 ? "attacks and leaves the mark" : "guards and sets it off", narrow ? 12 : 13, chosen ? ink : White(0.75f), TextAnchor.MiddleLeft, FontStyle.Normal, !chosen);
         }
@@ -213,7 +213,7 @@ namespace NeonSyndicate
                 if (owned)
                 {
                     Wear(k, _hand == 0);
-                    Say(GauntletRules.Names[i] + " is in your " + (_hand == 0 ? "main hand." : "off hand."));
+                    Say(GauntletRules.Names[i] + " is in your " + (_hand == 0 ? "first pair." : "second pair."));
                 }
             }
             if (_formChosen && _form == k) UIKit.Frame(r, White(0.85f), 2f);
@@ -234,7 +234,7 @@ namespace NeonSyndicate
             }
             UIKit.Bar(new Rect(x, r.y + 48f, w, 5f), GauntletRules.Progress(points), Ink(f), new Color(0f, 0f, 0f, 0.55f));
             UIKit.Text(new Rect(x, r.y + 56f, w, 20f), level >= GauntletRules.MasteryLevels ? "mastered" : points + " of " + GauntletRules.PointsFor(level + 1), narrow ? 12 : 13, White(0.8f), TextAnchor.MiddleLeft);
-            if (worn) UIKit.Text(new Rect(x, r.yMax - 23f, w, 18f), k == main ? "MAIN HAND" : "OFF HAND", 12, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            if (worn) UIKit.Text(new Rect(x, r.yMax - 23f, w, 18f), k == main ? "FIRST PAIR" : "SECOND PAIR", 12, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
         }
 
         /// <summary>What the form pressed last does, and how it grows or where it is earned.</summary>
@@ -247,9 +247,9 @@ namespace NeonSyndicate
             UIKit.Rect(r, UIKit.PanelLight);
             UIKit.Rect(new Rect(r.x, r.y, 5f, r.height), MarkFusionRules.FamilyColor(f));
             UIKit.Text(new Rect(x, r.y + 7f, w, 24f), GauntletRules.Names[(int)k], narrow ? 18 : 20, Ink(f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x, r.y + 7f, w, 24f), !owned ? "not yours yet" : (k == main ? "main hand" : (k == off ? "off hand" : "yours")), narrow ? 13 : 15, White(0.8f), TextAnchor.MiddleRight);
+            UIKit.Text(new Rect(x, r.y + 7f, w, 24f), !owned ? "not yours yet" : (k == main ? "first pair" : (k == off ? "second pair" : "yours")), narrow ? 13 : 15, White(0.8f), TextAnchor.MiddleRight);
             string grows = !owned ? CrystalPageLayout.HowToEarn(GauntletRules.Source(k))
-                         : level >= GauntletRules.MasteryLevels ? "You have mastered this form."
+                         : level >= GauntletRules.MasteryLevels ? "You have mastered this style."
                          : "Level " + level + " of " + GauntletRules.MasteryLevels + ". Hits make it grow, heavy ones faster, marks you set off most.";
             UIKit.Text(new Rect(x, r.y + 35f, w, r.height - 41f), GauntletRules.Blurbs[(int)k] + "\n" + (owned ? "" : "<color=#FFD24D>") + grows + (owned ? "" : "</color>"), size, White(0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
         }

@@ -246,7 +246,7 @@ namespace NeonSyndicate
             else tip = prof.FireLine;
             UIKit.Text(new Rect(x, y, tw, 46f), tip, 14, Color.white, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 46f;
-            UIKit.Text(new Rect(x, y, tw, 20f), "Tip: leave a mark on a foe, then set it off for a Resonance Burst: off hand, swap, power, pet or gun (practice targets are not foes).", 13,
+            UIKit.Text(new Rect(x, y, tw, 20f), "Tip: leave a mark on a foe, then set it off for a Resonance Burst: clap, second pair, power, pet or gun (practice targets are not foes).", 13,
                 new Color(0.75f, 0.8f, 0.85f), TextAnchor.UpperLeft, FontStyle.Italic, true, true);
         }
     }
