@@ -155,6 +155,8 @@ namespace NeonSyndicate
             if (vein == null) return null;
             Material m = new Material(vein) { name = "Look sign crystal " + style };
             if (m.HasProperty("_Joined")) m.SetFloat("_Joined", 2f);
+            // The light sits in the waist (the middle of the corner scale) and both ends run dark, so the shape is clear by day.
+            if (m.HasProperty("_Heart")) m.SetVector("_Heart", new Vector4(0.5f, 0.17f, 0.20f, 0.8f));
             SignSkins[i] = m;
             return m;
         }

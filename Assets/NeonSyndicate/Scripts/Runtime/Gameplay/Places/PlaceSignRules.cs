@@ -72,7 +72,7 @@ namespace NeonSyndicate
                         {
                             float t = i / 13f;
                             bool crystal = i % 3 == 1;
-                            Add(all, crystal ? 2 : -1, arm * 180f + 470f * t, 17f - 11f * t, 40f + 122f * t, crystal ? 12f - 5f * t : 6.5f - 3f * t, crystal ? 6f : 24f);
+                            Add(all, crystal ? 2 : -1, arm * 180f + 470f * t, 17f - 11f * t, 40f + 122f * t, crystal ? 21f - 8f * t : 6.5f - 3f * t, crystal ? 6f : 24f);
                         }
                     break;
                 case PlaceId.Cage:

@@ -56,7 +56,9 @@ namespace NeonSyndicate
             List<LookFarLights.Star> stars = new List<LookFarLights.Star>();
             for (int f = -1; f < Names.Length; f++)
             {
-                LookPart part = LookKit.Get(f < 0 ? "place_tide_stone" : "crown_" + Names[f]);
+                // Crystals of their own, few and large: the crowns of the towers have so many small faces that a sign made of
+                // them looked like crumpled foil from half a kilometre away.
+                LookPart part = LookKit.Get(f < 0 ? "place_tide_stone" : LookKit.Has("sign_" + Names[f]) ? "sign_" + Names[f] : "crown_" + Names[f]);
                 if (part == null || part.Levels == null || part.Levels.Length == 0 || part.Levels[0] == null) continue;
                 List<CombineInstance> all = new List<CombineInstance>();
                 for (int i = 0; i < pieces.Count; i++)

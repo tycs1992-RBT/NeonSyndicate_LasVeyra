@@ -281,9 +281,10 @@ namespace NeonSyndicate
         private static Material Crystal(int land, LandmarkSpec spec)
         {
             if (!LookMats.On) return null;
-            if (spec.Family == WarFamily.Ember)
+            // The Stormcomb is one honeycomb with skins across its cells and the Rime Crown is cased in snow: both keep their own shader.
+            if (land != 3 && land != 6)
             {
-                Material own = EmberGiant(spec);
+                Material own = Giant(land, spec);
                 if (own != null) return own;
             }
             Shader shader = LookMats.LoadShader("LookLandmark", "NeonSyndicate/Look Landmark");
@@ -307,18 +308,31 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// The Ember giants are the grown crystal of the small ones, only larger: dark garnet with facets sized for their height
-        /// and veins of fire in their lowest third.
+        /// Most giants are the grown crystal of the small ones, only larger: facets sized for their height, and light where the
+        /// family keeps it. Ember has veins of fire in its lowest third, Void a violet glow low in the claws and in the stone
+        /// that floats between them. Glass is a deep blue here, because the pale glass of the small ones hardly shows against the
+        /// sky, and its light follows the cracks: high in the needle, low in the gate.
         /// </summary>
-        private static Material EmberGiant(LandmarkSpec spec)
+        private static Material Giant(int land, LandmarkSpec spec)
         {
-            Material family = LookMats.FamilyCrystal("ember");
+            Material family = LookMats.FamilyCrystal(spec.Family == WarFamily.Ember ? "ember" : spec.Family == WarFamily.Void ? "void" : "glass");
             if (family == null) return null;
             Material m = new Material(family) { name = "Look landmark " + spec.Name };
             m.SetFloat("_Kit", 1f);
             m.SetFloat("_Joined", 1f);
             m.SetFloat("_Scale", spec.Height * 0.35f);
-            m.SetVector("_Heart", new Vector4(0f, 0.11f, 0.6f, 1f));
+            if (spec.Family == WarFamily.Glass)
+            {
+                bool needle = land == 0;
+                m.SetColor("_BaseColor", needle ? C(0.44f, 0.65f, 0.85f) : C(0.58f, 0.76f, 0.91f));
+                if (needle) m.SetColor("_DeepColor", C(0.15f, 0.31f, 0.53f));
+                m.SetColor("_HeartColor", needle ? C(0.05f, 0.22f, 0.52f) : C(0.05f, 0.20f, 0.46f));
+                m.SetColor("_HotColor", needle ? C(0.14f, 0.42f, 0.75f) : C(0.12f, 0.36f, 0.62f));
+                m.SetFloat("_Hue", needle ? 0.75f : 0.6f);
+                if (needle) m.SetFloat("_Deep", 0.6f);
+                m.SetVector("_Heart", needle ? new Vector4(0.62f, 0.16f, 0.55f, 0.3f) : new Vector4(0.30f, 0.10f, 0.55f, 0.3f));
+            }
+            else m.SetVector("_Heart", spec.Family == WarFamily.Ember ? new Vector4(0f, 0.11f, 0.6f, 1f) : new Vector4(0.05f, 0.08f, 0.55f, 0.7f));
             m.enableInstancing = true;
             return m;
         }

@@ -238,7 +238,9 @@ Shader "NeonSyndicate/Look Surface"
                     float lean = (fx > 0.5 ? 1.0 : -1.0) * joint * 0.7 + (block - 0.5) * 0.34;
                     s.n = normalize(s.n + float3(0, 1, 0) * steep * (lip * 0.55 - under * 0.7 + (frac(block * 7.3) - 0.5) * 0.24) + (turned ? float3(0, 0, 1) : float3(1, 0, 0)) * lean * steep + float3(m2.g, 0, m2.a) * 0.75 * _Strata * big * saturate(1.6 - abs(ng.y) * 1.3));
                 }
-                UNITY_BRANCH if (_Ripple + _Cracked > 0.01) LookDryGround(s, i.ws, ng, bare, _Ripple, _Cracked);
+                // Where grass grows the ground is held by roots and stays moist: no plates, hardly a ripple.
+                float dryLand = 1.0 - smoothstep(0.25, 0.55, i.region.r);
+                UNITY_BRANCH if (_Ripple + _Cracked > 0.01) LookDryGround(s, i.ws, ng, bare, _Ripple * lerp(0.25, 1.0, dryLand), _Cracked * dryLand);
                 LookWear w;
                 w.macro = _Macro; w.grime = _Grime; w.moss = _Moss; w.dust = _Dust; w.snow = _Snow; w.wet = _Wet; w.puddle = _Puddle;
                 LookWeathering(s, w, i.ws, ng, i.region);
