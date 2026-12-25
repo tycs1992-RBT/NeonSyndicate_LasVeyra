@@ -92,7 +92,7 @@ namespace NeonSyndicate
                     return Row("Cinder Ring", "Ci", "Parry", "A parry leaves a ring of burning crystal around you that hurts enemies and leaves Kindled.",
                                "Parry at the last moment: a ring of burning crystal stands up around you.");
                 case StrainRules.Crosscurrent:
-                    return Row("Crosscurrent", "Cr", "Clap", "A clap of your hands throws lightning that leaps through three enemies near you.",
+                    return Row("Crosscurrent", "Cr", "Crystal Clap", "A clap of your hands throws lightning that leaps through three enemies near you.",
                                "Clap your hands close to enemies: lightning leaps through three of them.");
                 case StrainRules.Fallstone:
                     return Row("Fallstone", "Fa", "Launcher hit", "A launcher calls down a heavy dark stone that pulls enemies in and leaves Unmoored.",
