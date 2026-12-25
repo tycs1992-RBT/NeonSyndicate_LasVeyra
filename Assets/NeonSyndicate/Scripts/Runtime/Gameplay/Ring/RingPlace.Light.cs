@@ -13,6 +13,7 @@ namespace NeonSyndicate
         private const float WaveTime = 2.6f;
 
         private readonly Color[] _inlayNow = new Color[5], _inlayTo = new Color[5];
+        private float _floorShare = 1f;
         private readonly float[] _gateNow = new float[4], _gateTo = new float[4], _flare = new float[4];
         private RingMood _mood = RingMood.Quiet;
         private WarFamily _family;
@@ -204,9 +205,11 @@ namespace NeonSyndicate
             float pale = Pale(), core = pale * pale;
             _paleShown = pale;
             int glassGate = RingLayout.GateOfFamily((int)WarFamily.Glass);
+            // While a bout runs the inlaid lines step back: the fighters are the brightest thing on the floor.
+            _floorShare = Mathf.MoveTowards(_floorShare, RingSystem.BoutRunning ? 0.45f : 1f, Time.deltaTime * 0.8f);
             for (int i = 0; i < 5; i++)
             {
-                Color c = _inlayNow[i] * (i < 4 ? Swept(RingLayout.Gate(RingLayout.GateOfFamily(i)) * 0.5f) : Swept(Vector3.zero));
+                Color c = _inlayNow[i] * (i < 4 ? Swept(RingLayout.Gate(RingLayout.GateOfFamily(i)) * 0.5f) : Swept(Vector3.zero)) * _floorShare;
                 if (_wave >= 0f)
                 {
                     // The wave runs once round the four quarters and ends in the seal.

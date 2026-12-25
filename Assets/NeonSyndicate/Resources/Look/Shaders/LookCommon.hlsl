@@ -26,6 +26,29 @@ float4 _LookPool[8];     // xyz the foot of a crystal near the camera, w how far
 float4 _LookPoolTint[8]; // rgb the light it lays on the ground
 float4 _LookSoot[4];     // xyz a fire near the camera, w how far its soot reaches (metres)
 float4 _LookNightCount;  // x crystals in _LookPool, y fires in _LookSoot
+// The foe rim of LookFoes.cs. All of it is zero while that code does not run or by day, and then nothing here changes a picture.
+float4 _LookFoe;         // x strength now, y metres at which the rim is widest, z and w the metres between which it fades away
+float4 _LookFoeTint[8];  // rgb by the code in a body's rendering layer bits: 1 Ember, 2 Storm, 3 Void, 4 Glass, 5 a warm neutral
+// The bits of one body (LookFoeRules.cs): 24 to 26 the code, 27 locked, 28 and 29 the blow being wound up, 30 half strength.
+// They come with the object, not with the material, so the batching stays whole. The swarm reads them from its material.
+#ifndef LOOK_FOE_WORD
+#define LOOK_FOE_WORD asuint(unity_RenderingLayer.x)
+#endif
+float3 LookFoeRim(float3 n, float3 v, float3 ws)
+{
+    if (_LookFoe.x < 0.001) return 0.0;
+    uint word = LOOK_FOE_WORD;
+    uint code = (word >> 24) & 7u;
+    if (code == 0u) return 0.0;
+    float metres = distance(ws, _WorldSpaceCameraPos);
+    // Thin close by; wider on a small body far away, so that the edge is still two pixels at 25 metres.
+    float edge = pow(max(1.0 - saturate(dot(n, v)), 1e-4), lerp(4.2, 1.15, saturate(metres / _LookFoe.y))) * lerp(0.55, 1.0, saturate(metres * 0.1));
+    float gain = (word & (1u << 27)) != 0u ? 1.5 : 1.0;
+    gain *= 1.0 + (float)((word >> 28) & 3u) * (1.0 / 3.0);
+    if ((word & (1u << 30)) != 0u) gain *= 0.5;
+    float away = 1.0 - smoothstep(_LookFoe.z, _LookFoe.w, metres);
+    return _LookFoeTint[code].rgb * (edge * gain * away * _LookFoe.x * LookEyeDim(0.75));
+}
 
 // Four independent smooth noises, -1..1: r 4 cells, g 8 cells, b 4 cells, a 16 cells per period of 1.
 float4 LookN(float3 p) { return SAMPLE_TEXTURE3D(_LookNoise, sampler_LookNoise, p) * 2.0 - 1.0; }
@@ -385,6 +408,8 @@ half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)
     }
     if (_LookNightCount.x > 0.5) c.rgb += f.albedo * (1.0 - f.metallic * 0.6) * lerp(0.55, 1.0, f.occlusion) * LookPools(ws, s.n) * LookEyeDim(0.75) * outdoors;
     c.rgb = LookFog(c.rgb, ws, d.fogCoord);
+    // The foe rim lies over the fog: an enemy in the mist is the one that must be read.
+    c.rgb += LookFoeRim(s.n, d.viewDirectionWS, ws);
     // The sun on something wet (an eye) can be brighter than the picture format holds; the camera's blur would smear that one
     // pixel into a black disc.
     return half4(min(max(c.rgb, 0.0), 60.0), 1);

@@ -63,6 +63,7 @@ namespace NeonSyndicate
             float thick = Mathf.Lerp(0.20f, 0.46f, charge);
             LookArmFx.Strike(muzzle, end, thick, Mathf.Lerp(0.32f, 0.52f, charge));
             LookArmFx.Strike(muzzle, end, thick * 0.4f, Mathf.Lerp(0.16f, 0.50f, charge));
+            BattleFx.FarShot(1, muzzle, end, 0f);
             bool split = charge >= 0.98f && LootGauntlets.Named(ArmKind.Storm);
             if (target != null)
             {

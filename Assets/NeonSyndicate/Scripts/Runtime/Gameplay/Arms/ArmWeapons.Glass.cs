@@ -117,11 +117,13 @@ namespace NeonSyndicate
             Vector3 flat = Flat(_discWay);
             Quaternion lean = Quaternion.LookRotation(flat.sqrMagnitude > 0.01f ? flat : Vector3.forward) * Quaternion.Euler(0f, 0f, 14f);
             _disc.transform.SetPositionAndRotation(_discAt, lean * Quaternion.Euler(0f, _discAge * 1500f % 360f, 0f));
+            BattleFx.FarFollow(this, 3, _discAt, _discWay);
         }
 
         private void Land()
         {
             _discOn = false;
+            BattleFx.FarLand(this);
             if (_disc != null) _disc.SetActive(false);
         }
     }

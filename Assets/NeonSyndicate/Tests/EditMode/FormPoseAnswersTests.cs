@@ -213,7 +213,7 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(1f, AnswerFeel.SlipGrey(0.5f, 0.5f, false), 1e-4f);
             Assert.AreEqual(0f, AnswerFeel.SlipGrey(0.5f + AnswerFeel.SlipGreyOut, 0.5f, false), 1e-5f, "the colour is back within 0.35 s");
             Assert.AreEqual(0.5f, AnswerFeel.SlipGrey(0.3f, 0.5f, true), 1e-4f, "reduced effects take half");
-            Assert.AreEqual(0.35f, PostGrade.SlipSaturation, 1e-5f);
+            Assert.AreEqual(FarBodyRules.SlipKeep, PostGrade.SlipSaturation, 1e-5f);
             Assert.AreEqual(3, AnswerFeel.SlipGhosts, "three dark after-images");
             Assert.AreEqual(0.45f, AnswerFeel.SlipGhostFade, 1e-5f, "gone in 0.45 s");
 

@@ -32,7 +32,7 @@ namespace NeonSyndicate
         /// </summary>
         public static float Slip;
         /// <summary>The share of its colour the world keeps at Slip 1.</summary>
-        public const float SlipSaturation = 0.35f;
+        public const float SlipSaturation = 0.675f;
 
         /// <summary>
         /// Linear scene colour is multiplied by this before the ACES curve. The fitted ACES curve (RRT and ODT) puts

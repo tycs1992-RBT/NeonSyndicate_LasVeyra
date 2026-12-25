@@ -90,8 +90,9 @@ def thin(c, uv, fw):
     """LookThin of LookHair.shader: which pixels of a ribbon are hair. fw is fwidth(c.a) in pixels of the game."""
     r, g, a = c[..., 0], c[..., 1], c[..., 3]; ux, uy = uv[..., 0], uv[..., 1]
     phase = (a * ux + frac(g * 37.31) + np.sin(uy * 95. + g * 61.) * .16) * 6.2831853; hair = .5 + .5 * np.sin(phase); ribbon = 1. / np.maximum(fw, 1e-4); wide = ribbon / np.maximum(ux, 1e-4)
-    keep = hair - sat(wide * .5 - .6) * (.10 + .55 * smooth(.35, 1., r)) * sat(ux - 1.5) >= 0
-    locks = np.maximum(1., np.floor(ux / 3.5 + .5)); tip = smooth(.50, 1., r); shift = np.where(locks < 1.5, .5, frac(g * 17.3) + np.sin(uy * 23. + g * 40.) * .10); lock = .5 + .5 * np.cos((a * locks + shift) * 6.2831853)
+    fine = 1 - sat(ux * .2 - 1.); keep = hair - sat(wide * .5 - .6) * (.10 + lerp(.55, .80, fine) * smooth(lerp(.35, .15, fine), 1., r)) * sat(ux - 1.5) >= 0
+    locks = np.maximum(1., np.floor(ux / 3.5 + .5)); shift = np.where(locks < 1.5, .5, frac(g * 17.3) + np.sin(uy * 23. + g * 40.) * .10); lock = .5 + .5 * np.cos((a * locks + shift) * 6.2831853)
+    own = frac(np.sin(np.floor(a * locks + shift + .5) * 12.9898 + g * 78.233) * 43758.5453); tip = smooth(lerp(.50, .25, fine) - .22 * own, lerp(1., .74, own), r); tip = lerp(tip, np.sqrt(tip), fine) * (1 + .12 * (own >= .35))
     each = ribbon / locks; wide2 = sat(ux * .2 - 1.); root = 1 - smooth(0., .10, r); ends = np.maximum(tip * tip, root * root * wide2) * .96 * sat(each * .5 - .6); keep &= lock + .04 - ends - .13 * sat(each * .25 - 1.) * wide2 >= 0
     wander = .5 + .5 * np.sin(uy * 210. + g * 77.) * np.sin(uy * 57. + g * 31.); return keep & (1. - np.abs(a - .5) * 2. - .24 * wander * wide2 * sat(ribbon * .1 - .5) >= 0), phase
 
@@ -129,17 +130,17 @@ def skin(pic, P, N, TG, UV, C, eye, shadow, flip):
     base = tap(pic, UV); eyeg, shade = C[..., 1], C[..., 0]
     made = (C[..., 3] <= .985) * 1.; form = lerp(1., sat(C[..., 3] / .97), made); lip = smooth(.55, .90, C[..., 2]) * (1 - eyeg) * made; oil = sat(C[..., 2] / .35) * (1 - smooth(.38, .52, C[..., 2])) * made; ball = smooth(.85, 1., eyeg)
     l0 = base @ K; base = lerp(l0[..., None], base, .88) * lerp(lerp(.70, .56, sat((l0 - .30) * 2.4)), .92, eyeg)[..., None]
-    base = base * lerp(1., lerp(.30, 1., smooth(.10, .80, shade))[..., None] * np.array([1., .94, .90]), ball[..., None])
+    el = base @ K; base = base * lerp(1., (lerp(.60, 1., smooth(.04, .50, shade)) * lerp(lerp(1., 1.55, smooth(.008, .03, el)), 1.22, smooth(.06, .16, el)))[..., None] * np.array([1., .95, .91]), ball[..., None])
     n = unit(N); t = unit(TG[..., :3]); b = np.cross(n, t) * TG[..., 3:] * flip; near = sat(1.6 - np.linalg.norm(P - eye, axis=-1) * .22)
     close = sat(1.9 - np.linalg.norm(P - eye, axis=-1) * .9) * (1 - eyeg); fwu = 2.5 * FAR / F0; cell, dot2, furrow = UV * 420., UV * 1100., UV * [1500., 90.]
     seen1 = sat(1.3 - fwu * 420. * .8) * close; seen2 = sat(1.3 - fwu * 1100. * .8) * close; g0, g1, f0 = grain(cell), grain(dot2), grain(furrow)
     lean = np.stack([grain(cell + [.35, 0]) - g0, grain(cell + [0, .35]) - g0], -1) * (.32 * seen1 * (1 - .6 * lip))[..., None]; lean[..., 0] += (grain(furrow + [.4, 0]) - f0) * .45 * lip * seen2
-    lines = smooth(.60, .80, grain(UV * [160., 1300.])) * (1 - lip); base = base * ((1 + (g0 - .5) * .10 * seen1 + (g1 - .5) * .08 * seen2) * (1 - .05 * lines * seen2) * (1 - .14 * smooth(.55, .75, f0) * lip * seen2))[..., None]
+    lines = smooth(.60, .80, grain(UV * [160., 1300.])) * (1 - lip); base = base * ((1 + (g0 - .5) * .15 * seen1 + (g1 - .5) * .12 * seen2) * (1 - .05 * lines * seen2) * (1 - .14 * smooth(.55, .75, f0) * lip * seen2))[..., None]; blotch = grain(UV * 46.) * .6 + grain(UV * 113.) * .4; talk = sat(2.6 - np.linalg.norm(P - eye, axis=-1) * .7) * made * (1 - eyeg) * (1 - lip); base = base * lerp(1., (1 + (blotch - .5) * .13)[..., None] * lerp(np.ones(3), np.array([1.03, .94, .92]), smooth(.50, .20, blotch)[..., None]), talk[..., None])
     pore = pores(UV * rep) * (.38 * near * (1 - eyeg) * (1 - .6 * lip))[..., None] + lean; nt = np.concatenate([pore, np.ones(pore.shape[:-1] + (1,))], -1)
     h = base @ K; hx = tap(pic, UV + [.0012, 0]) @ K; hy = tap(pic, UV + [0, .0012]) @ K; rel = np.clip(np.stack([hx - h, hy - h], -1) / np.maximum(h, .04)[..., None], -.6, .6) * (.8 * near * (1 - eyeg))[..., None]
     nt = unit(np.concatenate([nt[..., :2] - rel, nt[..., 2:]], -1)); nn = unit(t * nt[..., :1] + b * nt[..., 1:2] + n * nt[..., 2:]); v = unit(eye - P); ndv = sat(dot(nn, v))
     lum = base @ K; col = sat(base * lerp(lerp(lift * 1.28, 1., sat(lum * 2.6)), .92, eyeg)[..., None])
-    sm = sat(sm0 - .14 - (pore[..., 0] + pore[..., 1]) * .25 + .15 * lip + .12 * oil); sm = lerp(sm, .93, eyeg); ao = np.maximum(shade * lerp(.55, 1., form), .5)
+    sm = sat(sm0 - .14 - (pore[..., 0] + pore[..., 1]) * .25 + .15 * lip + .22 * oil); sm = lerp(sm, .93, eyeg); ao = np.maximum(shade * lerp(.55, 1., form), .5); ao = lerp(ao, np.maximum(ao, .82), ball)
     nl = dot(unit(lerp(nn, n, .6)), SUN); wrap = sat((nl + .5) / 1.5); bleed = np.maximum(0, wrap * wrap - sat(nl)); through = np.array([.95, .34, .20]) * (.35 + col)
     extra = col * through * SUNC * (bleed * lerp(.45, 1., shadow) * 1.15)[..., None]
     extra = extra + col * through * SUNC * (sat(dot(v, -unit(SUN + n * .35))) ** 5 * (1 - ndv) ** 2 * .8)[..., None]
@@ -148,7 +149,7 @@ def skin(pic, P, N, TG, UV, C, eye, shadow, flip):
     extra = extra * lerp(.62, 1., form)[..., None]
     extra = extra + col * (SUNC * .10 + sky(UP) * .35) * ((1 - shadow) * sat(SUN[2] * 3 + .2))[..., None]
     across = unit(np.cross(UP, v) + [1e-4, 0, 0]); aim = sat(dot(n, unit(v + UP * .26 + across * .20))); day = SUNC * (.25 + .75 * np.asarray(shadow)[..., None]) * sat(SUN[2] * 4 + .3) + sky(UP) * 1.5
-    glint = day * ((aim ** 520 + .05 * aim ** 30) * ball * smooth(.25, .70, shade) * .9)[..., None]
+    glint = day * ((aim ** 520 + .025 * aim ** 30) * ball * smooth(.06, .30, shade) * .9)[..., None]; wetlow = smooth(.05, .15, shade) * (1 - smooth(.15, .32, shade)) * smooth(.12, .38, v[..., 2] - n[..., 2]); glint = (glint + day * (.07 * wetlow * ball)[..., None]) * EYEDIM[0]
     BOUNCE[0] = .6; return lit(col, nn, sm, ao, extra * (lerp(1., .35, eyeg) * lerp(.60, 1., shade))[..., None] + glint, v, shadow)
 
 
@@ -158,14 +159,15 @@ def hair(tone, P, N, TG, UV, C, eye, shadow, fw, phase):
     r1, r2, r3 = frac(idn * 91.7), frac(idn * 37.31 + .31), frac(idn * 173.1 + .7); hairs = .5 + .5 * np.sin(phase); seen = sat(1. / np.maximum(fw * np.maximum(UV[..., 0], 1.), 1e-4) - .5)
     one = frac(np.sin(np.floor(phase / 6.2831853) * 12.9898 + idn * 78.233) * 43758.5453)
     few = sat(1.3 - UV[..., 0] * .05); r2 = r2 * few
-    col = tone * ((1 + (lerp(.84, 1.14, r1) - 1) * few) * lerp(.93, (.74 + .38 * hairs) * (.80 + .40 * one), seen) * (1 - .10 * np.abs(across - .5) ** 3 * 8 * sat(UV[..., 0] - 1.5)))[..., None]
+    col = tone * ((1 + (lerp(.84, 1.14, r1) - 1) * few) * lerp(.93, (.74 + .38 * hairs) * (.80 + .40 * one), seen) * (1 - .10 * np.abs(across - .5) ** 3 * 8 * sat(UV[..., 0] - 1.5)))[..., None]; fine = 1 - sat(UV[..., 0] * .2 - 1.); dark = 1 - smooth(.03, .14, float(tone @ np.array([.3, .59, .11]))); col = col * lerp(1., lerp(.80, 1.30, r3 * r3), fine)[..., None] + np.array([.050, .038, .028]) * (smooth(.55, .95, r3) * dark * fine)[..., None]
     col = lerp(col, col * np.array([1.10, .97, .82]), (r2 * .7)[..., None]); col = col * lerp(.70, 1., smooth(0., .16, along))[..., None] * lerp(1., np.array([1.16, 1.10, 1.]), smooth(.55, 1., along)[..., None]); col = col * .92
     n = unit(n + side * (np.cos(phase) * .55 + (across - .5) * .5)[..., None]); col = sat(col * lerp(.42, 1., ao)[..., None]); off = (one - .5) * seen
     d1 = unit(d + n * (-.09 + (r3 - .5) * .20 + off * .16)[..., None]); d2 = unit(d + n * (.13 + (r1 - .5) * .24 + off * .22)[..., None]); h = unit(SUN + v)
     def band(dd, power): th = dot(dd, h); return np.sqrt(sat(1 - th * th)) ** power * sat(1 - .6 * np.abs(th))
     light = SUNC * (shadow * sat(dot(n, SUN) * .7 + .35) * ao)[..., None]; extra = light * (band(d1, 80.)[..., None] * (.045 + col * .55) * (.4 + r2)[..., None] + band(d2, 20.)[..., None] * col * .85)
     ndv = sat(dot(n, v)); extra = extra + col * SUNC * (shadow * sat(dot(-v, SUN)) ** 5 * .5)[..., None] + col * sky(n) * ((1 - ndv) ** 3 * .7 * ao)[..., None]
-    BOUNCE[0] = .45; return lit(col, n, np.full(ao.shape, .22), sat(ao * 1.05), extra, v, shadow)
+    pale = smooth(.10, .30, float(tone @ np.array([.3, .59, .11]))); ao2 = lerp(sat(ao * 1.05), np.maximum(sat(ao * 1.05), .72), pale); col = lerp(col, sat(col * lerp(1.25, 1., ao)[..., None]), pale)
+    BOUNCE[0] = .6; return lit(col, unit(unit(N) * 1.6 + n * .4), np.full(ao.shape, .22), ao2, extra, v, shadow)
 
 
 def paint(head, pic, yaw, shadow, body=None):
@@ -222,13 +224,14 @@ SIGN = [1.]
 
 
 F0 = 1080 / (2 * math.tan(math.radians(17.5)))              # the lens of the game in pixels
-SKYK = [.70]; EXPO = [.9]; BACK = [1.]
+SKYK = [.70]; EXPO = [.9]; BACK = [1.]; EYEDIM = [1.]
 
 
 def light(mode, far):
     """Noon sun, or one warm lamp from the side at night with the eye of the picture opened wide; and how far the camera stands."""
     global SUN, SUNC, FAR, PXM
     FAR = far; PXM = F0 / far
+    EYEDIM[0] = 1. if mode == 'day' else 3.5 ** -.8
     if mode == 'day': SUN = unit(np.array([-.42, -.50, .76])); SUNC = np.array([1., .95, .86]) * 1.25; SKYK[0] = .70; EXPO[0] = .9; BACK[0] = 1.
     else: SUN = unit(np.array([.70, -.62, .34])); SUNC = np.array([1., .60, .28]) * .34; SKYK[0] = .045; EXPO[0] = 2.6; BACK[0] = .02
 

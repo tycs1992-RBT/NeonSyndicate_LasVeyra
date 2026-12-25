@@ -313,6 +313,11 @@ class Head(More):
         s.nose(); s.oil = s.gloss(); col = s.flesh(P, ids, b, col); col = s.brows(ok, P, col, a)
         r = s.rng.random(len(P)); r2 = NOISE(P, 900.); streak = .7 + .6 * NOISE(P * [1, 1, .16], 900.)
         g = s.scalp(P); ear = s.earof[ids].any(1); g = g * ~ear; dense = (1. if s.spec['style'] != 'back' else .75) * s.spec.get('sparse', 1.) ** .6; col = col * (1 - g[:, None] * .93 * dense) + (hair * .62 * streak[:, None] + .002) * g[:, None] * .93 * dense
+        # Blood shows where the skin is thin: nose, cheeks and ears a little redder, the hollows round the eyes darker.
+        kk = s.k; ax = np.abs(P[:, 0]); dz = P[:, 2] - s.eyez; fr = step(s.c[1], s.c[1] - .03, P[:, 1]); tipy = P[:, 1].min()
+        red = .9 * np.exp(-(ax / (.017 * kk)) ** 2 - ((dz + .034 * kk) / (.016 * kk)) ** 2) * step(tipy + .030, tipy + .008, P[:, 1]) + .75 * np.exp(-((ax - .043 * kk) / (.020 * kk)) ** 2 - ((dz + .040 * kk) / (.020 * kk)) ** 2) * fr + .8 * ear
+        hollow = np.exp(-((ax - .031 * kk) / (.019 * kk)) ** 2 - ((dz + .004 * kk) / (.011 * kk)) ** 2) * fr
+        col = col * (1 + np.clip(red, 0, 1)[:, None] * np.array([.05, -.09, -.08])) * (1 - .12 * hollow[:, None] * np.array([.8, 1., 1.05]))
         kind = s.spec['beard']
         if kind: m = s.beard(P) * ~ear * step(s.chin - .020 * s.k, s.chin - .004 * s.k, P[:, 2]) ** (1. if kind == 'stubble' else 0.) * dict(full=.80, short=.80, stubble=.20, goatee=.6)[kind]; m = m * np.clip(.55 + .9 * r2 + .5 * (r - .5), 0, 1.15); col = col * (1 - np.clip(m, 0, .95)[:, None]) + (hair * .55 + .006 * clean / np.maximum(lum(clean)[:, None], .02)) * np.clip(m, 0, .95)[:, None]
         col = s.fuzz(ok, P, col, g, s.beard(P) * ~ear if kind else np.zeros(len(P)), ear)
@@ -442,12 +447,21 @@ class Head(More):
         stray(5 if st == 'crop' else 12)
         b = q['beard']
         if b:
-            n = dict(full=720, short=820, stubble=0, goatee=300)[b]; s.sort = 5   # a beard has a budget of its own: thinned with the head it kept one hair in ten
+            # Many thin ribbons of four points (the same triangles as the 720 broad ones of six before): each ends in a point, is
+            # shorter towards the edge on the cheek, and a full or short beard has a real moustache that parts under the nose.
+            n = dict(full=1060, short=1220, stubble=0, goatee=500)[b]; s.sort = 5
             if n:
-                P, N = s.roots(s.beard, n)
-                for p, m in zip(P, N):
-                    low = step(s.mouth + .01, s.chin, p[2]); e = R.random(); L = dict(full=.012 + .034 * low, short=.007 + .004 * low, goatee=.008 + .012 * low)[b] * R.uniform(.7, 1.25); d = unit(m * (.55 if b == 'full' else .75) + U(np.sign(p[0]) * (.5 if p[2] > s.mouth + .004 else .05), -.10, -1.) + R.normal(0, .20, 3)); t = np.linspace(0, 1, 6); u = unit(np.cross(d, m) + 1e-5); ph = R.random() * 6.28
-                    a = p + m * .0006 + d * (L * t)[:, None] + m * (.006 * low * np.sin(t * 2.6) * (b == 'full'))[:, None] + u * (np.sin(ph + t * 9) * .0014 * t * (1 + (b == 'full')))[:, None]; s.add(a, np.tile(unit(m * .8 + d * .2), (6, 1)), R.uniform(.0024, .0040), .42 + .58 * t * (.5 + .5 * e))
+                P, N = s.roots(s.beard, n); t = np.linspace(0, 1, 4)
+                for p, m, mv in zip(P, N, s.beard(P)):
+                    if p[2] > s.mouth + .002 and (b == 'goatee' or abs(p[0]) < s.lipx + .006): continue
+                    low = step(s.mouth + .01, s.chin, p[2]); e = R.random(); L = dict(full=.012 + .034 * low, short=.007 + .004 * low, goatee=.008 + .012 * low)[b] * R.uniform(.7, 1.25) * (.40 + .60 * float(step(.35, .95, mv)))
+                    d = unit(m * (.55 if b == 'full' else .75) + U(np.sign(p[0]) * (.5 if p[2] > s.mouth + .004 else .05), -.10, -1.) + R.normal(0, .20, 3)); u = unit(np.cross(d, m) + 1e-5); ph = R.random() * 6.28
+                    a = p + m * .0006 + d * (L * t)[:, None] + m * (.006 * low * np.sin(t * 2.6) * (b == 'full'))[:, None] + u * (np.sin(ph + t * 9) * .0014 * t * (1 + (b == 'full')))[:, None]; s.add(a, np.tile(unit(m * .8 + d * .2), (4, 1)), R.uniform(.0016, .0027), .42 + .58 * t * (.5 + .5 * e))
+                if b != 'goatee':
+                    P, N = s.roots(lambda Q: s.beard(Q) * step(s.mouth + .006 * k, s.mouth + .010 * k, Q[..., 2]) * step(s.lipx + .008, s.lipx + .002, np.abs(Q[..., 0])), 140)
+                    for p, m in zip(P, N):
+                        e = R.random(); g = np.sign(p[0]) if abs(p[0]) > .002 else R.choice([-1., 1.]); L = min(R.uniform(.008, .012), max(.005, (p[2] - s.mouth) * .95)); d = unit(m * .40 + U(g * (.55 + 12. * abs(p[0])), -.12, -.75) + R.normal(0, .12, 3))
+                        a = p + m * .0005 + d * (L * t)[:, None] + m * (.0016 * np.sin(t * 2.8))[:, None]; s.add(a, np.tile(unit(m * .8 + d * .2), (4, 1)), R.uniform(.0018, .0028), .36 + .64 * t * (.5 + .5 * e))
             s.sort = 0
         for (n, f), pts in zip(s.lashf, s.lash):
             if not len(f) or s.spec.get('old'): continue   # the lashes of the very old are thin and white: as cards they would lie over the eye like a film

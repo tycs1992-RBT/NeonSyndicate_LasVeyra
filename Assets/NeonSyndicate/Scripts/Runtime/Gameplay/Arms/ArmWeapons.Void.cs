@@ -47,7 +47,7 @@ namespace NeonSyndicate
                 {
                     _lunge -= step;
                     Step(p, _lungeWay * step);
-                    if (Game.Fx != null && !Calm) Game.Fx.CrystalDust(WarFamily.Void, p.transform.position - _lungeWay * 0.3f, 0.5f, 2);
+                    if (Game.Fx != null && !Calm) BattleFx.Shards(WarFamily.Void, p.transform.position - _lungeWay * 0.3f, Vector3.up, 4f, 0.8f, 0.18f, 0.5f, 2);
                 }
             }
             if (_t >= from && _t <= to + 0.10f) Knock(p);
@@ -80,7 +80,7 @@ namespace NeonSyndicate
                 if (Game.Fx == null) continue;
                 Game.Fx.ShadowBurst(at, LookPower.Light("void"), Calm ? 6 : 16, 1f);
                 BattleFx.Shards(WarFamily.Void, at, Vector3.up, 5f, 0.8f, 0.15f, 0.9f, Calm ? 5 : 12);
-                Game.Fx.CrystalDust(WarFamily.Void, at, 0.9f, 6);
+                BattleFx.Shards(WarFamily.Void, at, Vector3.up, 4f, 0.8f, 0.18f, 0.5f, Calm ? 6 : 12);
                 if (!Calm) Game.Fx.Flash(at, LookPower.Light("void"), 7f, 9f, 0.16f);
             }
         }
@@ -107,8 +107,8 @@ namespace NeonSyndicate
                 Jolt(0.22f, 0.6f, 0.2f, 0.12f);
                 if (Game.Hud != null) Game.Hud.CombatText("Wall hit", LookPower.Light("void"));
                 if (Game.Fx == null) continue;
-                Game.Fx.CrystalDust(WarFamily.Void, wall.point, 0.8f, 5);
-                Game.Fx.RockBurst(wall.point, new Color(0.35f, 0.32f, 0.30f), Calm ? 5 : 12, 3f);
+                BattleFx.Shards(WarFamily.Void, wall.point, Vector3.up, 4f, 0.8f, 0.18f, 0.5f, Calm ? 6 : 12);
+                Game.Fx.RockBurst(wall.point, new Color(0.10f, 0.04f, 0.20f), Calm ? 5 : 12, 3f);
                 Game.Fx.Decal(wall.point, wall.normal, Mats.Scorch, 1.3f);
             }
         }
@@ -142,7 +142,7 @@ namespace NeonSyndicate
             ArmSounds.Play(ArmSounds.Clip.Slam, centre, 1f, 1f, 120f);
             Alarm(p);
             if (Game.Fx == null) return;
-            Game.Fx.CrystalDust(WarFamily.Void, centre, 1.5f, Calm ? 6 : 14);
+            BattleFx.Shards(WarFamily.Void, centre, Vector3.up, 4f, 0.8f, 0.18f, 0.5f, Calm ? 6 : 14);
             Game.Fx.ShadowBurst(middle, LookPower.Light("void"), Calm ? 8 : 22, 1.4f);
             Game.Fx.Decal(centre + Vector3.up * 0.02f, Vector3.up, Mats.Scorch, 4.2f);
         }

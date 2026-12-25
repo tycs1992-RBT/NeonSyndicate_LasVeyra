@@ -69,6 +69,16 @@ everything standing on one sits on its surface. Coloured ground patches give eac
 - Size on the default city: about 18,500 pieces, 294 chunks, 3.5 million vertices in total (only the nearby chunks draw).
 - The offline preview renders came from the real code run outside Unity.
 
+### Open land between the places
+
+- `LookLand2` (pure plan `LookLand2Rules`) fills the empty stretches of the Redspire Badlands, the Dune Sea and the Saltbrush
+  Steppe with groups: one big part (split geodes, ribs of a dead giant, rock fins with glowing seams, basalt steps, waystones, a
+  glass crest, a stair to nowhere, a spring), a few middle ones, stones and dry grass. They keep clear of roads, places, lots,
+  loot and quest spots. Models: `tools/look/blender/kit_land2.py`. Drawn by `LookField`; big parts have simple boxes to bump into.
+- `LookThrift` (pure `LookThriftRules`) leaves out what cannot be made out from where the eye is: benches, signals and weeds
+  beyond 420 m, flat ground seen edge on from there, rooms deep under the street while Malik is above them, and the shadows of
+  small things at a distance. From a height everything flat is drawn again. Low and Medium save more, Ultra less.
+
 ### Things to do, rest camps and small places
 
 - Every named place has one thing to do (`OutlandRules.Tasks`, one row per place): chimes to repeat, a sky trail of eight

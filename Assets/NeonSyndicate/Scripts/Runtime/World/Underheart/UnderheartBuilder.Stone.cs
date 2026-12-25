@@ -166,13 +166,15 @@ namespace NeonSyndicate
         {
             UhStoneStyle s = StoneOn ? (StyleOfGroup(_group) ?? UnderheartStonePlan.Style(0)) : null;
             LookPart part = s != null ? LookKit.Get("under_sign") : null;
-            Font font = Mats.UIFont;
+            Font font = (s != null ? UIHead.Font : null) ?? Mats.UIFont;
+            // Pale cut stone with dark letters sunk into it; the Lantern Refuge keeps its hung wood and its gold.
+            Material plate = s != null && s.Index != 1 ? LookMats.Masonry() : null;
             if (part == null || part.Levels == null || part.Levels.Length == 0 || font == null) { Sign(text, at, yaw, width, charSize, color); return; }
             NoteSign(at, yaw, width);
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
             string[] slots = part.Slots[0];
             Material[] mats = new Material[slots.Length];
-            for (int i = 0; i < slots.Length; i++) mats[i] = UnderheartStone.Part(s, slots[i]) ?? UnderheartStone.Part(s, "stone");
+            for (int i = 0; i < slots.Length; i++) mats[i] = plate != null && slots[i] != "crystal" && slots[i] != "metal" ? plate : UnderheartStone.Part(s, slots[i]) ?? UnderheartStone.Part(s, "stone");
             GameObject board = Shapes.MeshObject("Underheart sign stone", part.Levels[0], mats, Group(_group), false);
             board.transform.localPosition = at - q * new Vector3(0f, 0f, 0.03f);
             board.transform.localRotation = q;
@@ -188,7 +190,7 @@ namespace NeonSyndicate
             tm.characterSize = charSize;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
-            tm.color = UnderheartStone.Inlay(s);
+            tm.color = plate != null ? new Color(0.012f, 0.008f, 0.005f) : UnderheartStone.Inlay(s);
             MeshRenderer mr = go.GetComponent<MeshRenderer>();
             mr.sharedMaterial = LookMats.Text(font);
             // Long names are cut smaller: letters never stand out over the tablet.

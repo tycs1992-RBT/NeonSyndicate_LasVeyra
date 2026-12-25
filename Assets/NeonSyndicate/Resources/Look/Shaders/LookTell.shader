@@ -344,7 +344,8 @@ Shader "NeonSyndicate/Look Tell"
 
                 // The edge band carries the pattern, the middle stays calm so that bodies in it are read (TellShape.Weight).
                 float band = _SignB.x;
-                float w = 1.0 - 0.75 * smoothstep(0.6 * band, 1.4 * band, q);
+                // The pattern steps back behind the fighters: strong at the rim, a breath of it in the middle.
+                float w = 0.70 * (1.0 - 0.88 * smoothstep(0.5 * band, 1.2 * band, q));
                 float inside = smoothstep(-px, 0.0, q);
 
                 // The bed: the ground goes dark, more so along the edge (the dark side of the line).
@@ -353,7 +354,7 @@ Shader "NeonSyndicate/Look Tell"
                 // The line is 7 cm wide and never thinner than two pixels, so it holds at a flat angle and far away.
                 float we = clamp(max(0.07, 2.0 * fq), 0.07, 0.6) * (1.0 + 1.5 * snap);
                 float darkIn = (1.0 - smoothstep(we, we + max(0.22, 3.0 * fq), q)) * 0.65;
-                Lay(o, bed, inside * max(bedA * (0.35 + 0.65 * w), darkIn));
+                Lay(o, bed, inside * max(bedA * 0.72 * (0.30 + 0.70 * w), darkIn));
                 // What the front has passed keeps a breath of the family's colour.
                 Lay(o, tint * 0.9 * E, inside * lit * 0.05);
 

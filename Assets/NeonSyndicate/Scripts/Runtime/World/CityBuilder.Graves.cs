@@ -18,8 +18,11 @@ namespace NeonSyndicate
             if (stone == null) return false;
             int h = Mathf.Abs(MathUtil.Hash(Mathf.RoundToInt(foot.x * 3f) + 11, Mathf.RoundToInt(foot.z * 3f) - 5));
             MeshBuilder m = Get(foot, stone, 1f);
-            Quaternion lean = rot * Quaternion.Euler((h % 9 - 4) * 1.3f, (h / 9 % 11 - 5) * 1.6f, (h / 99 % 9 - 4) * 1.1f);
-            float tall = 0.92f + h / 891 % 5 * 0.05f;
+            // Nobody set them with a ruler: each stands turned a little, one in eight has sunk to one side.
+            rot *= Quaternion.Euler(0f, h / 13 % 37 - 18, 0f);
+            float sunk = h / 17 % 8 == 0 ? 1.9f : 1f;
+            Quaternion lean = rot * Quaternion.Euler((h % 9 - 4) * 1.4f * sunk, (h / 9 % 11 - 5) * 1.6f, (h / 99 % 9 - 4) * 1.2f * sunk);
+            float tall = 0.76f + h / 891 % 9 * 0.055f;
             if (kind == 0)
             {
                 m.Box(0, foot + Vector3.up * 0.07f, new Vector3(0.84f, 0.18f, 0.36f), rot, UVMode.Unit);

@@ -27,6 +27,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             ResetFlight();
+            ResetFar();
             _runner = null;
             _root = null;
             _line = null;
@@ -339,6 +340,7 @@ namespace NeonSyndicate
                 StepZones(dt);
                 StepClashes(dt);
                 StepShatter(dt);
+                StepFar(dt);
             }
             catch (System.Exception e)
             {

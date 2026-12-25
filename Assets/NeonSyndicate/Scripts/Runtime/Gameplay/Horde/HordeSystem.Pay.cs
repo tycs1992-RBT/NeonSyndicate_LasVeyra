@@ -30,7 +30,7 @@ namespace NeonSyndicate
         }
 
         private const float ChestFar = 160f, ChestLongest = 300f, ThingsAfter = 0.7f, ChestStays = 7f, NearHome = 45f, Jump = 150f;
-        private const int MostFlying = 24;
+        private const int MostFlying = 12;
 
         private Prize _prize;
         private int _streak, _serial;
@@ -143,9 +143,9 @@ namespace NeonSyndicate
                 Flying c;
                 if (_flying.Count < MostFlying)
                 {
-                    c = new Flying { Go = Shapes.MeshObject("Crystal on its way", ShrineMeshes.Crystal, new[] { Skin(family) }, _root, false) };
+                    c = new Flying { Go = Shapes.MeshObject("Crystal on its way", LookMats.On ? BattleFx.WardShard(family) : ShrineMeshes.Crystal, new[] { Skin(family) }, _root, false) };
                     c.Skin = c.Go.GetComponent<MeshRenderer>();
-                    c.Go.transform.localScale = Vector3.one * 0.15f;
+                    c.Go.transform.localScale = Vector3.one * (LookMats.On ? 0.2f : 0.15f);
                     c.Go.SetActive(false);
                     _flying.Add(c);
                 }
@@ -156,6 +156,7 @@ namespace NeonSyndicate
                     c.Go.SetActive(true);
                 }
                 c.Skin.sharedMaterial = Skin(family);
+                if (LookMats.On) c.Skin.GetComponent<MeshFilter>().sharedMesh = BattleFx.WardShard(family);
                 c.From = at + UnityEngine.Random.insideUnitSphere * 0.4f;
                 c.Bend = new Vector3(UnityEngine.Random.Range(-3f, 3f), UnityEngine.Random.Range(1.5f, 3.5f), UnityEngine.Random.Range(-3f, 3f));
                 c.Age = -0.05f * i;
@@ -167,7 +168,7 @@ namespace NeonSyndicate
         private Material Skin(WarFamily f)
         {
             int i = Mathf.Clamp((int)f, 0, _flySkins.Length - 1);
-            if (_flySkins[i] == null) _flySkins[i] = Mats.Emissive(CrystalUi.Family(f), 2.2f);
+            if (_flySkins[i] == null) _flySkins[i] = (LookMats.On ? BattleFx.Lit(f) : null) ?? Mats.Emissive(CrystalUi.Family(f), 2.2f);
             return _flySkins[i];
         }
 

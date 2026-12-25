@@ -18,12 +18,14 @@ Shader "NeonSyndicate/Swarm URP"
         [HDR] _Fam3("Mark of Glass", Color) = (1.22,1.62,1.8,1)
         _Gait("Step in metres, planted share, foot lift, body bob", Vector) = (0.55,0.5,0.07,0.014)
         _Shape("Height, floats above the ground, seconds of breaking, share of the dying it is thrown whole", Vector) = (0.85,0,0.35,0.5)
+        _Foe("Foe rim bits, shifted down (LookFoeRules.SwarmFoe)", Float) = 0
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _CrystalColor, _GlowColor, _HotColor, _Fam0, _Fam1, _Fam2, _Fam3, _Gait, _Shape;
+    float _Foe;
     CBUFFER_END
     // Per swarmer. A: metres walked, leap, wind-up, lift. B: number plus hurt, frozen, burning, dying. C: push, mark plus rise.
     UNITY_INSTANCING_BUFFER_START(SwarmProps)
@@ -237,6 +239,7 @@ Shader "NeonSyndicate/Swarm URP"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #define LOOK_FOE_WORD (((uint)(_Foe + 0.5)) << 24)
             #include "LookCommon.hlsl"
             struct V
             {

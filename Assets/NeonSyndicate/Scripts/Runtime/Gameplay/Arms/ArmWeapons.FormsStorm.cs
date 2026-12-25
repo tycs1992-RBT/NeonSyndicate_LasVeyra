@@ -69,6 +69,7 @@ namespace NeonSyndicate
             }
             // A braided cable of light, never wider than 0.2 m, with a crack at its end: the old loose bolt hid the target.
             BattleFx.Cable(WarFamily.Storm, fist, _ownAt, 0.22f);
+            BattleFx.FarShot(5, fist, _ownAt, 0f);
             if (LootGauntlets.Named(ArmKind.StormWhip)) Fork(p, last);
             if (look != null) look.Kick(0.9f);
             ArmSounds.Play(ArmSounds.Clip.Bolt, _ownAt, 0.7f, 1.6f, 90f);

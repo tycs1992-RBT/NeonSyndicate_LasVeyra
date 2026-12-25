@@ -27,12 +27,19 @@ Shader "NeonSyndicate/Look Hair"
     {
         if (_Tone.w < 0.5) return;
         float phase, hair = LookFibre(c, uv, phase), ribbon = 1.0 / max(fwidth(c.a), 1e-4), wide = ribbon / max(uv.x, 1e-4);
-        clip(hair - saturate(wide * 0.5 - 0.6) * (0.10 + 0.55 * smoothstep(0.35, 1.0, c.r)) * saturate(uv.x - 1.5));
+        // A ribbon of a few hairs (beard, short crop, fringe) is no strip of paper: it parts into its hairs from a quarter of
+        // its length on and ends in one long point.
+        float fine = 1.0 - saturate(uv.x * 0.2 - 1.0);
+        clip(hair - saturate(wide * 0.5 - 0.6) * (0.10 + lerp(0.55, 0.80, fine) * smoothstep(lerp(0.35, 0.15, fine), 1.0, c.r)) * saturate(uv.x - 1.5));
         // The end of a ribbon is never cut square: it parts into pointed locks, one for every three or four hairs. A lock
         // narrower than a pixel or two is left whole, so nothing flickers from further away.
-        float locks = max(1.0, floor(uv.x / 3.5 + 0.5)), tip = smoothstep(0.50, 1.0, c.r);
+        float locks = max(1.0, floor(uv.x / 3.5 + 0.5));
         float shift = locks < 1.5 ? 0.5 : frac(c.g * 17.3) + sin(uv.y * 23.0 + c.g * 40.0) * 0.10;
         float lock = 0.5 + 0.5 * cos((c.a * locks + shift) * 6.2831853), each = ribbon / locks;
+        // Every lock ends at a length of its own (equal points in a row read as the teeth of a saw under a hat brim).
+        float own = frac(sin(floor(c.a * locks + shift + 0.5) * 12.9898 + c.g * 78.233) * 43758.5453);
+        float tip = smoothstep(lerp(0.50, 0.25, fine) - 0.22 * own, lerp(1.0, 0.74, own), c.r);
+        tip = lerp(tip, sqrt(tip), fine) * (1.0 + 0.12 * step(0.35, own));
         // A wide ribbon also begins in points (its root is no square patch on the hair below), its long edges wander, and
         // from close by it is parted between its locks along its whole length.
         float wide2 = saturate(uv.x * 0.2 - 1.0), root = 1.0 - smoothstep(0.0, 0.10, c.r);
@@ -123,6 +130,11 @@ Shader "NeonSyndicate/Look Hair"
                     float few = saturate(1.3 - i.uv.x * 0.05);
                     r2 *= few;
                     col *= (1.0 + (lerp(0.84, 1.14, r1) - 1.0) * few) * lerp(0.93, (0.74 + 0.38 * hairs) * (0.80 + 0.40 * one), seen);
+                    // Short hair and beards have two or three tones, and black hair is never one sheet of black: every third
+                    // ribbon of a few hairs is a dark brown that takes the light.
+                    float fine = 1.0 - saturate(i.uv.x * 0.2 - 1.0), dark = 1.0 - smoothstep(0.03, 0.14, dot(_Tone.rgb, float3(0.3, 0.59, 0.11)));
+                    col *= lerp(1.0, lerp(0.80, 1.30, r3 * r3), fine);
+                    col += float3(0.050, 0.038, 0.028) * smoothstep(0.55, 0.95, r3) * dark * fine;
                     // The edges of a ribbon turn away and lie in the shade of the next one.
                     col *= 1.0 - 0.10 * pow(abs(across - 0.5) * 2.0, 3.0) * saturate(i.uv.x - 1.5);
                 }

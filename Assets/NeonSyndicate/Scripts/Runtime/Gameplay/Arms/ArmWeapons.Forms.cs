@@ -412,6 +412,7 @@ namespace NeonSyndicate
         private void End(Flyer f)
         {
             f.On = false;
+            BattleFx.FarLand(f);
             f.In = null;
             if (f.Trail != null && f.Trail.emitting)
             {
@@ -440,6 +441,7 @@ namespace NeonSyndicate
                     case ArmKind.VoidScythe: FlyCrescent(p, f, dt); break;
                     default: FlyFan(p, f, dt); break;
                 }
+                if (f.On && f.Phase == 0) BattleFx.FarFollow(f, (int)f.Kind, f.At, f.Way);
                 if (!f.On || f.Trail == null) continue;
                 f.Trail.transform.position = f.At;
                 if (f.Trail.emitting) continue;

@@ -265,6 +265,16 @@ caught bolt that flies home, a Slip that drags them in, a parry that ends in gla
 wall, five are earned (medals, a great breach, steles, nodes, keeps). The whole page is `Docs/ARTIFACTS.md`. They stand beside the
 traits of loot gauntlets and never set anything off by themselves.
 
+## 15. Far moves one can see, enemies one can see
+- **Far bodies** (`BattleFx.Far`, pure `FarBodyRules`): what a far move throws is a body of crystal with a dark core and a bright
+  edge (Glass the other way round), 0.36 to 0.7 m thick, up to 1.6 times larger the farther it flies. Nine shards trail behind it
+  and where it lands a 1.5 m crown of its family snaps up for half a second. They are drawn for the cannon, whip, shield, bow, spear,
+  fans, scythe and hook; blade, fist, claws and maul strike at arm's length or carry Malik there.
+- **Enemy outline** (`LookFoes`, pure `LookFoeRules`, `LookFoeRim` in `LookCommon.hlsl`): at night, in halls and in the Veil hostile
+  bodies wear a thin line of light in the colour of their family, stronger on the locked target and while a great blow winds up. By
+  day in the open there is none. It weakens close to the eye, so a body two metres away keeps its own colours, and it is gone at 80 m.
+- **Danger signs on the ground** are calm in the middle and bright at the rim, so the fighters standing in them stay readable.
+
 ## Where the code is
 
 | What | Files |

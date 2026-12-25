@@ -29,6 +29,7 @@ namespace NeonSyndicate
             Step("Night look", () => LookNight.Begin(layout));
             Step("Far lights", () => LookFarLights.Begin(layout));
             Step("Wild detail", () => LookWildDetail.Build(layout));
+            Step("Open land", () => LookLand2.Build(layout));
             Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
             Step("Sky drift", () => { LookSkyDrift.Build(systems); LookSkyDrift.Show(Settings.SkySights); });
@@ -54,12 +55,16 @@ namespace NeonSyndicate
             Step("Avenues", () => Add<Avenues>(systems, "Avenues").Init(layout));
             Step("Boss show", () => Add<BossShow>(systems, "Boss show").Init());
             Step("Next steps", () => Add<NextStepSystem>(systems, "Next steps").Init());
+            Step("Foe rim", () => LookFoes.Begin());
+            Step("Far details", () => Add<LookThrift>(systems, "Far details").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>
         public static void ResetStatics()
         {
             MoveBook.ResetStatics();
+            LookLand2.ResetStatics();
+            LookThrift.ResetStatics();
             MeleeImpact.ResetStatics();
             MeleeHud.ResetStatics();
             GunFeelSystem.ResetStatics();

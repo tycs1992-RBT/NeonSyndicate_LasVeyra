@@ -177,6 +177,7 @@ namespace NeonSyndicate
             m.SetColor("_CrystalColor", Crystal[kind]);
             m.SetColor("_GlowColor", Light[kind]);
             m.SetColor("_HotColor", Hottest[kind]);
+            m.SetFloat("_Foe", LookFoeRules.SwarmFoe(kind));
             for (int f = 0; f < 4; f++)
             {
                 Color t = BattleFx.Tint((WarFamily)f);
