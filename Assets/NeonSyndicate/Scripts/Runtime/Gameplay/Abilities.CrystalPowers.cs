@@ -228,7 +228,7 @@ namespace NeonSyndicate
 
         private Vector3 ShotStart(PlayerController p)
         {
-            return p.InVehicle && p.CurrentVehicle != null ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.4f) : p.ChestPosition;
+            return p.InVehicle && p.CurrentVehicle != null ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.4f) : HandStart(p);
         }
 
         private static Vector3 ShotWay(PlayerController p, Vector3 from)

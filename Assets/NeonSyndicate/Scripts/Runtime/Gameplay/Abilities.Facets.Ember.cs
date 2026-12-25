@@ -194,7 +194,7 @@ namespace NeonSyndicate
                 return false;
             }
             float whole = Strength(CrystalPowerRules.EmberChain);
-            Vector3 from = p.ChestPosition;
+            Vector3 from = ShotStart(p);
             _fuseCast++;
             _fuseBurnt.Clear();
             for (int i = 0; i < targets.Count; i++)
@@ -417,7 +417,7 @@ namespace NeonSyndicate
         private bool ThreeSuns(PlayerController p)
         {
             FacetDef d = FacetRules.Of(CrystalPowerRules.Sunbolt, 1);
-            Vector3 from = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.5f) : p.ChestPosition + p.transform.forward * 0.6f + Vector3.up * 0.2f;
+            Vector3 from = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.5f) : ShotStart(p);
             Vector3 way = (p.AimPoint - from).normalized;
             float damage = Strength(CrystalPowerRules.Sunbolt) * d.Share, radius = (Power ? 6f : 4.5f) * 0.75f;
             for (int i = 0; i < d.Many; i++)

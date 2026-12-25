@@ -10,7 +10,7 @@ namespace NeonSyndicate
     {
         private const float EruptionDamage = 16f, TrailWave = 26f;
 
-        /// <summary>Main and off hand just changed places (PlayerCombat plays the burst move).</summary>
+        /// <summary>The clap begins and the pairs change places: both hands flare in the new family. Its wave comes when they meet (ClapWave).</summary>
         internal void Swapped(PlayerController p)
         {
             LookArms look = LookArms.Of(p);
@@ -19,22 +19,13 @@ namespace NeonSyndicate
                 look.Kick(1f);
                 look.Kick(1f, true);
             }
-            string family = ArmRules.Family(Gauntlets.Main);
-            ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 0.9f, 1.25f);
-            BattleSounds.FamilyPlay(FamilySound.Light, GauntletRules.Family(Gauntlets.Main), p.ChestPosition, 0.7f);
-            Vector3 feet = p.transform.position;
-            int n = Calm ? 4 : 7;
-            for (int i = 0; i < n; i++)
-            {
-                Vector3 way = Quaternion.Euler(0f, i * 360f / n + Random.Range(-12f, 12f), 0f) * Vector3.forward;
-                LookArmFx.Rise(PedManager.Ground(feet + way * Random.Range(1.0f, 1.5f) + Vector3.up * 0.6f), way * 0.6f, family, Random.Range(0.35f, 0.6f), 0.4f);
-            }
-            if (Game.Fx != null && !Calm) Game.Fx.Flash(p.ChestPosition, LookPower.Light(family), 3f, 7f, 0.10f);
+            ArmSounds.Play(ArmSounds.Clip.Grow, p.ChestPosition, 0.6f, 1.25f);
         }
 
         /// <summary>
-        /// A swing of the main gauntlet reaches its hit: sound and light of its family. From mastery level 3 a big hit erupts,
-        /// at level 5 a charged one sends a wave ahead; a plunge out of the air always breaks the ground.
+        /// A close blow reaches its hit: sound and light of its family. A blow of the bare hands goes to HandStrike, a clap to
+        /// ClapWave; what stays here is the blow of the style with its weapon out of the fist. From mastery level 3 a big hit
+        /// erupts, at level 5 a charged one sends a wave ahead.
         /// </summary>
         internal void Strikes(PlayerController p, ArmKind form, MeleeMove m, GauntletHit hit, bool burst, bool ender)
         {
@@ -46,9 +37,18 @@ namespace NeonSyndicate
             if ((int)form >= 4) ArmSounds.Form(form, big ? 1 : 0, chest + ahead * 0.6f, big ? 0.55f : 0.4f);
             LookArms look = LookArms.Of(p);
             if (look != null) look.Kick(big ? 0.9f : 0.35f);
-            if (burst) return;
+            if (burst)
+            {
+                ClapWave(p, form, ahead);
+                return;
+            }
             ShellSwing(p, form, m, hit, ahead);
             int level = Gauntlets.Level(form);
+            if (!p.Combat.StyleBlow)
+            {
+                HandStrike(p, form, m, hit, ahead, level);
+                return;
+            }
             Vector3 spot = PedManager.Ground(p.transform.position + ahead * (plunge ? 0.2f : Mathf.Max(1.3f, m.Range * 0.75f)) + Vector3.up * 0.6f);
             if (plunge || hit == GauntletHit.Charged || (big && level >= 3))
             {

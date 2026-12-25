@@ -43,6 +43,8 @@ namespace NeonSyndicate
         public int FormSlot;
         /// <summary>How long a charging heavy has been held (0 to 1): the wind-up deepens into the held pose of the form.</summary>
         public float FormCharge;
+        /// <summary>Seconds the running move of the hands lasts as a whole; 0 = the time of the table.</summary>
+        public float FormTime;
         public float DodgeT;
         /// <summary>Roll direction in root space.</summary>
         public Vector3 DodgeDir;
@@ -554,6 +556,7 @@ namespace NeonSyndicate
 
             Body b = new Body();
             _spinYaw = 0f;
+            ShapeWishR = ShapeWishL = HandShape.Count;
             TravelWeights(ref p, dt);
             SeatWeights(ref p, dt);
             Locomotion(ref p, dt, ref b);
@@ -594,6 +597,7 @@ namespace NeonSyndicate
                 else Roll(ref b, p.DodgeT, p.DodgeDir);
             }
             FormAnswer(ref p, ref b);
+            PowerLayer(ref p, ref b);
             if (_float) Hover(ref b);
             AuthoredBodyH8(ref p,ref b,dt);
             // An action that ends with the feet planted hands them back planted, instead of to a gait that still

@@ -16,7 +16,7 @@ namespace NeonSyndicate
 
         private static readonly MeleeMove SwapStrike = new MeleeMove
         {
-            Name = "Swap", Kind = MoveKind.Light, Anim = MeleeAnim.SpinSlash, Windup = 0.07f, Active = 0.15f, Recovery = 0.16f, Damage = 1f, Poise = 1.2f,
+            Name = "Clap", Kind = MoveKind.Light, Anim = MeleeAnim.SpinSlash, Windup = 0.09f, Active = 0.13f, Recovery = 0.20f, Damage = 1f, Poise = 1.2f,
             Stamina = 4f, Range = 2.4f, Arc = 320f, Lunge = 0.6f, Force = 4f, HyperArmor = true, CancelAt = 0.05f
         };
 
@@ -85,7 +85,8 @@ namespace NeonSyndicate
             _moveForm = Gauntlets.Main;
             _moveClass = _gaunt ? GauntletMoves.ClassOf(_moveForm) : MeleeMoves.ClassOf(d.Id);
             _burst = move == SwapStrike;
-            if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm);
+            if (_burst) _slam = false;
+            if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm) * (_slam ? HandMoveRules.SlamPower : 1f);
             if (_gaunt && move.Kind == MoveKind.Air && LootGauntlets.Has(_moveForm, LootGauntletRules.Skyhook)) _moveBaseDamage *= SkyhookPower;
             // The attack he caught goes into his next heavy hit: stronger, and it costs nothing.
             if (!_gaunt || _burst || move.Kind != MoveKind.Heavy || !SpendCaught()) return;
@@ -124,20 +125,18 @@ namespace NeonSyndicate
                 || (State == Phase.Attacking && _burst && _t > _move.Windup + _move.Active * (quick ? 0.5f : 1f));
             if (!now) return;
             _swapAsked = -9f;
-            if (!Gauntlets.Swap())
-            {
-                if (Game.Hud != null) Game.Hud.Notify("The second gauntlet still sleeps. Your story wakes it.", 2.5f);
-                return;
-            }
+            // The clap always works; the pairs change places once the second one is awake.
+            bool second = Gauntlets.Swap();
+            if (!second) TellSleep();
             float keep = Mathf.Max(_comboUntil, Time.time) + 0.4f;
             if (State == Phase.Attacking) EndAttack04G();
             if (Stamina < SwapStrike.Stamina) Stamina = SwapStrike.Stamina;
-            _swapUntil = Time.time + LootGauntlets.SwapWindow;
+            if (second) _swapUntil = Time.time + LootGauntlets.SwapWindow;
             _ender = false;
             StartMove(SwapStrike, P.Weapons.Current, 0f);
             _comboUntil = keep;
             if (ArmWeapons.Instance != null) ArmWeapons.Instance.Swapped(P);
-            MoveBook.Used("battle.swap");
+            if (second) MoveBook.Used("battle.swap");
         }
 
         /// <summary>
@@ -164,7 +163,7 @@ namespace NeonSyndicate
             {
                 if (_t >= m.Windup * 0.9f && _t < m.Windup && !P.IsGroundedPublic && Time.time - _airFrom < 1.1f)
                 {
-                    P.FallAt(-24f);
+                    if (!SlamRises) P.FallAt(_slam ? SlamFall : -24f);
                     return 0f;
                 }
             }
@@ -197,6 +196,7 @@ namespace NeonSyndicate
             if (Game.Abilities != null) Game.Abilities.AddEnergy(MarkRules.Energy(hit));
             // Skyhook: every hit in the air lifts him again.
             if (hit == GauntletHit.Air && !m.Area && LootGauntlets.Has(_moveForm, LootGauntletRules.Skyhook)) P.HangAt(TravelMath.LaunchSpeed(SkyhookLift, TravelMath.FallGravity));
+            HandsLanded(m, hit, from);
             if (!_burst && ArmWeapons.Instance != null) ArmWeapons.Instance.Landed(P, _moveForm, hit, _hits, from);
         }
     }

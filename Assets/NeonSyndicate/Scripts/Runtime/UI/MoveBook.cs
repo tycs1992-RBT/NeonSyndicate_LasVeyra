@@ -58,7 +58,11 @@ namespace NeonSyndicate
             Move m = new Move { Id = id, Group = group ?? "", Title = title ?? id, Keys = keys ?? "", Pad = pad ?? "", Text = text ?? "" };
             _byId[id] = m;
             int at = _all.FindLastIndex(o => o.Group == m.Group);
-            if (at < 0) _all.Add(m); else _all.Insert(at + 1, m);
+            // His hands come first on the page, then everything in the order it was told.
+            if (at < 0 && m.Group == HandMoveWords.Group) _all.Insert(0, m);
+            else if (at < 0 && m.Group == HandMoveWords.FamilyGroup) _all.Insert(_all.FindLastIndex(o => o.Group == HandMoveWords.Group) + 1, m);
+            else if (at < 0) _all.Add(m);
+            else _all.Insert(at + 1, m);
         }
 
         public static bool Known(string id)
@@ -124,13 +128,13 @@ namespace NeonSyndicate
         };
 
         /// <summary>The pad text with every button named the way the connected pad names it.</summary>
-        private static string PadNames(string text)
+        public static string PadNames(string text)
         {
             string[] words = text.Split(' ');
             for (int i = 0; i < words.Length; i++)
             {
                 string w = words[i], tail = "";
-                if (w.EndsWith(",", StringComparison.Ordinal)) { tail = ","; w = w.Substring(0, w.Length - 1); }
+                while (w.Length > 1 && ",.:;".IndexOf(w[w.Length - 1]) >= 0) { tail = w[w.Length - 1] + tail; w = w.Substring(0, w.Length - 1); }
                 int k = Array.IndexOf(Plain, w);
                 if (k >= 0) words[i] = Pad.Tag(Real[k]) + tail;
             }

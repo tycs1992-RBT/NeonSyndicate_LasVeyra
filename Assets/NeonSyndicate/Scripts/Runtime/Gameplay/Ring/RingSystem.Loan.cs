@@ -43,7 +43,7 @@ namespace NeonSyndicate
         private void ApplySetup()
         {
             BattleSave s = Save;
-            if (_mode == RingMode.Free || _mode == RingMode.Endless)
+            if (_mode == RingMode.Free || _mode == RingMode.Endless || _mode == RingMode.Hands)
             {
                 _setup.Fix(BondSystem.LoanNames.Length);
                 Gauntlets.SetMain((ArmKind)_setup.Main);

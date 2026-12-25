@@ -203,15 +203,18 @@ namespace NeonSyndicate
 
         private static void AddLessons()
         {
+            for (int i = 0; i < HandMoveRules.Moves; i++)
+                MoveBook.Add(HandMoveWords.Ids[i], HandMoveWords.Group, HandMoveWords.Names[i], HandMoveWords.Keys[i], HandMoveWords.Pads[i], HandMoveWords.Says[i]);
+            for (int i = 0; i < 4; i++)
+                MoveBook.Add(HandMoveWords.FamilyIds[i], HandMoveWords.FamilyGroup, HandMoveWords.FamilyNames[i], "Any " + RingRules.FamilyNames[i] + " style", "Any " + RingRules.FamilyNames[i] + " style", HandMoveWords.FamilySays[i]);
             const string group = "Crystal gauntlets";
-            MoveBook.Add("battle.far", group, "Far move", "Right mouse + left mouse", "LT + RB", "Hold guard and attack: the main gauntlet strikes from afar. Every form does it in its own way.");
-            MoveBook.Add("battle.special", group, "Off hand special", "X", "LB + RT", "The gauntlet on your other arm has one strong move. It sets off the marks on your enemies.");
-            MoveBook.Add("battle.swap", group, "Swap hands", "R", "X", "Main and off hand change places with a burst, also in the middle of a chain. The next hit sets a mark off.");
-            MoveBook.Add("battle.mark", group, "Marks", "Hit", "Hit", "Your hits left a mark. Set it off: with the off hand special, a swap, a power or your pet. Two crystal families make a Fusion.");
+            MoveBook.Add("battle.far", group, "Far move of your style", "Hold right mouse, tap X", "Hold LT, tap RT", "The weapon of your style flashes out of your hand and strikes from afar. Each of the twelve styles does it in its own way.");
+            MoveBook.Add("battle.special", group, "Special of your second pair", "X", "LB + RT", "The second pair of gauntlets has one strong move. It sets off the marks on your enemies.");
+            MoveBook.Add("battle.swap", group, "Change your pair", "R", "X", "The clap changes your first and second pair, also in the middle of a chain. The next hit sets a mark off.");
+            MoveBook.Add("battle.mark", group, "Marks", "Hit", "Hit", "Your hits left a mark. Set it off: with the clap, the special of your second pair, a power or your pet. Two crystal families make a Fusion.");
             MoveBook.Add("battle.setoff", group, "Fusion", "X, R, 1 to 4 or C", "LB + RT, X, D-pad or Y", "Another crystal family on a marked enemy makes a Fusion, the same family an Overtone.");
             MoveBook.Add("battle.quick", group, "Quick powers", "1 to 4", "D-pad", "Four crystal powers sit on four buttons. In the power wheel the same buttons put another power there.");
-            MoveBook.Add("arm.wheel", group, "Form wheel", "Hold Y", "Hold LB + D-pad right", "Point at a form and let go: main hand. Right mouse button (RB) while you point: off hand.");
-            MoveBook.Add("battle.charge", group, "Charged hit", "Hold left mouse", "Hold RT", "Hold the heavy attack: the crystal charges, and the hit breaks the ground open.");
+            MoveBook.Add("arm.wheel", group, "Style wheel", "Hold Y", "Hold LB + D-pad right", "Point at a style and let go: your first pair. Right mouse button (RB) while you point: your second pair.");
             MoveBook.Add("battle.air", group, "Air attack", "Space, then left mouse", "A, then RB or RT", "A light hit hangs in the air. A heavy one drops you like a stone, and the ground bursts.");
             MoveBook.Add("battle.gun", group, "Draw a gun", "Tab (tap)", "LB + D-pad right (tap)", "A gun is a tool among others: tap to draw it or to put it away. After a fight it goes away by itself.");
             const string five = "The five answers";
@@ -222,7 +225,7 @@ namespace NeonSyndicate
             MoveBook.Add("answer.slip", five, "Slip", "Shift as it lands", "B as it lands", "Blue S: dodge at the last moment. Time slows, and your next light hit is a counter.");
             MoveBook.Add("answer.clash", five, "Clash", "Hold left mouse into it, then press it fast", "Hold RT into it, then press RB fast", "Pink X: meet a great blow with your charged hit. Win the struggle and the enemy reels.");
             MoveBook.Add("answer.ward", five, "Wards", "Hit", "Hit", "A ward takes every blow until it breaks. The family that beats his breaks it fast: Ember beats Glass, Glass beats Storm, Storm beats Void, Void beats Ember.");
-            MoveBook.Add("answer.lazy", five, "Do not repeat yourself", "Mix your hits", "Mix your hits", "A striker turns the same light hit aside when it comes too often. Mix in heavy hits, a swap or your off hand.");
+            MoveBook.Add("answer.lazy", five, "Do not repeat yourself", "Mix your hits", "Mix your hits", "A striker turns the same light hit aside when it comes too often. Mix in heavy hits, a palm blast or a clap.");
             for (int i = 0; i < ArmRules.Count; i++)
                 MoveBook.Add(Lesson((ArmKind)i), group, GauntletRules.Names[i], "Y (hold)", "LB + D-pad right (hold)", GauntletRules.Blurbs[i]);
         }
@@ -261,7 +264,7 @@ namespace NeonSyndicate
             string wheel = pad ? "Hold " + Pad.Tag(PadButton.LB) + " + D-pad right" : "Hold Y";
             if (to - from > 1)
             {
-                Game.Hud.Banner("CRYSTAL GAUNTLETS", "Two gauntlets grow on your arms. " + wheel + " to choose what each hand wears.", UIKit.Cyan, 6.5f);
+                Game.Hud.Banner("CRYSTAL GAUNTLETS", "Two pairs of gauntlets are yours. " + wheel + " to choose their styles.", UIKit.Cyan, 6.5f);
                 MoveBook.Teach("arm.wheel");
                 MoveBook.Teach("battle.special");
                 MoveBook.Teach("battle.swap");
@@ -271,8 +274,8 @@ namespace NeonSyndicate
             string[] wake =
             {
                 "Crystal wakes on your arms and burns. Strike with your bare hands: they are never bare again.",
-                "Lightning answers. Your second gauntlet is awake: " + (pad ? "X" : "R") + " swaps your hands in the middle of a chain.",
-                "The stone grows heavy. " + wheel + " to choose which hand wears it.",
+                "Lightning answers. Your second pair is awake: clap your hands (" + (pad ? "X" : "R") + ") to change between them.",
+                "The stone grows heavy. " + wheel + " to choose which pair wears it.",
                 "The crystal turns to ice. In either hand its shield guards you."
             };
             Game.Hud.Banner("GAUNTLET: " + GauntletRules.Names[from].ToUpperInvariant(), wake[from], LookPower.Light(ArmRules.Family(k)), 6.5f);

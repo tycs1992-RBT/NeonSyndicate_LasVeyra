@@ -4,15 +4,16 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The two crystal gauntlets at work: the far move of the main hand (guard or aim button held, then attack), the special of
-    /// the off hand, the burst of a swap, the light of every close hit, the form wheel, and how far the crystal has grown. The
-    /// close combat itself runs in PlayerCombat. They cost a little crystal energy; without energy they still work, weaker.
+    /// The crystal gauntlets at work: the moves of his open hands (ArmWeapons.Hands), the far move of the first style and the
+    /// special of the second one, the light and the waves of every close blow (ArmWeapons.HandBlows), the style wheel, and how far
+    /// the crystal has grown. The close combat itself runs in PlayerCombat. They cost a little crystal energy; without energy they
+    /// still work, weaker.
     /// This system runs after the player's own update: it never edits his state, it only leads him while a move runs.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed partial class ArmWeapons : MonoBehaviour
     {
-        private enum Move { None, Wave, Charge, Shot, Punch, Throw, Special, Own }
+        private enum Move { None, Wave, Charge, Shot, Punch, Throw, Special, Own, Hand }
 
         /// <summary>The running system, or null.</summary>
         public static ArmWeapons Instance { get; private set; }
@@ -47,7 +48,9 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             Instance = null;
+            System.Array.Clear(_done, 0, _done.Length);
             ArmSounds.ResetStatics();
+            HandFx.ResetStatics();
             LookArms.ResetStatics();
             LookArmNamed.ResetStatics();
             BattleHooks.ResetStatics();
@@ -114,6 +117,9 @@ namespace NeonSyndicate
                 TickThrown(p, dt);
                 TickDisc(p, dt);
                 TickForms(p, dt);
+                TickLater(p);
+                TickFlyers(p);
+                TickPane();
                 LootGauntlets.Tick(p);
                 TickNamed(p, dt);
                 if (!_wheel && Act.Bare) ReadQuickPowers(p);
@@ -141,6 +147,7 @@ namespace NeonSyndicate
             if (_move != Move.None && ((p.Combat != null && p.Combat.State != PlayerCombat.Phase.Free) || !p.Combat.GauntletsOn)) StopMove(p);
             if (p.Combat.GauntletsOn)
             {
+                ReadHands(p);
                 ReadFar(p);
                 ReadSpecial(p);
                 ReadGifts(p);
@@ -180,11 +187,12 @@ namespace NeonSyndicate
             if (Time.time - _askFar > CombatResponse04G.DodgeBuffer) return;
             bool given = _gift > 0f;
             if (_move == Move.Punch && !given) { _queued = true; _askFar = -9f; return; }
-            if ((_move != Move.None && !given) || p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
+            bool palm = _move == Move.Hand && _hand == HandMove.Palm && _struck;
+            if ((_move != Move.None && !given && !palm) || p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
             ArmKind k = Gauntlets.Main;
             if (!_free && Time.time < _ready[(int)k]) return;
             // His own press comes before a far move that goes by itself.
-            if (given) StopMove(p);
+            if (given || palm) StopMove(p);
             _askFar = -9f;
             _kind = k;
             StartFar(p);
@@ -278,7 +286,7 @@ namespace NeonSyndicate
             look.PaneUp = pane || (_wheel && (main == ArmKind.Glass || off == ArmKind.Glass));
             if (_move == Move.None)
             {
-                look.Cutting = c != null && c.GauntletMove && c.SwingLive;
+                look.Cutting = c != null && c.StyleBlow && c.SwingLive;
                 look.CutLeft = false;
             }
         }
@@ -297,6 +305,9 @@ namespace NeonSyndicate
             // A gift leaves him his guard and his counter; only the pounce of Cinder Kin leads him until it lands.
             p.Combat.HandsTaken = _gift <= 0f || _giftHolds;
             CombatDirector.MarkCombat();
+            if (m == Move.Hand) return;
+            // The weapon of the style pours out of his hand for the move: right for the first style, left for the second.
+            HandLight.Style(p, _kind, m == Move.Special, 0.45f, Tone(_kind));
             if (m != Move.Special && _gift <= 0f) MoveBook.Used("battle.far");
         }
 
@@ -304,6 +315,7 @@ namespace NeonSyndicate
         {
             if (_move == Move.Charge) ArmSounds.Charging(false, Vector3.zero);
             if (_move == Move.Own) StopOwn(p);
+            if (_move == Move.Hand) StopHand();
             _move = Move.None;
             _gift = 0f;
             _giftHolds = false;
@@ -337,6 +349,7 @@ namespace NeonSyndicate
                 case Move.Throw: TickThrow(p, look, dt); break;
                 case Move.Special: TickSpecial(p, look, dt); break;
                 case Move.Own: TickOwn(p, look, dt); break;
+                case Move.Hand: TickHand(p, dt); break;
             }
         }
 
@@ -390,6 +403,7 @@ namespace NeonSyndicate
             p.Anim.Form1 = (int)_kind + 1;
             p.Anim.FormSlot = (int)(mirror ? FormSlot.Special : FormSlot.Far);
             p.Anim.FormCharge = 0f;
+            p.Anim.FormTime = 0f;
             p.Anim.AttackWindup = windup;
             p.Anim.AttackActive = active;
             p.Anim.AttackT = Mathf.Clamp01(t);
@@ -506,7 +520,7 @@ namespace NeonSyndicate
             info.Family = GauntletRules.Family(kind);
             c.Health.TakeDamage(info);
             CombatDirector.MarkCombat();
-            if (GauntletMarks.Landed(c, kind, how, special && _setOffs < MarkRules.SpecialMost, special ? BattleSource.OffHand : BattleSource.MainHand, worth)) _setOffs++;
+            if (!_unmarked && GauntletMarks.Landed(c, kind, how, special && _setOffs < MarkRules.SpecialMost, special ? BattleSource.OffHand : BattleSource.MainHand, worth)) _setOffs++;
             if (Game.Hud != null) Game.Hud.HitMarker(c.IsDead);
         }
 

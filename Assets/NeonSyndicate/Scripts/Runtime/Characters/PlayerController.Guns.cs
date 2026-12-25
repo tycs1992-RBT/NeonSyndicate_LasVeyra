@@ -91,5 +91,12 @@ namespace NeonSyndicate
             _vy = Mathf.Min(_vy, vy);
             _plunging = true;
         }
+
+        /// <summary>He leaps after the enemy he has just sent up: the slam that ends an uppercut begins with it.</summary>
+        public void HopUp(float vy)
+        {
+            _vy = Mathf.Max(_vy, vy);
+            _grounded = false;
+        }
     }
 }

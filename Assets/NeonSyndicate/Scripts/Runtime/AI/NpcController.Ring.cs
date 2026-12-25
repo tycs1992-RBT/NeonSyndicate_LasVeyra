@@ -6,7 +6,7 @@ namespace NeonSyndicate
     // leaving the floor as broken crystal without dying (so nothing in the world counts him as killed).
     public sealed partial class NpcController
     {
-        private bool _ringOwnMoves;
+        private bool _ringOwnMoves, _ringStands;
 
         /// <summary>True once the ring has sent him away: he is crystal dust and no fighter any more.</summary>
         public bool RingRetired { get; private set; }
@@ -42,6 +42,28 @@ namespace NeonSyndicate
             }
             return true;
         }
+
+        /// <summary>He is there to practice on: he stands and takes it, and never strikes back.</summary>
+        public void RingStand()
+        {
+            _ringStands = true;
+            IgnoreThreats = true;
+            CancelAttack();
+            Target = null;
+            SetState(NpcState.Idle);
+        }
+
+        /// <summary>He turns to look at this point while he stands.</summary>
+        public void RingFace(Vector3 at)
+        {
+            Vector3 to = MathUtil.Flat(at - transform.position);
+            if (to.sqrMagnitude < 0.04f) return;
+            _yaw = Mathf.MoveTowardsAngle(_yaw, MathUtil.YawOf(to), 220f * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
+        }
+
+        /// <summary>His balance breaks: he sways for so long, open for the giant hand.</summary>
+        public void RingSway(float seconds) { if (!IsDead && !IsRagdolled) Stagger(seconds); }
 
         /// <summary>The lesson is over: he fights with everything again.</summary>
         public void RingFree()

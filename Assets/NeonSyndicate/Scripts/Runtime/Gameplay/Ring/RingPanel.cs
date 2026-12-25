@@ -9,10 +9,10 @@ namespace NeonSyndicate
     /// Mouse, keyboard and pad all work: click or press A on a button, Esc or B goes back. The first button of every page is
     /// the one that starts fighting, so a bout begins with one press. The panel only asks; RingSystem decides.
     /// </summary>
-    public sealed class RingPanel : MonoBehaviour
+    public sealed partial class RingPanel : MonoBehaviour
     {
-        public enum Page { Choose, Trials, Result }
-        private enum Then { Nothing, Begin, First, Trial, Again, Endless }
+        public enum Page { Choose, Trials, Result, Hands }
+        private enum Then { Nothing, Begin, First, Trial, Again, Endless, Hands }
 
         /// <summary>The ring this screen belongs to.</summary>
         public RingSystem Ring;
@@ -76,6 +76,7 @@ namespace NeonSyndicate
                 : then == Then.First ? Ring.Begin(RingMode.First, null, out why)
                 : then == Then.Again ? Ring.Again(out why)
                 : then == Then.Endless ? Ring.Begin(RingMode.Endless, null, out why)
+                : then == Then.Hands ? Ring.Begin(RingMode.Hands, null, out why)
                 : Ring.Begin(RingMode.Trial, RingTrials.Get(trial), out why);
             if (!ok && Game.Hud != null && !string.IsNullOrEmpty(why)) Game.Hud.Notify(why, 4f);
         }
@@ -92,7 +93,7 @@ namespace NeonSyndicate
             {
                 // The release of B must not become a dodge roll once gameplay has the pad again.
                 Pad.Consume(PadButton.East);
-                if (_page == Page.Trials)
+                if (_page == Page.Trials || _page == Page.Hands)
                 {
                     _page = Page.Choose;
                     _note = "";
@@ -150,8 +151,9 @@ namespace NeonSyndicate
             CrystalUi.Plate(p, UIKit.Panel, new Color(glow.r, glow.g, glow.b, 0.7f));
             if (_page == Page.Choose) DrawChoose(p);
             else if (_page == Page.Trials) DrawTrials(p);
+            else if (_page == Page.Hands) DrawHands(p);
             else DrawResult(p);
-            UIKit.Text(new Rect(p.x, p.yMax - 30f, p.width, 24f), _page == Page.Trials ? "Esc or B: back to the choices" : "Esc or B: leave", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(p.x, p.yMax - 30f, p.width, 24f), _page == Page.Trials || _page == Page.Hands ? "Esc or B: back to the choices" : "Esc or B: leave", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
         }
 
         private void Head(Rect p, string title, string sub, out float x, out float w, out float y)
@@ -174,16 +176,21 @@ namespace NeonSyndicate
             Head(p, "THE PROVING RING", RingRules.KeeperName + ": \"" + (RingSystem.FirstDone ? RingRules.KeeperAgain : "Take the first bout. It is short.") + "\"", out x, out w, out y);
 
             // The row that starts things comes first: the pad begins on BEGIN, so a bout is one press away.
-            float bw = (w - 4f * 14f) / 5f;
+            float bw = (w - 5f * 12f) / 6f;
             if (UIKit.Button(new Rect(x, y, bw, 64f), "BEGIN", false, 30)) Start(Then.Begin);
-            if (UIKit.Button(new Rect(x + (bw + 14f), y, bw, 64f), RingSystem.FirstDone ? "FIRST BOUT AGAIN" : "FIRST BOUT", false, 24)) Start(Then.First);
-            if (UIKit.Button(new Rect(x + 2f * (bw + 14f), y, bw, 64f), "TRIALS", false, 26))
+            if (UIKit.Button(new Rect(x + (bw + 12f), y, bw, 64f), "HAND MOVES", false, 26))
+            {
+                _page = Page.Hands;
+                _note = "";
+            }
+            if (UIKit.Button(new Rect(x + 2f * (bw + 12f), y, bw, 64f), RingSystem.FirstDone ? "FIRST BOUT AGAIN" : "FIRST BOUT", false, 20)) Start(Then.First);
+            if (UIKit.Button(new Rect(x + 3f * (bw + 12f), y, bw, 64f), "TRIALS", false, 26))
             {
                 _page = Page.Trials;
                 _note = "";
             }
-            if (UIKit.Button(new Rect(x + 3f * (bw + 14f), y, bw, 64f), "ENDLESS BREACH", false, 24)) Start(Then.Endless);
-            if (UIKit.Button(new Rect(x + 4f * (bw + 14f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
+            if (UIKit.Button(new Rect(x + 4f * (bw + 12f), y, bw, 64f), "ENDLESS BREACH", false, 21)) Start(Then.Endless);
+            if (UIKit.Button(new Rect(x + 5f * (bw + 12f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
             y += 78f;
             UIKit.Text(new Rect(x + w * 0.66f, y, w * 0.34f, 26f), HordeSystem.EndlessBest > 0 ? "Endless breach: best wave " + HordeSystem.EndlessBest : "Endless breach: waves until it catches you", 18, UIKit.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
             UIKit.Text(new Rect(x, y, w * 0.66f, 26f), "Now: " + RingRules.Describe(s) + ". " + GauntletRules.Names[s.Main] + " and " + GauntletRules.Names[s.Off] + ".", 20, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);

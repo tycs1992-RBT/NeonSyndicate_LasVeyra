@@ -37,6 +37,15 @@ namespace NeonSyndicate
         /// <summary>A point halfway into the strike that the hand and the weapon pass, so a swing is an arc (with HasMid).</summary>
         public Vector3 RMid, RBladeMid;
         public bool HasL, HasMid;
+        /// <summary>
+        /// True when this key says how the hands are held (every key of the row of the hands and of the powers). A key that
+        /// was written before the hands leaves it false and the solver chooses, whatever the fields below hold.
+        /// </summary>
+        public bool Shaped;
+        /// <summary>The shape of the right and of the left hand; Count = no wish.</summary>
+        public HandShape ShapeR, ShapeL;
+        /// <summary>The way each palm faces and the way its fingers point (he faces +Z); zero = no wish, the wrist stays in line with the forearm.</summary>
+        public Vector3 PalmR, PalmL, FingersR, FingersL;
     }
 
     /// <summary>One movement: wind-up, hit and end. Set is false when the form has none of its own for this slot.</summary>

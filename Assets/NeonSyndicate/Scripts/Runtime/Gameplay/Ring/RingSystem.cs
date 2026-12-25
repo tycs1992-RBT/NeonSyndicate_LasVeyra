@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>What a bout of the Proving Ring is. Endless is the breach without an end: HordeSystem runs its waves, the ring holds him.</summary>
-    public enum RingMode { Free, First, Trial, Endless }
+    /// <summary>What a bout of the Proving Ring is. Endless is the breach without an end: HordeSystem runs its waves, the ring holds him. Hands is the practice of the ten hand moves.</summary>
+    public enum RingMode { Free, First, Trial, Endless, Hands }
 
     /// <summary>How a bout ended.</summary>
     public enum RingEnd { Won, Lost, Left, Skipped, Broken }

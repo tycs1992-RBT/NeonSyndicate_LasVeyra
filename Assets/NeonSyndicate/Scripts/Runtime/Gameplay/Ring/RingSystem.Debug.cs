@@ -18,6 +18,7 @@ namespace NeonSyndicate
             if (r == null) return false;
             what = (what ?? "").Trim().ToLowerInvariant();
             if (what == "endless") return r.DebugBegin(RingMode.Endless, null);
+            if (what == "hands") return r.DebugBegin(RingMode.Hands, null);
             if (what.StartsWith("trial:"))
             {
                 TrialDef d = RingTrials.Find(what.Substring(6).Trim());

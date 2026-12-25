@@ -3,16 +3,20 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// Look Revamp: the two crystal gauntlets Malik wears, the main hand on the right arm and the off hand on the left one. The
-    /// crystal grows to its roots, half awake or fully out, changes arms on a swap, holds the Glass shield upright in front of
-    /// him while he guards, charges the ball of lightning and leaves the streak of a cut. It follows the bones after every
-    /// pose, also on the live body. It changes nothing but the picture.
+    /// Look Revamp: the pair of crystal gloves Malik wears. Both hands show the family and rarity of his first style, a thin
+    /// band on both wrists glows in the family of the second. Nothing of a weapon stands on his arms: the weapon of a style
+    /// is crystal light (HandLight) that is poured out of the hand while a move of the style runs and breaks when it ends.
+    /// The names of the old arms stay (Want, Growth, Kick, Fist, Swing), so everything that led them leads the gloves.
     /// </summary>
     [DefaultExecutionOrder(2100)]
     public sealed class LookArms : MonoBehaviour
     {
         /// <summary>How far the crystal is out while he walks about, and while a gun or a steering wheel is in his hands.</summary>
         public const float Rest = 0.55f, Roots = 0.06f;
+        /// <summary>How far the old bracer is out while the glove parts are missing, and the most Worn tells of a growth.</summary>
+        public const float Glove = 0.14f;
+        /// <summary>How far the knuckles lie from the wrist along the hand, in metres on a body of scale 1.</summary>
+        public const float Knuckles = 0.086f;
 
         private static LookArms _live;
         private static readonly int EyeId = Shader.PropertyToID("_LookEye");
@@ -52,6 +56,9 @@ namespace NeonSyndicate
             public readonly int[] Built = new int[GauntletRules.Forms];
             public LookWhip Whip, Chain;
             public LookBow Bow;
+            public LookGlove Glove;
+            /// <summary>The old bracer that stands in while the glove parts are missing.</summary>
+            public LookArmShape Bracer;
             /// <summary>Two points on the weapon of this arm, its middle and its tip: the ribbon of a cut runs between them.</summary>
             public Transform Mid, Tip;
         }
@@ -70,6 +77,7 @@ namespace NeonSyndicate
             _live = null;
             LookArmShape.ResetStatics();
             LookArmFx.ResetStatics();
+            LookGlove.ResetStatics();
         }
 
         /// <summary>The arms of this player, made again when his body was rebuilt. Null without a body.</summary>
@@ -102,7 +110,6 @@ namespace NeonSyndicate
             bool news = !s.Worn || s.Kind != kind;
             if (s.Worn && news)
             {
-                Shape(s, s.Kind).Pose(0f, 0f, 0f, 0f);
                 if (Game.Fx != null && Want > 0.4f) Game.Fx.CrystalBurst(Wrist(s.Left), LookPower.Light(ArmRules.Family(kind)), 8, 1.6f);
             }
             s.Worn = true;
@@ -133,11 +140,11 @@ namespace NeonSyndicate
         /// <summary>The middle of the ball of lightning in front of the main fist.</summary>
         public Vector3 Muzzle { get { return Fist(false); } }
 
-        /// <summary>A point a little in front of the fist of the main (right) or off (left) hand.</summary>
+        /// <summary>The knuckles of the main (right) or off (left) hand: where everything that leaves his fist starts.</summary>
         public Vector3 Fist(bool left)
         {
-            Transform arm = _rig == null ? null : left ? _rig.ForearmL : _rig.ForearmR;
-            return arm != null ? arm.TransformPoint(0f, -LookArmRules.Muzzle * _rig.Scale, 0f) : transform.position;
+            Transform hand = _rig == null ? null : left ? _rig.HandL : _rig.HandR;
+            return hand != null ? hand.TransformPoint(0f, -Knuckles * _rig.Scale, 0f) : transform.position;
         }
 
         /// <summary>The wrist of an arm.</summary>
@@ -154,7 +161,7 @@ namespace NeonSyndicate
         public bool Worn(bool left, out ArmKind kind, out float growth, out float pane)
         {
             Side s = left ? _left : _right;
-            kind = s.Kind; growth = s.Growth; pane = s.Pane;
+            kind = s.Kind; growth = Mathf.Min(s.Growth, Glove); pane = 0f;
             return s.Worn;
         }
 
@@ -187,32 +194,33 @@ namespace NeonSyndicate
             return all;
         }
 
-        /// <summary>The whip and the hook chain hang or lash, the bow shows its string and arrow.</summary>
-        private void Extras(Side s)
+        /// <summary>
+        /// The weapon of light of the style on this arm: poured out when a move of the style begins, held while it runs,
+        /// broken when it ends. The pane of the shield stands while he guards, the cannon and the bow grow with the charge.
+        /// </summary>
+        private void Flashes(Side s)
         {
-            Transform forearm = s.Left ? _rig.ForearmL : _rig.ForearmR, hand = s.Left ? _rig.HandL : _rig.HandR;
-            float scale = Mathf.Max(0.3f, _rig.Scale), floor = _player.transform.position.y;
-            bool lash = LashShare >= 0f && LashLeft == s.Left;
-            if (s.Kind == ArmKind.StormWhip)
-            {
-                if (s.Whip == null) s.Whip = new LookWhip(transform, scale);
-                if (lash) s.Whip.Lash(Fist(s.Left), LashTo, LashShare, floor);
-                else s.Whip.Rest(forearm, hand, s.Growth, floor);
-            }
-            else if (s.Whip != null) s.Whip.Hide();
-            if (s.Kind == ArmKind.VoidHook)
-            {
-                if (s.Chain == null) s.Chain = new LookWhip(transform, scale, true);
-                if (lash) s.Chain.Lash(Fist(s.Left), LashTo, LashShare, float.NegativeInfinity);
-                else s.Chain.Rest(forearm, hand, s.Growth, floor);
-            }
-            else if (s.Chain != null) s.Chain.Hide();
-            if (s.Kind == ArmKind.GlassBow)
-            {
-                if (s.Bow == null) s.Bow = new LookBow(transform, scale, s.Left);
-                s.Bow.Draw(forearm, s.Left ? _rig.HandR : _rig.HandL, s.Left ? 0f : Charge, s.Growth);
-            }
-            else if (s.Bow != null) s.Bow.Hide();
+            HandTone tone = HandLight.ToneOf(s.Kind);
+            bool loose = s.Kind == ArmKind.StormWhip || s.Kind == ArmKind.VoidHook;
+            bool away = (s.Kind == ArmKind.StormSpear && SpearOut) || (s.Kind == ArmKind.GlassFans && FansOut);
+            if (s.Kind == ArmKind.Glass && PaneUp) HandLight.Hold(_player, s.Kind, s.Left, tone, Mathf.Max(0.3f, s.Pane));
+            else if (!s.Left && Charge > 0.02f && (s.Kind == ArmKind.Storm || s.Kind == ArmKind.GlassBow)) HandLight.Hold(_player, s.Kind, false, tone, 0.25f + 0.75f * Charge);
+            // A blow of the style: its caller flashed the weapon already (HandLight.Style), maybe in the other hand. Only a cut
+            // that nobody flashed gets its weapon here, so it is never there twice.
+            else if (Cutting && CutLeft == s.Left && !away && (s.Kind == ArmKind.GlassFans || !HandLight.Shows(_player, s.Kind, !s.Left))) HandLight.Hold(_player, s.Kind, s.Left, tone);
+            else if (loose && LashShare >= 0f && LashLeft == s.Left) HandLight.Hold(_player, s.Kind, s.Left, tone);
+        }
+
+        /// <summary>The glove of an arm; while its parts are missing the old bracer of the first style stays, close to the arm.</summary>
+        private void Gloves(Side s, ArmKind first, ArmKind second, float dt)
+        {
+            if (s.Glove == null) s.Glove = new LookGlove(_rig, s.Left);
+            LootGauntletSave shell = LootGauntlets.WornOf(first);
+            s.Glove.Show(GauntletRules.Family(first), shell != null ? shell.Rarity : 0, shell != null && shell.Named >= 0, GauntletRules.Family(second), second != first, Charge + s.Kick);
+            LookArmShape stand = s.Glove.Ready ? null : Shape(s, first);
+            if (s.Bracer != null && s.Bracer != stand) s.Bracer.Pose(0f, 0f, 0f, 0f);
+            s.Bracer = stand;
+            if (stand != null) stand.Pose(Glove, 0f, 1f, dt);
         }
 
         private void Prepare()
@@ -282,6 +290,7 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             if (Time.frameCount % 30 == 0) _core = HearthCore.Level();
             Side cannon = null;
+            ArmKind first = _right.Worn ? _right.Kind : _left.Kind, second = _left.Worn ? _left.Kind : first;
             for (int i = 0; i < 2; i++)
             {
                 Side s = i == 0 ? _right : _left;
@@ -290,23 +299,10 @@ namespace NeonSyndicate
                 s.Pane = Mathf.MoveTowards(s.Pane, PaneUp && s.Kind == ArmKind.Glass ? 1f : 0f, dt / (PaneUp ? 0.12f : 0.25f));
                 s.Kick = Mathf.MoveTowards(s.Kick, 0f, dt * 4f);
                 if (s.Kind == ArmKind.Glass) PlaceStand(s);
-                LookArmShape shape = Shape(s, s.Kind);
-                bool away = (s.Kind == ArmKind.StormSpear && SpearOut) || (s.Kind == ArmKind.GlassFans && FansOut);
-                shape.Pose(away ? Mathf.Min(s.Growth, 0.45f) : s.Growth, s.Pane, 1f + Charge * 9f + s.Kick * 4f, dt);
-                if (s.Kind == ArmKind.GlassFans)
-                {
-                    shape.Twin(s.Left ? _rig.HandR : _rig.HandL, Want > 0.9f && !FansOut ? s.Growth : 0f);
-                    s.Fans = shape;
-                }
-                else if (s.Fans != null)
-                {
-                    // Another form came on this arm: the second fan leaves the other hand with it.
-                    s.Fans.Twin(null, 0f);
-                    s.Fans = null;
-                }
-                Extras(s);
-                if (s.Kind == ArmKind.Glass) shape.Crack(Cracks);
-                if (s.Kind == ArmKind.Storm) cannon = s;
+                Gloves(s, first, second, dt);
+                Flashes(s);
+                // The ball of lightning hangs in front of the fist only while the cannon charges or has just fired.
+                if (s.Kind == ArmKind.Storm && (Charge > 0.02f || s.Kick > 0.05f)) cannon = s;
                 Shine(s);
             }
             if (cannon != null) Lightning(cannon);
@@ -358,15 +354,13 @@ namespace NeonSyndicate
             s.Mid.localPosition = new Vector3(side, -mid * _rig.Scale, 0f);
         }
 
-        /// <summary>One form he owns is made ready at a time, so its first use does not stutter.</summary>
+        /// <summary>One weapon of light he owns is made ready at a time, so its first flash does not stutter.</summary>
         private void Warm()
         {
-            if (_warm >= GauntletRules.Forms * 2 || Time.frameCount % 30 != 0) return;
-            ArmKind k = (ArmKind)(_warm / 2);
-            if (Gauntlets.Earned(k)) Shape(_warm % 2 == 0 ? _right : _left, k).Pose(0f, 0f, 0f, 0f);
+            if (_warm >= GauntletRules.Forms || Time.frameCount % 30 != 0) return;
+            ArmKind k = (ArmKind)_warm;
+            if (Gauntlets.Earned(k)) HandLight.Weapon(k);
             _warm++;
-            Side worn = _right.Kind == k ? _right : _left.Kind == k ? _left : null;
-            if (worn != null) Shape(worn, k).Pose(worn.Growth, worn.Pane, 0f, 0f);
         }
 
         private void HideBall()
@@ -451,6 +445,7 @@ namespace NeonSyndicate
                 if (s.Whip != null) s.Whip.Remove();
                 if (s.Chain != null) s.Chain.Remove();
                 if (s.Bow != null) s.Bow.Remove();
+                if (s.Glove != null) s.Glove.Remove();
                 if (s.Mid != null) Destroy(s.Mid.gameObject);
                 if (s.Tip != null) Destroy(s.Tip.gameObject);
             }

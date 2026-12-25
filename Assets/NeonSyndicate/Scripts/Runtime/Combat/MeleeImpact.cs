@@ -34,8 +34,8 @@ namespace NeonSyndicate
                 "One, two or three light hits, then a heavy one: each count has its own ending. The third sweeps everyone around you.");
             MoveBook.Add("fight.counter", "Fighting", "Counter hit", "Right mouse, then click", "LB, then RB",
                 "Raise your guard just before a blow lands. The enemy reels: strike at once for a counter hit.");
-            MoveBook.Add("fight.finish", "Fighting", "Finisher", "E or a heavy hit", "Y or RT",
-                "When an enemy loses its balance and sways, finish it. Nothing can hurt you while you do.");
+            MoveBook.Add("fight.finish", "Fighting", "Finisher", "A heavy hit, or E with a blade", "RT, or Y with a blade",
+                "When an enemy loses its balance and sways, finish it. Nothing can hurt you while you do. With the gauntlets E (Y) is the Giant Hand.");
             MoveBook.Add("fight.soft", "Fighting", "Pick your target", "Move keys while you strike", "Left stick while you strike",
                 "Your blows go to the enemy you push toward and close the gap. Middle mouse or R3 locks on to one.");
         }

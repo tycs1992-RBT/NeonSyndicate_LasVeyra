@@ -419,7 +419,7 @@ namespace NeonSyndicate
 
         private void OnAttackedBy(CharacterBase attacker)
         {
-            if (IsDead || attacker == null) return;
+            if (IsDead || attacker == null || _ringStands) return;
             switch (Role)
             {
                 case NpcRole.Civilian:
@@ -770,7 +770,7 @@ namespace NeonSyndicate
 
         private void Think(float playerDist)
         {
-            if (CityThink04F()) return;
+            if (_ringStands || CityThink04F()) return;
             if (Hostile && Time.time > HostileUntil && Role != NpcRole.Enemy)
             {
                 Hostile = false;

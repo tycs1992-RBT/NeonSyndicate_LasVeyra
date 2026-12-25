@@ -160,6 +160,7 @@ namespace NeonSyndicate
             else ResetEyeGesture();
             UpdateEffects(Time.deltaTime, dt);
             TickCrystalPowers(Time.deltaTime);
+            TickHands(p);
         }
 
         /// <summary>
@@ -233,6 +234,8 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.Notify("Not enough crystal energy.", 1.5f);
                 return false;
             }
+            // The hand gathers its light first; Cast comes again by itself when it is full (Abilities.Hands.cs).
+            if (HandHolds(index, p)) return true;
             bool ok;
             // An attack he caught makes this power free and stronger (PlayerCombat.Answers.cs).
             NoteCast(index, p.Combat != null && p.Combat.HasCaught);
@@ -270,6 +273,7 @@ namespace NeonSyndicate
             Energy -= CaughtCast(p) ? 0f : cost;
             _cooldown[index] = CrystalCooldown(index);
             CrystalCastFeel(index, p);
+            HandCast(index, p);
             BattleHooks.RaiseCast(CrystalPowerRules.FamilyOf(index), WorldObjects.CastPoint(index, p), WorldObjects.CastReach(index));
             FacetAfter(index, p);
             _castIndex = -1;
@@ -281,7 +285,7 @@ namespace NeonSyndicate
 
         private bool Sunbolt(PlayerController p)
         {
-            Vector3 origin = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.5f) : p.ChestPosition + p.transform.forward * 0.6f + Vector3.up * 0.2f;
+            Vector3 origin = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.5f) : ShotStart(p);
             Vector3 dir = (p.AimPoint - origin).normalized;
             // Like every other damaging power: Focus, gear and the skill trees (PowerScale). The bolt applies no bonus of its own.
             float dmg = (Power ? 190f : 130f) * PowerScale;
@@ -298,7 +302,7 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.Notify("No hostiles in range.", 1.2f);
                 return false;
             }
-            Vector3 from = p.ChestPosition;
+            Vector3 from = ShotStart(p);
             foreach (CharacterBase t in targets)
             {
                 DamageInfo info = DamageInfo.Make((Power ? 70f : 50f) * PowerScale, t.ChestPosition, t.ChestPosition - from, p.gameObject, DamageType.Fire);
@@ -353,7 +357,7 @@ namespace NeonSyndicate
 
         private bool StaticLance(PlayerController p)
         {
-            Vector3 from = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.3f) : p.ChestPosition + p.transform.forward * 0.4f;
+            Vector3 from = p.InVehicle ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.3f) : ShotStart(p);
             Vector3 to = p.AimPoint;
             Vector3 dir = (to - from).normalized;
             RaycastHit hit;

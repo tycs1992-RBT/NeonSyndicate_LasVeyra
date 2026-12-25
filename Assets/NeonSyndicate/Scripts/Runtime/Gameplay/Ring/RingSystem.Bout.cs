@@ -131,7 +131,7 @@ namespace NeonSyndicate
 
         private string Title(RingMode mode)
         {
-            return mode == RingMode.Trial ? _trial.Name : mode == RingMode.First ? "The first bout" : mode == RingMode.Endless ? "The endless breach" : RingRules.Describe(_setup);
+            return mode == RingMode.Trial ? _trial.Name : mode == RingMode.First ? "The first bout" : mode == RingMode.Endless ? "The endless breach" : mode == RingMode.Hands ? "The ten hand moves" : RingRules.Describe(_setup);
         }
 
         /// <summary>Begins the bout the panel shows. For the panel and the result card.</summary>
@@ -157,6 +157,13 @@ namespace NeonSyndicate
                 foes = l.Foes;
                 _floorMost = 3;
                 BeginLesson(l);
+            }
+            else if (_mode == RingMode.Hands)
+            {
+                foes = HandFoes;
+                _floorMost = HandFoes.Length;
+                _handsDone = 0;
+                AskHand(0);
             }
             else if (_mode == RingMode.Trial)
             {
@@ -234,6 +241,8 @@ namespace NeonSyndicate
                 _tally.Seconds = _clock;
             }
             if (_mode == RingMode.First) TickLesson();
+            if (_mode == RingMode.Hands) TickHands(p);
+            if (!_fighting) return;
             _crowd -= dt;
             if (_crowd <= 0f)
             {
@@ -271,7 +280,7 @@ namespace NeonSyndicate
             RingFoe foe = _queue[0];
             _queue.RemoveAt(0);
             Vector3 at = _place.FoeSpot(_waveStep % _waveSize, _waveSize);
-            if (_mode == RingMode.First) at = Nearer(at);
+            if (_mode == RingMode.First || _mode == RingMode.Hands) at = Nearer(at);
             _waveStep++;
             _place.StepOut(at, foe.Family);
             _slots.Add(new Slot { Foe = foe, At = at, Index = _stepped++ });
@@ -315,6 +324,11 @@ namespace NeonSyndicate
             if (pos.y < _place.Centre.y - 8f || MathUtil.FlatDistance(pos, _place.Centre) > 40f)
             {
                 Fall(s);
+                return;
+            }
+            if (_mode == RingMode.Hands)
+            {
+                HoldEcho(s, n, p);
                 return;
             }
             if (!s.Fighting)
@@ -380,7 +394,10 @@ namespace NeonSyndicate
                 n.Health.MaxHealth *= foe.Rank >= 2 ? 0.2f : 0.7f;
                 n.Health.Health = n.Health.MaxHealth;
             }
-            if (n.Health != null) n.Health.OnLethal = delegate(DamageInfo info) { s.Fell = true; return true; };
+            if (n.Health == null) return;
+            // The echoes of the practice are whole again after every blow that would break them.
+            if (_mode == RingMode.Hands) n.Health.OnLethal = delegate(DamageInfo info) { n.Health.Heal(n.Health.MaxHealth); return true; };
+            else n.Health.OnLethal = delegate(DamageInfo info) { s.Fell = true; return true; };
         }
 
         /// <summary>An echo breaks: shards and sound, the count goes up, the object goes a moment later.</summary>
@@ -406,6 +423,13 @@ namespace NeonSyndicate
             if (_mode == RingMode.Free)
             {
                 Finish(RingEnd.Won, null);
+                return;
+            }
+            if (_mode == RingMode.Hands)
+            {
+                // Something else removed all of them: they simply step out again.
+                _queue.AddRange(HandFoes);
+                _waveStep = 0;
                 return;
             }
             if (_mode == RingMode.First)
@@ -501,7 +525,8 @@ namespace NeonSyndicate
             switch (end)
             {
                 case RingEnd.Won:
-                    if (Game.Hud != null) Game.Hud.Banner(_mode == RingMode.First ? "PROVEN" : "WON", _mode == RingMode.First ? "The ring knows your hands now." : r.Title + "  " + RingRules.Clock(_clock), UIKit.Gold, 3.2f);
+                    if (Game.Hud != null) Game.Hud.Banner(_mode == RingMode.First ? "PROVEN" : _mode == RingMode.Hands ? _handsDone + " OF " + HandMoveRules.Moves : "WON",
+                        _mode == RingMode.First ? "The ring knows your hands now." : _mode == RingMode.Hands ? "Your hands know the moves." : r.Title + "  " + RingRules.Clock(_clock), UIKit.Gold, 3.2f);
                     if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 0.8f, 1.15f);
                     if (Game.Cam != null) Game.Cam.Shake(0.2f);
                     _cardAt = Time.time + (_mode == RingMode.First ? 2.6f : 1.8f);
@@ -603,6 +628,14 @@ namespace NeonSyndicate
                 if (r.NewBest) _bestFree[key] = r.Best = _clock;
                 return;
             }
+            if (_mode == RingMode.Hands)
+            {
+                if (r.End != RingEnd.Won || _handsDone < HandMoveRules.Moves || (s.Ring & HandsBit) != 0) return;
+                s.Ring |= HandsBit;
+                for (int f = 0; f < 4; f++) FamilyCrystals.Give((WarFamily)f, RingRules.FirstCrystals, false);
+                Note("All ten hand moves: " + RingRules.FirstCrystals + " crystals of each family.", 5f);
+                return;
+            }
             if (_mode == RingMode.First)
             {
                 if (r.End != RingEnd.Won || (s.Ring & FirstBit) != 0) return;
@@ -651,7 +684,7 @@ namespace NeonSyndicate
             if (_place == null || _panel == null || MathUtil.FlatDistance(Game.PlayerPosition, _place.Centre) > RingRules.AwayMetres + 10f) return;
             SeedSetup();
             // When something else owns the screen the card is simply not shown: the banner has said it already.
-            _panel.Open(_mode == RingMode.First ? RingPanel.Page.Choose : RingPanel.Page.Result);
+            _panel.Open(_mode == RingMode.First ? RingPanel.Page.Choose : _mode == RingMode.Hands ? RingPanel.Page.Hands : RingPanel.Page.Result);
         }
     }
 }

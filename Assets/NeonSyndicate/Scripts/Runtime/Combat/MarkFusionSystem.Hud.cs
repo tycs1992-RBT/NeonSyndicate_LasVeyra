@@ -41,7 +41,7 @@ namespace NeonSyndicate
             MenuPages.Register(new MenuPage { Title = "FUSIONS", Order = 6, Draw = MarkFusionPage.Draw, Visible = () => Game.Player != null });
             DebugPages.Register(new MenuPage { Title = "Fusions", Order = 62, Draw = DrawDebug });
             MoveBook.Add("fusion.mark", "Fusions", "Fusion", "Hits, then R or X", "Hits, then X or LB + RT",
-                "Your hits leave a mark. Set it off with another element: swap hands, use the off hand, cast a power or call your pet. The two crystals fuse.");
+                "Your hits leave a mark. Set it off with another element: clap your hands, use the second pair, cast a power or call your pet. The two crystals fuse.");
             MoveBook.Add("fusion.overtone", "Fusions", "Overtone", "R, X or B", "X, LB + RT or a power",
                 "Set a mark off with its own element: the burst comes with its own echo, a quarter stronger and wider.");
             MoveBook.Add("fusion.prison", "Fusions", "Break the crystal", "Left mouse", "RB",

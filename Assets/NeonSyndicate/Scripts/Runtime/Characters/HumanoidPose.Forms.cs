@@ -21,7 +21,7 @@ namespace NeonSyndicate
         private static bool FormOf(ref PoseInput p, out ArmKind form)
         {
             form = (ArmKind)(p.Form1 - 1);
-            return p.Form1 > 0 && p.Form1 <= GauntletRules.Forms;
+            return p.Form1 > 0 && p.Form1 <= GauntletRules.Forms + 1;
         }
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace NeonSyndicate
             _formHit = m.Hit;
             _formEnd = m.End;
             _formSnap = Mathf.Clamp(m.Snap, 0.35f, 1f);
-            _formSeconds = FormSeconds(form, slot);
+            _formSeconds = p.FormTime > 0.05f ? p.FormTime : FormSeconds(form, slot);
             k1 = ToKey(ref m.Wind);
             k2 = ToKey(ref m.Hit);
             k3 = ToKey(ref m.End);
@@ -89,6 +89,7 @@ namespace NeonSyndicate
         /// <summary>How long the whole move of a slot lasts in seconds (from the table of the gauntlets), 0.6 when it has no row there.</summary>
         public static float FormSeconds(ArmKind form, FormSlot slot)
         {
+            if ((int)form == FormPoseBook.Hands) return FormPoseBook.HandSeconds(slot);
             MeleeClass c = GauntletMoves.ClassOf(form);
             MeleeMove m = null;
             switch (slot)
@@ -160,6 +161,7 @@ namespace NeonSyndicate
             }
             else if (a.HasL) { k.L = a.L; k.LPole = a.LPole; k.HasL = hand < 0.5f; }
             else if (b.HasL) { k.L = b.L; k.LPole = b.LPole; k.HasL = hand >= 0.5f; }
+            FormPoseBook.CarryHands(ref a, ref b, hand, ref k);
             return k;
         }
 
@@ -209,6 +211,11 @@ namespace NeonSyndicate
                 a.AL = IkArm(ref a, -1, bal, new Vector3(-0.3f, -0.6f, -0.8f));
                 a.AL.Wrist = QMath.AX(-15f);
             }
+            if (k.Shaped)
+            {
+                HandWish(ref a.AR, 1, k.PalmR, k.FingersR);
+                HandWish(ref a.AL, -1, k.PalmL, k.FingersL);
+            }
             if (feet)
             {
                 Vector3 ankle = new Vector3(0f, _ankleH, 0f);
@@ -255,8 +262,10 @@ namespace NeonSyndicate
                 k = _formEnd;
                 w = 1f - E3((t - follow) / (1f - follow));
             }
+            if ((FormSlot)p.FormSlot == FormSlot.Beam && k.Shaped) BeamShake(ref k);
             Body a = FormBody(ref b, ref k, true, 1f);
             a.Urgency = 1f;
+            if (w > 0.4f) WishShapes(ref k, mirror);
             // A spin is a real one: the whole body turns once around with the crystal held out, on a quick hop (see Attack).
             bool spin = p.AttackAnim == MeleeAnim.SpinSlash;
             float turn = spin ? -360f * SS(W * 0.8f, R0 + (follow - R0) * 0.4f, t) : 0f;
@@ -346,6 +355,7 @@ namespace NeonSyndicate
             a.Urgency = Mathf.Max(b.Urgency, 0.6f);
             if (!planted) { a.Plant = b.Plant; a.LL = b.LL; a.LR = b.LR; }
             Blend(ref b, ref a, w);
+            if (w > 0.6f && p.AttackT < 0f) WishShapes(ref k, false);
         }
     }
 }

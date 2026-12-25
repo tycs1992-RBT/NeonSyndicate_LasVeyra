@@ -31,13 +31,12 @@ namespace NeonSyndicate
             // The ward and the older calm powers keep the sound people know them by.
             if (index == CrystalPowerRules.QuartzWard && Game.Audio != null) Game.Audio.Play2D(SfxId.Shield, 0.6f);
             PowerFx fx = Visuals;
-            Vector3 hand = HandPoint(p);
+            Vector3 hand = p.InVehicle ? HandPoint(p) : HandPlace(p, PowerHandLook.Of(index));
             if (Game.Fx != null) Game.Fx.Flash(p.InVehicle ? p.ChestPosition : hand, light, heavy ? 5f : 3f, heavy ? 12f : 8f, heavy ? 0.35f : 0.22f);
             if (!p.InVehicle && p.Rig != null)
             {
                 float size = heavy ? 0.62f : 0.42f, time = heavy ? 0.6f : 0.35f;
-                fx.Hand(f, p.Rig.HandR, size, time);
-                if (heavy || quiet || index == ShardGazeIndex) fx.Hand(f, p.Rig.HandL, size, time);
+                HandGlow(index, p, size, time);
             }
             if (index == CrystalPowerRules.StaticLance)
             {
@@ -64,14 +63,14 @@ namespace NeonSyndicate
             if (heavy) Pad.Rumble(0.55f, 0.35f, 0.18f);
             else Pad.Rumble(0.12f, 0.35f, 0.08f);
             bool throws = (kind == PowerKind.Fast || heavy) && index != ShardGazeIndex && index != CrystalPowerRules.RocCall;
-            if (throws && !p.InVehicle && p.Anim != null) _throw = 0f;
+            if (throws && OldThrowArm && !p.InVehicle && p.Anim != null) _throw = 0f;
             Teach(index);
         }
 
-        /// <summary>The right hand, or the chest when there is no rig to ask.</summary>
-        private static Vector3 HandPoint(PlayerController p)
+        /// <summary>The hand the last power left (where its cast pose ends), or a place before the chest in a vehicle.</summary>
+        private Vector3 HandPoint(PlayerController p)
         {
-            return p.Rig != null && p.Rig.HandR != null && !p.InVehicle ? p.Rig.HandR.position : p.ChestPosition + p.transform.forward * 0.4f;
+            return !p.InVehicle ? HandStart(p) : p.ChestPosition + p.transform.forward * 0.4f;
         }
 
         /// <summary>Runs the throwing arm from the cast to the end (Sunbolt used to leave it in the air).</summary>

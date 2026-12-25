@@ -54,9 +54,11 @@ namespace NeonSyndicate
             Vector2 g;
             if (finish != null && ToGui(cam, finish.ChestPosition, W, H, out g))
             {
-                bool heavy = p.Weapons.Current.Fire == FireKind.Melee;
+                bool heavy = p.Weapons.Current.Fire == FireKind.Melee, hands = p.Combat.GauntletsOn;
                 string key = Pad.LastUsed && Pad.Connected ? Pad.Tag(PadButton.North) + (heavy ? " or " + Pad.Tag(PadButton.RT) : "") : (heavy ? "E or hold click" : "E");
-                Word(g, "FINISH", key, UIKit.Gold);
+                // With the gauntlets the use button is the giant hand; a heavy hit still finishes.
+                if (hands) Word(g, "GIANT HAND", Pad.LastUsed && Pad.Connected ? Pad.Tag(PadButton.North) : "E", UIKit.Gold);
+                else Word(g, "FINISH", key, UIKit.Gold);
             }
             else if (counter != null && ToGui(cam, counter.ChestPosition, W, H, out g))
             {

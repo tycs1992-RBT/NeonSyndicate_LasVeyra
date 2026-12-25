@@ -4,9 +4,10 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The buttons of the crystal battle. "Bare" means on foot with the gauntlets or another close weapon in hand, no gun: then
-    /// the buttons that belong to guns do something for the gauntlets instead. R (X on a controller) swaps the hands, X (LB with
-    /// RT) is the off hand special, C (Y in a fight) calls the pet, 1 to 4 (the D-pad) are the quick powers, and an attack with
-    /// the guard or aim button held is the far move. With a gun out every one of them has its old meaning.
+    /// the buttons that belong to guns do something for the gauntlets instead. R (X on a controller) claps his hands and changes
+    /// the pairs, X (LB with RT) is the special of the second style, C (Y in a fight) calls the pet, 1 to 4 (the D-pad) are the
+    /// quick powers. With the guard or aim button held his palms are open: the attack button is the palm blast, held it is the
+    /// beam, R (X) the volley, and X (RT) the far move of his style. With a gun out every one of them has its old meaning.
     /// </summary>
     public static partial class Act
     {
@@ -32,23 +33,35 @@ namespace NeonSyndicate
         /// </summary>
         private static bool GuardFirst { get { return BareFight && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.2f; } }
 
-        /// <summary>The far move is aimed: right mouse button (which also guards) or LT.</summary>
+        /// <summary>His palms are open and aim: right mouse button (which also guards) or LT.</summary>
         public static bool FarAimHeld { get { return Free && Bare && (GInput.GameMouse(1) || (PadFree && Pad.Held(PadButton.LT))); } }
 
-        /// <summary>The attack button went down while the far move is aimed.</summary>
+        /// <summary>The palm blast: the attack button (left mouse, RB) went down while the palms aim.</summary>
+        public static bool PalmDown { get { return FarAimHeld && (GInput.GameMouseDown(0) || (PadFree && !Pad.Held(PadButton.LB) && Pad.Down(PadButton.RB))); } }
+
+        /// <summary>The button of the palm blast is still held: after a moment both palms send the beam.</summary>
+        public static bool PalmHeld { get { return FarAimHeld && (GInput.GameMouse(0) || (PadFree && Pad.Held(PadButton.RB))); } }
+
+        /// <summary>The volley from spread fingers: R, or a tap of X on a controller, while the palms aim.</summary>
+        public static bool VolleyDown { get { return FarAimHeld && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.West))); } }
+
+        /// <summary>The far move of his style: X, the front side button of a mouse, or RT, while the palms aim.</summary>
         public static bool FarDown
         {
-            get { return FarAimHeld && (GInput.GameMouseDown(0) || (PadFree && !Pad.Held(PadButton.LB) && (Pad.Down(PadButton.RB) || Pad.Down(PadButton.RT)))); }
+            get { return FarAimHeld && (GInput.Down(Keys.Cover) || Side(true, true) || (PadFree && !Pad.Held(PadButton.LB) && Pad.Down(PadButton.RT))); }
         }
 
-        /// <summary>The attack button is still held (it charges the cannon and draws the bow).</summary>
-        public static bool FarHeld { get { return Free && (GInput.GameMouse(0) || (PadFree && (Pad.Held(PadButton.RB) || Pad.Held(PadButton.RT)))); } }
+        /// <summary>The button of the far move is still held (it charges the cannon and draws the bow).</summary>
+        public static bool FarHeld { get { return Free && (GInput.Held(Keys.Cover) || Side(true, false) || (PadFree && Pad.Held(PadButton.RT))); } }
 
-        /// <summary>Main and off hand change places: R, or a tap of X on a controller.</summary>
-        public static bool SwapHands { get { return Free && Bare && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.West))); } }
+        /// <summary>The clap that changes the pairs of gauntlets: R, or a tap of X on a controller. With the palms open the same button is the volley.</summary>
+        public static bool SwapHands { get { return Free && Bare && !FarAimHeld && (GInput.Down(Keys.Reload) || (PadFree && Pad.Tapped(PadButton.West))); } }
 
-        /// <summary>The special of the off hand: X, the front side button of a mouse, or LB with RT.</summary>
-        public static bool HandSpecial { get { return Free && Bare && (GInput.Down(Keys.Cover) || Side(true, true) || (PadFree && Pad.Held(PadButton.LB) && Pad.Down(PadButton.RT))); } }
+        /// <summary>The special of the second style: X, the front side button of a mouse, or LB with RT. With the palms open the same key is the far move.</summary>
+        public static bool HandSpecial
+        {
+            get { return Free && Bare && ((!FarAimHeld && (GInput.Down(Keys.Cover) || Side(true, true))) || (PadFree && Pad.Held(PadButton.LB) && Pad.Down(PadButton.RT))); }
+        }
 
         /// <summary>The form wheel: Y held, or LB with D-pad right held. Down starts it, HeldRaw also reads while the wheel owns the input.</summary>
         public static bool FormWheelDown { get { return Free && (GInput.Down(ArmKey) || PadChordDown(PadButton.DRight)); } }

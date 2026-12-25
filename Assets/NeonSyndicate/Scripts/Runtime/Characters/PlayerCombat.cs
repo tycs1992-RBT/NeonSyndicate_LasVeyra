@@ -227,7 +227,7 @@ namespace NeonSyndicate
 
             switch (State)
             {
-                case Phase.Attacking: if (Finishing) UpdateFinisher(dt); else UpdateAttack(dt, canControl); break;
+                case Phase.Attacking: if (_giantOn) UpdateGiant(dt); else if (Finishing) UpdateFinisher(dt); else UpdateAttack(dt, canControl); break;
                 case Phase.Dodging: UpdateDodge(dt); break;
                 case Phase.Staggered: UpdateStagger(dt); break;
                 case Phase.Drinking: UpdateDrink(dt, canControl); break;
@@ -246,13 +246,16 @@ namespace NeonSyndicate
             bool fightOn = LockTarget != null || CombatDirector.InCombat || State == Phase.Attacking || Time.time < _chainUntil + 1.5f;
             _ready = Mathf.MoveTowards(_ready, melee && fightOn && !P.InVehicle && !P.Sprinting ? 1f : 0f, dt * 3f);
             a.CombatReady = _ready;
-            // The form of his main hand gives him his stance. A far move or a special sets its own row (ArmWeapons).
+            // A move of his open hands, a far move or a special sets its own row (ArmWeapons), the giant hand too.
+            if (_giantOn) return;
             if (Finishing) a.Form1 = 0;
             else if (State != Phase.Attacking && !HandsTaken)
             {
-                a.Form1 = melee && GauntletsOn ? (int)Gauntlets.Main + 1 : 0;
+                // Nothing sticks out of his gauntlets any more: whatever his style, he stands with his hands up.
+                a.Form1 = melee && GauntletsOn ? FormPoseBook.Hands + 1 : 0;
                 a.FormSlot = (int)FormSlot.Rest;
                 a.FormCharge = 0f;
+                a.FormTime = 0f;
             }
         }
 
@@ -334,9 +337,16 @@ namespace NeonSyndicate
             MeleeClass c = StyleOf(d.Id);
             MeleeMove move;
             _chainFromStart = false;
+            _slam = false;
             if (!melee)
             {
                 move = MeleeMoves.GunBash;
+            }
+            else if (StartsSlam(kind, c))
+            {
+                move = GauntletMoves.InAir(c, true);
+                _airFrom = Time.time;
+                _airLocked = Time.time + 1f;
             }
             else if (GauntletMoves.Is(c) && InTheAir)
             {
@@ -370,6 +380,7 @@ namespace NeonSyndicate
             }
             bool maulWave = c == MeleeClass.Maul && kind == MoveKind.Heavy && Time.time >= _maulWaveReadyAt;
             if (c == MeleeClass.Maul && kind == MoveKind.Heavy && !maulWave && !_ender) move = MeleeMoves.Lights(c)[1];
+            _plain = move;
             move=RegionalArsenal04OE.Move(move,d.Loot);
             move=RegionalGear04OD.Move(move,c,Game.Crafting);
             bool admitted = StartMove(move, d, 0f);
@@ -429,10 +440,8 @@ namespace NeonSyndicate
             // The whoosh is synchronized with the active blade, after a held windup releases.
             HumanoidAnimator a = P.Anim;
             a.AttackAnim = move.Anim;
-            // The form of his main hand moves his whole body its own way (FormPoseBook). It strikes with that arm always.
-            a.Form1 = _gaunt ? (int)_moveForm + 1 : 0;
-            a.FormSlot = _gaunt ? (int)FormPoseBook.SlotOf(_moveClass, move) : 0;
-            a.FormCharge = 0f;
+            // Fists and palms, or the weapon of his style out of the fist for this one blow (PlayerCombat.Hands.cs).
+            DressBlow(a, move);
             a.AttackMirror = !_gaunt && (move.Anim == MeleeAnim.Cross || d.Id == WeaponId.Switchblade && move.Anim == MeleeAnim.SlashLeft);
             a.AttackT = 0f;
             P.Weapons.CancelActions();
@@ -469,6 +478,7 @@ namespace NeonSyndicate
                     _chargeHeard = true;
                     BattleSounds.FamilyPlay(FamilySound.Charge, GauntletRules.Family(_moveForm), P.ChestPosition, 0.8f);
                 }
+                GatherLight(m);
             }
             float prevT = _t;
             _t += AirStep(m, dt);

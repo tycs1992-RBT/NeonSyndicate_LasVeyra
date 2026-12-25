@@ -53,6 +53,27 @@ namespace NeonSyndicate
             Instance._debugSpecial = true;
         }
 
+        /// <summary>
+        /// Plays one of the ten hand moves at once and without cost, as if its buttons were pressed (0 to 9, the order of HandMove).
+        /// The beam burns for these seconds. False when he cannot now.
+        /// </summary>
+        public static bool DebugHand(int move, float beamSeconds)
+        {
+            PlayerController p = Game.Player;
+            if (Instance == null || !CanUse(p) || p.Combat == null) return false;
+            Instance._free = true;
+            HandMove m = (HandMove)Mathf.Clamp(move, 0, HandMoveRules.Moves - 1);
+            if (m == HandMove.Volley)
+            {
+                Instance._askVolley = Time.time;
+                return true;
+            }
+            if (m != HandMove.Palm && m != HandMove.Beam) return p.Combat.DebugHand(m);
+            if (m == HandMove.Beam) Instance._debugBeamUntil = Time.time + beamSeconds;
+            Instance._askPalm = Instance._palmFrom = Time.time;
+            return true;
+        }
+
         /// <summary>Unlocks all four without cost or cooldown until the next start.</summary>
         public static void DebugUnlock() { if (Instance != null) Instance._free = true; }
 

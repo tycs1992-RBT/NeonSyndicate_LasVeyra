@@ -44,6 +44,8 @@ namespace NeonSyndicate
         public int FormSlot;
         /// <summary>How long a charging heavy has been held, 0 to 1.</summary>
         public float FormCharge;
+        /// <summary>Seconds the running move of the hands lasts as a whole (the pose snaps by it); 0 = the time of the table.</summary>
+        public float FormTime;
         public float AttackWindup = 0.35f;
         public float AttackActive = 0.15f;
         public float DodgeT = -1f;
@@ -255,6 +257,7 @@ namespace NeonSyndicate
             p.Form1 = Form1;
             p.FormSlot = FormSlot;
             p.FormCharge = FormCharge;
+            p.FormTime = FormTime;
             p.AttackWindup = AttackWindup;
             p.AttackActive = AttackActive;
             p.DodgeT = DodgeT;
@@ -301,6 +304,7 @@ namespace NeonSyndicate
 #if UNITY_EDITOR
             PrepareFullBodyH8();
 #endif
+            PowerClock(dt);
             Pose.Solve(ref p, dt);
 
             // ---- apply the solved pose (blending up from the ground after a ragdoll)
@@ -439,10 +443,40 @@ namespace NeonSyndicate
             if (_pointW > 0.5f && _greetT < 0f) r = new HandGrip { Curl = 0.9f, IndexCurl = 0f, ThumbCurl = 0.7f, Spread = 0.02f, HandleRadius = 0.03f };
             if (_cowerW > 0.5f) l = r = HandGrip.Fist;
             if (_handsUpW > 0.5f) l = r = HandGrip.Open;
-            float k = QMath.Damp(14f, dt);
-            _gripL = HandGrip.Lerp(_gripL, l, k);
-            _gripR = HandGrip.Lerp(_gripR, r, k);
+            // A hand move or a power names the shape itself: the hand snaps into it within 0.08 seconds.
+            bool wishL = Pose.ShapeWishL != HandShape.Count, wishR = Pose.ShapeWishR != HandShape.Count;
+            if (wishL) l = HandShapes.Of(Pose.ShapeWishL);
+            if (wishR) r = HandShapes.Of(Pose.ShapeWishR);
+            float k = QMath.Damp(14f, dt), snap = QMath.Damp(38f, dt);
+            _gripL = HandGrip.Lerp(_gripL, l, wishL ? snap : k);
+            _gripR = HandGrip.Lerp(_gripR, r, wishR ? snap : k);
             HandPose.Apply(Rig, _gripL, _gripR);
+        }
+
+        private int _powerHand;
+        private float _powerT, _powerTotal;
+
+        /// <summary>
+        /// Plays the hands of a crystal power (its place in CrystalPowerRules) as a short layer over what the body does: the
+        /// hand shape, the reach and the moment it leaves. PowerHands.Row(power) says from which hand it leaves and when.
+        /// </summary>
+        public void CastPower(int power)
+        {
+            if (power < 0 || power >= PowerHands.Count) return;
+            _powerHand = power + 1;
+            _powerT = 0f;
+            _powerTotal = PowerHands.Total(power);
+        }
+
+        private void PowerClock(float dt)
+        {
+            if (_powerHand > 0)
+            {
+                _powerT += dt;
+                if (_powerT >= _powerTotal) _powerHand = 0;
+            }
+            Pose.PowerHand = _powerHand;
+            Pose.PowerPhase = _powerHand > 0 && _powerTotal > 1e-4f ? _powerT / _powerTotal : 0f;
         }
 
         private static HandGrip Grip(HandHold h)

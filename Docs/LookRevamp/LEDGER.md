@@ -384,6 +384,7 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 13:32 | Closing checks on 4c133e72: whole suite 4,355 of 4,363 passed (the 8 old known failures, none new), Windows build 13:12 without errors | done |
 | 25th 13:33 | The finished game crawled at the home court (73 to 343 ms a frame). Cause proven: the open Unity editor held 5.2 of the 8 GB of graphics memory. Same build with Unity closed: fight 13.07 ms, fight of ten 12.85 ms (78 frames), horde of 48 9.20 ms (109 frames), evening fight 10.47 ms, 0 errors. From now on the speed is only measured with Unity closed | done |
 | 25th 13:47 | Closing checks finished: ten minutes on High 9.80 ms = 102 frames per second, old save on Medium 9.18 ms = 109, guard check 7 of 7, the owner's saves unchanged 4 of 4. COMPLETION.md and the handoff are written | done |
+| 25th 14:24 | New order from Tyler: HANDS FIRST (five hours at most, 14:10 to 19:10). Open list stopped. Parked: guns (sculpted parts are in and committed, gun_sight3 and the clamps stay as they are), wayhouse yard, Underheart upper level, Strip from the air, canal, round of the thirty views, evening light and the ring's amber stone not looked at in the game yet. Design page written, frame for the hand moves committed, six Fable makers started | running |
 
 ## HANDOFF of the Fable sprints (25 December 2026)
 

@@ -21,6 +21,9 @@ namespace NeonSyndicate
                 case "brick": return LookGear.Worn("canvas", new Color(0.27f, 0.125f, 0.085f));
                 case "coal": return Mats.Emissive(new Color(1f, 0.42f, 0.08f), 2.6f);
                 case "iron": return LookGear.Worn("dark", new Color(0.105f, 0.095f, 0.090f));
+                // The small stones and the trim of the gloves when nobody gave them the family and the rarity (LookGlove does).
+                case "gem": return Mats.Emissive(new Color(0.20f, 0.62f, 0.95f), 0.9f);
+                case "rim": return LookGear.Worn("brass", new Color(0.42f, 0.33f, 0.20f));
                 default: return null;
             }
         }
@@ -38,6 +41,8 @@ namespace NeonSyndicate
                 case "brick": return Mats.Solid(new Color(0.27f, 0.125f, 0.085f), 0.15f);
                 case "coal": return Mats.Emissive(new Color(1f, 0.42f, 0.08f), 2.2f);
                 case "iron": return Mats.Solid(new Color(0.105f, 0.095f, 0.090f), 0.5f);
+                case "gem": return Mats.Emissive(new Color(0.20f, 0.62f, 0.95f), 0.9f);
+                case "rim": return Mats.Solid(new Color(0.42f, 0.33f, 0.20f), 0.7f);
                 default: return null;
             }
         }

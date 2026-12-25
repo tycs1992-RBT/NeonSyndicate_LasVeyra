@@ -20,7 +20,7 @@ namespace NeonSyndicate
         private float _victimT;
 
         /// <summary>True while a finisher plays.</summary>
-        public bool Finishing { get { return _finish != null || _beats != null; } }
+        public bool Finishing { get { return _giantOn || _finish != null || _beats != null; } }
 
         /// <summary>The enemy that can be finished right now (in reach and in view), or null.</summary>
         public CharacterBase FinishTarget
@@ -36,6 +36,7 @@ namespace NeonSyndicate
 
         private void ResetFinisher()
         {
+            DropGiant();
             _open = null;
             _openUntil = 0f;
             _finish = null;
@@ -68,6 +69,8 @@ namespace NeonSyndicate
             if (t == null) return;
             bool use = Act.Hands || Act.PadFinish;
             bool heavy = P.Weapons.Current.Fire == FireKind.Melee && _hasQueue && _queued == MoveKind.Heavy && State == Phase.Attacking && _move != null && _t >= _move.Windup + _move.Active;
+            // With the gauntlets on the use button calls the giant hand; a heavy hit plays the finisher.
+            if (use && BeginGiant(t)) return;
             if (use || heavy) BeginFinisher(t);
         }
 

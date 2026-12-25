@@ -73,6 +73,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _cinders.Length; i++) if (!_cinders[i].Live) { c = _cinders[i]; break; }
             if (c == null) return false;
             c.Live = true;
+            HandAims(at, wait);
             c.Down = false;
             c.At = at;
             c.Wait = wait;

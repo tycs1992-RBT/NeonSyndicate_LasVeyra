@@ -24,6 +24,7 @@ namespace NeonSyndicate
                 RingTrials.Progress(_trial, _tally, _total, out have, out need);
                 line = _trial.Name.ToUpperInvariant() + "    " + have + " of " + need + "    " + RingRules.Clock(Mathf.Max(0.05f, _clock));
             }
+            else if (_mode == RingMode.Hands) line = "HAND MOVES    " + _handsDone + " of " + HandMoveRules.Moves;
             else if (_mode == RingMode.First) line = "FIRST BOUT    lesson " + (_wave + 1) + " of " + RingRules.FirstBout.Length + "    " + RingRules.Clock(Mathf.Max(0.05f, _clock));
             else line = "PROVING RING    " + RingRules.TopLine(_tally.Fallen, _total, _clock, _tally.AnswersGiven);
             float tw = Mathf.Max(520f, UIKit.Measure(line, 22, FontStyle.Bold).x + 60f);
@@ -34,6 +35,8 @@ namespace NeonSyndicate
 
             if (_mode == RingMode.First && _lesson != null) Lesson(W, top.yMax + 30f, _lesson.Title, _lesson.Hint, PadInUse ? _lesson.Pad : _lesson.Keys, _lessonMet, tint);
             else if (_mode == RingMode.Trial && (_clock < 14f || RingTrials.Endless(_trial))) Lesson(W, top.yMax + 30f, null, _trial.Task, PadInUse ? _trial.Pad : _trial.Keys, false, tint);
+
+            if (_mode == RingMode.Hands) DrawHands(W, top.yMax + 30f, tint);
 
             OffFloor(W, H);
         }
