@@ -1,6 +1,7 @@
 """Finds holes in kit parts. The game draws one side of a face only, so a gap between two stones shows the sky behind.
 Rays from outside must meet the front of a face first; a ray that meets a back first went through a hole.
-Run: blender -b --factory-startup -P leaks.py -- <kit folder> [+rays=400000] [+low=0] [+together] <part> [<part> ...]
+Run: blender -b --factory-startup -P leaks.py -- <kit folder> [+rays=400000] [+low=0] [+through] [+together] <part> [<part> ...]
++through: count only rays that meet nothing at all behind such a back, so one really looks through the part.
 +together: the parts stand in one frame (a place) and close each other. +low: no ray starts under this height (share of the
 part's height, -1 = from below as well). A part name that ends in * means all that begin so."""
 import sys, os, struct, math, glob, numpy as np
@@ -22,7 +23,7 @@ def read(path, level=0):
             return V, idx.astype(int), N, kind, [s[0] for s in slots]
 
 
-def scan(parts, rays, low, seed=5):
+def scan(parts, rays, low, seed=5, through=False):
     """parts: list of (V, T, N, kind, names); returns share of leaking rays and the places where they came in"""
     V, T, NN, names = [], [], [], []; base = 0
     for v, t, n, k, s in parts: V.append(v); T.append(t + base); NN.append(n); names += [s[i] for i in k]; base += len(v)
@@ -38,22 +39,30 @@ def scan(parts, rays, low, seed=5):
         if p is None: continue
         n += 1
         if (G[i] * w).sum() > 0:
+            # the game does not draw this back side: does the eye meet anything behind it, or does it look right through?
+            if through:
+                q = p
+                for _ in range(24):
+                    q, _, j, _ = tree.ray_cast(q + Vector(w) * R * 1e-5, Vector(w))
+                    if q is None or (G[j] * w).sum() < 0: break
+                if q is not None: continue
             hits += 1; key = tuple(np.round(np.array((p.x, p.y, p.z)) / max(.5, R / 30)).astype(int)); q = bad.setdefault(key, [0, np.zeros(3), names[i], np.zeros(3)]); q[0] += 1; q[1] += np.array((p.x, p.y, p.z)); q[3] -= w; ways -= w
     top = sorted(bad.values(), key=lambda q: -q[0])[:14]
     return hits / max(1, n), [(q[0], tuple(float(x) for x in np.round(q[1] / q[0], 1)), q[2], 'seen from', tuple(float(x) for x in np.round(q[3] / q[0], 1))) for q in top], len(T)
 
 
 if __name__ == '__main__':
-    A = sys.argv[sys.argv.index('--') + 1:]; kit = A[0]; rays, low, both = 400000, 0., False; want = []
+    A = sys.argv[sys.argv.index('--') + 1:]; kit = A[0]; rays, low, both, through = 400000, 0., False, False; want = []
     for q in A[1:]:
         if q.startswith('+rays='): rays = int(q[6:])
         elif q.startswith('+low='): low = float(q[5:])
         elif q == '+together': both = True
+        elif q == '+through': through = True
         elif q.endswith('*'): want += sorted(os.path.basename(f)[:-6] for f in glob.glob(kit + '/' + q + '.bytes'))
         else: want.append(q)
     if both:
-        s, top, n = scan([read(kit + '/' + w + '.bytes') for w in want], rays, low); print('LEAK together %.4f%% of the rays, %d triangles %s' % (100 * s, n, top))
+        s, top, n = scan([read(kit + '/' + w + '.bytes') for w in want], rays, low, through=through); print('LEAK together %.4f%% of the rays, %d triangles %s' % (100 * s, n, top))
     else:
         for w in want:
-            try: s, top, n = scan([read(kit + '/' + w + '.bytes')], rays, low); print('LEAK %-28s %7.3f%% tris %5d %s' % (w, 100 * s, n, top[:3]))
+            try: s, top, n = scan([read(kit + '/' + w + '.bytes')], rays, low, through=through); print('LEAK %-28s %7.3f%% tris %5d %s' % (w, 100 * s, n, top[:3]))
             except Exception as e: print('LEAK', w, 'not read', repr(e)[:90])

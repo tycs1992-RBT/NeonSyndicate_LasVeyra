@@ -380,6 +380,7 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 12:22 | New tool leaks.py finds see-through holes in any stone or rock part, leakshot.py pictures them. It showed carved leaves on capitals built inside out, arches that gape at the top, a hollow flying buttress: repair in work | open |
 | 25th 12:41 | Why all shade in the world was brown: the haze threw the sun's own orange on every ray, and the sun was orange even at noon. Now the haze is gold only towards the sun and cool elsewhere, noon light is nearly white, morning and evening keep their gold (tested in 12 places, tests 41 of 41) | done |
 | 25th 12:44 | The storm round the six hidden places is made of flying crystal splinters that point with the wind (before: tumbling lumps). First duel and Wraith Queen played once on the new manor: 0 errors | done |
+| 25th 12:55 | 24 older stone parts closed (Blender): carved leaves on every capital face the right way, pointed arches meet at the top and have a core behind their joints, flying buttresses have sides, boards lie under missing slates, tower buttresses have tops, the old pump's well has walls. Seen in Unity from close by, tests 19 of 19, 0 errors | done |
 
 ## Hours worked
 

@@ -91,7 +91,7 @@ def mid_butt(k):
     for a in (-1, 1):
         for b in (-1, 1):
             X, Y = a * .44, b * .44
-            k.block((X - .07, Y - .07, 0), (X + .07, Y + .07, .58), r=.005, cell=.10, **Q); k.block((X - .058, Y - .058, .58), (X + .058, Y + .058, 1.0), r=.005, cell=.10, faces='xXyY', **Q)
+            k.block((X - .07, Y - .07, 0), (X + .07, Y + .07, .58), r=.005, cell=.10, **Q); k.block((X - .058, Y - .058, .58), (X + .058, Y + .058, 1.0), r=.005, cell=.10, faces='xXyYZ', **Q)
             k.lathe(X, Y, [(.099, .58), (.082, .66)], 4, smooth=False, rot=PI / 4, amt=0)
 
 

@@ -339,7 +339,7 @@ def ChainPosts(o):
 def DeadPump(o):
     o.fam = S; o.size = (3.6, 3.9, 3.2); o.stage = 'hole'; o.g('Body')
     for i in range(10): o.bx((-.44, 1.1, 0), (.44, 1.55, .45), b=.05, R=rot('z', i * 36), about=(0, 0, 0))
-    V, F = lathe((0, 0, 0), [(1.12, .44), (1.12, -1.7), (.001, -1.7)], 10, turn=PI / 10); o.add(V, F[:, ::-1], 'stone')
+    V, F = lathe((0, 0, 0), [(1.12, .44), (1.12, -1.7), (.001, -1.7)], 10, turn=PI / 10); o.add(V, F, 'stone')   # the inside of the well: the profile runs down, so it already looks inwards
     for sx in (-1, 1): o.tu([(sx * 1.6, 0, 0), (sx * 1.6, 0, 1.4), (sx * 1.2, 0, 2.5)], (.1, .09, .08), 5)
     o.tu([(-1.3, 0, 2.5), (1.3, 0, 2.5)], .07, 5); o.tu([(0, 0, 2.5), (0, 0, -1.6)], .1, 6)
     o.to((.75, 0, 2.5), .62, .05, 'gild', 'x', 12, 4)
