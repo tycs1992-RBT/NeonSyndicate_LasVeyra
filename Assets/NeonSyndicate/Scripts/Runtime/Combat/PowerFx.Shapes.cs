@@ -144,9 +144,9 @@ namespace NeonSyndicate
             int level = Mathf.Min(1, part.Levels.Length - 1);
             string[] slots = part.Slots[level];
             Material[] skin = new Material[slots.Length];
-            // The crystal of Glass is clear: as solid stone a pound hid everybody behind it.
+            // The crystal of Glass is clear, its foot too: as solid stone a pound hid everybody behind it, and the tilted foot lay there like a black plank.
             Material clear = f == WarFamily.Glass ? LookIce.Tall : null;
-            for (int i = 0; i < skin.Length; i++) skin[i] = clear != null && slots[i] == "crystal" ? clear : LookMats.FightSurface(name, slots[i], CrystalPowerRules.Key(f));
+            for (int i = 0; i < skin.Length; i++) skin[i] = clear != null ? clear : LookMats.FightSurface(name, slots[i], CrystalPowerRules.Key(f));
             return new Shape { Mesh = part.Levels[level], Skin = skin, High = part.Bounds.max.y };
         }
     }

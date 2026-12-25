@@ -84,13 +84,22 @@ namespace NeonSyndicate
             int ring = slam ? Mathf.Max(4, HandFistRules.Ring(f, r, calm) * 2 / 3) : HandFistRules.Ring(f, r, calm);
             Vector3 view = Game.Cam != null ? g - Game.Cam.transform.position : Vector3.zero;
             float ringAt = r * 0.62f, lean = f == WarFamily.Glass ? 0.5f : f == WarFamily.Storm ? 0.3f : f == WarFamily.Void ? 0.08f : 0.22f;
+            Vector3 last = Vector3.zero;
             for (int k = 0; k < ring; k++)
             {
                 float a = turn + (k + FistRnd(-0.25f, 0.25f)) * 6.2832f / ring, at = ringAt * FistRnd(0.9f, 1.1f);
                 Vector3 dir = x * Mathf.Cos(a) + z * Mathf.Sin(a), n2, p = FistFloor(g + dir * at, out n2);
                 float near = NearCam(p);
                 if (near <= 0f) continue;
-                if (f == WarFamily.Storm && near >= 1f) FsBolt(f, p + up * FistRnd(2.6f, 3.8f) + dir * 0.4f, p, 0.075f, 0.35f, 0.24f, wait + HandFistRules.Reach(at, r), 6);
+                if (f == WarFamily.Storm && near >= 1f)
+                {
+                    // Thunder stands where the wave passed, then it jumps from crystal to crystal. Every third gap stays open: a closed ring is an enemy's sign.
+                    float when = wait + HandFistRules.Reach(at, r);
+                    FsBolt(f, p + up * FistRnd(2.6f, 3.8f) + dir * 0.4f, p, 0.075f, 0.35f, 0.34f, when, 6);
+                    if (k % 3 != 0 && last != Vector3.zero) FsBolt(f, last, p + up * 0.8f, 0.035f, 0.32f, 0.62f, when + 0.12f, 6);
+                    last = p + up * 0.8f;
+                }
+                else last = Vector3.zero;
                 FistSoon(f, p, dir * lean, HandFistRules.Tall(f, FistRnd()) * (f == WarFamily.Storm ? 0.55f : 1f) * scale * near * HandFistRules.Sight(dir, view), wait + HandFistRules.Reach(at, r), HandFistRules.CrystalHold, f != WarFamily.Glass && (k & 1) == 0, f == WarFamily.Ember);
             }
             for (int k = 0, inner = Mathf.Max(3, ring / 2); k < inner; k++)
@@ -128,8 +137,8 @@ namespace NeonSyndicate
                         float a = turn + k * 6.2832f / n;
                         Vector3 dir = x * Mathf.Cos(a) + z * Mathf.Sin(a), knee = g + dir * (r * 0.62f) + up * (r * 0.36f);
                         if (NearCam(g + dir * (r * 0.75f)) < 1f) continue;
-                        FsBolt(f, top, knee, 0.045f, 0.22f, 0.4f, 0.02f, 4);
-                        FsBolt(f, knee, g + dir * (r * 0.88f), 0.045f, 0.22f, 0.4f, 0.02f, 4);
+                        FsBolt(f, top, knee, 0.045f, 0.22f, 0.6f, 0.02f, 4);
+                        FsBolt(f, knee, g + dir * (r * 0.88f), 0.045f, 0.22f, 0.6f, 0.02f, 4);
                     }
                     break;
                 }

@@ -62,13 +62,8 @@ namespace NeonSyndicate
             float s = HandFistRules.PunchScale(power), fly = 0.07f;
             Vector3 front = fist + ahead * (reach * HandFistRules.PunchFly), tip = fist + ahead * reach, side = SideOf(ahead) * (left ? -1f : 1f);
             HandLight.Throw(HandShape.Fist, left, fist, front, FsFacing(ahead, Vector3.up), HandFistRules.PunchFist * HandFistRules.FistOf(f) * s, fly, tone);
-            // His own fist carries the family while it flies.
-            Vector3 back = (Vector3.up * 0.45f - ahead).normalized;
-            if (f == WarFamily.Ember)
-            {
-                FsFlame(fist + ahead * 0.1f, back * (0.75f * s), 0.10f * s, 0.24f, 0f);
-                FsFlame(front - ahead * 0.1f, back * (0.95f * s), 0.13f * s, 0.26f, 0.03f);
-            }
+            // The fist of light carries the family where it lands: a tail of fire, or streaks that are pulled in. Never at his own hand: that one starts beside his head.
+            if (f == WarFamily.Ember) FsFlame(front - ahead * 0.1f, (Vector3.up * 0.35f - ahead).normalized * (0.8f * s), 0.13f * s, 0.26f, 0.03f);
             else if (f == WarFamily.Void)
                 for (int k = HandFistRules.Count(5, BattleFx.Calm); k > 0; k--) FsInward(f, front, FistDir() * 0.7f - ahead, 1.5f * s, 0.7f * s, 0.045f * s, 0.12f, 0f);
             FsFlare(f, fist + ahead * 0.08f, 0.34f * s, 0.07f, 0f, HandFistRules.Edge(f));

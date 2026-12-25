@@ -87,6 +87,9 @@ namespace NeonSyndicate
                 {
                     _tall = Make("Look ice tall", 0.40f, 0.90f, 1.2f, 0f);
                     _tall.SetFloat("_Scale", 0.42f);
+                    // Bluer than the rest: the warm ground behind it turns aqua into the teal of Storm.
+                    _tall.SetColor("_BaseColor", new Color(0.16f, 0.46f, 0.98f, 0.40f));
+                    _tall.SetColor("_DeepColor", new Color(0.015f, 0.15f, 0.44f));
                 }
                 return _tall;
             }
