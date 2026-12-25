@@ -397,6 +397,58 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 17:18 | Hands 61: proof made. Last pictures retaken on d25af150 and opened, picture sheet of the ten moves in the four families, film of 82 seconds with sound and captions (three takes, two minutes each, every move done, errors 0), nine moves looked at from the player's own camera: no hand hides an enemy. Building stopped at 17:18, closing checks started. | sheet and film are on this PC under Builds/Look/HANDS/proof, not in git |
 | 25th 17:35 | Hands 62: whole suite on d25af150 (14 minutes): 4,442 of 4,451 passed. Eight failures are the old known ones, one was mine (the name of a power in a Strain was one letter too short, it reads Crystal Clap now). After the fix 68 of 68 touching tests. The guard check found an invisible start mark in three new files, taken out. | committed and pushed, Windows build started |
 | 25th 17:40 | Hands 63: Windows build of fe37321b ok (17:35:02). Drive Sigil, the only power never seen, tried on a glider: it works (the glider gets its push), but the fist of light came down on his own head; it lands on the nose of the ride now and keeps up with it. Story walk m00 to m11 on fe37321b with a failure on purpose at every checkpoint: 12 of 12, 0 problems, saves the same 4 of 4. | small fix is being looked at in Play, then the build again |
+| 25th 18:12 | Hands 64: the fist of the driving power looked at on a glider: it lands on the nose and breaks there. Code 79d8654b, Windows build ok 17:42:38, Unity closed 17:43. Speed of the finished game on High: ten minutes 9.95 ms = 100 frames per second, slowest stop 74, horde of 48 at 107 to 143, no errors. Guard check 7 of 7, real saves the same 4 of 4. The owner's game started, so all runs of mine stopped: the old save copy and the ten hand moves inside the finished game are NOT RUN. | STOP. Waiting for the next order |
+
+## HANDOFF, hands first (25 December 2026, evening)
+
+### Five things that were not possible yesterday
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| 1. Crystal Fists: every punch bursts with crystal | left mouse, again and again | RB, again and again |
+| 2. Palm Blast, and the Twin Beam from both palms as long as the bar lasts | hold right mouse, tap left; keep left held for the beam | hold LT, tap RB; keep RB held for the beam |
+| 3. Crystal Clap: a wave through a whole crowd, and it changes the pair in front | R | tap X |
+| 4. Ground Pound: crystal grows out of the ground | jump, then hold left mouse | A, then RT |
+| 5. Giant Hand: grabs a swaying enemy and throws him | E when GIANT HAND shows | Y when GIANT HAND shows |
+
+The other four moves: Charged Fist (hold left, let go / hold RT, let go), Uppercut and Slam (left twice, hold it, hold it again / RB, RB, RT, RT),
+Dash Punch (left in a sprint or after a dodge / RB), Shard Volley (hold right, tap R / hold LT, tap X). At the end of the punch chain the
+weapon of his style flashes out of the fist.
+
+Where: the Proving Ring in the court where Free Roam starts, E or Y at the ring, HAND MOVES. All ten stand in Pause > MOVES.
+
+This replaces rows 1, 2, 3 and 8 of the older list below: the tap on R or X is the clap now, and the hold of right mouse or LT opens the palms.
+
+### What changed
+
+- At rest two crystal gauntlets, nothing sticks out. The loot shell shows on both hands, its rarity is the rim at the wrist, and it colours the hand powers.
+- Real finger shapes: fist, open palm, spread fingers, grab, two hands together, and one shape of its own for each of the 17 powers.
+- The twelve forms are called styles on screen. Their weapon is made of light, flashes out of the hand for the moment of the move and breaks.
+- Ember burns and erupts, Storm jumps from enemy to enemy, Void pulls and pushes and its beam is a dark ball that drags them in, Glass throws panes, needles and splinters.
+- In a breach the clap, the beam, the pound and the charged fist reach further.
+
+### Checks
+
+- Whole test suite on d25af150 (17:18): 4,442 of 4,451 passed. Eight failures are the old known ones. One was mine (the name of a power one letter too short), cured, and after it 68 of 68 and 34 of 34 touching tests passed.
+- Story walk m00 to m11 on fe37321b, with one failure on purpose at every checkpoint: 12 of 12, 0 problems.
+- Windows build of 17:42 from 79d8654b, the last code: no errors.
+- Speed of that finished game, High, 1920x1080, Unity closed, ten minutes over 21 stops: 9.95 ms on average = 100 frames per second (95 of 100 frames under 13.6 ms), no errors. Slowest stop: a fight at home by day, 13.6 ms = 74. Fight of ten 11.5 to 13.1 ms (76 to 87). Horde of 48 7.0 to 9.4 ms (107 to 143). Before the hands it was 102 on average and 76 at the slowest stop.
+- In these runs the test player holds a gun in the fights and strikes heavy blows of the gauntlets in the horde. The speed of all ten hand moves in the finished game: NOT RUN.
+- The ten moves by presses of a pretend controller, in Unity: ring practice 10 of 10 counted at the first press, film of all ten without an error.
+- The ten moves by mouse and keyboard: the code reads them beside the controller, but nobody has pressed them. NOT RUN.
+- A copy of the old save on this build: NOT RUN (at 13:45, on the build before the hands, it ran at 109 frames per second on Medium without an error).
+- Real saves: unchanged, 4 of 4. Guard check of the project rules: 7 of 7.
+- What is marked NOT RUN was to come last, then the owner's own game started at 18:01 and everything of mine stopped.
+
+### Not checked, and what is parked
+
+- The finished game plays the ten hand moves by itself, on a pretend controller and on a pretend mouse and keyboard, with speed and a count of every move: written, compiled outside Unity, never run, not in the game. It lies in Builds/LookTools/hands/testplayer with a note how to put it in. First thing for the next run.
+- Never looked at in the game: the evening light, the amber landmark and the pictures of the newest gun models (that Play was cut short).
+- Stopped by this order: gun models and the list of lowest scores (wayhouse yard, thirty views round, Underheart upper level, Strip from the air, canal, wards, chest pool, floor of Titan Hollow, plain tower buttresses, one gun sight).
+- Small flaws of the hands: from far behind and at rest the four families look alike, the Ember volley seen from the side looks like one bar of fire, mastery and core do not show in the cuff yet, the twelve named gauntlets are only slimmer versions of their old models, the whip and the hook of light swing on a fixed curve.
+- The fight tester still presses the use button on a swaying enemy, which is the Giant Hand now. Read, not run.
+- Nobody has listened to the new sounds. Tests cannot hear.
+- Pictures (this PC only, Builds/Look/HANDS/proof): ten_moves_four_families.jpg, ten_moves_film.mp4, before_and_now.jpg.
 
 ## HANDOFF of the Fable sprints (25 December 2026)
 
@@ -517,3 +569,4 @@ Gun models in Blender and firs for the snow land (both in work now), a closer lo
 6.7 at 21:42 on 2026-12-22, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all.
 Gear and gadgets on 2026-12-23 before the PC restart. Whole Game Run 2: 14:52 to 22:55, about 8 hours.
 Run 3 and the Fable sprints: 2026-12-23 23:50 to 2026-12-25 08:00, about 20 hours (seven more were lost on the 24th: lid shut, battery, restart; five on the 25th: the app was interrupted). After the reset without Fable: from 08:05, closing checks done at 13:47, building goes on.
+Hands first: 2026-12-25 14:10 to 18:12, about 4 hours. Weekly use at the end: 15 percent, Fable 9.
