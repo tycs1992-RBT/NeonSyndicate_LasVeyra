@@ -8,18 +8,37 @@ solid boxes, doors, lights and objects the game reads (Gameplay/Places/PlaceRime
 plan over the solid boxes before it writes anything. The mesh tools are those of place_base.py and place_tide.py."""
 import bpy, sys, os, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kitlib, place_kiln as K, place_tide as T
+import kitlib, place_base as K, place_tide as T, place_columns as BC
 from kitlib import fbm
 from place_base import Part, shell, lid, sheet, grid, dome, tunnel, slabs, slabs_round, circ_loop, rect_loop, poly_loop, mass, door_x, box_hole, sm, B, material, put, cuboid, person, f
 
 # ---------------------------------------------------------------- the plan (metres)
 HW = 1.7                                      # half the width of every door
-BUTTE = (-25., -13., 19.)                    # the butte: x0, x1, its back
-TX = ((-30., -8.), (-28., -10.), (-26.2, -11.8), (-24.4, -13.6), (-24.1, -13.9))   # the butte narrows as it climbs: the width at the foot of each tier, and of the top
-ZB = (26., 23.5, 21.2, 19., 19.)             # and its back comes in
-SX = tuple(((TX[k][0] + TX[k + 1][0]) / 2, (TX[k][1] + TX[k + 1][1]) / 2, (ZB[k] + ZB[k + 1]) / 2) for k in range(4))   # the solid box of each tier: the middle of its slope
-TIER = (3., 4.8, 6.6, 8.4); RISE = 8.5        # the face of each tier; every ledge is 1.8 m deep and 8 m above the last
+TIER = (3., 5.25, 7.5, 9.75); RISE = 8.5      # the face of each tier; every ledge is 2.25 m deep and 8.5 m above the last
 BTOP = RISE * 4
+# The stone outside stands in columns of basalt. Zones: x0, x1, z0, z1, foot, top; every zone is also a solid box.
+# The butte: the four tiers he climbs, then groups that broke off at other heights, a crown, and stumps round the foot.
+BZ = ((-25.2, -12.8, TIER[0], 24., 0., RISE), (-25.2, -12.8, TIER[1], 22.5, 0., RISE * 2), (-25.2, -12.8, TIER[2], 21.4, 0., RISE * 3), (-24.6, -13.2, TIER[3], 20.2, 0., BTOP),
+      (-28.6, -25.2, 1.9, 7., 0., 13.4), (-28., -25.2, 7., 12., 0., 21.2), (-27.6, -25.2, 12., 19.4, 0., 29.6), (-31.4, -28.6, 4.4, 9.6, 0., 6.8), (-31., -28., 9.6, 15.8, 0., 15.6),
+      (-30.2, -27.6, 15.8, 22., 0., 10.2), (-27.6, -25.2, 19.4, 24.6, 0., 18.), (-33.4, -31., 8.6, 14., 0., 4.), (-32., -30.2, 15.8, 20.4, 0., 5.2), (-30.4, -28.6, 1.2, 4.4, 0., 3.6),
+      (-12.8, -9.8, 2.7, 5.4, 0., 5.6), (-12.8, -10.2, 5.4, 9.6, 0., 13.2), (-12.8, -10.6, 9.6, 15., 0., 22.4), (-12.8, -11., 15., 20.6, 0., 30.2), (-9.8, -7.6, 4., 8.6, 0., 3.2),
+      (-10.2, -7.8, 8.6, 14., 0., 9.6), (-10.6, -8.4, 14., 19.4, 0., 16.4), (-12.8, -8.8, 20.6, 24.6, 0., 11.4), (-8.4, -6.6, 15., 20., 0., 5.),
+      (-24., -18., 20.2, 23.4, 0., 28.4), (-18., -13., 20.2, 22.6, 0., 23.), (-22., -15., 23.4, 26., 0., 14.8), (-27.6, -22., 24., 26.8, 0., 7.6), (-15., -10., 24., 26.6, 0., 4.6), (-19.5, -15.5, 26., 28., 0., 5.8),
+      (-24.6, -22.6, 10.8, 15.4, 0., 37.2), (-24.6, -23., 15.4, 20.2, 0., 40.), (-14.8, -13.2, 10.8, 14.6, 0., 36.6))
+# The horn: the core over the rooms (31 m), pipes of other heights round it, the shoulders that hang over the fall, the crown.
+HCORE = (-15.6, 15.6, 58.6, 90., 0., 31.)
+HZ = ((15.6, 19.2, 58.6, 65.5, 0., 27.5), (15.6, 19.2, 65.5, 73., 0., 34.5), (15.6, 19.2, 73., 80., 0., 30.), (15.6, 19.2, 80., 86.5, 0., 25.), (15.6, 19.2, 86.5, 93.2, 0., 19.),
+      (-19.2, -15.6, 58.6, 63.5, 0., 22.), (-19.2, -15.6, 63.5, 71., 0., 29.), (-19.2, -15.6, 71., 78., 0., 36.), (-19.2, -15.6, 78., 85.5, 0., 27.), (-19.2, -15.6, 85.5, 93.2, 0., 21.),
+      (-15.6, -4.5, 90., 93.2, 0., 26.), (-4.5, 4.5, 90., 93.2, 0., 32.5), (4.5, 15.6, 90., 93.2, 0., 28.5),
+      (-15.6, -11., 57.2, 65., 31., 41.5), (-15.6, -11., 65., 73.5, 31., 45.), (-15.6, -11., 73.5, 82., 31., 38.), (-15.6, -11., 82., 90., 31., 34.5),
+      (11., 15.6, 57.2, 63.5, 31., 38.), (11., 15.6, 63.5, 72., 31., 43.5), (11., 15.6, 72., 80., 31., 40.), (11., 15.6, 80., 90., 31., 35.5),
+      (-11., -3., 84., 90., 31., 38.), (-3., 4., 84., 90., 31., 41.), (4., 11., 84., 90., 31., 37.),
+      (-11., -5.5, 57.2, 66., 31., 47.5), (5.5, 11., 57.2, 66., 31., 45.), (-5.5, 5.5, 57.2, 70., 31., 50.), (-11., -4., 66., 76., 31., 49.), (4., 11., 66., 76., 31., 47.), (-4., 4., 70., 78., 31., 47.5),
+      (-11., 0., 76., 84., 31., 43.), (0., 11., 76., 84., 31., 44.5),
+      (-5.6, -2., 53.4, 61., 46.2, 54.), (-2., 2., 53.4, 62., 46.2, 57.5), (2., 5.6, 53.4, 60., 46.2, 55.), (-3.5, 3.5, 62., 68., 48., 53.),
+      (13.6, 17., 56., 58.6, 0., 9.), (17., 19.2, 57., 58.6, 0., 14.), (-17.6, -13.6, 56., 58.6, 0., 6.4), (-19.2, -17.6, 57., 58.6, 0., 12.),
+      (19.2, 21.6, 61., 68., 0., 7.6), (19.2, 22., 68., 76., 0., 23.4), (19.2, 21., 76., 83., 0., 5.), (22., 23.8, 69., 75., 0., 3.6),
+      (-21.8, -19.2, 60., 66., 0., 11.6), (-22.4, -19.2, 66., 73., 0., 5.8), (-21.6, -19.2, 73., 81., 0., 25.4), (-23.8, -21.8, 61., 66., 0., 3.), (15., 19.2, 93.2, 95.4, 0., 8.4), (-19.2, -12., 93.2, 95.6, 0., 6.2))
 TAKE = (-19., BTOP, 18.4)                      # where he leaves the butte
 FZ = 59.                                      # the front face of the horn at its foot
 HC, HR = (0., 76.), 14.                       # the hollow (the breach room): middle, radius
@@ -42,6 +61,18 @@ JUN = (111.9, 116.4); JM = 114.15                          # the junction room a
 GC, GR, GTOP, GWALL = (0., 133.4), 14., 13., 7.; GD = 7.   # GD: how far behind the middle the guardian's dais lies
 SHR = (-5., 5., 150.4, 156.9); SHH = 7.
 PED = (0., 154.2)
+# The ridge behind the horn: over the stair, the bastion round the guardian's hall (radius and top of its two steps), the shrine, and what stands higher.
+RTAIL = ((-3.5, 10.5, 93.2, 117.4, 0., 21.),)
+RROUND = ((17.2, 14.4), (14.2, 17.))
+RSHRINE = ((-7., 7., 150., 158.4, 0., 8.5),)
+RTOP = ((-3.5, 1.6, 93.2, 100., 21., 25.4), (1.6, 6.2, 93.2, 98.4, 21., 28.), (6.2, 10.5, 93.2, 101.4, 21., 23.6), (3.4, 8.6, 101.4, 108., 21., 24.2), (-3.5, 1., 104., 110., 21., 22.8),
+        (-6., -1., 124., 130., 17., 19.6), (3., 8., 135., 141., 17., 19.), (-10., -5., 137., 143., 17., 18.4), (-7., -3.6, 154.6, 158.4, 8.5, 11.4), (4., 7., 152.6, 158.4, 8.5, 10.))
+def disc(c, r, top, n=18):
+    """zones that fill a circle"""
+    out = []
+    for i in range(n):
+        za, zb = c[1] - r + 2 * r * i / n, c[1] - r + 2 * r * (i + 1) / n; w = math.sqrt(max(.01, r * r - ((za + zb) / 2 - c[1]) ** 2)); out.append((c[0] - w, c[0] + w, za, zb, 0., top))
+    return tuple(out)
 OUT = ((-35, -1), (35, -1), (35, 159), (-35, 159))
 FAST = False
 
@@ -76,7 +107,7 @@ box, rbox, steps, slab12 = K.box, K.rbox, K.steps, K.slab12
 def solids():
     box('plinth', -35, 35, -22, 0, -1, 159)
     # the butte: four tiers, each 8 m higher and 1.8 m further back
-    for k in range(4): box('butte', SX[k][0], SX[k][1], 0, RISE * (k + 1), TIER[k], SX[k][2])
+    for q in BZ: box('butte', q[0], q[1], q[4], q[5], q[2], q[3])
     # the foot of the fall: ice either side of the sealed door, and over it
     for s in (-1, 1): box('fall foot', min(s * HW, s * 11.), max(s * HW, s * 11.), 0, 6., 55., FZ)
     box('fall foot', -HW, HW, 5., 6., 55., FZ)
@@ -90,14 +121,16 @@ def solids():
     box('terrace', -GHW, GHW, GY[2], GY[0], FZ, SA[0]); steps('flight', -GHW, GHW, SA[1], SA[0], GY[1], STEP, 8)
     box('terrace', -GHW, GHW, GY[2], GY[1], SA[0], SB[0]); steps('flight', -GHW, GHW, SB[1], SB[0], GY[2], STEP, 8)
     for sx in (-1, 1):
-        box('horn', min(sx * GHW, sx * 19.), max(sx * GHW, sx * 19.), GY[2], 31., FZ - .6, 93.)
+        box('horn', min(sx * GHW, sx * 15.6), max(sx * GHW, sx * 15.6), GY[2], HCORE[5], FZ - .6, 90.)
         box('hole jamb', min(sx * HOLE[0], sx * GHW), max(sx * HOLE[0], sx * GHW), GY[0], GROOF, FZ - .6, FZ + 1.5)
         for (d, fl) in ((DA, GY[0]), (DB, GY[1])): box('ice door wall', min(sx * HW, sx * GHW), max(sx * HW, sx * GHW), fl, GROOF, d[0], d[1])
         box('end wall', min(sx * HW, sx * GHW), max(sx * HW, sx * GHW), GY[2], GROOF, GZ[1], 93.)
     box('hole lintel', -GHW, GHW, HOLE[2], GROOF, FZ - 1.4, FZ + 1.5)
     for (d, fl) in ((DA, GY[0]), (DB, GY[1])): box('ice door wall', -HW, HW, fl + 5., GROOF, d[0], d[1])
     box('end wall', -HW, HW, GY[2] + 5., GROOF, GZ[1], 93.)
-    box('horn', -GHW, GHW, GROOF, 31., FZ - 1.4, 93.); box('horn', -15.5, 15.5, 31., 40., FZ - 1.6, 90.); box('horn', -11., 11., 40., 46., FZ - 2.2, 84.); box('horn', -5.5, 5.5, 46., 54., FZ - 5.5, 70.)
+    box('horn', -GHW, GHW, GROOF, HCORE[5], FZ - 1.4, 90.)
+    for q in HZ:   # over the rooms a pipe begins at the slab that carries them, outside at the ground
+        over = q[4] == 0. and q[3] > FZ and max(abs(q[0]), abs(q[1])) < 19.3 and q[2] < 93.; box('horn', q[0], q[1], (GROOF if q[1] == 4.5 else GY[2]) if over else q[4], q[5], q[2], q[3])
     box('porch', -GHW, GHW, GY[0] - 1.2, GY[0], PORCH, FZ)
     for b in BRAZ: box('brazier', b[0] - .45, b[0] + .45, b[1], b[1] + .9, b[2] - .45, b[2] + .45)
     box('great fire', SRC[0] - .8, SRC[0] + .8, SRC[1], SRC[1] + 1., SRC[2] - .8, SRC[2] + .8)
@@ -115,7 +148,8 @@ def solids():
     box('junction wall', HW, LANE[0], 5., 5.5, JUN[0], JUN[1])
     # the guardian's hall, the shrine
     T.round_room('guardian', GC, GR, 3., -2., GTOP + .2, ((-1, JUN[1], 0., 5.), (1, SHR[2], 0., 5.)))
-    box('guardian cap', -GR - 3.5, GR + 3.5, GTOP + .2, 17., JUN[1], SHR[2] + .5)
+    slab12('guardian cap', GC, RROUND[0][0], GTOP + .2, RROUND[0][1]); slab12('guardian cap', GC, RROUND[1][0], RROUND[0][1], RROUND[1][1])
+    for q in RTOP: box('ridge', q[0], q[1], q[4], q[5], q[2], q[3])
     box('junction wall', 6.2, 10.5, 0, 5.5, JUN[1], JUN[1] + 2.)
     slab12('dais', (GC[0], GC[1] + GD), 3.5, 0., .3)
     for k in range(6): t = math.radians(k * 60.); rbox('pillar', GC[0] + (GR - 2.6) * math.cos(t), GTOP / 2, GC[1] + (GR - 2.6) * math.sin(t), 1.7, GTOP, 1.7, k * 60.)
@@ -148,7 +182,7 @@ POINTS = (('BreachCentre', 0., 0., HC[1]), ('GuardianCentre', 0., 0., GC[1]), ('
           ('GateOutside', 0., 0., 1.), ('TakeOff',) + TAKE, ('PorchSpot', 0., GY[0], 58.2), ('HoleMiddle', 0., 23., FZ), ('SourceAt', SRC[0], SRC[1] + 1., SRC[2]), ('StillAt', STILL[0], STILL[1] + 1., STILL[2]),
           ('WindAt',) + WIND, ('WindTo', 4.2, GY[1] + 1.6, 78.9), ('FallTop', 0., 49., 56.), ('RibbonAt', 0., 68., 68.), ('HollowCentre', 0., 0., HC[1]), ('GalleryEnd', 0., GY[2], 89.4), ('JunctionSpot', 3.5, 0., JM), ('OculusAt', 0., GTOP, GC[1]))
 # the way of the plan: x y z and how he gets THERE (0 walk, 1 a climb straight up, 4 through a door, 7 the glide)
-ROUTE = ((0, 0, 1, 0), (-22, 0, 2.5, 0), (-22, RISE, 3.6, 1), (-16, RISE, 4.3, 0), (-16, RISE * 2, 5.4, 1), (-22, RISE * 2, 6.1, 0), (-22, RISE * 3, 7.2, 1), (-19, RISE * 3, 7.9, 0), (-19, BTOP, 9., 1), TAKE + (0,), (0, GY[0], 58.2, 7),
+ROUTE = ((0, 0, 1, 0), (-22, 0, 2.5, 0), (-22, RISE, TIER[0] + .7, 1), (-16, RISE, TIER[1] - .5, 0), (-16, RISE * 2, TIER[1] + .7, 1), (-22, RISE * 2, TIER[2] - .5, 0), (-22, RISE * 3, TIER[2] + .7, 1), (-19, RISE * 3, TIER[3] - .5, 0), (-19, BTOP, TIER[3] + .7, 1), TAKE + (0,), (0, GY[0], 58.2, 7),
          (0, GY[0], 63., 0), (2., GY[0], 67.2, 0), (0, GY[0], 69.7, 0), (0, GY[0], 71.4, 4), (0, GY[1], 74.6, 0), (2., GY[1], 76.3, 0), (2., GY[1], 78.9, 0), (0, GY[1], 80.1, 0), (0, GY[1], 81.8, 4), (0, GY[2], 85., 0),
          (2., GY[2], 86.3, 0), (2., GY[2], 88.4, 0), (0, GY[2], 89.6, 0), (0, GY[2], 93.4, 4), (7., GY[2], 94.4, 0), (7., GY[2], 95.8, 0), (7., 0, STAIR[1] + .5, 0), (0, 0, JM, 0), (0, 0, 93.4, 4), (0, 0, 89.6, 4),
          (4., 0, HC[1], 0), (0, 0, 89.6, 0), (0, 0, 93.4, 4), (0, 0, JM, 4), (0, 0, JUN[1] - .4, 0), (0, 0, JUN[1] + 3.5, 4), (4.2, 0, GC[1], 0), (4.6, 0, GC[1] + GD, 0), (0, 0, GC[1] + GR - .4, 0), (0, 0, SHR[2] + .8, 4), (2.5, 0, PED[1], 0),
@@ -350,43 +384,60 @@ def fall_part(p):
 
 # ---------------------------------------------------------------- part 2: the horn of stone the fall hangs from
 def crag_part(p, far=False):
-    holes = () if far else (box_hole(-HOLE[0], HOLE[0], HOLE[1], HOLE[2], FZ - 4., FZ + 3.), door_x(0., FZ, 0., 5., 2.6))
-    w = mass(p, (-19., 19., FZ, 93.), 0., 46., 'stone', step=6. if far else 2.6, row=9. if far else 3.4, rc=5., amp=1.6, lip=.7, seed=41, rise=5., to=(-8.5, 8.5, FZ - 2.2, 80.), bed=3.4, inset=.1, holes=holes,
-             grooves=() if far else tuple((sd, zz, 1.1, 1.4, 6.) for sd in 'lr' for zz in (68., 77., 85.)))
-    mass(p, (-7.5, 7.5, FZ - 3.2, 74.), 44., 55., 'stone', step=6. if far else 2.6, row=6. if far else 3.4, rc=3., amp=1., lip=.5, seed=44, rise=2.5, to=(-3., 3., FZ - 7.5, 63.), bed=3., inset=.1, under=True)
+    """pipes of basalt round a frozen fall: the core over the rooms, groups that broke off at other heights, shoulders and a
+    crown whose pipes hang over the ice"""
+    def hide(x, y, z, nx, nz):
+        if nz < -.2 and z < 61. and y < 46. and abs(x) < half_fall(y) - .7: return True   # the ice of the fall stands before it
+        return nz > .2 and z > 92. and -3.3 < x < 10.3 and y < 20.6                        # the ridge stands against it
+    def uneven(g, x, z, a, b, edge): return 0. if far or not edge else float(g.choice((0., 0., 0., -.5, -1., .55, .95)))
+    def hang(g, x, z, a): return g.uniform(-1.4, .9) if a > 40. else g.uniform(-2.8, 1.)
+    r = 3.4 if far else 1.1
+    BC.grow(p, (HCORE,) + HZ, r, HCORE[2] + .75 * r, 6.4, far=far, uneven=uneven, hang=None if far else hang, hide=hide, lip=.1)
     if far: return
+    for (x, z, r, L, yaw, tilt) in ((24.6, 63.4, .8, 2.9, 25., 88.), (25.6, 71.8, .75, 2.3, 105., 90.), (23.4, 79.4, .7, 1.9, 60., 82.), (-25., 69.6, .8, 2.6, 62., 90.), (-23.4, 85.6, .7, 2.3, 15., 86.), (-24.6, 57.6, .75, 2., 130., 90.),
+                                    (16.2, 53.6, .7, 2.2, 78., 88.), (-17.4, 53.2, .75, 2.4, 112., 90.), (20.4, 56.6, .6, 1.5, 10., 74.)): BC.piece(p, x, r * .55, z, r, L, yaw, tilt)
 
 
 # ---------------------------------------------------------------- part 3: the butte with its four ice ledges
+def tier_of(b): k = int(round(b / RISE)) - 1; return k if 0 <= k < 4 and abs(b - RISE * (k + 1)) < .1 else -1
+def on_way(x, z, b):
+    """the heads he stands on: the front of every tier and the middle of the top"""
+    k = tier_of(b); return k >= 0 and -25.2 < x < -12.8 and (TIER[k] <= z < TIER[k] + 2.25 or (k == 3 and -22.5 < x < -14.4))
 def butte_part(p, far=False):
-    g = p.g
-    for k in range(4):
-        y0, y1 = RISE * k, RISE * (k + 1); top = k == 3; x0, x1 = TX[k]; a, b = TX[k + 1]; zb = ZB[k]
-        if far:   # a leaning, uneven block for each tier: sloped sides as near, never a stack of boxes
-            a0, b0 = TX[k]; a1, b1 = TX[k + 1]; j = (.9, -1.3, .6, -.4)[k]
-            V = [(a0 - 1.2, y0, TIER[k]), (b0 + 1.6 + j, y0, TIER[k] - .4), (b0 + 2.4, y0, ZB[k] + 1.5), (a0 - 2., y0, ZB[k] + .6 + j), (a1 + j * .5, y1, TIER[k] + .1), (b1 + .3, y1, TIER[k]), (b1 - j * .6, y1, ZB[k + 1]), (a1 - .4, y1, ZB[k + 1] + j * .5)]
-            p.add(V, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], 'stone', False, out=((a0 + b0) / 2, (y0 + y1) / 2, (TIER[k] + ZB[k]) / 2))
-            p.cube(a - .2, b + .2, y1 - .3, y1 + .12, TIER[k] - .25, TIER[k] + 1.9, 'crystal', faces='xXzY'); continue
-        w = mass(p, (x0, x1, TIER[k], zb), y0, y1, 'stone', step=2.2, row=2.8, rc=.6, amp=.34, lip=.22, seed=51 + k, top=True, bed=2., inset=.02, sides={'b': 2.6, 'l': 2.4, 'r': 2.4}, to=(a, b, TIER[k], ZB[k + 1]),
-                 grooves=tuple(('f', xx, .35, .45, y0 + .4) for xx in ((-23.4, -17.6, -14.6) if k % 2 == 0 else (-21.2, -18.4, -15.))))
-        # the ledge: a lip of ice that catches the light, snow behind it, icicles under it
-        p.block(a - .15, b + .15, y1 - .28, y1 + .0, TIER[k] - .22, TIER[k] + 1.6, 'crystal', cell=2.2, r=.09, faces='xXyYZ', chip=1.1, amt=.03)
-        icicles(p, (a + .2, y1 - .28, TIER[k] - .1), (b - .2, y1 - .28, TIER[k] - .1), 11, .5, 2.6 if k else 1.6, .17)
-    if far: return
-    x0, x1 = TX[4]; zb = ZB[4]
+    g = p.g; r = 2.4 if far else .75
+    def uneven(g, x, z, a, b, edge): return 0. if far else -.07 if on_way(x, z, b) else 0. if not edge else float(g.choice((0., 0., -.35, -.7, .35, .8)))
+    def front(x, z, y): k = tier_of(y); return k >= 0 and on_way(x, z, y) and z < TIER[k] + 1.1
+    def collar(x, z, y): return front(x, z, y) and (x * 7.31 + y * 3.7) % 1. < .8
+    heads = BC.grow(p, BZ, r, TIER[0] + .75 * r, 4.2, far=far, uneven=uneven, soft=None if far else on_way, collar=None if far else collar, lip=.075)
+    if far:   # the four ledges of ice, as he sees them from a long way off
+        for k in range(4): p.cube(-25., -13., RISE * (k + 1) - .5, RISE * (k + 1) + .15, TIER[k] - .3, TIER[k] + 1.2, 'crystal', faces='xXzY')
+        return
+    # icicles under the ice of every ledge
+    for (x, z, y, ring, free) in heads:
+        if not front(x, z, y): continue
+        for q, fr in zip(ring, free):
+            if fr and q[1] < z and g.random() < .7: p.shard((q[0], y - .42, q[1] + .02), (g.uniform(-.05, .05), -1., g.uniform(-.04, .04)), g.uniform(.06, .13), g.uniform(.5, 2.5) ** 1.1, 'crystal', 5, tip=.75, foot=1.)
+    # water that ran down the steps and froze there, left and right of the way he climbs
+    for (x, w) in ((-13.9, .40), (-24.4, .32)):
+        for k in range(3, -1, -1) if x > -20. else range(1, -1, -1):
+            z0, y1 = TIER[k] - .12, RISE * (k + 1); y0 = y1 - RISE + (.1 if k == 0 else .06); s = g.uniform(-.25, .25)
+            for j, (dx, f) in enumerate(((0., 1.), (.55, .62), (-.5, .7), (.95, .4))):
+                top = y1 + .05 - .5 * (j > 1); foot = y0 + (0. if j < 2 else g.uniform(1.5, 4.)); P = [(x + s + dx, top, z0 + 1.1), (x + s + dx, top - .1, z0 + .1), (x + s + dx * 1.05, (top + foot) / 2 + 1.2, z0 - .1), (x + s + dx * 1.15, foot + .5, z0 - .16), (x + s + dx * 1.25, foot, z0 - .3)]
+                col(p, P, np.array((.55, .9, .8, 1.05, 1.5 if j < 2 else .25)) * w * f)
+    # drums that broke off lie in the snow
+    for (x, z, r, L, yaw, tilt) in ((-33., 5.2, .7, 2.3, 70., 90.), (-34., 16.4, .6, 1.9, 20., 86.), (-5.6, 9.2, .7, 2.4, 108., 90.), (-5.4, 21.4, .6, 1.8, 60., 80.), (-13., 29., .7, 2.3, 82., 90.), (-24.8, 29.2, .65, 2., 140., 88.), (-7.2, 25.2, .6, 1.5, 30., 76.)):
+        BC.piece(p, x, r * .55, z, r, L, yaw, tilt)
     # wind marks: long teeth of ice the wind has cut, all pointing at the hole, and vanes that lean the same way
     d = np.array((0. - TAKE[0], 0., 58. - TAKE[2])); d /= np.linalg.norm(d); sd = np.array((d[2], 0., -d[0]))
     for (t, s, L) in ((-8.6, -1.5, 2.6), (-7.4, 1.2, 3.), (-5.6, -2.2, 2.4), (-4.6, 1.9, 3.4), (-3., -1.3, 3.), (-1.9, 2.4, 2.6), (-.9, -2., 3.6), (-.4, 1.4, 4.2)):
         q = np.array(TAKE) + d * t + sd * s + np.array((0, .05, 0)); p.shard(tuple(q), tuple(d + np.array((0, .2, 0))), .26, L, 'crystal', 4, tip=.7, foot=.9)
     for (t, s, h) in ((-6.5, -3.2, 1.6), (-2.6, 3.4, 2.2), (-.2, -3., 2.8)):
         q = np.array(TAKE) + d * t + sd * s; fan(p, tuple(q), tuple(d * .9 + np.array((0, 1., 0))), tuple(sd), 3, h * .6, h, .5)
-    for (x, z, s) in ((x0 + .9, 12., .9), (x1 - .8, 14., .7), (x0 + 1.4, 17.2, 1.1)): p.rock(x, BTOP, z, s, 'stone', squash=.7)
-    for (x, z, s) in ((TX[0][0] - 1.2, 6., 2.2), (TX[0][1] + 1.2, 12., 1.8), (TX[0][0] - .6, 19., 1.6), (-18., ZB[0] + 1.2, 2.4), (TX[0][1] + .8, 3.6, 1.2)): p.rock(x, 0., z, s, 'stone', squash=.8)
 
 
 # ---------------------------------------------------------------- part 4: the land, the ridge behind the horn
 def in_rock(x, z):
-    return (abs(x) < 18.6 and FZ + .4 < z < 92.6) or (SX[0][0] + .6 < x < SX[0][1] - .6 and TIER[0] + .6 < z < SX[0][2] - 1.) or (-3.1 < x < 10.1 and 92. < z < JUN[1] + 1.) or (abs(x) < GR + 3. and JUN[1] < z < SHR[2]) or (abs(x) < 6.6 and SHR[2] - 1. < z < SHR[3] + 1.1)
+    return (abs(x) < 18.6 and FZ + .4 < z < 92.6) or (BZ[0][0] + .6 < x < BZ[0][1] - .6 and TIER[0] + .6 < z < BZ[0][3] - 1.) or (-3.1 < x < 10.1 and 92. < z < JUN[1] + 1.) or (abs(x) < GR + 3. and JUN[1] < z < SHR[2]) or (abs(x) < 6.6 and SHR[2] - 1. < z < SHR[3] + 1.1)
 def land_part(p, far=False):
     g = p.g
     if not far:
@@ -396,17 +447,12 @@ def land_part(p, far=False):
         # the pool the fall fed, frozen: dark ice with cracks that run out from the foot of the fall
         A = np.arange(20) * 2 * math.pi / 20; V = [(0, .07, 47.)] + [(13. * math.cos(a) * (1 + .12 * math.sin(3 * a)), .07, 46. + 9. * math.sin(a) * (1 + .1 * math.cos(2 * a))) for a in A]
         p.add(V, [(0, 1 + (j + 1) % 20, 1 + j) for j in range(20)], 'crystal', False, up=True)
-        # the snow that lies on the butte and on the shoulders of the horn (here, so those parts need one surface less)
-        for k in range(3): a, b = TX[k + 1]; y1 = RISE * (k + 1); sheet(p, grid(a + .2, b - .2, 2.), (TIER[k] + .5, TIER[k + 1] + .25), lambda X, Z: y1 + .06 + .16 * (Z - TIER[k] - .5) / 1.5, 'snow', True, amp=.05, seed=k)
-        sheet(p, grid(TX[4][0] + .1, TX[4][1] - .1, 2.4), grid(TIER[3] + 1.4, ZB[4] - .2, 2.6), lambda X, Z: BTOP + .09, 'snow', True, amp=.05, seed=9)
-        for (x, y, z, s_) in ((-9.5, 42., 70., 2.2), (8.5, 43., 72., 2.), (-8., 47., 78., 1.6), (7.5, 47., 77., 1.7), (0., 56.5, 60., 1.4)): p.blob((x, y, z), (s_ * 1.5, s_ * .45, s_ * 1.4), 'snow', seed=x)
-        for (x, z, s) in ((-17., 30., 1.2), (19., 36., 1.5), (-22., 52., 1.8), (24., 60., 1.3), (16., 12., .9), (-31., 26., 1.4), (26., 100., 1.6), (-24., 108., 1.9), (-22., 140., 1.2), (23., 150., 1.5)): p.rock(x, 0., z, s, 'stone', squash=.7)
-    k = dict(step=7., row=9.) if far else dict(step=2.8, row=3.6)
-    mass(p, (-3.5, 10.5, 92., JUN[1] + 1.), 0., 21., 'stone', rc=1.5, amp=.8, lip=.4, seed=61, rise=1.5, to=(-1.5, 9., 92., JUN[1] - 3.), bed=3., inset=.05, skip=('f',), **k)
-    mass(p, (-GR - 3.5, GR + 3.5, JUN[1], SHR[2] + .6), 0., 17., 'stone', rc=6., amp=1.1, lip=.5, seed=62, rise=3., to=(-11., 11., JUN[1] + 4., SHR[2] - 4.), bed=3., inset=.05, **k)
+    def uneven(g, x, z, a, b, edge): return 0. if far or not edge else float(g.choice((0., 0., 0., -.5, -1., .6)))
+    def hide(x, y, z, nx, nz): return nz < -.2 and z < 95.5 and y < 21.   # against the horn
+    r = 3.8 if far else 1.5
+    BC.grow(p, RTAIL + disc(GC, *RROUND[0]) + disc(GC, *RROUND[1]) + RSHRINE + RTOP, r, RTAIL[0][2] + .75 * r, 4.6, far=far, uneven=uneven, hide=hide, lip=.12)
     if not far:
-        mass(p, (-7., 7., SHR[2] - .4, SHR[3] + 1.5), 0., SHH + 1.5, 'stone', step=2.6, row=3., rc=1.5, amp=.5, lip=.3, seed=63, rise=1., bed=2.4, inset=.05, skip=('f',))
-        for (x, y, z, s) in ((3.5, 22., 104., 2.), (-7., 19.2, 127., 3.), (6., 19.6, 139., 3.2), (0., 9.4, 154., 2.)): p.blob((x, y, z), (s * 1.5, s * .3, s * 1.5), 'snow', seed=z)
+        for (x, z, r, L, yaw, tilt) in ((-20.4, 119., .8, 2.4, 40., 90.), (20.6, 126.6, .8, 2.8, 150., 88.), (-14.4, 151.4, .7, 2., 75., 84.), (13.4, 155., .75, 2.4, 20., 90.), (14.4, 106.4, .7, 2.2, 100., 90.), (-8., 104.4, .7, 1.8, 10., 82.)): BC.piece(p, x, r * .55, z, r, L, yaw, tilt)
 
 
 # ---------------------------------------------------------------- part 5: the gallery where the fire is carried
@@ -658,7 +704,7 @@ COL = {'stone': (.19, .20, .23), 'basalt': (.12, .14, .19), 'pale': (.40, .44, .
 FIRE, ICEGLOW, DAY, VOIDGLOW, AURORA = (1., .2, .01), (.12, .42, 1.), (.85, .92, 1.), (.56, .22, 1.), (.25, 1., .62)
 VIEWS = {  # camera, target, field of view, time, done, the man, lit bowls (-1: all cold and both ice doors shut), what stands open
     'far_day': ((-60, 2, -330), (0, 30, 70), 40, 'day', 0, None, -1), 'far_night': ((-60, 2, -330), (0, 30, 70), 40, 'night', 0, None, -1), 'far_side': ((330, 2, 20), (0, 28, 80), 40, 'day', 0, None, -1),
-    'mid_day': ((-14, 1.7, -64), (-5, 27, 50), 60, 'day', 0, (1., 0, 1.), -1), 'mid_night': ((-14, 1.7, -64), (-5, 27, 50), 60, 'night', 0, (1., 0, 1.), -1),
+    'left': ((-78, 9., 34.), (-14, 17, 34), 56, 'day', 0, None, -1), 'right': ((62, 7., 16.), (0, 22, 46), 62, 'day', 0, None, -1), 'crown': ((13., 46., 22.), (0, 51., 58), 40, 'day', 0, None, -1), 'crown2': ((26., 58., 50.), (0, 51., 60), 40, 'day', 0, None, -1), 'ledge': ((-30., 13., -7.), (-19, 14., 8), 60, 'day', 0, (-19., RISE * 2, 6.), -1), 'pool': ((9., 1.7, 40.), (-19., 17, 12), 74, 'day', 0, None, -1), 'mid_day': ((-14, 1.7, -64), (-5, 27, 50), 60, 'day', 0, (1., 0, 1.), -1), 'mid_night': ((-14, 1.7, -64), (-5, 27, 50), 60, 'night', 0, (1., 0, 1.), -1),
     'way_foot': ((-9., 1.7, -9.), (-18, 18, 12), 72, 'day', 0, (-22, 0, 2.4), -1), 'way_top': ((-22.6, BTOP + 1.9, 10.2), (0, 23., 59), 62, 'day', 0, (-19.5, BTOP, 16.4), -1), 'way_top_night': ((-22.6, BTOP + 1.9, 10.2), (0, 23., 59), 62, 'night', 0, (-19.5, BTOP, 16.4), -1),
     'door_foot': ((6., 1.7, 38.), (0, 9, 57), 66, 'day', 0, (1.5, 0, 50.), -1), 'door_done': ((6., 1.7, 38.), (0, 9, 57), 66, 'day', 1, (1.5, 0, 50.), 5),
     'wheel_dark': ((-1.4, GY[0] + 1.75, 62.5), (.4, GY[1] + .6, 79.), 80, 'in', 0, (2.4, GY[0], 66.4), -1), 'wheel_half': ((-2.8, GY[1] + 3.6, 73.), (.6, GY[2] + .8, 87.), 78, 'in', 0, (2.4, GY[1], 77.6), 2),

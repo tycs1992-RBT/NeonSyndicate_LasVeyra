@@ -382,7 +382,9 @@ float LookSunAt(float3 p)
 }
 
 // Sunlight thrown back by the ground. The shaded side of a wall, a kerb or a coat sees a bright warm floor before it, and
-// the underside of an arch sees almost nothing else.
+// the underside of an arch sees almost nothing else. Snow throws back more than earth does, and none of its warmth.
+// Set by a surface that stands in snow of its own, beyond the edge of the snow land.
+static float LookOnSnow = 0.0;
 float3 LookBounce(float3 ws, float3 n)
 {
     float down = saturate(0.5 - 0.5 * n.y);
@@ -390,7 +392,8 @@ float3 LookBounce(float3 ws, float3 n)
     if (down < 0.12 || dot(sun, 1.0) < 0.02) return 0.0;
     float2 out2 = n.xz / max(length(n.xz), 0.25);
     float lit = LookSunAt(ws + float3(out2.x * 1.5, 0.35, out2.y * 1.5));
-    return sun * float3(0.36, 0.31, 0.24) * down * lerp(0.22, 1.0, lit);
+    float3 ground = lerp(float3(0.36, 0.31, 0.24), float3(0.46, 0.52, 0.60), saturate(max(LookRegionAt(ws).g * 1.5, LookOnSnow)));
+    return sun * ground * down * lerp(0.22, 1.0, lit);
 }
 
 half4 LookLight(LookSurfaceData s, float3 ws, float4 posCS, float fogCoord)

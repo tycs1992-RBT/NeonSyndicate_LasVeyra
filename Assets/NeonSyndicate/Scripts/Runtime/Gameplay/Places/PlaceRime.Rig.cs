@@ -139,9 +139,10 @@ namespace NeonSyndicate
         {
             if (LookKit.On)
             {
-                // Grey stone outside; inside a shade of blue slate, lifted so the rooms read under few lights.
-                LookRow rock = new LookRow { Map = "RockCliff", Tile = 3.2f, Desat = 0.85f, Bump = 1.3f, Smooth = 0.6f, Grime = 0.2f, Moss = 0f, Dust = 0.15f, Snow = 0.35f, Wet = 0f };
-                _stoneOut = Kit(Own(LookMats.Make("Rime stone", rock, LookMats.TintTo(rock, C(0.30f, 0.31f, 0.34f)))));
+                // Blue black basalt outside, snow on every head from the ground up; inside a shade of blue slate, lifted so the rooms read under few lights.
+                LookRow rock = new LookRow { Map = "RockCliff", Tile = 2.6f, Desat = 1f, Bump = 1.15f, Smooth = 0.7f, Grime = 0.15f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
+                _stoneOut = Kit(Own(LookMats.Make("Rime stone", rock, LookMats.TintTo(rock, C(0.27f, 0.295f, 0.345f)))));
+                if (_stoneOut != null && _stoneOut.HasProperty("_SnowLine")) _stoneOut.SetFloat("_SnowLine", -60f);
                 LookRow slate = new LookRow { Map = "RockDry", Tile = 2.2f, Desat = 1f, Bump = 1.2f, Smooth = 0.9f, SmoothAdd = 0.08f, Grime = 0.15f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0.2f };
                 _stoneIn = Kit(Own(LookMats.Make("Rime stone inside", slate, LookMats.TintTo(slate, C(0.135f, 0.150f, 0.185f)))));
                 LookRow pale = new LookRow { Map = "StoneTrim", Tile = 1.8f, Desat = 0.6f, Bump = 1f, Smooth = 0.7f, Grime = 0.3f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0f };

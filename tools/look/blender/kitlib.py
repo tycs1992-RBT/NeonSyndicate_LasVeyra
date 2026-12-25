@@ -178,11 +178,14 @@ class Kit:
     def leaf(s,p,d,h,w,slot=None):
         """a carved leaf that grows up and curls outwards"""
         if s.lod>0: return
-        d=np.array(d,float);t=np.array([-d[1],d[0],0]);V=[]
-        for u,o,ww in((0,0,.55),(.4,.10,.95),(.72,.34,.8),(.86,.62,.45),(.70,.80,.2)):
-            c=np.array(p)+[0,0,u*h]+d*o*h*.8
-            for k,e in((-1,0),(0,.13),(1,0)): V.append(c+t*k*ww*w*.5+d*e*h*.6)
-        F=[(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3) for i in range(4) for j in range(2)]; s.add(V,F,None,True,slot,flip=True)
+        d=np.array(d,float);t=np.array([-d[1],d[0],0]); tone=s.rng.random()
+        F=[(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3) for i in range(4) for j in range(2)]
+        for rib,turn in((.13,False),(-.06,True)):   # the back with its rib, seen from outside, and the hollow side: both meet at the rim
+            V=[]
+            for u,o,ww in((0,0,.55),(.4,.10,.95),(.72,.34,.8),(.86,.62,.45),(.70,.80,.2)):
+                c=np.array(p)+[0,0,u*h]+d*o*h*.8
+                for k,e in((-1,0),(0,rib if u!=.70 else 0),(1,0)): V.append(c+t*k*ww*w*.5+d*e*h*.6)
+            s.add(V,F,tone,True,slot,flip=turn)
     def crocket(s,p,d,up,size):
         """a curled knob on the edge of a gable or spire"""
         if s.lod>0: return

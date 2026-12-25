@@ -41,6 +41,25 @@ namespace NeonSyndicate
             return Color.Lerp(c, g, Mathf.Clamp01(amount));
         }
 
+        /// <summary>
+        /// A high sun is nearly white; gold belongs to the morning and the evening. Without this it was golden hour all day and
+        /// every meadow, stone and face at noon was orange. Keeps the brightness.
+        /// </summary>
+        public static Color LookNoonSun(Color sun, float height, float amount)
+        {
+            float share = NoonCalm * Mathf.Clamp01((height - 0.25f) / 0.45f) * Mathf.Clamp01(amount);
+            if (share <= 0f) return sun;
+            Color c = sun.linear;
+            float l = c.r * 0.30f + c.g * 0.59f + c.b * 0.11f;
+            Color calm = Color.Lerp(c, new Color(1.08f * l, 0.985f * l, 0.86f * l, 1f), share);
+            calm.a = 1f;
+            Color back = calm.gamma;
+            back.a = sun.a;
+            return back;
+        }
+
+        private const float NoonCalm = 0.45f;
+
         private void ApplyLookLight(float day, float cloud, float fog, float sand, float frost, float inner, float rain)
         {
             if (!RenderPath.IsURP) return;
@@ -62,7 +81,11 @@ namespace NeonSyndicate
             RenderSettings.fogColor = air;
             // Clear days are clear: distance fades late, and only the far clip plane still sets a floor.
             RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity * Mathf.Lerp(1f, 0.42f, day * clear * open), 1.55f / Mathf.Max(100f, Settings.ViewDistance));
-            if (Sun != null) Sun.intensity *= Mathf.Lerp(1f, 1.16f, day * open * clear);
+            if (Sun != null)
+            {
+                Sun.intensity *= Mathf.Lerp(1f, 1.16f, day * open * clear);
+                Sun.color = LookNoonSun(Sun.color, SunDir.y, day * open);
+            }
 
             // ---- ambient probe
             Color sky = LookRadiance(RenderSettings.ambientSkyColor, asIs), side = LookRadiance(RenderSettings.ambientEquatorColor, asIs), ground = LookRadiance(RenderSettings.ambientGroundColor, asIs);

@@ -42,7 +42,7 @@ Shader "NeonSyndicate/Look Surface"
         _BlendGreen("Second surface follows the green map", Range(0,1)) = 0
         _Kit("Blender part (baked shade, wear and a number per stone)", Float) = 0
         _Night("Window glass, lit at night", Float) = 0
-        _SnowLine("Snow above this height in metres (0 is off)", Float) = 0
+        _SnowLine("Snow above this height in metres (0 is off, under 0 snow from the ground up)", Float) = 0
         _Strata("Beds and cracks on cliffs", Range(0,1)) = 0
         _Mount("A mountain of the horizon", Float) = 0
         _Ripple("Wind ripples on bare flat ground", Range(0,1)) = 0
@@ -110,6 +110,7 @@ Shader "NeonSyndicate/Look Surface"
                 float side = front ? 1.0 : -1.0;
                 float3 ng = normalize(i.nw) * side;
                 LookPeak = _Mount;
+                LookOnSnow = _SnowLine < -0.5 ? 1.0 : 0.0;
                 LookMaps m;
                 float3 N;
                 bool vary = _Vary > 0.5;
@@ -127,7 +128,7 @@ Shader "NeonSyndicate/Look Surface"
                     float3 size = LookScale();
                     big = smoothstep(4.0, 11.0, length(i.os)); // only parts that reach this far from their own middle are cliffs
                     i.os /= clamp(max(size.x, size.z) / 16.0, 1.0, 9.0);
-                    if (_SnowLine > 0.5) i.region.g = max(i.region.g, smoothstep(_SnowLine, _SnowLine + 45.0, i.ws.y));
+                    if (abs(_SnowLine) > 0.5) i.region.g = max(i.region.g, smoothstep(_SnowLine, _SnowLine + 45.0, i.ws.y));
                     i.os += float3(stone * 5.3, frac(stone * 3.7) * 4.1, frac(stone * 11.3) * 6.7);
                 }
                 UNITY_BRANCH if (_UseUv > 0.5)

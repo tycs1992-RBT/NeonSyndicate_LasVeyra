@@ -57,6 +57,7 @@ def slate_roof(k,D=4.2,posts=True):
     k.slot='wood'
     for s in(1,-1):
         V=[(s*Xe,-D,.02),(s*Xe,D,.02),(0,-D,Zr-.24),(0,D,Zr-.24)]; k.add(V,[(0,2,3,1)],.4,False,flip=s<0)
+        if k.lod==0: k.add([(x,y,z+.10) for x,y,z in V],[(0,2,3,1)],.4,False,flip=s>0)   # their upper side, seen where a slate is missing
         for y in np.linspace(-D+.12,D-.12,7 if k.lod==0 else 3): k.tube([(s*(Xe+.10),y,-.08),(s*.05,y,Zr-.36)],.10,4,smooth=False,twist=.78,keep=1)
         k.block((min(s*5.62,s*5.38),-D,-.12),(max(s*5.62,s*5.38),D,.16),faces='xXyYzZ',cell=1.2)
     k.block((-.12,-D+.1,Zr-.55),(.12,D-.1,Zr-.2),faces='xXyYzZ',cell=1.4,keep=1)
@@ -250,7 +251,7 @@ def flying_buttress(k):
         a,b=i/n,(i+1)/n; (ya,za),(yb,zb)=P(a),P(b); V=[]
         for yy,zz in((ya,za),(yb,zb)):
             for x in(-.26,.26): V+=[(x,yy,zz),(x,yy,zz+.62)]
-        k.add(V,[(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6)],None,False,flip=False)
+        k.add(V,[(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6)],None,False,flip=True)
     q=lambda t:(.55+3.35*t,5.75+2.62*t)
     m=5 if k.lod==0 else 1
     for i in range(m):
@@ -315,13 +316,26 @@ def _ring(k,orders,n,cell):
     n=n if k.lod==0 else max(4,n*2//3) if k.lod==1 else max(3,n//2)
     def P(u,o):
         e=1e-3; d=np.array([-1,(UF(min(1,u+e))-UF(max(0,u-e)))/(min(1,u+e)-max(0,u-e))]); d/=np.linalg.norm(d); nrm=np.array([d[1],-d[0]]); return np.array([1-u,UF(u)])+nrm*o
+    e=1e-3; top=np.array([-1,(UF(1)-UF(1-e))/e]); top/=np.linalg.norm(top)
+    def Q(u,o,u0):   # the last stone of each half is cut on the middle line, or the arch gapes at its point
+        u=min(1,max(0,u)); p=P(u,o)
+        if u0 is not None: p=p+top*(P(1,o)[0]/-top[0])*max(0,(u-u0)/(1-u0))
+        return p
+    if k.lod<2:   # one solid core behind the joints
+        o0,o1=.02,max(o[1] for o in orders)-.025; y0,y1=max(o[2] for o in orders)+.03,min(o[3] for o in orders)-.03; us=[(i/n)**1.6 for i in range(n+1)]
+        for s in(1,-1):
+            V=[]
+            for i,u in enumerate(us):
+                for o in(o0,o1):
+                    for y in(y0,y1): p=Q(u,o,us[n-1] if i==n else None); V.append((s*p[0],y,p[1]))
+            k.add(V,[q for i in range(n) for q in((4*i,4*i+1,4*i+5,4*i+4),(4*i+2,4*i+6,4*i+7,4*i+3),(4*i,4*i+4,4*i+6,4*i+2),(4*i+1,4*i+3,4*i+7,4*i+5))],.15,False,flip=s>0)
     for s in(1,-1):
         for i in range(n):
             u0,u1=(i/n)**1.6,((i+1)/n)**1.6
             for o0,o1,y0,y1 in orders:
                 def warp(V):
                     out=np.zeros_like(V)
-                    for j,v in enumerate(V): p=P(min(1,max(0,v[0])),v[2]); out[j]=(s*p[0],v[1],p[1])
+                    for j,v in enumerate(V): p=Q(v[0],v[2],u0 if i==n-1 else None); out[j]=(s*p[0],v[1],p[1])
                     return out
                 k.block((u0+.0015,y0,o0),(u1-.0015,y1,o1),cell=cell,r=.010,amt=.003,jit=.001,rot=.001,faces='yYzZ',warp=warp,flip=s>0,chip=.2)
 def arch_thin(k):  _ring(k,((0,.045,.12,.88),(.035,.085,0,1)),11,.10)
@@ -348,6 +362,11 @@ def keel_roof(k):
                 V=[(s*q0[0],y+.003,q0[1]),(s*q0[0],b-.003,q0[1]),(s*q1[0],y+.003,q1[1]),(s*q1[0],b-.003,q1[1]),(s*q2[0],y+.003,q2[1]),(s*q2[0],b-.003,q2[1])]
                 if not(k.lod==0 and k.rng.random()<.012): k.add(V,[(0,1,3,2),(5,1,0,4)],None,False,flip=s<0)
                 y=b
+    if k.lod==0:   # the bed under them, seen where one is missing
+        for s in(1,-1):
+            V=[]
+            for u in us: p=np.array([.5*(1-u),UF(u)])+N(u)*.004; V+=[(s*p[0],0,p[1]),(s*p[0],1,p[1])]
+            k.add(V,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(rows)],.3,False,flip=s<0)
     k.slot='stone'; m=14 if k.lod==0 else 6 if k.lod==1 else 3
     for s in(1,-1):     # one rib stands proud of the slates
         for i in range(m):
@@ -383,6 +402,10 @@ def hall_window(k):
         k.shaft(s*.80,.10,1.17,2.95,.055,7); k.shaft(s*.80,.70,1.17,2.95,.055,7,ring=False)
     def at(o,y,u): 
         x=.9*(1-u);z=2.95+1.0*UF(u); n=np.array([1.0*(UF(min(1,u+.01))-UF(max(0,u-.01))),.9*(min(1,u+.01)-max(0,u-.01))]);n/=np.linalg.norm(n); return x+n[0]*o,y,z+n[1]*o
+    def close(o,y,u):   # the last stone of each half is cut on the middle line
+        p=at(o,y,u)
+        if u<.99: return p
+        q=at(o,y,.97); run=(p[2]-q[2])/(p[0]-q[0]) if abs(p[0]-q[0])>1e-6 else 0; return .002,p[1],p[2]+(.002-p[0])*run
     for y0,y1 in((-.12,.14),(.66,.92)):
         n=6 if k.lod==0 else 3
         for s in(1,-1):
@@ -390,7 +413,7 @@ def hall_window(k):
                 u0,u1=(i/n)**1.5,((i+1)/n)**1.5; V=[]
                 for u in(u0+.002,u1-.002):
                     for o in(-.03,.26):
-                        for y in(y0,y1): p=at(o,y,u);V.append((s*p[0],p[1],p[2]))
+                        for y in(y0,y1): p=close(o,y,u);V.append((s*p[0],p[1],p[2]))
                 k.add(V,[(2,3,7,6),(0,2,6,4),(1,5,7,3),(0,4,5,1)],None,False,flip=s<0)
     for y in(.05,.75): k.tube([at(-.02,y,u)[:1]+at(-.02,y,u)[1:] for u in np.linspace(0,1,9)**1.5]+[(-q[0],q[1],q[2]) for q in [at(-.02,y,u) for u in np.linspace(0,1,9)**1.5][::-1]][1:],.045,6,keep=1)
     # mullion, two small lights and a ring

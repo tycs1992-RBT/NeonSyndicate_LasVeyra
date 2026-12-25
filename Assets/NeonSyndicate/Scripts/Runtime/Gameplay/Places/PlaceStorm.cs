@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,7 +9,7 @@ namespace NeonSyndicate
     /// The shard storm round every hidden place that is not done yet. It takes flight and the super leap away; gliding,
     /// climbing, wall runs and the gauntlets stay. Whoever comes in through the air is pressed down and outwards until his feet
     /// touch the ground, so nobody glides over the way in. PlaceSystem says which places still have a storm, follows the hero
-    /// and draws the ring of turning shards; PlayerController.Travel.cs asks NoFlight and Press.
+    /// and draws the ring of flying splinters; PlayerController.Travel.cs asks NoFlight and Press.
     /// </summary>
     public static class PlaceStorm
     {
@@ -27,15 +28,14 @@ namespace NeonSyndicate
         private static float _time;
         private static Shape _look;
 
-        /// <summary>The two crystal shapes of a family that the ring is drawn with.</summary>
+        /// <summary>The two splinters the ring is drawn with and the crystal of its family.</summary>
         private sealed class Shape
         {
             public int Family = -1;
-            public readonly Mesh[] Mesh = new Mesh[2];
-            public readonly Material[][] Skins = new Material[2][];
-            public readonly float[] Tall = { 1f, 1f };
-            public Material Own;
+            public Material Skin;
         }
+
+        private static readonly Mesh[] _splinters = new Mesh[StormSplinterRules.Shapes];
 
         /// <summary>When the storm last took somebody's wings (game time).</summary>
         public static float TookAt { get; private set; } = -99f;
@@ -96,7 +96,7 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the ring of shards
 
-        /// <summary>Draws the ring of the nearest storm in sight, two shapes of its family. Once a frame, no garbage.</summary>
+        /// <summary>Draws the ring of the nearest storm in sight, two splinters of its family. Once a frame, no garbage.</summary>
         internal static void Draw(Vector3 eye, float dt)
         {
             _time += dt;
@@ -123,65 +123,65 @@ namespace NeonSyndicate
             {
                 float a = Mathf.Repeat(i * 0.61803f, 1f), b = Mathf.Repeat(i * 0.75487f + 0.31f, 1f), c = Mathf.Repeat(i * 0.56984f + 0.67f, 1f);
                 float radius = PlacePlanner.StormRadius - 13f + 14f * b, speed = Mathf.Lerp(15f, 8f, c) * strength;
-                Vector3 at = PlacePlanner.OnStormRing(room, radius, a * PlacePlanner.StormLoop(room, radius) + _time * speed);
-                at.y = Mathf.Lerp(low, high, c * c) + Mathf.Sin(_time * (0.5f + b) + i) * 1.6f - fall * (0.4f + b);
+                float loop = a * PlacePlanner.StormLoop(room, radius) + _time * speed, sway = _time * (0.5f + b) + i;
+                Vector3 at = PlacePlanner.OnStormRing(room, radius, loop), on = PlacePlanner.OnStormRing(room, radius, loop + 1.5f);
+                at.y = Mathf.Lerp(low, high, c * c) + Mathf.Sin(sway) * 1.6f - fall * (0.4f + b);
+                on.y = at.y + Mathf.Cos(sway) * 0.30f;
                 at = PlacePlanner.ToWorld(s.Origin, s.Yaw, at);
-                int shape = i < Half ? 0 : 1;
-                float size = Mathf.Lerp(0.9f, 3.4f, a * b) * Mathf.Clamp01(strength * 1.6f - a * 0.6f) / _look.Tall[shape];
-                Vector3 axis = new Vector3(a - 0.5f, 0.35f + b, c - 0.5f);
-                _put[i] = Matrix4x4.TRS(at, Quaternion.AngleAxis(_time * (40f + 90f * b) + i * 47f, axis.normalized), new Vector3(size, size, size));
+                on = PlacePlanner.ToWorld(s.Origin, s.Yaw, on);
+                float size = Mathf.Lerp(i < Half ? 1.5f : 0.9f, i < Half ? 6.4f : 3.6f, a * b) * Mathf.Clamp01(strength * 1.6f - a * 0.6f);
+                Quaternion turn;
+                if (i % 6 == 5 || (on - at).sqrMagnitude < 1e-4f)
+                {
+                    Vector3 axis = new Vector3(a - 0.5f, 0.35f + b, c - 0.5f);
+                    turn = Quaternion.AngleAxis(_time * (40f + 90f * b) + i * 47f, axis.normalized);   // some tumble
+                }
+                else   // the others fly point first with the wind, roll about their own length and nod
+                    turn = Quaternion.LookRotation(on - at, Vector3.up) * Quaternion.Euler(90f + Mathf.Sin(sway * 1.7f) * 13f, 0f, Mathf.Sin(sway * 1.1f + 2f) * 11f) * Quaternion.AngleAxis(_time * (50f + 110f * c) + i * 47f, Vector3.up);
+                _put[i] = Matrix4x4.TRS(at - turn * new Vector3(0f, size * 0.5f, 0f), turn, new Vector3(size, size, size));
             }
             Bounds bounds = new Bounds(PlacePlanner.ToWorld(s.Origin, s.Yaw, new Vector3(0f, (low + high) * 0.5f, (room.StormFrom + room.StormTo) * 0.5f)), new Vector3(300f, 140f, 300f));
-            for (int k = 0; k < 2; k++)
-                for (int m = 0; m < _look.Skins[k].Length; m++)
-                {
-                    if (_look.Skins[k][m] == null) continue;
-                    RenderParams rp = new RenderParams(_look.Skins[k][m])
-                    {
-                        layer = Layers.World, worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
-                        lightProbeUsage = LightProbeUsage.Off, motionVectorMode = MotionVectorGenerationMode.Camera
-                    };
-                    Graphics.RenderMeshInstanced(rp, _look.Mesh[k], m, _put, Half, k * Half);
-                }
+            RenderParams rp = new RenderParams(_look.Skin)
+            {
+                layer = Layers.World, worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
+                lightProbeUsage = LightProbeUsage.Off, motionVectorMode = MotionVectorGenerationMode.Camera
+            };
+            for (int k = 0; k < 2; k++) Graphics.RenderMeshInstanced(rp, _splinters[k], 0, _put, Half, k * Half);
         }
 
-        /// <summary>The shapes of a family, from the kit; two plain shards when the kit is off.</summary>
+        /// <summary>The splinters and the crystal of a family; plain light when the crystals of the look are missing.</summary>
         private static bool Ready(WarFamily family)
         {
-            if (_look != null && _look.Family == (int)family && _look.Mesh[0] != null) return true;
-            Shape s = new Shape { Family = (int)family };
+            for (int k = 0; k < _splinters.Length; k++) if (_splinters[k] == null) _splinters[k] = Splinter(k);
+            if (_look != null && _look.Family == (int)family && _look.Skin != null) return true;
             string style = family.ToString().ToLowerInvariant();
-            int first = family == WarFamily.Ember ? 8 : family == WarFamily.Storm ? 4 : family == WarFamily.Glass ? 6 : 1;
-            for (int k = 0; k < 2; k++)
+            Material sign = LookKit.On ? LookFarLights.SignSkin(style) : null;
+            Shape s = new Shape { Family = (int)family };
+            if (sign != null)
             {
-                string name = "solo_" + (first + k);
-                LookPart part = LookKit.On ? LookKit.Get(name) : null;
-                if (part != null && part.Levels != null && part.Levels.Length > 0)
-                {
-                    int level = part.Levels.Length - 1;
-                    s.Mesh[k] = part.Levels[level];
-                    s.Skins[k] = new Material[part.Slots[level].Length];
-                    for (int m = 0; m < s.Skins[k].Length; m++)
-                    {
-                        Material skin = LookKit.Surface(name, part.Slots[level][m], style);
-                        s.Skins[k][m] = skin != null && skin.enableInstancing ? skin : Plain(s, style);
-                    }
-                    s.Tall[k] = Mathf.Max(0.05f, part.Bounds.size.y);
-                    continue;
-                }
-                s.Mesh[k] = Shapes.CubeMesh;
-                s.Skins[k] = new[] { Plain(s, style) };
-                s.Tall[k] = 2f;
+                s.Skin = new Material(sign) { name = "Storm splinter " + style, enableInstancing = true };
+                if (s.Skin.HasProperty("_Joined")) s.Skin.SetFloat("_Joined", 0f);   // each splinter is a piece of its own: its size comes from the object
             }
-            if (_look != null && _look.Own != null) UnityEngine.Object.Destroy(_look.Own);
+            else s.Skin = new Material(Mats.Emissive(LookPower.Light(style), 1.1f)) { name = "Storm splinter", enableInstancing = true };
+            if (_look != null && _look.Skin != null) UnityEngine.Object.Destroy(_look.Skin);
             _look = s;
-            return _look.Mesh[0] != null && _look.Mesh[1] != null;
+            return true;
         }
 
-        private static Material Plain(Shape s, string style)
+        private static Mesh Splinter(int shape)
         {
-            if (s.Own == null) s.Own = new Material(Mats.Emissive(LookPower.Light(style), 1.1f)) { name = "Storm shard", enableInstancing = true };
-            return s.Own;
+            List<Vector3> corners = new List<Vector3>(), normals = new List<Vector3>();
+            List<Color32> colors = new List<Color32>();
+            StormSplinterRules.Build(shape, corners, normals, colors);
+            int[] order = new int[corners.Count];
+            for (int i = 0; i < order.Length; i++) order[i] = i;
+            Mesh mesh = new Mesh { name = "Storm splinter " + shape };
+            mesh.SetVertices(corners);
+            mesh.SetNormals(normals);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(order, 0);
+            mesh.UploadMeshData(true);
+            return mesh;
         }
 
         /// <summary>Forgets everything (Enter Play Mode without a domain reload).</summary>
@@ -189,6 +189,7 @@ namespace NeonSyndicate
         {
             Clear();
             Array.Clear(_strength, 0, _strength.Length);
+            Array.Clear(_splinters, 0, _splinters.Length);
             _look = null;
             _time = 0f;
             TookAt = -99f;

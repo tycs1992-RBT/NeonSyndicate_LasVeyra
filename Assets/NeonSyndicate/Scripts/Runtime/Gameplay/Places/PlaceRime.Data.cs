@@ -13,7 +13,7 @@ namespace NeonSyndicate
         public const float LandingTo = 96f, LaneFrom = 5f, LaneTo = 9f, StairTo = 111.9f, JunctionTo = 116.4f, ShrineFrom = 150.4f, ShrineTo = 156.9f, StepRise = 0.325f;
         public const float JunctionMid = 114.15f, GuardianDais = 7f, WindSeconds = 20f;
         /// <summary>Triangles of the near parts as they were made (doors counted as often as they stand), and of the far shape.</summary>
-        public const int NearTriangles = 43351, FarTriangles = 1306;
+        public const int NearTriangles = 59959, FarTriangles = 1656;
         public static readonly Vector3 BreachCentre = new Vector3(0f, 0f, 76f);
         public static readonly Vector3 GuardianCentre = new Vector3(0f, 0f, 133.4f);
         public static readonly Vector3 GuardianSpawn = new Vector3(0f, 0.3f, 140.4f);
@@ -33,14 +33,42 @@ namespace NeonSyndicate
         public static readonly Vector3 GalleryEnd = new Vector3(0f, 14.3f, 89.4f);
         public static readonly Vector3 JunctionSpot = new Vector3(3.5f, 0f, 114.15f);
         public static readonly Vector3 OculusAt = new Vector3(0f, 13f, 133.4f);
-        /// <summary>Every solid box that never moves (204).</summary>
+        /// <summary>Every solid box that never moves (300).</summary>
         public static readonly float[] SolidData =
         {
             0f, -11f, 79f, 70f, 22f, 160f, 0f, 0f,   // plinth
-            -19f, 4.25f, 13.875f, 20f, 8.5f, 21.75f, 0f, 0f,   // butte
-            -19f, 8.5f, 13.575f, 16.2f, 17f, 17.55f, 0f, 0f,   // butte
-            -19f, 12.75f, 13.35f, 12.6f, 25.5f, 13.5f, 0f, 0f,   // butte
-            -19f, 17f, 13.7f, 10.5f, 34f, 10.6f, 0f, 0f,   // butte
+            -19f, 4.25f, 13.5f, 12.4f, 8.5f, 21f, 0f, 0f,   // butte
+            -19f, 8.5f, 13.875f, 12.4f, 17f, 17.25f, 0f, 0f,   // butte
+            -19f, 12.75f, 14.45f, 12.4f, 25.5f, 13.9f, 0f, 0f,   // butte
+            -18.9f, 17f, 14.975f, 11.4f, 34f, 10.45f, 0f, 0f,   // butte
+            -26.9f, 6.7f, 4.45f, 3.4f, 13.4f, 5.1f, 0f, 0f,   // butte
+            -26.6f, 10.6f, 9.5f, 2.8f, 21.2f, 5f, 0f, 0f,   // butte
+            -26.4f, 14.8f, 15.7f, 2.4f, 29.6f, 7.4f, 0f, 0f,   // butte
+            -30f, 3.4f, 7f, 2.8f, 6.8f, 5.2f, 0f, 0f,   // butte
+            -29.5f, 7.8f, 12.7f, 3f, 15.6f, 6.2f, 0f, 0f,   // butte
+            -28.9f, 5.1f, 18.9f, 2.6f, 10.2f, 6.2f, 0f, 0f,   // butte
+            -26.4f, 9f, 22f, 2.4f, 18f, 5.2f, 0f, 0f,   // butte
+            -32.2f, 2f, 11.3f, 2.4f, 4f, 5.4f, 0f, 0f,   // butte
+            -31.1f, 2.6f, 18.1f, 1.8f, 5.2f, 4.6f, 0f, 0f,   // butte
+            -29.5f, 1.8f, 2.8f, 1.8f, 3.6f, 3.2f, 0f, 0f,   // butte
+            -11.3f, 2.8f, 4.05f, 3f, 5.6f, 2.7f, 0f, 0f,   // butte
+            -11.5f, 6.6f, 7.5f, 2.6f, 13.2f, 4.2f, 0f, 0f,   // butte
+            -11.7f, 11.2f, 12.3f, 2.2f, 22.4f, 5.4f, 0f, 0f,   // butte
+            -11.9f, 15.1f, 17.8f, 1.8f, 30.2f, 5.6f, 0f, 0f,   // butte
+            -8.7f, 1.6f, 6.3f, 2.2f, 3.2f, 4.6f, 0f, 0f,   // butte
+            -9f, 4.8f, 11.3f, 2.4f, 9.6f, 5.4f, 0f, 0f,   // butte
+            -9.5f, 8.2f, 16.7f, 2.2f, 16.4f, 5.4f, 0f, 0f,   // butte
+            -10.8f, 5.7f, 22.6f, 4f, 11.4f, 4f, 0f, 0f,   // butte
+            -7.5f, 2.5f, 17.5f, 1.8f, 5f, 5f, 0f, 0f,   // butte
+            -21f, 14.2f, 21.8f, 6f, 28.4f, 3.2f, 0f, 0f,   // butte
+            -15.5f, 11.5f, 21.4f, 5f, 23f, 2.4f, 0f, 0f,   // butte
+            -18.5f, 7.4f, 24.7f, 7f, 14.8f, 2.6f, 0f, 0f,   // butte
+            -24.8f, 3.8f, 25.4f, 5.6f, 7.6f, 2.8f, 0f, 0f,   // butte
+            -12.5f, 2.3f, 25.3f, 5f, 4.6f, 2.6f, 0f, 0f,   // butte
+            -17.5f, 2.9f, 27f, 4f, 5.8f, 2f, 0f, 0f,   // butte
+            -23.6f, 18.6f, 13.1f, 2f, 37.2f, 4.6f, 0f, 0f,   // butte
+            -23.8f, 20f, 17.8f, 1.6f, 40f, 4.8f, 0f, 0f,   // butte
+            -14f, 18.3f, 12.7f, 1.6f, 36.6f, 3.8f, 0f, 0f,   // butte
             -6.35f, 3f, 57f, 9.3f, 6f, 4f, 0f, 0f,   // fall foot
             6.35f, 3f, 57f, 9.3f, 6f, 4f, 0f, 0f,   // fall foot
             0f, 5.5f, 57f, 3.4f, 1f, 4f, 0f, 0f,   // fall foot
@@ -101,12 +129,12 @@ namespace NeonSyndicate
             0f, 15.275f, 82.2f, 9f, 1.95f, 1.2f, 0f, 0f,   // flight
             0f, 15.4375f, 82f, 9f, 2.275f, 0.8f, 0f, 0f,   // flight
             0f, 15.6f, 81.8f, 9f, 2.6f, 0.4f, 0f, 0f,   // flight
-            -11.75f, 22.65f, 75.7f, 14.5f, 16.7f, 34.6f, 0f, 0f,   // horn
+            -10.05f, 22.65f, 74.2f, 11.1f, 16.7f, 31.6f, 0f, 0f,   // horn
             -4.125f, 23.4f, 59.45f, 0.75f, 7.8f, 2.1f, 0f, 0f,   // hole jamb
             -3.1f, 23.4f, 70.6f, 2.8f, 7.8f, 1.2f, 0f, 0f,   // ice door wall
             -3.1f, 22.1f, 81f, 2.8f, 10.4f, 1.2f, 0f, 0f,   // ice door wall
             -3.1f, 20.8f, 91.5f, 2.8f, 13f, 3f, 0f, 0f,   // end wall
-            11.75f, 22.65f, 75.7f, 14.5f, 16.7f, 34.6f, 0f, 0f,   // horn
+            10.05f, 22.65f, 74.2f, 11.1f, 16.7f, 31.6f, 0f, 0f,   // horn
             4.125f, 23.4f, 59.45f, 0.75f, 7.8f, 2.1f, 0f, 0f,   // hole jamb
             3.1f, 23.4f, 70.6f, 2.8f, 7.8f, 1.2f, 0f, 0f,   // ice door wall
             3.1f, 22.1f, 81f, 2.8f, 10.4f, 1.2f, 0f, 0f,   // ice door wall
@@ -115,10 +143,57 @@ namespace NeonSyndicate
             0f, 25.9f, 70.6f, 3.4f, 2.8f, 1.2f, 0f, 0f,   // ice door wall
             0f, 24.6f, 81f, 3.4f, 5.4f, 1.2f, 0f, 0f,   // ice door wall
             0f, 23.3f, 91.5f, 3.4f, 8f, 3f, 0f, 0f,   // end wall
-            0f, 29.15f, 75.3f, 9f, 3.7f, 35.4f, 0f, 0f,   // horn
-            0f, 35.5f, 73.7f, 31f, 9f, 32.6f, 0f, 0f,   // horn
-            0f, 43f, 70.4f, 22f, 6f, 27.2f, 0f, 0f,   // horn
-            0f, 50f, 61.75f, 11f, 8f, 16.5f, 0f, 0f,   // horn
+            0f, 29.15f, 73.8f, 9f, 3.7f, 32.4f, 0f, 0f,   // horn
+            17.4f, 20.9f, 62.05f, 3.6f, 13.2f, 6.9f, 0f, 0f,   // horn
+            17.4f, 24.4f, 69.25f, 3.6f, 20.2f, 7.5f, 0f, 0f,   // horn
+            17.4f, 22.15f, 76.5f, 3.6f, 15.7f, 7f, 0f, 0f,   // horn
+            17.4f, 19.65f, 83.25f, 3.6f, 10.7f, 6.5f, 0f, 0f,   // horn
+            17.4f, 16.65f, 89.85f, 3.6f, 4.7f, 6.7f, 0f, 0f,   // horn
+            -17.4f, 18.15f, 61.05f, 3.6f, 7.7f, 4.9f, 0f, 0f,   // horn
+            -17.4f, 21.65f, 67.25f, 3.6f, 14.7f, 7.5f, 0f, 0f,   // horn
+            -17.4f, 25.15f, 74.5f, 3.6f, 21.7f, 7f, 0f, 0f,   // horn
+            -17.4f, 20.65f, 81.75f, 3.6f, 12.7f, 7.5f, 0f, 0f,   // horn
+            -17.4f, 17.65f, 89.35f, 3.6f, 6.7f, 7.7f, 0f, 0f,   // horn
+            -10.05f, 20.15f, 91.6f, 11.1f, 11.7f, 3.2f, 0f, 0f,   // horn
+            0f, 29.9f, 91.6f, 9f, 5.2f, 3.2f, 0f, 0f,   // horn
+            10.05f, 21.4f, 91.6f, 11.1f, 14.2f, 3.2f, 0f, 0f,   // horn
+            -13.3f, 36.25f, 61.1f, 4.6f, 10.5f, 7.8f, 0f, 0f,   // horn
+            -13.3f, 38f, 69.25f, 4.6f, 14f, 8.5f, 0f, 0f,   // horn
+            -13.3f, 34.5f, 77.75f, 4.6f, 7f, 8.5f, 0f, 0f,   // horn
+            -13.3f, 32.75f, 86f, 4.6f, 3.5f, 8f, 0f, 0f,   // horn
+            13.3f, 34.5f, 60.35f, 4.6f, 7f, 6.3f, 0f, 0f,   // horn
+            13.3f, 37.25f, 67.75f, 4.6f, 12.5f, 8.5f, 0f, 0f,   // horn
+            13.3f, 35.5f, 76f, 4.6f, 9f, 8f, 0f, 0f,   // horn
+            13.3f, 33.25f, 85f, 4.6f, 4.5f, 10f, 0f, 0f,   // horn
+            -7f, 34.5f, 87f, 8f, 7f, 6f, 0f, 0f,   // horn
+            0.5f, 36f, 87f, 7f, 10f, 6f, 0f, 0f,   // horn
+            7.5f, 34f, 87f, 7f, 6f, 6f, 0f, 0f,   // horn
+            -8.25f, 39.25f, 61.6f, 5.5f, 16.5f, 8.8f, 0f, 0f,   // horn
+            8.25f, 38f, 61.6f, 5.5f, 14f, 8.8f, 0f, 0f,   // horn
+            0f, 40.5f, 63.6f, 11f, 19f, 12.8f, 0f, 0f,   // horn
+            -7.5f, 40f, 71f, 7f, 18f, 10f, 0f, 0f,   // horn
+            7.5f, 39f, 71f, 7f, 16f, 10f, 0f, 0f,   // horn
+            0f, 39.25f, 74f, 8f, 16.5f, 8f, 0f, 0f,   // horn
+            -5.5f, 37f, 80f, 11f, 12f, 8f, 0f, 0f,   // horn
+            5.5f, 37.75f, 80f, 11f, 13.5f, 8f, 0f, 0f,   // horn
+            -3.8f, 50.1f, 57.2f, 3.6f, 7.8f, 7.6f, 0f, 0f,   // horn
+            0f, 51.85f, 57.7f, 4f, 11.3f, 8.6f, 0f, 0f,   // horn
+            3.8f, 50.6f, 56.7f, 3.6f, 8.8f, 6.6f, 0f, 0f,   // horn
+            0f, 50.5f, 65f, 7f, 5f, 6f, 0f, 0f,   // horn
+            15.3f, 4.5f, 57.3f, 3.4f, 9f, 2.6f, 0f, 0f,   // horn
+            18.1f, 7f, 57.8f, 2.2f, 14f, 1.6f, 0f, 0f,   // horn
+            -15.6f, 3.2f, 57.3f, 4f, 6.4f, 2.6f, 0f, 0f,   // horn
+            -18.4f, 6f, 57.8f, 1.6f, 12f, 1.6f, 0f, 0f,   // horn
+            20.4f, 3.8f, 64.5f, 2.4f, 7.6f, 7f, 0f, 0f,   // horn
+            20.6f, 11.7f, 72f, 2.8f, 23.4f, 8f, 0f, 0f,   // horn
+            20.1f, 2.5f, 79.5f, 1.8f, 5f, 7f, 0f, 0f,   // horn
+            22.9f, 1.8f, 72f, 1.8f, 3.6f, 6f, 0f, 0f,   // horn
+            -20.5f, 5.8f, 63f, 2.6f, 11.6f, 6f, 0f, 0f,   // horn
+            -20.8f, 2.9f, 69.5f, 3.2f, 5.8f, 7f, 0f, 0f,   // horn
+            -20.4f, 12.7f, 77f, 2.4f, 25.4f, 8f, 0f, 0f,   // horn
+            -22.8f, 1.5f, 63.5f, 2f, 3f, 5f, 0f, 0f,   // horn
+            17.1f, 4.2f, 94.3f, 4.2f, 8.4f, 2.2f, 0f, 0f,   // horn
+            -15.6f, 3.1f, 94.4f, 7.2f, 6.2f, 2.4f, 0f, 0f,   // horn
             0f, 18.9f, 57.25f, 9f, 1.2f, 3.5f, 0f, 0f,   // porch
             0f, 19.95f, 67.2f, 0.9f, 0.9f, 0.9f, 0f, 0f,   // brazier
             0f, 17.35f, 76.3f, 0.9f, 0.9f, 0.9f, 0f, 0f,   // brazier
@@ -219,7 +294,28 @@ namespace NeonSyndicate
             3.95f, 5.6f, 148.7147f, 1.5f, 15.2f, 3.3706f, 0f, 0f,   // guardian jamb
             5.7305f, 5.6f, 148.4937f, 2.061f, 15.2f, 3.8125f, 0f, 0f,   // guardian jamb
             0f, 9.1f, 148.825f, 3.4f, 8.2f, 3.15f, 0f, 0f,   // guardian lintel
-            0f, 15.1f, 133.65f, 35f, 3.8f, 34.5f, 0f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, 90f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, 60f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, 30f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, 0f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, -30f, 0f,   // guardian cap
+            0f, 13.8f, 133.4f, 9.2375f, 1.2f, 34.4f, -60f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, 90f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, 60f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, 30f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, 0f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, -30f, 0f,   // guardian cap
+            0f, 15.7f, 133.4f, 7.6298f, 2.6f, 28.4f, -60f, 0f,   // guardian cap
+            -0.95f, 23.2f, 96.6f, 5.1f, 4.4f, 6.8f, 0f, 0f,   // ridge
+            3.9f, 24.5f, 95.8f, 4.6f, 7f, 5.2f, 0f, 0f,   // ridge
+            8.35f, 22.3f, 97.3f, 4.3f, 2.6f, 8.2f, 0f, 0f,   // ridge
+            6f, 22.6f, 104.7f, 5.2f, 3.2f, 6.6f, 0f, 0f,   // ridge
+            -1.25f, 21.9f, 107f, 4.5f, 1.8f, 6f, 0f, 0f,   // ridge
+            -3.5f, 18.3f, 127f, 5f, 2.6f, 6f, 0f, 0f,   // ridge
+            5.5f, 18f, 138f, 5f, 2f, 6f, 0f, 0f,   // ridge
+            -7.5f, 17.7f, 140f, 5f, 1.4f, 6f, 0f, 0f,   // ridge
+            -5.3f, 9.95f, 156.5f, 3.4f, 2.9f, 3.8f, 0f, 0f,   // ridge
+            5.5f, 9.25f, 155.5f, 3f, 1.5f, 5.8f, 0f, 0f,   // ridge
             8.35f, 2.75f, 117.4f, 4.3f, 5.5f, 2f, 0f, 0f,   // junction wall
             0f, 0.15f, 140.4f, 1.8956f, 0.3f, 7f, 90f, 0f,   // dais
             0f, 0.15f, 140.4f, 1.8956f, 0.3f, 7f, 60f, 0f,   // dais
@@ -296,13 +392,13 @@ namespace NeonSyndicate
         {
             0f, 0f, 1f, 0f,
             -22f, 0f, 2.5f, 0f,
-            -22f, 8.5f, 3.6f, 1f,
-            -16f, 8.5f, 4.3f, 0f,
-            -16f, 17f, 5.4f, 1f,
-            -22f, 17f, 6.1f, 0f,
-            -22f, 25.5f, 7.2f, 1f,
-            -19f, 25.5f, 7.9f, 0f,
-            -19f, 34f, 9f, 1f,
+            -22f, 8.5f, 3.7f, 1f,
+            -16f, 8.5f, 4.75f, 0f,
+            -16f, 17f, 5.95f, 1f,
+            -22f, 17f, 7f, 0f,
+            -22f, 25.5f, 8.2f, 1f,
+            -19f, 25.5f, 9.25f, 0f,
+            -19f, 34f, 10.45f, 1f,
             -19f, 34f, 18.4f, 0f,
             0f, 19.5f, 58.2f, 7f,
             0f, 19.5f, 63f, 0f,

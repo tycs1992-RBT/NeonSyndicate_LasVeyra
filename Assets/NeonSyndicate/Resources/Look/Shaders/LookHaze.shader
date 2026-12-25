@@ -49,7 +49,12 @@ Shader "Hidden/NeonSyndicate/Look Haze"
                     lit += T * a * s;
                     T *= 1 - a;
                 }
-                return half4(_MainLightColor.rgb * _LookAir.rgb * (lit * phase * _LookShaft.z), lerp(1, T, 0.6));
+                // Towards the sun the air is gold. Everywhere else it throws back the light of the sky: with the sun's own orange
+                // on every ray all shade in the world turned brown. A low sun keeps some gold all round.
+                float3 sun = _MainLightColor.rgb * _LookAir.rgb;
+                float low = saturate((_LookShaft.x - 0.003) * 200.0), gold = lerp(smoothstep(0.30, 0.95, mu), 1.0, 0.35 * low);
+                float3 tone = lerp(dot(sun, float3(0.30, 0.59, 0.11)) * float3(0.80, 0.97, 1.20), sun, gold);
+                return half4(tone * (lit * phase * _LookShaft.z), lerp(1, T, 0.6));
             }
             ENDHLSL
         }
