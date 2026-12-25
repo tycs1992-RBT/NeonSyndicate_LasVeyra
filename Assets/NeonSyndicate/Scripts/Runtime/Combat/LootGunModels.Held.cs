@@ -16,8 +16,11 @@ namespace NeonSyndicate
             muzzle = null;
             LootGun g = loot ?? StoryLook(id);
             if (g == null || CrystalFocusDb.BehaviorOfUnique(g.Unique) != CrystalBehavior.None || LookMaterial(g) == null) return null;
-            GameObject go = CreateBase(g, name, parent, out muzzle);
-            go.AddComponent<LookGunRig>().Behavior = b;
+            Built made;
+            GameObject go = Assemble(g, name, parent, out muzzle, out made);
+            LookGunRig rig = go.AddComponent<LookGunRig>();
+            rig.Behavior = b;
+            if (made.Source != null || made.Far != null) rig.Levels(made.Mesh, () => FarOf(made));
             // The first gun seen builds the crystal sound bank (synthesis), so the first shot never stalls on it.
             CrystalSounds.Prewarm();
             return go;

@@ -31,7 +31,7 @@ namespace NeonSyndicate
         public const float WayHalfWidth = 2.4f;
         public const int Gates = 4, Forms = 12, MostFoes = 10;
 
-        /// <summary>The middle of the spot outside Hearthspire, before the ground is measured.</summary>
+        /// <summary>The middle of the spot in the home court, in front of Veyra Lofts, before the ground is measured.</summary>
         public static readonly Vector3 HomeCentre = new Vector3(-3f, 0.15f, 37.5f);
         public static readonly Vector3 Keeper = new Vector3(4.3f, 0.10f, -13.3f), Start = new Vector3(0f, Top, -6.5f);
 

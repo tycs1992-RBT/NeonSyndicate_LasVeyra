@@ -447,6 +447,23 @@ namespace NeonSyndicate
             return 1f - 0.5f * n;
         }
 
+        /// <summary>
+        /// The light held inside the amber landmark by the night (0 day, 1 night). By day the amber itself is seen and only its
+        /// cracks burn: full of light it looked like yellow wax. At night it glows from its foot.
+        /// </summary>
+        public static float MarkHeart(float night)
+        {
+            float n = Math.Max(0f, Math.Min(1f, night));
+            return 0.15f + 0.85f * n;
+        }
+
+        /// <summary>The same for the light in its cracks.</summary>
+        public static float MarkHot(float night)
+        {
+            float n = Math.Max(0f, Math.Min(1f, night));
+            return 0.45f + 0.15f * n;
+        }
+
         /// <summary>The lines the keeper may say. Short, warm and plain.</summary>
         public const string KeeperName = "Ser Brannoch";
         public const string KeeperTitle = "Keeper of the Proving Ring";

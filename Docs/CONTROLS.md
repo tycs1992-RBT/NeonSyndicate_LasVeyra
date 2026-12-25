@@ -216,7 +216,7 @@ The first ten come from Spell Stones, Sunbolt and Shard Gaze from the first miss
 | Break a crystal prison | Left mouse | RT |
 | Raise the Resonator's core (at Hearthspire's core, with the price in hand) | E | Y |
 | Hearthspire's desk (beside the core): build modules, repair, call the Shatter Night early | E | Y (Triangle) |
-| Proving Ring (the keeper beside the round floor outside Hearthspire): the first bout, afterwards the panel | E | Y (Triangle) |
+| Proving Ring (the keeper beside the round floor in front of Veyra Lofts): the first bout, afterwards the panel | E | Y (Triangle) |
 | Proving Ring panel: choose and press; the first button begins the bout | Mouse, or arrows and Enter | D-pad or left stick, A (Cross) |
 | Proving Ring panel: back or leave | Esc or Backspace | B (Circle) |
 | Proving Ring, during a bout: end it (in the first bout: skip it) | Backspace, or leave the floor for 3 seconds | Hold View (Share), or leave the floor for 3 seconds |

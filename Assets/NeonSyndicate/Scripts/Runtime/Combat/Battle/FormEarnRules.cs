@@ -35,10 +35,10 @@ namespace NeonSyndicate
         private static readonly string[] Wheres =
         {
             "Your story wakes it.", "Your story wakes it.", "Your story wakes it.", "Your story wakes it.",
-            "Win the trial of claws in the Proving Ring at Hearthspire.",
+            "Win the trial of claws in the Proving Ring in front of Veyra Lofts.",
             "Beat a keep captain. The first one: the Ash Marshal at Cinderhall.",
             "Beat the Shard Golem Foreman on the quarry floor.",
-            "Win the trial of the bow in the Proving Ring at Hearthspire.",
+            "Win the trial of the bow in the Proving Ring in front of Veyra Lofts.",
             "Make it at any Forge: 30 Ember Crystals and two common finds.",
             "Make it at any Forge: 30 Storm Crystals and two common finds.",
             "Make it at any Forge: 30 Void Crystals and two common finds.",

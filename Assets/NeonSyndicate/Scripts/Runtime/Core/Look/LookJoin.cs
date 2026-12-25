@@ -77,6 +77,43 @@ namespace NeonSyndicate
             mesh.bounds = bounds;
         }
 
+        /// <summary>
+        /// Adds one submesh of a kit mesh to plain lists, moved by a matrix: for things that are put together anew from kit
+        /// parts, such as the sculpted guns. False when the mesh is of another kind.
+        /// </summary>
+        public static bool Read(Mesh from, int submesh, Matrix4x4 at, List<Vector3> points, List<Vector3> normals, List<Color32> shades, List<Vector2> uvs, List<int> indices)
+        {
+            if (from == null || !from.isReadable || from.GetVertexBufferStride(0) != Stride || from.GetVertexAttributeFormat(VertexAttribute.Normal) != VertexAttributeFormat.SNorm8) return false;
+            if (submesh < 0 || submesh >= from.subMeshCount) return false;
+            Matrix4x4 turn = at.inverse.transpose;
+            bool mirrored = at.determinant < 0f;
+            using (Mesh.MeshDataArray all = Mesh.AcquireReadOnlyMeshData(from))
+            {
+                NativeArray<Packed> source = all[0].GetVertexData<Packed>(0);
+                NativeArray<uint> index = all[0].GetIndexData<uint>();
+                SubMeshDescriptor range = all[0].GetSubMesh(submesh);
+                int[] place = new int[source.Length];
+                for (int k = 0; k < range.indexCount; k++)
+                {
+                    int corner = !mirrored ? k : k - k % 3 + (k % 3 == 1 ? 2 : k % 3 == 2 ? 1 : 0);
+                    int v = (int)index[range.indexStart + corner] + range.baseVertex;
+                    if (place[v] == 0)
+                    {
+                        Packed p = source[v];
+                        Vector3 n = turn.MultiplyVector(Unpacked(p.Normal));
+                        float length = n.magnitude;
+                        points.Add(at.MultiplyPoint3x4(p.At));
+                        normals.Add(length > 1e-6f ? n / length : Vector3.up);
+                        shades.Add(new Color32((byte)p.Shade, (byte)(p.Shade >> 8), (byte)(p.Shade >> 16), (byte)(p.Shade >> 24)));
+                        uvs.Add(new Vector2(Mathf.HalfToFloat((ushort)p.Uv), Mathf.HalfToFloat((ushort)(p.Uv >> 16))));
+                        place[v] = points.Count;
+                    }
+                    indices.Add(place[v] - 1);
+                }
+            }
+            return true;
+        }
+
         /// <summary>How tall a kit crystal of this modelled size stands under a matrix. A slim one counts by its width.</summary>
         public static float Tall(Matrix4x4 at, Vector3 size)
         {

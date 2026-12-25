@@ -190,7 +190,7 @@ namespace NeonSyndicate
             switch (GauntletRules.Source(k))
             {
                 case FormSource.Story: return "Your story wakes it.";
-                case FormSource.Trial: return "Win its trial in the Proving Ring at Hearthspire.";
+                case FormSource.Trial: return "Win its trial in the Proving Ring in front of Veyra Lofts.";
                 case FormSource.Captain: return "Beat a keep captain.";
                 case FormSource.Boss: return "Beat one of the great bosses.";
                 default: return "Grow it at the Forge with family crystals.";

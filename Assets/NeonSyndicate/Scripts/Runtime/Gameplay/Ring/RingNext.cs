@@ -33,7 +33,7 @@ namespace NeonSyndicate
             Vector3 at;
             RingSystem.Instance.Where(out at);
             string far = GuidanceRules04E.DistanceText(MathUtil.FlatDistance(Game.PlayerPosition, at), QuestWorld.Direction(Game.PlayerPosition, at));
-            UIKit.Text(new Rect(r.x + bw + 34f, r.y, r.width - bw - 50f, h), "The Proving Ring beside Hearthspire. One short bout shows you the two gauntlets. " + far, small ? 16 : 19, Words, TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(r.x + bw + 34f, r.y, r.width - bw - 50f, h), "The Proving Ring in front of Veyra Lofts. One short bout shows you the two gauntlets. " + far, small ? 16 : 19, Words, TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
             return y + h + 8f;
         }
 

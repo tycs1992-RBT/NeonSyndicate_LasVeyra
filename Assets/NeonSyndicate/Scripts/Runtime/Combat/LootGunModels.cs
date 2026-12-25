@@ -20,6 +20,10 @@ namespace NeonSyndicate
         private sealed class Built
         {
             public Mesh Mesh;
+            /// <summary>The same gun in few faces for a few metres away (sculpted guns only, made when it is first wanted).</summary>
+            public Mesh Far;
+            /// <summary>A copy of the gun, kept until its far mesh is made.</summary>
+            public LootGun Source;
             public Vector3 Muzzle;
             public Vector3 Foregrip;
             public bool TwoHanded;
@@ -72,16 +76,22 @@ namespace NeonSyndicate
         /// <summary>The ordinary loot gun model (also the crystal foci's fallback while their art is missing).</summary>
         public static GameObject CreateBase(LootGun g, string name, Transform parent, out Transform muzzle)
         {
-            string key = Key(g);
             Built b;
+            return Assemble(g, name, parent, out muzzle, out b);
+        }
+
+        private static GameObject Assemble(LootGun g, string name, Transform parent, out Transform muzzle, out Built b)
+        {
+            string key = Key(g);
             GameObject go;
             Material whole = LookMaterial(g);
             if (whole != null)
             {
-                // F4: the whole gun is one mesh with one material, every corner names its own surface (one draw call).
+                // F4: the whole gun is one mesh with one material, every corner names its own surface (one draw call). The
+                // sculpted gun of the kit comes first, the one of plain shapes when its files are missing.
                 if (!_lookCache.TryGetValue(key, out b) || b == null || b.Mesh == null)
                 {
-                    b = BuildWhole(g);
+                    b = BuildCarved(g) ?? BuildWhole(g);
                     _lookCache[key] = b;
                 }
                 go = Shapes.MeshObject(name, b.Mesh, new[] { whole }, parent, true);

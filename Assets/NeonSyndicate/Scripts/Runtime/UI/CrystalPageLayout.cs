@@ -145,7 +145,7 @@ namespace NeonSyndicate
         {
             switch (source)
             {
-                case FormSource.Trial: return "Win a trial in the Proving Ring at Hearthspire.";
+                case FormSource.Trial: return "Win a trial in the Proving Ring in front of Veyra Lofts.";
                 case FormSource.Boss: return "Beat a great boss for the first time.";
                 case FormSource.Captain: return "Beat the captain of a keep.";
                 case FormSource.Forge: return "Make it at the Forge with crystals.";

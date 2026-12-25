@@ -13,7 +13,7 @@ namespace NeonSyndicate
         private static readonly string[] Cliffs = { "cliff_1", "cliff_2" }, Hoodoos = { "hoodoo_1", "hoodoo_2", "hoodoo_3" }, Buttes = { "butte_1", "butte_2" };
         private static readonly string[] Arches = { "rockarch_1", "rockarch_2" }, Solos = { "solo_1", "solo_2", "solo_3", "solo_4", "solo_5", "solo_6", "solo_7", "solo_8", "solo_9" }, Clusters = { "cluster_1", "cluster_2", "cluster_3", "cluster_4", "cluster_5", "cluster_6", "cluster_7", "cluster_8", "cluster_9" };
         private static readonly string[] Trees = { "tree_1", "tree_2", "tree_3" }, Dead = { "dead_1", "dead_2" }, Bushes = { "bush_1", "bush_2" }, Tufts = { "tuft_1", "tuft_2" };
-        private static readonly string[] Ferns = { "fern_1", "fern_2" }, Pines = { "pine_1", "pine_2" }, Palms = { "palm_1", "palm_2" };
+        private static readonly string[] Ferns = { "fern_1", "fern_2" }, Pines = { "pine_1", "pine_2", "pine_3", "pine_4" }, Palms = { "palm_1", "palm_2" };
 
         /// <summary>Draws the parts of a batch and returns what is left of it (the batch itself when the kit is off).</summary>
         public static MeshBuilder Draw(MeshBuilder b, Material mat, Transform space = null, Transform owner = null)

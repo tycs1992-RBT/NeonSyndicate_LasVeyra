@@ -57,7 +57,7 @@ namespace NeonSyndicate
             MoveBook.Add("battle.crystals", group, "Family crystals", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "Crystal fighters, beasts and bosses leave crystals of their family. They raise your core, buy Strains and make new forms.");
             MoveBook.Add("form.page", group, "The GAUNTLETS page", "Esc, then GAUNTLETS", "Start, then GAUNTLETS", "One page shows both arms, all twelve forms, the core, the sockets and your powers. Press a form, then MAIN HAND or OFF HAND.");
             MoveBook.Add("form.story", group, "Blade, cannon, fist, shield", "Your story", "Your story", "The first four forms wake with your story. In Free Roam they are yours from the start.");
-            MoveBook.Add("form.trial", group, "Claws and bow", "Proving Ring", "Proving Ring", "Win their trials in the Proving Ring at Hearthspire.");
+            MoveBook.Add("form.trial", group, "Claws and bow", "Proving Ring", "Proving Ring", "Win their trials in the Proving Ring in front of Veyra Lofts.");
             MoveBook.Add("form.captain", group, "Whip", "A keep captain", "A keep captain", "Beat a keep captain for the first time. The Ash Marshal at Cinderhall is the first one you meet.");
             MoveBook.Add("form.boss", group, "Scythe and fans", "Two great bosses", "Two great bosses", "The Shard Golem Foreman on the quarry floor gives the scythe. The Mirage Djinn on the Mirage Flats gives the fans.");
             MoveBook.Add("form.forge", group, "Maul, spear and hook", "Any Forge, GAUNTLETS", "Any Forge, GAUNTLETS", "A Forge makes them from thirty crystals of their family and two common finds. One crew, fought for an hour, leaves enough.");

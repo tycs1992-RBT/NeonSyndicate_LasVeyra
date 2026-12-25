@@ -14,6 +14,7 @@ namespace NeonSyndicate
         private static readonly int IdLookAir = Shader.PropertyToID("_LookAir");
         private static readonly int IdLookMist = Shader.PropertyToID("_LookMist");
         private static readonly int IdLookShaft = Shader.PropertyToID("_LookShaft");
+        private static readonly int IdLookDusk = Shader.PropertyToID("_LookDusk");
         private static readonly Color LookDayHaze = new Color(0.60f, 0.70f, 0.80f), LookDuskHaze = new Color(0.86f, 0.62f, 0.46f);
 
         /// <summary>The ambient light from above, the side and below that the last frame used (scene radiance, for debug pages).</summary>
@@ -58,7 +59,35 @@ namespace NeonSyndicate
             return back;
         }
 
-        private const float NoonCalm = 0.45f;
+        private const float NoonCalm = 0.45f, LowCalm = 0.72f;
+
+        /// <summary>
+        /// The last sun is gold and rose, never blood red: the measured colour of a sun on the horizon has no green or blue
+        /// left, and under it the whole world turned one flat red. A sun higher than 0.32 stays as it is. Keeps the brightness.
+        /// </summary>
+        public static Color LookLowSun(Color sun, float height, float amount)
+        {
+            float share = LowCalm * Mathf.Clamp01(1f - (height - 0.02f) / 0.30f) * Mathf.Clamp01(amount);
+            if (share <= 0f) return sun;
+            Color c = sun.linear;
+            float l = c.r * 0.30f + c.g * 0.59f + c.b * 0.11f;
+            Color soft = Color.Lerp(new Color(1.42f, 0.84f, 0.70f), new Color(1.30f, 0.94f, 0.58f), Mathf.Clamp01(height / 0.2f)) * l;
+            Color mixed = Color.Lerp(c, soft, share);
+            mixed.a = 1f;
+            Color back = mixed.gamma;
+            back.a = sun.a;
+            return back;
+        }
+
+        /// <summary>
+        /// How strongly the rim of the sky still burns where the sun went down (or where it will rise): 0 by day and in the
+        /// night, 1 shortly after sunset. It lasts a little over an hour of the game's clock, so dusk is a time of its own.
+        /// </summary>
+        public static float LookAfterglow(float hours)
+        {
+            float e = Mathf.Sin((hours / 24f * 360f - 90f) * Mathf.Deg2Rad);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.30f, -0.09f, e)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.03f, 0.16f, e)));
+        }
 
         private void ApplyLookLight(float day, float cloud, float fog, float sand, float frost, float inner, float rain)
         {
@@ -67,6 +96,7 @@ namespace NeonSyndicate
             float clear = (1f - Mathf.Clamp01(cloud)) * (1f - Mathf.Clamp01(fog)) * (1f - Mathf.Clamp01(sand));
             float low = Mathf.Clamp01(1f - Mathf.Abs(SunElevation - 4f) / 14f) * open * (1f - 0.8f * cloud);
             float asIs = Mathf.Clamp01(day) * open;
+            float glow = LookAfterglow(Hours) * open * (1f - 0.85f * Mathf.Clamp01(cloud)) * (1f - Mathf.Clamp01(fog)) * (1f - Mathf.Clamp01(sand));
 
             // ---- haze: a pale, slightly green grey by day, amber when the sun is low
             Color air = RenderSettings.fogColor;
@@ -77,6 +107,8 @@ namespace NeonSyndicate
             // The city's glow keeps night haze visible without a purple wash.
             float dark = (1f - day) * open;
             air = Color.Lerp(air, new Color(0.105f, 0.115f, 0.155f), dark * 0.65f);
+            // Far things melt into the rose of the dusk, not into grey.
+            if (glow > 0f) air = (air.linear + new Color(0.040f, 0.018f, 0.026f) * glow).gamma;
             air.a = 1f;
             RenderSettings.fogColor = air;
             // Clear days are clear: distance fades late, and only the far clip plane still sets a floor.
@@ -84,7 +116,7 @@ namespace NeonSyndicate
             if (Sun != null)
             {
                 Sun.intensity *= Mathf.Lerp(1f, 1.16f, day * open * clear);
-                Sun.color = LookNoonSun(Sun.color, SunDir.y, day * open);
+                Sun.color = LookNoonSun(LookLowSun(Sun.color, SunDir.y, open), SunDir.y, day * open);
             }
 
             // ---- ambient probe
@@ -122,6 +154,9 @@ namespace NeonSyndicate
             // Never pitch black: a little moon and lamp light reaches everywhere outdoors.
             Color floor = new Color(0.020f, 0.024f, 0.036f) * open;
             sky += floor * (1f - day); side += floor * (1f - day); ground += floor * (0.5f * (1f - day));
+            // The burning rim of the sky lights the first hour of the night a little, in rose.
+            Color rose = new Color(0.022f, 0.012f, 0.018f) * (glow * room);
+            sky += rose; side += rose * 0.8f; ground += rose * 0.3f;
             LookAmbientSky = sky; LookAmbientSide = side; LookAmbientGround = ground;
             SphericalHarmonicsL2 sh = new SphericalHarmonicsL2();
             sh.Clear();
@@ -147,12 +182,14 @@ namespace NeonSyndicate
             if (Moon != null) Moon.shadowStrength = 0.9f;
 
             // ---- air for the Look shaders, the sky and the beams
-            Color toSun = Color.Lerp(new Color(1.20f, 1.10f, 0.93f), new Color(1.9f, 1.05f, 0.55f), low);
+            Color toSun = Color.Lerp(new Color(1.20f, 1.10f, 0.93f), new Color(1.45f, 1.06f, 0.78f), low);
             Shader.SetGlobalVector(IdLookAir, new Vector4(toSun.r, toSun.g, toSun.b, Mathf.Clamp01(day + low) * open * (1f - 0.8f * cloud)));
             float mist = (0.0004f * day * (1f - 0.5f * cloud) + 0.0020f * low + 0.0013f * (1f - day) + 0.0018f * rain + 0.0040f * fog) * open * (1f - 0.8f * _interiorShelter) * (1f - 0.7f * sand);
             Shader.SetGlobalVector(IdLookMist, new Vector4(mist, 0.055f, 0f, 0f));
-            float beams = (0.62f * clear * day + 1.15f * low) * open * (1f - 0.35f * _interiorShelter);
-            Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0030f + 0.005f * low, 0.018f, beams, 95f));
+            float beams = (0.62f * clear * day + 0.50f * low) * open * (1f - 0.35f * _interiorShelter);
+            // A low sun fills the air with gold, but the ground before the eye must stay readable.
+            Shader.SetGlobalVector(IdLookShaft, new Vector4(0.0030f + 0.0022f * low, 0.018f, beams, 95f));
+            Shader.SetGlobalVector(IdLookDusk, new Vector4(glow, 0f, 0f, 0f));
         }
     }
 }

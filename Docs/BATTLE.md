@@ -138,10 +138,10 @@ form when it is loaded. In Free Roam the first four are owned from the start and
 | Storm cannon | Storm | The story |
 | Void fist | Void | The story |
 | Glass shield | Glass | The story |
-| Ember claws | Ember | Its trial in the Proving Ring at Hearthspire |
+| Ember claws | Ember | Its trial in the Proving Ring in front of Veyra Lofts |
 | Storm whip | Storm | The first win against a keep captain (the first one: the Ash Marshal at Cinderhall) |
 | Void scythe | Void | The first win against the Shard Golem Foreman, on the quarry floor |
-| Glass bow | Glass | Its trial in the Proving Ring at Hearthspire |
+| Glass bow | Glass | Its trial in the Proving Ring in front of Veyra Lofts |
 | Ember maul | Ember | A Forge, tab GAUNTLETS: 30 Ember Crystals, 6 Shard Chunks, 4 Jackal Fangs |
 | Storm spear | Storm | A Forge: 30 Storm Crystals, 6 Shard Chunks, 5 Glass Chitin |
 | Void hook | Void | A Forge: 30 Void Crystals, 5 Hollow Essence, 6 Mite Dust |
@@ -168,7 +168,7 @@ shows a short lesson about what they are for (`battle.crystals` in Pause > MOVES
 
 ## 9. The Proving Ring
 
-A round floor right outside Hearthspire, with its keeper Ser Brannoch (an old crystal knight with one arm of grown glass). It
+A round floor in the home court, right in front of Veyra Lofts, with its keeper Ser Brannoch (an old crystal knight with one arm of grown glass). It
 stands as soon as home is Malik's, and from the start in Free Roam. Pause > NEXT shows "Try the new fighting" until the first
 bout is done; the button sets the way marker there. The keeper also calls once.
 

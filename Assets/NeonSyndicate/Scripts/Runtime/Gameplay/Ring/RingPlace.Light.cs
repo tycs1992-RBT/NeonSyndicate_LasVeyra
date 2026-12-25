@@ -239,7 +239,8 @@ namespace NeonSyndicate
             if (_mark != null && _mark.HasProperty("_HeartColor"))
             {
                 // The landmark never goes over its Ready light in the core, so a win makes it glow, not bleach.
-                float glow = _markNow * pale, hotGlow = Mathf.Min(_markNow, 1.3f) * core;
+                float night = Game.Atmo != null ? Game.Atmo.NightFactor : 0f;
+                float glow = _markNow * RingRules.MarkHeart(night), hotGlow = Mathf.Min(_markNow, 1.3f) * RingRules.MarkHot(night);
                 Color heart = _markHeart * glow;
                 heart.a = 1f;
                 _mark.SetColor("_HeartColor", heart);

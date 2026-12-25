@@ -11,7 +11,7 @@ namespace NeonSyndicate
     public enum RingEnd { Won, Lost, Left, Skipped, Broken }
 
     /// <summary>
-    /// Everything that happens at the Proving Ring beside Hearthspire: the keeper and his prompt, the guided first bout, free
+    /// Everything that happens at the Proving Ring in the home court (in front of Veyra Lofts): the keeper and his prompt, the guided first bout, free
     /// bouts against chosen echoes, the twelve trials, and the loan of every form, power and pet for the time of a bout. The
     /// opponents are echoes of crystal: they fight like the real crews and break into shards when they fall, so nothing in
     /// the world counts them as killed. Parts: Bout (the fight), First (the lessons), Loan, Hud, Debug. RingRules and
@@ -96,7 +96,7 @@ namespace NeonSyndicate
             BattleHooks.PetTagged += OnPetTagged;
             BattleHooks.BondForm += OnBondForm;
             BattleHooks.Swapped += OnSwapped;
-            MoveBook.Add("ring.place", "Home base", "Proving Ring", "E", "Y", "Beside Hearthspire. Choose who steps out, try any form, power and pet, and run the trials. Nothing there can harm you.");
+            MoveBook.Add("ring.place", "Home base", "Proving Ring", "E", "Y", "In front of Veyra Lofts. Choose who steps out, try any form, power and pet, and run the trials. Nothing there can harm you.");
         }
 
         private void OnDestroy()
@@ -243,7 +243,7 @@ namespace NeonSyndicate
         {
             if (_place == null || Game.Gps == null) return false;
             Game.Gps.SetLead(_place.KeeperSpot, "Proving Ring", LeadKey);
-            if (tell && Game.Hud != null) Game.Hud.Notify("Marked: the Proving Ring, beside Hearthspire.", 5f);
+            if (tell && Game.Hud != null) Game.Hud.Notify("Marked: the Proving Ring, in front of Veyra Lofts.", 5f);
             return true;
         }
 

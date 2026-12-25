@@ -42,13 +42,14 @@ namespace NeonSyndicate
             }
             LookPart mark = LookKit.Get("ring_mark");
             if (mark == null) return false;
-            _mark = Crystal("glass", new Vector4(0.36f, 0.34f, 0.55f, 0.4f), out _markHeart, out _markHot);
-            // The landmark is dark amber with gold in its cracks: the heart of the ring, not one of the four, and never the
+            _mark = Crystal("glass", new Vector4(0.26f, 0.17f, 1.5f, 0.4f), out _markHeart, out _markHot);
+            // The landmark is deep red amber with gold in its cracks: the heart of the ring, not one of the four, and never the
             // pale beige that a warm white light makes of it at night.
             _markHeart = new Color(0.17f, 0.075f, 0.008f);
             _markHot = new Color(0.72f, 0.36f, 0.035f);
-            if (_mark.HasProperty("_BaseColor")) _mark.SetColor("_BaseColor", new Color(0.13f, 0.062f, 0.012f));
+            if (_mark.HasProperty("_BaseColor")) _mark.SetColor("_BaseColor", new Color(0.34f, 0.115f, 0.010f));
             if (_mark.HasProperty("_Hue")) _mark.SetFloat("_Hue", 0.85f);
+            if (_mark.HasProperty("_Deep")) _mark.SetFloat("_Deep", 0.9f);
             Place(mark, "Ring landmark", RingLayout.Mark, Quaternion.Euler(0f, 25f, 0f), RingLayout.MarkTall, true, delegate { return _mark; });
             MakeSolids();
             MakeCurtain();

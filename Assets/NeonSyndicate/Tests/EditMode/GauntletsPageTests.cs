@@ -63,7 +63,7 @@ namespace NeonSyndicate.Tests
                 Assert.That(FormEarnRules.Price(k) != null, Is.EqualTo(source == FormSource.Forge), name + ": a price for a Forge form, and only for one");
                 string where = FormEarnRules.Where(k);
                 if (source == FormSource.Story) StringAssert.Contains("story", where);
-                if (source == FormSource.Trial) StringAssert.Contains("Proving Ring at Hearthspire", where);
+                if (source == FormSource.Trial) StringAssert.Contains("Proving Ring in front of Veyra Lofts", where);
                 if (source == FormSource.Captain) StringAssert.Contains("keep captain", where);
                 if (source == FormSource.Forge) StringAssert.Contains("Forge", where);
             }

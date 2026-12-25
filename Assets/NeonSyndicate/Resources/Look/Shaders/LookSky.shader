@@ -52,6 +52,7 @@ Shader "NeonSyndicate/Look Sky"
             #include "UnityCG.cginc"
             sampler2D _LookClouds;
             float4 _LookAir;
+            float4 _LookDusk;   // x how strongly the rim of the sky burns after sunset and before sunrise (Atmosphere.Look.cs)
             float4 _LookBolt;   // xyz where the last lightning stood, w 1 while LookRain gives it a place
             float4 _LookSkySights;   // x ribbons of light 0 to 1 (LookSkyDrift sets it, 0 when "Sky sights" is off), y their slow clock in seconds
             float4 _SunDir, _MieTint, _MoonDir, _NightZenith, _NightHorizon, _CloudColor, _CloudShade, _GroundColor, _VeilTint, _VeilHorizon, _VeilGround;
@@ -310,6 +311,16 @@ Shader "NeonSyndicate/Look Sky"
                 // Under the rain ceiling the pale band of haze stays low, so the dark reaches down to a lighter edge at the horizon.
                 float haze = saturate(pow(1.0 - saturate(d.y * lerp(1.35, 2.0, lid)), 5.0) * (_HazeBlend + 0.28));
                 sky = lerp(sky, fog, haze);
+                // The hour after sunset and before sunrise: where the sun went down the rim of the sky still burns, gold at the
+                // ground, rose above it and violet higher up. Opposite, a faint rose belt stands over the blue shadow of the world.
+                float after = _LookDusk.x * (1.0 - _Veil) * (1.0 - 0.85 * lid);
+                if (after > 0.001)
+                {
+                    float h = max(d.y, 0.0), side = 0.5 + 0.5 * dot(normalize(d.xz + 1e-5), normalize(sun.xz + 1e-5)), near = pow(side, 3.0);
+                    float3 rim = float3(1.00, 0.47, 0.11) * exp(-h * 8.5) * near * 0.80 + float3(0.95, 0.21, 0.18) * exp(-h * 5.0) * lerp(0.03, 0.34, near) + float3(0.34, 0.14, 0.46) * exp(-h * 2.4) * lerp(0.05, 0.17, side);
+                    float belt = exp(-pow((h - 0.20) / 0.085, 2.0)) * (1.0 - side) * 0.13;
+                    sky += (rim + float3(0.80, 0.36, 0.42) * belt) * after * (1.0 - 0.75 * cloud.a);
+                }
                 float3 ground = lerp(_GroundColor.rgb, fog, 0.5 * _HazeBlend);
                 float below = smoothstep(0.0, 0.08, -d.y);
                 float3 col = lerp(sky, ground, below);

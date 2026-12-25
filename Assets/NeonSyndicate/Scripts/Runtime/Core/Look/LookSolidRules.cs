@@ -64,6 +64,8 @@ namespace NeonSyndicate
             t["jacaranda"] = new[] { B(0.2f, 1f, -0.1f, 0.8f, 2.1f, 0.9f) };
             t["pine_1"] = new[] { B(0f, 1.6f, 0f, 0.5f, 3.4f, 0.5f) };
             t["pine_2"] = new[] { B(0f, 1.8f, 0f, 0.6f, 3.8f, 0.6f) };
+            t["pine_3"] = new[] { B(0f, 1.2f, 0f, 0.36f, 2.6f, 0.36f) };
+            t["pine_4"] = new[] { B(0f, 1.7f, 0f, 0.55f, 3.6f, 0.55f) };
             t["palm_1"] = new[] { B(0f, 2f, 0f, 0.42f, 4.2f, 0.42f) };
             t["palm_2"] = new[] { B(0f, 2f, 0f, 0.44f, 4.2f, 0.44f) };
             // The snow land kit (LookSnow2). The wave has its foot only, so one walks under its lip; the ribs of the sledge and the

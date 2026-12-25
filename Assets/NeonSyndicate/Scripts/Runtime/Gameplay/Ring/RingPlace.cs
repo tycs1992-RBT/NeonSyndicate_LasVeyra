@@ -8,7 +8,7 @@ namespace NeonSyndicate
     public enum RingMood { Quiet, Ready, Bout, Won, Lost }
 
     /// <summary>
-    /// The Proving Ring outside Hearthspire: a round floor of dark stone with crystal inlay in the four families, four
+    /// The Proving Ring in the home court, in front of Veyra Lofts: a round floor of dark stone with crystal inlay in the four families, four
     /// crystal gates, a low rim, standing stones, braziers, banners, the stand of the twelve forms, the keeper's lectern
     /// and one tall landmark crystal. This class is only the place and its light; bouts and the keeper live elsewhere.
     /// Meshes come from the Blender kit (tools/look/blender/ring_place.py), places from RingLayout.

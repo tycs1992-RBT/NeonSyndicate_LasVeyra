@@ -69,18 +69,19 @@ def pillow(k, b, g, half, thick, fold, rows, cols, rnd, wind, a=.14, z=.97):
     V = P[:, None] + b.side * (wide[:, None] * e)[..., None] + UP * ((high[:, None] * top) - (wide[:, None] * abs(e)) * f)[..., None]
     V[:, :, 2] += .012
     A = np.gradient(V, axis=0) if rows > 2 else np.repeat((V[1] - V[0])[None], rows, 0); B = np.gradient(V, axis=1); n = np.cross(A, B); n = np.where(n[..., 2:] < 0, -n, n); n = unit(unit(n) + UP * .55)
-    n[:, 0] = unit(n[:, 0] - b.side * .9 - UP * .5); n[:, -1] = unit(n[:, -1] + b.side * .9 - UP * .5)
-    o = np.broadcast_to(.78 + .22 * top, (rows, cols)); w = np.broadcast_to(np.clip(wind * (.10 + .75 * t), 0, 1)[:, None], (rows, cols)); m = rows * cols
+    n = unit(n * [1, 1, .45] + b.side * (e * .42)[None, :, None] + UP * .80); n[..., 2] = np.maximum(n[..., 2], .76); n = unit(n)
+    o = np.clip(np.broadcast_to(.50 + .50 * top ** .8, (rows, cols)) * (.80 + .20 * body[:, None]) * g.uniform(.93, 1.0, (rows, cols)), 0, 1); w = np.broadcast_to(np.clip(wind * (.10 + .75 * t), 0, 1)[:, None], (rows, cols)); m = rows * cols
     k.add(V.reshape(-1, 3), grid(rows, cols), rnd, True, 'leaf', uv=np.tile(SOLID, (m, 1)), nrm=n.reshape(-1, 3), occ=o.reshape(-1), free=w.reshape(-1))
 
 
-def skirt(k, axis, z1, z0, r1, r0, sides, jag, g, shade, rnd=.5, snow=0.0, wind=0.0, turn=0.0):
-    """a ragged cone: the solid shape behind the sprays, or a whole tier for trees far away. snow lifts the normals of its upper rim"""
+def skirt(k, axis, z1, z0, r1, r0, sides, jag, g, shade, rnd=.5, snow=0.0, wind=0.0, turn=0.0, dust=0.0):
+    """a ragged cone: the solid shape behind the sprays, or a whole tier for trees far away. snow lifts the normals of its upper rim,
+    dust lifts some corners at random: snow that fell through the boughs"""
     a = turn + np.arange(sides * 2) * math.pi / sides; low = np.where(np.arange(sides * 2) % 2 == 0, 1.0, jag) * (1 + g.uniform(-.10, .10, sides * 2)); c1, c0 = axis(z1), axis(z0)
     D = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
     top = c1 + D * r1; bot = c0 + D * (r0 * low)[:, None] + UP * ((1 - low) * (z1 - z0) * .55)[:, None]
     V = np.concatenate([top, bot]); n = sides * 2; i = np.arange(n); j = (i + 1) % n; F = np.stack([i, j, j + n, i + n], 1)
-    slope = unit(D * (z1 - z0) + UP * max(r0 - r1, .01)); N = np.concatenate([unit(slope * (1 - snow) + UP * snow * 1.3), unit(slope * .55 + D * .75 - UP * .05)]) if snow else np.concatenate([D, D])
+    slope = unit(D * (z1 - z0) + UP * max(r0 - r1, .01)); N = np.concatenate([unit(slope * (1 - snow) + UP * snow * 1.3), unit(slope * .55 + D * .75 - UP * .05)]) if snow else unit(np.concatenate([D, D]) + UP * g.uniform(-.15, dust, (n * 2, 1)))
     O = np.concatenate([np.full(n, shade * .75), np.full(n, shade)]); W = np.concatenate([np.full(n, wind * .3), np.full(n, wind)])
     k.add(V, F, rnd, True, 'leaf', uv=np.tile(SOLID, (len(V), 1)), nrm=N, occ=O, free=W)
 
@@ -111,7 +112,7 @@ def fir(seed, H, R, tiers, bare, slim=.86, sag=1.0, load=1.0, gaps=0.0, bend=0.0
         m = [tiers // 2 + 2, tiers // 2, 6, 5][lod]
         for i in range(m):
             t0 = bare + (.955 - bare) * i / m; t1 = min(.985, t0 + (.955 - bare) / m * 1.7); r0 = reach(t0) * ((.54 if lod < 2 else .60) - .26 * t0)
-            if lod < 3: skirt(k, axis, H * t1, H * t0 - .10, r0 * .16, r0, [7, 6, 5][lod], .52, g, .16 + .10 * t0, .35, 0.0, .15, g.uniform(0, 1))
+            if lod < 3: skirt(k, axis, H * t1, H * t0 - .10, r0 * .16, r0, [8, 6, 5][lod], .52, g, .34 + .14 * t0, .35, 0.0, .15, g.uniform(0, 1), .95)
         # ---- boughs, tier by tier
         if lod < 3:
             n = [tiers, tiers, int(tiers * .56)][lod]; turn = g.uniform(0, 6.28)
@@ -148,7 +149,7 @@ def fir(seed, H, R, tiers, bare, slim=.86, sag=1.0, load=1.0, gaps=0.0, bend=0.0
         if lod < 3:
             for i in range(3 if lod == 0 else 2):
                 b = Bough(axis(H * .90), i * 2.1 + side, H * .012, 7.6, 0, 0); a = i * math.pi / 3 + side; d = np.array([math.cos(a), math.sin(a), 0]); z = np.linspace(0, 1, 2); P = axis(H * .895)[None] + UP * (z * H * .118)[:, None]; V = np.concatenate([P - d * H * .034, P + d * H * .034])
-                nn = np.tile(unit(np.array([-d[1], d[0], .25])), (4, 1)); k.add(V, [(0, 2, 3, 1)], .5, True, 'leaf', uv=np.concatenate([tile('pine_a', np.full(2, -.5), z), tile('pine_a', np.full(2, .5), z)]), nrm=nn, occ=np.array([.7, 1, .7, 1]), free=np.full(4, .35))
+                nn = np.tile(unit(np.array([-d[1], d[0], .82])), (4, 1)); k.add(V, [(0, 2, 3, 1)], .5, True, 'leaf', uv=np.concatenate([tile('pine_a', np.full(2, -.5), z), tile('pine_a', np.full(2, .5), z)]), nrm=nn, occ=np.array([.7, 1, .7, 1]), free=np.full(4, .35))
         else:
             skirt(k, axis, H * 1.0, H * .86, .01, reach(.86) * .85, 4, .8, g, .8, .5, .5, .1)
     return fn
