@@ -10,7 +10,7 @@ import math, os, sys
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-import faces
+import faces, kidface
 from faces import CORE, SIZE, NOISE, lin, srgb, step, tap, unit, section, pixels
 from wardrobe import edges, normals, smooth, tris
 
@@ -58,8 +58,8 @@ class KidHead(faces.Head):
     def smiling(s):
         """The smile comes from the free set of mouth movements; they are added to the list of features."""
         d = os.path.join(CORE, 'targets/expression/units/caucasian')
-        for n in ('mouth-corner-puller', 'eye-left-slit', 'eye-right-slit'): faces.SECTIONS or section('x'); faces.SECTIONS['kid-' + n] = os.path.join(d, n + '.target.gz')
-        k = s.spec['smile']; s.spec['t'] = dict(s.spec['t'], **{'kid-mouth-corner-puller': k, 'kid-eye-left-slit': k * .18, 'kid-eye-right-slit': k * .18})
+        for n in ('mouth-corner-puller', 'eye-left-slit', 'eye-right-slit', 'eye-left-closure', 'eye-right-closure'): faces.SECTIONS or section('x'); faces.SECTIONS['kid-' + n] = os.path.join(d, n + '.target.gz')
+        k = s.spec['smile']; s.spec['t'] = dict(s.spec['t'], **{'kid-mouth-corner-puller': k, 'kid-eye-left-slit': k * .18, 'kid-eye-right-slit': k * .18, 'kid-eye-left-closure': s.spec.get('lid', .15), 'kid-eye-right-closure': s.spec.get('lid', .15)})
 
     def joint(s, n): return s.V[s.group['joint-' + n]].mean(0)
 
@@ -149,7 +149,7 @@ class KidHead(faces.Head):
             if abs(d) < 1e-9: continue
             p = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / d; q = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / d; r = 1 - p - q; e = 1.2 / max(math.sqrt(abs(d)), 1.2); m = (p > -e) & (q > -e) & (r > -e) & ((tri[y0:y1, x0:x1] < 0) | ((p >= 0) & (q >= 0) & (r >= 0)))
             tri[y0:y1, x0:x1][m] = j; bar[y0:y1, x0:x1][m] = np.stack([p, q, r], -1)[m]
-        ok = tri >= 0; f = tri[ok]; b = bar[ok]; P = (P0[T[f]] * b[..., None]).sum(1); N = unit((N0[T[f]] * b[..., None]).sum(1)); isHand = hand[f]; face = ~isHand
+        ok = tri >= 0; f = tri[ok]; b = np.clip(bar[ok], 0, None); b = b / b.sum(1, keepdims=True) * (1 - 1e-6); P = (P0[T[f]] * b[..., None]).sum(1); N = unit((N0[T[f]] * b[..., None]).sum(1)); isHand = hand[f]; face = ~isHand
         lum = lambda c: c @ np.array([.3, .59, .11]); full = np.zeros((S, S, 3)); full[ok] = lin(tap(s.map, (U[f] * b[..., None]).sum(1))) * np.array(s.spec['tint'])
         # soft skin: the fine lines and spots of the grown-up picture are washed out, its broad colours stay
         soft = full.copy(); w = ok.astype(float)
@@ -162,18 +162,19 @@ class KidHead(faces.Head):
         # no make-up: lips a shade warmer than the skin, lids as light as the cheek
         lipw = np.zeros(len(P0)); lipw[:len(s.P)] = s.lips; red = (full[ok][:, 0] / np.maximum(full[ok][:, 1], 1e-3)) / (tone[0] / tone[1]); lw = step(.30, .95, (lipw[T[f]] * b).sum(1)) * (.35 + .65 * step(1.02, 1.20, red)); want = tone * np.array([.84, .49, .49]); lcol = want * np.clip(lum(col) / max(np.median(lum(col)[lw > .8]) if (lw > .8).any() else 1, 1e-3), .62, 1.25)[:, None]; col = col * (1 - lw[:, None] * .75) + lcol * lw[:, None] * .75
         # the small planes of a face: what the lid fold, the side of the nose, the groove of the lip and the ear leave in shade
-        aoP = (np.concatenate([s.ao, np.ones(len(s.HV))])[T[f]] * b).sum(1); fmP = (np.concatenate([s.form, np.ones(len(s.HV))])[T[f]] * b).sum(1); up = step(s.chin + .006, s.chin + .022, z) * face
+        aoP = (np.concatenate([s.ao, np.ones(len(s.HV))])[T[f]] * b).sum(1); fmP = (np.concatenate([s.form, np.ones(len(s.HV))])[T[f]] * b).sum(1); up = (.5 + .5 * step(s.chin + .006, s.chin + .022, z)) * face
         col = col * (1 - (step(.62, .28, aoP) * .42 * up)[:, None] * np.array([.78, 1., 1.06])) * (1 - (((1 - fmP) ** 1.5) * .14 * up * step(s.c[1] + .005, s.c[1] - .035, P[:, 1]))[:, None] * np.array([.74, 1., 1.10]))
-        col = col * (1 + ((NOISE(P, 140.) - .5) * .09 + (NOISE(P, 520.) - .5) * .05)[:, None] * np.array([.5, 1., 1.15]) * face[:, None])
+        col = col * (1 + ((NOISE(P, 140.) - .5) * .045 + (NOISE(P, 520.) - .5) * .025)[:, None] * np.array([.5, 1., 1.15]) * face[:, None])
         eye = np.zeros(len(P))
         for sg in (-1, 1): e = s.E[0][np.sign(s.E[0][:, 0]) == sg]; c0 = e.mean(0); eye = np.maximum(eye, face * np.exp(-(((P[:, 0] - c0[0]) / (.023 * k)) ** 2 + ((z - c0[2] - .002) / (.017 * k)) ** 2) ** 1.5))
         dark = np.clip(1 - lum(col) / lum(tone), 0, 1); col = col * (1 - eye[:, None] * .62 * (dark > .08)[:, None]) + tone * np.array([1.0, .93, .90]) * (1 - .45 * dark)[:, None] * eye[:, None] * .62 * (dark > .08)[:, None]
         col = col * (1 - (eye * .11)[:, None] * np.array([1.25, 1.0, .70]))
         # the lashes of the upper lid: a soft dark line where the lid touches the eye, for a child whose dark eyes should look awake
-        if s.spec.get('lash'):
+        if s.spec.get('lash') and not kidface.ON:
             et = BVHTree.FromPolygons(s.E[0].tolist(), [list(map(int, q)) for q in s.E[1]]); mid = np.interp(P[:, 0], *zip(*sorted((s.E[0][np.sign(s.E[0][:, 0]) == sg].mean(0)[0], s.E[0][np.sign(s.E[0][:, 0]) == sg].mean(0)[2]) for sg in (-1, 1)))); ln = np.zeros(len(P))
             for i in np.flatnonzero((eye > .5) & (z > mid - .001)): q = et.find_nearest(Vector(P[i]), .01); ln[i] = 0. if q[0] is None else math.exp(-(q[3] / (.0016 * k)) ** 2)
             ln = ln * step(-.001, .003, z - mid) * s.spec['lash']; col = col * (1 - ln[:, None]) + tone * .10 * ln[:, None]
+        col = kidface.features(s, P, N, col, tone, face, front, (lipw[T[f]] * b).sum(1), aoP, face & (isl[f] == ids[0]), face & ~np.isin(isl[f], ids[:2]))
         # warm cheeks, nose and ears, warm finger tips and knuckles
         bl = np.zeros(len(P))
         for sg in (-1, 1): bl += np.exp(-(((P[:, 0] - sg * .036 * k) / (.017 * k)) ** 2 + ((z - s.eyez + .034 * k) / (.014 * k)) ** 2)) * front
@@ -189,9 +190,9 @@ class KidHead(faces.Head):
             t3 = BV[BF[h[2]]]; v0, v1, v2 = t3[1] - t3[0], t3[2] - t3[0], np.array(h[0]) - t3[0]; d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1; dn = d00 * d11 - d01 * d01
             if abs(dn) < 1e-14: continue
             y = (d11 * d20 - d01 * d21) / dn; x = (d00 * d21 - d01 * d20) / dn; t = tap(s.brow, (BU[h[2]] * np.array([1 - y - x, y, x])[:, None]).sum(0)[None])[0]; al[i] = t[3]; sh[i] = .55 + 1.3 * lum(lin(t[:3]))
-        al *= .78; col = col * (1 - al[:, None] * .88) + (hair * .9 + tone * .06) * np.clip(sh, .6, 1.4)[:, None] * al[:, None] * .88
+        al *= .95; col = col * (1 - al[:, None] * .88) + (hair * .9 + tone * .06) * np.clip(sh, .6, 1.4)[:, None] * al[:, None] * .88
         g = s.scalp(P) * face * ((ear[T[f]] * b).sum(1) < .5); streak = .7 + .6 * NOISE(P * [1, 1, .16], 900.); col = col * (1 - g[:, None] * .93) + (hair * .60 * streak[:, None] + .002) * g[:, None] * .93
-        L = np.zeros((S, S, 3)); L[ok] = col; fill = ok.copy(); out = L.copy()
+        L = np.zeros((S, S, 3)); L[ok] = col; L = kidface.crisp(L, ok, s.sharp); fill = ok.copy(); out = L.copy()
         for _ in range(10):
             acc = np.zeros_like(out); cn = np.zeros(ok.shape)
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): acc += np.roll(out * fill[..., None], (dy, dx), (0, 1)); cn += np.roll(fill, (dy, dx), (0, 1))

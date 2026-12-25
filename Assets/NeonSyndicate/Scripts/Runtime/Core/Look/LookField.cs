@@ -211,6 +211,8 @@ namespace NeonSyndicate
                 // The small things of the empty lands: ruins are seen from far, sprouts from a walk away, flat clay and tracks only near.
                 // The open land (LookLand2): big parts hold their far level to 420 m, the two grounds are near things.
                 case "land2": return part == "land2_gravel" || part == "land2_splinter" ? new Reach(14f, 40f, 1000f, 130f, 0f) : new Reach(24f, 75f, 1000f, 420f, 90f);
+                // The snow land (LookSnow2): big parts hold their far level to 420 m, drifts to 300 m and throw no shadow.
+                case "snow2": return part.StartsWith("snow2_drift", System.StringComparison.Ordinal) ? new Reach(18f, 55f, 1000f, 300f, 0f) : new Reach(24f, 75f, 1000f, 420f, 90f);
                 case "wild":
                     if (part.StartsWith("wild_clay", System.StringComparison.Ordinal) || part.StartsWith("wild_track", System.StringComparison.Ordinal)) return new Reach(12f, 1000f, 1000f, 80f, 0f);
                     if (part.StartsWith("wild_sprout", System.StringComparison.Ordinal)) return new Reach(9f, 1000f, 1000f, -150f, 14f);

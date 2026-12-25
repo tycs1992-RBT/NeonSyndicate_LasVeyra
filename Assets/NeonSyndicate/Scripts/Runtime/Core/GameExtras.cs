@@ -30,6 +30,7 @@ namespace NeonSyndicate
             Step("Far lights", () => LookFarLights.Begin(layout));
             Step("Wild detail", () => LookWildDetail.Build(layout));
             Step("Open land", () => LookLand2.Build(layout));
+            Step("Snow land", () => LookSnow2.Build(layout));
             Step("Conduits", () => LookConduits.Build(layout));
             Step("Road life", () => Add<LookRoadLife>(systems, "Road life").Init());
             Step("Sky drift", () => { LookSkyDrift.Build(systems); LookSkyDrift.Show(Settings.SkySights); });
@@ -63,7 +64,7 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             MoveBook.ResetStatics();
-            LookLand2.ResetStatics();
+            LookLand2.ResetStatics(); LookSnow2.ResetStatics();
             LookThrift.ResetStatics();
             MeleeImpact.ResetStatics();
             MeleeHud.ResetStatics();

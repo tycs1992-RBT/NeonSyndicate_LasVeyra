@@ -940,28 +940,9 @@ namespace NeonSyndicate
                         _w1 = At + Back * (0.93f * Size);
                     }
                 }
-                if (_frames <= 2 || t < AnswerFeel.ParryLine) _sheet.Hard(_w0, _w1, 0.013f * Size, Color.white, 1f, 1f);
-                float su = t / AnswerFeel.ParryStarSeconds;
-                if (su < 1f)
-                {
-                    float grow = 0.55f + 0.45f * (1f - (1f - su) * (1f - su)), a = 1f - su * su, reach = AnswerFeel.ParryStar * Size * grow;
-                    Color tint = BattleFx.Tint(Family), hot = BattleFx.Hot(Family);
-                    Color32 body = Family == WarFamily.Void ? _sheet.Dark(a) : _sheet.Ink(tint, 0.9f, a), dark = _sheet.Dark(0.7f * a);
-                    for (int k = 0; k < 4; k++)
-                    {
-                        float ang = k * 1.5708f + 0.785f;
-                        Vector3 d = _sheet.Right * Mathf.Cos(ang) + _sheet.Up * Mathf.Sin(ang);
-                        _sheet.Kite(At - d * 0.03f, d, reach * 1.1f, 0.17f * Size, dark, dark);
-                        _sheet.Kite(At - d * 0.02f, d, reach * 1.04f, 0.12f * Size, body, body);
-                        _sheet.Kite(At, d, reach * 0.9f, 0.028f * Size, _sheet.Ink(Color.white, 1f, a), _sheet.Ink(hot, 1f, a));
-                    }
-                    for (int k = 0; k < 4; k++)
-                    {
-                        float ang = k * 1.5708f;
-                        Vector3 d = _sheet.Right * Mathf.Cos(ang) + _sheet.Up * Mathf.Sin(ang);
-                        _sheet.Kite(At, d, reach * 0.42f, 0.07f * Size, body, body);
-                    }
-                }
+                if (_frames <= 2 || t < AnswerFeel.ParryLine) _sheet.Hard(_w0, _w1, 0.013f * Size, BattleFx.Tint(Family), 1f, 1f);
+                // The fan: eight thin shards in both colours, open away from him, and a thin ring.
+                ParryFan(_sheet, At, Back, Family, Size, t);
                 float fu = (t - AnswerFeel.ParryLine) / AnswerFeel.ParryFall;
                 if (fu > 0f && fu < 1f)
                 {
@@ -1018,7 +999,7 @@ namespace NeonSyndicate
                     {
                         Vector3 across = Vector3.Cross(way, _sheet.Eye - behind);
                         across = across.sqrMagnitude < 1e-6f ? Vector3.up : across.normalized;
-                        _sheet.Hard(behind - across * (0.3f * wide), behind + across * (0.3f * wide), 0.011f, Color.white, 1f, 1f);
+                        _sheet.Hard(behind - across * (0.3f * wide), behind + across * (0.3f * wide), 0.011f, BattleFx.Tint(Family), 1f, 1f);
                     }
                 }
                 else _b.enabled = false;

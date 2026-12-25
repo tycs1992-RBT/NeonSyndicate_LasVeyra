@@ -297,3 +297,13 @@ traits of loot gauntlets and never set anything off by themselves.
 | Hidden places, their storm, the things a gauntlet opens | `Gameplay/Places/*`, page `Docs/PLACES.md` (saved in `BattleSave` too: `PlaceState`, `PlaceTaught`, `ObjOpen`, `NodeDay`, `Steles`, `NodesCut`). `BattleHooks.Swung` and `Cast` tell every strike and power, also when nobody was hit |
 | Fight camera, feel rules | `Characters/PlayerCamera.Fight`, `FightCamRules`, `CameraScenery`, `Combat/Battle/FightFeelRules` |
 | Tests | `FightCamTests`, `FightFeelTests`, `GauntletBattleTests`, `CrewRulesTests`, `PetBattleRulesTests`, `FormMovesTests`, `GauntletsPageTests`, `RingRulesTests`, `RingLayoutTests`, `LookArmTests`, `CreatureCrystalTests`, `PrologueDuelRulesTests`, `BattleFxSignTests`, `HordeRulesTests`, `SwarmRulesTests`, `ArtifactTests` |
+
+## 16. Wards, Clash and Parry as shapes (25 December)
+
+- **Enemy ward**: six to nine curved plates of the family turn slowly round the fighter, with gaps between them, so one
+  sees who stands inside. A hit lights and cracks the plate on that side, at half strength two plates are gone, at the end
+  the rest fly outwards (`WardShellRules`, `BattleFx.WardShell`).
+- **Clash**: where the two streams meet stands a crown of splinters, half his family and half the enemy's. It walks towards
+  the one who is losing, the winner's half is larger, and arrow shapes in the winner's colour point the same way.
+- **Parry**: a flat fan of eight thin shards in both colours snaps open away from the enemy and is gone after 0.35 seconds
+  (`FightMomentRules`). Tests: `Fight3RulesTests`.

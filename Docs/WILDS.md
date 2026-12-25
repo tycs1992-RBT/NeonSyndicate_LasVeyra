@@ -111,3 +111,10 @@ everything standing on one sits on its surface. Coloured ground patches give eac
 - Every place has one thing to do and pays once; it does not come back after it was done.
 - Story missions and events that pick spots at run time in the desert may now find a rock or a rise there; tell me where
   if one looks wrong.
+
+## The snow land between the places (25 December)
+
+86 groups stand in Rimewood, one every 50 to 95 metres: a frozen wave to walk under, a giant stone hand, ice fins, a bent
+tree with crystal fruit, a sunken bell tower, stone lanterns, a hunter's cairn, the ribs of a sledge ship, a ring of ice
+needles round a dark pool, and drifts. The plan is pure (`LookSnow2Rules`, test `LookSnow2Tests`), `LookSnow2.Build` sets
+them through `LookField`, the parts come from `tools/look/blender/kit_snow2.py`. The list of pines is untouched.

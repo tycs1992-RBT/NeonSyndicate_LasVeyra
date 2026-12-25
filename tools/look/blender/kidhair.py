@@ -97,14 +97,14 @@ class Hair:
         e = s.R.random() if lay is None else lay; s.ribbon(P, N, width * s.R.uniform(.85, 1.12), .55 + .45 * e, far=far, taper=taper, root=root, tilt=tilt)
         return np.array(P), np.array(N)
 
-    def fringe(s, spread, ln, width, k, away=0., low=.92, rise=.006, sweep=0., far=3, edge=.90):
+    def fringe(s, spread, ln, width, k, away=0., low=.92, rise=.006, sweep=0., far=3, edge=.90, taper=1., tilt=.25):
         """Hair that falls on the forehead."""
         h = s.h; A = np.radians(np.linspace(-spread, spread, k))
         for j, a in enumerate(A):
             a = a + s.R.normal(0, .025); f = np.interp(a, s.az, s.L, period=2 * np.pi); start = edge * s.R.uniform(.60, .97); p, n = s.lift(h.c + s.way(a, f * start) * .11, .0015); L = ln * s.R.uniform(.86, 1.10) * (1 - .18 * abs(a) / math.radians(spread)); m = 6; P, N = [p], [n]; v = unit(U(math.sin(a) * (.30 + away) + sweep, -.30, -1.)); ph = s.R.uniform(-1, 1)
             for i in range(1, m):
                 x = i / (m - 1); q = P[-1] + unit(v + U(ph * .10 + sweep * .4 * x, 0, 0)) * L / (m - 1); on = s.h.tree.find_nearest(Vector(q)); o = np.array(on[0]); nn = np.array(on[1]); gap = max((q - o) @ nn, 0); lift = rise * math.sin(.35 + x * 2.2) * s.R.uniform(.8, 1.2) + .0012; c, cn, _, cd = s.tree.find_nearest(Vector(q)); over = np.linalg.norm(np.array(c) - s.h.c) + .0012 if cd < .012 else 0; q = o + nn * lift; r = np.linalg.norm(q - s.h.c); q = s.h.c + (q - s.h.c) * max(1., over / max(r, 1e-6)); P.append(q); N.append(nn)
-            s.ribbon(P, N, width * s.R.uniform(.85, 1.15), .70 + .30 * s.R.random(), far=j % far == 0, tilt=s.R.uniform(-.25, .25))
+            s.ribbon(P, N, width * s.R.uniform(.85, 1.15), .70 + .30 * s.R.random(), far=j % far == 0, tilt=s.R.uniform(-tilt, tilt), taper=taper)
 
     def braid(s, path, up, R, r, turns, num, m=34, soft=None, n=6):
         """Three cords wound into a plait."""
@@ -138,7 +138,7 @@ class Hair:
             g = 1 if i % 2 else -1; a = g * R.uniform(.95, 1.75); d = ties[g]; st = s.lift(h.c + s.way(a, .95 * np.interp(a, s.az, s.L, period=2 * np.pi)) * .11, 0)[0]; s.lock(a, R.uniform(.80, .97), d, np.linalg.norm(d - st) * 1.15, .0120, (.0008, .0030), 5, .0006, far=i % 8 == 0, taper=.6)
         for i in range(26):  # down from the parting at the back
             g = 1 if i % 2 else -1; a = g * R.uniform(2.45, 3.10); d = ties[g]; f = .12 + .82 * (i // 2 + R.random()) / 13; st = s.lift(h.c + s.way(a, f * np.interp(a, s.az, s.L, period=2 * np.pi)) * .11, 0)[0]; s.lock(a, f, d, np.linalg.norm(d - st) * 1.15, .0150, (.0010, .0030), 5, .0006, far=i % 6 == 0, taper=.6, root=.12)
-        s.fringe(46, .054 * k, .0105, 26, .1, rise=.0050)
+        s.fringe(46, .054 * k, .0150, 26, .1, rise=.0030, taper=.35, tilt=.08)
         s.ends = []; s.paths = {}
         for g in (-1, 1):
             a = ties[g]; b = U(g * .073 * k, -.012, h.chin - .030); c = U(g * .070 * k, -.074 * h.rig / .68, h.chin - .105); e = U(g * .064 * k, -.092 * h.rig / .68, h.chin - .165); out = np.linspace(0, 1, 20)[:, None]; up = unit(U(g * 1., .1, .1) * (1 - out) + U(g * .35, -1., .15) * out); s.paths[g] = [a, (a + b) / 2 + U(g * .006, .002, 0), b, (b + c) / 2 + U(g * .004, -.004, .004), c, e]; p, d, w = s.braid(s.paths[g], up, .0088 * k, .0070 * k, 4.2, .30 + .3 * (g > 0), 20, (0., .75), 4); s.tassel(p + d * .002, d, .032 * k, .0100, 7, w); s.ends.append((p, d, g)); s.ends.append((a, unit(b - a), g))

@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed class WardLook
     {
-        internal BattleFx.WardBody Body;
+        internal BattleFx.ShellBody Body;
 
         /// <summary>How much of the ward is left, 0 to 1: fewer plates as it falls, and the last one of them cracked.</summary>
         public void Set(float share) { if (Body != null) Body.Set(share); }
@@ -29,13 +29,14 @@ namespace NeonSyndicate
         internal const int Plates = 6;
         private const int WardCap = 14;
 
-        private static readonly List<WardBody> _wards = new List<WardBody>();
+        private static readonly List<ShellBody> _wards = new List<ShellBody>();
 
         private static readonly Material[] _wardStone = new Material[Families];
 
         private static void ResetWards()
         {
             _wards.Clear();
+            ResetShells();
             for (int i = 0; i < Families; i++) { _wardStone[i] = null; _wardCrystal[i] = null; }
         }
 
@@ -180,12 +181,12 @@ namespace NeonSyndicate
         {
             WardLook look = new WardLook();
             if (who == null || Root == null) return look;
-            WardBody body = null;
-            for (int i = 0; i < _wards.Count && body == null; i++) if (_wards[i].Owner == null && _wards[i].Root != null) body = _wards[i];
+            ShellBody body = null;
+            for (int i = 0; i < _wards.Count && body == null; i++) if (!_wards[i].Busy && _wards[i].Root != null) body = _wards[i];
             if (body == null)
             {
                 if (_wards.Count >= WardCap) return look;
-                body = new WardBody();
+                body = new ShellBody();
                 _wards.Add(body);
             }
             body.Begin(look, who, f);
@@ -194,7 +195,7 @@ namespace NeonSyndicate
 
         private static void StepWards(float dt)
         {
-            for (int i = 0; i < _wards.Count; i++) if (_wards[i].Owner != null) _wards[i].Step(dt);
+            for (int i = 0; i < _wards.Count; i++) if (_wards[i].Busy) _wards[i].Step(dt);
         }
 
         private static void Flat(List<Vector3> p, List<Vector3> n, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 inside)
@@ -317,175 +318,6 @@ namespace NeonSyndicate
                 }
                 return Bake(p, n, t);
             });
-        }
-
-        internal sealed class WardBody
-        {
-            public Transform Root;
-            public WardLook Owner;
-
-            private readonly Transform[] _plate = new Transform[Plates];
-            private readonly MeshRenderer[] _render = new MeshRenderer[Plates], _crack = new MeshRenderer[Plates];
-            private readonly MeshFilter[] _filter = new MeshFilter[Plates];
-            private readonly float[] _flash = new float[Plates];
-            private readonly bool[] _weak = new bool[Plates], _hot = new bool[Plates];
-            private WardCrystal _grown;
-            private CharacterBase _who;
-            private WarFamily _family;
-            private float _turn, _age, _scale, _radius, _height;
-            private int _shown;
-
-            public WardBody()
-            {
-                GameObject go = new GameObject("Ward");
-                go.transform.SetParent(BattleFx.Root, false);
-                Root = go.transform;
-                for (int i = 0; i < Plates; i++)
-                {
-                    _render[i] = Part("Plate", Root, null, null);
-                    _filter[i] = _render[i].GetComponent<MeshFilter>();
-                    _plate[i] = _render[i].transform;
-                    _crack[i] = Part("Cracks", _plate[i], CrackMesh(), null);
-                }
-                go.SetActive(false);
-            }
-
-            public void Begin(WardLook owner, CharacterBase who, WarFamily f)
-            {
-                Owner = owner;
-                owner.Body = this;
-                _who = who;
-                _family = f;
-                _age = 0f;
-                _turn = Random.value * 6.28f;
-                _height = who.BodyHeight > 0.2f ? who.BodyHeight : 1.8f;
-                _radius = Mathf.Max(0.55f, (who.BodyRadius > 0.05f ? who.BodyRadius : 0.3f) * 1.6f + 0.30f);
-                // Beside a giant the plates stay smaller than he is: big ones read as boards.
-                _scale = Mathf.Clamp(_height / 1.8f, 0.5f, 1.7f) * (Calm ? 0.85f : 1f);
-                _grown = Grown(f);
-                Mesh mesh = _grown != null ? _grown.Mesh : PlateMesh(f);
-                Material lit = Lit(f);
-                for (int i = 0; i < Plates; i++)
-                {
-                    _filter[i].sharedMesh = mesh;
-                    Paint(i, false);
-                    _weak[i] = false;
-                    _crack[i].sharedMaterial = lit;
-                    _crack[i].enabled = false;
-                    _render[i].enabled = true;
-                    _flash[i] = 0f;
-                }
-                _shown = Plates;
-                Root.gameObject.SetActive(true);
-                Step(0f);
-            }
-
-            private void Paint(int i, bool hot)
-            {
-                _hot[i] = hot;
-                if (_grown != null) _render[i].sharedMaterials = hot ? _grown.Hot : _grown.Calm;
-                else _render[i].sharedMaterial = hot ? Lit(_family) : WardStone(_family);
-            }
-
-            /// <summary>The middle of a plate or crystal in the world (a grown crystal has its zero at its foot).</summary>
-            private Vector3 Middle(int i)
-            {
-                return _grown == null ? _plate[i].position : _plate[i].position + _plate[i].up * (_plate[i].localScale.y * _grown.High * 0.5f);
-            }
-
-            public void Free()
-            {
-                if (Owner != null) Owner.Body = null;
-                Owner = null;
-                _who = null;
-                if (Root != null) Root.gameObject.SetActive(false);
-            }
-
-            public void Set(float share)
-            {
-                int shown = BattleFxMath.PlatesShown(share, Plates);
-                for (int i = 0; i < Plates; i++)
-                {
-                    bool on = i < shown;
-                    if (!on && i < _shown) Lose(i, 0.6f);
-                    _render[i].enabled = on;
-                    bool cracked = on && BattleFxMath.PlateCracked(i, share, Plates);
-                    _crack[i].enabled = cracked && _grown == null;
-                    _weak[i] = cracked && _grown != null;
-                }
-                _shown = shown;
-            }
-
-            private void Lose(int i, float power)
-            {
-                Vector3 at = Middle(i), away = (at - Root.position).normalized;
-                Shards(_family, at, away + Vector3.up * 0.4f, 3.5f * power + 1.5f, 0.7f, 0.10f * _scale, 0.7f, 5);
-                if (_family == WarFamily.Void) Inward(_family, at, 0.5f * _scale, 4, 0.06f);
-                else Motes(_family, at, away, 2.5f, 0.9f, 0.05f, 0.5f, 5);
-            }
-
-            public void Hit(Vector3 at)
-            {
-                int best = -1;
-                float near = float.MaxValue;
-                for (int i = 0; i < _shown; i++)
-                {
-                    float d = (Middle(i) - at).sqrMagnitude;
-                    if (d < near) { near = d; best = i; }
-                }
-                if (best < 0) return;
-                _flash[best] = 0.16f;
-                Paint(best, true);
-                Vector3 spot = Middle(best);
-                BattleFx.Ring(_family, spot, spot - Root.position - Vector3.up * (spot.y - Root.position.y), _family == WarFamily.Void ? 0.5f * _scale : 0.08f, _family == WarFamily.Void ? 0.06f : 0.5f * _scale, 0.05f, 0.2f, true);
-                Motes(_family, spot, (spot - Root.position).normalized, 3f, 1f, 0.045f, 0.3f, 4);
-            }
-
-            public void Burst()
-            {
-                for (int i = 0; i < _shown; i++) Lose(i, 1.2f);
-                Vector3 mid = Root.position + Vector3.up * (_height * 0.55f);
-                BattleFx.Ring(_family, mid, Vector3.up, _family == WarFamily.Void ? _radius * 2.2f : _radius * 0.5f, _family == WarFamily.Void ? 0.15f : _radius * 2.4f, 0.10f, 0.32f, true);
-                Glint(mid, _family, 3.5f, 6f, 0.16f);
-                Free();
-            }
-
-            public void Step(float dt)
-            {
-                if (Root == null || _who == null) { Free(); return; }
-                _age += dt;
-                _turn = Mathf.Repeat(_turn + dt * 0.7f, Mathf.PI * 2f);
-                Vector3 feet = _who.transform.position;
-                Root.position = feet;
-                float grown = BattleFxMath.Rise(_age, 0.22f);
-                for (int i = 0; i < _shown; i++)
-                {
-                    Vector3 at = BattleFxMath.Plate(i, Plates, _turn, _radius, _height);
-                    float push = 0f;
-                    if (_flash[i] > 0f)
-                    {
-                        _flash[i] -= dt;
-                        push = Mathf.Max(0f, _flash[i]) / 0.16f;
-                    }
-                    // Struck, or the last one left and about to break: its light jumps.
-                    bool hot = _flash[i] > 0f || (_weak[i] && Mathf.Repeat(_age * 3.1f + i * 0.37f, 1f) < 0.22f);
-                    if (hot != _hot[i]) Paint(i, hot);
-                    at.y += 0.04f * _scale * Mathf.Sin(_age * 1.7f + i * 1.1f);
-                    Vector3 flat = new Vector3(at.x, 0f, at.z);
-                    if (_grown != null)
-                    {
-                        float tall = 0.44f * _scale * (0.78f + 0.11f * (i * 3 % 5)) * grown * (1f + 0.12f * push);
-                        Quaternion lean = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-7f, 0f, (i & 1) == 0 ? 9f : -9f) * Quaternion.Euler(0f, i * 73f, 0f);
-                        _plate[i].localRotation = lean;
-                        _plate[i].localPosition = at - flat.normalized * (0.14f * push) - lean * Vector3.up * (tall * 0.5f);
-                        _plate[i].localScale = Vector3.one * Mathf.Max(0.001f, tall / _grown.High);
-                        continue;
-                    }
-                    _plate[i].localPosition = at - flat.normalized * (0.14f * push);
-                    _plate[i].localRotation = Quaternion.LookRotation(flat, Vector3.up) * Quaternion.Euler(-8f, 0f, (i & 1) == 0 ? 5f : -5f);
-                    _plate[i].localScale = Vector3.one * (0.27f * _scale * grown * (1f + 0.12f * push));
-                }
-            }
         }
     }
 }

@@ -66,6 +66,23 @@ namespace NeonSyndicate
             t["pine_2"] = new[] { B(0f, 1.8f, 0f, 0.6f, 3.8f, 0.6f) };
             t["palm_1"] = new[] { B(0f, 2f, 0f, 0.42f, 4.2f, 0.42f) };
             t["palm_2"] = new[] { B(0f, 2f, 0f, 0.44f, 4.2f, 0.44f) };
+            // The snow land kit (LookSnow2). The wave has its foot only, so one walks under its lip; the ribs of the sledge and the
+            // gate of the pool stay open. Drifts are soft.
+            t["snow2_wave"] = new[] { B(0f, 1.5f, 2.2f, 9.5f, 3f, 1.4f) };
+            t["snow2_hand"] = new[] { B(0f, 2.2f, 0.6f, 3.2f, 4.4f, 1.8f) };
+            t["snow2_fins"] = new[] { B(-1.2f, 1.6f, 0f, 5f, 3.2f, 2.2f) };
+            t["snow2_tree"] = new[] { B(-1.3f, 1.5f, 0.1f, 0.9f, 3f, 0.8f) };
+            t["snow2_belfry"] = new[] { B(-1.45f, 1.4f, -1.15f, 0.95f, 3.6f, 0.95f), B(1.45f, 1.4f, -1.15f, 0.95f, 3.6f, 0.95f), B(-1.45f, 1.4f, 1.75f, 0.95f, 3.6f, 0.95f), B(1.45f, 1.4f, 1.75f, 0.95f, 3.6f, 0.95f) };
+            t["snow2_lanterns"] = new[] { B(-5.2f, 1.1f, 0.68f, 0.85f, 2.4f, 0.85f), B(-2.6f, 1.1f, 0.17f, 0.85f, 2.4f, 0.85f), B(0f, 0.9f, 0f, 0.85f, 2f, 0.85f), B(2.6f, 1.1f, 0.17f, 0.85f, 2.4f, 0.85f), B(5.3f, 0.4f, -0.9f, 0.9f, 0.8f, 2.6f) };
+            t["snow2_cairn"] = new[] { B(0f, 1.3f, 0f, 2.4f, 2.8f, 2.2f), B(1.2f, 2.5f, 0.6f, 0.3f, 5f, 0.3f) };
+            t["snow2_sledge"] = new[] { B(-0.4f, 0.5f, 0f, 10.4f, 1.1f, 0.5f), B(5.5f, 2.6f, 0f, 1f, 4.4f, 0.5f) };
+            Bounds[] ring = new Bounds[15];
+            for (int i = 1; i <= 15; i++)
+            {
+                float a = -Mathf.PI * 0.5f + (i + 0.5f) * 2f * Mathf.PI / 17f;
+                ring[i - 1] = B(3.75f * Mathf.Cos(a), 1.5f, 3.75f * Mathf.Sin(a), 0.7f, 3f, 0.7f);
+            }
+            t["snow2_pool"] = ring;
             // Street life (maker streets2): what a walker cannot pass through.
             t["street_trough"] = new[] { B(0f, 0.31f, 0f, 2f, 0.62f, 0.66f) };
             t["street_stall"] = new[] { B(0f, 0.44f, -0.3f, 2.4f, 0.88f, 0.7f), B(0f, 1.2f, 0.58f, 2.4f, 2.4f, 0.12f) };

@@ -234,7 +234,7 @@ namespace NeonSyndicate
             public Transform Root;
             public ClashLook Owner;
 
-            private readonly MeshRenderer _a, _b;
+            private readonly MeshRenderer _a, _b, _c, _d;
             private readonly MeshFilter _am, _bm;
             private readonly MomentSheet _sheet;
             private WarFamily _mine, _theirs;
@@ -253,6 +253,8 @@ namespace NeonSyndicate
                 _b = Part("Theirs", Root, null, null);
                 _am = _a.GetComponent<MeshFilter>();
                 _bm = _b.GetComponent<MeshFilter>();
+                _c = Part("Crown mine", Root, null, null);
+                _d = Part("Crown theirs", Root, null, null);
                 // The sheet is painted in the space of the world, so it does not hang on the shaking crystals.
                 _sheet = new MomentSheet(BattleFx.Root);
                 go.SetActive(false);
@@ -277,6 +279,12 @@ namespace NeonSyndicate
                 _b.sharedMaterial = Stone(theirs);
                 _a.enabled = false;
                 _b.enabled = false;
+                _c.GetComponent<MeshFilter>().sharedMesh = ClashCrownMesh(mine);
+                _d.GetComponent<MeshFilter>().sharedMesh = ClashCrownMesh(theirs);
+                _c.sharedMaterial = Stone(mine);
+                _d.sharedMaterial = Stone(theirs);
+                _c.enabled = false;
+                _d.enabled = false;
                 Root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
 
@@ -385,9 +393,11 @@ namespace NeonSyndicate
                 float mineLit = _balance < 0f ? 1f + 0.8f * _balance : 1f;
                 Cracks(_mine, _groundA, way, mineLit, 3);
                 Cracks(_theirs, _groundB, -way, 1f, 7);
-                // The seam: one thin hot line across where the rows meet, longer for a blink on a press.
-                float front = (0.16f + 0.08f * _kick) * grown;
-                _sheet.Hard(_meet - across * front, _meet + across * front, 0.01f, Color.white, 1f, 1f);
+                // The crown: a half of each family, both leaning to the loser, and the winner's chevrons marching at him.
+                Quaternion look = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up);
+                CrownHalf(_c, _meet + shake, look, _balance, 1, grown, _kick, _turn);
+                CrownHalf(_d, _meet + shake, look, _balance, -1, grown, _kick, _turn);
+                CrownPaint(_sheet, _mine, _theirs, _meet, way, _balance, grown, _kick, _age);
                 _sheet.End();
             }
 
