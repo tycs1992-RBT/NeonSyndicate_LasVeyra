@@ -54,6 +54,7 @@ namespace NeonSyndicate
             if (_beatIn > 0f) return;
             _beatIn = BeatEvery;
             Beat(a, me);
+            Help(a, p);
         }
 
         private Place Where(Vector3 me)
@@ -165,7 +166,8 @@ namespace NeonSyndicate
 
         /// <summary>
         /// The chimes of the Choir and the knots and stones of the Tidegrave are their makers' own things, not world objects:
-        /// every strike and power near them is told to the place. What flies is tried along its way until it reaches something.
+        /// every strike and power near them is told to the place. The thing it lands on comes first, then what lies on its way,
+        /// from there back to him: a still stone at his elbow must not swallow the blow he aims at a tide stone.
         /// </summary>
         private void StrikePlace(WarFamily family, Vector3 from, Vector3 to, float reach)
         {
@@ -183,7 +185,7 @@ namespace NeonSyndicate
             {
                 for (int i = 0; i <= steps; i++)
                 {
-                    Vector3 at = steps == 0 ? to : Vector3.Lerp(from, to, i / (float)steps);
+                    Vector3 at = steps == 0 ? to : Vector3.Lerp(to, from, i / (float)steps);
                     if (Told(a.Site.Id, family, at, reach)) return;
                 }
             }

@@ -74,13 +74,13 @@ namespace NeonSyndicate
         }
 
         /// <summary>
-        /// Something of a width flies from a point to another. The first thing of its family on the line is struck when it gets
-        /// there; without one the first other thing on it says what it wants. Walls between them count.
+        /// Something of a width flies from a point to another. What it lands on is struck when it gets there, else the first thing of
+        /// its family on the line; without one the other thing there says what it wants. Walls between them count.
         /// </summary>
         private void Fly(WarFamily family, Vector3 from, Vector3 to, float width, float speed)
         {
             WorldThing right = null, wrong = null;
-            float best = 2f, least = 2f, long_ = Vector3.Distance(from, to);
+            float best = 2f, least = 2f, bestAt = 1f, leastAt = 1f, long_ = Vector3.Distance(from, to);
             for (int i = 0; i < _bodies.Count; i++)
             {
                 WorldThing t = _bodies[i].Of;
@@ -90,11 +90,12 @@ namespace NeonSyndicate
                 if (WorldObjectTable.AnyHit(t.Kind)) { if (Free(from, t)) Send(t, family, Vector3.Lerp(from, to, meets), width, meets * long_ / speed, false); continue; }
                 WarFamily needs;
                 if (!WorldObjectTable.Needs(t.Spot, out needs)) continue;
-                if (needs == family) { if (meets < best && Free(from, t)) { best = meets; right = t; } }
-                else if (!t.Open && meets < least && Free(from, t)) { least = meets; wrong = t; }
+                float order = WorldObjectTable.Order(WorldObjectTable.Gap(t.Now, WorldObjectLook.Size(t.Kind), to), width, meets);
+                if (needs == family) { if (order < best && Free(from, t)) { best = order; bestAt = meets; right = t; } }
+                else if (!t.Open && order < least && Free(from, t)) { least = order; leastAt = meets; wrong = t; }
             }
-            if (right != null) Send(right, family, Vector3.Lerp(from, to, best), width, best * long_ / speed, false);
-            else if (wrong != null) Send(wrong, family, Vector3.Lerp(from, to, least), width, least * long_ / speed, true);
+            if (right != null) Send(right, family, Vector3.Lerp(from, to, bestAt), width, bestAt * long_ / speed, false);
+            else if (wrong != null) Send(wrong, family, Vector3.Lerp(from, to, leastAt), width, leastAt * long_ / speed, true);
         }
 
         /// <summary>True for a thing a strike still means something to: a shut one, and the two that can be called again and again.</summary>

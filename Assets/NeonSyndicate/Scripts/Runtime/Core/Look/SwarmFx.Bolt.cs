@@ -93,6 +93,8 @@ namespace NeonSyndicate
             l.numCornerVertices = 0;
             l.numCapVertices = 2;
             l.textureMode = LineTextureMode.Stretch;
+            // Thin where it leaves and where it lands, full in between.
+            l.widthCurve = new AnimationCurve(new Keyframe(0f, 0.45f), new Keyframe(0.2f, 1f), new Keyframe(0.75f, 0.8f), new Keyframe(1f, 0.3f));
             l.sortingOrder = order;
             return l;
         }
@@ -100,6 +102,7 @@ namespace NeonSyndicate
         /// <summary>Lays one bolt from a to b in the shape of its family and returns its slot.</summary>
         private static int Lay(Vector3 a, Vector3 b, WarFamily f, float width, float life, float now)
         {
+            float turn = Random.value < 0.5f ? -1f : 1f;
             Vector3 along = b - a;
             float length = along.magnitude;
             Vector3 dir = length > 1e-4f ? along / length : Vector3.forward;
@@ -112,9 +115,13 @@ namespace NeonSyndicate
                 switch (f)
                 {
                     case WarFamily.Ember: p += Vector3.up * (0.14f * length * bow) + Random.insideUnitSphere * (0.05f * bow); break;
-                    case WarFamily.Storm: p += side * (((k & 1) == 0 ? 0.22f : -0.22f) * bow) + Vector3.up * (Random.Range(-0.14f, 0.14f) * bow); break;
+                    case WarFamily.Storm:
+                        // Lightning: it mostly turns back at every point, by a different length each time, now and then it runs on.
+                        if (Random.value < 0.78f) turn = -turn;
+                        p += side * (turn * Random.Range(0.05f, 0.30f) * bow) + Vector3.up * (Random.Range(-0.20f, 0.20f) * bow) + dir * (Random.Range(-0.12f, 0.12f) * bow);
+                        break;
                     case WarFamily.Void: p += Vector3.down * (0.12f * bow); break;
-                    default: p += side * (k == 3 ? 0.10f : 0f); break;
+                    default: p += side * (k == 4 ? 0.11f : 0f); break;
                 }
                 _pts[k] = p;
             }
@@ -145,7 +152,7 @@ namespace NeonSyndicate
             t.g *= dim;
             t.b *= dim;
             t.a = Mathf.Min(1f, hold * 1.5f);
-            l.widthMultiplier = _arcWidth[i] * 1.3f * (0.4f + 0.6f * hold);
+            l.widthMultiplier = _arcWidth[i] * 1.05f * (0.4f + 0.6f * hold);
             l.startColor = t;
             l.endColor = t;
             LineRenderer c = _core[i];

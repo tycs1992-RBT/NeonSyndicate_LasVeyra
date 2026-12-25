@@ -65,6 +65,17 @@ namespace NeonSyndicate
         /// <summary>How tall the crystal of a crown is, for the width and the height of the crown: it never touches the ribs.</summary>
         public static float CrownTall(float wide, float high) { return Mathf.Clamp(Mathf.Min(high * 0.60f, wide * 0.72f), 2.5f, 9f); }
 
+        /// <summary>
+        /// The lowest of n open storeys that the vein of a tower reaches (0 is the first above the street). In two towers of
+        /// five it runs through all of them, in the others it ends higher up; at least the top storey always has it.
+        /// </summary>
+        public static int VeinEnd(Vector3 foot, int n)
+        {
+            if (n <= 1) return 0;
+            float t = Roll(foot, 21);
+            return t < 0.4f ? 0 : Mathf.Min(n - 1, Mathf.FloorToInt((t - 0.4f) / 0.6f * 0.7f * n));
+        }
+
         /// <summary>How strong the stars are for the share of night (0 to 1): they come up at dusk, one after the other.</summary>
         public static float Amount(float night) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.6f, night)); }
     }

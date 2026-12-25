@@ -39,9 +39,9 @@ both = lambda n: ('l-' + n, 'r-' + n)
 # gender, age (0.5 is 25 years, 1 is 90), muscle, weight; feature targets; skin, eyes, brows; hair colour, hair style, beard
 # What ninety years do to the shape of a head: cheeks and temples sink, lids and nose grow heavy, the folds from the nose to
 # the mouth cut in, the lips thin out and the neck grows lean. Names the free base does not have are passed over.
-OLD = {'cheek-inner-decr': .7, 'cheek-volume-decr': .55, 'cheek-trans-down': .5, 'cheek-bones-incr': .35, 'forehead-temple-decr': .8, 'eye-bag-incr': .9, 'eye-bag-height-incr': .4, 'eye-eyefold-down': .35,
-       'eye-height2-decr': .3, 'nose-width2-incr': .35, 'nose-width3-incr': .45, 'nose-point-down': .5, 'nose-scale-vert-incr': .3, 'mouth-laugh-lines-in': .9, 'mouth-upperlip-volume-decr': .6,
-       'mouth-lowerlip-volume-decr': .35, 'mouth-angles-down': .35, 'measure-neck-circ-decr': .5, 'chin-jaw-drop-incr': .3}
+OLD = {'cheek-inner-decr': .7, 'cheek-volume-decr': .55, 'cheek-trans-down': .5, 'cheek-bones-incr': .35, 'forehead-temple-decr': .8, 'eye-bag-incr': .6, 'eye-bag-height-incr': .4, 'eye-eyefold-down': .12,
+       'eye-height2-decr': .0, 'nose-width2-incr': .35, 'nose-width3-incr': .45, 'nose-point-down': .5, 'nose-scale-vert-incr': .3, 'mouth-laugh-lines-in': .5, 'mouth-upperlip-volume-decr': .6,
+       'mouth-lowerlip-volume-decr': .35, 'mouth-angles-down': .06, 'measure-neck-circ-decr': .5, 'chin-jaw-drop-incr': .3}
 
 PEOPLE = {
     'men': dict(
@@ -55,10 +55,10 @@ PEOPLE = {
                   t={'head-oval': .3, 'cheek-bones-incr': .4, 'chin-width-incr': .3, 'nose-width3-incr': .3}),
         jin=dict(g=1., age=.55, mus=.55, wt=.42, race=F_, skin='young_asian_male', eye='brown', brow='eyebrow012', hair=(.032, .026, .024), style='topknot', beard='goatee', tint=(.95, .89, .82),
                  t={'head-invertedtriangular': .3, 'cheek-bones-incr': .5, 'chin-triangle': .3, 'nose-scale-vert-incr': .2}),
-        aldric=dict(g=1., age=.97, mus=.3, wt=.36, race=C, skin='old_caucasian_male', eye='lightblue', brow='eyebrow008', hair=(.62, .60, .57), style='back', recede=1., beard='stubble', tint=(1., .93, .88),
+        aldric=dict(g=1., age=.97, mus=.3, wt=.36, race=C, skin='old_caucasian_male', eye='brown', brow='eyebrow008', hair=(.50, .49, .47), style='back', recede=1., beard='short', iris=(.085, .15, .23), tint=(1., .93, .88),
                     t=dict(OLD, **{'head-rectangular': .4, 'nose-hump-incr': .6, 'chin-prominent-incr': .3, 'ear-scale-incr': .4})),
-        baako=dict(g=1., age=.95, mus=.4, wt=.5, race=B_, skin='old_african_male', eye='brown', brow='eyebrow004', hair=(.42, .41, .40), style='crop', recede=.7, beard='short', tint=(1.50, 1.45, 1.38),
-                   t=dict(OLD, **{'head-oval': .3, 'chin-width-incr': .3, 'ear-scale-incr': .3}))),
+        baako=dict(g=1., age=.95, mus=.4, wt=.5, race=B_, skin='old_african_male', eye='brown', brow='eyebrow004', hair=(.44, .43, .42), style='crop', recede=.7, beard='short', tint=(.85, 1.60, 2.40),
+                   t=dict(OLD, **{'mouth-angles-up': .45, 'mouth-angles-down': 0., 'cheek-volume-decr': 0., 'cheek-volume-incr': .4, 'head-oval': .3, 'chin-width-incr': .3, 'ear-scale-incr': .3}))),
     'women': dict(
         seller=dict(g=0., age=.63, mus=.45, wt=.66, race=dict(caucasian=.25, asian=.0, african=.75), skin='middleage_african_female', eye='brown', brow='eyebrow001', hair=(.045, .032, .026), style='curls', beard='', tint=(1.60, 1.62, 1.55),
                     t={'mouth-angles-up': .5, 'mouth-laugh-lines-out': .5, 'cheek-volume-incr': .5, 'head-round': .4, 'nose-width3-incr': .2}),
@@ -70,18 +70,18 @@ PEOPLE = {
                    t={'head-oval': .4, 'cheek-bones-incr': .5, 'mouth-lowerlip-volume-incr': .2}),
         mei=dict(g=0., age=.68, mus=.45, wt=.5, race=F_, skin='middleage_asian_female', eye='brown', brow='eyebrow006', hair=(.075, .066, .062), style='bun', beard='', tint=(.98, .93, .88),
                  t={'head-round': .3, 'cheek-volume-incr': .2, 'mouth-angles-up': .25}),
-        edda=dict(g=0., age=.97, mus=.25, wt=.36, race=C, skin='old_caucasian_female', eye='ice', brow='eyebrow007', hair=(.66, .65, .63), style='bun', beard='', tint=(1.02, .95, .91),
-                  t=dict(OLD, **{'head-oval': .4, 'nose-hump-incr': .3, 'chin-prominent-incr': .3})),
+        edda=dict(g=0., age=.97, mus=.25, wt=.36, race=C, skin='old_caucasian_female', eye='brown', brow='eyebrow007', hair=(.56, .55, .53), style='bun', beard='', tint=(1.02, .95, .91),
+                  iris=(.10, .15, .12), t=dict(OLD, **{'head-oval': .4, 'nose-hump-incr': .3, 'chin-prominent-incr': .3})),
         lien=dict(g=0., age=.95, mus=.3, wt=.44, race=F_, skin='old_asian_female', eye='brown', brow='eyebrow006', hair=(.46, .45, .44), style='bun', beard='', tint=(.98, .92, .86),
-                  t=dict(OLD, **{'head-round': .3, 'cheek-bones-incr': .4}))),
+                  t=dict(OLD, **{'mouth-angles-up': .45, 'mouth-angles-down': 0., 'cheek-volume-decr': 0., 'cheek-volume-incr': .4, 'head-round': .3, 'cheek-bones-incr': .4}))),
     'heavy': dict(
         bruno=dict(g=1., age=.60, mus=.95, wt=.75, race=C, skin='middleage_caucasian_male', eye='brownlight', brow='eyebrow009', hair=(.085, .055, .038), style='crop', beard='full', tint=(.93, .85, .79),
                    t={'head-square': .6, 'nose-width2-incr': .6, 'nose-hump-incr': .5, 'chin-width-incr': .6, 'forehead-trans-forward': .5}),
         osei=dict(g=1., age=.58, mus=.95, wt=.7, race=B_, skin='middleage_african_male', eye='brown', brow='eyebrow004', hair=(.026, .021, .019), style='crop', beard='short', tint=(1.40, 1.36, 1.30),
                   t={'head-square': .5, 'chin-width-incr': .5, 'cheek-bones-incr': .3})),
     'elder': dict(
-        ada=dict(g=0., age=.97, mus=.3, wt=.45, race=C, skin='old_caucasian_female', eye='lightblue', brow='eyebrow007', hair=(.60, .58, .55), style='bun', beard='', tint=(1.02, .96, .92),
-                 t=dict(OLD, **{'mouth-angles-up': .3, 'mouth-angles-down': 0.})),
+        ada=dict(g=0., age=.97, mus=.3, wt=.45, race=C, skin='old_caucasian_female', eye='brown', brow='eyebrow007', hair=(.54, .52, .49), style='bun', beard='', tint=(1.02, .96, .92),
+                 iris=(.09, .15, .24), t=dict(OLD, **{'mouth-angles-up': .45, 'mouth-angles-down': 0., 'cheek-volume-decr': 0., 'cheek-volume-incr': .35})),
         noriko=dict(g=0., age=.96, mus=.3, wt=.5, race=F_, skin='old_asian_female', eye='brown', brow='eyebrow007', hair=(.50, .485, .47), style='bun', beard='', tint=(1., .95, .90),
                     t=dict(OLD, **{'head-round': .3, 'cheek-volume-decr': .2}))),
 }
@@ -449,7 +449,7 @@ class Head(More):
                     low = step(s.mouth + .01, s.chin, p[2]); e = R.random(); L = dict(full=.012 + .034 * low, short=.007 + .004 * low, goatee=.008 + .012 * low)[b] * R.uniform(.7, 1.25); d = unit(m * (.55 if b == 'full' else .75) + U(np.sign(p[0]) * (.5 if p[2] > s.mouth + .004 else .05), -.10, -1.) + R.normal(0, .20, 3)); t = np.linspace(0, 1, 6); u = unit(np.cross(d, m) + 1e-5); ph = R.random() * 6.28
                     a = p + m * .0006 + d * (L * t)[:, None] + m * (.006 * low * np.sin(t * 2.6) * (b == 'full'))[:, None] + u * (np.sin(ph + t * 9) * .0014 * t * (1 + (b == 'full')))[:, None]; s.add(a, np.tile(unit(m * .8 + d * .2), (6, 1)), R.uniform(.0024, .0040), .42 + .58 * t * (.5 + .5 * e))
         for (n, f), pts in zip(s.lashf, s.lash):
-            if not len(f): continue
+            if not len(f) or s.spec.get('old'): continue   # the lashes of the very old are thin and white: as cards they would lie over the eye like a film
             upper = '-1' in n; vv = np.unique(f); near = {int(i): s.tree.find_nearest(Vector(s.V[i]))[3] for i in vv}; cut = np.median(list(near.values())); base = [i for i in vv if near[int(i)] <= cut]; tip = [i for i in vv if near[int(i)] > cut]
             if len(base) < 3 or len(tip) < 3: continue
             # lashes are small cards of a few hairs each; the shader parts their ends
@@ -507,7 +507,7 @@ class Head(More):
         if share < 1:
             me = bpy.data.meshes.new('e'); u = np.unique(EF); r = np.zeros(len(EV), int); r[u] = np.arange(len(u)); me.from_pydata(EV[u].tolist(), [], r[EF].tolist()); me.uv_layers.new(name='u').data.foreach_set('uv', EU.reshape(-1)); ob = bpy.data.objects.new('e', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = .22; m.use_collapse_triangulate = True; EV2, EF, EU = mesh_of(ob); k = KDTree(len(EV)); [k.insert(p, i) for i, p in enumerate(EV)]; k.balance(); idx = np.array([k.find(Vector(p))[1] for p in EV2]); EV, EN, EA = EV2, s.EN[idx], s.eao[idx]; bpy.data.objects.remove(ob, do_unlink=True)
         else: EN, EA = s.EN, s.eao
-        top = np.clip((EV[:, 2] - s.eyez) / (.008 * s.k), 0, 1); parts.append((EV, EN, EF, s.eatlas(EU), np.stack([EA * (1 - .35 * top), np.ones(len(EV)), np.zeros(len(EV)), np.ones(len(EV))], 1), np.zeros(len(EF), int), np.ones(len(EV))))
+        top = np.clip((EV[:, 2] - s.eyez) / (.008 * s.k), 0, 1); parts.append((EV, EN, EF, s.eatlas(EU), np.stack([EA * (1 - .50 * top), np.ones(len(EV)), np.zeros(len(EV)), np.ones(len(EV))], 1), np.zeros(len(EF), int), np.ones(len(EV))))
         if s.spec.get('glasses') and share == 1: GV, GF = s.glasses(); GN = np.zeros_like(GV); c = np.cross(GV[GF[:, 1]] - GV[GF[:, 0]], GV[GF[:, 2]] - GV[GF[:, 0]]); [np.add.at(GN, GF[:, i], c) for i in range(3)]; parts.append((GV, unit(GN), GF, np.tile(s.metal, (len(GF), 3, 1)), np.tile([1., .7, 0, 1], (len(GV), 1)), np.zeros(len(GF), int), np.ones(len(GV))))
         out = [[] for _ in range(6)]; o = 0; tri = []; mask = []
         for P, N, T, U, col, b, hard in parts:

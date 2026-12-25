@@ -50,6 +50,30 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void ChildrenOfOneAgeAreNotTwins()
+        {
+            Dictionary<string, int> young = new Dictionary<string, int>();
+            int boys = 0;
+            for (int i = 0; i < 1200; i++)
+            {
+                Appearance a = Appearance.Child(new System.Random(i));
+                int seed = LookKidsRules.Seed(a.Shirt, a.ShirtRow, a.Pants, a.Hair, a.Skin);
+                KidLook look = LookKidsRules.For(a.Female, a.Height, seed);
+                Assert.AreEqual(a.Female, look.Girl, "child " + i);
+                Assert.AreNotSame(LookKidsRules.Luma, look, "child " + i);
+                Assert.AreSame(look, LookKidsRules.For(a.Female, a.Height, seed), "child " + i + " always looks the same");
+                Assert.That(LookKidsRules.Fit(look, a.Height), Is.InRange(0.82f, 1.22f), "child " + i + " is drawn to its own size");
+                if (a.Female || a.Height >= LookKidsRules.OlderFrom) continue;
+                boys++;
+                int n;
+                young.TryGetValue(look.Name, out n);
+                young[look.Name] = n + 1;
+            }
+            Assert.AreEqual(2, young.Count, "small boys wear both looks");
+            foreach (KeyValuePair<string, int> p in young) Assert.Greater(p.Value, boys / 5, p.Key);
+        }
+
+        [Test]
         public void TheLooksAreTwoGirlsAndTwoBoysOfTwoAgesInsideTheHeightsOfAChild()
         {
             int girls = 0, older = 0;

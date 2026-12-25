@@ -135,6 +135,11 @@ namespace NeonSyndicate
                 Material crown = LookFarLights.CrownSkin(style);
                 if (crown != null) return crown;
             }
+            if (slot == "crystal" && part.StartsWith("vein", StringComparison.Ordinal))
+            {
+                Material vein = LookFarLights.VeinSkin(style);
+                if (vein != null) return vein;
+            }
             string key = slot == "leaf" ? "leaf/" + Plant(part) : slot == "bark" ? "bark/" + (part.StartsWith("palm", StringComparison.Ordinal) ? "palm" : part.StartsWith("dead", StringComparison.Ordinal) ? "dead" : "tree") : slot + "/" + style;
             Material m;
             if (Materials.TryGetValue(key, out m) && m != null) return m;
@@ -209,7 +214,7 @@ namespace NeonSyndicate
                 case "lamp": return LookMats.GearGlow(LookSign.Lamp(style), 1.9f);
                 case "bark":
                     if (style == "palm") return LookMats.Make("Look kit palm trunk", new LookRow { Map = "BarkPalm", Tile = 1.2f, Tint = C(0.80f, 0.76f, 0.70f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.35f });
-                    if (style == "dead") return LookMats.Make("Look kit dead wood", new LookRow { Map = "Bark", Tile = 1.0f, Desat = 0.6f, Tint = C(1.45f, 1.38f, 1.32f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.3f });
+                    if (style == "dead") return LookMats.Make("Look kit dead wood", new LookRow { Map = "Bark", Tile = 1.0f, Desat = 0.45f, Tint = C(0.98f, 0.90f, 0.82f), Bump = 1.2f, Smooth = 0.3f, Grime = 0.2f, Moss = 0.7f });
                     return LookMats.Make("Look kit bark", new LookRow { Map = "Bark", Tile = 0.9f, Tint = C(0.90f, 0.87f, 0.84f), Bump = 1.6f, Smooth = 0.4f, Grime = 0.2f, Moss = 1.0f });
                 case "glow":
                     // Leaded glass: dark and glossy by day, lamplight behind it after dusk.

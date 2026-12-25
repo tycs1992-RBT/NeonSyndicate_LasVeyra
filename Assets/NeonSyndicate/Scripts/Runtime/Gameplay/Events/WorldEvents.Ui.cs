@@ -50,7 +50,7 @@ namespace NeonSyndicate
         private void DrawCallout(float W, float H)
         {
             // A bout in the Proving Ring has the top of the screen for its lessons, a breach for its waves.
-            if (RingSystem.BoutRunning || HordeSystem.InBreach) return;
+            if (FightQuiet.Now) return;
             float y = 106f;
             EventInstance c = _callout;
             float now = Time.unscaledTime;

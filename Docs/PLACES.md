@@ -35,6 +35,10 @@ Artifacts that lie at the end are in `Docs/ARTIFACTS.md`, the breaches in `Docs/
 - The Tidegrave lies under the sand. Its opening is cut while the city lays its ground, long before the wilds are planned, so it has one
   fixed spot. A lid of the same sand covers the opening whenever the place does not stand.
 
+**Help.** Whoever makes no step for 45 seconds reads one line that says where the way goes or which crystal the next thing wants
+(`PlaceHints`, then every 75 seconds, four at the most for each step). Every lit stone or open door starts the time again. Nothing is said
+in a fight.
+
 **Plain rooms.** Every place now has its own rooms. If a maker gives no gate (`PlaceParts.Doors[0]`), the place falls back to a floor,
 a ramp, a wheel hall, two round rooms and a shrine out of plain boxes, with real objects, a real breach and a real keeper, so that
 a trip can never end in nothing.

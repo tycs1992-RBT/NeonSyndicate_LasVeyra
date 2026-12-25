@@ -40,11 +40,11 @@ namespace NeonSyndicate
                 PlaceCage.RaiseWay();
                 return true;
             }
-            // The rings are pulled from far (13 m), and the engines stand just behind that reach: only a pull may stop here,
-            // every other strike that flies past goes on to what it was meant for.
+            // The rings are pulled from far (13 m), and two engines want Storm too: only from the place where a pull begins the
+            // strike is for the ring, every other one goes on to what it was meant for.
             for (int i = 0; i < 2 && PlaceCageRules.Pulls(family); i++)
             {
-                if (!PlaceCageRules.Reaches(local, reach, PlaceCagePlan.Ring(i, 4), PlaceCageRules.RingReach)) continue;
+                if (!AtRing(i) || !PlaceCageRules.Reaches(local, reach, PlaceCagePlan.Ring(i, 4), PlaceCageRules.RingReach)) continue;
                 TryPull(i);
                 return true;
             }
@@ -73,7 +73,23 @@ namespace NeonSyndicate
                 PlaceCage.RaiseCoil(i);
                 return true;
             }
+            // Nothing else was there: the ring only answers with a spark, so he sees that it wants him nearer.
+            for (int i = 0; i < 2 && PlaceCageRules.Pulls(family); i++)
+            {
+                if (!PlaceCageRules.Reaches(local, reach, PlaceCagePlan.Ring(i, 4), PlaceCageRules.RingReach)) continue;
+                TryPull(i);
+                return true;
+            }
             return false;
+        }
+
+        /// <summary>True when he stands where the pull of a ring begins.</summary>
+        private bool AtRing(int ring)
+        {
+            PlayerController player = Game.Player;
+            if (player == null || player.InVehicle) return false;
+            Vector3 local = transform.InverseTransformPoint(player.transform.position), stand = PlaceCagePlan.Ring(ring, 0);
+            return Mathf.Abs(local.y - stand.y) <= 1.6f && (local - stand).sqrMagnitude <= PlaceCageRules.RingStand * PlaceCageRules.RingStand;
         }
 
         private void Answer(int engine, CageAnswer answer, Vector3 world)
@@ -141,12 +157,9 @@ namespace NeonSyndicate
         {
             Vector3 world = transform.TransformPoint(PlaceCagePlan.Ring(ring, 4));
             BattleFx.Impact(world, Vector3.down, WarFamily.Void, 0.8f);
-            PlayerController player = Game.Player;
-            if (_pull >= 0 || player == null || player.InVehicle) return;
-            Vector3 local = transform.InverseTransformPoint(player.transform.position), stand = PlaceCagePlan.Ring(ring, 0);
-            if (Mathf.Abs(local.y - stand.y) > 1.6f || (local - stand).sqrMagnitude > PlaceCageRules.RingStand * PlaceCageRules.RingStand) return;
+            if (_pull >= 0 || !AtRing(ring)) return;
             _pull = ring;
-            _pullFrom = local;
+            _pullFrom = transform.InverseTransformPoint(Game.Player.transform.position);
             _pullGone = 0f;
             _liveDirty = true;
             PlaceSounds.Beat(PlaceId.Cage, 6, world);

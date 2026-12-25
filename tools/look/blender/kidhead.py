@@ -36,6 +36,14 @@ KIDS = {
 for _n in ('wren', 'tam', 'isa', 'bram'):
     KIDS[_n]['t'] = dict(KIDS[_n]['t'], **{'forehead-scale-vert-decr': .5, 'nose-scale-vert-decr': .35, 'mouth-scale-horiz-decr': .25, 'eye-scale-incr': .22})
     KIDS[_n].setdefault('line', -.020); KIDS[_n]['deep'] = .5; KIDS[_n]['eye'] = {'bluegreen': 'brownlight'}.get(KIDS[_n]['eye'], KIDS[_n]['eye']); KIDS[_n]['smile'] = .17; KIDS[_n]['freckles'] = KIDS[_n]['freckles'] * .4
+# Round three: each child is a person. Skin tones differ, two smile, two look about with raised brows, one is serious;
+# freckles show on two; every eye gets a soft lash line.
+CURIOUS = {'eyebrows-left-up': .45, 'eyebrows-right-extern-up': .5, 'eyebrows-right-inner-up': .25, 'eye-left-opened-up': .3, 'eye-right-opened-up': .3}
+KIDS['wren'].update(smile=.25, freckles=.75, iris=(.09, .16, .06), tint=(1.0, .88, .80), lash=.45, blush=.62)
+KIDS['tam'].update(smile=.23, iris=(.075, .036, .016), tint=(.80, .67, .53), lash=.5, blush=.5)
+KIDS['isa'].update(smile=.08, x=dict(CURIOUS), iris=(.07, .034, .016), lash=.4, blush=.36)
+KIDS['bram'].update(smile=.07, x={'eyebrows-left-extern-up': .5, 'eyebrows-right-up': .45, 'eyebrows-left-inner-up': .25, 'eye-left-opened-up': .25, 'eye-right-opened-up': .25}, freckles=.65, iris=(.13, .085, .03), tint=(.97, .86, .77), lash=.45, blush=.5)
+KIDS['luma'].update(smile=.06, iris=(.07, .033, .015))
 EYE = 300
 
 
@@ -149,23 +157,28 @@ class KidHead(faces.Head):
             acc, cw = soft * w[..., None], w.copy()
             for dy, dx in ((0, r), (0, -r), (r, 0), (-r, 0)): acc += np.roll(soft * w[..., None], (dy, dx), (0, 1)); cw += np.roll(w, (dy, dx), (0, 1))
             soft = np.where(cw[..., None] > 0, acc / np.maximum(cw, 1)[..., None], soft)
-        col = soft[ok] * .72 + full[ok] * .28; z = P[:, 2]; ax = np.abs(P[:, 0]); front = face & (P[:, 1] < s.c[1] - .02); calm = face & (z < s.eyez - .015) & (z > s.mouth + .015) & (ax > .02) & front; tone = np.median(col[calm], 0); s.tone = tone
+        col = soft[ok] * .52 + full[ok] * .48; z = P[:, 2]; ax = np.abs(P[:, 0]); front = face & (P[:, 1] < s.c[1] - .02); calm = face & (z < s.eyez - .015) & (z > s.mouth + .015) & (ax > .02) & front; tone = np.median(col[calm], 0); s.tone = tone
         k = s.k; col = col * .55 + tone * (lum(col) / lum(tone))[:, None] * .45
         # no make-up: lips a shade warmer than the skin, lids as light as the cheek
-        lipw = np.zeros(len(P0)); lipw[:len(s.P)] = s.lips; red = (full[ok][:, 0] / np.maximum(full[ok][:, 1], 1e-3)) / (tone[0] / tone[1]); lw = step(.30, .95, (lipw[T[f]] * b).sum(1)) * (.35 + .65 * step(1.02, 1.20, red)); want = tone * np.array([.93, .64, .63]); lcol = want * np.clip(lum(col) / max(np.median(lum(col)[lw > .8]) if (lw > .8).any() else 1, 1e-3), .62, 1.25)[:, None]; col = col * (1 - lw[:, None] * .75) + lcol * lw[:, None] * .75
+        lipw = np.zeros(len(P0)); lipw[:len(s.P)] = s.lips; red = (full[ok][:, 0] / np.maximum(full[ok][:, 1], 1e-3)) / (tone[0] / tone[1]); lw = step(.30, .95, (lipw[T[f]] * b).sum(1)) * (.35 + .65 * step(1.02, 1.20, red)); want = tone * np.array([.84, .49, .49]); lcol = want * np.clip(lum(col) / max(np.median(lum(col)[lw > .8]) if (lw > .8).any() else 1, 1e-3), .62, 1.25)[:, None]; col = col * (1 - lw[:, None] * .75) + lcol * lw[:, None] * .75
+        # the small planes of a face: what the lid fold, the side of the nose, the groove of the lip and the ear leave in shade
+        aoP = (np.concatenate([s.ao, np.ones(len(s.HV))])[T[f]] * b).sum(1); fmP = (np.concatenate([s.form, np.ones(len(s.HV))])[T[f]] * b).sum(1); up = step(s.chin + .006, s.chin + .022, z) * face
+        col = col * (1 - (step(.62, .28, aoP) * .42 * up)[:, None] * np.array([.78, 1., 1.06])) * (1 - (((1 - fmP) ** 1.5) * .14 * up * step(s.c[1] + .005, s.c[1] - .035, P[:, 1]))[:, None] * np.array([.74, 1., 1.10]))
+        col = col * (1 + ((NOISE(P, 140.) - .5) * .09 + (NOISE(P, 520.) - .5) * .05)[:, None] * np.array([.5, 1., 1.15]) * face[:, None])
         eye = np.zeros(len(P))
         for sg in (-1, 1): e = s.E[0][np.sign(s.E[0][:, 0]) == sg]; c0 = e.mean(0); eye = np.maximum(eye, face * np.exp(-(((P[:, 0] - c0[0]) / (.023 * k)) ** 2 + ((z - c0[2] - .002) / (.017 * k)) ** 2) ** 1.5))
         dark = np.clip(1 - lum(col) / lum(tone), 0, 1); col = col * (1 - eye[:, None] * .62 * (dark > .08)[:, None]) + tone * np.array([1.0, .93, .90]) * (1 - .45 * dark)[:, None] * eye[:, None] * .62 * (dark > .08)[:, None]
+        col = col * (1 - (eye * .11)[:, None] * np.array([1.25, 1.0, .70]))
         # the lashes of the upper lid: a soft dark line where the lid touches the eye, for a child whose dark eyes should look awake
         if s.spec.get('lash'):
             et = BVHTree.FromPolygons(s.E[0].tolist(), [list(map(int, q)) for q in s.E[1]]); mid = np.interp(P[:, 0], *zip(*sorted((s.E[0][np.sign(s.E[0][:, 0]) == sg].mean(0)[0], s.E[0][np.sign(s.E[0][:, 0]) == sg].mean(0)[2]) for sg in (-1, 1)))); ln = np.zeros(len(P))
-            for i in np.flatnonzero((eye > .25) & (z > mid - .001)): q = et.find_nearest(Vector(P[i]), .01); ln[i] = 0. if q[0] is None else math.exp(-(q[3] / (.0016 * k)) ** 2)
+            for i in np.flatnonzero((eye > .5) & (z > mid - .001)): q = et.find_nearest(Vector(P[i]), .01); ln[i] = 0. if q[0] is None else math.exp(-(q[3] / (.0016 * k)) ** 2)
             ln = ln * step(-.001, .003, z - mid) * s.spec['lash']; col = col * (1 - ln[:, None]) + tone * .10 * ln[:, None]
         # warm cheeks, nose and ears, warm finger tips and knuckles
         bl = np.zeros(len(P))
         for sg in (-1, 1): bl += np.exp(-(((P[:, 0] - sg * .036 * k) / (.017 * k)) ** 2 + ((z - s.eyez + .034 * k) / (.014 * k)) ** 2)) * front
         nose = np.exp(-((ax / (.010 * k)) ** 2 + ((z - s.eyez + .036 * k) / (.010 * k)) ** 2)) * front; ear = np.zeros(len(P0)); ear[:len(s.P)] = s.earof; bl = np.clip(bl + nose * .55 + (ear[T[f]] * b).sum(1) * .45, 0, 1) * s.spec['blush']; hz = -P[:, 2] * isHand / (.172 * s.rig); bl = np.maximum(bl, isHand * (.30 * np.exp(-((hz - .95) / .10) ** 2) + .16 * np.exp(-((hz - .55) / .06) ** 2)))
-        col = col * (1 - bl[:, None] * np.array([.02, .30, .27]))
+        col = col * (1 - np.clip(bl * 1.25, 0, 1)[:, None] * np.array([.0, .33, .29]))
         if s.spec['freckles']:
             q = P * np.array([1, 1, 1.]); a1, a2 = NOISE(q, 420.), NOISE(q + 3.1, 760.); fr = step(.70, .80, a1) * .8 + step(.76, .86, a2) * .6; zone = np.exp(-((z - s.eyez + .023 * k) / (.011 * k)) ** 2) * np.exp(-(ax / (.042 * k)) ** 4) * front; col = col * (1 - (np.clip(fr * zone * s.spec['freckles'], 0, .8))[:, None] * np.array([.26, .42, .50]))
         # brows from the free painted cards, thinner and lighter than a grown-up's
@@ -183,5 +196,5 @@ class KidHead(faces.Head):
             acc = np.zeros_like(out); cn = np.zeros(ok.shape)
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): acc += np.roll(out * fill[..., None], (dy, dx), (0, 1)); cn += np.roll(fill, (dy, dx), (0, 1))
             m = ~fill & (cn > 0); out[m] = acc[m] / cn[m][:, None]; fill |= m
-        out[~fill] = tone; eu = s.E[2].reshape(-1, 2); elo, ehi = eu.min(0), eu.max(0); X, Y = np.meshgrid((np.arange(EYE) + .5) / EYE, (np.arange(EYE) + .5) / EYE); e = lin(tap(s.eye, np.stack([X, Y], -1) * (ehi - elo) + elo)); g = lum(e)[..., None]; q = s.spec.get('mute', .26); e = e * (1 - q) + g * q * .92; e = e * (1 - s.spec.get('deep', 0.) * np.clip((e.max(2) - e.min(2)) / np.maximum(e.max(2), 1e-3) * 2.4 - .25, 0, 1))[..., None]; out[2:2 + EYE, 2:2 + EYE] = np.clip(e * 1.05, 0, .82)
+        out[~fill] = tone; eu = s.E[2].reshape(-1, 2); elo, ehi = eu.min(0), eu.max(0); X, Y = np.meshgrid((np.arange(EYE) + .5) / EYE, (np.arange(EYE) + .5) / EYE); e = lin(tap(s.eye, np.stack([X, Y], -1) * (ehi - elo) + elo)); g = lum(e)[..., None]; q = s.spec.get('mute', .26); e = e * (1 - q) + g * q * .92; e = e * (1 - s.spec.get('deep', 0.) * np.clip((e.max(2) - e.min(2)) / np.maximum(e.max(2), 1e-3) * 2.4 - .25, 0, 1))[..., None]; e = s.iris(e, [(a - elo) / (ehi - elo) * EYE for a in s.apex]); out[2:2 + EYE, 2:2 + EYE] = np.clip(e * 1.05, 0, .82)
         s.eatlas = lambda u: ((u - elo) / (ehi - elo) * (EYE - 2) + 3) / S; s.pic = srgb(out)

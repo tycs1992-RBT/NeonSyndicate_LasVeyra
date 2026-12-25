@@ -257,7 +257,12 @@ def main():
             from wardrobe import read
             B = [p for p in read(q[2]) if 'Skin' in p['name'] or p['name'] == 'Body'][0]; V = B['V']; gone = (B['W'][:, B['bones'].index('Head')] + B['W'][:, B['bones'].index('neck_01')]) >= .55; T = B['T'][0]; body = (V[:, [0, 2, 1]] if abs(np.ptp(V[:, 1])) > abs(np.ptp(V[:, 2])) else V * [-1., 1, 1], T[~gone[T].all(1)], np.array([.20, .17, .14]))
         col = []
+        # LOOK_PROOF_FAR=<metres>: four rows instead of two (front and three quarter, by day and by lamp), without the small far head
+        far = float(os.environ.get('LOOK_PROOF_FAR', '0'))
         for mode in ('day', 'lamp'):
+            if far:
+                for yaw in (0., 38.): light(mode, far); col.append(paint(head, pic, yaw, 1., body)[0])
+                print('PAINT %s %s' % (head['name'], mode), flush=True); continue
             light(mode, .6); big, wrong, seen = paint(head, pic, 14., 1., body); light(mode, 2.); small = paint(head, pic, 14., 1., body)[0]; big[:small.shape[0], :small.shape[1]] = small; col.append(big)
             print('PAINT %s %s: skin %d triangles, hair %d, %d of %d wound the wrong way' % (head['name'], mode, len(head['skin']), len(head['hair']), wrong, seen), flush=True)
         cells.append(np.concatenate(col, 0))

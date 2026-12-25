@@ -98,6 +98,21 @@ namespace NeonSyndicate
             return false;
         }
 
+        private static float _roofAsk = -1f;
+        private static bool _roofed;
+
+        /// <summary>True when the eye is under the roof of the hidden place he is in: something built is over it (asked four times a second).</summary>
+        public static bool Roofed(Vector3 eye)
+        {
+            if (Here == null) { _roofed = false; _roofAsk = -1f; return false; }
+            float now = Time.unscaledTime;
+            if (now < _roofAsk) return _roofed;
+            _roofAsk = now + 0.25f;
+            RaycastHit over;
+            _roofed = Physics.Raycast(eye, Vector3.up, out over, 45f, Layers.WorldMask, QueryTriggerInteraction.Ignore);
+            return _roofed;
+        }
+
         /// <summary>What the planner of the world objects needs to keep clear of the places, or null.</summary>
         internal static PlacePlan PlannedPlaces { get { return _plan; } }
 
@@ -109,6 +124,8 @@ namespace NeonSyndicate
             _wilds = null;
             _reserved = null;
             _lid = null;
+            _roofAsk = -1f;
+            _roofed = false;
         }
     }
 }

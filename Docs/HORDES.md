@@ -170,10 +170,12 @@ With the numbers of section 4 as they are now (bigger waves), open ground, day, 
 |---|---|---|---|---|---|
 | Tier 1, Ember | won after 90 s | 323 | 46 | 81 | 13.7 ms (40 to 49 alive) |
 | Tier 3, Void | won after 124 s | 650 | 58 | 116 | 14.6 ms, 95 of 100 under 18.9 |
-| Tier 4, Glass | lost in wave 5 after 80 s, no tonic drunk | 639 | 60 | 307 | 15.5 ms, 95 of 100 under 20.5 |
-| Tier 5, Storm | lost in wave 6 after 147 s, no tonic drunk | 872 | 60 | 377 | 14.3 ms, 95 of 100 under 18.4 |
+| Tier 4, Glass | won after 189 s with five tonics | 749 | 60 | 827 | 13.0 ms, 95 of 100 under 16.7 |
+| Tier 4, Glass, no tonic drunk | lost in wave 5 after 80 s | 639 | 60 | 307 | 15.5 ms, 95 of 100 under 20.5 |
+| Tier 5, Storm | won after 206 s, no tonic needed | 944 | 60 | 250 | 15.5 ms, 95 of 100 under 19.9 |
+| Tier 5, Storm, a first try | lost in wave 6 after 147 s | 872 | 60 | 377 | 14.3 ms, 95 of 100 under 18.4 |
 
-A tonic gives 65 percent of the health back on Story and he carries five, so tier 4 and 5 ask for them and for good gear.
+A tonic gives 65 percent of the health back on Story and he carries five, so tier 4 and 5 can be won with the plain gear of a new Free Roam, but not by everyone at the first try.
 
 Before the waves grew (kept to compare):
 

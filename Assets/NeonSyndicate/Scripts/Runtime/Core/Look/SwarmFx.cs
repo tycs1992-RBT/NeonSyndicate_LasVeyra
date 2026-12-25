@@ -12,7 +12,7 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class SwarmFx
     {
-        private const int Arcs = 18, ArcPoints = 7, Hops = 48;
+        private const int Arcs = 18, ArcPoints = 10, Hops = 48;
 
         private struct Hop { public Vector3 From, To; public WarFamily Family; public float At; public int Number, Chain; }
 

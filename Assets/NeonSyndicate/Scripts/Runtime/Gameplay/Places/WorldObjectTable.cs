@@ -79,6 +79,12 @@ namespace NeonSyndicate
         public static bool AnyHit(ObjKind k) { return k == ObjKind.Node || k == ObjKind.Breakable; }
 
         /// <summary>True for a thing he uses with a button.</summary>
+        /// <summary>
+        /// Which of several things a flying strike goes to: the smallest number wins. What it lands on (gap within its width) comes before
+        /// what merely lies on its way (meets, 0 to 1): the slab under his feet must not swallow the blow he aims at a lock.
+        /// </summary>
+        public static float Order(float gap, float width, float meets) { return gap <= width ? gap / (1f + gap) - 1f : meets; }
+
         public static bool ByHand(ObjKind k) { return k == ObjKind.Stele || k == ObjKind.EchoChest; }
 
         /// <summary>

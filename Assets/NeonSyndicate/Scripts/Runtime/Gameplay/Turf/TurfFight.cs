@@ -410,7 +410,7 @@ namespace NeonSyndicate
         /// <summary>Two slim lines at the top while he is near: who still stands, and what to do.</summary>
         public void Draw(float W, float H)
         {
-            if (Over || _stage == Stage.Waiting || HordeSystem.InBreach || RingSystem.BoutRunning || MathUtil.FlatDistance(Game.PlayerPosition, _at) > 130f) return;
+            if (Over || _stage == Stage.Waiting || FightQuiet.Now || MathUtil.FlatDistance(Game.PlayerPosition, _at) > 130f) return;
             Rect r = HudLayout04E.EcologyBox(W, H, 1);
             UIKit.Rect(r, UIKit.Panel);
             const float Middle = 92f;

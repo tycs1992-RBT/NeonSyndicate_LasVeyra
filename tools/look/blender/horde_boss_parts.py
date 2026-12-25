@@ -24,7 +24,7 @@ PI = math.pi
 NAMES = {1: 'gleaner', 2: 'brood', 3: 'maw', 4: 'matron', 5: 'tear'}
 BONES = {
     1: {'Spine': (0, 1.43, 0.66), 'Head': (0, 2.05, 2.05), 'Chest': (0, 1.46, 1.22), 'Pelvis': (0, 1.54, -1.07)},
-    2: {'Spine': (0, 1.59, 0.69), 'Head': (0, 3.09, 2.45), 'Chest': (0, 1.59, 1.25), 'Pelvis': (0, 1.67, -1.05)},
+    2: {'Spine': (0, 2.09, 0.91), 'Head': (0, 4.07, 3.22), 'Chest': (0, 2.09, 1.65), 'Pelvis': (0, 2.20, -1.38)},
     3: {'Spine': (0, 1.98, 0.83), 'Head': (0, 2.62, 2.17), 'Chest': (0, 1.98, 1.49), 'Pelvis': (0, 2.08, -1.17)},
     4: {'Spine': (0, 1.34, 0.89), 'Head': (0, 1.72, 4.06), 'Chest': (0, 1.19, 1.61), 'Pelvis': (0, 1.09, -1.30)},
     5: {'Core': (0, 3.75, 0.0)},
@@ -142,26 +142,35 @@ def _ico(sub):
 # ====================================================================== 1. the Gleaner: a kiln on its back
 
 def gleaner_back(k):
+    """a low broad shell of basalt plates with an open kiln mouth in it, and a fan of ember crystal behind the fire"""
     g = Grow(k, BONES[1]['Spine']); c = A(0, 1.86, -0.15)
-    g.blob('rock', c + A(0, -.05, 0), (.95, .42, 1.45), 2, .25)
-    for z in (.75, -.95):      # two bands of rock round the belly: the kiln is carried, it does not float
-        g.limb('rock', [c + A(math.sin(a) * .66, -.52 + math.cos(a) * .72, z) for a in np.linspace(-PI * .9, PI * .9, 13)], .11, 5)
-    # The kiln: bent ribs of rock that close over the fire, taller at the back.
-    n = 9
+    g.blob('rock', c + A(0, -.10, -.25), (1.30, .72, 2.05), 3, .14)
+    # The plates: three rows down each side, each lying over the next like the stones of a roof, wider towards the ground.
+    for side in (-1, 1):
+        for row, (x, y, lean) in enumerate(((.66, .60, .45), (1.16, .26, .85), (1.52, -.26, 1.22))):
+            for i in range(5):
+                z = 1.22 - .80 * i + .14 * row; big = (1 - .06 * abs(i - 1.5)) * (1 + .08 * row)
+                out = A(side * math.sin(lean), math.cos(lean), 0); down = U(A(side * math.cos(lean), -math.sin(lean), -.22)); along = A(0, 0, 1)
+                q = c + A(side * x, y, z) + out * (.09 + .03 * (i % 2))
+                pts = [q - along * .47 * big - down * .40, q + along * .47 * big - down * .40, q + along * .52 * big + down * .26, q + along * .10 + down * .74 * big, q - along * .46 * big + down * .36]
+                g.slab('rock', pts, .17)
+                if (i + row) % 2 == 0:      # ember that grows out from under a plate
+                    g.shard('crystal', q + down * .50 + out * .02, U(down * .9 + out * .55 - along * .35), .46 + .16 * row, .115, 5, .5, .75, .6, i)
+    # The mouth of the kiln: a crater of leaning stones round the fire, higher behind it.
+    n = 10
     for i in range(n):
-        a = i * 2 * PI / n + .2; ca, sa = math.cos(a), math.sin(a); top = 2.25 + .5 * (-sa * .5 + .5)
-        path = [c + A(ca * .84 * r, top * t, sa * 1.25 * r - .25 * t * t) for t, r in ((0, 1.), (.22, 1.16), (.48, 1.10), (.72, .82), (.9, .46), (1., .20))]
-        g.limb('rock', path, (.20, .19, .16, .13, .10, .07), 6)
-    for h, r in ((.55, 1.12), (1.25, .98)):
-        g.limb('rock', [c + A(math.cos(a) * .84 * r, h, math.sin(a) * 1.25 * r - .25 * (h / 2.4) ** 2) for a in np.linspace(0, 2 * PI, 15)], .085, 5)
-    # Ember grown out of the rim and the mouth of the kiln: long leaves, the tallest at the back.
-    for i in range(11):
-        a = i * 2 * PI / 11 + .5; ca, sa = math.cos(a), math.sin(a); back = -sa * .5 + .5
-        p = c + A(ca * .50, 2.05 + .35 * back, sa * .62 - .28)
-        g.shard('crystal', p, A(ca * .42, 1., sa * .42 - .30 - .25 * back), 1.05 + .95 * back + .25 * (i % 2), .17 + .05 * back, 5, .45, .6, .62, a)
-    for i in range(8):
-        a = i * 2 * PI / 8; ca, sa = math.cos(a), math.sin(a); p = c + A(ca * .98, .30, sa * 1.36)
-        g.shard('crystal', p, A(ca, .55, sa), .52 + .2 * (i % 3), .13, 5, .5, .7, .7, a)
+        a = i * 2 * PI / n + .16; ca, sa = math.cos(a), math.sin(a); rear = -sa * .5 + .5
+        g.shard('rock', c + A(ca * .84, .34, sa * 1.00 - .03), A(ca * .62, 1., sa * .55 - .10 * rear), 1.10 + .42 * rear + .12 * (i % 2), .30, 6, .34, .95, .72, a)
+    # The fan behind the fire: nine long leaves, seen over the back from in front.
+    for i in range(9):
+        u = (i - 4) / 4.; l = 2.75 - .95 * abs(u) ** 1.4 + .16 * (i % 2)
+        g.shard('crystal', c + A(u * 1.02, .42 - .16 * abs(u), -1.18 + .34 * u * u), A(u * .92, 1., -.58), l, .27 - .05 * abs(u), 6, .42, .62, .58, .3 * i)
+    for i in range(5):      # and down along the tail
+        g.shard('crystal', c + A(.10 * (-1) ** i, .40 - .17 * i, -1.75 - .40 * i), A(.22 * (-1) ** i, .78, -.85), 1.25 - .19 * i, .20 - .022 * i, 5, .45, .65, .62, i)
+    # The shoulders: blades that point ahead and out, so the front reads broad.
+    for side in (-1, 1):
+        for i, (l, r) in enumerate(((1.45, .21), (1.15, .18), (.85, .15))):
+            g.shard('crystal', c + A(side * (1.12 + .10 * i), .42 - .26 * i, 1.05 - .42 * i), A(side * 1.05, .72 - .16 * i, .48 - .2 * i), l, r, 6, .45, .66, .60, i)
 
 
 def gleaner_core(k):
@@ -172,46 +181,64 @@ def gleaner_core(k):
 
 
 def gleaner_crown(k):
+    """two raking jaws of stone with ember teeth, a brow plate and a short crest"""
     g = Grow(k, BONES[1]['Head']); h = A(0, 2.05, 2.05)
-    g.blob('rock', h + A(0, .42, .10), (.46, .14, .50), 1, .25)
-    for i, (x, l) in enumerate(((0, 1.25), (-.26, 1.0), (.26, 1.0), (-.48, .72), (.48, .72))):
-        g.shard('crystal', h + A(x, .44, .12 - abs(x) * .3), A(x * 1.2, 1., -.95), l, .14, 5, .5, .65, .6, i)
+    g.blob('rock', h + A(0, .30, .06), (.56, .24, .62), 2, .22)
+    for side in (-1, 1):
+        path = [h + A(side * x, y, z) for x, y, z in ((.38, -.12, .20), (.98, -.10, .62), (1.34, -.32, 1.20), (1.22, -.62, 1.82), (.70, -.86, 2.28))]
+        g.limb('rock', path, (.30, .31, .27, .20, .11), 7)
+        g.shard('crystal', path[-1] + (path[-1] - path[-2]) * -.25, A(-side * .75, -.18, .62), .86, .17, 6, .5, .8, .7, .2)
+        for i, (t, l) in enumerate(((1.35, .42), (2.1, .52), (2.85, .58), (3.45, .50))):
+            e = int(t); q = path[e] * (1 - (t - e)) + path[min(e + 1, 4)] * (t - e)
+            g.shard('crystal', q, A(-side * .95, -.30, .25 + .1 * i), l, .115, 5, .55, .8, .7, i)
+        g.shard('crystal', h + A(side * .42, .38, -.05), A(side * .85, .85, -.62), 1.18, .17, 6, .45, .65, .6, .4)
+        g.shard('crystal', h + A(side * .24, .46, .02), A(side * .38, 1., -.72), .92, .14, 5, .45, .65, .6, .9)
+    g.shard('crystal', h + A(0, .48, .10), A(0, 1., -.60), 1.05, .15, 6, .45, .65, .6, .1)
 
 
 # ====================================================================== 2. the Static Brood: antlers and masts
 
 def antler(g, p, side):
-    beam = [p, p + A(side * .30, .55, -.20), p + A(side * .72, 1.05, -.42), p + A(side * .98, 1.62, -.50), p + A(side * 1.08, 2.15, -.42)]
-    g.limb('rock', beam[:3], (.085, .075, .060), 5)
-    for i in range(len(beam) - 1): d = beam[i + 1] - beam[i]; g.shard('crystal', beam[i] + d * .12, d, np.linalg.norm(d) * 1.12, .105 - .014 * i, 6, .22, .8)
-    for i, (at, d, l) in enumerate(((1, A(side * .25, .9, .65), .78), (2, A(side * .95, .55, .20), .80), (2, A(-side * .2, 1., .35), .62), (3, A(side * .75, .7, -.5), .66), (3, A(-side * .45, 1., .1), .55))):
-        g.shard('crystal', beam[at], d, l, .062, 5, .35, .8)
-        g.shard('crystal', beam[at] + U(d) * l * .5, d + A(side * .5, .4, 0), l * .5, .042, 4, .4, .8)
+    """a heavy horn that jumps like lightning, with long tines that reach ahead and up"""
+    beam = [p + A(side * x, y, z) for x, y, z in ((0, 0, 0), (.52, .34, .12), (.62, .92, -.10), (1.22, 1.18, .06), (1.26, 1.86, -.14), (1.78, 2.42, .02))]
+    g.limb('rock', beam[:3], (.17, .16, .12), 6)
+    for i in range(1, len(beam) - 1): d = beam[i + 1] - beam[i]; g.shard('crystal', beam[i] - d * .10, d, np.linalg.norm(d) * (1.24 if i < len(beam) - 2 else 1.45), .185 - .022 * i, 6, .30, .85, .72)
+    for i, (at, d, l) in enumerate(((1, A(side * .25, .35, 1.), .85), (2, A(side * -.25, 1., .45), .95), (3, A(side * .70, .30, .85), 1.0), (3, A(side * 1., .35, -.30), .80), (4, A(side * -.35, 1., .25), .92), (4, A(side * .9, .45, .5), .80))):
+        g.shard('crystal', beam[at], d, l, .115, 5, .45, .75, .7, i)
+
+
+def bolt(g, p, d, side, L, w, th):
+    """a flat blade in the shape of a bolt of lightning: three stretches, each jumps back before it goes on"""
+    d = U(d); side = np.asarray(side, float); e = U(side - d * np.dot(side, d))
+    a = p; b = a + d * .44 * L + e * .20 * L; h = e * w / 2
+    g.slab('crystal', [a - h * .8, a + h * .8, b + h, b - h], th)
+    a = b - e * .23 * L - d * .07 * L; b = a + d * .40 * L + e * .19 * L; h = e * w * .42
+    g.slab('crystal', [a - h, a + h, b + h, b - h], th * .85)
+    a = b - e * .19 * L - d * .06 * L; h = e * w * .36
+    g.slab('crystal', [a - h, a + h, a + d * .42 * L + e * .17 * L], th * .7)
 
 
 def brood_crown(k):
-    g = Grow(k, BONES[2]['Head']); h = A(0, 3.09, 2.45)
-    g.blob('rock', h + A(0, .30, .02), (.26, .10, .34), 1, .25)
-    antler(g, h + A(-.16, .30, -.02), -1); antler(g, h + A(.16, .30, -.02), 1)
+    g = Grow(k, BONES[2]['Head']); h = A(0, 4.18, 3.26)
+    g.blob('rock', h + A(0, .10, -.02), (.30, .16, .36), 1, .25)
+    antler(g, h + A(-.16, .16, -.04), -1); antler(g, h + A(.16, .16, -.04), 1)
 
 
 def brood_back(k):
+    """a ridge of bolts from the neck to the hips, two great ones over the shoulders"""
     g = Grow(k, BONES[2]['Spine'])
-    for i, (z, hgt, lean) in enumerate(((1.05, 1.35, -.18), (.55, 2.05, -.26), (.0, 2.55, -.34), (-.55, 2.10, -.44), (-1.05, 1.45, -.55))):
-        p = A(0, 1.98, z); d = U(A(0, 1., lean)); top = p + d * hgt
-        g.limb('rock', [p - d * .15, p + d * hgt * .5, top], (.10, .075, .055), 5)
-        g.blob('rock', p, (.24, .14, .26), 1, .3)
-        g.shard('crystal', top - d * .12, d, .95 + .2 * (i % 2), .11, 6, .25, .8)
-        for j in range(3):
-            a = j * 2 * PI / 3 + i; q = p + d * hgt * (.42 + .2 * j)
-            g.shard('crystal', q, A(math.cos(a) * .9, .7, math.sin(a) * .9 + lean), .42, .05, 5, .4, .8)
-        if i < 4:   # a thin bar from mast to mast: the brood sits on it
-            nz, nh, nl = ((.55, 2.05, -.26), (.0, 2.55, -.34), (-.55, 2.10, -.44), (-1.05, 1.45, -.55))[i]
-            g.limb('rock', [p + d * hgt * .72, A(0, 1.98, nz) + U(A(0, 1., nl)) * nh * .72], .035, 4)
+    for i in range(8):
+        t = i / 7.; z = 1.30 - 3.05 * t; odd = (-1) ** i; p = A(.10 * odd, 2.62 - .14 * t, z)
+        g.blob('rock', p, (.34, .20, .30), 1, .3)
+        turn = .75 * odd; bolt(g, p, A(.36 * odd, 1., -.30 - .30 * t), A(math.sin(turn), 0, -math.cos(turn)), 1.75 + 1.25 * math.sin(PI * (.15 + .7 * t)), .46, .13)
+    for side in (-1, 1):
+        p = A(side * .52, 2.62, 1.00); g.blob('rock', p, (.36, .30, .42), 1, .28)
+        bolt(g, p, A(side * .95, 1., -.12), A(side * .8, -.6, -.4), 2.7, .56, .16)
+        for i, (l, z) in enumerate(((1.15, .55), (.95, .15), (.8, -.3))): g.shard('crystal', A(side * (.58 + .06 * i), 2.42, z), A(side * 1., .42, -.40), l, .13, 5, .45, .7, .65, i)
 
 
 def brood_core(k):
-    g = Grow(k, BONES[2]['Chest']); c = A(0, 1.62, 1.86)
+    g = Grow(k, BONES[2]['Chest']); c = A(0, 2.12, 2.26)
     g.gem('lamp', c, (.36, .40, .36), 8)
     for i in range(5):
         a = i * 2 * PI / 5; d = A(math.cos(a), math.sin(a), 0); g.limb('rock', [c + d * .46 + A(0, 0, -.42), c + d * .52 + A(0, 0, -.05), c + d * .36 + A(0, 0, .30)], (.085, .07, .04), 5)

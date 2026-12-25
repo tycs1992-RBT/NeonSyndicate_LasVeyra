@@ -31,6 +31,8 @@ namespace NeonSyndicate
             public Transform Root;
             public PlaceParts Parts;
             public GameObject Far;
+            public PlaceSign Sign;
+            public bool Signed;
             public Coroutine Work;
             public Blip Mark;
             public int MarkLook = -1;
@@ -156,6 +158,9 @@ namespace NeonSyndicate
                 TakeDown(a);
                 if (a.Far != null) Destroy(a.Far);
                 a.Far = null;
+                if (a.Sign != null) Destroy(a.Sign.gameObject);
+                a.Sign = null;
+                a.Signed = false;
                 Blip.Remove(a.Mark);
                 a.Mark = null;
                 a.MarkLook = -1;
@@ -234,7 +239,7 @@ namespace NeonSyndicate
         private void Poll(PlayerController p, Vector3 me)
         {
             // The rooms of the city hang 1200 m up and the Underheart lies below: from there no place is near.
-            bool madeFar = false, away = WorldBounds.IsUnderground(me) || me.y > 700f;
+            bool madeFar = false, madeSign = false, away = WorldBounds.IsUnderground(me) || me.y > 700f;
             for (int i = 0; i < _places.Length; i++)
             {
                 Place a = _places[i];
@@ -257,6 +262,13 @@ namespace NeonSyndicate
                     if (a.Far != null) a.Far.transform.SetParent(_root, true);
                 }
                 if (a.Far != null && a.Far.activeSelf != far) a.Far.SetActive(far);
+                // What hangs in the sky over it, near or far, so that he sees from over a kilometre away that something is there.
+                if (!a.Signed && !madeSign && LookFarLights.Paint != null)
+                {
+                    madeSign = a.Signed = true;
+                    a.Sign = PlaceSign.Make(a.Site, _root);
+                }
+                if (a.Sign != null) a.Sign.Show(d < PlaceSignRules.SeenFrom);
             }
             Lid();
             if (_loaded)

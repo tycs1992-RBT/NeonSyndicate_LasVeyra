@@ -74,7 +74,9 @@ namespace NeonSyndicate
             atlas.Apply(false, true);
             blade.SetPixels32(bp);
             blade.Apply(false, true);
-            _glowMat = Over(Own(BattleFx.LightMat("Well light", new Color(1.5f, 1.5f, 1.5f, 1f), atlas)), 1f);
+            _glowMat = Over(Own(BattleFx.LightMat("Well light", new Color(1.1f, 1.1f, 1.1f, 1f), atlas)), 1f);
+            // On pale stone thin violet light turns pink: the painted colour is taken deeper.
+            if (_glowMat != null && _glowMat.HasProperty("_Deepen")) _glowMat.SetFloat("_Deepen", 1.8f);
             _moteMat = Over(Own(BattleFx.LightMat("Well motes", new Color(1.9f * VeilLight.r, 1.9f * VeilLight.g + 0.2f, 1.9f * VeilLight.b, 0.95f), blade)), 0.7f);
             _shadowMat = Over(Own(BattleFx.LightMat("Well shadow", new Color(0.020f, 0.012f, 0.035f, 0.32f), Texture2D.whiteTexture)), 1f);
         }

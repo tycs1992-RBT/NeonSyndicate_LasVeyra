@@ -7,6 +7,25 @@ namespace NeonSyndicate.Tests
     public class LookFarLightTests
     {
         [Test]
+        public void TheVeinOfATowerAlwaysFillsTheTopStoreyAndOftenAllOfThem()
+        {
+            int whole = 0, all = 0;
+            for (int x = -30; x < 30; x++)
+                for (int n = 1; n < 10; n++)
+                {
+                    Vector3 foot = new Vector3(x * 41.5f, 0.2f, n * 77f - x * 9f);
+                    int low = LookFarLightRules.VeinEnd(foot, n);
+                    Assert.That(low, Is.InRange(0, n - 1), "at least the top storey has crystal");
+                    Assert.AreEqual(low, LookFarLightRules.VeinEnd(foot, n), "the same tower must look the same every time");
+                    if (n < 4) continue;
+                    all++;
+                    if (low == 0) whole++;
+                }
+            Assert.That(whole / (float)all, Is.InRange(0.35f, 0.75f), "many towers are filled from the crown to the first storey");
+            Assert.AreEqual(0, LookFarLightRules.VeinEnd(Vector3.zero, 0));
+        }
+
+        [Test]
         public void AboutThreeStoreysInFiveAreLitAndAlwaysTheSame()
         {
             int lit = 0, all = 0;

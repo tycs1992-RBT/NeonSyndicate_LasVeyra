@@ -440,6 +440,8 @@ namespace NeonSyndicate
             bool roofed = Game.Inhabited != null && Game.Inhabited.isActiveAndEnabled && Game.Inhabited.IsOperational && Game.Inhabited.Roofed;
             // A generated city interior is always under its own roof.
             if (Game.Interiors != null && Game.Interiors.Inside) roofed = true;
+            // The halls of the hidden places have roofs too: sand and snow drifted through their vaults.
+            if (!roofed && PlaceSystem.Roofed(_followTarget != null ? _followTarget.position : Game.PlayerPosition)) roofed = true;
             if (LivingCity04CQa.FocusOverride && Game.Inhabited != null && Game.Inhabited.IsOperational)
             {
                 roofed = false;

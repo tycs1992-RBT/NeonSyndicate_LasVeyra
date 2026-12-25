@@ -74,7 +74,7 @@ namespace NeonSyndicate
 
         /// <summary>Two syndicates meet at a street place far from everything else. The player may watch, join or ignore it.</summary>
         /// <summary>Nothing begins in the streets while he stands in a breach or in the ring: its banner would lie over that fight.</summary>
-        private static bool Fighting { get { return HordeSystem.InBreach || RingSystem.BoutRunning; } }
+        private static bool Fighting { get { return FightQuiet.Now; } }
 
         private string StartSkirmish(bool forced)
         {

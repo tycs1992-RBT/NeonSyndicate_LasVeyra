@@ -33,9 +33,10 @@ namespace NeonSyndicate
         {
             if (who == null || rig == null || rig.Body == null || rig.Bones == null || rig.Bones.Length < RigLayout.BodyBoneCount) return false;
             Appearance a = rig.Look;
-            LookKids.Kid kid = LookKids.Of(own ?? LookKidsRules.For(a.Female, a.Height));
+            int seed = LookKidsRules.Seed(a.Shirt, a.ShirtRow, a.Pants, a.Hair, a.Skin);
+            LookKids.Kid kid = LookKids.Of(own ?? LookKidsRules.For(a.Female, a.Height, seed));
             if (kid == null) return false;
-            Material[] materials = LookKids.Materials(kid, LookKidsRules.Seed(a.Shirt, a.ShirtRow, a.Pants, a.Hair, a.Skin));
+            Material[] materials = LookKids.Materials(kid, seed);
             if (materials == null) return false;
             LookKidBody body;
             if (!who.TryGetComponent(out body)) body = who.AddComponent<LookKidBody>();

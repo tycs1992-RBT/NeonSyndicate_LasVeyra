@@ -129,6 +129,18 @@ namespace NeonSyndicate
             return Looks[0];
         }
 
+        /// <summary>
+        /// Which child of the town this one person is. Two of five wear the look of the other age, drawn to their own size, so brothers and
+        /// playmates are not twins. The same person always gets the same look. Never Luma.
+        /// </summary>
+        public static KidLook For(bool girl, float height, int seed)
+        {
+            KidLook own = For(girl, height);
+            if (Mix(seed ^ 0x2F6E1) % 5 >= 2) return own;
+            for (int i = 0; i < Looks.Length; i++) if (Looks[i].Girl == girl && Looks[i] != own) return Looks[i];
+            return own;
+        }
+
         /// <summary>How much larger or smaller than its pattern the child is drawn, so hands, knees and feet sit exactly on the bones of the rig.</summary>
         public static float Fit(KidLook look, float rigScale) { return look == null || rigScale <= 0f ? 1f : Mathf.Clamp(rigScale / look.Rig, 0.8f, 1.25f); }
 

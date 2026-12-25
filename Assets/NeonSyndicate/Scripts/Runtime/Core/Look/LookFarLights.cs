@@ -8,16 +8,18 @@ namespace NeonSyndicate
     /// The lights of the city from far away. From sixty metres on every street lamp, lit tower storey, round gable window and
     /// crown crystal is a small star with a size of at least a pixel and a half, so the city glitters at night from a roof, from
     /// the air and from the desert. All of them are one mesh and one draw call; nothing here is a real light. It also hangs a
-    /// crystal of its land into the crown of every tower (parts crown_ember, crown_storm, crown_void, crown_glass).
+    /// crystal of its land into the crown of every tower (parts crown_ember, crown_storm, crown_void, crown_glass) and lets it
+    /// grow down through the open storeys (parts vein_ and veintip_ of the four families).
     /// </summary>
     public sealed class LookFarLights : MonoBehaviour
     {
-        private struct Star { public Vector3 At; public float Size; public Color Tone; }
+        internal struct Star { public Vector3 At; public float Size; public Color Tone; }
 
         private static readonly string[] Names = { "ember", "storm", "void", "glass" };
         private static readonly int AmountId = Shader.PropertyToID("_Amount");
         private static readonly List<Star> Stars = new List<Star>(4096);
-        private static readonly Material[] Skins = new Material[4];
+        private static readonly Material[] Skins = new Material[4], VeinSkins = new Material[4];
+        private static readonly List<Matrix4x4> Storeys = new List<Matrix4x4>(16);
         private static LookFarLights _instance;
         private static bool _dirty;
 
@@ -30,15 +32,18 @@ namespace NeonSyndicate
         /// <summary>How many stars are known and how many tower crowns carry a crystal (for the reports).</summary>
         public static int Count { get { return Stars.Count; } }
         public static int Crowns { get; private set; }
+        /// <summary>How many storeys have a vein of crystal in them.</summary>
+        public static int Veins { get; private set; }
 
         /// <summary>Forgets everything (hub: CrystalArtStatics.ResetStatics).</summary>
         public static void ResetStatics()
         {
             Stars.Clear();
-            for (int i = 0; i < Skins.Length; i++) Skins[i] = null;
+            Storeys.Clear();
+            for (int i = 0; i < Skins.Length; i++) Skins[i] = VeinSkins[i] = null;
             _instance = null;
             _dirty = false;
-            Crowns = 0;
+            Crowns = Veins = 0;
         }
 
         /// <summary>Starts the far lights (safe to call again) and takes in the street lamps of the city.</summary>
@@ -67,48 +72,110 @@ namespace NeonSyndicate
         public static void NotePart(string part, Matrix4x4 m, Transform owner)
         {
             if (part.Length < 9 || (part[0] != 's' && part[0] != 'g')) return;
-            if (part == "spire_top") { Crown(m, owner); return; }
-            bool storey = part == "spire_bay" || part == "spire_base";
-            if (!storey && part != "gable_rose") return;
+            // The open storeys of a tower come from the street up, its crown last: they wait for the crystal of the crown, and
+            // the ones it does not reach get their warm lamp.
+            if (part == "spire_top")
+            {
+                int dark = Mathf.Min(Crown(m, owner), Storeys.Count);
+                for (int i = 0; i < dark; i++) Lamp(Storeys[i], true);
+                Storeys.Clear();
+                return;
+            }
+            if (part == "spire_bay") { Storeys.Add(m); return; }
+            if (part == "spire_base") Storeys.Clear();
+            else if (part != "gable_rose") return;
+            Lamp(m, part == "spire_base");
+        }
+
+        /// <summary>The lamp of a storey or of a round gable window, where the roll of the place lights one.</summary>
+        private static void Lamp(Matrix4x4 m, bool storey)
+        {
             Vector3 at = m.MultiplyPoint3x4(new Vector3(0f, storey ? 0.46f : 0.5f, 0f));
             if (LookFarLightRules.Roll(at, 3) >= (storey ? LookFarLightRules.StoreyShare : LookFarLightRules.GableShare)) return;
             float size = storey ? Mathf.Clamp(((Vector3)m.GetColumn(1)).magnitude * 0.085f, 0.5f, 1.3f) : 0.6f;
             Note(at, size, LookFarLightRules.Storey(at, LandmarkRules.FamilyAt(at.x, at.z)));
         }
 
-        /// <summary>The crystal in the crown of a tower: it hangs free between the ribs, over the old landing.</summary>
-        private static void Crown(Matrix4x4 m, Transform owner)
+        /// <summary>
+        /// The crystal in the crown of a tower: it hangs free between the ribs, over the old landing. Gives back the number of
+        /// the lowest storey its vein reaches, or a number past all storeys when there is none.
+        /// </summary>
+        private static int Crown(Matrix4x4 m, Transform owner)
         {
             Vector3 foot = m.GetColumn(3);
-            if (foot.y > 700f || foot.y < -30f) return;
+            if (foot.y > 700f || foot.y < -30f) return int.MaxValue;
             float wide = Mathf.Min(((Vector3)m.GetColumn(0)).magnitude, ((Vector3)m.GetColumn(2)).magnitude), high = ((Vector3)m.GetColumn(1)).magnitude;
             WarFamily f = LookFarLightRules.Crown(foot, LandmarkRules.FamilyAt(foot.x, foot.z));
             string name = Names[(int)f & 3];
-            if (!LookKit.Has("crown_" + name)) return;
+            if (!LookKit.Has("crown_" + name)) return int.MaxValue;
             float tall = LookFarLightRules.CrownTall(wide, high);
             Vector3 at = m.MultiplyPoint3x4(new Vector3(0f, 0.26f, 0f));
-            if (!LookField.Add("crown_" + name, name, Matrix4x4.TRS(at, Quaternion.AngleAxis(LookFarLightRules.Roll(foot, 13) * 360f, Vector3.up), Vector3.one * tall), owner)) return;
+            if (!LookField.Add("crown_" + name, name, Matrix4x4.TRS(at, Quaternion.AngleAxis(LookFarLightRules.Roll(foot, 13) * 360f, Vector3.up), Vector3.one * tall), owner)) return int.MaxValue;
             Crowns++;
             Note(at + Vector3.up * (tall * 0.45f), Mathf.Clamp(tall * 0.20f, 0.7f, 1.6f), LookFarLightRules.Of(f));
+            return Grow(foot, name, f, owner);
+        }
+
+        /// <summary>
+        /// The crystal of the crown grows down through the storeys that wait and ends in a point that hangs free. The storey on
+        /// the street stays empty: people walk and drive through it.
+        /// </summary>
+        private static int Grow(Vector3 foot, string name, WarFamily f, Transform owner)
+        {
+            int n = Storeys.Count;
+            if (n == 0 || !LookKit.Has("vein_" + name) || !LookKit.Has("veintip_" + name)) return int.MaxValue;
+            int low = LookFarLightRules.VeinEnd(foot, n);
+            for (int i = n - 1; i >= low; i--)
+            {
+                Matrix4x4 s = Storeys[i];
+                Vector3 at = s.GetColumn(3);
+                if (MathUtil.FlatDistance(at, foot) > 1f) continue;
+                float wide = Mathf.Min(((Vector3)s.GetColumn(0)).magnitude, ((Vector3)s.GetColumn(2)).magnitude), high = ((Vector3)s.GetColumn(1)).magnitude;
+                float turn = 60f * Mathf.Floor(LookFarLightRules.Roll(at, 19) * 6f);
+                if (!LookField.Add((i == low ? "veintip_" : "vein_") + name, name, Matrix4x4.TRS(at, Quaternion.AngleAxis(turn, Vector3.up), new Vector3(wide, high, wide)), owner)) continue;
+                Veins++;
+                Note(at + Vector3.up * (high * 0.5f), Mathf.Clamp(wide * 0.075f, 0.7f, 1.5f), LookFarLightRules.Of(f));
+            }
+            return low;
         }
 
         /// <summary>The crystal of a crown keeps its light at night and has its heart in the middle, where it is widest (called by LookKit).</summary>
-        internal static Material CrownSkin(string style)
+        internal static Material CrownSkin(string style) { return Skin(Skins, style, false); }
+
+        /// <summary>The crystal of a vein: the light runs through all storeys without a break (called by LookKit).</summary>
+        internal static Material VeinSkin(string style) { return Skin(VeinSkins, style, true); }
+
+        private static Material Skin(Material[] kept, string style, bool vein)
         {
             int i = System.Array.IndexOf(Names, style);
             if (i < 0) return null;
-            if (Skins[i] != null) return Skins[i];
+            if (kept[i] != null) return kept[i];
             Material fight = LookMats.FightCrystal(style);
             if (fight == null) return null;
-            Material m = new Material(fight) { name = "Look crown crystal " + style };
+            Material m = new Material(fight) { name = (vein ? "Look tower vein " : "Look crown crystal ") + style };
             if (m.HasProperty("_Heart"))
             {
                 Vector4 heart = m.GetVector("_Heart");
-                m.SetVector("_Heart", new Vector4(0.45f, Mathf.Max(heart.y, 0.26f), heart.z, 0.8f));
+                m.SetVector("_Heart", new Vector4(0.45f, Mathf.Max(heart.y, vein ? 0.34f : 0.26f), vein ? Mathf.Max(heart.z, 0.35f) : heart.z, 0.8f));
+                // The eye is wide open when one looks up at a tower at night: deep light only, or Ember burns to pale yellow.
+                m.SetColor("_HeartColor", HeartOf(i));
+                m.SetColor("_HotColor", HotOf(i));
+                if (m.HasProperty("_EyeOwn")) m.SetFloat("_EyeOwn", 0.85f);
+                if (vein && m.HasProperty("_Joined")) m.SetFloat("_Joined", 1f);
             }
             m.enableInstancing = true;
-            Skins[i] = m;
+            kept[i] = m;
             return m;
+        }
+
+        private static Color HeartOf(int f)
+        {
+            return f == 0 ? new Color(1.45f, 0.17f, 0.016f, 1f) : f == 1 ? new Color(0.03f, 0.52f, 0.50f, 1f) : f == 2 ? new Color(0.42f, 0.07f, 1.10f, 1f) : new Color(0.08f, 0.30f, 0.62f, 1f);
+        }
+
+        private static Color HotOf(int f)
+        {
+            return f == 0 ? new Color(1.60f, 0.42f, 0.05f) : f == 1 ? new Color(0.10f, 0.60f, 0.56f) : f == 2 ? new Color(0.70f, 0.22f, 1.50f) : new Color(0.16f, 0.42f, 0.70f);
         }
 
         private void Awake()
@@ -132,7 +199,8 @@ namespace NeonSyndicate
             // The world leaves with its scene; the next one tells its own lights.
             _instance = null;
             Stars.Clear();
-            Crowns = 0;
+            Storeys.Clear();
+            Crowns = Veins = 0;
             _dirty = false;
         }
 
@@ -160,10 +228,24 @@ namespace NeonSyndicate
             if (on) _mat.SetFloat(AmountId, amount);
         }
 
+        /// <summary>The paint of the far lights, for the lights of something that moves (the signs of the hidden places), or null.</summary>
+        internal static Material Paint { get { return _instance != null ? _instance._mat : null; } }
+        /// <summary>True while the far lights are seen (dusk to dawn, under the open sky).</summary>
+        internal static bool Shining { get { return _instance != null && _instance._renderer != null && _instance._renderer.enabled; } }
+
         private void Build()
         {
             int n = Stars.Count;
             if (n == 0) return;
+            if (_mesh != null) Destroy(_mesh);
+            _filter.sharedMesh = _mesh = MeshOf("Look far lights", Stars);
+            Log.Info("Far lights: " + n + " stars, " + Crowns + " tower crowns with a crystal, " + Veins + " storeys with a vein");
+        }
+
+        /// <summary>One mesh for a list of lights, for the far light paint. The corners of a star are spread in the shader.</summary>
+        internal static Mesh MeshOf(string name, List<Star> Stars)
+        {
+            int n = Stars.Count;
             Vector3[] at = new Vector3[n * 4];
             Vector4[] uv = new Vector4[n * 4];
             Color[] tone = new Color[n * 4];
@@ -183,8 +265,7 @@ namespace NeonSyndicate
                 tri[t] = b; tri[t + 1] = b + 2; tri[t + 2] = b + 1;
                 tri[t + 3] = b; tri[t + 4] = b + 3; tri[t + 5] = b + 2;
             }
-            if (_mesh == null) _mesh = new Mesh { name = "Look far lights" };
-            _mesh.Clear();
+            Mesh _mesh = new Mesh { name = name };
             _mesh.indexFormat = n * 4 > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             _mesh.vertices = at;
             _mesh.SetUVs(0, uv);
@@ -192,8 +273,7 @@ namespace NeonSyndicate
             _mesh.triangles = tri;
             // The corners are spread in the shader, so the size of the mesh says nothing about what is seen.
             _mesh.bounds = new Bounds(Vector3.zero, new Vector3(9000f, 1500f, 9000f));
-            _filter.sharedMesh = _mesh;
-            Log.Info("Far lights: " + n + " stars, " + Crowns + " tower crowns with a crystal");
+            return _mesh;
         }
     }
 }

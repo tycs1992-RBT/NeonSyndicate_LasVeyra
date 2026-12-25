@@ -90,7 +90,7 @@ class Child:
                 if j is not None and d < .0065: m[i] = j; PP[j] = (h.P[i] * .5 + h.P[j] * .5) if d > 1e-9 else h.P[j]
             T = m[T]; ok = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, U = T[ok], U[ok]
         ear = h.earof.astype(float); face = np.clip(1 - np.linalg.norm((h.P - [0, h.E[0][:, 1].min(), h.eyez - .025]) / [.045, .06, .055], axis=1), 0, 1) ** .5; lip = np.exp(-(((h.P[:, 0]) / .026) ** 4 + ((h.P[:, 2] - h.mouth) / .010) ** 4)); jaw = np.clip(1 - np.linalg.norm((h.P - [0, h.E[0][:, 1].min(), h.chin + .012]) / [.046, .06, .032], axis=1), 0, 1) ** .5 * .55; face = np.maximum(np.maximum(face * .9, jaw), lip * (h.P[:, 1] < h.c[1])); keepers = np.clip(face * (1 - ear) + ear * .20, 0, 1); P2, T2, U2 = thin(PP, T, U, FAR if far else SKIN[s.name], keepers if not far else None); P2 = kidtailor.snap(P2, tree((PP, T)), .0012 if not far else .003); at = nearest(h.P, P2); N2 = normals(P2, T2); N2 = np.where((N2 * h.N[at]).sum(1, keepdims=True) < 0, -N2, N2); N2 = unit(N2 * .15 + h.N[at] * .85)
-        out[1].append(split(P2, N2, T2, U2, np.stack([np.maximum(1 - (1 - h.ao[at]) * .6, np.where((P2[:, 2] > h.chin + .004) & (P2[:, 1] < h.c[1]), .78, 0)), 0 * at, h.lips[at] * (.3 if far else 1.), 0 * at + 1.], 1), s.bodyweights(P2)))
+        out[1].append(split(P2, N2, T2, U2, np.stack([np.maximum(1 - (1 - h.ao[at]) * .52, np.where((P2[:, 2] > h.chin + .004) & (P2[:, 1] < h.c[1]), .80, .62)), 0 * at, h.lips[at] * (.3 if far else 1.), np.clip(.45 + .55 * h.form[at], 0, .97)], 1), s.bodyweights(P2)))
         # the eyes: only the part that the lids can show
         EV, EF, EU = h.E; k = EV[EF].mean(1)[:, 1] < np.median(EV[:, 1]) + .005; P2, T2, U2 = thin(EV, EF[k], EU[k], .10 if far else .34); at = nearest(EV, P2); EN = h.EN[at]; g = normals(P2, T2); g = np.where(g[:, 1:2] > 0, -g, g); EN = unit(np.where(np.linalg.norm(EN, axis=1, keepdims=True) < .5, g, EN)); topl = np.clip((P2[:, 2] - h.eyez) / (.008 * h.k), 0, 1); W2 = np.zeros((len(P2), len(NAMES))); W2[:, 4] = 1; out[1].append(split(P2, EN, T2, h.eatlas(U2), np.stack([(.46 + .54 * h.eao[at]) * (1 - .32 * topl), 0 * at + 1., 0 * at, 0 * at + 1.], 1), W2))
         # the hands, turned into the spread of the arm
@@ -169,4 +169,4 @@ if __name__ == '__main__':
     for n in names:
         try: c = Child(n, tmp); c.write(out, pictures); kids.append(c); print('DONE %s %.0f s' % (n, time.time() - t0), flush=True)
         except Exception: traceback.print_exc(); print('FAILED', n, flush=True)
-    if kids: sheets(kids, shots)
+    if kids and not os.environ.get('LOOK_NOSHEETS'): sheets(kids, shots)

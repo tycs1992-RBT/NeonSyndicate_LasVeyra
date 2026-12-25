@@ -79,6 +79,24 @@ Shader "NeonSyndicate/Look Landmark"
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
+            // A body one sees into: healed cracks cross it as flat planes a few metres apart, each mirrors another piece of the
+            // sky, stained by the length of its way. cell: how far apart the planes stand, in metres.
+            float3 Within(float3 om, float3 rd, float3 size, float3 wob, float id, float cell, out float turn)
+            {
+                const float3 wall[5] = { float3(0.86, 0.46, 0.22), float3(-0.52, 0.55, 0.65), float3(0.33, -0.42, 0.85), float3(-0.88, 0.34, -0.33), float3(0.17, 0.80, -0.58) };
+                float3 o = om / cell + wob * 0.10 + id * 2.3, face = wall[0];
+                float least = 1e3;
+                turn = 0.5;
+                [unroll] for (int j = 0; j < 5; j++)
+                {
+                    float gap = 0.42 + 0.13 * j, way = dot(rd, wall[j]), at = dot(o, wall[j]) / gap + 0.37 * j, low = floor(at);
+                    float t = (way > 0 ? low + 1.0 - at : at - low) * gap / max(abs(way), 0.02);
+                    if (t < least) { least = t; face = wall[j] * (way > 0 ? -1.0 : 1.0); turn = LookHash(float2(low + (way > 0 ? 1.0 : 0.0), j * 3.7 + 1.3)); }
+                }
+                float3 away = normalize(TransformObjectToWorldDir(normalize(reflect(rd, normalize(face + (turn - 0.5) * 0.35))) / size, false));
+                float3 stain = pow(saturate(_BaseColor.rgb * 1.5 + 0.06), 0.55 + 0.9 * saturate(least));
+                return GlossyEnvironmentReflection(half3(away), half(0.10), half(1)) * stain * (0.55 + 1.1 * turn);
+            }
             half4 Frag(V i):SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
@@ -105,26 +123,19 @@ Shader "NeonSyndicate/Look Landmark"
                 float3 col = lerp(_DeepColor.rgb, _BaseColor.rgb, saturate(tone + tip * 0.35 - 0.12));
                 col *= lerp(0.70, 1.15, tip) * lerp(0.50, 1.0, shade) * lerp(1.0, 0.35, night);
 
-                // ---- near the eye a big face opens up: healed cracks cross the body as flat planes a few metres apart, each
-                // mirrors another piece of the sky, stained by the length of its way
-                float open = saturate(1.30 - distance(_WorldSpaceCameraPos, i.ws) / 130.0), turn = 0.5;
+                // ---- one sees into the body: near the eye small cells, from afar wide ones, so it never is painted wood
+                float eye = distance(_WorldSpaceCameraPos, i.ws), turn = 0.5;
+                float open = saturate(1.30 - eye / 130.0), broad = saturate(eye / 80.0 - 0.6) * (1.0 - open);
                 float3 inside = 0;
-                if (open > 0.01)
+                if (open > 0.01) inside = Within(i.om, rd, size, big.rgb, id, 7.5, turn) * open;
+                if (broad > 0.01)
                 {
-                    const float3 wall[5] = { float3(0.86, 0.46, 0.22), float3(-0.52, 0.55, 0.65), float3(0.33, -0.42, 0.85), float3(-0.88, 0.34, -0.33), float3(0.17, 0.80, -0.58) };
-                    float3 o = i.om / 7.5 + big.rgb * 0.10 + id * 2.3, face = wall[0];
-                    float least = 1e3;
-                    [unroll] for (int j = 0; j < 5; j++)
-                    {
-                        float gap = 0.42 + 0.13 * j, way = dot(rd, wall[j]), cell = dot(o, wall[j]) / gap + 0.37 * j, low = floor(cell);
-                        float t = (way > 0 ? low + 1.0 - cell : cell - low) * gap / max(abs(way), 0.02);
-                        if (t < least) { least = t; face = wall[j] * (way > 0 ? -1.0 : 1.0); turn = LookHash(float2(low + (way > 0 ? 1.0 : 0.0), j * 3.7 + 1.3)); }
-                    }
-                    float3 away = normalize(TransformObjectToWorldDir(normalize(reflect(rd, normalize(face + (turn - 0.5) * 0.35))) / size, false));
-                    float3 stain = pow(saturate(_BaseColor.rgb * 1.5 + 0.06), 0.55 + 0.9 * saturate(least));
-                    inside = GlossyEnvironmentReflection(half3(away), half(0.10), half(1)) * stain * (0.55 + 1.1 * turn) * lerp(0.35, 1.0, shade) * (0.35 + 0.65 * nv);
-                    col *= 1.0 - 0.35 * open * nv;
+                    float other;
+                    inside += Within(i.om, rd, size, big.rgb, id + 0.31, 21.0, other) * broad;
+                    turn = lerp(other, turn, saturate(open * 2.0));
                 }
+                inside *= lerp(0.35, 1.0, shade) * (0.35 + 0.65 * nv);
+                col *= 1.0 - (0.35 * open + 0.45 * broad) * nv;
 
                 // ---- a few wide inner fractures: flat planes deep in the body that catch the light
                 const float3 cut[3] = { float3(0.78, 0.52, 0.34), float3(-0.46, 0.62, 0.64), float3(0.24, 0.58, -0.78) };
@@ -158,7 +169,7 @@ Shader "NeonSyndicate/Look Landmark"
                 float breath = 1.0 + _Heart.w * 0.12 * sin(_Time.y * 1.3 + i.ws.x * 0.05);
                 float core = band * (cleft * (0.45 + 0.55 * nv) * 1.05 + pow(nv, 3.0) * 0.14 * (0.6 + 0.4 * big.r)) * breath;
                 float inner = core + vein * (0.35 + 0.60 * band) + (edge * 0.20 + tip * tip * 0.34) * (0.30 + 0.70 * nv);
-                inner *= (1.0 - crust) * smoothstep(0.0, 0.30, up) * lerp(_DayGlow, 1.0, night) * lerp(1.0, 0.40 + 1.2 * turn, open);
+                inner *= (1.0 - crust) * smoothstep(0.0, 0.30, up) * lerp(_DayGlow, 1.0, night) * lerp(1.0, 0.40 + 1.2 * turn, max(open, broad));
                 float3 glow = min(_GlowColor.rgb * inner, 1.5);
 
                 LookSurfaceData s;
@@ -168,7 +179,7 @@ Shader "NeonSyndicate/Look Landmark"
                 s.metal = 0.0;
                 s.ao = lerp(0.50, 1.0, shade);
                 s.height = 0.8;
-                s.emission = glow + min(through + sheen, 0.9) + inside * (open * (1.0 - crust));
+                s.emission = glow + min(through + sheen, 0.9) + inside * (1.0 - crust);
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

@@ -24,6 +24,8 @@ WIDE = .022      # the widest ribbon in metres (HairWide of Core/Look/LookFaces.
 PX = int(os.environ.get('LOOK_FACE', '2048')) / 1024.   # hair strokes in the picture are measured in points of a 1024 picture
 IRIS = 3.1       # the iris of the free eye picture is this many pupils wide
 UNITS = 'targets/expression/units/caucasian'
+# the colour of an iris (linear light): always clear and dark enough to be seen from across a street
+IRISES = dict(brown=(.085, .040, .018), brownlight=(.15, .082, .030), blue=(.07, .13, .26), deepblue=(.05, .09, .22), lightblue=(.09, .16, .25), ice=(.11, .17, .23), bluegreen=(.07, .16, .15), green=(.09, .16, .06), grey=(.12, .14, .16))
 
 
 def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -44,12 +46,12 @@ MORE = dict(
     mei=dict(gaze=(-8, 5), x={'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25, 'mouth-corner-puller': .2}, ruddy=.8, lines=.55),
     bruno=dict(gaze=(5, 2), x={'eyebrows-left-down': .6, 'eyebrows-right-down': .6, 'nose-compression': .3, 'mouth-depression': .3}, ruddy=1.3, lines=.5),
     osei=dict(gaze=(-6, 0), x={'eyebrows-left-down': .35, 'eyebrows-right-down': .35, 'eye-left-slit': .2, 'eye-right-slit': .2}, ruddy=.45, lines=.4),
-    ada=dict(gaze=(3, 7), x={'mouth-corner-puller': .35, 'eye-left-slit': .3, 'eye-right-slit': .3, 'eyebrows-left-inner-up': .2, 'eyebrows-right-inner-up': .2}, ruddy=1., lines=1.4, old=1., sparse=.65),
-    noriko=dict(gaze=(-5, 5), x={'mouth-compression': .25}, ruddy=.8, lines=1.3, old=1., sparse=.7),
-    aldric=dict(gaze=(6, 6), x={'eyebrows-left-down': .3, 'eyebrows-right-down': .3, 'mouth-compression': .3}, ruddy=1.2, lines=1.4, old=1., sparse=.5),
-    baako=dict(gaze=(-5, 4), x={'mouth-corner-puller': .25}, ruddy=.5, lines=1.3, old=1., sparse=.6),
-    edda=dict(gaze=(-4, 6), x={'eyebrows-left-inner-up': .3, 'eyebrows-right-inner-up': .3, 'mouth-depression': .2}, ruddy=.9, lines=1.4, old=1., sparse=.6),
-    lien=dict(gaze=(5, 5), x={'eye-left-slit': .3, 'eye-right-slit': .3, 'mouth-corner-puller': .3}, ruddy=.8, lines=1.3, old=1., sparse=.65))
+    ada=dict(gaze=(3, 2), x={'mouth-corner-puller': .55, 'eye-left-slit': .12, 'eye-right-slit': .12, 'eyebrows-left-inner-up': .2, 'eyebrows-right-inner-up': .2}, ruddy=1., lines=1.4, old=1., sparse=.65),
+    noriko=dict(gaze=(-5, 2), x={'mouth-compression': .1}, ruddy=.8, lines=1.3, old=1., sparse=.7),
+    aldric=dict(gaze=(6, 2), x={'eyebrows-left-down': .1, 'eyebrows-right-down': .1, 'mouth-compression': .1}, ruddy=.8, lines=1.4, old=1., sparse=.95),
+    baako=dict(gaze=(-5, 1), x={'mouth-corner-puller': .55, 'eye-left-slit': .08, 'eye-right-slit': .08}, ruddy=.22, lines=1.3, old=1., sparse=.6),
+    edda=dict(gaze=(-4, 2), x={'eyebrows-left-inner-up': .3, 'eyebrows-right-inner-up': .3}, ruddy=.9, lines=1.4, old=1., sparse=.6),
+    lien=dict(gaze=(5, 2), x={'eye-left-slit': .12, 'eye-right-slit': .12, 'mouth-corner-puller': .55}, ruddy=.8, lines=1.3, old=1., sparse=.65))
 
 
 class More:
@@ -134,17 +136,19 @@ class More:
         ancient = q.get('old', 0.)
         if old > .05:
             az = s.az(P); zz = (z - s.eyez) / k; wob = (s.noise(P * [1., 0, 0], 60.) - .5) * .005 + (s.noise(P, 200.) - .5) * .0016; mark = np.zeros(len(P))
-            for h, w in ((.034, 1.), (.044, .8), (.054, .6), (.027, .5)): mark += w * np.exp(-((zz - h - wob) / .00050) ** 2) * step(58, 40, az) * (.5 + .9 * s.noise(P + h, 35.))
+            for h, w in ((.034, 1.), (.044, .8), (.054, .6), (.027, .5), (.039, .45), (.049, .4), (.060, .35)): mark += w * np.exp(-((zz - h - wob * (1 + 9 * (h % .01))) / .00038) ** 2) * step(58, 40, az) * (.5 + .9 * s.noise(P + h, 35.))
             mark += .8 * np.exp(-((np.abs(x) / k - .0045) / .0006) ** 2) * step(.010, .018, zz) * step(.034, .026, zz) * front
             for g, c in zip((-1, 1), s.ec):
                 dx = (x - g * (abs(c[0]) + .0170 * k)) * g / k; dz = (z - c[2]) / k; rr = np.hypot(dx, dz); th = np.arctan2(dz, dx)
-                mark += .9 * sum(np.exp(-((th - t) / .06) ** 2) for t in (-.8, -.3, .2, .65)) * step(.002, .005, rr) * step(.021, .010, rr) * (dx > 0) * front
+                mark += 1.1 * sum(np.exp(-((th - t) / .034) ** 2) for t in (-.95, -.62, -.28, .06, .38, .72)) * step(.002, .005, rr) * step(.026, .012, rr) * (dx > 0) * front
                 t = np.linspace(0, 1, 90)[:, None]; a0, a1, a2 = np.array([g * .0170 * k, tip[2] - .003 * k]), np.array([g * (s.lipx + .020 * k), (tip[2] + s.mouth) / 2]), np.array([g * (s.lipx + .010 * k), s.mouth - .014 * k])
-                path = a0 * (1 - t) ** 2 + a1 * 2 * t * (1 - t) + a2 * t * t; d = np.min(np.hypot(x[:, None] - path[:, 0], z[:, None] - path[:, 1]), 1); mark += (1.2 * np.exp(-(d / (.00075 * k)) ** 2) + .55 * ancient * np.exp(-(d / (.0034 * k)) ** 2)) * front
+                path = a0 * (1 - t) ** 2 + a1 * 2 * t * (1 - t) + a2 * t * t; d = np.min(np.hypot(x[:, None] - path[:, 0], z[:, None] - path[:, 1]), 1); mark += (.85 * np.exp(-(d / (.00050 * k)) ** 2) * step(1., .55, t[np.argmin(np.hypot(x[:, None] - path[:, 0], z[:, None] - path[:, 1]), 1), 0]) + .20 * ancient * np.exp(-(d / (.0034 * k)) ** 2)) * front
                 # the cords of an old neck
                 if ancient: mark += .7 * ancient * np.exp(-((x - g * .017 * k) / (.0045 * k)) ** 2) * step(s.chin - .012 * k, s.chin - .030 * k, z) * front * (.6 + .8 * s.noise(P, 40.))
                 d = np.hypot((x - c[0]) / (.017 * k), (z - c[2] + .001 * k) / (.012 * k)); mark += .7 * np.exp(-((d - 1.) / .07) ** 2) * (z < c[2] - .004 * k) * front
-            col = col * (1 - (np.clip(mark, 0, 1.5) * min(old, 1.2) * .30)[:, None] * np.array([.85, 1., 1.]))
+            # the fine upright lines above and below an old mouth
+            if ancient: mark += .55 * ancient * np.clip(np.sin(x / (.0031 * k) * 3.1416 + 2 * s.noise(P, 150.)), 0, 1) ** 10 * (step(.004, .007, (z - s.mouth) / k) * step(.017, .011, (z - s.mouth) / k) + .7 * step(-.006, -.009, (z - s.mouth) / k) * step(-.016, -.012, (z - s.mouth) / k)) * step(s.lipx + .004 * k, s.lipx - .004 * k, np.abs(x)) * front * (1 - lipm)
+            col = col * (1 - (np.clip(mark, 0, 1.5) * min(old, 1.2) * .36)[:, None] * np.array([.85, 1., 1.]))
             # age spots are skin: soft flat patches of a browner tone on brow, temple and cheek, never dots
             if old > .7: spot = step(.66, .80, s.noise(P, 95.)) * step(.50, .72, s.noise(P, 31.)) * (1 - lipm) * (.4 + .6 * ancient); col = col * (1 - (spot * .20 * fair)[:, None] * np.array([.62, 1., 1.35]))
         return col
@@ -170,8 +174,8 @@ class More:
     def brows(s, ok, P, col, a):
         """Brows are hairs: about two hundred a side, each drawn alone, over a faint shade on the skin below them. a is where
         the free brow card lies (0 to 1); it only says where hairs may root."""
-        q = s.spec; k = s.k; hair = np.array(q['hair']); tone = hair * (.80 if float(hair @ LUM) < .12 else .88 if q.get('old') else .46) * np.array([1.05, 1., .93]) + .003
-        col = col * (1 - .30 * np.clip(a, 0, 1)[:, None]); n = int((520 if q['g'] > .5 else 340) * (1 - .25 * min(q.get('lines', 0.), 1.)))
+        q = s.spec; k = s.k; hair = np.array(q['hair']); tone = hair * (.80 if float(hair @ LUM) < .12 else .60 if q.get('old') else .46) * np.array([1.05, 1., .93]) + .003
+        col = col * (1 - .30 * np.clip(a, 0, 1)[:, None]); n = int((520 if q['g'] > .5 else 340) * (1 - (.55 if q.get('old') else .25) * min(q.get('lines', 0.), 1.)))
         for g in (-1, 1):
             idx = np.flatnonzero((a > .12) & (np.sign(P[:, 0]) == g))
             if len(idx) < 40: continue
@@ -202,18 +206,19 @@ class More:
         return col
 
     def iris(s, e, apex):
-        """The eye picture (linear light): fibres and a lighter ring inside the iris, a dark ring round it, and a white that is
-        never white: warm, and redder towards the corners. apex is where the front of each ball lies in the picture."""
-        n = len(e); Y, X = np.mgrid[0:n, 0:n] + .5; lum = e @ LUM; out = e.copy(); far = np.full((n, n), 9.)
+        """The eye picture (linear light), painted anew: a black pupil, an iris of a clear dark colour with fibres and a lighter
+        ring round the pupil, a dark rim, and a white that is never white. apex is where the front of each ball lies."""
+        n = len(e); Y, X = np.mgrid[0:n, 0:n] + .5; lum = e @ LUM; out = e.copy(); far = np.full((n, n), 9.); q = s.spec
+        tone = np.array(q.get('iris', IRISES.get(q.get('eye', 'brown'), IRISES['brown'])), float)
         for ax, ay in apex:
             m = (lum < .03) & (np.hypot(X - ax, Y - ay) < n * .075)
             if m.sum() < 30: continue
             half = np.hypot(X - ax, Y - ay) < n * .36
             cx, cy = X[m].mean(), Y[m].mean(); r = np.hypot(X - cx, Y - cy) / (math.sqrt(m.sum() / math.pi) * IRIS); a = np.arctan2(Y - cy, X - cx); far = np.where(half, np.minimum(r, far), far)
-            fib = .5 + .5 * np.sin(a * 61 + 4 * np.sin(a * 7)) * np.sin(a * 23 + 1.3); inner = step(.31, .38, r) * step(1.0, .93, r)
-            gain = 1 + inner * ((fib - .5) * .40 + .32 * np.exp(-((r - .52) / .16) ** 2) - .28 * step(.62, .98, r)); ring = np.exp(-((r - .98) / .08) ** 2) * .66
-            k = half & (r < 1.3); out[k] = (out * gain[..., None] * (1 - ring[..., None]))[k]
-        white = step(1.04, 1.16, far)[..., None]; t = (step(1.8, 3.2, far) * .34)[..., None]; pale = np.minimum(out, .50) * (np.array([.95, .86, .80]) * (1 - t) + np.array([.84, .52, .48]) * t)
+            fib = .5 + .5 * np.sin(a * 61 + 4 * np.sin(a * 7)) * np.sin(a * 23 + 1.3)
+            c = tone * ((.62 + .75 * fib * step(.34, .50, r) + .55 * np.exp(-((r - .50) / .13) ** 2)) * (1 - .80 * step(.70, 1.0, r)) * step(.31, .37, r))[..., None]
+            w = (step(1.07, .97, r) * half)[..., None]; out = out * (1 - w) + c * w
+        white = step(1.00, 1.10, far)[..., None]; t = (step(1.8, 3.2, far) * .34)[..., None]; pale = np.clip(.39 + (out - .5) * .22, .22, .46) * (np.array([.95, .88, .83]) * (1 - t) + np.array([.84, .52, .48]) * t)
         return out * (1 - white) + pale * white
 
     # ------------------------------------------------------------ the hair
