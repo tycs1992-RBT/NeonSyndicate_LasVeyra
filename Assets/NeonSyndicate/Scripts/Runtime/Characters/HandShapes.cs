@@ -35,7 +35,7 @@ namespace NeonSyndicate
             switch (s)
             {
                 case HandShape.Fist: return new HandGrip { Curl = 1f, IndexCurl = -1f, ThumbCurl = 1f, Spread = 0f };
-                case HandShape.Palm: return new HandGrip { Curl = 0f, IndexCurl = 0f, ThumbCurl = 0.4f, Spread = 0f, Back = 0.5f };
+                case HandShape.Palm: return new HandGrip { Curl = 0f, IndexCurl = 0f, ThumbCurl = -0.5f, Spread = 0f, Back = 0.5f };
                 case HandShape.Spread: return new HandGrip { Curl = 0f, IndexCurl = 0f, ThumbCurl = -0.8f, Spread = 1.6f, Back = 1f };
                 case HandShape.Claw: return new HandGrip { Curl = 0.06f, IndexCurl = 0.06f, ThumbCurl = 0.3f, Spread = 1.2f, Claw = 1f, Back = 0.6f };
                 case HandShape.Knife: return new HandGrip { Curl = 0f, IndexCurl = 0f, ThumbCurl = 0.7f, Spread = 0f };

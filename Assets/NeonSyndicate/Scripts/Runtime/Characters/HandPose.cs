@@ -90,8 +90,13 @@ namespace NeonSyndicate
             float flex = curl * stop;
             if (finger == 4)
             {
-                // Below zero the thumb goes out, away from the palm (a splayed hand).
-                if (grip.ThumbCurl < 0f) flex = Mathf.Max(grip.ThumbCurl, -1f);
+                if (grip.ThumbCurl < 0f)
+                {
+                    // Below zero the thumb goes out to the side: its root does the work and the two ends stay nearly straight.
+                    // Bent joint by joint it curled behind the hand, and an open hand showed four fingers only.
+                    float away = Mathf.Max(grip.ThumbCurl, -1f);
+                    return joint == 0 ? QMath.AX(away * 15f) * QMath.AY(mirror * away * 46f) : QMath.AY(mirror * away * 8f);
+                }
                 float across = joint == 0 ? 38f : joint == 1 ? 34f : 22f;
                 return QMath.AY(mirror * flex * across) * QMath.AZ(mirror * flex * (joint == 0 ? 22f : 30f));
             }

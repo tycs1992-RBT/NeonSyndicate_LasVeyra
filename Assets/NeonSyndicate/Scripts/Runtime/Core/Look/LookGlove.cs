@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonSyndicate
@@ -7,12 +8,13 @@ namespace NeonSyndicate
     /// plate on the hand and a plate on every finger joint in the family of his first style, small stones and a trim for
     /// the rarity of its loot gauntlet, and a thin band on the wrist that glows in the family of the second style. The
     /// crystal leads: the metal between it is dark and tinted in the family, and the light inside the plates breathes at
-    /// rest and flares on a kick. Nothing stands out; the weapons are light now (HandLight). A missing part is left out.
+    /// rest and flares on a kick, and so does the crystal in the middle of the palm, where his powers leave the hand.
+    /// Nothing stands out; the weapons are light now (HandLight). A missing part is left out.
     /// </summary>
     public sealed class LookGlove
     {
-        /// <summary>How wide and how tall the band on the wrist is, in metres on a body of normal size.</summary>
-        public const float BandWide = 0.082f, BandTall = 0.0045f;
+        /// <summary>How wide and how tall the band on the wrist is, in metres on a body of normal size: it lies round the lip of the cuff.</summary>
+        public const float BandWide = 0.121f, BandTall = 0.006f;
         /// <summary>The breath of the light inside the plates: how deep, how fast (turns a second), and how much a full kick adds.</summary>
         public const float Breath = 0.22f, BreathSpeed = 0.27f, Flare = 1.6f;
 
@@ -21,6 +23,7 @@ namespace NeonSyndicate
         public static readonly Vector3 ThumbFace = new Vector3(1f, 0f, 1f);
 
         private static bool _warned;
+        private static Mesh _tube, _stone;
         private static readonly string[] LitSlots = { "hot", "spark", "voidlit", "crack" };
         private static readonly Color[] Metal = { new Color(0.17f, 0.065f, 0.045f), new Color(0.06f, 0.20f, 0.21f), new Color(0.075f, 0.05f, 0.13f), new Color(0.09f, 0.17f, 0.27f) };
         private static readonly string[] GlowNames = { "_HeartColor", "_HotColor", "_GlowColor", "_EmissionColor" };
@@ -30,7 +33,7 @@ namespace NeonSyndicate
         private readonly float _scale;
         private readonly bool _left;
         private readonly GameObject[] _parts = new GameObject[LookGloveRules.PiecesPerHand + 2];
-        private GameObject _band, _mark;
+        private GameObject _band, _mark, _palm;
         private Material _glow;
         private readonly Color[] _glowBase = new Color[4];
         private readonly bool[] _glowHas = new bool[4];
@@ -49,7 +52,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>Forgets that the missing parts were named once.</summary>
-        public static void ResetStatics() { _warned = false; }
+        public static void ResetStatics() { _warned = false; _tube = null; _stone = null; }
 
         /// <summary>The light of the family for the small stones: saturated, never the white of a lamp.</summary>
         public static Color GemLight(WarFamily f) { return LookPower.Light(LookArmRules.FamilyName(f)); }
@@ -71,7 +74,7 @@ namespace NeonSyndicate
             {
                 _second = band;
                 Drop(ref _band);
-                if (band >= 0) _band = Ring(LookArmShape.Skin(LitSlots[Mathf.Clamp(band, 0, 3)]), 0f, BandWide);
+                if (band >= 0) _band = Ring(LookArmShape.Skin(LitSlots[Mathf.Clamp(band, 0, 3)]), 0.004f, BandWide);
             }
             int mark = named ? steps : -1;
             if (mark != _named)
@@ -79,13 +82,18 @@ namespace NeonSyndicate
                 _named = mark;
                 Drop(ref _mark);
                 // A named gauntlet: one more ring, in the colour of its rarity, above the band.
-                if (named) _mark = Ring(Mats.Emissive(GearSystem.RarityColor((Rarity)Mathf.Clamp(rarity, 0, 5)), 1.1f), 0.012f, BandWide * 1.04f);
+                if (named) _mark = Ring(Mats.Emissive(GearSystem.RarityColor((Rarity)Mathf.Clamp(rarity, 0, 5)), 1.1f), 0.014f, BandWide * 1.04f);
             }
             float k = Mathf.Clamp01(kick);
             if (_band != null)
             {
                 float tall = BandTall * (1f + 1.2f * k) * _scale, wide = BandWide * (1f + 0.10f * k) * _scale;
                 _band.transform.localScale = new Vector3(wide, tall, wide);
+            }
+            if (_palm != null)
+            {
+                float size = LookGloveRules.PalmSize * _scale * (1f + 0.35f * k);
+                _palm.transform.localScale = new Vector3(_left ? -size : size, size, size);
             }
             if (_glow == null) return;
             float glow = BattleFx.Calm ? 1f + Flare * 0.5f * k : Glow(Time.time, k);
@@ -111,6 +119,7 @@ namespace NeonSyndicate
             GlovePiece[] list = LookGloveRules.Pieces(_family, _rig.Scale, _rig.Scale * (_rig.Layout != null && _rig.Layout.Female ? 0.9f : 1f));
             for (int i = 0; i < list.Length && i < LookGloveRules.PiecesPerHand; i++) _parts[i] = Hang(list[i], list[i].Part, side, first);
             _ready = _parts[0] != null || _parts[1] != null;
+            if (_ready) _palm = Palm(_glow != null ? _glow : LookArmShape.Skin(LitSlots[Mathf.Clamp(_family, 0, 3)]), side);
             if (_ready && steps > 0)
             {
                 _parts[LookGloveRules.PiecesPerHand] = Hang(list[0], LookGloveRules.GemsCuff(steps), side, first);
@@ -125,7 +134,7 @@ namespace NeonSyndicate
         public void Remove()
         {
             for (int i = 0; i < _parts.Length; i++) Drop(ref _parts[i]);
-            Drop(ref _band); Drop(ref _mark);
+            Drop(ref _band); Drop(ref _mark); Drop(ref _palm);
             if (_glow != null) Object.Destroy(_glow);
             _glow = null; _ready = false;
             _family = -1; _rarity = -1; _second = -1; _named = -2;
@@ -176,7 +185,8 @@ namespace NeonSyndicate
         public static Quaternion Turned(GlovePiece p, int side)
         {
             Vector3 along = LookGloveRules.Mirror(p.Along, side).normalized;
-            if (!ThumbRoll || p.Bone != GloveBone.Finger || p.Finger != 4) return Quaternion.FromToRotation(Vector3.down, along);
+            if (!ThumbRoll || p.Bone != GloveBone.Finger || p.Finger != 4)
+                return Quaternion.AngleAxis(side == 0 ? -p.Roll : p.Roll, Vector3.up) * Quaternion.FromToRotation(Vector3.down, along);
             Vector3 y = -along, face = LookGloveRules.Mirror(ThumbFace, side);
             Vector3 x = (face - y * Vector3.Dot(face, y)).normalized;
             // The left plate is the mirror picture (its x scale is negative), so its own +x must look the other way.
@@ -184,10 +194,92 @@ namespace NeonSyndicate
             return Quaternion.LookRotation(Vector3.Cross(x, y), y);
         }
 
+        /// <summary>The crystal in the middle of the palm.</summary>
+        private GameObject Palm(Material m, int side)
+        {
+            GameObject go = Shapes.MeshObject("Look glove palm", StoneMesh(), new[] { m }, _hand, false);
+            go.layer = _hand.gameObject.layer;
+            go.transform.localPosition = LookGloveRules.Mirror(LookGloveRules.PalmAt, side) * _scale;
+            go.transform.localRotation = Quaternion.AngleAxis(side == 0 ? -LookGloveRules.PalmRoll : LookGloveRules.PalmRoll, Vector3.up);
+            float size = LookGloveRules.PalmSize * _scale;
+            go.transform.localScale = new Vector3(side == 0 ? -size : size, size, size);
+            return go;
+        }
+
+        /// <summary>A cut stone one unit in radius that looks along -x: eight facets and a flat table, every face with its own points.</summary>
+        private static Mesh StoneMesh()
+        {
+            if (_stone != null) return _stone;
+            Vector3[] rim = new Vector3[8], top = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                float c = Mathf.Cos(i * Mathf.PI / 4f), s = Mathf.Sin(i * Mathf.PI / 4f);
+                rim[i] = new Vector3(0f, c * 1.25f, s);
+                top[i] = new Vector3(-0.5f, c * 0.72f, s * 0.56f);
+            }
+            List<Vector3> at = new List<Vector3>(), way = new List<Vector3>();
+            List<Color> tone = new List<Color>();
+            for (int i = 0; i < 8; i++)
+            {
+                int j = (i + 1) & 7;
+                Facet(at, way, tone, rim[i], rim[j], top[j], i);
+                Facet(at, way, tone, rim[i], top[j], top[i], i);
+                if (i > 0 && i < 7) Facet(at, way, tone, top[0], top[i], top[i + 1], 3);
+            }
+            _stone = Finish("Look glove palm stone", at, way, tone);
+            return _stone;
+        }
+
+        /// <summary>A flat band one unit wide and one unit tall with nothing in the middle: the arm runs through it.</summary>
+        private static Mesh TubeMesh()
+        {
+            if (_tube != null) return _tube;
+            const int Steps = 24;
+            List<Vector3> at = new List<Vector3>(), way = new List<Vector3>();
+            List<Color> tone = new List<Color>();
+            for (int i = 0; i < Steps; i++)
+            {
+                float a = i * 2f * Mathf.PI / Steps, b = (i + 1) * 2f * Mathf.PI / Steps;
+                Vector3 p = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), q = new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b)), half = Vector3.up * 0.5f;
+                Vector3 o0 = p * 0.5f - half, o1 = q * 0.5f - half, o2 = q * 0.5f + half, o3 = p * 0.5f + half;
+                Vector3 n0 = p * 0.475f - half, n1 = q * 0.475f - half, n2 = q * 0.475f + half, n3 = p * 0.475f + half;
+                Facet(at, way, tone, o0, o1, o2, i, true); Facet(at, way, tone, o0, o2, o3, i, true);
+                Facet(at, way, tone, n0, n2, n1, i, true); Facet(at, way, tone, n0, n3, n2, i, true);
+                Facet(at, way, tone, o3, o2, n2, i, true); Facet(at, way, tone, o3, n2, n3, i, true);
+                Facet(at, way, tone, o0, n1, o1, i, true); Facet(at, way, tone, o0, n0, n1, i, true);
+            }
+            _tube = Finish("Look glove band", at, way, tone);
+            return _tube;
+        }
+
+        /// <summary>One flat face; without a fixed turn it is turned until it looks away from the middle of the stone.</summary>
+        private static void Facet(List<Vector3> at, List<Vector3> way, List<Color> tone, Vector3 a, Vector3 b, Vector3 c, int own, bool turned = false)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+            if (!turned && Vector3.Dot(n, (a + b + c) / 3f - new Vector3(-0.2f, 0f, 0f)) < 0f) { Vector3 swap = b; b = c; c = swap; n = -n; }
+            at.Add(a); at.Add(b); at.Add(c);
+            // The corner colours of the crystal shader: shade, worn edge, the facet's own tone, root to tip.
+            Color corner = new Color(1f, 0.45f, 0.35f + 0.3f * ((own * 5 & 7) / 7f), 0.95f);
+            for (int i = 0; i < 3; i++) { way.Add(n); tone.Add(corner); }
+        }
+
+        private static Mesh Finish(string name, List<Vector3> at, List<Vector3> way, List<Color> tone)
+        {
+            int[] all = new int[at.Count];
+            for (int i = 0; i < all.Length; i++) all[i] = i;
+            Mesh m = new Mesh { name = name, hideFlags = HideFlags.DontSave };
+            m.SetVertices(at);
+            m.SetNormals(way);
+            m.SetColors(tone);
+            m.SetTriangles(all, 0);
+            m.RecalculateBounds();
+            return m;
+        }
+
         /// <summary>A thin ring round the wrist, the arm runs through it (the arm points along -y of the hand).</summary>
         private GameObject Ring(Material m, float up, float wide)
         {
-            GameObject go = Shapes.MeshObject("Look glove band", Shapes.CylinderMesh, new[] { m }, _hand, false);
+            GameObject go = Shapes.MeshObject("Look glove band", TubeMesh(), new[] { m }, _hand, false);
             go.layer = _hand.gameObject.layer;
             go.transform.localPosition = new Vector3(0f, up * _scale, 0f);
             go.transform.localScale = new Vector3(wide * _scale, BandTall * _scale, wide * _scale);

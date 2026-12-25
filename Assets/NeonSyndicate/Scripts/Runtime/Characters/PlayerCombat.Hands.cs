@@ -108,6 +108,25 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ for captures
 
+        /// <summary>Plays the last hit of the light chain, or the big end of a chain: the blows in which the weapon of his style flashes.</summary>
+        internal bool DebugStyle(bool end)
+        {
+            if (!GauntletsOn || State != Phase.Free || P.InVehicle) return false;
+            MeleeClass c = StyleOf(P.Weapons.Current.Id);
+            MeleeMove[] lights = LightsOf(c);
+            MeleeMove move = lights[lights.Length - 1];
+            if (end)
+            {
+                MeleeMove[] ends = GauntletMoves.Enders(c);
+                for (int i = 0; i < ends.Length; i++) if (FormPoseBook.SlotOf(c, ends[i]) == FormSlot.Finish) move = ends[i];
+            }
+            Stamina = MaxStamina;
+            _slam = false;
+            _ender = false;
+            _plain = move;
+            return StartMove(move, P.Weapons.Current, 0f);
+        }
+
         /// <summary>Plays one of the ten moves as if its buttons were pressed (captures and checks). False when he cannot now.</summary>
         internal bool DebugHand(HandMove m)
         {

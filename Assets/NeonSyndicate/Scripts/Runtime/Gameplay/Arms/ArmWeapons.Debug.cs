@@ -55,13 +55,14 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Plays one of the ten hand moves at once and without cost, as if its buttons were pressed (0 to 9, the order of HandMove).
-        /// The beam burns for these seconds. False when he cannot now.
+        /// The beam burns for these seconds. 10 is the last hit of the chain and 11 the big end, where the style flashes. False when he cannot now.
         /// </summary>
         public static bool DebugHand(int move, float beamSeconds)
         {
             PlayerController p = Game.Player;
             if (Instance == null || !CanUse(p) || p.Combat == null) return false;
             Instance._free = true;
+            if (move >= HandMoveRules.Moves) return p.Combat.DebugStyle(move > HandMoveRules.Moves);
             HandMove m = (HandMove)Mathf.Clamp(move, 0, HandMoveRules.Moves - 1);
             if (m == HandMove.Volley)
             {

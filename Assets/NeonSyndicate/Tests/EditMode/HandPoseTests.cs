@@ -71,6 +71,22 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void AnOpenHandShowsFiveFingers()
+        {
+            RigLayout L = RigLayout.From(Appearance.Malik());
+            foreach (HandShape shape in new[] { HandShape.Spread, HandShape.Palm })
+            {
+                Vector3 root, side;
+                Vector3 thumb = Tip(L, HandShapes.Of(shape), 4, out root), index = Tip(L, HandShapes.Of(shape), 0, out side);
+                Vector3 way = (thumb - root).normalized;
+                Assert.Greater(way.z, 0.6f, shape + ": the thumb stands out to the side");
+                Assert.Greater(way.x, -0.45f, shape + ": and not in front of the palm, where nobody sees it from behind him");
+                Assert.Less(way.x, 0.15f, shape + ": nor behind the hand");
+                Assert.Greater(thumb.z - index.z, 0.02f * L.Scale, shape + ": there is air between the thumb and the first finger");
+            }
+        }
+
+        [Test]
         public void EveryShapeIsItsOwn()
         {
             RigLayout L = RigLayout.From(Appearance.Malik());

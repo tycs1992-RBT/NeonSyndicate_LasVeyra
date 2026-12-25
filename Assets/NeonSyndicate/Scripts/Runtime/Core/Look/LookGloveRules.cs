@@ -29,6 +29,8 @@ namespace NeonSyndicate
         public Vector3 Along;
         /// <summary>Its size: x and z across, y along the bone.</summary>
         public Vector3 Scale;
+        /// <summary>How far it is rolled round the arm, in degrees, for the RIGHT hand (the left one goes the other way).</summary>
+        public float Roll;
     }
 
     /// <summary>
@@ -55,6 +57,29 @@ namespace NeonSyndicate
         private static readonly float[] Share = { 0.44f, 0.32f, 0.24f };
         private static readonly float[] ThumbLength = { 0.024f, 0.01728f, 0.0152f };
         private static readonly Vector3 ThumbAlong = new Vector3(-0.55f, -0.62f, 0.5f).normalized;
+
+        // How the parts fit his real hand, measured in Blender on his own model in the coat and gloves he wears: the leather is
+        // thicker than the bones the plates were made for, the back of the hand is turned a little round the arm, and his
+        // fingertips are longer. Steps in metres on a body of scale 1, sizes as factors.
+        private const float BackRoll = -17f, TipLong = 1.5f;
+        private static readonly Vector3 BackStep = new Vector3(0.0045f, 0f, 0.002f);
+        private static readonly Vector3[] FingerStep = { new Vector3(0.001f, 0f, -0.0022f), new Vector3(0.001f, 0f, -0.0015f), new Vector3(0.0016f, 0f, -0.0012f), new Vector3(0.002f, 0f, -0.0022f) };
+        private static readonly Vector3[] FingerSize = { new Vector3(1.22f, 1.02f, 1.22f), new Vector3(1.18f, 1.02f, 1.22f), new Vector3(1.20f, 1.02f, 1.22f), new Vector3(1.25f, 1.02f, 1.30f) };
+        /// <summary>The three thumb plates, in the plate's own axes: out of the thumb, along it, across it.</summary>
+        private static readonly Vector3[] ThumbStep = { new Vector3(-0.002f, 0f, 0f), new Vector3(0.0045f, 0f, -0.0025f), new Vector3(0.005f, -0.004f, -0.0065f) };
+        private static readonly Vector3[] ThumbSize = { new Vector3(1.30f, 1.15f, 1.45f), new Vector3(1.25f, 1.50f, 1.35f), new Vector3(1.25f, 1.50f, 1.25f) };
+
+        /// <summary>The crystal in the middle of the palm: where it sits on the hand bone of the right hand and how big it is, on a body the parts were made for.</summary>
+        public static readonly Vector3 PalmAt = new Vector3(-0.0345f, -0.0618f, 0.004f);
+        public const float PalmSize = 0.0165f, PalmRoll = BackRoll;
+
+        /// <summary>A small step in a thumb plate's own axes as the bone of the right thumb sees it (the axes LookGlove.Turned gives the plate).</summary>
+        public static Vector3 OnThumb(Vector3 step)
+        {
+            Vector3 y = -ThumbAlong, face = new Vector3(1f, 0f, 1f);
+            Vector3 x = (face - y * Vector3.Dot(face, y)).normalized;
+            return x * step.x + y * step.y + Vector3.Cross(x, y) * step.z;
+        }
 
         /// <summary>The family's name inside the file names: 0 Ember, 1 Storm, 2 Void, 3 Glass.</summary>
         public static string Family(int family) { return Names[((family % Families) + Families) % Families]; }
@@ -95,7 +120,7 @@ namespace NeonSyndicate
             float big = bodyScale / MadeFor;
             list[0] = new GlovePiece { Part = Cuff(family), Bone = GloveBone.Forearm, Along = Vector3.down, Scale = new Vector3(big, big, big) };
             float hand = handScale / MadeFor;
-            list[1] = new GlovePiece { Part = Back(family), Bone = GloveBone.Hand, Along = Vector3.down, Scale = new Vector3(hand, hand, hand) };
+            list[1] = new GlovePiece { Part = Back(family), Bone = GloveBone.Hand, At = BackStep * handScale, Along = Vector3.down, Roll = BackRoll, Scale = new Vector3(hand, hand, hand) };
             int n = 2;
             for (int finger = 0; finger < RigLayout.FingerCount; finger++)
             {
@@ -103,12 +128,16 @@ namespace NeonSyndicate
                 {
                     float across = SegmentThick(finger, joint) * handScale / SegThick;
                     float along = SegmentLength(finger, joint) * handScale / SegLength;
+                    bool thumb = finger == 4, tip = joint == RigLayout.FingerJoints - 1;
+                    Vector3 fit = thumb ? ThumbSize[joint] : FingerSize[finger];
+                    if (tip && !thumb) fit.y *= TipLong;
                     list[n++] = new GlovePiece
                     {
-                        Part = joint == RigLayout.FingerJoints - 1 ? Tip(family) : Segment(family),
+                        Part = tip ? Tip(family) : Segment(family),
                         Bone = GloveBone.Finger, Finger = finger, Joint = joint,
-                        Along = finger == 4 ? ThumbAlong : Vector3.down,
-                        Scale = new Vector3(across, along, across)
+                        At = (thumb ? OnThumb(ThumbStep[joint]) : FingerStep[finger]) * handScale,
+                        Along = thumb ? ThumbAlong : Vector3.down,
+                        Scale = new Vector3(across * fit.x, along * fit.y, across * fit.z)
                     };
                 }
             }

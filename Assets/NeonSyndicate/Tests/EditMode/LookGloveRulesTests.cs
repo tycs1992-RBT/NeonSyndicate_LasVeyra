@@ -75,6 +75,32 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void ThePlatesFitHisRealHandNotTheBareBones()
+        {
+            foreach (int family in new[] { 0, 1, 2, 3 })
+            {
+                GlovePiece[] list = LookGloveRules.Pieces(family, 1.03f, 1.03f);
+                Assert.Less(list[1].Roll, -10f, "the back plate is turned with the back of his hand");
+                Assert.Greater(list[1].At.x, 0.002f, "and lies on the leather, not in it");
+                for (int i = 2; i < list.Length; i++)
+                {
+                    GlovePiece p = list[i];
+                    float bone = LookGloveRules.SegmentThick(p.Finger, p.Joint) * 1.03f / LookGloveRules.SegThick;
+                    Assert.Greater(p.Scale.z, bone * 1.15f, "finger " + p.Finger + " joint " + p.Joint + ": the glove is thicker than the bone");
+                    Assert.Less(p.At.magnitude, 0.012f, "but the plate stays on its bone");
+                }
+                // The plates of neighbouring fingers may touch, never cross by more than a few millimetres.
+                Assert.Less(list[2].Scale.z * 0.025f, 0.031f);
+                Assert.Greater(list[4].Scale.y, list[3].Scale.y * 1.05f, "the tip plate reaches the end of the fingertip");
+            }
+            Vector3 step = LookGloveRules.OnThumb(new Vector3(1f, 0f, 0f));
+            Assert.AreEqual(1f, step.magnitude, 0.001f);
+            Assert.Greater(step.x, 0.3f, "out of the thumb is towards the back of the hand");
+            Assert.Greater(step.z, 0.3f, "and towards the thumb side");
+            Assert.Less(LookGloveRules.PalmAt.x, -0.025f, "the crystal sits in the palm");
+        }
+
+        [Test]
         public void EveryPartFileIsThereAndItsPointsStayNearTheBone()
         {
             string kit = Kit();
