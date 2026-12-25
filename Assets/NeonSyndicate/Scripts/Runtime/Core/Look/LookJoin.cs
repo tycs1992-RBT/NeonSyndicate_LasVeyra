@@ -26,17 +26,18 @@ namespace NeonSyndicate
 
         /// <summary>
         /// The same list as Mesh.CombineMeshes takes (mesh, submesh, matrix), one mesh with one submesh back. Only the
-        /// vertices that a piece really uses are copied. A mesh of another kind is left out with one warning.
+        /// vertices that a piece really uses are copied. A mesh of another kind is left out with one warning. With "sized"
+        /// the first texture coordinate tells how tall the piece is, in metres (crystals: their pattern grows with them).
         /// </summary>
-        public static Mesh Pieces(string name, List<CombineInstance> pieces)
+        public static Mesh Pieces(string name, List<CombineInstance> pieces, bool sized = false)
         {
             Mesh mesh = new Mesh { name = name };
-            Into(mesh, pieces);
+            Into(mesh, pieces, sized);
             return mesh;
         }
 
         /// <summary>The same into a mesh that exists already; what it held is gone.</summary>
-        public static void Into(Mesh mesh, List<CombineInstance> pieces)
+        public static void Into(Mesh mesh, List<CombineInstance> pieces, bool sized = false)
         {
             if (mesh == null) return;
             string name = mesh.name;
@@ -55,7 +56,7 @@ namespace NeonSyndicate
                     continue;
                 }
                 using (Mesh.MeshDataArray all = Mesh.AcquireReadOnlyMeshData(from))
-                    Add(all[0], pieces[i].subMeshIndex, pieces[i].transform, vertices, indices, ref lo, ref hi);
+                    Add(all[0], pieces[i].subMeshIndex, pieces[i].transform, sized, from.bounds.size, vertices, indices, ref lo, ref hi);
             }
             if (left > 0) Log.Warn("Look join " + name + ": " + left + " pieces are no kit meshes and were left out.");
             mesh.SetVertexBufferParams(vertices.Count,
@@ -76,7 +77,15 @@ namespace NeonSyndicate
             mesh.bounds = bounds;
         }
 
-        private static void Add(Mesh.MeshData from, int submesh, Matrix4x4 at, List<Packed> vertices, List<uint> indices, ref Vector3 lo, ref Vector3 hi)
+        /// <summary>How tall a kit crystal of this modelled size stands under a matrix. A slim one counts by its width.</summary>
+        public static float Tall(Matrix4x4 at, Vector3 size)
+        {
+            float high = ((Vector3)at.GetColumn(1)).magnitude * size.y;
+            float wide = Mathf.Max(((Vector3)at.GetColumn(0)).magnitude * size.x, ((Vector3)at.GetColumn(2)).magnitude * size.z);
+            return Mathf.Min(high, wide * 3f);
+        }
+
+        private static void Add(Mesh.MeshData from, int submesh, Matrix4x4 at, bool sized, Vector3 size, List<Packed> vertices, List<uint> indices, ref Vector3 lo, ref Vector3 hi)
         {
             if (submesh < 0 || submesh >= from.subMeshCount) return;
             NativeArray<Packed> source = from.GetVertexData<Packed>(0);
@@ -85,6 +94,7 @@ namespace NeonSyndicate
             Matrix4x4 turn = at.inverse.transpose;
             // A mirrored piece must also turn its triangles round, or one looks at their backs.
             bool mirrored = at.determinant < 0f;
+            uint tall = sized ? Mathf.FloatToHalf(Tall(at, size)) : 0u;
             int[] place = new int[source.Length];
             for (int k = 0; k < range.indexCount; k++)
             {
@@ -95,6 +105,7 @@ namespace NeonSyndicate
                     Packed p = source[v];
                     p.At = at.MultiplyPoint3x4(p.At);
                     p.Normal = Turned(p.Normal, turn);
+                    if (sized) p.Uv = (p.Uv & 0xffff0000u) | tall;
                     lo = Vector3.Min(lo, p.At);
                     hi = Vector3.Max(hi, p.At);
                     vertices.Add(p);

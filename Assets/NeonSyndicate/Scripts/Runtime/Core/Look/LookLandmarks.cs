@@ -281,6 +281,11 @@ namespace NeonSyndicate
         private static Material Crystal(int land, LandmarkSpec spec)
         {
             if (!LookMats.On) return null;
+            if (spec.Family == WarFamily.Ember)
+            {
+                Material own = EmberGiant(spec);
+                if (own != null) return own;
+            }
             Shader shader = LookMats.LoadShader("LookLandmark", "NeonSyndicate/Look Landmark");
             if (shader == null) return null;
             LookWorld.Ensure();
@@ -297,6 +302,23 @@ namespace NeonSyndicate
             m.SetFloat("_Crust", spec.Height * 0.10f);
             m.SetFloat("_Smoothness", land == 6 ? 0.50f : 0.62f);
             m.SetFloat("_Kit", 1f);
+            m.enableInstancing = true;
+            return m;
+        }
+
+        /// <summary>
+        /// The Ember giants are the grown crystal of the small ones, only larger: dark garnet with facets sized for their height
+        /// and veins of fire in their lowest third.
+        /// </summary>
+        private static Material EmberGiant(LandmarkSpec spec)
+        {
+            Material family = LookMats.FamilyCrystal("ember");
+            if (family == null) return null;
+            Material m = new Material(family) { name = "Look landmark " + spec.Name };
+            m.SetFloat("_Kit", 1f);
+            m.SetFloat("_Joined", 1f);
+            m.SetFloat("_Scale", spec.Height * 0.35f);
+            m.SetVector("_Heart", new Vector4(0f, 0.11f, 0.6f, 1f));
             m.enableInstancing = true;
             return m;
         }

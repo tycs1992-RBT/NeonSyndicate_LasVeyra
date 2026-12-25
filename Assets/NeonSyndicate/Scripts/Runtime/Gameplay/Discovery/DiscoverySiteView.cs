@@ -53,6 +53,7 @@ namespace NeonSyndicate
                     MeshRenderer renderer = label.GetComponent<MeshRenderer>();
                     if (text.font != null) renderer.sharedMaterial = LookMats.Text(text.font);
                     renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
+                    LookPlate.Letters(text);
                     _labels[i] = text;
                     Interactable it = Interactable.Create("02G " + title, points[i], 1.35f, "Press E to resonate", null, Root.transform);
                     it.HeightTolerance = 1.45f;

@@ -16,6 +16,39 @@ namespace NeonSyndicate.Tests
             Assert.That(turned & 0xff000000u, Is.EqualTo(0x7f000000u), "the fourth byte stays");
         }
 
+        [Test]
+        public void ACrystalKnowsHowTallItStands()
+        {
+            Assert.That(LookJoin.Tall(Matrix4x4.TRS(Vector3.one, Quaternion.Euler(20f, 40f, 0f), Vector3.one * 7f), Vector3.one), Is.EqualTo(7f).Within(0.01f));
+            // Modelled in metres and set down as it is: its own height counts.
+            Assert.That(LookJoin.Tall(Matrix4x4.Translate(Vector3.one), new Vector3(9f, 11f, 7f)), Is.EqualTo(11f).Within(0.01f));
+            // A slim one, ten metres high and one wide: its pattern follows the width, or no band would cross it.
+            Assert.That(LookJoin.Tall(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(1f, 10f, 1f)), Vector3.one), Is.EqualTo(3f).Within(0.01f));
+        }
+
+        [Test, Category("NeedsEngine")]
+        public void SizedPiecesCarryTheirHeight()
+        {
+            LookPart part = LookKit.Get("cluster_4");
+            Assert.That(part, Is.Not.Null);
+            List<CombineInstance> list = new List<CombineInstance>();
+            list.Add(new CombineInstance { mesh = part.Levels[0], subMeshIndex = 0, transform = Matrix4x4.Scale(Vector3.one * 2f) });
+            list.Add(new CombineInstance { mesh = part.Levels[0], subMeshIndex = 0, transform = Matrix4x4.TRS(Vector3.right * 40f, Quaternion.identity, Vector3.one * 9f) });
+            Mesh mesh = LookJoin.Pieces("test", list, true);
+            try
+            {
+                Vector3[] at = mesh.vertices;
+                Vector2[] uv = mesh.uv;
+                Assert.That(uv.Length, Is.EqualTo(at.Length));
+                float whole = LookJoin.Tall(Matrix4x4.identity, part.Levels[0].bounds.size);
+                for (int i = 0; i < at.Length; i++) Assert.That(uv[i].x, Is.EqualTo(whole * (at[i].x > 20f ? 9f : 2f)).Within(0.02f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
         [Test, Category("NeedsEngine")]
         public void JoinedPiecesKeepNormalsFacesAndBounds()
         {

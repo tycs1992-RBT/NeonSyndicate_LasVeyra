@@ -20,8 +20,10 @@ def landing(k):
 
 def pin(k, x, y, z0, h, w, keep=2):
     k.block((x - w, y - w, z0), (x + w, y + w, z0 + h * .42), r=.004, cell=.08, faces='xXyYZ', keep=keep, **Q)
-    k.block((x - w * 1.18, y - w * 1.18, z0 + h * .42), (x + w * 1.18, y + w * 1.18, z0 + h * .47), r=.004, cell=.1, keep=min(keep, 1), **Q)
-    k.lathe(x, y, [(w * 1.6, z0 + h * .47), (w * 1.25, z0 + h * .56), (w * .6, z0 + h * .82), (.004, z0 + h)], 4, smooth=False, rot=PI / 4, amt=0, keep=keep)
+    # kitlib leaves out any stone thinner than .015, and these parts are one unit tall: a thinner cap left the roof hanging in the air
+    c = z0 + h * .42 + max(h * .05, .017)
+    k.block((x - w * 1.18, y - w * 1.18, z0 + h * .42), (x + w * 1.18, y + w * 1.18, c), r=.004, cell=.1, keep=keep, **Q)
+    k.lathe(x, y, [(w * 1.6, c), (w * 1.25, max(c + h * .06, z0 + h * .56)), (w * .6, z0 + h * .82), (.004, z0 + h)], 4, smooth=False, rot=PI / 4, amt=0, keep=keep)
 
 
 def parapet(k, h=.06, merlons=7):

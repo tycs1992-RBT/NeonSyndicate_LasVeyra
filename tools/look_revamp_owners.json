@@ -711,6 +711,13 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Core/Layers.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Tyler, 2026-12-25: continue the building; the look of buildings, nature and the whole game raised",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02FWorld.cs",
+    "Docs/Underheart04E/VENUES.md"
+   ]
   }
  ],
  "new_in": [

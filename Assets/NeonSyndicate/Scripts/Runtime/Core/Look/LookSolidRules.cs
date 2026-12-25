@@ -106,7 +106,7 @@ namespace NeonSyndicate
         public static bool UsesMesh(string part)
         {
             if (part.StartsWith("spire_top", System.StringComparison.Ordinal) || part.StartsWith("spire_mid_", System.StringComparison.Ordinal)) return true;
-            if (Natural(part)) return true;
+            if (Natural(part) || part.StartsWith(ViaductRules.Style, System.StringComparison.Ordinal) || part.StartsWith(ManorRules.Style, System.StringComparison.Ordinal) || part == CourtRules.Font || part == CourtRules.Ring) return true;
             switch (part)
             {
                 case "portal_bay": case "broken_apse": case "reliquary_door": case "tracery_wall": case "gate_wall": case "gate_roof":

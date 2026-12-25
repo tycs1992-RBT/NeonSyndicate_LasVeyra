@@ -149,7 +149,7 @@ namespace NeonSyndicate
                 {
                     id = "planter_bloom"; at += Vector3.up * .815f; scale = .38f;
                 }
-                else if (prop.Kind == PropKind.Fountain && fountains < 6)
+                else if (prop.Kind == PropKind.Fountain && fountains < 6 && !LookCourt.Has(CourtRules.Font))
                 {
                     id = "fountain_halo"; scale = prop.Variant == 1 ? .80f : 1.0f;
                 }

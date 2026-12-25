@@ -45,13 +45,15 @@ Shader "NeonSyndicate/Look Surface"
         _SnowLine("Snow above this height in metres (0 is off)", Float) = 0
         _Strata("Beds and cracks on cliffs", Range(0,1)) = 0
         _Mount("A mountain of the horizon", Float) = 0
+        _Ripple("Wind ripples on bare flat ground", Range(0,1)) = 0
+        _Cracked("Share of the ground dried to plates (1.4 is all)", Range(0,1.5)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _BaseColor2, _EmissionColor, _UvScale;
-    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine, _Strata, _Mount;
+    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine, _Strata, _Mount, _Ripple, _Cracked;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -79,6 +81,7 @@ Shader "NeonSyndicate/Look Surface"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "LookCommon.hlsl"
+            #include "LookGround.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); TEXTURE2D(_MaskMap);
             TEXTURE2D(_BaseMap2); TEXTURE2D(_BumpMap2); TEXTURE2D(_MaskMap2);
             struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -142,6 +145,7 @@ Shader "NeonSyndicate/Look Surface"
                 }
                 float3 col = lerp(m.col, dot(m.col, float3(0.3, 0.6, 0.1)).xxx, _Desat) * _BaseColor.rgb;
                 float3 mask = m.mask;
+                float bare = 1.0;
                 UNITY_BRANCH if (_Blend > 0.5)
                 {
                     LookMaps q = LookTri(TEXTURE2D_ARGS(_BaseMap2, sampler_BaseMap), _BumpMap2, _MaskMap2, (_Mount > 0.5 ? hand : i.os) / _Tile2, normalize(i.no) * side, _BumpScale, vary, k);
@@ -155,6 +159,7 @@ Shader "NeonSyndicate/Look Surface"
                     col = lerp(col, q.col * _BaseColor2.rgb, bw);
                     mask = lerp(mask, q.mask, bw);
                     N = normalize(lerp(N, TransformObjectToWorldNormal(q.n), bw));
+                    bare = saturate(1.0 - bw * 1.6);
                 }
                 LookSurfaceData s;
                 s.col = col * lerp(float3(1, 1, 1), i.c.rgb, _VColor);
@@ -233,6 +238,7 @@ Shader "NeonSyndicate/Look Surface"
                     float lean = (fx > 0.5 ? 1.0 : -1.0) * joint * 0.7 + (block - 0.5) * 0.34;
                     s.n = normalize(s.n + float3(0, 1, 0) * steep * (lip * 0.55 - under * 0.7 + (frac(block * 7.3) - 0.5) * 0.24) + (turned ? float3(0, 0, 1) : float3(1, 0, 0)) * lean * steep + float3(m2.g, 0, m2.a) * 0.75 * _Strata * big * saturate(1.6 - abs(ng.y) * 1.3));
                 }
+                UNITY_BRANCH if (_Ripple + _Cracked > 0.01) LookDryGround(s, i.ws, ng, bare, _Ripple, _Cracked);
                 LookWear w;
                 w.macro = _Macro; w.grime = _Grime; w.moss = _Moss; w.dust = _Dust; w.snow = _Snow; w.wet = _Wet; w.puddle = _Puddle;
                 LookWeathering(s, w, i.ws, ng, i.region);

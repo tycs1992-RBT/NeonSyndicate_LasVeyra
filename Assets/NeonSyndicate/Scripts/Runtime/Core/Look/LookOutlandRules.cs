@@ -295,10 +295,21 @@ namespace NeonSyndicate
         /// <summary>
         /// The manor ruins: the gable with the empty rose window on the north wall, the wall of three window holes on the
         /// west wall, violet and clear quartz through two walls, ivy, and outside the fighting ground two arches, the stair
-        /// to nothing and the fallen drums.
+        /// to nothing and the fallen drums. hall: the ruined hall of ManorRules stands there, so only what lies on the free
+        /// ground is needed.
         /// </summary>
-        public static void Manor(OutRect north, OutRect west, OutRect east, float midX, float midZ, List<OutPiece> into)
+        public static void Manor(OutRect north, OutRect west, OutRect east, float midX, float midZ, List<OutPiece> into, bool hall = false)
         {
+            if (hall)
+            {
+                into.Add(Piece("out_stair", east.X1 + 1.6f, 0f, east.Z0 - 9f, 0f, 1f, 0, true));
+                into.Add(Piece("out_drum", midX - 17.5f, 0f, midZ - 23f, 30f, 1f, 0, true));
+                into.Add(Piece("out_drum", midX + 17f, 0f, midZ - 17f, 200f, 1f, 0, true));
+                into.Add(Piece("out_flags", midX, 0.03f, midZ + 7f, 0f, 0.8f, 1));
+                into.Add(Piece("out_flags", midX - 7f, 0.03f, midZ - 5f, 90f, 0.8f, 2));
+                into.Add(Piece("out_flags", midX + 8f, 0.03f, midZ - 3f, 180f, 0.8f, 1));
+                return;
+            }
             float gs = Mathf.Clamp((12f - north.Top) / 8f, 0.5f, 1f);
             into.Add(Piece("out_gable", north.MidX, north.Top, north.Z0 + 0.56f * gs, 180f, gs));
             float ls = Mathf.Clamp((10.5f - west.Top) / 6.9f, 0.5f, 1f);

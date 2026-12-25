@@ -140,7 +140,7 @@ namespace NeonSyndicate
                 Material vein = LookFarLights.VeinSkin(style);
                 if (vein != null) return vein;
             }
-            string key = slot == "leaf" ? "leaf/" + Plant(part) : slot == "bark" ? "bark/" + (part.StartsWith("palm", StringComparison.Ordinal) ? "palm" : part.StartsWith("dead", StringComparison.Ordinal) ? "dead" : "tree") : slot + "/" + style;
+            string key = slot == "leaf" ? "leaf/" + Plant(part) : slot == "bark" ? "bark/" + (part.StartsWith("palm", StringComparison.Ordinal) ? "palm" : part.StartsWith("dead", StringComparison.Ordinal) || part.StartsWith(CourtRules.Desert, StringComparison.Ordinal) ? "dead" : "tree") : slot + "/" + style;
             Material m;
             if (Materials.TryGetValue(key, out m) && m != null) return m;
             m = slot == "leaf" ? LeafOf(Plant(part)) : Solid(slot, key.Substring(key.IndexOf('/') + 1));
@@ -198,6 +198,25 @@ namespace NeonSyndicate
                 m = LookPlate.Surface(slot, style);
                 if (m != null) return m;
             }
+            // The viaduct of the Strip ("via_storm"): the stone of the towers beside it and crystal of the family.
+            if (style.StartsWith(ViaductRules.Style, StringComparison.Ordinal))
+                return slot == "crystal" ? Surface("strip_lamp", "crystal", style.Substring(ViaductRules.Style.Length)) : Surface("sign_mid", slot, "rose");
+            // The ruined hall of the Crystal Manor ("manor_glass"): pale stone and crystal of the family.
+            if (style.StartsWith(ManorRules.Style, StringComparison.Ordinal))
+                return slot == "crystal" ? Surface("strip_lamp", "crystal", style.Substring(ManorRules.Style.Length)) : Surface("sign_mid", slot, "pale");
+            // The carved things of the squares ("court_rose"): the building stone of the place and crystal of the family that goes with it.
+            if (style.StartsWith(CourtRules.Style, StringComparison.Ordinal))
+            {
+                string stone = style.Substring(CourtRules.Style.Length);
+                if (slot == "crystal") return Surface("strip_lamp", "crystal", CourtRules.Family(stone));
+                if (slot == "stone") return Surface("sign_mid", "stone", stone);
+            }
+            // The cacti ("cactus_ember"): desert stones at the foot, blossoms of the family.
+            if (style.StartsWith(CourtRules.Desert, StringComparison.Ordinal))
+            {
+                if (slot == "crystal") return Surface("strip_lamp", "crystal", style.Substring(CourtRules.Desert.Length));
+                if (slot == "stone") return Surface("rock_1", "rock", "pale");
+            }
             // Fable F4 name boards ("carve_ember"): the oak is carved pale stone, the iron is brass, the lamps are grown crystal of the family.
             if (style.StartsWith(LookSign.CarveStyle, StringComparison.Ordinal))
             {
@@ -223,6 +242,14 @@ namespace NeonSyndicate
                     if (style == "palm") return LookMats.Make("Look kit palm trunk", new LookRow { Map = "BarkPalm", Tile = 1.2f, Tint = C(0.80f, 0.76f, 0.70f), Bump = 1.4f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.35f });
                     if (style == "dead") return LookMats.Make("Look kit dead wood", new LookRow { Map = "Bark", Tile = 1.0f, Desat = 0.45f, Tint = C(0.98f, 0.90f, 0.82f), Bump = 1.2f, Smooth = 0.3f, Grime = 0.2f, Moss = 0.7f });
                     return LookMats.Make("Look kit bark", new LookRow { Map = "Bark", Tile = 0.9f, Tint = C(0.90f, 0.87f, 0.84f), Bump = 1.6f, Smooth = 0.4f, Grime = 0.2f, Moss = 1.0f });
+                case "soil": return LookMats.Make("Look kit soil", new LookRow { Map = "Soil", Tile = 0.9f, Desat = 0.2f, Tint = C(0.70f, 0.64f, 0.60f), Bump = 1.5f, Smooth = 0.4f, Grime = 0.2f, Moss = 0.9f });
+                case "skin":
+                    // Cactus: a tight waxy skin, paler along the ribs where it is worn (the shader takes that from the corners).
+                    LookRow skin = new LookRow { Map = "Leather", Tile = 0.55f, Desat = 0.55f, Bump = 0.7f, Smooth = 0.9f, SmoothAdd = 0.04f, Grime = 0.40f, Moss = 0f, Dust = 0.75f, Macro = 1.6f, Snow = 0.5f };
+                    return LookMats.Make("Look kit cactus skin", skin, LookMats.TintTo(skin, C(0.29f, 0.335f, 0.235f)));
+                case "spine":
+                    LookRow thorn = new LookRow { Map = "Plaster", Tile = 0.4f, Bump = 0.2f, Smooth = 0.8f, Grime = 0f, Moss = 0f, Dust = 0f };
+                    return LookMats.Make("Look kit cactus spine", thorn, LookMats.TintTo(thorn, C(0.72f, 0.62f, 0.44f)));
                 case "glow":
                     // Leaded glass: dark and glossy by day, lamplight behind it after dusk.
                     m = LookMats.Make("Look kit window glass", new LookRow { Map = "MarbleFloor", Tile = 2.3f, Desat = 1f, Tint = C(0.13f, 0.16f, 0.17f), Bump = 0.5f, Smooth = 1.1f, SmoothAdd = 0.22f, Grime = 0.35f, Moss = 0f, Dust = 0.2f, Snow = 0f, Wet = 0.3f });

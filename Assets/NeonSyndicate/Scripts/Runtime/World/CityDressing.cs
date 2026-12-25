@@ -169,6 +169,7 @@ namespace NeonSyndicate
             p.Pos = L.Stand(p.Pos);
             Quaternion rot = Quaternion.Euler(0f, p.Yaw, 0f);
             Vector3 fwd = rot * Vector3.forward;
+            if (CourtProp(p, rot)) return;
             switch (p.Kind)
             {
                 case PropKind.StreetLamp:
@@ -195,7 +196,7 @@ namespace NeonSyndicate
                     Tree(p.Pos, p.Variant + (int)p.Pos.x * 7);
                     break;
                 case PropKind.Palm:
-                    Palm(p.Pos, p.Variant + (int)p.Pos.z * 3, Mathf.Abs(p.Pos.x - CityLayout.StripX) < 1f ? 1.25f : 1f);
+                    Palm(p.Pos, p.Variant + (int)p.Pos.z * 3, LookViaduct.PalmScale(p.Pos));
                     break;
                 case PropKind.Bench:
                     {
@@ -277,6 +278,8 @@ namespace NeonSyndicate
                     }
                     break;
                 case PropKind.MonorailPillar:
+                    // The arches of the old viaduct bring their own piers.
+                    if (!LookViaduct.Stands)
                     {
                         Vector3 c = p.Pos + Vector3.up * 5.5f;
                         Get(c, Surface02E(p.Pos, "wall", Mats.Concrete), 2f).Box(0, c, new Vector3(1.4f, 11f, 1.4f), Quaternion.identity, UVMode.World, 1 | 2 | 16 | 32);
@@ -552,6 +555,7 @@ namespace NeonSyndicate
 
         private void Cactus(Vector3 p, int seed)
         {
+            if (CourtCactus(p, seed)) return;
             float h = 2.5f + (Mathf.Abs(seed) % 30) / 10f;
             Get(p, Mats.Cactus, 1f).Cylinder(0, p, 0.38f, 0.32f, h, 7, Quaternion.identity, true);
             if (seed % 3 != 0)
@@ -583,6 +587,7 @@ namespace NeonSyndicate
 
         private void BuildMonorail()
         {
+            if (LookViaduct.Build(L)) return;
             float x = CityLayout.StripX;
             float y = 11.6f;
             for (float z = -CityLayout.CoreHalf + 10f; z < CityLayout.CoreHalf - 10f; z += 80f)
@@ -815,7 +820,7 @@ namespace NeonSyndicate
             {
                 if (lot.CustomBuilt) continue; // the Frost Wardens outpost stands on the snow
                 Material pad = lot.Poi == PoiType.GasStation || lot.Poi == PoiType.Motel ? Mats.Asphalt : Mats.Dirt;
-                TiledRect(pad, lot.Area, y + 0.01f, 5f);
+                if (!SoftPad(pad, lot.Area, y + 0.01f)) TiledRect(pad, lot.Area, y + 0.01f, 5f);
             }
             // Gas station canopies and pumps.
             foreach (Lot lot in L.DesertLots)
@@ -887,9 +892,13 @@ namespace NeonSyndicate
             SpecialSite manor = L.Site("CrystalManor");
             if (manor != null)
             {
+                // The paving of the lost hall, worn and half under the sand.
+                if (LookManor.Stands) SoftPad(LookMats.Bank("g_paving"), new RectF(manor.Position.x - 15f, manor.Position.z - 24f, manor.Position.x + 15f, manor.Position.z + 14f), 0.016f);
                 Material crystal = Mats.Emissive(new Color(0.2f, 0.95f, 1f), 2.2f);
                 for (int i = 0; i < 6; i++)
                 {
+                    // Two of them would stand inside the front of the ruined hall.
+                    if ((i == 1 || i == 2) && LookManor.Stands) continue;
                     float a = i / 6f * Mathf.PI * 2f;
                     Vector3 p = manor.Position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 18f;
                     // The look: real crystal growing out of the ground, solid to the touch, in place of the plain glowing cone.

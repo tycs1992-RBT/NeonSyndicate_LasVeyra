@@ -1,5 +1,6 @@
 """Emberbloom and Stormcomb, built again (the other five landmarks stay with kit_landmarks.py). Run inside Blender:
   blender -b --factory-startup -t 4 -P kit_landmarks2.py -- <Resources/Look/Kit or -> <picture folder or -> [+nobake] [+sheet]
+(add emberbloom or stormcomb to build only that one)
 Same file names, same foot, same height and the same file format as kit_landmarks.py, whose builder, baker, writer and
 proof renderer are used here unchanged. Emberbloom: a flower of nine thick petals in two rings (two of them broken, their
 tops on the ground), every petal bent along and across, ribbed on its back, with plates of lava crust in the rock slot
@@ -107,6 +108,55 @@ def emberbloom2(b):
     K.arch_ruin(b, 13.5, -14.5, -.5)
 
 
+def hand(b, path, S0, wmax, n, seed, u1=1., cut=False, cup=.16, a0=.05, a1=1., rich=1, start=.02, pieces=3):
+    """one petal grown as a hand of long blade crystals side by side: the middle blade is the longest, every blade is turned a
+    little on its own axis so that each catches the light at its own moment, and ends in its own point (or broken off)"""
+    rg = np.random.default_rng(seed); S0 = unit(S0); mid = (n - 1) / 2.; m = pieces if b.lod == 0 else max(1, pieces - 1)
+    for j in range(n):
+        o = (j - mid) / max(mid, .5); top = u1 * (rg.uniform(.70, 1.06) if cut else (1. - .34 * abs(o) ** 1.4) * (1. if j == n // 2 else rg.uniform(.92, 1.0))); lean, off = rg.uniform(-.35, .35), rg.uniform(-.5, .5)
+        U = np.linspace(start + .05 * abs(o), min(1., top), m + 1); C = path(U); T = path(np.clip(U + .01, 0, 1)) - path(np.clip(U - .01, 0, 1)); T /= np.linalg.norm(T, axis=1, keepdims=True)
+        N = np.cross(T, S0); N /= np.linalg.norm(N, axis=1, keepdims=True); w = wmax * (.14 * (1 - U) + np.sin(math.pi * U ** .8)) / 1.1; w = np.maximum(w, wmax * np.where(U < .3, .12, .20))
+        P = C + S0 * (o * w * .5)[:, None] + N * (cup * w * o * o + off)[:, None]; rad = np.clip(w / n * .74, 1.3, 3.3); rad[-1] = max(.8, rad[-1] * .62); t = o * .55 + lean; k = m // 2
+        b.grown(P, rad, 6, wide=1.12, thin=.58, a0=a0, a1=a1 * (1. if not cut else .8), hint=S0 * math.cos(t) + N[k] * math.sin(t), sats=rich if b.lod == 0 and abs(o) < .5 else 0, over=.20, broken=.25)
+        if cut: q = P[-1]; b.prism(q - T[-1] * rad[-1] * 2., q + T[-1] * rad[-1] * .4, rad[-1] * 1.25, rad[-1] * 1.2, 6, 1.12, .58, lean, .7, 1., 'broken', 1.2, S0)
+
+
+def emberbloom3(b):
+    """Mirage Strip, Ember, 90 m: a flower of crystal blades that breaks out of a calyx of basalt columns"""
+    for i in range(10):   # the stem: a ring of basalt columns of uneven height (inside the collider of the foot)
+        a = i * .628 + .15; rr = 7.6 + 1.6 * (i % 2); hz = (17, 12, 20, 14, 18, 11, 19, 13, 16, 12)[i]; p = np.array([math.cos(a) * rr, math.sin(a) * rr, 0.])
+        K.grow(b, p + [0, 0, -2.5], p * .9 + [0, 0, hz], 3.2, 2.9, sides=6, rot=a, a0=1., a1=1., tip='broken', slot='rock')
+    for i in range(17):   # the calyx: columns that were pushed outwards and carry the petals from below
+        a = i * 6.2832 / 17 + (.10, -.06, .03, -.12)[i % 4]; d = np.array([math.cos(a), math.sin(a), 0.]); hz = (22, 15, 19, 13, 24, 17, 14, 20)[i % 8]; r = (2.6, 2.1, 2.8, 1.9)[i % 4]
+        out = 6 + 36 * math.sin(1.65 * ((hz - 11) / 48.) ** .714) + r + .6; K.grow(b, d * 10.2 + [0, 0, .5], d * out + [0, 0, hz], r * 1.1, r * .86, sides=6 if i % 3 else 5, rot=i, a0=1., a1=1., tip='broken' if i % 3 else 'point', tl=1.2, slot='rock', keep=1 if i % 2 == 0 else 0)
+    for i in range(6):    # roots that grip the plaza
+        rad = (2.7, 2.1, 1.5, .9); P = []
+        for k in range(4):
+            a = i * 1.047 + .5 + (0, .10, -.06, .12)[k] * (-1) ** i; P.append(np.array([math.cos(a) * (8, 13.5, 19, 24.5)[k], math.sin(a) * (8, 13.5, 19, 24.5)[k], (10, 6.5, 3.2, -1.5)[k]]))
+        for k in range(3):
+            d = unit(P[k + 1] - P[k]); K.grow(b, P[k] - d * 1.2, P[k + 1], rad[k], rad[k + 1], sides=5, rot=i + k, a0=1., a1=1., tl=.9, hint=(0, 0, 1), slot='rock', keep=1 if k < 2 else 0)
+    # the burning heart in the throat
+    K.grow(b, [0, 0, 8.], [0, 0, 58.], 5.0, 3.4, sides=6, rot=.3, a0=.30, a1=1., tl=2.)
+    for i in range(6):
+        a = i * 1.047 + .3; h = (46, 35, 41, 32, 44, 38)[i]; d = unit([math.cos(a) * .22, math.sin(a) * .22, 1.]); p = np.array([math.cos(a) * 4.5, math.sin(a) * 4.5, 9.])
+        K.grow(b, p, p + d * h, 3.2, 2.4, sides=6, rot=a, a0=.25, a1=1., tl=1.9, tip='broken' if i == 3 else 'point')
+    b.foot(17, 17, 8, 7); b.boulders(17, 17, 5)
+    for i in range(5):    # the outer ring opens wide; two of its petals are broken off half way
+        a = i * 1.2566 + .35; k = (1., .9, .95, .86, .93)[i]; d = np.array([math.cos(a), math.sin(a), 0.]); cut = i in (1, 3)
+        path = lambda U, d=d, k=k: d * (6 + 36 * np.sin(1.65 * U))[:, None] + UP * (11 + 52 * k * U ** 1.4 - 6 * U ** 5)[:, None]
+        hand(b, path, (-d[1], d[0], 0.), 31 * k ** .5, 7, 900 + i, u1=.52 if cut else 1., cut=cut, pieces=2 if cut else 3)
+    for j in range(4):    # the inner ring stands steep and carries the height
+        a = j * 1.5708 + 1.0; k = (1., .93, .97, .9)[j]; d = np.array([math.cos(a), math.sin(a), 0.])
+        path = lambda U, d=d, k=k: d * (4 + 18 * np.sin(1.45 * U) + 3 * U)[:, None] + UP * (13 + 77 * k * U ** 1.15)[:, None]
+        hand(b, path, (-d[1], d[0], 0.), 19., 5, 950 + j, cup=.24)
+    for n, a in enumerate((2.06, 4.19)):   # the two broken tops lie on the ground, spread like fingers
+        d = np.array([math.cos(a), math.sin(a), 0.]); A = d * 15. + UP * 3.2; Bp = d * 31. + UP * 1.4
+        path = lambda U, A=A, Bp=Bp: A + (Bp - A) * U[:, None] + UP * (1.8 * np.sin(math.pi * U))[:, None]
+        hand(b, path, (d[1], -d[0], 0.), 15., 5, 980 + n, a0=.45, cup=.05, rich=0, pieces=1)
+    b.cluster(0, 0, 15, 15, 7, 6, 12, lean=.7); b.fallen(24, 24, 7, 4., 9.)
+    K.arch_ruin(b, 13.5, -14.5, -.5)
+
+
 R6 = 8.5; DX = R6 * 3 ** .5; DZ = 1.5 * R6; Z0 = 15.
 
 
@@ -174,7 +224,7 @@ def stormcomb2(b):
         c = (xi * DX, Z0 + row * DZ); b.arc(to_main(corner(c, k, R6 - 2.2)), to_main(corner(c, k + 3, R6 - 2.2)), 1.5, .8, n, 2)
 
 
-NEW = {'emberbloom': emberbloom2, 'stormcomb': stormcomb2}
+NEW = {'emberbloom': emberbloom3, 'stormcomb': stormcomb2}
 
 
 def inward(res):
@@ -223,12 +273,15 @@ def sheets(old, new, folder):
 
 
 if __name__ == '__main__':
-    arg = sys.argv[sys.argv.index('--') + 1:]; out, pv = arg[0], arg[1]; bake = '+nobake' not in arg; sheet = '+sheet' in arg and pv != '-'
+    arg = sys.argv[sys.argv.index('--') + 1:]; out, pv = arg[0], arg[1]; bake = '+nobake' not in arg; sheet = '+sheet' in arg and pv != '-'; only = [n for n in NEW if n in arg] or list(NEW)
     old = {}; new = {}
-    for n in ('emberbloom', 'stormcomb'):
+    for n in only:
         old[n] = K.build(n, bake and sheet); K.MAKE[n] = NEW[n]; new[n] = K.build(n, bake); K.check(n, new[n])
         o = [len(r[1]) for r in old[n]]; t = [len(r[1]) for r in new[n]]; top = float(new[n][0][0][:, 2].max())
         print('TRIS', n, 'old', o, 'new', t, 'limit', int(o[0] * 1.5), 2500, 'OK' if t[0] <= o[0] * 1.5 and t[1] < 2500 else 'TOO MANY', 'top', round(top, 4), 'inward old', inward(old[n]), 'new', inward(new[n]), flush=True)
         if out != '-':
             os.makedirs(out, exist_ok=True); p = os.path.join(out, 'landmark_' + n + '.bytes'); kitlib.write(p, new[n]); print('KIT landmark_' + n, 'kb', round(os.path.getsize(p) / 1024., 1), flush=True)
-    if sheet: sheets(old, new, pv)
+    if sheet and len(only) == 1:
+        n = only[0]; os.makedirs(pv, exist_ok=True); a = [tile(n, new[n], m, d, t) for d, t in ((60, 0.), (250, 0.), (60, 1.9), (250, 3.3)) for m in ('day', 'night')]
+        save_jpg(np.concatenate([np.concatenate(a[:4], 1), np.concatenate(a[4:], 1)], 0), os.path.join(pv, n + '.jpg'))
+    elif sheet: sheets(old, new, pv)

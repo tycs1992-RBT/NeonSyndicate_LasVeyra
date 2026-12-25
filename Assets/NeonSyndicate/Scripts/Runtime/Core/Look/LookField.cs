@@ -196,6 +196,12 @@ namespace NeonSyndicate
                 case "outcrop": case "cliff": return new Reach(5f, 16f, 1000f, -130f, 60f);
                 // Mountains are measured against 260 m: carved finely to some 360 m, coarsely beyond 1200, and never out of sight.
                 case "mount": return new Reach(1.4f, 4.6f, 1000f, -120f, 30f);
+                // The viaduct of the Strip: every stone near, its arches to the end of the picture.
+                case "via": return new Reach(26f, 110f, 1000f, 1500f, 160f);
+                case "manor": return new Reach(30f, 130f, 1000f, 1500f, 220f);
+                // The things of the squares: benches vanish where they are a few points high, the great fountain never does.
+                case "court": return part == CourtRules.Font ? new Reach(17f, 60f, 1000f, 1000f, 120f) : part == CourtRules.Ring ? new Reach(14f, 45f, 1000f, 420f, 70f) : new Reach(12f, 34f, 1000f, 240f, 45f);
+                case "cactus": return new Reach(14f, 44f, 1000f, 800f, 80f);
                 case "hoodoo": case "rockarch": case "butte": return new Reach(2.2f, 8f, 1000f, -150f, 30f);
                 case "cluster": case "solo": return new Reach(4f, 14f, 1000f, -130f, 40f);
                 case "tree": case "island": case "jacaranda": return new Reach(20f, 72f, 210f, 900f, 130f);

@@ -83,20 +83,20 @@ namespace NeonSyndicate
             t["w_rust"] = new LookRow { Map = "MetalRust", Tile = 1.6f, Bump = 1.3f, Metal = 0.35f, Smooth = 0.7f, Grime = 0.5f, Moss = 0.1f };
             t["w_cloth"] = new LookRow { Map = "Linen", Tile = 0.6f, Desat = 1f, Smooth = 0.4f, Grime = 0.5f, Moss = 0f };
             t["w_bone"] = new LookRow { Map = "StoneTrim", Tile = 1.6f, Desat = 0.6f, Bump = 0.8f, Smooth = 0.9f, Grime = 0.45f, Moss = 0.2f };
-            t["w_salt"] = new LookRow { Map = "Snow", Tile = 2.4f, Desat = 1f, Smooth = 0.7f, Grime = 0f, Moss = 0f, Dust = 0.4f };
+            t["w_salt"] = new LookRow { Map = "Snow", Tile = 2.4f, Desat = 1f, Smooth = 0.7f, Grime = 0f, Moss = 0f, Dust = 0.4f, Cracked = 1.4f };
             t["w_redrock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.15f, Dust = 0.9f, Vary = true, Strata = 1f };
             t["w_palerock"] = new LookRow { Map = "RockCliff", Tile = 5.0f, Desat = 0.3f, Bump = 1.6f, Smooth = 0.5f, Grime = 0.15f, Moss = 0.3f, Dust = 0.9f, Vary = true, Strata = 1f };
             t["w_darkrock"] = new LookRow { Map = "RockCliff", Tile = 4.4f, Desat = 0.8f, Bump = 1.6f, Smooth = 0.9f, Grime = 0.2f, Moss = 0.3f, Dust = 0.7f, Vary = true, Strata = 1f };
-            t["w_redearth"] = new LookRow { Map = "RedEarth", Tile = 2.6f, Vary = true, Bump = 1.3f, Smooth = 0.4f, Grime = 0f, Moss = 0.05f, Dust = 0.3f, Wet = 0.9f, Puddle = 0.3f, Map2 = "RockDry", Tile2 = 3.4f, Tint2 = C(0.62f, 0.42f, 0.32f), BlendSize = 20f, BlendBias = -0.2f };
-            t["w_dune"] = new LookRow { Map = "Sand", Tile = 2.2f, Vary = true, Bump = 1.4f, Smooth = 0.4f, Grime = 0f, Moss = 0f, Dust = 0.2f, Wet = 0.6f };
-            t["w_glasssand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.7f, Vary = true, Bump = 1.2f, Smooth = 0.8f, SmoothAdd = 0.06f, Grime = 0f, Moss = 0.05f, Dust = 0.2f, Wet = 0.8f, Puddle = 0.3f };
+            t["w_redearth"] = new LookRow { Map = "RedEarth", Tile = 2.6f, Vary = true, Bump = 1.3f, Smooth = 0.4f, Grime = 0f, Moss = 0.05f, Dust = 0.3f, Wet = 0.9f, Puddle = 0.3f, Map2 = "RockDry", Tile2 = 3.4f, Tint2 = C(0.62f, 0.42f, 0.32f), BlendSize = 20f, BlendBias = -0.2f, Ripple = 0.5f, Cracked = 0.36f };
+            t["w_dune"] = new LookRow { Map = "Sand", Tile = 2.2f, Vary = true, Bump = 1.4f, Smooth = 0.4f, Grime = 0f, Moss = 0f, Dust = 0.2f, Wet = 0.6f, Ripple = 1f };
+            t["w_glasssand"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.7f, Vary = true, Bump = 1.2f, Smooth = 0.8f, SmoothAdd = 0.06f, Grime = 0f, Moss = 0.05f, Dust = 0.2f, Wet = 0.8f, Puddle = 0.3f, Ripple = 0.75f, Cracked = 0.20f };
             t["w_dryturf"] = new LookRow { Map = "GrassSparse", Tile = 2.4f, Vary = true, Tint = C(1.32f, 1.38f, 1.55f), Bump = 1.2f, Smooth = 0.35f, Grime = 0f, Moss = 0.15f, Dust = 0.5f, Map2 = "SandGravel", Tile2 = 2.6f, Tint2 = C(0.80f, 0.78f, 0.72f), BlendSize = 10f, BlendBias = 0.02f };
             // Rooms people live in: clean, dry and unmossed.
             t["r_timber"] = new LookRow { Map = "WoodPlanks", Tile = 1.8f, Tint = C(1.05f, 0.95f, 0.84f), Smooth = 0.9f, Grime = 0.2f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["r_linen"] = new LookRow { Map = "Linen", Tile = 0.5f, Desat = 1f, Tint = C(1.36f, 1.30f, 1.14f), Smooth = 0.4f, Grime = 0.1f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             t["r_plaster"] = new LookRow { Map = "Plaster", Tile = 3f, Desat = 0.5f, Tint = C(1.30f, 1.30f, 1.24f), Smooth = 0.6f, Grime = 0.12f, Moss = 0f, Dust = 0f, Snow = 0f, Wet = 0f };
             // Snow lands.
-            t["snow"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.06f, 1.10f, 1.16f), Smooth = 0.6f, Vary = true, Bump = 1.1f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
+            t["snow"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.06f, 1.10f, 1.16f), Smooth = 0.6f, Vary = true, Bump = 1.1f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f, Ripple = 0.45f };
             t["snowpeak"] = new LookRow { Map = "Snow", Tile = 2.4f, Tint = C(1.06f, 1.10f, 1.16f), Smooth = 0.6f, Macro = 0.35f, Grime = 0f, Moss = 0f, Dust = 0f, Snow = 1f, Wet = 0f };
             t["snowthin"] = new LookRow { Map = "SandGravel", Tile = 2.6f, Desat = 0.5f, Tint = C(0.82f, 0.85f, 0.90f), Smooth = 0.4f, Vary = true, Bump = 1.2f, Grime = 0f, Moss = 0.1f, Dust = 0f, Snow = 1f, Wet = 0f, Map2 = "Snow", Tile2 = 2.4f, Tint2 = C(1.25f, 1.28f, 1.34f), BlendSize = 5f, BlendBias = 0.05f };
             t["frostrock"] = new LookRow { Map = "RockCliff", Tile = 4f, Desat = 0.8f, Tint = C(0.80f, 0.84f, 0.92f), Bump = 1.5f, Smooth = 0.7f, Grime = 0.15f, Moss = 0.2f, Snow = 1.2f };
@@ -209,10 +209,12 @@ namespace NeonSyndicate
                     if (m != null) { m.SetFloat("_Hue", 0.85f); m.SetFloat("_Deep", 0.6f); }
                     return Heart(m, new Color(1.75f, 0.22f, 0.022f), new Color(3.0f, 1.05f, 0.14f), new Vector4(0.22f, 0.22f, 1.05f, 1f));
                 case "storm":
-                    m = Crystal("Look storm crystal", C(0.36f, 0.80f, 0.80f), C(0.06f, 0.30f, 0.34f), C(0.08f, 0.50f, 0.56f), 0.62f);
+                    m = Crystal("Look storm crystal", C(0.20f, 0.64f, 0.66f), C(0.02f, 0.20f, 0.25f), C(0.08f, 0.50f, 0.56f), 0.34f);
+                    if (m != null) { m.SetFloat("_Hue", 0.8f); m.SetFloat("_Deep", 0.35f); }
                     return Heart(m, new Color(0.03f, 0.36f, 0.38f), new Color(0.05f, 0.30f, 0.34f), new Vector4(0.42f, 0.36f, 0f, 0.4f));
                 case "glass":
-                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.50f, 0.47f, 0.63f) : C(0.36f, 0.55f, 0.66f), C(0.06f, 0.16f, 0.25f), C(0.06f, 0.18f, 0.27f), 0.08f);
+                    m = Crystal("Look glass crystal", style == "quartz" ? C(0.50f, 0.47f, 0.63f) : C(0.42f, 0.64f, 0.76f), C(0.06f, 0.16f, 0.25f), C(0.06f, 0.18f, 0.27f), 0.08f);
+                    if (m != null) m.SetFloat("_Hue", 0.35f);
                     return Heart(m, new Color(0.10f, 0.17f, 0.21f), new Color(0.08f, 0.12f, 0.14f), new Vector4(0.16f, 0.30f, 0.35f, 0f));
                 default:
                     m = Crystal(style == "veil" ? "Look void crystal veil" : "Look void crystal", C(0.034f, 0.020f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.16f, 0.05f, 0.32f), 0.0f);

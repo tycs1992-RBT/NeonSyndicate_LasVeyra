@@ -84,7 +84,7 @@ namespace NeonSyndicate
             Building north = lot.Buildings[0], a = lot.Buildings[1], b = lot.Buildings[2];
             Building west = a.Footprint.Center(0f).x <= b.Footprint.Center(0f).x ? a : b, east = west == a ? b : a;
             List<OutPiece> pieces = new List<OutPiece>();
-            { LookOutlandRules.Manor(Rect(north), Rect(west), Rect(east), site.Position.x, site.Position.z, pieces); LookRowRules.Vary(pieces, 0, LookKit.Has("out_roof_step"), LookKit.Has("out_roof_tall")); }
+            { LookOutlandRules.Manor(Rect(north), Rect(west), Rect(east), site.Position.x, site.Position.z, pieces, LookManor.Build(site.Position)); LookRowRules.Vary(pieces, 0, LookKit.Has("out_roof_step"), LookKit.Has("out_roof_tall")); }
             Emit("Look manor ruin", pieces, site.Position, root, "glass", "pale");
             Stands[1] = site.Position + new Vector3(0f, 0f, -40f);
             Targets[1] = site.Position;

@@ -8,6 +8,9 @@ def X(s,a,b): return (a,b) if s>0 else (-b,-a)
 def pier(k,x0,x1,y0,y1,z0,z1,course=.62,**kw):
     """a square pier: every course is one or two through stones"""
     n=max(1,int(round((z1-z0)/course))) if k.lod<2 else 1; zs=np.linspace(z0,z1,n+1)
+    # a plain core behind the joints, or daylight shines through them
+    if k.lod<2 and min(x1-x0,y1-y0)>.3:
+        a,b,c,d,h=x0+.05,x1-.05,y0+.05,y1-.05,z1-.02; k.add([(a,c,z0),(b,c,z0),(b,d,z0),(a,d,z0),(a,c,h),(b,c,h),(b,d,h),(a,d,h)],[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)],.4,False)
     for i in range(n):
         if (x1-x0)>.7 and i%2 and k.lod==0:
             m=x0+(x1-x0)*k.rng.uniform(.38,.62); k.block((x0,y0,zs[i]+.003),(m-.003,y1,zs[i+1]-.003),faces='xyYZ',**kw);k.block((m+.003,y0,zs[i]+.003),(x1,y1,zs[i+1]-.003),faces='XyYZ',**kw)

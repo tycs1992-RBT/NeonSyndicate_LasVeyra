@@ -313,6 +313,7 @@ namespace NeonSyndicate
             _label.alignment = TextAlignment.Center;
             MeshRenderer lr = label.GetComponent<MeshRenderer>();
             if (_label.font != null) lr.sharedMaterial = LookMats.Text(_label.font);
+            LookPlate.Letters(_label);
             _blip = Blip.Add(BlipKind.Activity, Root.transform, Origin, SyndicateColour, "H", Definition.title, false);
             BuildGateSigil();
         }

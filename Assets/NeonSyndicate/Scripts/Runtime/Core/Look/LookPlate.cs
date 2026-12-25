@@ -120,6 +120,15 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>The serif letters of the look for words that hang free in the air and turn to the reader.</summary>
+        public static void Letters(TextMesh t)
+        {
+            if (t == null || !LookMats.On || UIHead.Font == null) return;
+            t.font = UIHead.Font;
+            t.fontStyle = FontStyle.Bold;
+            Quiet(t.GetComponent<MeshRenderer>(), UIHead.Font);
+        }
+
         private static void Quiet(MeshRenderer r, Font font)
         {
             if (r == null) return;

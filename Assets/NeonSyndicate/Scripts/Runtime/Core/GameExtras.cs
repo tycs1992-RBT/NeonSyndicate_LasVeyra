@@ -58,6 +58,7 @@ namespace NeonSyndicate
             Step("Next steps", () => Add<NextStepSystem>(systems, "Next steps").Init());
             Step("Foe rim", () => LookFoes.Begin());
             Step("Far details", () => Add<LookThrift>(systems, "Far details").Init());
+            Step("Edge ward", () => Add<LookEdgeWard>(systems, "Edge ward").Init());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>

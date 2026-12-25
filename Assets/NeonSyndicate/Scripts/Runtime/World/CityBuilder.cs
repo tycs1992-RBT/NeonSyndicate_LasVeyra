@@ -319,8 +319,20 @@ namespace NeonSyndicate
                 foreach (RectF piece in WorldApertures.Subtract(r))
                     AddBoxCollider(new Vector3(piece.CenterX, -1f, piece.CenterZ), new Vector3(piece.Width, 2f, piece.Depth), Quaternion.identity);
             }
-            // Map boundary walls.
-            float wallH = 120f;
+            // Behind the border the land goes on to the foot of the mountains, so nobody looks over the edge of a table. It is
+            // there to be seen only: the walls below stop everyone before it.
+            float far = H + EdgeWardRules.Apron;
+            for (float x = -far; x < far - 1f; x += ChunkSize)
+            {
+                for (float z = -far; z < far - 1f; z += ChunkSize)
+                {
+                    if (x > -H - 1f && x < H - 1f && z > -H - 1f && z < H - 1f) continue;
+                    Vector3 c = new Vector3(x + ChunkSize * 0.5f, 0f, z + ChunkSize * 0.5f);
+                    if (!BuildFrostGroundL3(c, x, z, x + ChunkSize, z + ChunkSize)) Get(c, LiveGroundMaterialsL3.Floor, 12f).FlatRect(0, x, z, x + ChunkSize, z + ChunkSize, -0.03f, UVMode.World);
+                }
+            }
+            // Map boundary walls, higher than anyone can fly (LookEdgeWard shows them to whoever comes near).
+            float wallH = EdgeWardRules.Top;
             AddBoxCollider(new Vector3(0f, wallH * 0.5f, H + 5f), new Vector3(2f * H + 20f, wallH, 10f), Quaternion.identity);
             AddBoxCollider(new Vector3(0f, wallH * 0.5f, -H - 5f), new Vector3(2f * H + 20f, wallH, 10f), Quaternion.identity);
             AddBoxCollider(new Vector3(H + 5f, wallH * 0.5f, 0f), new Vector3(10f, wallH, 2f * H + 20f), Quaternion.identity);

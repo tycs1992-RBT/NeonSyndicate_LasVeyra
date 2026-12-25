@@ -90,7 +90,7 @@ namespace NeonSyndicate
             // Many crystals share one mesh here, so the shader finds the heart of each by its corners, not by the mesh's origin.
             if (Joined.TryGetValue(grown, out own) && own != null) return own;
             own = new Material(grown) { name = grown.name + " joined" };
-            own.SetFloat("_Joined", 1f);
+            own.SetFloat("_Joined", 2f);
             Joined[grown] = own;
             return own;
         }
@@ -196,7 +196,7 @@ namespace NeonSyndicate
             List<Renderer> made = new List<Renderer>();
             foreach (KeyValuePair<Material, List<CombineInstance>> kv in sets)
             {
-                Mesh mesh = LookJoin.Pieces(name + " " + level, kv.Value);
+                Mesh mesh = LookJoin.Pieces(name + " " + level, kv.Value, kv.Key.HasProperty("_Joined"));
                 if (mesh == null || mesh.vertexCount == 0) continue;
                 mesh.RecalculateBounds();
                 GameObject go = Shapes.MeshObject(level + " " + kv.Key.name, mesh, new[] { kv.Key }, parent, shadows);

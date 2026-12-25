@@ -69,9 +69,9 @@ namespace NeonSyndicate
                     if (f >= 0) stars.Add(new LookFarLights.Star { At = m.MultiplyPoint3x4(new Vector3(0f, 0.45f, 0f)), Size = Mathf.Clamp(p.Tall * 0.17f, 0.9f, 2.6f), Tone = LookFarLightRules.Of((WarFamily)f) });
                 }
                 if (all.Count == 0) continue;
-                Mesh mesh = LookJoin.Pieces("Sign " + site.Name + " " + f, all);
+                Mesh mesh = LookJoin.Pieces("Sign " + site.Name + " " + f, all, f >= 0);
                 _meshes.Add(mesh);
-                Material mat = f < 0 ? Stone() : LookFarLights.VeinSkin(Names[f]);
+                Material mat = f < 0 ? Stone() : LookFarLights.SignSkin(Names[f]);
                 Hang(f < 0 ? "Stones" : "Crystals " + Names[f], mesh, mat);
             }
             if (stars.Count > 0 && LookFarLights.Paint != null)

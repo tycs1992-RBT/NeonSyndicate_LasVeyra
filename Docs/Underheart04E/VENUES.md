@@ -167,15 +167,15 @@ sites and the resonance case's first preferred spot.
 |---|---|---|
 | Receiver mast | (12.82, 0.15, -72.88), 20.1 m from the arrival, 21 degrees right of straight ahead | 17.4 m tapering lattice on a basalt plinth, braced to the dispatch facade, ring of six crystal prisms around an emitter, street dish, aviation lamp, plinth plaque "CINDER DISPATCH / RECEIVER ONLINE". Slow pulse (3.4 s; 1.7 s and brighter while the conduit is lit). Receiver hum loop within 45 m, a ping every 14 s. |
 | Core crates | (12.72, 0.15, -70.23) | Strapped crates of receiver cores on a pallet, one open with a glowing core (0.55 m clear of the facade, beyond the window sill). |
-| Walk-in sign | (12.72, 0.15, -62.68) | Two-sided sign "DISPATCH DESK / WALK IN" with a lamp strip. |
+| Walk-in sign | (12.72, 0.15, -62.68) | Two-sided carved board "DISPATCH DESK / COME INSIDE" with a lamp strip. |
 | Beacon | (12.87, 0.15, -57.58) | Post with a slowly turning amber lens. |
 | Roof receiver crown | (33.60, 87.06, -66.18) | Replaces the tower's roof antenna: basalt housing, 11 m lattice mast, ring of eight crystal prisms with the same pulse, aviation lamp. Reads on the skyline. |
 | Warm conduit | riser (13.84, -59.23), run along x 11.92 to (11.92, -32.03), riser (13.42, -32.03) | Riser out of the dispatch wall with a hand wheel and gauge, a low pipe on saddles along the forecourt 0.42 m inside the lot line, glowing joint collars every 2.4 m in three chase groups (ember glow; a chase toward the Pressure House when `SetConduitLit(true)`), riser into the Pressure House door jamb with a glowing collar. Low steppable colliders (0.32 m). Never on the road, never across a doorway (it stops 2.0 m beside the Pressure House door and 6.95 m beside the dispatch door). |
 | Lofts lanterns | (-13.43, 2.50, -67.83) and (-13.43, 2.50, -63.63) | Wall lanterns either side of the open Lofts doorway, night-scaled warm lamps. |
 | Lofts runner | (-12.55, 0.15, -65.73) | Flush welcome runner in front of the doorway (no collision). |
-| Nessa's dispatch board | (-12.50, 0.15, -70.03) | Notice board with pinned slips: "CINDER DISPATCH / NEIGHBORHOOD WORK / ASK NESSA VALE". |
+| Nessa's dispatch board | (-12.50, 0.15, -70.03) | Notice board with pinned slips under a carved board: "CINDER DISPATCH / ASK NESSA VALE". |
 | Lofts planter | (-12.65, 0.15, -72.03) | Planter with greenery. |
-| Companion perch | (-32.07, 0.15, 12.50) | Outside Bondkeeper's Refuge: post, branch, ring perch with a soft teal finial, a water trough and a plaque "COMPANION PERCH / CARE INSIDE". |
+| Companion perch | (-32.07, 0.15, 12.50) | Outside Bondkeeper's Refuge: post, branch, ring perch with a soft teal finial, a water trough and a carved plaque "COMPANION PERCH / CARE INSIDE". |
 
 `ConduitPath` (the walkable route beside the pipe, for guidance): (11.62, -66.18) dispatch doorstep, (10.72, -59.23),
 (10.72, -32.03), (11.20, -30.03) Pressure House doorstep, all at y 0.15.

@@ -475,6 +475,8 @@ namespace NeonSyndicate
             BreachFloor.ResetStatics();
             LookPlate.ResetStatics();
             LookPavementLife.ResetStatics();
+            LookEdgeWard.ResetStatics();
+            LookCourt.ResetStatics();
             LookMarker.ResetStatics();
             LookWildDetail.ResetStatics();
         }

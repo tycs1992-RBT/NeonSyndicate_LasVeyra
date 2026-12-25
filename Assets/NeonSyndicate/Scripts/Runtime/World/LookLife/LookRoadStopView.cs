@@ -161,6 +161,8 @@ namespace NeonSyndicate
             r.sharedMaterial = LookMats.Text(font);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             LookMats.Fit(t, width);
+            // Brass letters on dark wood; the arms of a signpost are lower than the board of a stall.
+            LookPlate.Dress(t, width, width > 1.5f ? 0.38f : 0.56f, PlateKind.Scroll);
         }
 
         /// <summary>A small steady fire of the look's own flames.</summary>

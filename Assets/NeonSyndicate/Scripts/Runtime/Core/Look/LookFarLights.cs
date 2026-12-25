@@ -18,7 +18,7 @@ namespace NeonSyndicate
         private static readonly string[] Names = { "ember", "storm", "void", "glass" };
         private static readonly int AmountId = Shader.PropertyToID("_Amount");
         private static readonly List<Star> Stars = new List<Star>(4096);
-        private static readonly Material[] Skins = new Material[4], VeinSkins = new Material[4];
+        private static readonly Material[] Skins = new Material[4], VeinSkins = new Material[4], SignSkins = new Material[4];
         private static readonly List<Matrix4x4> Storeys = new List<Matrix4x4>(16);
         private static LookFarLights _instance;
         private static bool _dirty;
@@ -40,7 +40,7 @@ namespace NeonSyndicate
         {
             Stars.Clear();
             Storeys.Clear();
-            for (int i = 0; i < Skins.Length; i++) Skins[i] = VeinSkins[i] = null;
+            for (int i = 0; i < Skins.Length; i++) Skins[i] = VeinSkins[i] = SignSkins[i] = null;
             _instance = null;
             _dirty = false;
             Crowns = Veins = 0;
@@ -145,6 +145,19 @@ namespace NeonSyndicate
 
         /// <summary>The crystal of a vein: the light runs through all storeys without a break (called by LookKit).</summary>
         internal static Material VeinSkin(string style) { return Skin(VeinSkins, style, true); }
+
+        /// <summary>The crystals of a sign in the sky: many of different size in one mesh, each with a pattern of its own size.</summary>
+        internal static Material SignSkin(string style)
+        {
+            int i = System.Array.IndexOf(Names, style);
+            if (i < 0 || SignSkins[i] != null) return i < 0 ? null : SignSkins[i];
+            Material vein = VeinSkin(style);
+            if (vein == null) return null;
+            Material m = new Material(vein) { name = "Look sign crystal " + style };
+            if (m.HasProperty("_Joined")) m.SetFloat("_Joined", 2f);
+            SignSkins[i] = m;
+            return m;
+        }
 
         private static Material Skin(Material[] kept, string style, bool vein)
         {

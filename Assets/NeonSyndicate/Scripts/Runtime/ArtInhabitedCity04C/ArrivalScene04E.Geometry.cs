@@ -129,13 +129,11 @@ namespace NeonSyndicate
             c.AddComponent<BoxCollider>().size = size;
         }
 
-        private static void Label(Transform parent, string text, Vector3 localPosition, float size, Color color)
-        {
-            Label(parent, text, localPosition, Quaternion.identity, size, color);
-        }
-
-        /// <summary>A physical sign text, readable from the piece's -z side (the street), with the game's UI font.</summary>
-        private static void Label(Transform parent, string text, Vector3 localPosition, Quaternion localRotation, float size, Color color)
+        /// <summary>
+        /// A physical sign text, readable from the piece's -z side (the street), with the game's UI font. The look puts it on
+        /// a carved plate of wide by high metres; without the plate the painted words stay.
+        /// </summary>
+        private static void Label(Transform parent, string text, Vector3 localPosition, Quaternion localRotation, float size, Color color, float wide, float high, PlateKind kind)
         {
             Font font = Mats.UIFont;
             if (font == null) return;
@@ -150,6 +148,7 @@ namespace NeonSyndicate
             r.sharedMaterial = LookMats.Text(font);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            LookPlate.Dress(t, wide, high, kind);
         }
 
         // ------------------------------------------------------------------ pieces
@@ -247,7 +246,7 @@ namespace NeonSyndicate
             m.Box(dark, new Vector3(0f, .27f, -.665f), new Vector3(1.0f, .3f, .03f));
             GameObject go = m.Finish("Cinder Dispatch receiver mast", root, at, rot, owned, true);
             AddBlocker(go.transform, new Vector3(0f, 1.6f, 0f), new Vector3(1.12f, 3.2f, 1.12f));
-            Label(go.transform, "CINDER DISPATCH\nRECEIVER ONLINE", new Vector3(0f, .27f, -.685f), .0165f, new Color(1f, .82f, .5f));
+            Label(go.transform, "CINDER DISPATCH\nTHE LISTENING MAST", new Vector3(0f, .27f, -.685f), Quaternion.identity, .0165f, new Color(1f, .82f, .5f), .92f, .30f, PlateKind.Stone);
             _controller.MastHead = at + Vector3.up * (legTop + 1f);
         }
 
@@ -295,7 +294,7 @@ namespace NeonSyndicate
             GameObject go = m.Finish("Cinder Dispatch walk-in sign", root, at, rot, owned, true);
             AddBlocker(go.transform, new Vector3(0f, .68f, 0f), new Vector3(.86f, 1.36f, .6f));
             // The text follows the street face's 13 degree lean, a few millimetres in front of it.
-            Label(go.transform, "DISPATCH DESK\nWALK IN", new Vector3(0f, .78f, -.17f), Quaternion.Euler(13f, 0f, 0f), .017f, new Color(1f, .86f, .6f));
+            Label(go.transform, "DISPATCH DESK\nCOME INSIDE", new Vector3(0f, .78f, -.17f), Quaternion.Euler(13f, 0f, 0f), .017f, new Color(1f, .86f, .6f), .72f, .44f, PlateKind.Scroll);
         }
 
         /// <summary>A street beacon: a post with an amber lens that turns slowly (the only moving part of the frontage).</summary>
@@ -355,7 +354,7 @@ namespace NeonSyndicate
             for (int i = 0; i < xs.Length; i++) m.Box(linen, new Vector3(xs[i], ys[i], -.03f), new Vector3(.16f, .2f, .01f), Quaternion.Euler(0f, 0f, (i - 1.5f) * 4f));
             GameObject go = m.Finish("Veyra Lofts dispatch board", root, at, rot, owned, true);
             AddBlocker(go.transform, new Vector3(0f, .85f, 0f), new Vector3(.96f, 1.7f, .2f));
-            Label(go.transform, "CINDER DISPATCH\nNEIGHBORHOOD WORK\nASK NESSA VALE", new Vector3(0f, 1.3f, -.045f), .0145f, new Color(1f, .9f, .7f));
+            Label(go.transform, "CINDER DISPATCH\nASK NESSA VALE", new Vector3(0f, 1.32f, -.045f), Quaternion.identity, .0145f, new Color(1f, .9f, .7f), .80f, .36f, PlateKind.Scroll);
         }
 
         private static void BuildPlanter(Transform root, Vector3 at, Quaternion rot, int style, List<Mesh> owned)
@@ -397,7 +396,7 @@ namespace NeonSyndicate
             GameObject go = m.Finish("Bondkeeper's Refuge companion perch", root, at, rot, owned, true);
             AddBlocker(go.transform, new Vector3(0f, .6f, .05f), new Vector3(.9f, 1.2f, .8f));
             AddBlocker(go.transform, new Vector3(0f, 1.9f, .1f), new Vector3(.18f, 1.4f, .18f));
-            Label(go.transform, "COMPANION PERCH\nCARE INSIDE", new Vector3(-.12f, .9f, .0f), .0105f, new Color(.85f, 1f, .9f));
+            Label(go.transform, "COMPANION PERCH\nCARE INSIDE", new Vector3(-.12f, .9f, .0f), Quaternion.identity, .0105f, new Color(.85f, 1f, .9f), .56f, .24f, PlateKind.Scroll);
         }
 
         // ------------------------------------------------------------------ the warm conduit
