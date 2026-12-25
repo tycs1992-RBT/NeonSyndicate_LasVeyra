@@ -465,6 +465,10 @@ def Stele(o):
 import kit_objects2
 kit_objects2.bind(globals())
 for _k in kit_objects2.KINDS2: globals()[_k] = getattr(kit_objects2, _k)
+# nine kinds were made a third time (kit_objects3.py); it keeps the functions of before for its before and after sheet
+import kit_objects3
+kit_objects3.bind(globals())
+for _k in kit_objects3.KINDS3: globals()[_k] = getattr(kit_objects3, _k)
 
 # ------------------------------------------------------------------ building, writing
 
@@ -770,8 +774,8 @@ if __name__ == '__main__':
         for st in ('shut', 'open'): assert sum(1 for b in o.fars if b[3] in ('both', st)) <= 5, (k, st)
     nine = '+nine' in flags
     if nine and len(kinds) == len(KINDS): kinds = list(kit_objects2.KINDS2)
-    kit_objects2.check(objs)
-    xt = bake_parts(objs, kit, '+parts' in flags, kit_objects2.KINDS2 if nine else None); rows = count(objs, xt); kit_objects2.surfaces(objs)
+    kit_objects2.check(objs); kit_objects3.check(objs)
+    xt = bake_parts(objs, kit, '+parts' in flags, kit_objects3.KINDS3 if '+nine3' in flags else kit_objects2.KINDS2 if nine else None); rows = count(objs, xt); kit_objects2.surfaces(objs)
     for k, a, b in rows: print('TRIS %-14s shut %5d open %5d' % (k, a, b), flush=True)
     if '+cs' in flags and csdir != '-': write_cs(objs, rows, os.path.join(csdir, 'WorldObjectLook.Data.cs'))
     if pics != '-':
@@ -780,5 +784,7 @@ if __name__ == '__main__':
         if '+day' in flags: sheet(objs, xt, pics, False, kinds)
         if '+night' in flags: sheet(objs, xt, pics, True, kinds)
         if '+open' in flags: openings(objs, xt, pics)
+        if '+sheet3' in flags:
+            olds = kit_objects3.old_objects(); bake_parts(olds, kit, False); kit_objects3.sheet3(objs, olds, xt, pics, 'sheet1.jpg')
         for a in flags:
             if a.startswith('+sheet9'): kit_objects2.sheet9(objs, xt, pics, a[1:] + '.jpg')
