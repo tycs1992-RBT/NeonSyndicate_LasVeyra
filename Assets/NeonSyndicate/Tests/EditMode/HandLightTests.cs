@@ -42,6 +42,18 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheWeaponOfLightIsGreaterThanTheOldWeapon()
+        {
+            for (int k = 0; k < 12; k++)
+            {
+                float big = HandLightRules.FlashSize((ArmKind)k);
+                if ((ArmKind)k == ArmKind.Glass) Assert.AreEqual(1f, big, 1e-4f, "the shield covers him already");
+                else Assert.That(big, Is.InRange(1.2f, 2.5f), ((ArmKind)k).ToString());
+            }
+            Assert.Greater(HandLightRules.FlashSize(ArmKind.EmberClaws), HandLightRules.FlashSize(ArmKind.StormWhip), "the short ones grow most");
+        }
+
+        [Test]
         public void EveryHandShapeHasAnEchoHand()
         {
             for (int s = 0; s < (int)HandShape.Count; s++)

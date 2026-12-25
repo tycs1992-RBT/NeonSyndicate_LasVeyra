@@ -259,8 +259,11 @@ namespace NeonSyndicate
                 }
                 else
                 {
-                    at = arm.position;
+                    // It grows out of the hand, not out of the elbow: the size is taken from the fist outward.
+                    float big = HandLightRules.FlashSize(it.Style);
                     turn = arm.rotation;
+                    at = arm.position + turn * new Vector3(0f, LookArmRules.ArmLength * scale * (big - 1f) + it.Shape.Near * scale * big, 0f);
+                    scale *= big;
                     mirror = it.Left;
                 }
             }

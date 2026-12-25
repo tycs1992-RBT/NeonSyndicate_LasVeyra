@@ -14,6 +14,8 @@ namespace NeonSyndicate
         public float Length, Wide, Size;
         /// <summary>The length that counts as its size: 1 for an echo hand (wrist to fingertip), else its whole length.</summary>
         public float Unit = 1f;
+        /// <summary>How far beyond the fist the first point of a weapon lies: it is drawn back by this, so that it grows out of the hand.</summary>
+        public float Near;
         public int Pieces, Triangles;
     }
 
@@ -124,6 +126,12 @@ namespace NeonSyndicate
             if (style == ArmKind.VoidHook) Chain(soup, LookArmRules.HookLink, LookArmRules.HookHead, LookArmRules.HookStart, LookArmRules.HookLinks, LookArmRules.HookStep, 0.22f);
             if (style == ArmKind.GlassBow) soup.Rod(LookArmRules.BowNotch + Vector3.forward * LookArmRules.BowHalf, LookArmRules.BowNotch - Vector3.forward * LookArmRules.BowHalf, 0.004f);
             made = Finish("Hand light " + key, soup, pane ? Vector3.up : Vector3.down, 77 + (int)style * 131);
+            if (made != null && !pane)
+            {
+                float first = float.MaxValue;
+                for (int i = 0; i < soup.Points.Count; i++) first = Mathf.Min(first, -soup.Points[i].y);
+                made.Near = Mathf.Max(0f, first - LookArmRules.ArmLength);
+            }
             Made[key] = made;
             return made;
         }

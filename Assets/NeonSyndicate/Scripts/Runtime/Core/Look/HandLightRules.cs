@@ -39,6 +39,29 @@ namespace NeonSyndicate
         public static float ThrownSize(float age) { return Mathf.Lerp(0.18f, 1f, Grown(age, ThrowGrow)); }
 
         /// <summary>
+        /// How much bigger the weapon of light is than the weapon that once sat on the arm. It weighs nothing and lives a blink,
+        /// so it may be great: small claws and fans grow most, the long whip and hook least. The shield keeps its size.
+        /// </summary>
+        public static float FlashSize(ArmKind style)
+        {
+            switch (style)
+            {
+                case ArmKind.Ember: return 1.7f;
+                case ArmKind.Storm: return 1.9f;
+                case ArmKind.Void: return 1.6f;
+                case ArmKind.EmberClaws: return 2.4f;
+                case ArmKind.StormWhip: return 1.35f;
+                case ArmKind.VoidScythe: return 1.65f;
+                case ArmKind.GlassBow: return 1.6f;
+                case ArmKind.EmberMaul: return 1.55f;
+                case ArmKind.StormSpear: return 1.65f;
+                case ArmKind.VoidHook: return 1.25f;
+                case ArmKind.GlassFans: return 2.1f;
+                default: return 1f;
+            }
+        }
+
+        /// <summary>
         /// True for a piece of an old arm weapon that belongs to the weapon of light. Roots, grips, bracers, coils and spools
         /// stayed on the arm; they are gone with the gloves.
         /// </summary>
