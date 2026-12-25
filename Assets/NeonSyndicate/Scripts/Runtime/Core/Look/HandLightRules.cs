@@ -78,16 +78,29 @@ namespace NeonSyndicate
         {
             switch (s)
             {
-                case HandShape.Palm: case HandShape.Knife: instead = "arm_glass_core"; return "hand_palm";
-                case HandShape.Spread: case HandShape.Point: instead = "arm_fans_loose"; return "hand_spread";
+                // A pointing hand of light is a spear hand: the fingers together and first.
+                case HandShape.Palm: case HandShape.Knife: case HandShape.Point: instead = "arm_glass_core"; return "hand_palm";
+                case HandShape.Spread: instead = "arm_fans_loose"; return "hand_spread";
                 case HandShape.Claw: case HandShape.Cup: instead = "arm_claws_talons"; return "hand_claw";
                 case HandShape.Grip: instead = "arm_void_fist"; return "hand_grip";
                 default: instead = "arm_void_fist"; return "hand_fist";
             }
         }
 
-        /// <summary>True when the palm of the shape looks along its facing (an open hand); a fist looks along its knuckles.</summary>
-        public static bool PalmFirst(HandShape s) { return s == HandShape.Palm || s == HandShape.Spread || s == HandShape.Claw || s == HandShape.Cup; }
+        /// <summary>True when the palm of the shape looks along its facing (every open or half open hand); a fist looks along its knuckles.</summary>
+        public static bool PalmFirst(HandShape s) { return s != HandShape.Fist && s != HandShape.Relaxed; }
+
+        /// <summary>
+        /// The point of an echo hand that is put where it is thrown or led, in the axes of its part (x thumb, y back of the hand,
+        /// z fingers, 1 long from the wrist): the middle of an open palm, the hollow of a claw and of a grip, the wrist of a fist.
+        /// </summary>
+        public static Vector3 Middle(HandShape s)
+        {
+            if (!PalmFirst(s)) return Vector3.zero;
+            if (s == HandShape.Grip) return new Vector3(0.02f, -0.28f, 0.45f);
+            if (s == HandShape.Claw || s == HandShape.Cup) return new Vector3(0.02f, -0.20f, 0.42f);
+            return new Vector3(0.02f, 0f, 0.45f);
+        }
 
         /// <summary>How many pieces a shape of so many triangles breaks into.</summary>
         public static int PieceCount(int triangles) { return Mathf.Clamp(triangles / 40, Mathf.Min(FewPieces, Mathf.Max(1, triangles)), MostPieces); }

@@ -54,6 +54,21 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void AnOpenHandIsLedByItsMiddleAndAFistByItsWrist()
+        {
+            Assert.AreEqual(Vector3.zero, HandLightRules.Middle(HandShape.Fist));
+            for (int s = 0; s < (int)HandShape.Count; s++)
+            {
+                HandShape shape = (HandShape)s;
+                if (!HandLightRules.PalmFirst(shape)) continue;
+                Vector3 m = HandLightRules.Middle(shape);
+                Assert.That(m.z, Is.InRange(0.35f, 0.55f), shape + ": between the wrist and the fingertips");
+                Assert.LessOrEqual(m.y, 0f, shape + ": never behind the back of the hand");
+            }
+            Assert.Less(HandLightRules.Middle(HandShape.Grip).y, -0.2f, "what it holds lies in its hollow, not in its bones");
+        }
+
+        [Test]
         public void EveryHandShapeHasAnEchoHand()
         {
             for (int s = 0; s < (int)HandShape.Count; s++)
@@ -63,6 +78,8 @@ namespace NeonSyndicate.Tests
                 StringAssert.StartsWith("arm_", instead);
             }
             Assert.IsTrue(HandLightRules.PalmFirst(HandShape.Palm));
+            Assert.IsTrue(HandLightRules.PalmFirst(HandShape.Grip), "a claw that closes must not turn over");
+            Assert.IsTrue(HandLightRules.PalmFirst(HandShape.Knife));
             Assert.IsFalse(HandLightRules.PalmFirst(HandShape.Fist));
         }
 

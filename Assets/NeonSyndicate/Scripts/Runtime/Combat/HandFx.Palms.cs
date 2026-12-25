@@ -148,8 +148,9 @@ namespace NeonSyndicate
             if (_pOffline) return;
             float size = HandPalmRules.ClapPalm * (great ? 1f : 0.7f) * wide;
             Vector3 meet = hands + x * 0.8f;
-            HandLight.Throw(HandShape.Palm, false, meet + s * 0.9f, meet + s * 0.05f, Facing(-s, Vector3.up), size, 0.07f, tone);
-            HandLight.Throw(HandShape.Palm, true, meet - s * 0.9f, meet - s * 0.05f, Facing(s, Vector3.up), size, 0.07f, tone);
+            // They slam together with their backs half turned to the player, so that he sees two hands and not two edges.
+            HandLight.Throw(HandShape.Palm, false, meet + s * size, meet + s * (size * 0.34f), Facing(x * 0.8f - s, Vector3.up), size, 0.09f, tone);
+            HandLight.Throw(HandShape.Palm, true, meet - s * size, meet - s * (size * 0.34f), Facing(x * 0.8f + s, Vector3.up), size, 0.09f, tone);
             PalmVoice(great ? HandSound.ClapGreat : HandSound.ClapSmall, tone.Family, hands, great ? 1f : 0.8f);
         }
 

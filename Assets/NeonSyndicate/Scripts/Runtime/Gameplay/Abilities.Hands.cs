@@ -185,8 +185,9 @@ namespace NeonSyndicate
                     if (index == CrystalPowerRules.ShardGaze)
                     {
                         // A mouth for the beam: one claw above and one below its root.
-                        HandLight.Throw(row.EchoShape, false, from + Vector3.up * 0.16f, from + Vector3.up * 0.22f + way * 0.7f, Quaternion.LookRotation(way, Vector3.up), size, row.Seconds, tone);
-                        HandLight.Throw(row.EchoShape, true, from - Vector3.up * 0.16f, from - Vector3.up * 0.22f + way * 0.7f, Quaternion.LookRotation(way, Vector3.down), size, row.Seconds, tone);
+                        float jaw = 0.16f + size * 0.42f;
+                        HandLight.Throw(row.EchoShape, false, from + Vector3.up * jaw, from + Vector3.up * (jaw + 0.06f) + way * 0.7f, Quaternion.LookRotation(way, Vector3.up), size, row.Seconds, tone);
+                        HandLight.Throw(row.EchoShape, true, from - Vector3.up * jaw, from - Vector3.up * (jaw + 0.06f) + way * 0.7f, Quaternion.LookRotation(way, Vector3.down), size, row.Seconds, tone);
                     }
                     else
                     {
@@ -222,7 +223,7 @@ namespace NeonSyndicate
                     {
                         // The seal: a fist stamps down onto the roof.
                         Vector3 roof = p.CurrentVehicle != null ? p.CurrentVehicle.transform.position + Vector3.up * (p.CurrentVehicle.Def.Height + 0.2f) : chest;
-                        HandLight.Throw(row.EchoShape, left, roof + Vector3.up * 1.8f, roof + Vector3.up * (size * 0.3f), Quaternion.LookRotation(Vector3.down, forward), size, row.Seconds, tone);
+                        HandLight.Throw(row.EchoShape, left, roof + Vector3.up * 1.8f, roof + Vector3.up * (size * 0.6f), Quaternion.LookRotation(Vector3.down, forward), size, row.Seconds, tone);
                     }
                     else
                     {
@@ -255,7 +256,7 @@ namespace NeonSyndicate
                     Vector3 onto = _handAimed ? _handAim : place;
                     float fall = _handAimed ? Mathf.Clamp(_handAimIn, 0.2f, 1.5f) : row.Seconds;
                     Visuals.Streak(tone.Family, from, from + Vector3.up * 7f + (onto - from) * 0.25f, 0.06f, 0.3f);
-                    HandLight.Throw(row.EchoShape, left, onto + Vector3.up * 16f, onto + Vector3.up * (size * 0.4f), Quaternion.LookRotation(Vector3.down, forward), size, fall, tone);
+                    HandLight.Throw(row.EchoShape, left, onto + Vector3.up * 16f, onto + Vector3.up * (size * 0.6f), Quaternion.LookRotation(Vector3.down, forward), size, fall, tone);
                     break;
                 }
                 case PowerEcho.Pounds:

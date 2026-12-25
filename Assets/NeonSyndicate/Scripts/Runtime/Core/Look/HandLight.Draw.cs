@@ -29,7 +29,8 @@ namespace NeonSyndicate
             public Mode Mode;
             public HandLightShape Shape;
             public HandTone Tone;
-            public HandShape Hand;
+            public HandShape Hand, Next;
+            public float NextAt = -1f;
             public ArmKind Style;
             public PlayerController Owner;
             public bool Left, Stand;
@@ -53,10 +54,11 @@ namespace NeonSyndicate
             }
             public override void Shape(HandShape shape, float seconds)
             {
-                if (!Live || On.Hand == shape) return;
-                HandLightShape next = Hand(shape);
-                if (next == null) return;
-                On.Hand = shape; On.Shape = next; On.Filter.sharedMesh = next.Mesh;
+                if (!Live) return;
+                On.NextAt = -1f;
+                if (On.Hand == shape) return;
+                if (seconds > 0.3f) { On.Next = shape; On.NextAt = Time.time + seconds; return; }
+                Turn(On, shape);
             }
             public override void Break(Vector3 push)
             {
@@ -131,6 +133,14 @@ namespace NeonSyndicate
             return true;
         }
 
+        private static void Turn(Item it, HandShape shape)
+        {
+            it.NextAt = -1f;
+            HandLightShape next = Hand(shape);
+            if (next == null) return;
+            it.Hand = shape; it.Shape = next; it.Filter.sharedMesh = next.Mesh;
+        }
+
         private static Item Take(HandLightShape shape, Mode mode, HandTone tone)
         {
             if (shape == null || shape.Mesh == null || !Ensure()) return null;
@@ -142,7 +152,7 @@ namespace NeonSyndicate
                 if (best == null || it.Born < best.Born) best = it;
             }
             best.Mode = mode; best.Shape = shape; best.Tone = tone; best.Stamp = ++_stamp;
-            best.Born = Time.time; best.End = float.MaxValue; best.Cap = 1f; best.Shown = 1f; best.Push = Vector3.zero; best.Owner = null; best.Stand = false;
+            best.Born = Time.time; best.End = float.MaxValue; best.Cap = 1f; best.Shown = 1f; best.Push = Vector3.zero; best.Owner = null; best.Stand = false; best.NextAt = -1f;
             best.Filter.sharedMesh = shape.Mesh;
             best.Render.sharedMaterial = _plain ? LookArmShape.Skin(PlainSlots[Mathf.Clamp((int)tone.Family, 0, 3)]) : _light;
             best.Render.enabled = false;
@@ -269,6 +279,7 @@ namespace NeonSyndicate
             }
             else
             {
+                if (it.NextAt > 0f && now >= it.NextAt) Turn(it, it.Next);
                 float fly = it.Mode == Mode.Thrown ? Mathf.Clamp01(age / it.Seconds) : 0f;
                 if (it.Mode == Mode.Thrown) at = Vector3.Lerp(it.From, it.To, fly);
                 // The part is a left hand, 1 long, the fingers along +z and the back up: an open hand turns its palm forward.
@@ -276,6 +287,9 @@ namespace NeonSyndicate
                 scale = it.Size / it.Shape.Unit * (it.Mode == Mode.Thrown ? HandLightRules.ThrownSize(age) : Mathf.Lerp(0.18f, 1f, it.Shown));
                 grown = it.Mode == Mode.Thrown ? HandLightRules.Grown(age, HandLightRules.ThrowGrow) : it.Shown;
                 mirror = !it.Left;
+                Vector3 middle = HandLightRules.Middle(it.Hand) * scale;
+                if (mirror) middle.x = -middle.x;
+                at -= turn * middle;
                 if (it.Mode == Mode.Thrown && fly < 1f)
                 {
                     Vector3 way = Quaternion.Inverse(turn) * (it.To - it.From).normalized;

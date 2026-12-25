@@ -35,6 +35,16 @@ namespace NeonSyndicate
                 ReachAt(from, body != null ? body.position + Vector3.up * (bodyHeight * 0.5f) : from, bodyHeight, seconds);
             }
 
+            /// <summary>
+            /// How the hand lies round a body that stands: the palm looks at the player, the thumb is up, the fingers come round
+            /// him from the side, as a hand holds a bottle. So the head and the legs stay in sight.
+            /// </summary>
+            private static Quaternion Round(Vector3 look)
+            {
+                Vector3 flat = Norm(new Vector3(look.x, 0f, look.z), Vector3.back);
+                return Facing(flat, Vector3.Cross(Vector3.up, flat));
+            }
+
             /// <summary>The same with a place instead of a body.</summary>
             public void ReachAt(Vector3 from, Vector3 target, float bodyHeight, float seconds)
             {
@@ -46,7 +56,7 @@ namespace NeonSyndicate
                 _reach = Mathf.Max(0.05f, seconds);
                 _phase = 1; _phaseAge = 0f; _age = 0f; _unfed = 0f;
                 if (_pOffline) return;
-                _facing = Facing(_look, Vector3.up);
+                _facing = Round(_look);
                 _echo = HandLight.Lead(HandShape.Claw, false, _tone);
                 PalmVoice(HandSound.Grab, _tone.Family, _crack, 1f);
             }
@@ -61,7 +71,10 @@ namespace NeonSyndicate
                     PalmVoice(HandSound.Crush, _tone.Family, at, 0.9f);
                 }
                 _at = at; _unfed = 0f;
-                if (!_pOffline) { _facing = facing; _look = facing * Vector3.forward; }
+                if (_pOffline) return;
+                // The caller says where the player looks (the way of the throw): the palm looks back at him and turns with him.
+                _look = -(facing * Vector3.forward);
+                _facing = Quaternion.RotateTowards(_facing, Round(_look), 720f * Time.deltaTime);
             }
 
             /// <summary>For pictures made without the engine: holds without a turn.</summary>

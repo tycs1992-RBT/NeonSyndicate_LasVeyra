@@ -30,7 +30,8 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Throws an echo hand: it comes out at from, flies to to in the given seconds and breaks there. Facing looks where the fist
-        /// or the palm looks, up is the way the fingers of an open hand point. Size is the length of the hand in metres.
+        /// or the palm looks, up is the way the fingers of an open hand point. An open hand is led by its middle, a fist by its
+        /// wrist. Size is the length of the hand in metres.
         /// </summary>
         public static void Throw(HandShape shape, bool left, Vector3 from, Vector3 to, Quaternion facing, float size, float seconds, HandTone tone)
         {
@@ -62,7 +63,7 @@ namespace NeonSyndicate
         public virtual bool Live { get { return false; } }
         /// <summary>Puts it at a place this frame, looking this way, this many metres long; shown 0 to 1 (how far it has grown).</summary>
         public virtual void Set(Vector3 at, Quaternion facing, float size, float shown) { }
-        /// <summary>Changes its shape (a claw closes to a grip) over the seconds.</summary>
+        /// <summary>Changes its shape (a claw closes to a grip): a short time means at once, a longer one after it has passed.</summary>
         public virtual void Shape(HandShape shape, float seconds) { }
         /// <summary>It breaks into shards that fly along push.</summary>
         public virtual void Break(Vector3 push) { }
