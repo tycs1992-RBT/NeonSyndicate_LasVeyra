@@ -22,7 +22,7 @@ namespace NeonSyndicate
         public const float EdgeGain = 1.85f, CrackGain = 1.7f;
 
         private static readonly Material[] _lit = new Material[LitSteps];
-        private static Material _ice, _pane;
+        private static Material _ice, _pane, _tall;
         private static Shader _shader;
         private static bool _tried;
 
@@ -33,6 +33,7 @@ namespace NeonSyndicate
             _tried = false;
             _ice = null;
             _pane = null;
+            _tall = null;
             for (int i = 0; i < LitSteps; i++) _lit[i] = null;
         }
 
@@ -74,6 +75,20 @@ namespace NeonSyndicate
             {
                 if (_pane == null && On) _pane = Make("Look ice pane", 0.44f, 0.80f, 1.25f, 0f);
                 return _pane;
+            }
+        }
+
+        /// <summary>Ice as tall as a man that breaks out of the ground: more open, with a wider web of cracks, so whoever stands behind it is still seen. Null without the shader.</summary>
+        public static Material Tall
+        {
+            get
+            {
+                if (_tall == null && On)
+                {
+                    _tall = Make("Look ice tall", 0.40f, 0.90f, 1.2f, 0f);
+                    _tall.SetFloat("_Scale", 0.42f);
+                }
+                return _tall;
             }
         }
 

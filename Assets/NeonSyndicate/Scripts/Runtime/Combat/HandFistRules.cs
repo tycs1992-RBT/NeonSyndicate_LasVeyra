@@ -9,7 +9,7 @@ namespace NeonSyndicate
     public static class HandFistRules
     {
         /// <summary>The length of the echo fist of a light punch, how far of the reach it flies, and how long the wave of a pound runs.</summary>
-        public const float PunchFist = 0.6f, PunchFly = 0.6f, WaveSeconds = 0.25f, CrystalHold = 0.6f, ChargedFist = 1.8f, CrowdWide = 1.6f;
+        public const float PunchFist = 0.78f, PunchFly = 0.6f, WaveSeconds = 0.25f, CrystalHold = 0.6f, ChargedFist = 1.8f, CrowdWide = 1.6f;
 
         /// <summary>How much bigger a punch is drawn: 1 for a light hit (power 0.5), 2 for the end of the chain (power 1).</summary>
         public static float PunchScale(float power) { return 1f + Mathf.Clamp01((power - 0.5f) / 0.5f); }
@@ -57,6 +57,9 @@ namespace NeonSyndicate
             if (radius > 6.5f) n += 4;
             return Count(n, calm);
         }
+
+        /// <summary>How much bigger the echo fist of a family is: the dark one needs the room to be seen before a dark enemy.</summary>
+        public static float FistOf(WarFamily f) { return f == WarFamily.Void ? 1.4f : 1f; }
 
         /// <summary>How high the crystals of a pound stand: as high as a man, a little different each.</summary>
         public static float Tall(WarFamily f, float chance)
@@ -106,7 +109,7 @@ namespace NeonSyndicate
             {
                 case WarFamily.Ember: return new Color(1f, 0.30f, 0.045f, 1f);
                 case WarFamily.Storm: return new Color(0.35f, 1f, 0.85f, 1f);
-                case WarFamily.Void: return new Color(0.42f, 0.25f, 1f, 1f);
+                case WarFamily.Void: return new Color(0.52f, 0.34f, 1f, 1f);
                 default: return new Color(0.30f, 0.45f, 1f, 1f);
             }
         }

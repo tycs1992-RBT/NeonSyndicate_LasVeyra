@@ -61,6 +61,31 @@ namespace NeonSyndicate
             if (_handRow == FormSlot.Dash || _handRow == FormSlot.Roll) HandFx.Dash(P, MathUtil.DirFromYaw(Facing), move.Windup + move.Active, tone);
         }
 
+        /// <summary>Set while a move of his open hands leads him: a press of an attack button then waits for its end instead of being lost.</summary>
+        internal bool KeepsPresses { get; set; }
+
+        /// <summary>
+        /// An attack button pressed while a palm, a volley or the end of a beam still runs. A tap is kept as long as every early
+        /// press (FightFeelRules.Memory), a held button as long as it is held, so a charge can begin under it. While he holds his
+        /// palms up the buttons belong to them. True while a press of the left mouse button is still open.
+        /// </summary>
+        private bool KeepPress(bool melee)
+        {
+            if (!HandsTaken || !KeepsPresses || !melee || Act.FarAimHeld) return false;
+            if (Act.PadHeavy || (_askKind == MoveKind.Heavy && Act.PadHeavyHeld && FightFeelRules.Remembered(Time.time, _askAt))) RememberAttack(MoveKind.Heavy);
+            else if (Act.PadLight) RememberAttack(MoveKind.Light);
+            if (GInput.GameMouseDown(0))
+            {
+                _lmbDownAt = Time.unscaledTime;
+                _lmbConverted = false;
+                return true;
+            }
+            if (_lmbDownAt < 0f || _lmbConverted) return false;
+            if (GInput.GameMouse(0)) return true;
+            RememberAttack(MoveKind.Light);
+            return false;
+        }
+
         /// <summary>While a blow is being charged: the fist gathers its light, or the weapon of the style stays in it.</summary>
         private void GatherLight(MeleeMove m)
         {

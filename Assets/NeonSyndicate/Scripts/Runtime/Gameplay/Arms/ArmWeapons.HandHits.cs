@@ -268,7 +268,7 @@ namespace NeonSyndicate
             _ray.Clear();
             _ray.AddRange(Foes(p, from + _beamWay * (far * 0.5f), far * 0.5f + 2.5f));
             CharacterBase first = null;
-            float firstAt = float.MaxValue, lastAt = 0f;
+            float firstAt = float.MaxValue;
             for (int i = _ray.Count - 1; i >= 0; i--)
             {
                 CharacterBase c = _ray[i];
@@ -280,7 +280,6 @@ namespace NeonSyndicate
                     first = c;
                     firstAt = along;
                 }
-                if (inside) lastAt = Mathf.Max(lastAt, along);
                 // Those outside stay in the list for the split of the Glass ray.
                 if (!inside) continue;
                 if (f != WarFamily.Glass) { if (f != WarFamily.Ember) _ray.RemoveAt(i); }
@@ -290,8 +289,9 @@ namespace NeonSyndicate
             }
             if (first == null) return false;
             if (f == WarFamily.Ember) return true;
-            // Through a swarm the ray runs on to the last of them.
-            _beamEnd = crowd ? from + _beamWay * Mathf.Min(far, lastAt + 1f) : first.ChestPosition;
+            // Through a swarm the ray runs on for its whole reach.
+            Vector3 split = first.ChestPosition;
+            if (!crowd) _beamEnd = split;
             if (!bite) return true;
             if (f == WarFamily.Storm)
             {
@@ -307,7 +307,7 @@ namespace NeonSyndicate
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Vector3 way = Quaternion.Euler(0f, side * HandMoveRules.SplitDegrees, 0f) * _beamWay;
-                    if (Vector3.Dot(c.ChestPosition - _beamEnd, way) < 0f || Off(_beamEnd, _beamEnd + way * 8f, c.ChestPosition) > (crowd ? 0.7f : 0.45f) + Girth(c)) continue;
+                    if (Vector3.Dot(c.ChestPosition - split, way) < 0f || Off(split, split + way * 8f, c.ChestPosition) > (crowd ? 0.7f : 0.45f) + Girth(c)) continue;
                     Extra(p, c, _kind, GauntletMoves.BaseDamage(_kind) * blows * HandMoveRules.SplitShare, way);
                     break;
                 }

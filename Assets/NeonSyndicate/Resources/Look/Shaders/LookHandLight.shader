@@ -131,8 +131,8 @@ Shader "NeonSyndicate/Look Hand Light"
                 }
                 else if (fam < 2.5)
                 {
-                    body = float3(0.022, 0.010, 0.045); deep = float3(0.004, 0.002, 0.010); edgeC = float3(0.55, 0.12, 1.5); hot = float3(0.80, 0.30, 1.9); solid = 0.97;
-                    vein = Veins(q * 0.30 + 1.7, 0.03) * 0.5;
+                    body = float3(0.022, 0.010, 0.045); deep = float3(0.004, 0.002, 0.010); edgeC = float3(0.95, 0.42, 2.1); hot = float3(1.05, 0.50, 2.3); solid = 0.97;
+                    vein = Veins(q * 0.30 + 1.7, 0.04) * 0.8;
                 }
                 else
                 {

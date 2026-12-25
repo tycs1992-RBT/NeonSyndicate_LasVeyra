@@ -180,14 +180,14 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the ice of Glass
 
-        /// <summary>The aqua body of everything Glass: a pane, a splinter, the middle of a burst.</summary>
-        public static readonly Color IceBody = new Color(0.10f, 0.62f, 0.78f);
+        /// <summary>The ice blue body of everything Glass: a pane, a splinter, the middle of a burst. As blue as aqua goes, so it is never the teal of Storm.</summary>
+        public static readonly Color IceBody = new Color(0.13f, 0.565f, 0.86f);
         /// <summary>The deep teal seen flat on through thick ice, and the dark line beside a bright edge.</summary>
-        public static readonly Color IceDeep = new Color(0.015f, 0.22f, 0.34f);
+        public static readonly Color IceDeep = new Color(0.015f, 0.21f, 0.345f);
         /// <summary>The bright cut edge. Saturated, so twice the light of a white wall still reads as cyan and not as white.</summary>
-        public static readonly Color IceEdge = new Color(0.38f, 0.94f, 1f);
+        public static readonly Color IceEdge = new Color(0.38f, 0.86f, 1f);
         /// <summary>The pale cyan of the cracks inside.</summary>
-        public static readonly Color IceCrack = new Color(0.27f, 0.92f, 1f);
+        public static readonly Color IceCrack = new Color(0.32f, 0.84f, 1f);
 
         /// <summary>
         /// The colour of a Glass effect that is laid over the picture: share 0 is the deep body, 0.5 the aqua body, 1 the

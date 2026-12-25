@@ -305,6 +305,7 @@ namespace NeonSyndicate
             _hit.Clear();
             // A gift leaves him his guard and his counter; only the pounce of Cinder Kin leads him until it lands.
             p.Combat.HandsTaken = _gift <= 0f || _giftHolds;
+            p.Combat.KeepsPresses = m == Move.Hand;
             CombatDirector.MarkCombat();
             if (m == Move.Hand) return;
             // The weapon of the style pours out of his hand for the move: right for the first style, left for the second.

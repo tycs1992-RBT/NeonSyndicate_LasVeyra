@@ -19,7 +19,7 @@ namespace NeonSyndicate
             Vector3 normal, g = FistFloor(ground, out normal);
             float scale = Mathf.Lerp(0.85f, 1f, Mathf.Clamp01(power));
             // The fist of crystal light that comes down a blink before the ground answers.
-            HandLight.Throw(HandShape.Fist, false, g + Vector3.up * 1.7f, g + Vector3.up * 0.25f, FsFacing(Vector3.down, Vector3.forward), 1.2f, 0.06f, tone);
+            HandLight.Throw(HandShape.Fist, false, g + Vector3.up * 1.7f, g + Vector3.up * 0.25f, FsFacing(Vector3.down, Vector3.forward), 1.7f * HandFistRules.Wide(tone.Crowd), 0.08f, tone);
             GroundBlast(g, normal, Mathf.Max(1.5f, radius), tone, scale, false);
             HandSounds.Play(HandSound.Pound, tone.Family, g, 1f);
             BattleSounds.FamilyPlay(FamilySound.Special, tone.Family, g, 0.8f);
@@ -90,7 +90,8 @@ namespace NeonSyndicate
                 Vector3 dir = x * Mathf.Cos(a) + z * Mathf.Sin(a), n2, p = FistFloor(g + dir * at, out n2);
                 float near = NearCam(p);
                 if (near <= 0f) continue;
-                FistSoon(f, p, dir * lean, HandFistRules.Tall(f, FistRnd()) * scale * near * HandFistRules.Sight(dir, view), wait + HandFistRules.Reach(at, r), HandFistRules.CrystalHold, f != WarFamily.Glass && (k & 1) == 0, f == WarFamily.Ember);
+                if (f == WarFamily.Storm && near >= 1f) FsBolt(f, p + up * FistRnd(2.6f, 3.8f) + dir * 0.4f, p, 0.075f, 0.35f, 0.24f, wait + HandFistRules.Reach(at, r), 6);
+                FistSoon(f, p, dir * lean, HandFistRules.Tall(f, FistRnd()) * (f == WarFamily.Storm ? 0.55f : 1f) * scale * near * HandFistRules.Sight(dir, view), wait + HandFistRules.Reach(at, r), HandFistRules.CrystalHold, f != WarFamily.Glass && (k & 1) == 0, f == WarFamily.Ember);
             }
             for (int k = 0, inner = Mathf.Max(3, ring / 2); k < inner; k++)
             {

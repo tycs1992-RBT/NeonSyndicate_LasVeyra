@@ -33,6 +33,13 @@ namespace NeonSyndicate
             return s.sqrMagnitude < 1e-4f ? Vector3.right : s.normalized;
         }
 
+        /// <summary>The flat way ahead, never zero.</summary>
+        private static Vector3 FsAhead(Vector3 ahead)
+        {
+            ahead.y = 0f;
+            return ahead.sqrMagnitude < 1e-6f ? Vector3.forward : ahead.normalized;
+        }
+
         private static Quaternion FsFacing(Vector3 ahead, Vector3 up)
         {
             return ahead.sqrMagnitude < 1e-6f ? Quaternion.identity : Quaternion.LookRotation(ahead, up);
@@ -54,12 +61,21 @@ namespace NeonSyndicate
             WarFamily f = tone.Family;
             float s = HandFistRules.PunchScale(power), fly = 0.07f;
             Vector3 front = fist + ahead * (reach * HandFistRules.PunchFly), tip = fist + ahead * reach, side = SideOf(ahead) * (left ? -1f : 1f);
-            HandLight.Throw(HandShape.Fist, left, fist, front, FsFacing(ahead, Vector3.up), HandFistRules.PunchFist * s, fly, tone);
+            HandLight.Throw(HandShape.Fist, left, fist, front, FsFacing(ahead, Vector3.up), HandFistRules.PunchFist * HandFistRules.FistOf(f) * s, fly, tone);
+            // His own fist carries the family while it flies.
+            Vector3 back = (Vector3.up * 0.45f - ahead).normalized;
+            if (f == WarFamily.Ember)
+            {
+                FsFlame(fist + ahead * 0.1f, back * (0.75f * s), 0.10f * s, 0.24f, 0f);
+                FsFlame(front - ahead * 0.1f, back * (0.95f * s), 0.13f * s, 0.26f, 0.03f);
+            }
+            else if (f == WarFamily.Void)
+                for (int k = HandFistRules.Count(5, BattleFx.Calm); k > 0; k--) FsInward(f, front, FistDir() * 0.7f - ahead, 1.5f * s, 0.7f * s, 0.045f * s, 0.12f, 0f);
             FsFlare(f, fist + ahead * 0.08f, 0.34f * s, 0.07f, 0f, HandFistRules.Edge(f));
             float burst = HandFistRules.BurstScale(power);
             PunchBurst(f, front, ahead, side, burst, fly, power >= 0.9f);
             // Real crystal breaks out where the fist lands, along the blow and away from the arm. Void folds in and grows none.
-            if (f != WarFamily.Void) FistSoon(f, front - ahead * 0.12f, ahead * 1.3f + side * 0.9f, 0.4f * burst, fly, power >= 0.9f ? 0.24f : 0.13f, power >= 0.9f, false);
+            if (f != WarFamily.Void) FistSoon(f, front - ahead * 0.12f, ahead * 1.3f + side * 0.9f, (f == WarFamily.Ember ? 0.28f : 0.4f) * burst, fly, power >= 0.9f ? 0.24f : 0.13f, power >= 0.9f, false);
             // The crack it leaves on the body: one hard slanted line with a twig, dark under the light.
             Vector3 slant = (side * 0.8f + Vector3.up * 0.6f).normalized;
             FsLine(f, tip - slant * (0.3f * s), tip + slant * (0.3f * s), 0.035f * s, 0.1f * s, 0.32f, fly + 0.01f, HandFistRules.Edge(f));
@@ -79,7 +95,9 @@ namespace NeonSyndicate
                 case WarFamily.Ember:
                     for (int k = HandFistRules.Count(big ? 6 : 3, calm); k > 0; k--) FsChip(f, at, (ahead * 5f + up * FistRnd(1.5f, 4f) + FistDir() * 2f) * (0.7f + 0.3f * s), FistRnd(0.07f, 0.12f) * s, 0.55f, delay, true, 17f, 0.5f, float.NegativeInfinity);
                     for (int k = HandFistRules.Count(big ? 5 : 3, calm); k > 0; k--) FsStreak(f, at, ahead * FistRnd(2f, 5f) + up * FistRnd(2.5f, 5f) + FistDir() * 1.5f, 0.34f * s, 0.035f * s, 0.6f, delay, 12f, 0.8f, HandFistRules.Edge(f), false);
-                    FsFlame(at - up * (0.1f * s), (up * 0.9f + ahead * 0.6f) * (0.6f * s), 0.11f * s, 0.26f, delay);
+                    // Fire bursts out of the blow to three sides, the coal flies in it.
+                    FsFlame(at - up * (0.1f * s), (up * 0.9f + ahead * 0.6f) * (0.75f * s), 0.15f * s, 0.30f, delay);
+                    for (int k = -1; k <= 1; k += 2) FsFlame(at, (side * (0.8f * k) + ahead * 0.7f + up * 0.35f) * (0.5f * s), 0.10f * s, 0.24f, delay + 0.02f);
                     break;
                 case WarFamily.Storm:
                     for (int k = HandFistRules.Count(big ? 4 : 3, calm); k > 0; k--)
@@ -217,6 +235,8 @@ namespace NeonSyndicate
             Vector3 normal, up = Vector3.up, g = FistFloor(ground, out normal), side = SideOf(ahead.sqrMagnitude < 1e-6f ? Vector3.forward : ahead);
             FsFlare(f, g + up * 0.9f, 0.7f, 0.08f, 0f, HandFistRules.Edge(f));
             if (HandFistRules.Rim(tone.Rarity)) FsFlare(f, g + up * (height * 0.7f), 0.8f, 0.16f, 0.06f, RarityOf(tone));
+            // The fist that lifts: it goes up through the middle and breaks at the top.
+            HandLight.Throw(HandShape.Fist, false, g + up * 0.7f, g + up * (height * 0.95f), FsFacing(up, -FsAhead(ahead)), 1.0f * HandFistRules.Wide(tone.Crowd), 0.16f, tone);
             switch (f)
             {
                 case WarFamily.Ember:
@@ -242,8 +262,8 @@ namespace NeonSyndicate
                     for (int k = HandFistRules.Count(6, calm), n = k; k > 0; k--)
                     {
                         float an = k * 6.2832f / n + 0.4f;
-                        Vector3 at = g + (side * Mathf.Cos(an) + Vector3.Cross(side, up) * Mathf.Sin(an)) * 0.62f;
-                        FsLine(f, at, at + up * (height * (0.75f + 0.45f * ((k * 5) % n) / n)), 0.10f, 0.42f, 0.5f, 0.025f * k, HandFistRules.Light(f));
+                        Vector3 at = g + (side * Mathf.Cos(an) + Vector3.Cross(side, up) * Mathf.Sin(an)) * 0.72f;
+                        FsNight(at, up * (height * (0.8f + 0.5f * ((k * 5) % n) / n)), 0.26f, 0.55f, 0.02f * k);
                     }
                     for (int k = HandFistRules.Count(7, calm), n = k; k > 0; k--) FsFloat(f, g + (side * FistRnd(-1f, 1f) + Vector3.Cross(side, up) * FistRnd(-1f, 1f)) * 0.9f, height * (0.25f + 0.75f * k / n), FistRnd(0.09f, 0.2f), 0.85f, 0.02f * k);
                     for (int k = HandFistRules.Count(5, calm); k > 0; k--) FsStreak(f, g + FistDir() * 0.6f + up * 0.6f, up * FistRnd(2.5f, 4.5f), 0.7f, 0.05f, 0.7f, 0.03f * k, 0f, 1.2f, HandFistRules.Body(f), true);

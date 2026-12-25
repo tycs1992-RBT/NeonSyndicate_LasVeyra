@@ -66,6 +66,8 @@ namespace NeonSyndicate
             Color body = Body(a.F), core = Core(a.F), dk = Dusk(a.F);
             float k = since < 0f ? 1f : HandPalmRules.Fall(since, 0.38f);
             int n = HandPalmRules.Amount(a.Great ? (a.Wide > 1f ? 44 : 30) : 16, a.Calm);
+            // Chest high, so the great hands and the enemies in it are seen over it.
+            tall *= 0.6f;
             if (k > 0.01f && front > 0.3f)
             {
                 for (int row = 0; row < 3; row++)
@@ -73,7 +75,7 @@ namespace NeonSyndicate
                     float d = front - row * 0.95f;
                     if (d < 1.2f) break;
                     // Low while it is still close to him: nothing may fill the camera behind his back.
-                    float rowTall = tall * (1f - row * 0.32f) * (since < 0f ? 1f : 0.35f + 0.65f * k) * Mathf.Clamp(d / 3.5f, 0.35f, 1f);
+                    float rowTall = tall * (1f - row * 0.32f) * (since < 0f ? 1f : 0.35f + 0.65f * k) * Mathf.Clamp(d / 5f, 0.35f, 1f);
                     for (int i = row; i < n; i += row + 1)
                     {
                         float an = Mathf.Lerp(-a.Half, a.Half, (i + 0.5f + (PH(a.Seed, i + row * 40) - 0.5f) * 0.6f) / n);
@@ -147,7 +149,7 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>Implosion first (everything runs to his hands), then a row of dark slabs is thrown out; stones hang at the end and drop.</summary>
+        /// <summary>Implosion first (everything runs to his hands), then night rolls out like black fire with violet light in it; stones hang at the end and drop.</summary>
         private static void ClapVoid(ref PAct a, float front, float since, float tall)
         {
             Color rim = Body(a.F), hot = Core(a.F), dk = Dusk(a.F);
@@ -173,20 +175,21 @@ namespace NeonSyndicate
             float k = since < 0f ? 1f : HandPalmRules.Fall(since, 0.3f);
             if (front > 0.2f && k > 0.01f)
             {
-                int slabs = HandPalmRules.Amount(a.Great ? 18 : 9, a.Calm);
-                float step = a.Half * 2f / slabs;
-                for (int i = 0; i < slabs; i++)
+                // Slabs with a bright frame were the panes of Glass in another colour. Night is a wave that leans back to his hands and pulls.
+                int tongues = HandPalmRules.Amount(a.Great ? 26 : 14, a.Calm);
+                float step = a.Half * 2f / tongues, dark = Mathf.Clamp01(k * 3f);
+                for (int i = 0; i < tongues; i++)
                 {
-                    float an = -a.Half + (i + 0.5f) * step;
-                    Vector3 foot = Fan(ref a, an, front * (0.93f + 0.07f * PH(a.Seed, i + 60)));
-                    Vector3 across = (a.S * Mathf.Cos(an) - a.X * Mathf.Sin(an)) * (front * step * 0.40f);
-                    float h = tall * (0.55f + 0.5f * PH(a.Seed, i + 80));
-                    Vector3 top = Vector3.up * h + (a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an)) * (-0.35f * h * 0.3f);
-                    Vector3 b0 = foot - across, b1 = foot + across, t1 = foot + across * 0.7f + top, t0 = foot - across * 0.85f + top * 0.86f;
-                    PQuad(true, b0, b1, t1, t0, Al(dk, 0.96f * Mathf.Clamp01(k * 3f)), Al(dk, 0.96f * Mathf.Clamp01(k * 3f)), Al(dk, 0.96f * Mathf.Clamp01(k * 3f)), Al(dk, 0.96f * Mathf.Clamp01(k * 3f)));
-                    PLine(false, t0, t1, 0.07f, 0.07f, Al(rim, k), Al(hot, k));
-                    PLine(false, b1, t1, 0.05f, 0.05f, Al(rim, k * 0.8f), Al(rim, k));
-                    PLine(false, b0, t0, 0.05f, 0.05f, Al(rim, k * 0.8f), Al(rim, k));
+                    float an = -a.Half + (i + 0.5f + (PH(a.Seed, i + 60) - 0.5f) * 0.5f) * step;
+                    Vector3 outward = a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an), foot = Fan(ref a, an, front * (0.92f + 0.08f * PH(a.Seed, i + 70)));
+                    float sway = Mathf.Sin(_pClock * (7f + 5f * PH(a.Seed, i + 5)) + i * 1.9f), h = tall * (0.5f + 0.4f * PH(a.Seed, i + 80) + 0.08f * sway);
+                    Vector3 lean = Norm(Vector3.up - outward * 0.45f + a.S * (0.14f * sway), Vector3.up);
+                    float w = Mathf.Min(1.5f, front * step * 2.6f);
+                    Sliver(true, foot, lean, h, w, Al(dk, dark), Al(dk, 0.95f * dark));
+                    Sliver(true, foot + outward * 0.3f, lean, h * 0.7f, w * 1.2f, Al(dk, 0.9f * dark), Al(dk, 0.7f * dark));
+                    Sliver(false, foot, lean, h * 0.9f, w * 0.24f, Al(hot, k), Al(rim, k));
+                    // What it drags with it runs back to him along the floor.
+                    if (i % 2 == 0) PLine(false, foot - outward * 0.3f + Vector3.up * 0.25f, foot - outward * (0.9f + 0.9f * PH(a.Seed, i + 90)) + Vector3.up * 0.4f, 0.09f, 0.01f, Al(rim, k), Al(hot, k * 0.6f));
                 }
             }
             if (since < 0f) return;

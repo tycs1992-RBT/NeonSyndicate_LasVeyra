@@ -16,6 +16,7 @@ namespace NeonSyndicate
             private Vector3 _r, _l, _e, _fr, _fe;
             private bool _struck, _on, _fed, _ending, _calm;
             private float _power, _age, _endAge, _loopAt;
+            private EchoHand _palmR, _palmL;
 
             /// <summary>True while it burns or fades.</summary>
             public bool Busy { get { return _on || _ending; } }
@@ -32,6 +33,8 @@ namespace NeonSyndicate
                 if (!_on)
                 {
                     _on = true; _age = 0f; _calm = PCalm;
+                    _palmR = _pOffline ? null : HandLight.Lead(HandShape.Palm, false, _tone);
+                    _palmL = _pOffline ? null : HandLight.Lead(HandShape.Palm, true, _tone);
                     PalmVoice(HandSound.BeamStart, _tone.Family, (right + left) * 0.5f, 0.9f);
                     _loopAt = HandSounds.Seconds(HandSound.BeamStart) * 0.6f;
                 }
@@ -48,15 +51,36 @@ namespace NeonSyndicate
                 bool hard = _hard;
                 _hard = false;
                 float flick = 0.86f + 0.14f * Mathf.Sin(_pClock * 31f);
-                if (f == WarFamily.Void) PFlat(true, _fr, _fe, 0.4f, 1.6f + w, Al(Dusk(f), k * 0.25f), Al(Dusk(f), k * 0.8f));
-                else PFlat(false, _fr, _fe, 0.6f + w, 1.4f + w * 2f, Al(Body(f), k * 0.12f), Al(Body(f), k * 0.5f * flick));
+                // It fades at both ends: cut off straight it looked like a carpet.
+                bool dark = f == WarFamily.Void;
+                Vector3 run = (_fe - _fr) * 0.18f, mid = Vector3.Lerp(_fr, _fe, 0.7f), far = _fe + run;
+                Color none = Al(dark ? Dusk(f) : Body(f), 0f), full = Al(none, k * (dark ? 0.8f : 0.42f * flick));
+                PFlat(dark, _fr, mid, 0.4f + w, 1.2f + w * 1.6f, none, full);
+                PFlat(dark, mid, far, 1.2f + w * 1.6f, 0.7f + w, full, none);
                 _hard = hard;
+            }
+
+            /// <summary>Two hands of crystal light stand before his palms and press the beam out between them, as long as it burns.</summary>
+            private void Palms(Vector3 mid, Vector3 dir, float k)
+            {
+                if (_palmR == null || _palmL == null) return;
+                Vector3 side = Norm(Vector3.Cross(Vector3.up, dir), Vector3.right), up = Norm(Vector3.Cross(dir, side), Vector3.up);
+                float size = (0.62f + 0.28f * _power) * Wide, grown = Mathf.Clamp01(_age / 0.1f) * k;
+                float beat = 1f + 0.03f * Mathf.Sin(_pClock * 23f);
+                Vector3 at = mid + dir * (0.42f * Wide);
+                Quaternion look = Facing(dir, up);
+                _palmR.Set(at + side * (size * 0.42f), look, size * beat, grown);
+                _palmL.Set(at - side * (size * 0.42f), look, size * beat, grown);
             }
 
             public override void Off(bool burst)
             {
                 if (!_on) return;
                 _on = false; _ending = true; _endAge = 0f;
+                Vector3 push = Norm(_e - (_r + _l) * 0.5f, Vector3.forward) * 4f;
+                if (_palmR != null) _palmR.Break(push);
+                if (_palmL != null) _palmL.Break(push);
+                _palmR = null; _palmL = null;
                 if (burst)
                 {
                     PalmBurst(_tone.Family, _tone.Rarity, _e, _e - (_r + _l) * 0.5f, _tone.Family == WarFamily.Void ? HandPalmRules.VoidBurst * 0.5f * Wide : 1f);
@@ -104,6 +128,7 @@ namespace NeonSyndicate
                     Star(_l, 0.5f, 5, _seed + 1, Al(Core(f), 1f - _age / 0.12f));
                 }
                 Streak(f, w, k);
+                Palms(mid, dir, k);
                 if (f != WarFamily.Void)
                 {
                     // Both palms burn as long as it lasts.
@@ -263,9 +288,7 @@ namespace NeonSyndicate
                     float s = HandPalmRules.Loop(PH(_seed, i) + _pClock * 7f);
                     Sliver(false, Vector3.Lerp(mouth, _e, s), dir, 0.5f, t * 2.6f, Al(core, k), Al(body, k * 0.2f));
                 }
-                // The lens at the mouth: a small pane both rays pass through.
                 Vector3 flat = Norm(new Vector3(dir.x, 0f, dir.z), dir), side = Norm(Vector3.Cross(Vector3.up, flat), Vector3.right);
-                Pane(f, mouth, side, Vector3.up, 0.5f + w, 0.5f + w, 0.2f * k, k);
                 if (!_struck) return;
                 for (int j = -1; j <= 1; j++)
                 {

@@ -278,16 +278,17 @@ namespace NeonSyndicate
                     {
                         if (stuck <= 0f)
                         {
-                            float len = Mathf.Min(run, 2.0f);
-                            PLine(true, p - d * len, p, 0.24f, 0.05f, Al(dk, 0.9f), Al(dk, 0.9f));
-                            PLine(false, p - d * len, p, 0.12f, 0.015f, Al(body, 0.95f), Al(core, 1f));
+                            // Short and thin, each on its own way: two metres long they lay on each other like a plank.
+                            float len = Mathf.Min(run, 0.8f);
+                            PLine(true, p - d * len, p, 0.11f, 0.03f, Al(dk, 0.9f), Al(dk, 0.9f));
+                            PLine(false, p - d * len, p, 0.055f, 0.01f, Al(body, 0.95f), Al(core, 1f));
                         }
                         else
                         {
                             // It stands slanted out of what it pinned.
                             Vector3 out0 = Norm(-d + Vector3.up * (0.5f + 0.6f * PH(s.Seed, 4)) + side * (PH(s.Seed, 5) - 0.5f), Vector3.up);
-                            Sliver(true, p, out0, 1.42f, 0.34f, Al(dk, 0.9f), Al(dk, 0.7f));
-                            Sliver(false, p, out0, 1.3f, 0.20f, Al(body, 1f), Al(core, 1f));
+                            Sliver(true, p, out0, 0.95f, 0.20f, Al(dk, 0.9f), Al(dk, 0.7f));
+                            Sliver(false, p, out0, 0.85f, 0.11f, Al(body, 1f), Al(core, 1f));
                         }
                         if (stuck > 0f && stuck < 0.12f) Star(p, 0.3f, 4, s.Seed, Al(core, 1f - stuck / 0.12f));
                     }

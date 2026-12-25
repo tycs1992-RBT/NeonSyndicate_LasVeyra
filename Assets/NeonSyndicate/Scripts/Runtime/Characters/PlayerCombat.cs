@@ -218,8 +218,11 @@ namespace NeonSyndicate
                 if (HandsTaken || (GauntletsOn && Act.FarAimHeld && !RiposteReady() && !CounterBeastReady() && State == Phase.Free))
                 {
                     // With the guard or aim button held the attack buttons belong to the far move (ArmWeapons).
-                    _lmbDownAt = -1f;
-                    _lmbConverted = true;
+                    if (!KeepPress(melee))
+                    {
+                        _lmbDownAt = -1f;
+                        _lmbConverted = true;
+                    }
                 }
                 else if (melee || (gun && Act.PadLight)) HandleAttackInput(d, melee);
             }

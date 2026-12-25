@@ -104,6 +104,14 @@ namespace NeonSyndicate
             _fist[i].P = foot; _fist[i].U = rise; _fist[i].A = half; _fist[i].B = FistRnd() * 6.28f;
         }
 
+        /// <summary>The fire of the Void: a tongue of night with a thin violet heart.</summary>
+        private static void FsNight(Vector3 foot, Vector3 rise, float half, float life, float delay)
+        {
+            int i = NewFistPiece(KFlame, WarFamily.Void, life, delay);
+            if (i < 0) return;
+            _fist[i].P = foot; _fist[i].U = rise; _fist[i].A = half; _fist[i].B = FistRnd() * 6.28f;
+        }
+
         /// <summary>What flies when a crystal breaks out of the ground, in the family's own way.</summary>
         private static void FsErupt(WarFamily f, Vector3 at, Vector3 lean, float height, bool fire)
         {
@@ -270,6 +278,14 @@ namespace NeonSyndicate
                     Vector3 side = Vector3.Cross(p.U, _fistCam - p.P).normalized * p.A;
                     // It stands on the floor with its own soft foot. Sunk into it, the floor cut it off along a straight line.
                     Vector3 foot = p.P - p.U.normalized * 0.05f;
+                    if (p.F == WarFamily.Void)
+                    {
+                        float bend = Mathf.Sin(p.Age * 9f + p.B);
+                        FistBlade(true, foot, p.U * grown + side * (0.5f * bend), p.A * 3f, FsFade(body, a), FsFade(body, 0.95f * a));
+                        FistBlade(true, foot, p.U * (grown * 0.7f) - side * (0.6f * bend), p.A * 3.4f, FsFade(body, a), FsFade(body, 0.8f * a));
+                        FistBlade(false, foot, p.U * (grown * 0.92f) + side * (0.5f * bend), p.A * 0.9f, FsFade(edge, a), FsFade(light, a));
+                        break;
+                    }
                     FistBlade(true, foot, p.U * (grown * 1.2f), p.A * 3.4f, FsFade(body, 0.6f * a), FsFade(body, 0.25f * a));
                     for (int k = -1; k <= 1; k++)
                     {
