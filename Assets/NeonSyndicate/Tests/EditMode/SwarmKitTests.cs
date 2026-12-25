@@ -69,7 +69,7 @@ namespace NeonSyndicate.Tests
                 Assert.IsTrue(middle.w >= 0f && middle.w <= 1f && joint.w >= 0f && joint.w <= 1f, name + ": random number or moment outside 0 to 1");
                 int part = Mathf.RoundToInt(limb.y);
                 Assert.IsTrue(part >= SwarmMesh.PartBody && part <= (kind == (int)SwarmKind.GlassEye ? SwarmMesh.PartShade : SwarmMesh.PartLoose) && Mathf.Abs(limb.y - part) < 0.001f, name + ": unknown part");
-                Assert.IsTrue(limb.z == -1f || limb.z == 0f || limb.z == 1f, name + ": side must be -1, 0 or 1");
+                Assert.IsTrue(limb.z == Mathf.Round(limb.z) && Mathf.Abs(limb.z) <= 2f, name + ": side must be a whole number from -2 to 2 (2 turns about x: lids and the raised finger)");
                 Assert.IsTrue(limb.x >= 0f && limb.x <= 1f && limb.w >= 0f && limb.w <= 1f, name + ": weight or share along the limb outside 0 to 1");
                 if (part == SwarmMesh.PartBody) Assert.AreEqual(0f, limb.x, name + ": the body carries no limb weight");
                 else
@@ -102,7 +102,7 @@ namespace NeonSyndicate.Tests
         [Test]
         public void LimbsOfTheWalkersSwingAtDifferentMomentsAndEveryKindHasItsParts()
         {
-            int[] needs = { SwarmMesh.PartJaw, SwarmMesh.PartJaw, SwarmMesh.PartJaw, SwarmMesh.PartLoose };
+            int[] needs = { SwarmMesh.PartJaw, SwarmMesh.PartJaw, SwarmMesh.PartJaw, SwarmMesh.PartJaw };
             for (int k = 0; k < SwarmMesh.Kinds; k++)
             {
                 int shards;
@@ -121,7 +121,7 @@ namespace NeonSyndicate.Tests
                         if (d.Uv2[i].x > 0.99f && d.Uv2[i].w > 0.9f && d.Points[i].y < 0.02f) tip = true;
                     }
                     string name = SwarmKit.FileName(k) + " level " + l;
-                    Assert.IsTrue(own, name + " lacks its jaw, thumb or loose stones");
+                    Assert.IsTrue(own, name + " lacks its jaw, thumb or lids");
                     if (k == (int)SwarmKind.GlassEye) continue;
                     Assert.IsTrue(early && late, name + ": all legs swing at the same moment");
                     Assert.IsTrue(tip, name + ": no foot with full weight stands on the ground");

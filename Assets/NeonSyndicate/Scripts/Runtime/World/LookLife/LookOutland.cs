@@ -71,7 +71,7 @@ namespace NeonSyndicate
             if (Area(side) > Area(main)) { Building swap = main; main = side; side = swap; }
             Vector3 mid = site != null ? site.Position : lot.Area.Center(0f);
             List<OutPiece> pieces = new List<OutPiece>();
-            LookOutlandRules.Wayhouse(Rect(main), Rect(side), mid.x, mid.z, pieces);
+            { LookOutlandRules.Wayhouse(Rect(main), Rect(side), mid.x, mid.z, pieces); LookRowRules.Vary(pieces, 0, LookKit.Has("out_roof_step"), LookKit.Has("out_roof_tall")); }
             string style = LookWaysideRules.Style(LandmarkRules.FamilyAt(mid.x, mid.z));
             Emit("Look wayhouse", pieces, mid, root, style, "grey");
             Stands[0] = mid + (lot.Facing.sqrMagnitude > 0.1f ? lot.Facing.normalized : Vector3.left) * 40f;
@@ -84,7 +84,7 @@ namespace NeonSyndicate
             Building north = lot.Buildings[0], a = lot.Buildings[1], b = lot.Buildings[2];
             Building west = a.Footprint.Center(0f).x <= b.Footprint.Center(0f).x ? a : b, east = west == a ? b : a;
             List<OutPiece> pieces = new List<OutPiece>();
-            LookOutlandRules.Manor(Rect(north), Rect(west), Rect(east), site.Position.x, site.Position.z, pieces);
+            { LookOutlandRules.Manor(Rect(north), Rect(west), Rect(east), site.Position.x, site.Position.z, pieces); LookRowRules.Vary(pieces, 0, LookKit.Has("out_roof_step"), LookKit.Has("out_roof_tall")); }
             Emit("Look manor ruin", pieces, site.Position, root, "glass", "pale");
             Stands[1] = site.Position + new Vector3(0f, 0f, -40f);
             Targets[1] = site.Position;
@@ -102,7 +102,7 @@ namespace NeonSyndicate
             {
                 List<OutPiece> list;
                 if (!perLot.TryGetValue(lots[i], out list)) { list = new List<OutPiece>(); perLot[lots[i]] = list; }
-                LookOutlandRules.Crown(Rect(boxes[i]), kinds[i], boxes[i].Seed, list);
+                { int rowFrom = list.Count; LookOutlandRules.Crown(Rect(boxes[i]), kinds[i], boxes[i].Seed, list); LookRowRules.Vary(list, rowFrom, LookKit.Has("out_roof_step"), LookKit.Has("out_roof_tall")); }
                 Stands.Add(new Vector3(x[i], 0f, z[i] - 40f));
                 Targets.Add(new Vector3(x[i], 0f, z[i]));
             }

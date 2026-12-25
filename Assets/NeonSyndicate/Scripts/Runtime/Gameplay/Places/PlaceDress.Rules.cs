@@ -31,7 +31,7 @@ namespace NeonSyndicate
             switch (place)
             {
                 case "kiln": return "ember";
-                case "tide": return "void";
+                case "tide": case "well": return "void";
                 default: return "glass";
             }
         }
@@ -80,6 +80,7 @@ namespace NeonSyndicate
                 case "choir": return pale ? new float[] { 0.62f, 0.46f, 0.18f } : new float[] { 0.50f, 0.52f, 0.57f };
                 case "tide": return pale ? new float[] { 0.60f, 0.56f, 0.52f } : new float[] { 0.20f, 0.19f, 0.22f };
                 case "rime": return pale ? new float[] { 0.60f, 0.66f, 0.74f } : new float[] { 0.34f, 0.38f, 0.45f };
+                case "well": return new float[] { 0.47f, 0.44f, 0.39f };
                 default: return new float[] { 0.4f, 0.4f, 0.4f };
             }
         }

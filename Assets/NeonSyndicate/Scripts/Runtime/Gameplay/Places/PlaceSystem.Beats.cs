@@ -322,6 +322,7 @@ namespace NeonSyndicate
         {
             _again = Time.time + 5f;
             PlaceParts s = a.Parts;
+            PlaceMore.Stage(a.Root, a.Site, s);
             NpcController n = GuardianBrain.Spawn(a.Site, s.GuardianSpawn, MathUtil.YawOf(MathUtil.Flat(s.GuardianCentre - s.GuardianSpawn)));
             GuardianBrain g = n != null ? n.GetComponent<GuardianBrain>() : null;
             if (g == null)
@@ -411,10 +412,10 @@ namespace NeonSyndicate
             _rise = -1f;
             Try("Artifact", () =>
             {
-                _prize = ArtifactLook.Model(a.Index, 0.55f);
+                _prize = ArtifactLook.Model(a.Index, PlaceMoreRules.PrizeSize(0.55f));
                 if (_prize == null) return;
                 _prize.transform.SetParent(a.Root, true);
-                _prize.transform.position = a.Parts.ShrineSpot;
+                _prize.transform.position = a.Parts.ShrineSpot; PlaceMore.Beam(_prize.transform, a.Site);
                 _prize.SetActive(false);
             });
         }
@@ -428,8 +429,8 @@ namespace NeonSyndicate
             float t = _rise * _rise * (3f - 2f * _rise);
             if (_prize != null)
             {
-                _prize.transform.position = _prizeOf.Parts.ShrineSpot + Vector3.up * (0.15f + 0.95f * t + 0.05f * Mathf.Sin(Time.time * 1.7f) * t);
-                _prize.transform.rotation = Quaternion.Euler(0f, Time.time * 40f, 0f);
+                _prize.transform.position = _prizeOf.Parts.ShrineSpot + Vector3.up * (PlaceMoreRules.PrizeLift(t) + 0.05f * Mathf.Sin(Time.time * 1.7f) * t);
+                _prize.transform.rotation = Quaternion.Euler(0f, Time.time * PlaceMoreRules.PrizeTurn, 0f);
             }
             if (before < 1f && _rise >= 1f)
             {

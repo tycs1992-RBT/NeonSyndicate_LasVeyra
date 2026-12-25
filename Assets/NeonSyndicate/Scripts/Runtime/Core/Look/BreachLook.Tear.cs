@@ -77,6 +77,7 @@ namespace NeonSyndicate
             cracks.transform.localPosition = new Vector3(0f, ground, 0f);
             _crackMesh = CrackMesh(tier, count, transform.position + Vector3.up * ground);
             BreachLook.Part(cracks, _crackMesh, _crackMat);
+            BreachFloor.Lay(transform, transform.position + Vector3.up * ground, (int)f, count);
 
             _loop = BreachSounds.Source(gameObject, true);
             _built = true;

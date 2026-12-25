@@ -192,6 +192,12 @@ namespace NeonSyndicate
         private static Material Solid(string slot, string style)
         {
             Material m;
+            // Name plates and street life ("plate_ember", "street_storm"): LookPlate knows their slots.
+            if (style.StartsWith(LookPlateRules.Style, StringComparison.Ordinal) || style.StartsWith(LookPavementRules.Style, StringComparison.Ordinal))
+            {
+                m = LookPlate.Surface(slot, style);
+                if (m != null) return m;
+            }
             // Fable F4 name boards ("carve_ember"): the oak is carved pale stone, the iron is brass, the lamps are grown crystal of the family.
             if (style.StartsWith(LookSign.CarveStyle, StringComparison.Ordinal))
             {

@@ -712,6 +712,7 @@ namespace NeonSyndicate
 
             // Fable F4 wayside: the calling stones, banker's niches, apothecary cabinets and market barrows get a body.
             LookWayside.Places(L, signRoot);
+            LookPavementLife.Build(L);
             // Fable F4 outland: roofs, tower and gallery of the wayhouse, the manor ruin, crowns on the low boxes.
             LookOutland.Places(L, signRoot);
 

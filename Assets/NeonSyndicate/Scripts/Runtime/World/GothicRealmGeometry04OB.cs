@@ -5,7 +5,7 @@ namespace NeonSyndicate
     /// <summary>Original solid kit. Identical vertices supply visible stone/crystal and their exact collision meshes.</summary>
     public static partial class GothicRealmGeometry04OB
     {
-        public static void ResetStatics() { }
+        public static void ResetStatics() { ResetTowers(); }
         public static float FamilyHeight(int family){return family==2?16f:family==3?18f:family==4?12f:family==5?13f:family==6?8f:11f;}
         private static Vector3 At(Vector3 origin,float yaw,Vector3 local){return InhabitedCityBindings04C.LocalToWorld(origin,yaw,local);}
         private static void Quad(MeshBuilder m,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 inside)

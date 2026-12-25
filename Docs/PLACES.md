@@ -236,3 +236,13 @@ and that the outer lands, road stops, avenues and giant crystals still find thei
 6. **The Tidegrave from outside:** before he comes near, the desert must be whole. No hole, no seam at the lid.
 7. **Frame time:** "Cost" in the middle of the city and inside the Kiln.
 8. **A save in the middle of a visit,** loaded again: doors, marks and opened things as before.
+
+## Second look at two places (25 December)
+
+- **Rimehollow**: a skirt of snow round its foot, icicles and torn banners at the gate, a red window above, ribs of ice
+  with frozen figures inside, a frozen waterfall beside the breach hall and burning hearths.
+- **The Veilwell**: a great eye over the gate with a needle of light, a well mouth in the yard, carved reliefs and a ring
+  of water.
+- **All six places**: the Artifact at the end stands three times as large in its own beam, and the keeper's hall has a
+  floor disc with two windows. Rules `PlaceMore.Rules.cs`, parts `place_rime_more` and `place_well_more`, script
+  `tools/look/blender/place_two.py`, test `PlaceMoreRulesTests`.

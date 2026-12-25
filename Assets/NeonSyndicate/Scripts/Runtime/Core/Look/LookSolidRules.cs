@@ -51,6 +51,8 @@ namespace NeonSyndicate
             t["spire_bay"] = upper.ToArray();
             // The landing on top of a tower; its crown uses the mesh.
             t["spire_top"] = new[] { B(0f, -0.02f, 0f, 1f, 0.04f, 1f) };
+            // The other tops of a tower have the same landing; the stone on it uses the mesh.
+            for (int i = 1; i < TowerLookRules.TopParts.Length; i++) t[TowerLookRules.TopParts[i]] = t["spire_top"];
             t["hall_window"] = new[] { B(0f, 2.05f, 0.45f, 2f, 4.1f, 0.35f) };
             t["arch_leg"] = new[] { B(0f, 0.5f, 0f, 0.98f, 1f, 0.98f) };
             t["hall_pier"] = new[] { B(0f, 0.5f, 0f, 1.2f, 1f, 1.5f) };
@@ -64,6 +66,15 @@ namespace NeonSyndicate
             t["pine_2"] = new[] { B(0f, 1.8f, 0f, 0.6f, 3.8f, 0.6f) };
             t["palm_1"] = new[] { B(0f, 2f, 0f, 0.42f, 4.2f, 0.42f) };
             t["palm_2"] = new[] { B(0f, 2f, 0f, 0.44f, 4.2f, 0.44f) };
+            // Street life (maker streets2): what a walker cannot pass through.
+            t["street_trough"] = new[] { B(0f, 0.31f, 0f, 2f, 0.62f, 0.66f) };
+            t["street_stall"] = new[] { B(0f, 0.44f, -0.3f, 2.4f, 0.88f, 0.7f), B(0f, 1.2f, 0.58f, 2.4f, 2.4f, 0.12f) };
+            t["street_banner"] = new[] { B(0f, 1.75f, 0f, 0.5f, 3.5f, 0.5f) };
+            t["street_bench"] = new[] { B(0f, 0.24f, 0f, 1.9f, 0.48f, 1.9f), B(0f, 1.1f, 0f, 0.6f, 2.2f, 0.6f) };
+            t["street_cart"] = new[] { B(0.1f, 0.46f, 0f, 1.9f, 0.92f, 1f) };
+            t["street_fountain"] = new[] { B(0f, 1f, 0.33f, 1.5f, 2f, 0.3f), B(0f, 0.4f, -0.12f, 1.1f, 0.8f, 1.1f) };
+            t["street_shrine"] = new[] { B(0f, 0.9f, 0.2f, 1.1f, 1.8f, 0.6f) };
+            t["street_crates"] = new[] { B(-0.05f, 0.4f, 0f, 1.6f, 0.8f, 0.9f) };
             return t;
         }
 
@@ -77,7 +88,7 @@ namespace NeonSyndicate
         /// <summary>True for parts whose coarsest mesh is the solid: rock, crystal and open stonework one can walk through.</summary>
         public static bool UsesMesh(string part)
         {
-            if (part == "spire_top") return true;
+            if (part.StartsWith("spire_top", System.StringComparison.Ordinal) || part.StartsWith("spire_mid_", System.StringComparison.Ordinal)) return true;
             if (Natural(part)) return true;
             switch (part)
             {

@@ -85,7 +85,7 @@ namespace NeonSyndicate
                 case 5: Place("place_well_hall", transform, Vector3.zero, false, true, _zRing); DressDoors(); break;
                 case 6: MakeTower(); break;
                 case 7: MakeWheel(); break;
-                case 8: Place("place_well_breach", transform, Vector3.zero, true, true, _zHalls); break;
+                case 8: Place("place_well_breach", transform, Vector3.zero, true, true, _zHalls); PlaceMore.Add(transform, "well"); break;
                 case 9:
                     Place("place_well_guard", transform, Vector3.zero, true, true, _zHalls);
                     Place("place_well_shrine", transform, Vector3.zero, true, true, _zHalls);

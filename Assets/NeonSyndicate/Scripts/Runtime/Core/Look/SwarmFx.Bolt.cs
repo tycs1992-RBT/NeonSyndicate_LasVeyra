@@ -32,6 +32,7 @@ namespace NeonSyndicate
             _sheath = null;
             _sheathTex = null;
             _packNext = 0f;
+            _packTick = 0;
             _sheathWarned = false;
         }
 
@@ -218,38 +219,40 @@ namespace NeonSyndicate
             return a.Kind == HoundKind && a.Size > 0.01f && a.Dying <= 0f && a.Rise <= 0.01f && a.Frozen <= 0.01f;
         }
 
+        private static readonly Vector3[] PackAt = new Vector3[64];
+        private static readonly bool[] PackHound = new bool[64];
+        private static readonly int[] PackA = new int[SwarmArcRules.Most], PackB = new int[SwarmArcRules.Most];
+        private static int _packTick;
+
         /// <summary>
-        /// About once a second a thin arc jumps between two Spark Hounds that stand within 4.5 metres of each other: the
-        /// pack is charged. One look over the swarm a second, no light, one short bolt.
+        /// Twice a second thin arcs jump between Spark Hounds that run within 5 metres of each other (SwarmArcRules): the pack
+        /// is charged. At most eight short bolts at a time, no light.
         /// </summary>
         public static void Pack(SwarmAgent[] agents, int count)
         {
             if (agents == null || count < 2) return;
             float now = Time.time;
             if (now < _packNext) return;
-            _packNext = now + Random.Range(0.7f, 1.3f);
+            _packNext = now + Random.Range(0.35f, 0.6f);
             try
             {
                 if (!Use()) return;
                 if (count > agents.Length) count = agents.Length;
-                int start = Random.Range(0, count), a = -1, b = -1;
-                for (int n = 0; n < count && a < 0; n++)
-                {
-                    int i = (start + n) % count;
-                    if (Hound(agents[i])) a = i;
-                }
-                if (a < 0) return;
-                float best = 4.5f * 4.5f;
+                if (count > PackAt.Length) count = PackAt.Length;
                 for (int i = 0; i < count; i++)
                 {
-                    if (i == a || !Hound(agents[i])) continue;
-                    float d = (agents[i].Pos - agents[a].Pos).sqrMagnitude;
-                    if (d < best && d > 0.3f) { best = d; b = i; }
+                    PackHound[i] = Hound(agents[i]);
+                    PackAt[i] = PackHound[i] ? agents[i].Pos : Vector3.zero;
                 }
-                if (b < 0) return;
+                // Hounds that run close together are a pack: lightning jumps between several pairs at once.
+                int pairs = SwarmArcRules.Pick(PackAt, PackHound, count, ++_packTick, PackA, PackB);
                 float high = SwarmMesh.Tall[HoundKind] * 0.8f;
-                Vector3 from = agents[a].Pos + Vector3.up * (high * agents[a].Size + agents[a].Lift), to = agents[b].Pos + Vector3.up * (high * agents[b].Size + agents[b].Lift);
-                Lay(from, to, WarFamily.Storm, 0.07f, 0.14f, now);
+                for (int n = 0; n < pairs; n++)
+                {
+                    SwarmAgent one = agents[PackA[n]], two = agents[PackB[n]];
+                    Vector3 from = one.Pos + Vector3.up * (high * one.Size + one.Lift), to = two.Pos + Vector3.up * (high * two.Size + two.Lift);
+                    Lay(from, to, WarFamily.Storm, 0.07f, 0.14f, now);
+                }
             }
             catch (System.Exception e)
             {

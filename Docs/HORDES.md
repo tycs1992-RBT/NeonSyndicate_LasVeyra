@@ -211,3 +211,12 @@ while other programs worked beside it. The built game is measured in the closing
   bright core, standing 0.3 s, with a ring and splinters on the body it reaches (`SwarmFx.Bolt.cs`). `SwarmFx.Pack`
   lets a thin arc jump between two close Spark Hounds about once a second.
 - `SwarmFx.DebugRow()` also shows eight mites killed by one sweep every 3.2 s and one chain through eight bodies.
+
+## Ground and bodies, second round (25 December)
+
+- Round every tear lies a floor of its family: Ember a cracked crust with glowing seams, Storm glassy sand with
+  branching burn marks, Void dark slabs, Glass frozen puddles (`BreachFloor`, `BreachFloorRules`, shader
+  `NeonBreachFloorURP`). It is a picture on the ground only: nothing to bump into.
+- The Glass Eye has a pupil and lids that shut when it is hit, the Grasp runs on five fingers, thrown bodies keep their
+  own colours, and up to eight pairs of Spark Hounds are joined by short bolts (`SwarmArcRules`).
+- Scripts: `tools/look/blender/swarm_eye.py`, `swarm_grasp.py`, `swarm_common.py`.

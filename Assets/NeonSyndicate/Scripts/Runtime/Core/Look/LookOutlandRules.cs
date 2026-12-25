@@ -65,7 +65,8 @@ namespace NeonSyndicate
         {
             switch (part)
             {
-                case "out_roof": case "out_roof_broken": return Steep * 10f;
+                case "out_roof": case "out_roof_broken": case "out_roof_step": return Steep * 10f;
+                case "out_roof_tall": return 6.2f;
                 case "out_roof_low": return Low * 10f;
                 case "out_turf": return Turf * 10f;
                 case "out_tower": return 14.9f;
@@ -86,6 +87,8 @@ namespace NeonSyndicate
         private static readonly Dictionary<string, OutSolid[]> SolidTable = new Dictionary<string, OutSolid[]>
         {
             { "out_roof", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, Steep * 10f, 10f) } },
+            { "out_roof_step", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, Steep * 10f, 10f) } },
+            { "out_roof_tall", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, 6.2f, 10f) } },
             { "out_roof_broken", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, Steep * 10f, 10f) } },
             { "out_roof_low", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, Low * 10f, 10f) } },
             { "out_turf", new[] { new OutSolid(1, 0f, 0f, 0f, 10f, Turf * 10f, 10f) } },

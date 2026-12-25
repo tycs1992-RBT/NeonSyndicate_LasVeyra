@@ -24,7 +24,7 @@ BODY, LIMB, JAW, HEAD, LOOSE, SHADE = 0, 1, 2, 3, 4, 5
 NAMES = ['mite', 'hound', 'grasp', 'eye']
 TALL = [.85, 1.15, 1.0, .9]
 STRIDE = [.75, 1.8, 1.1, 2.]
-LIMIT = [540, 192]
+LIMIT = [700, 160]
 FLOATS = .95
 TINT = [(1., .27, .05), (.20, .93, .86), (.56, .22, 1.), (.68, .90, 1.)]
 HOT = [(1., .62, .18), (.75, 1., .95), (.80, .55, 1.), (.95, .98, 1.)]
@@ -56,9 +56,9 @@ class Body:
         """the shard number and the crystal share of what follows"""
         s.shard = shard; s.glow = glow; return s
 
-    def limb(s, part, path, moment=0., side=0, blend=.25):
+    def limb(s, part, path, moment=0., side=0, blend=.25, gain=1.):
         """what follows hangs on a limb: its joint is the first point of the path, its tip the last"""
-        s.limbs.append(dict(part=part, path=[np.array(p, float) for p in path], moment=moment % 1., side=side, blend=blend)); s.cur = len(s.limbs) - 1
+        s.limbs.append(dict(part=part, path=[np.array(p, float) for p in path], moment=moment % 1., side=side, blend=blend, gain=gain)); s.cur = len(s.limbs) - 1
 
     def body(s):
         s.cur = -1
@@ -179,7 +179,7 @@ class Body:
                     q0, q1 = l['path'][j], l['path'][j + 1]; u = float(np.clip(np.dot(p - q0, q1 - q0) / max(sl * sl, 1e-12), 0, 1)); dist = np.linalg.norm(p - (q0 + (q1 - q0) * u))
                     if dist < best: best = dist; along = (run + u * sl) / max(l['len'], 1e-9)
                     run += sl
-                w = 1. if l['blend'] <= 0 else float(np.clip(along / l['blend'], 0, 1))
+                w = (1. if l['blend'] <= 0 else float(np.clip(along / l['blend'], 0, 1))) * l.get('gain', 1.)
                 b[i] = (*l['path'][0], l['moment']); d[i] = (w, l['part'], l['side'], along)
         # shade of the creases: rays over the outside of every corner
         bvh = BVHTree.FromPolygons([tuple(p) for p in pos], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(m)]); rr = random.Random(7); dirs = []

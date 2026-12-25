@@ -45,6 +45,7 @@ Shader "NeonSyndicate/Swarm URP"
         float3 ws; float3 nw;
         float4 state;   // hurt, frozen, burning, dying
         float4 more;    // wind-up, rise, mark, a random number of this swarmer
+        float4 fly;     // the place in the still body (cracks stay on it as it turns), and 1 once it is killed
         float3 at;      // height in the body (0 feet, 1 top), height above its own base in metres (for the cut of the rise), 0 or for the shade on the ground 1 in its middle to 2 at its rim
     };
 
@@ -76,7 +77,7 @@ Shader "NeonSyndicate/Swarm URP"
         float alive = 1.0 - frozen, time = _Time.y;
         float air = saturate(lift * 5.0), ground = 1.0 - air;
         float part = i.limb.y, side = i.limb.z;
-        float carried = saturate(i.limb.x) * saturate(i.limb.w);
+        float carried = saturate(i.limb.x) * saturate(i.limb.w) * step(0.5, part) * step(part, 1.5);
 
         float3 p = i.p.xyz, n = i.n;
         float3 from = p;
@@ -85,8 +86,11 @@ Shader "NeonSyndicate/Swarm URP"
         if (part > 1.5 && part < 2.5)
         {
             float open = wind * 0.75 + (0.10 + 0.08 * sin(time * 6.0 + seed * 31.0)) * alive * (1.0 - wind);
-            float3 axis = abs(side) > 0.5 ? float3(0, 1, 0) : float3(1, 0, 0);
-            float angle = abs(side) > 0.5 ? side * open : open;
+            // Side 2 or -2 is a lid or a tail that turns about x: wide open (reared up) as the bite is wound up, shut (dropped) when hit.
+            float lid = step(1.5, abs(side));
+            float lidOpen = wind * 0.6 - hurt * 0.63 * (1.0 - wind) + 0.05 * sin(time * 2.3 + seed * 31.0) * alive * (1.0 - wind) * (1.0 - hurt);
+            float3 axis = (abs(side) > 0.5 && lid < 0.5) ? float3(0, 1, 0) : float3(1, 0, 0);
+            float angle = lid > 0.5 ? -sign(side) * lidOpen : (abs(side) > 0.5 ? side * open : open);
             p = i.joint.xyz + SwarmTurn(p - i.joint.xyz, axis, angle);
             n = SwarmTurn(n, axis, angle);
         }
@@ -210,7 +214,9 @@ Shader "NeonSyndicate/Swarm URP"
         o.ws = ws;
         o.nw = TransformObjectToWorldNormal(n);
         // The blow that throws it flashes and fades over the flight; the fourth number is the breaking.
-        o.state = float4(max(hurt, (1.0 - flying) * (1.0 - whole) * step(breaking, 0.0001)), frozen, burn, breaking);
+        // The blow that kills flashes only for the first fifth of the flight, and only on crystal and outline (see Frag).
+        o.state = float4(max(hurt * whole, saturate(1.0 - flying * 5.0) * (1.0 - whole)), frozen, burn, breaking);
+        o.fly = float4(from, 1.0 - whole);
         o.more = float4(wind, rise, mark, seed);
         o.at = float3(saturate(from.y / tall), (rise > 0.001 && shade < 0.5) ? above : 1.0, shade * (1.0 + step(1e-5, dot(i.p.xz, i.p.xz))));
         return o;
@@ -244,7 +250,7 @@ Shader "NeonSyndicate/Swarm URP"
             struct V
             {
                 float4 pos:SV_POSITION; float3 ws:TEXCOORD0; float3 nw:TEXCOORD1; float4 c:TEXCOORD2;
-                float4 state:TEXCOORD3; float4 more:TEXCOORD4; float3 at:TEXCOORD5; float fog:TEXCOORD6;
+                float4 state:TEXCOORD3; float4 more:TEXCOORD4; float3 at:TEXCOORD5; float fog:TEXCOORD6; float4 fly:TEXCOORD7;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             V Vert(SwarmIn i)
@@ -260,6 +266,7 @@ Shader "NeonSyndicate/Swarm URP"
                 o.state = m.state;
                 o.more = m.more;
                 o.at = m.at;
+                o.fly = m.fly;
                 o.fog = ComputeFogFactor(o.pos.z);
                 return o;
             }
@@ -314,10 +321,20 @@ Shader "NeonSyndicate/Swarm URP"
                 e += fam * (step(0.5, mark) * (rim * 0.9 + 0.05) * (0.7 + 0.3 * sin(_Time.y * 7.0 + seed * 30.0)));
                 // A hit flashes in the light of its family (white made a crowd of husks); a body that breaks is lit from its
                 // cracks; the cut of the rise glows.
-                float whole = step(dying, 0.0001);
+                float dead = step(0.5, i.fly.w), whole = 1.0 - dead;
                 col = lerp(col, saturate(_GlowColor.rgb * 0.55 + 0.01), hurt * (0.10 + 0.30 * rim) * whole);
                 e += lerp(_GlowColor.rgb * 0.95, _HotColor.rgb * 0.5, 0.10) * (hurt * (0.10 + 0.70 * rim + 0.45 * crystal) * whole);
-                e += lerp(_GlowColor.rgb * 1.5, _HotColor.rgb, vein * 0.5) * ((1.0 - dying) * (1.0 - whole) * (0.03 + 0.55 * crystal + 0.9 * vein));
+                // Thrown and breaking: the body keeps its own colours, goes dark towards its outline and carries a few thin hot
+                // cracks that stay on it as it turns; its pieces are its own crystal. Never a pale flash over the whole skin.
+                if (dead > 0.5)
+                {
+                    float3 k = i.fly.xyz * 7.0 + seed * 17.0;
+                    float wave = sin(k.x + 1.7 * sin(k.y * 0.9)) + sin(k.z + 1.3 * sin(k.x * 0.8)) + sin(k.y * 1.3 + 1.1 * sin(k.z * 0.7));
+                    float crack = pow(saturate(1.0 - abs(wave) * 3.2), 2.0);
+                    col = lerp(col, _CrystalColor.rgb * (0.7 + 0.5 * tone), saturate(dying * 4.0) * 0.6);
+                    col *= 1.0 - 0.6 * saturate(rim * 1.6 + 0.15);
+                    e = e * 0.5 + _GlowColor.rgb * (hurt * (0.25 * crystal + 0.45 * rim)) + (_GlowColor.rgb * 2.2 + _HotColor.rgb * 0.12) * (crack * (1.0 - 0.7 * dying));
+                }
                 e += _GlowColor.rgb * (rise * saturate(1.0 - i.at.y * 6.0) * 1.5);
                 LookSurfaceData s;
                 s.col = col;

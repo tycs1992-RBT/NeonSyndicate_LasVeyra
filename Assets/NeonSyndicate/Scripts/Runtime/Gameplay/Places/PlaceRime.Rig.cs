@@ -85,7 +85,7 @@ namespace NeonSyndicate
                     break;
                 case 8: Place("place_rime_breach", transform, Vector3.zero, true, true, _inHollow); break;
                 case 9: Place("place_rime_stair", transform, Vector3.zero, true, true, _inStair); break;
-                case 10: Place("place_rime_guard", transform, Vector3.zero, true, true, _inGuard); DressDoors(); PlaceDress.Add(transform, "rime"); break;
+                case 10: Place("place_rime_guard", transform, Vector3.zero, true, true, _inGuard); DressDoors(); PlaceDress.Add(transform, "rime"); PlaceMore.Add(transform, "rime"); break;
                 default:
                     MakeGlow();
                     MakeLights();
@@ -166,7 +166,7 @@ namespace NeonSyndicate
             if (_far && _iceDeep.HasProperty("_ArcColor")) _iceDeep.SetColor("_ArcColor", new Color(2.0f, 0.62f, 0.09f));
             _fire = Lit("Rime fire", Fire, 1.5f);
             _cold = _iceDeep;
-            _veinHot = Lit("Rime vein", IceLight, 1.2f);
+            _veinHot = Lit("Rime vein", IceLight, PlaceMoreRules.FloorLine(1.2f));
             _veinCalm = Lit("Rime vein calm", Calm, 1.0f);
             _voidGlow = Lit("Rime wind mouth", Violet, 1.4f);
             MakeLightMaterials();

@@ -100,8 +100,8 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>A tall open tower of arched storeys in the place of four bare legs, crowned with flying ribs over the old landing.</summary>
-        private static void TowerLook(MeshBuilder stone, int s, MeshBuilder trim, int t, MeshBuilder mineral, int c, Vector3 root, float width, float depth, float height)
+        /// <summary>Today's tower for when the new tops are missing: arched storeys in the place of four bare legs, crowned with flying ribs over the old landing.</summary>
+        private static void TowerLookPlain(MeshBuilder stone, int s, MeshBuilder trim, int t, MeshBuilder mineral, int c, Vector3 root, float width, float depth, float height)
         {
             float w = Mathf.Min(width, depth), crown = Mathf.Clamp(w * .62f, 7f, 15f);
             int n = Mathf.Max(1, Mathf.RoundToInt((height - .5f) / (w * 1.08f)));

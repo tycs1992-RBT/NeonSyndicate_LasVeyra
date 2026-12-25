@@ -180,7 +180,8 @@ namespace NeonSyndicate
                 text.color = LookMats.On ? new Color(.95f, .71f, .34f) : new Color(1f, .93f, .73f);
                 if (LookMats.On) text.fontStyle = FontStyle.Bold;
                 LookMats.Fit(text, 2.7f);
-                if (LookMats.On && source.id == "entrance_name") Inlay(label.transform);
+                // The name over the door hangs on a carrier from the kit; the brass lines stay when the part is missing.
+                if (LookMats.On && source.id == "entrance_name" && !LookPlate.Dress(text, 6f, 1f, LookPlateRules.Pick(source.text))) Inlay(label.transform);
                 MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = LookMats.Text(text.font);
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
                 RendererCount++;

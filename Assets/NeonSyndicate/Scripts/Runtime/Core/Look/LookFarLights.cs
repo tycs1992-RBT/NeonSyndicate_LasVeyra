@@ -74,9 +74,10 @@ namespace NeonSyndicate
             if (part.Length < 9 || (part[0] != 's' && part[0] != 'g')) return;
             // The open storeys of a tower come from the street up, its crown last: they wait for the crystal of the crown, and
             // the ones it does not reach get their warm lamp.
-            if (part == "spire_top")
+            if (part.StartsWith("spire_top", System.StringComparison.Ordinal))
             {
-                int dark = Mathf.Min(Crown(m, owner), Storeys.Count);
+                float lift, size;
+                int dark = TowerLookRules.CrownCrystal(part, out lift, out size) ? Mathf.Min(Crown(m, owner, lift, size), Storeys.Count) : Storeys.Count;
                 for (int i = 0; i < dark; i++) Lamp(Storeys[i], true);
                 Storeys.Clear();
                 return;
@@ -100,7 +101,7 @@ namespace NeonSyndicate
         /// The crystal in the crown of a tower: it hangs free between the ribs, over the old landing. Gives back the number of
         /// the lowest storey its vein reaches, or a number past all storeys when there is none.
         /// </summary>
-        private static int Crown(Matrix4x4 m, Transform owner)
+        private static int Crown(Matrix4x4 m, Transform owner, float lift, float size)
         {
             Vector3 foot = m.GetColumn(3);
             if (foot.y > 700f || foot.y < -30f) return int.MaxValue;
@@ -108,8 +109,8 @@ namespace NeonSyndicate
             WarFamily f = LookFarLightRules.Crown(foot, LandmarkRules.FamilyAt(foot.x, foot.z));
             string name = Names[(int)f & 3];
             if (!LookKit.Has("crown_" + name)) return int.MaxValue;
-            float tall = LookFarLightRules.CrownTall(wide, high);
-            Vector3 at = m.MultiplyPoint3x4(new Vector3(0f, 0.26f, 0f));
+            float tall = LookFarLightRules.CrownTall(wide, high) * size;
+            Vector3 at = m.MultiplyPoint3x4(new Vector3(0f, lift, 0f));
             if (!LookField.Add("crown_" + name, name, Matrix4x4.TRS(at, Quaternion.AngleAxis(LookFarLightRules.Roll(foot, 13) * 360f, Vector3.up), Vector3.one * tall), owner)) return int.MaxValue;
             Crowns++;
             Note(at + Vector3.up * (tall * 0.45f), Mathf.Clamp(tall * 0.20f, 0.7f, 1.6f), LookFarLightRules.Of(f));

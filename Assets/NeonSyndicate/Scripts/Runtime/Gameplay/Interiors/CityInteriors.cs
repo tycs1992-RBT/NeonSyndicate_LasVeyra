@@ -159,6 +159,9 @@ namespace NeonSyndicate
                     mr.sharedMaterial = LookMats.Text(font);
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
+                // The dark board gives way to a scroll of wood with brass letters.
+                Transform oldBoard = t.Find("Sign board");
+                LookPlate.Dress(tm, Mathf.Max(2.6f, site.Name.Length * 0.17f) * 0.84f, 0.46f, PlateKind.Scroll, null, oldBoard != null ? oldBoard.GetComponent<Renderer>() : null);
             }
             Light lamp = new GameObject("Door lamp").AddComponent<Light>();
             lamp.transform.SetParent(t, false);

@@ -103,7 +103,7 @@ namespace NeonSyndicate
             return mats;
         }
 
-        private static Material MaterialOf(string place, string slot)
+        internal static Material MaterialOf(string place, string slot)
         {
             string key = place + "/" + slot;
             Material[] have;
