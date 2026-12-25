@@ -136,10 +136,10 @@ namespace NeonSyndicate
                 Sh(KB.K(0f, 0f, 0f, 0f, 0f, 0f, 0f, IdleR, KB.A(-0.7f, 0.1f, 0.5f, 0.6f)), Re, Po),
                 LP(Sh(KB.K(8f, 4f, -4f, 0f, 0f, 0f, 0f, IdleR, KB.A(-0.35f, 0.75f, 0.25f, 0.42f, -1f, 0.1f, -0.2f)), Re, Po), V3(0.6f, -0.2f, 0.7f), V3(0.8f, 0.6f, 0f)));
 
-            // Canal Mend: both cupped hands scoop up from the hips and are lifted to the chest, the palms up.
+            // Canal Mend: both cupped hands scoop up from the hips and are lifted wide beside his face, the palms up, so they show from behind.
             p[CrystalPowerRules.CanalMend] = Pw(0.18f, PowerLeave.BothPalms,
                 LP(RP(Sh(KB.K(0f, 0f, 14f, 0.10f, 0f, 0f, 0f, KB.A(0.5f, -0.9f, 0.3f, 0.85f), KB.A(-0.5f, -0.9f, 0.3f, 0.85f)), Cu, Cu), V3(0f, 0.8f, 0.4f), V3(-0.3f, 0f, 1f)), V3(0f, 0.8f, 0.4f), V3(0.3f, 0f, 1f)),
-                LP(RP(Sh(KB.K(0f, 0f, -6f, 0f, 0f, 0f, 0f, KB.A(0.45f, -0.15f, 0.85f, 0.6f, 0.9f, -0.5f, -0.2f), KB.A(-0.45f, -0.15f, 0.85f, 0.6f, -0.9f, -0.5f, -0.2f)), Cu, Cu), V3(0f, 1f, -0.1f), V3(-0.3f, 0.1f, 1f)), V3(0f, 1f, -0.1f), V3(0.3f, 0.1f, 1f)));
+                LP(RP(Sh(KB.K(0f, 0f, -6f, 0f, 0f, 0f, 0f, KB.A(0.85f, 0.22f, 0.5f, 0.72f, 0.7f, -0.8f, 0f), KB.A(-0.85f, 0.22f, 0.5f, 0.72f, -0.7f, -0.8f, 0f)), Cu, Cu), V3(-0.15f, 1f, 0f), V3(0.35f, 0.2f, 1f)), V3(0.15f, 1f, 0f), V3(-0.35f, 0.2f, 1f)));
 
             // Roc Call: the right arm points straight up into the sky, the left is thrown wide.
             p[CrystalPowerRules.RocCall] = Pw(0.16f, PowerLeave.Fingertips,
@@ -151,20 +151,20 @@ namespace NeonSyndicate
                 LP(RP(Sh(KB.K(0f, 0f, 6f, 0.04f, 0f, 0f, 0f, KB.A(-0.5f, 0.5f, 0.7f, 0.6f, 0.8f, -0.5f, -0.2f), KB.A(0.5f, 0.4f, 0.7f, 0.6f, -0.8f, -0.5f, -0.2f)), Sp, Sp), V3(0f, 0f, -1f), V3(-0.3f, 1f, 0f)), V3(0f, 0f, -1f), V3(0.3f, 1f, 0f)),
                 LP(RP(Sh(KB.K(0f, 0f, 2f, 0.08f, 0f, 0f, 0f, KB.A(1f, -0.45f, 0.1f, 1f), KB.A(-1f, -0.45f, 0.1f, 1f)), Sp, Sp), down, V3(1f, -0.4f, 0.1f)), down, V3(-1f, -0.4f, 0.1f)));
 
-            // Drive Sigil: the right fist stamps down onto the open left palm, like a seal.
+            // Drive Sigil: the right fist stamps down onto the open left palm, like a seal, at his right side where the camera sees it.
             p[CrystalPowerRules.DriveSigil] = Pw(0.12f, PowerLeave.RightFist,
                 LP(Sh(KB.K(0f, 0f, 0f, 0f, 0f, 0f, 0f, KB.A(0.4f, 0.8f, 0.4f, 0.7f), KB.A(-0.1f, -0.5f, 0.85f, 0.6f)), Fi, Pa), V3(0f, 1f, 0f), V3(1f, 0f, 0.3f)),
-                LP(Sh(KB.K(0f, 0f, 10f, 0.06f, 0f, 0f, 0f, KB.A(-0.22f, -0.42f, 0.85f, 0.6f, 0.9f, 0.1f, -0.3f), KB.A(0.2f, -0.6f, 0.8f, 0.6f, -0.9f, -0.2f, -0.3f)), Fi, Pa), V3(0f, 1f, 0f), V3(1f, 0f, 0.3f)));
+                LP(Sh(KB.K(46f, 30f, 8f, 0.06f, 0f, 0f, 0f, KB.A(0.75f, 0.0f, 0.5f, 0.62f, 0.6f, 0.4f, -0.8f), KB.A(0.95f, -0.12f, 0.5f, 0.95f, -0.2f, -0.9f, 0.2f)), Fi, Pa), V3(0f, 1f, 0f), V3(1f, 0f, 0.3f)));
 
             // Sunbolt: thrown like a ball. The left hand aims, the right cup comes from behind the ear and opens overhead.
             p[CrystalPowerRules.Sunbolt] = Pw(0.14f, PowerLeave.RightPalm,
                 Sh(KB.K(36f, 20f, -6f, 0.04f, 0.1f, 0.1f, 0f, KB.A(0.7f, 0.6f, -0.5f, 0.7f, 0.8f, 0.2f, -0.5f), KB.A(-0.3f, 0.15f, 1f, 0.95f)), Cu, Po),
                 RP(Sh(KB.K(-40f, -24f, 16f, 0.08f, 0.3f, 0.1f, 0f, KB.A(0.4f, 0.5f, 1f, 1f), KB.A(-0.8f, -0.4f, -0.4f, 0.85f)), Pa, Fi), V3(0f, -0.6f, 0.8f), V3(0f, 0.8f, 0.6f)));
 
-            // Shard Gaze: the heels of both hands together, the right claw above and the left below, thrust out: a mouth for the beam.
+            // Shard Gaze: the right claw above and the left below, thrust out over his right shoulder: a mouth for the beam.
             p[CrystalPowerRules.ShardGaze] = Pw(0.12f, PowerLeave.BothPalms,
                 Sh(KB.K(20f, 10f, 0f, 0.08f, 0f, 0.1f, 0.04f, KB.A(0.7f, -0.4f, -0.1f, 0.6f), KB.A(0.3f, -0.5f, 0.5f, 0.55f)), Cl, Cl),
-                LP(RP(Sh(KB.K(0f, 0f, 8f, 0.12f, 0.2f, 0.1f, 0.06f, KB.A(-0.28f, 0.1f, 1f, 0.95f, 0.9f, 0.3f, 0f), KB.A(0.28f, -0.02f, 1f, 0.95f, -0.9f, -0.5f, 0f)), Cl, Cl),
+                LP(RP(Sh(KB.K(0f, 0f, 8f, 0.12f, 0.2f, 0.1f, 0.06f, KB.A(0.3f, 0.5f, 0.9f, 0.9f, 0.9f, 0.3f, 0f), KB.A(0.75f, 0.12f, 0.75f, 1f, -0.4f, -0.9f, 0f)), Cl, Cl),
                     V3(0f, -0.3f, 1f), V3(0f, 1f, 0.3f)), V3(0f, 0.3f, 1f), V3(0f, -1f, 0.3f)));
 
             // Cinderfall: both claws reach up into the sky and both fists tear it down to his hips.

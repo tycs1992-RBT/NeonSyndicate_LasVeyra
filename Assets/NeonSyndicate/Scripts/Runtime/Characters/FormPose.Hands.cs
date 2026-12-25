@@ -90,10 +90,10 @@ namespace NeonSyndicate
             s.Wide = 0.02f;
             s.StepScale = 1f;
 
-            // Rest: left foot ahead, both hands up, wide of the shoulders and open, the fingers a little hooked.
+            // Rest: left foot ahead, both hands in front of him and wide of the ribs, open, the fingers a little hooked.
             row[(int)FormSlot.Rest] = KB.Hold(LP(RP(Sh(KB.K(14f, 4f, 6f, 0.10f, 0.20f, 0.12f, 0.05f,
-                KB.A(0.66f, 0.0f, 0.6f, 0.8f, 0.9f, -0.5f, -0.3f),
-                KB.A(-0.62f, 0.06f, 0.72f, 0.84f, -0.9f, -0.5f, -0.3f)), Cu, Cu),
+                KB.A(0.62f, -0.3f, 0.72f, 0.74f, 0.8f, -0.7f, -0.2f),
+                KB.A(-0.56f, -0.2f, 0.84f, 0.8f, -0.8f, -0.7f, -0.2f)), Cu, Cu),
                 V3(-0.4f, -0.2f, 0.9f), V3(0.1f, 0.9f, 0.35f)), V3(0.4f, -0.2f, 0.9f), V3(-0.1f, 0.9f, 0.35f)));
 
             // 1 Crystal Fists. Light1: the right fist is cocked wide beside the ribs, then goes straight out, a hand outside
