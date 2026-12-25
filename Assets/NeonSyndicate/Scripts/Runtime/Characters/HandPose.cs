@@ -21,6 +21,8 @@ namespace NeonSyndicate
         /// a bat or blade handle about 0.017). 0 means there is nothing in the hand: the curl closes fully.
         /// </summary>
         public float HandleRadius;
+        /// <summary>0 to 1: the last two joints of every finger bend on their own while the palm stays open (a hand about to grab).</summary>
+        public float Claw;
 
         public static HandGrip Relaxed { get { return new HandGrip { Curl = 0.32f, IndexCurl = 0.22f, ThumbCurl = 0.25f, Spread = 0.1f }; } }
         public static HandGrip Fist { get { return new HandGrip { Curl = 1f, IndexCurl = -1f, ThumbCurl = 0.85f, Spread = 0f }; } }
@@ -42,7 +44,8 @@ namespace NeonSyndicate
                 IndexCurl = Mathf.Lerp(ia, ib, t),
                 ThumbCurl = Mathf.Lerp(a.ThumbCurl, b.ThumbCurl, t),
                 Spread = Mathf.Lerp(a.Spread, b.Spread, t),
-                HandleRadius = Mathf.Lerp(a.HandleRadius, b.HandleRadius, t)
+                HandleRadius = Mathf.Lerp(a.HandleRadius, b.HandleRadius, t),
+                Claw = Mathf.Lerp(a.Claw, b.Claw, t)
             };
         }
     }
@@ -88,6 +91,7 @@ namespace NeonSyndicate
                 return QMath.AY(mirror * flex * across) * QMath.AZ(mirror * flex * (joint == 0 ? 22f : 30f));
             }
             float bend = joint == 0 ? 76f : joint == 1 ? 92f : 62f;
+            if (joint > 0) flex = Mathf.Max(flex, Mathf.Clamp01(grip.Claw) * (joint == 1 ? 0.62f : 0.72f));
             float fan = finger == 0 ? -13f : finger == 1 ? -3f : finger == 2 ? 6f : 16f;
             return QMath.AZ(mirror * flex * bend) * QMath.AX(joint == 0 ? fan * Mathf.Clamp01(grip.Spread) : 0f);
         }

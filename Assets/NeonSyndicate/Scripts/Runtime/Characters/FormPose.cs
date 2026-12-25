@@ -17,6 +17,8 @@ namespace NeonSyndicate
         Far, Special,
         /// <summary>The big end of a chain, the counter hit after a parry, and the hit out of a roll.</summary>
         Finish, Counter, Roll,
+        /// <summary>The hand moves that have a row only in the row of the hands (FormPoseBook.Hands): palm blast of the right and of the left hand, volley, clap, beam, the grab and the throw, the slam after the uppercut.</summary>
+        Palm, PalmLeft, Volley, Clap, Beam, Grab, Throw, Slam,
         Count
     }
 
@@ -60,8 +62,11 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class FormPoseBook
     {
-        private static readonly FormMove[][] Rows = new FormMove[GauntletRules.Forms][];
-        private static readonly FormStyle[] Styles = new FormStyle[GauntletRules.Forms];
+        /// <summary>The number of the row of the bare hands, after the twelve forms (PoseInput.Form1 is this plus one).</summary>
+        public const int Hands = GauntletRules.Forms;
+
+        private static readonly FormMove[][] Rows = new FormMove[GauntletRules.Forms + 1][];
+        private static readonly FormStyle[] Styles = new FormStyle[GauntletRules.Forms + 1];
 
         static FormPoseBook()
         {
@@ -82,6 +87,7 @@ namespace NeonSyndicate
             StormSpear(Rows[(int)ArmKind.StormSpear], ref Styles[(int)ArmKind.StormSpear]);
             VoidHook(Rows[(int)ArmKind.VoidHook], ref Styles[(int)ArmKind.VoidHook]);
             GlassFans(Rows[(int)ArmKind.GlassFans], ref Styles[(int)ArmKind.GlassFans]);
+            HandRows(Rows[Hands], ref Styles[Hands]);
         }
 
         static partial void Ember(FormMove[] row, ref FormStyle s);
@@ -96,6 +102,7 @@ namespace NeonSyndicate
         static partial void StormSpear(FormMove[] row, ref FormStyle s);
         static partial void VoidHook(FormMove[] row, ref FormStyle s);
         static partial void GlassFans(FormMove[] row, ref FormStyle s);
+        static partial void HandRows(FormMove[] row, ref FormStyle s);
 
         /// <summary>The movement of a form for one slot. Set is false when the shared movement stays (bent by <see cref="Style"/>).</summary>
         public static FormMove Get(ArmKind form, FormSlot slot)

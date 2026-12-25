@@ -718,6 +718,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/ArtDistrict/CrystalCity02FWorld.cs",
     "Docs/Underheart04E/VENUES.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Hands first: the shared frame of the hand moves",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/HandPose.cs"
+   ]
   }
  ],
  "new_in": [
