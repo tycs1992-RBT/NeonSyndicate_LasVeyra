@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-23, 22:52, end of the run. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-25, 13:50, end of the Fable sprints. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game at the start of this run: 58 percent. Now: 97 percent.**
+**The whole game before Run 2: 46 percent. Now: 97 percent.**
 
-Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finished, 8 code complete, 1 half, 0 missing.
+Rows: 87. Start: 7 finished, 19 code complete, 35 half, 26 missing. Now: 77 finished, 9 code complete, 1 half, 0 missing.
 
 
 ## Story and tasks
@@ -47,7 +47,7 @@ Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finis
 | What | Start | Now | In plain words |
 |---|---|---|---|
 | Creatures | Finished | Finished | 30 kinds, new bodies, seen walking and fighting. |
-| Bosses | Half (code complete, not seen working) | Finished | All 21 fought in Unity: an entrance, three phases, a slow end. Five got new Blender bodies today. Six still have no new attack. |
+| Bosses | Half (code complete, not seen working) | Finished | All 21 fought in Unity: an entrance, three phases, a slow end. Five got new Blender bodies today. The six that had no new attack have a crystal attack now, seen in Unity. |
 
 ## Fighting and shooting
 
@@ -79,7 +79,7 @@ Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finis
 | Powers (spells) | Half | Finished | Seventeen powers, at least three for each family, on a wheel. |
 | Marks and bursts | Finished | Finished | Four marks, four bursts, seen in Unity. |
 | Six Fusions and Overtone | Missing | Finished | All seven, seen in Unity. |
-| Strains and Resonator | Half | Finished | All eight Strains, two to four sockets. |
+| Strains and Resonator | Half | Finished | Eight Strains seen at work, eight newer ones pass their tests. Two to four sockets. |
 | Skill trees | Half (code complete, not seen working) | Finished | Every power has upgrades. |
 | Arm weapons | Missing | Finished | Blade, cannon, fist and shield grow out of the bracer. |
 | Pets | Half | Finished | Three follow, fight, help and rest. |
@@ -117,9 +117,34 @@ Rows: 69. Start: 7 finished, 19 code complete, 35 half, 8 missing. Now: 60 finis
 | Pause menus | Half (code complete, not seen working) | Finished | Six groups, about 30 pages, a page NEXT that says what to do. Seen in Unity. |
 | Map and route | Half | Finished | Mouse, keys and controller move, zoom and mark. Seen in Unity. |
 | Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Many were pressed with a test controller in Unity, not every one. |
-| Settings and graphics | Finished | Finished | Four presets. High at 1920x1080 ran at 78 frames per second on average in the last 10 minute run, a big fight in daylight at 50. The game is in play 27 seconds after its start. |
+| Settings and graphics | Finished | Finished | Four presets. High in the built game at 1920x1080, all stops together: 9.8 milliseconds a frame, 102 frames per second; a fight against ten 78 to 92, a horde of 48 109 to 144 (25 December, Unity closed). An open Unity editor beside the game takes its graphics memory and makes it crawl. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
 | Music | Half | Half (code complete, not seen working) | Seven pieces on foot that follow place and danger. Nobody has listened yet. |
 | Sounds | Half | Half (code complete, not seen working) | Own sounds for steps, blows and towns. Nobody has listened yet. |
 | Voices | Missing | Half (code complete, not seen working) | Made by code for every line of talk, can be switched off. Nobody has listened yet. |
 | Help for players who need it | Half | Half (code complete, not seen working) | Text size, contrast, colours, subtitles, hints and lessons. |
+
+## Crystal battles, hordes and hidden places
+
+These came with Run 3 and the sprints after it, so all of them were missing at the start.
+
+| What | Start | Now | In plain words |
+|---|---|---|---|
+| Two crystal gauntlets as the main weapon | Missing | Finished | Malik always wears them. Light, heavy, charged, launching, air and dash blows, a guard on the off hand, one button swaps the hands. The test player won every fight without a gun. |
+| Twelve forms and their mastery | Missing | Finished | Three for each family, each with its own reach, speed, far move and special, and five levels of mastery. All twelve seen in Unity. |
+| Five answers | Missing | Finished | Guard, Parry, Catch, Slip and Clash. Every enemy attack with crystal shows a sign first and has one best answer. |
+| Marks, Fusions and the wheel of four | Missing | Finished | Two families make a Fusion, one makes an Overtone, all without a gun. The stronger family breaks wards faster. |
+| Crews that fight with crystal | Missing | Finished | Striker, caster, warder and handler in every crew, captains who mix them. |
+| Pet as a partner, Bond Form | Missing | Finished | It marks, sets off marks, takes a blow for you and can melt into the gauntlets. |
+| Proving Ring and its trials | Missing | Finished | The ring stands in the court where Free Roam starts, with its own list of enemies. The test player won all twelve trials in Unity; the endless breach counts waves and keeps the best. |
+| Facets, Strains and the core | Missing | Half (code complete, not seen working) | Two facets for each power, sixteen Strains, core levels to ten. The pages were seen, not every effect was tried. |
+| Breaches and hordes | Missing | Finished | Five tiers, each one won in Unity by the test player, up to 60 enemies up at once. |
+| Horde bosses | Missing | Finished | Five, each with its own way to use its swarm. |
+| Loot gauntlets | Missing | Finished | Six rarities, 24 traits, twelve named ones, from the chest of a breach. A few traits are hard to notice. |
+| Endless breach in the ring | Missing | Finished | Counts waves and keeps the best. The test player reached ten waves. |
+| Hidden places | Missing | Finished | Six, each with a way in, a wheel puzzle, a breach room, a warden and an Artifact. The test player walked all six to the end in Unity. |
+| Things the gauntlets open | Missing | Finished | 25 kinds, 588 of them across the map. 47 of 47 tried in Unity opened the right way, one of them after a repair. |
+| Artifacts and the Reliquary | Missing | Finished | Twelve, each changes one thing, shown in a hall at home. |
+| Landmarks, sky and lights | Missing | Finished | A giant crystal in every region, drifting crystal and ribbons in the sky, glowing lines in the streets, windows that shine at night. |
+| Gauntlet duel in New Game | Missing | Finished | Four beats against a crystal knight before the first gunfight. Played through and won once in Unity on the new manor, 0 errors. |
+| Crystal wardens, the city's own coin, wayhouses | Missing | Finished | What still said crime city was dressed as fantasy: law, money, words, lamps, rides, inns. The story itself was not rewritten. |

@@ -381,8 +381,126 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 12:41 | Why all shade in the world was brown: the haze threw the sun's own orange on every ray, and the sun was orange even at noon. Now the haze is gold only towards the sun and cool elsewhere, noon light is nearly white, morning and evening keep their gold (tested in 12 places, tests 41 of 41) | done |
 | 25th 12:44 | The storm round the six hidden places is made of flying crystal splinters that point with the wind (before: tumbling lumps). First duel and Wraith Queen played once on the new manor: 0 errors | done |
 | 25th 12:55 | 24 older stone parts closed (Blender): carved leaves on every capital face the right way, pointed arches meet at the top and have a core behind their joints, flying buttresses have sides, boards lie under missing slates, tower buttresses have tops, the old pump's well has walls. Seen in Unity from close by, tests 19 of 19, 0 errors | done |
+| 25th 13:32 | Closing checks on 4c133e72: whole suite 4,355 of 4,363 passed (the 8 old known failures, none new), Windows build 13:12 without errors | done |
+| 25th 13:33 | The finished game crawled at the home court (73 to 343 ms a frame). Cause proven: the open Unity editor held 5.2 of the 8 GB of graphics memory. Same build with Unity closed: fight 13.07 ms, fight of ten 12.85 ms (78 frames), horde of 48 9.20 ms (109 frames), evening fight 10.47 ms, 0 errors. From now on the speed is only measured with Unity closed | done |
+| 25th 13:47 | Closing checks finished: ten minutes on High 9.80 ms = 102 frames per second, old save on Medium 9.18 ms = 109, guard check 7 of 7, the owner's saves unchanged 4 of 4. COMPLETION.md and the handoff are written | done |
+
+## HANDOFF of the Fable sprints (25 December 2026)
+
+### Ten things to try in ten minutes at the Proving Ring
+
+Pause > NEXT > "Try the new fighting" leads there. The ring stands in the court where Free Roam starts, right in front of you.
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| 1. Light chain, heavy, charged | left button: click, hold, hold longer | RB, RT, hold RT |
+| 2. Swap hands in the middle of a chain | R | tap X |
+| 3. Off hand special (sets off the mark: a Fusion) | X or the front mouse button | LB + RT |
+| 4. Guard, and Parry when you raise it as the blow lands | hold right button | hold LB |
+| 5. Catch a bolt: guard as it arrives, the next heavy is free and stronger | right button | LB |
+| 6. Slip: dodge as a blow lands, time slows | Shift | B |
+| 7. Clash: hold heavy into a captain's great blow, then press attack | left button | RT |
+| 8. Far move | right + left button | LT + RB or LT + RT |
+| 9. Pet: tag move, with a full bar hold for the Bond Form | C or U | Y |
+| 10. Form wheel; trials and the endless breach stand on the ring's list | hold Y | hold LB + D-pad right |
+
+### What each crew does and how to answer it
+
+| Crew | Their crystal | What beats it |
+|---|---|---|
+| Ember Court, Quartz Kings | Ember | Void |
+| Mirage Lotus, Brass Tower Union | Void | Storm |
+| Static Saints, Roof Oni | Storm | Glass |
+| Canal Choir, Glass Jury, wardens of the law | Glass | Ember |
+
+Striker: chains and rushes, so Parry the blows and Slip the rush. Caster: bolts and a beam, so Catch them, and walk out of the burning ground. Warder: puts wards on friends, so break the ward with the crystal that beats it. Handler: the handler's beast hunts your pet first, so help the pet. The letter over an enemy names the best answer: G guard, P parry, C catch, S slip, X clash.
+
+### Where to find things
+
+- **Breaches:** two or three marks on the map (M) at any time, five tiers, up to 60 enemies, then a boss, then a chest with a loot gauntlet. The endless one stands on the ring's list.
+- **Hidden places** (map position x, z): Cinderthroat Kiln (-1170, -38), The Hanging Choir (-150, -560, high over the canal), The Tidegrave (-770, -1330), Stormcage Spire (1141, 284), Rimehollow (-1041, 1072), The Veilwell (802, 1224). A turning crystal sign hangs in the sky over each.
+- **Home:** the core at Hearthspire (1120, -737), the hall of Artifacts beside it (1145, -772).
+- **Pages:** Pause > GAUNTLETS holds FORMS, CRYSTALS, SHELLS (loot gauntlets) and ARTIFACTS.
+
+### What each sprint added
+
+- **F1, battle feel:** twelve forms that all move differently, one language of light, shape and sound for each family, clear pictures for Catch, Slip, Clash and Parry, enemies that turn to crystal and burst, a first minute at the ring, a gauntlet duel in New Game before the first gunfight.
+- **F2, hordes and loot gauntlets:** breaches, five horde bosses, 24 traits, twelve named gauntlets, a streak bonus, the endless breach.
+- **F3, places and Artifacts:** six hidden places, 588 crystal things of 25 kinds that the gauntlets open, twelve Artifacts and their hall.
+- **F4, fantasy look:** veins and crowns on the towers, a giant landmark in every region, a sky with drifting crystal and ribbons, flying life, glowing lines in the streets, new faces, clothes, gliders, bikes, machines, signs, icons and title picture.
+- **After the reset, built without Fable:** carved mountains round the whole map with a far horizon, a crystal ward at its edge, a Gothic viaduct over the Strip in place of the monorail, the Crystal Manor as a ruined hall, crystals that look like cut glass, fountains, benches and real cacti, desert floor with ripples and cracks, grown crystal giants, Rimehollow in basalt columns, clear daylight without the brown shade, 24 stone parts closed, every gun held in the shape of its maker.
+
+### Far move and off hand special of the newer forms
+
+Claws: Pounce, Rending turn. Whip: Long lash, Lightning ring. Scythe: Crescent, Reaping pull. Bow: Arrow of ice, Glass rain. Maul: Falling forge, Fault line. Spear: Thrown spear, Storm spear planted. Hook: Chain pull, Throw down. Fans: Flying fans, Mirror pair (turns bolts back for 2.5 seconds).
+
+### Art directors' scores (1 to 10), first look and last look
+
+| What | First | Last |
+|---|---|---|
+| F1 fight, all rows | 4.9 | 6.3 |
+| F2 hordes, all rows | 5.2 | 6.5 |
+| F3 places, all rows | 5.1 | 5.9 |
+| F4 world, all rows | 5.0 | 6.4 |
+| Light of Ember, Storm, Void, Glass | 5, 7, 4, 4 | 6, 7, 6, 7 |
+| Off hand specials, far moves | 3, 3 | 6.5, 5.5 |
+| Catch, Slip, Clash, Parry, Guard | 5, 6, 3, 4, 3 | 6, 7, 6, 5, 6 |
+| Horde crowd, tear from close, chest | 5, 6.5, 3 | 7.5, 7.5, 6 |
+| Home court by day, by night | 6, 3.5 | 7.5, 7 |
+| Busy street by day, wet by night | 3.5, 3.5 | 6.5, 6 |
+| Strip by day, by night | 5, 3.5 | 6.5, 6.5 |
+| Driving, faces close, held guns | 3.5, 3, 4 | 6, 5, 4.5 |
+| Barrens, manor, Underheart | 3, 3.5, 2 | 5.5, 5, 5 |
+
+The last look came before the work after the reset. My own view of what changed since: mountains 7.5 to 8, manor 7, snow land and Rimehollow 8 (its old paper pines 4, new firs in work), crystal giants 7.5 to 8, desert floor 8, guns 6 to 6.5.
+
+### Numbers
+
+- Tests: 4,355 of 4,363 passed. The 8 that fail are the same ones as in every run before.
+- Story walk m00 to m11: 12 of 12 passed (11:46 today), with one failure on purpose at every checkpoint.
+- Proving Ring: 12 of 12 trials won by the test player. Hidden places walked to the end: 6 of 6. Breaches won: tiers 1, 3, 4 and 5 in 90 to 206 seconds with 323 to 944 kills.
+- Fight tester, 26 fights on Story: ordinary enemy 4.7 s and one exchange, elite 13.7 s, captain 61 s, crowd of ten 27 s, nobody fell, 13 of 25 single fights inside the time window (7 before). Answers used: guard 31, parry 10, catch 12, slip 4, clash 1.
+- Windows build of 13:12: no errors.
+- Speed of the built game, High, 1920x1080, Unity closed: ten minutes over 21 stops, 9.80 ms on average = 102 frames per second (95 of 100 frames under 13.4 ms). Slowest stop: a fight at home by day, 13.2 ms = 76. Fight of ten 10.9 to 12.9 ms (78 to 92), horde of 48 6.9 to 9.2 ms (109 to 144). Start to play 28 s, no errors. With the Unity editor open beside it the same build crawls (73 to 343 ms at the home court), because the editor holds 5.2 of the 8 GB of graphics memory: close Unity before playing the finished game.
+- Old save on Medium: a copy of the old save loads and runs at 9.18 ms = 109 frames per second, no errors.
+- Saves: the real ones are unchanged (4 of 4 the same as the backup), the test slot is empty again. Guard check 7 of 7.
+- Weekly use: 98 percent (Fable 95) shortly before the reset at 08:00. At 13:46, after the reset: 8 percent (Fable 3).
+
+### Before and after pictures (Builds/Look, on this PC only)
+
+Before: R3/before (20 views), F4/round0. After: F5/round12_all.jpg (30 views), F5/giants_r3.jpg, F5/mounts_r3a.jpg, F5/manor_r1.jpg, F5/rime_r1.jpg, F5/ground_r1.jpg, F5/court_r1.jpg, F5/guns_g11.jpg, F5/haze/sheet_a1.jpg (old and new daylight side by side).
+
+### Parked, and why
+
+- "Walls match what you see": parked by the owner's order, nothing fixed. Notes in Builds/LookTools/walls_parked/NOTE.md.
+- Sounds: all built, nobody has listened to them. Tests cannot hear.
+- Three next-biggest buildings from Run 2: left standing, the question was not answered.
+- The fans' special does no damage on purpose. The horde design was changed in small things: city breaches are 17 m wide, two full enemies press at once on Story, no choice of three at tier 5.
+- GitHub's large file budget is full: the pictures live only on this PC, in the local branch look-revamp-art-local.
+
+### Missions that read most like a crime game, each with a fantasy version
+
+1. m09 Crownless Mile (rob a money wagon): intercept the Warden's tribute wagon full of bound heart shards and free them at Jax's workshop.
+2. m07 Glass Saints (paid hits on three advocates): Warden Valez opens a six minute breach in the ward so you can shatter three Seal Keepers, crystal thralls that protect the Warden's hunters.
+3. m01 A Car for Jax (steal a car for money): take back a skyride with a captive heart shard inside before the Glass Jury feeds it to the Warden.
+4. m03 False Kings (tail and kill a crime boss): follow a usurper with a corrupted crown shard to his coronation rite, then break him and his guard.
+5. m06 Night Market (a thief's errand): smugglers of memories trade a song crystal that holds Luma's voice. Chase the runner and win it back.
+6. m05 June Pyre's treaty (gang talks): guard June while two crystal houses swear a truce, until the Ember envoy breaks the oath.
+7. m02 Ghost Lanes (illegal street race): ride the Trial of Ghost Lanes and chase the lights under the road.
+8. m08 The Signal War (blow up pirate transmitters): shatter three listening spires that steal Luma's voice for the Warden.
+
+Fine as they are: m00, m04, m10, m11. Seven side quests need new words too: or_fair_price, loot_gs_under_seal, loot_gs_makers_marks, loot_gs_masterwork, ds_lucky_seat, ds_run_it_clean, c_fo_polite_machines.
+
+### What waits for Opus
+
+Gun models in Blender and firs for the snow land (both in work now), a closer look at faces and cars, the mission rewrites after the owner's yes, the wall check when the owner lifts the parking.
+
+### What I would build next
+
+1. m09, m07 and m01 as fantasy missions. 2. The three next-biggest buildings. 3. An hour with the owner to judge the sounds by ear. 4. Faces close up and the cars. 5. A second set of three hidden places.
 
 ## Hours worked
 
 6.7 at 21:42 on 2026-12-22, reference pass after that until 02:15 (the PC slept from 23:07 to 23:52), about 10.5 in all.
 Gear and gadgets on 2026-12-23 before the PC restart. Whole Game Run 2: 14:52 to 22:55, about 8 hours.
+Run 3 and the Fable sprints: 2026-12-23 23:50 to 2026-12-25 08:00, about 20 hours (seven more were lost on the 24th: lid shut, battery, restart; five on the 25th: the app was interrupted). After the reset without Fable: from 08:05, closing checks done at 13:47, building goes on.
