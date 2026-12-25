@@ -16,6 +16,7 @@ namespace NeonSyndicate
             _text = null;
             Texts.Clear();
             _canal = null;
+            _grave = null;
         }
 
         /// <summary>Soft light of one colour, or null when the look is off.</summary>
@@ -56,5 +57,14 @@ namespace NeonSyndicate
         }
 
         private static Material _canal;
+        private static Material _grave;
+
+        /// <summary>The pale weathered stone of the burial ground, or null when the look is off.</summary>
+        public static Material Grave()
+        {
+            if (!On) return null;
+            if (_grave == null) _grave = Make("Look grave stone", new LookRow { Map = "StoneRough", Tile = 1.7f, Desat = 0.55f, Tint = C(1.02f, 1.00f, 0.95f), Bump = 1.1f, Smooth = 0.7f, Grime = 0.6f, Moss = 0.7f });
+            return _grave;
+        }
     }
 }

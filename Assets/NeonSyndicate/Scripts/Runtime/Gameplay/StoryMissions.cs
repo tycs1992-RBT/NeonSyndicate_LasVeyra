@@ -212,6 +212,11 @@ namespace NeonSyndicate
             l.range = height * 6f;
             l.intensity = 3f;
             l.shadows = LightShadows.None;
+            if (LookThirdEye.Dress(go, height))
+            {
+                m.SetActive(false);
+                l.intensity = 1.4f;
+            }
             c.Objects.Add(go);
             return go;
         }

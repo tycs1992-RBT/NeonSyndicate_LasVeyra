@@ -259,7 +259,7 @@ namespace NeonSyndicate
                     {
                         Vector3 s = p.Pos + Vector3.up * 0.45f;
                         Vector3 size = p.Variant == 0 ? new Vector3(0.7f, 0.9f, 0.18f) : (p.Variant == 1 ? new Vector3(0.5f, 1.3f, 0.2f) : new Vector3(1.0f, 0.6f, 0.4f));
-                        Get(s, Surface02E(p.Pos, "wall", Mats.Concrete), 1f).Box(0, p.Pos + Vector3.up * size.y * 0.5f, size, rot, UVMode.Unit);
+                        if (!GraveLook(p.Pos, rot, p.Variant)) Get(s, Surface02E(p.Pos, "wall", Mats.Concrete), 1f).Box(0, p.Pos + Vector3.up * size.y * 0.5f, size, rot, UVMode.Unit);
                         AddBoxCollider(p.Pos + Vector3.up * size.y * 0.5f, size, rot);
                     }
                     break;

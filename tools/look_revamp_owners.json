@@ -692,6 +692,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Gothic04OB.cs",
     "ProjectSettings/EditorSettings.asset"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): the relic of the prologue, the woods of Rimewood, graves, the practice wall, breath signs, captains",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalArsenal.Case.cs"
+   ]
   }
  ],
  "new_in": [

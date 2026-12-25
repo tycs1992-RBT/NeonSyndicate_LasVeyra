@@ -218,7 +218,8 @@ namespace NeonSyndicate
             }
             float flick = Pet == 1 ? 0.75f + 0.5f * breath : Pet == 2 && !calm ? 0.85f + 0.3f * Mathf.PerlinNoise(time * 9f, 0.4f) : 1f;
             _lamp.intensity = Growth * (Pet == 0 ? 1.1f : 1.7f) * flick;
-            _lamp.transform.position = _rig.Chest.TransformPoint(0f, 0.12f * _scale, (Pet == 1 ? 0.30f : -0.30f) * _scale);
+            // An arm behind the back: closer it burned the coat between the wings to plain white.
+            _lamp.transform.position = _rig.Chest.TransformPoint(0f, 0.55f * _scale, (Pet == 1 ? 0.95f : -0.95f) * _scale);
             if (_sparks != null) Sparks(calm, time);
         }
 

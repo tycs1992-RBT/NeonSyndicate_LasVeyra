@@ -332,6 +332,11 @@ namespace NeonSyndicate
             GameObject stripe = Shapes.MeshObject("Backstop Stripe", Shapes.CubeMesh, new[] { Mats.Emissive(new Color(0.35f, 0.85f, 1f), 1.6f) }, wall.transform, false);
             stripe.transform.localPosition = new Vector3(0f, 0.18f, -0.52f);
             stripe.transform.localScale = new Vector3(0.96f, 0.035f, 0.05f);
+            if (LaneWallLook(wall.transform.position, rot, wall.transform.localScale))
+            {
+                wall.GetComponent<MeshRenderer>().enabled = false;
+                stripe.SetActive(false);
+            }
             for (int i = 0; i < _targets.Length; i++)
                 _targets[i] = CrystalPracticeTarget.Create(_laneRoot.transform, GroundUnder(L.Targets[i]), L.Shooter, i, OnTargetHit);
             WorldMarker.Create(L.Shooter, new Color(0.35f, 0.85f, 1f), 0.45f, _laneRoot.transform, false);

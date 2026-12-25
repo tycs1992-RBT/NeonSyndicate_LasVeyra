@@ -14,6 +14,8 @@ namespace NeonSyndicate
     {
         private GroundLaneH8S _laneH8S;
         private GroundRing _sweepH8S;
+        private TellMark _breathMark;
+        private bool _breathRing;
         private bool _aimLockedH8S;
         private Vector3 _lockedAimH8S = Vector3.forward;
         private float _lockedLeapH8S;
@@ -43,6 +45,19 @@ namespace NeonSyndicate
             _aimLockedH8S = false;
             _lockedAimH8S = MathUtil.DirFromYaw(_yaw);
             _lockedLeapH8S = 0f;
+            if (a != null && a.Shape == AttackShape.Cone && Target != null && Target.IsPlayer && LookMats.On)
+            {
+                Color hue = CombatTellsH8S.ColorOf(CombatTellsH8S.SeverityOf(a.Flags));
+                if (_flying)
+                {
+                    _breathRing = true;
+                    _sweepH8S = GroundRing.ShowHit(BreathPoint(), 3.4f, _timing.Windup, hue, hue, Species);
+                    return;
+                }
+                Vector3 to = MathUtil.Flat(Target.transform.position - transform.position);
+                _breathMark = BattleFx.Cone(GroundPointH8S(), to.sqrMagnitude > 0.04f ? to.normalized : _lockedAimH8S, a.Reach, a.Arc * 0.5f, CreatureSigns.Of(Species, hue), _timing.Windup);
+                return;
+            }
             if (a == null || _flying) return;
             // A creature's blow only ever hits its own target, so a fight with someone else (police, a gang, a companion)
             // draws no lane or sweep ring that would warn the player of nothing. The aim lock still applies.
@@ -66,7 +81,9 @@ namespace NeonSyndicate
         private void UpdateTellH8S(CreatureAttack a)
         {
             if (_committed || a == null) return;
-            if (_sweepH8S != null) _sweepH8S.Follow(GroundPointH8S());
+            // The ring of a breath from the air goes with its aim until the last quarter of a second: then step out of it.
+            if (_sweepH8S != null && !_breathRing) _sweepH8S.Follow(GroundPointH8S());
+            else if (_sweepH8S != null && Target != null && _atkT < _timing.Windup - 0.25f) _sweepH8S.Follow(BreathPoint());
             TellShapeH8S shape = CombatTellsH8S.ShapeOf(a);
             if (shape != TellShapeH8S.Lunge && shape != TellShapeH8S.Charge) return;
             if (!_aimLockedH8S && CombatTellsH8S.AimLocked(_atkT, _timing.Windup))
@@ -86,6 +103,9 @@ namespace NeonSyndicate
         /// <summary>The wind-up is over: the mark flashes as the blow commits, or vanishes when it was broken.</summary>
         private void EndTellH8S(bool burst)
         {
+            if (_breathMark != null && !burst && !_committed) _breathMark.Cancel();
+            _breathMark = null;
+            _breathRing = false;
             if (_laneH8S != null)
             {
                 if (burst) _laneH8S.Burst();
@@ -98,6 +118,14 @@ namespace NeonSyndicate
                 else _sweepH8S.Release();
                 _sweepH8S = null;
             }
+        }
+
+        /// <summary>The ground under the one a flyer breathes at.</summary>
+        private Vector3 BreathPoint()
+        {
+            Vector3 p = Target.transform.position;
+            float y;
+            return CreatureDirector.GroundAt(p, 1.5f, out y) ? new Vector3(p.x, y, p.z) : p;
         }
 
         /// <summary>

@@ -112,7 +112,10 @@ namespace NeonSyndicate
         /// What the hero takes off a captain in a second, wards and waiting included. The crews set a captain to seven and
         /// a half times his base health "for a minute": 110 x 7.5 / 60 = 13.75 a second.
         /// </summary>
-        public static float HeroPace { get { return CaptainBase * CrewRules.Health(CrewKind.Striker, 2) / 60f; } }
+        public static float HeroPace { get { return CaptainBase * PaceScale / 60f; } }
+
+        /// <summary>The captain the pace was taken from. Its own number: tougher captains must not make the wardens tougher too.</summary>
+        private const float PaceScale = 7.5f;
 
         /// <summary>His health: the hero's pace times the 80 seconds of Story (1100, a captain and a third).</summary>
         public static float Health { get { return (float)Math.Round(HeroPace * Seconds(DifficultyLevel.Story)); } }

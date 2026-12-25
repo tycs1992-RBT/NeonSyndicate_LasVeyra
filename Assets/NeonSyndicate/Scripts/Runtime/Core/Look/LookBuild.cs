@@ -112,7 +112,7 @@ namespace NeonSyndicate
                 case "drop": return LookKit.Has("spire_bay");
                 case "cluster": return LookKit.Has("cluster_1");
                 case "ivywall": case "ivyhang": return LookKit.HasLeaves && LookKit.Has("ivywall_1");
-                case "-": case "tree": case "bush": case "juniper": return LookKit.HasLeaves && LookKit.Has("tree_1");
+                case "-": case "tree": case "bush": case "juniper": case "pine": return LookKit.HasLeaves && LookKit.Has("tree_1");
                 case "rock": case "outcrop": case "cliff": case "hoodoo": case "butte": case "rockarch": return LookKit.Has("rock_1");
                 case "solo": case "mineral_pier": case "crystal_seam": return LookKit.Has("solo_1");
                 case "basalt_strata": return LookKit.Has("cliff_1");
@@ -209,6 +209,7 @@ namespace NeonSyndicate
                     if (style != "wild") return Grow(Pick(Trees, h), "", m, owner);
                     if (CityLayout.IsSnowGround(at.x, at.z)) return Grow(Pick(Pines, h), "", m, owner);
                     return Grow(h % 5 == 0 ? "jacaranda" : h % 5 == 1 ? "island" : Pick(Trees, h / 5), "", m, owner);
+                case "pine": return LookKit.HasLeaves && Grow(Pick(Pines, h), "", m, owner);
                 case "juniper": return LookKit.HasLeaves && Grow(h % 3 == 0 ? "tree_2" : "island", "", m, owner);
                 case "bush": return LookKit.HasLeaves && Grow(Pick(Bushes, h), "", m, owner);
                 case "dead": return Grow(Pick(Dead, h), "", m, owner);

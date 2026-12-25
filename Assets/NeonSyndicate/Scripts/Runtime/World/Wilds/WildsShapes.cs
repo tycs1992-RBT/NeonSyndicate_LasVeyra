@@ -94,11 +94,17 @@ namespace NeonSyndicate
         {
             string part;
             float tall;
+            bool taiga = p.Biome == WildBiome.FrostTaiga;
             switch (p.Kind)
             {
                 case WildPieceKind.Shrub: part = "bush"; tall = p.Size.x * 0.72f; break;
-                case WildPieceKind.GrassTuft: part = "tuft"; tall = p.Size.y * 0.95f; break;
-                case WildPieceKind.DeadTree: part = "dead"; tall = p.Size.y; break;
+                case WildPieceKind.GrassTuft: part = taiga ? "pine" : "tuft"; tall = taiga ? 1.4f + p.Size.y * 2.2f : p.Size.y * 0.95f; break;
+                case WildPieceKind.DeadTree:
+                    // Rimewood is a wood: three of four bare trunks carry needles, and the thick ones are tall.
+                    taiga = taiga && (Mathf.RoundToInt(p.Position.x * 7f) & 3) != 0;
+                    part = taiga ? "pine" : "dead";
+                    tall = taiga ? 4f + p.Size.y * 1.15f : p.Size.y;
+                    break;
                 case WildPieceKind.Juniper: part = "juniper"; tall = p.Size.y * 1.05f; break;
                 case WildPieceKind.Palm: part = "palm"; tall = p.Size.y * 1.12f; break;
                 case WildPieceKind.Reeds: part = "reeds"; tall = p.Size.y * 1.25f; break;
