@@ -70,7 +70,7 @@ namespace NeonSyndicate
         {
             float H = UIKit.Height;
             bool foot = Game.Player != null && !Game.Player.InVehicle, boss = Time.frameCount - _calmBossFrame <= 1;
-            float top = CalmLayout.LowTop(H, _underground && foot, boss, _saidTop, height);
+            float top = CalmLayout.LowTop(H, _underground && foot, boss, _saidTop, height, _calmBossRise);
             if (!CalmHud.TellShows) return top;
             return Mathf.Min(top, CalmTellTop(H - 214f) - 32f - height);
         }
@@ -78,20 +78,32 @@ namespace NeonSyndicate
         /// <summary>The bar of a boss's warning: above the boss's name when that has moved up.</summary>
         internal float CalmTellTop(float normal)
         {
-            return Time.frameCount - _calmBossFrame <= 1 ? Mathf.Min(normal, BossBarTop(UIKit.Height) - 44f) : normal;
+            return Time.frameCount - _calmBossFrame <= 1 ? Mathf.Min(normal, BossBarTop(UIKit.Height) - _calmBossRise - 10f) : normal;
         }
 
         /// <summary>The width of the boss bar. Asking also tells that one is on the screen.</summary>
         private float CalmBossWidth(float W)
         {
             _calmBossFrame = Time.frameCount;
+            _calmBossRise = CalmLayout.BossRise;
             return CalmHud.BossWidth(W);
+        }
+
+        /// <summary>
+        /// The bar of an Underheart boss: at the bottom like every boss's bar, so that nothing is written across its body.
+        /// Asking also tells that one is on the screen, and that its lines above the bar need room.
+        /// </summary>
+        internal Rect UnderBossPlace(float W, float H)
+        {
+            float w = CalmBossWidth(W);
+            _calmBossRise = CalmLayout.UnderBossRise;
+            return new Rect(W * 0.5f - w * 0.5f, BossBarTop(H), w, 14f);
         }
 
         private void DrawCalloutsCalm(float W, float H)
         {
             if (_callouts.Count == 0) return;
-            float below = CalmHud.LowTaken || CalmHud.TellShows ? CalmLowTop(44f) : Time.frameCount - _calmBossFrame <= 1 ? BossBarTop(H) - 34f : _saidTop > 0f ? _saidTop : H - 130f;
+            float below = CalmHud.LowTaken || CalmHud.TellShows ? CalmLowTop(44f) : Time.frameCount - _calmBossFrame <= 1 ? BossBarTop(H) - _calmBossRise : _saidTop > 0f ? _saidTop : H - 130f;
             float top = CalmLayout.CalloutTop(H, below);
             // A bar with something to hold (or an arrest) stands there: start under it.
             bool bar = _progressFrame >= Time.frameCount - 1 || (Game.Police != null && Game.Police.ArrestProgress > 0.01f);

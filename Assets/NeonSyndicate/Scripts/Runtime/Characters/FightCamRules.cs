@@ -50,6 +50,15 @@ namespace NeonSyndicate
         /// <summary>Tilts tried, one after the other, to look over scenery that stands in the way.</summary>
         public static readonly float[] LiftSteps = { 0f, 8f, 16f, 24f, 32f, 40f };
 
+        /// <summary>An enemy this tall or this wide (metres) hides Malik when it stands between him and the camera; smaller ones only cover a bit of him.</summary>
+        public const float BodyTall = 2.3f, BodyWide = 0.95f;
+        /// <summary>Air left round such a body (metres), so that all of Malik shows beside it and not just his shoulder.</summary>
+        public const float BodyAir = 0.55f;
+        /// <summary>The view turns this far at most to get him out from behind it, in these steps (degrees).</summary>
+        public const float SwingMost = 120f, SwingStep = 5f;
+        /// <summary>How firmly it turns, and how long his own hands must have left the view alone (seconds).</summary>
+        public const float SwingEase = 5f, SwingAfter = 0.2f;
+
         /// <summary>0 with one enemy, 1 with many.</summary>
         public static float Crowd(float foes) { return Mathf.Clamp01((foes - 1f) / (ManyFoes - 1f)); }
 
@@ -207,6 +216,42 @@ namespace NeonSyndicate
                 if (SegmentBox(pivot, camera, mins[i], maxs[i], out at) && at < best) best = at;
             }
             return best;
+        }
+
+        /// <summary>A body that hides Malik when it stands in the way.</summary>
+        public static bool Hides(float height, float radius) { return height >= BodyTall || radius >= BodyWide; }
+
+        /// <summary>The box a great enemy fills in the camera's way. Its radius counts its reach, so only the middle of it is taken.</summary>
+        public static void BodyBox(Vector3 foot, float radius, float height, out Vector3 min, out Vector3 max)
+        {
+            float r = Mathf.Clamp(radius * 0.7f, 0.45f, 2.6f) + BodyAir;
+            min = new Vector3(foot.x - r, foot.y - 0.2f, foot.z - r);
+            max = new Vector3(foot.x + r, foot.y + Mathf.Max(1f, height) * 0.95f, foot.z + r);
+        }
+
+        /// <summary>The box round one joint of a great beast's tail.</summary>
+        public static void TailBox(Vector3 joint, float thick, out Vector3 min, out Vector3 max)
+        {
+            float r = Mathf.Clamp(thick, 0.15f, 0.9f) + 0.15f;
+            min = joint - new Vector3(r, r, r);
+            max = joint + new Vector3(r, r, r);
+        }
+
+        /// <summary>
+        /// How far the view has to turn (degrees, on top of yaw) until no great enemy stands between Malik and the camera: the
+        /// shorter way round, the side it already turns to (1 or -1) first. 0 when he shows, and also while the enemy stands
+        /// on his very spot, for then no turn helps.
+        /// </summary>
+        public static float Swing(Vector3 pivot, float yaw, float pitch, float dist, float side, IList<Vector3> mins, IList<Vector3> maxs)
+        {
+            if (mins == null || mins.Count == 0 || Blocked(pivot, pivot + Back(yaw, pitch) * dist, mins, maxs) >= 1f) return 0f;
+            side = side < 0f ? -1f : 1f;
+            for (float s = SwingStep; s <= SwingMost; s += SwingStep)
+            {
+                if (Blocked(pivot, pivot + Back(yaw + s * side, pitch) * dist, mins, maxs) >= 1f) return s * side;
+                if (Blocked(pivot, pivot + Back(yaw - s * side, pitch) * dist, mins, maxs) >= 1f) return -s * side;
+            }
+            return 0f;
         }
 
         /// <summary>The smallest extra tilt that lets the camera look over the scenery in its way. -1 when none of the steps is free.</summary>

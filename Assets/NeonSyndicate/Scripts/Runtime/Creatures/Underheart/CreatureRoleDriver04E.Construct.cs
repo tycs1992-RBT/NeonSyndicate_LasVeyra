@@ -34,7 +34,7 @@ namespace NeonSyndicate
         {
             _acc = UnderheartAccessories04E.AttachConstruct(Body);
             Body.RoleKeepRange(ConstructKeepRange);
-            if (_beamMat == null) _beamMat = Mats.Additive("Weld Beam", BeamColor, UIKit.Circle);
+            if (_beamMat == null) _beamMat = BattleFx.SoftLine("Weld Beam", BeamColor);
             GameObject go = new GameObject("Weld Beam");
             go.transform.SetParent(Body.transform, false);
             _beam = go.AddComponent<LineRenderer>();

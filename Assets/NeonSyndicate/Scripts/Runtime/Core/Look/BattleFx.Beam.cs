@@ -40,7 +40,8 @@ namespace NeonSyndicate
 
     public static partial class BattleFx
     {
-        private const int BeamCap = 10, ZoneCap = 8, BeamPoints = 12;
+        private const int BeamCap = 10, ZoneCap = 8, BeamPoints = 12, WindPoints = 40;
+        private static readonly Vector3[] _windPts = new Vector3[WindPoints];
 
         private static readonly List<BeamBody> _beams = new List<BeamBody>();
         private static readonly List<ZoneBody> _zones = new List<ZoneBody>();
@@ -114,6 +115,7 @@ namespace NeonSyndicate
 
         private static void StepBeams(float dt)
         {
+            StepThreads();
             for (int i = 0; i < _beams.Count; i++) if (_beams[i].Taken) _beams[i].Step(dt);
         }
 
@@ -274,7 +276,8 @@ namespace NeonSyndicate
                 _fork.startColor = _fork.endColor = light;
                 _fork.enabled = storm || f == WarFamily.Ember;
                 _sheath.positionCount = storm ? BeamPoints : 2;
-                _fork.positionCount = BeamPoints;
+                _fork.positionCount = storm ? BeamPoints : WindPoints;
+                _fork.numCornerVertices = storm ? 0 : 3;
                 _core.positionCount = 2;
                 DressShards(f);
             }
@@ -316,6 +319,27 @@ namespace NeonSyndicate
                 line.SetPositions(_beamPts);
             }
 
+            /// <summary>
+            /// A thread of fire that winds round the beam and runs along it. A jagged line, which it used to be, folds into a
+            /// flat zigzag as soon as one looks along the beam, and the one it is aimed at always does.
+            /// </summary>
+            private void Wind(LineRenderer line, float radius)
+            {
+                Vector3 way = _to - _from;
+                float l = way.magnitude;
+                if (l < 0.05f) return;
+                way /= l;
+                Quaternion face = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.95f ? Vector3.forward : Vector3.up);
+                float turns = Mathf.Clamp(l / 3.2f, 1f, 3.5f), start = Time.time * (Calm ? 4f : 11f);
+                for (int i = 0; i < WindPoints; i++)
+                {
+                    float s = i / (float)(WindPoints - 1), a = s * turns * Mathf.PI * 2f - start;
+                    float r = radius * Mathf.Min(1f, Mathf.Sin(s * Mathf.PI) * 1.6f) * (0.86f + 0.14f * Mathf.Sin(a * 2.7f + start));
+                    _windPts[i] = _from + way * (s * l) + face * new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
+                }
+                line.SetPositions(_windPts);
+            }
+
             private void Draw(bool jag)
             {
                 // The soft rims take half of a line's width, so it is drawn wider; it beats like something alive.
@@ -328,14 +352,14 @@ namespace NeonSyndicate
                         _sheath.SetPosition(0, _from); _sheath.SetPosition(1, _to);
                         _sheath.widthMultiplier = w;
                         _core.widthMultiplier = w * 0.38f;
-                        _fork.widthMultiplier = w * 0.30f;
-                        if (jag) Jag(_fork, w * 1.1f);
+                        _fork.widthMultiplier = Mathf.Min(w * 0.20f, 0.17f);
+                        Wind(_fork, Mathf.Min(w * 0.42f, 0.62f));
                         break;
                     case WarFamily.Storm:
                         _sheath.widthMultiplier = w * 0.34f;
-                        _fork.widthMultiplier = w * 0.22f;
+                        _fork.widthMultiplier = Mathf.Min(w * 0.22f, 0.16f);
                         _core.widthMultiplier = w * 0.16f;
-                        if (jag) { Jag(_sheath, Mathf.Max(0.12f, w * 1.6f)); Jag(_fork, Mathf.Max(0.2f, w * 2.6f)); }
+                        if (jag) { Jag(_sheath, Mathf.Clamp(w * 1.6f, 0.12f, 0.5f)); Jag(_fork, Mathf.Clamp(w * 2.6f, 0.2f, 0.9f)); }
                         break;
                     case WarFamily.Void:
                         _sheath.SetPosition(0, _from); _sheath.SetPosition(1, _to);

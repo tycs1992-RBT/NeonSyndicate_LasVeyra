@@ -75,7 +75,7 @@ namespace NeonSyndicate
                 n.Health.Filter = this;
             }
             _acc = UnderheartAccessories04E.AttachSentinel(n);
-            if (_tetherMat == null) _tetherMat = Mats.Additive("Sentinel Clamp Tether", new Color(1f, 0.6f, 0.15f, 0.9f), UIKit.Circle);
+            if (_tetherMat == null) _tetherMat = BattleFx.SoftLine("Sentinel Clamp Tether", new Color(1f, 0.6f, 0.15f, 0.9f));
             GameObject go = new GameObject("Clamp Tether");
             go.transform.SetParent(n.transform, false);
             _tether = go.AddComponent<LineRenderer>();

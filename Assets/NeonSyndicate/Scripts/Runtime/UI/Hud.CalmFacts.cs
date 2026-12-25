@@ -15,6 +15,7 @@ namespace NeonSyndicate
         private bool _calmEcho, _calmGadget;
         private District _calmDistrict = (District)(-1);
         private int _calmBossFrame = -99;
+        private float _calmBossRise = CalmLayout.BossRise;
 
         /// <summary>One frame of the calm screen. Nothing happens with the setting "Screen: Full".</summary>
         private void UpdateCalm(float dt)

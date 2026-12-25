@@ -697,6 +697,14 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalArsenal/CrystalArsenal.Case.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Bosses: crystal danger signs, light threads and beams, camera keeps Malik in view, boss bar at the bottom, children's hair whole",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CreatureBoss.Lanes04D.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossFx.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/CreatureRoleDriver04E.Construct.cs"
+   ]
   }
  ],
  "new_in": [

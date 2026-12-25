@@ -533,7 +533,8 @@ namespace NeonSyndicate
             Window.Open(now, seconds, mul, focus, label);
             if (CurrentBeat == Beat.Idle) CurrentBeat = Beat.Recovery;
             if (!fresh) return;
-            Callout(label);
+            // The calm screen writes it over the boss bar as long as the window is open; a second time across Malik was too much.
+            if (!CalmHud.On) Callout(label);
             Underheart04ESounds.Play(UhSfx.BossVulnerable, BodyCenter, 1f, 1f);
             OnWindowOpened(focus);
         }
@@ -876,7 +877,7 @@ namespace NeonSyndicate
             get
             {
                 if (State == FightState.Dormant) return "WAITING BEYOND THE BOUNDARY";
-                if (WindowOpen) return Window.Label;
+                if (WindowOpen && !CalmHud.On) return Window.Label;
                 return Profile.PhaseNames != null && Phase < Profile.PhaseNames.Length ? Profile.PhaseNames[Phase] : "";
             }
         }

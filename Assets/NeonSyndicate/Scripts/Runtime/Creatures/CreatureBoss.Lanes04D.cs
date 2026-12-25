@@ -5,10 +5,10 @@ using UnityEngine.Rendering;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The upgraded fights' telegraph shapes: floor lanes (a dim strip with a brighter bar that grows along it over the
-    /// wind-up, then flashes when it bursts) and beams (a thin glowing bar between two points: the Queen's aim lines and
-    /// beam flashes, the Djinn's decoy pillars). Both are pooled flat additive meshes with no colliders and one shared
-    /// material, tinted per renderer with a property block (no material is made per lane, beam or frame).
+    /// The upgraded fights' telegraph shapes: floor lanes (the ground signs of the crews' attacks, which fill over the
+    /// wind-up and flash when the lane bursts) and beams (a soft thread between two points: the Queen's aim lines and the
+    /// Djinn's decoy pillars; a crystal beam when it fires). The flat strips stay only as the spare for a fight that has
+    /// run out of ground signs.
     /// </summary>
     public sealed partial class CreatureBoss
     {
@@ -27,6 +27,8 @@ namespace NeonSyndicate
             public Lane04D Geo;
             public float Y;
             public LaneFx Fx;
+            /// <summary>The sign on the ground. Fx is only there when no sign was free.</summary>
+            public TellMark Sign;
             public float T;
             public float Delay;
             public float Fill;
@@ -40,9 +42,8 @@ namespace NeonSyndicate
 
         private sealed class BeamFx
         {
-            public GameObject Go;
-            public MeshRenderer R;
-            public MaterialPropertyBlock Mpb;
+            public readonly ThreadLook Thread = new ThreadLook();
+            public BeamLook Beam;
         }
 
         private sealed class Beam04DLive
@@ -67,7 +68,6 @@ namespace NeonSyndicate
         private static Transform _root04D;
         private static Material _glowMat04D;
         private static readonly List<LaneFx> _laneFree04D = new List<LaneFx>();
-        private static readonly List<BeamFx> _beamFree04D = new List<BeamFx>();
         private static readonly List<GameObject> _shardFree04D = new List<GameObject>();
 
         private readonly List<Lane04DLive> _lanes04D = new List<Lane04DLive>();
@@ -81,7 +81,6 @@ namespace NeonSyndicate
             _root04D = null;
             _glowMat04D = null;
             _laneFree04D.Clear();
-            _beamFree04D.Clear();
             _shardFree04D.Clear();
         }
 
@@ -173,8 +172,13 @@ namespace NeonSyndicate
             l.Flags = flags;
             l.Color = color;
             l.Serial = serial;
-            l.Fx = TakeLaneFx04D();
-            PlaceLane04D(l, 0f, 0f);
+            Vector3 from = new Vector3(geo.Origin.x, y, geo.Origin.z);
+            l.Sign = BattleFx.Line(from, from + geo.Dir * geo.Length, geo.HalfWidth * 2f, CreatureSigns.Of(Species, color), l.Delay + l.Fill);
+            if (!l.Sign.Live)
+            {
+                l.Fx = TakeLaneFx04D();
+                PlaceLane04D(l, 0f, 0f);
+            }
             _lanes04D.Add(l);
             return l;
         }
@@ -248,6 +252,7 @@ namespace NeonSyndicate
                 Game.Audio.PlayVar(SfxId.ExplosionSmall, o + l.Geo.Dir * (l.Geo.Length * 0.5f), 0.4f, 0.2f, 50f);
             }
             if (l.Damage <= 0f) return;
+            UnderBossFx.Eruption(o, l.Geo.Dir, l.Geo.Length, l.Geo.HalfWidth, CreatureSigns.Of(Species, l.Color));
             PlayerController p = Game.Player;
             if (p == null || p.IsDead) return;
             Vector3 pp = p.InVehicle && p.CurrentVehicle != null ? p.CurrentVehicle.transform.position : p.transform.position;
@@ -260,6 +265,9 @@ namespace NeonSyndicate
         private void RemoveLaneAt04D(int i)
         {
             Lane04DLive l = _lanes04D[i];
+            // After the blow the sign ends its own flash.
+            if (l.Sign != null && !l.Burst) l.Sign.Cancel();
+            l.Sign = null;
             FreeLaneFx04D(l.Fx);
             l.Fx = null;
             _lanes04D.RemoveAt(i);
@@ -299,41 +307,19 @@ namespace NeonSyndicate
 
         // ================================================================== beams
 
-        private static BeamFx TakeBeamFx04D()
-        {
-            while (_beamFree04D.Count > 0)
-            {
-                BeamFx f = _beamFree04D[_beamFree04D.Count - 1];
-                _beamFree04D.RemoveAt(_beamFree04D.Count - 1);
-                if (f != null && f.Go != null)
-                {
-                    f.Go.SetActive(true);
-                    return f;
-                }
-            }
-            BeamFx n = new BeamFx();
-            n.Go = Shapes.MeshObject("Boss Beam", Shapes.CubeMesh, new[] { GlowMat04D }, Root04D, false);
-            n.Go.layer = Layers.IgnoreRaycast;
-            n.R = n.Go.GetComponent<MeshRenderer>();
-            n.R.receiveShadows = false;
-            n.R.shadowCastingMode = ShadowCastingMode.Off;
-            n.Mpb = new MaterialPropertyBlock();
-            return n;
-        }
-
         private static void FreeBeamFx04D(BeamFx f)
         {
-            if (f == null || f.Go == null) return;
-            f.Go.SetActive(false);
-            if (!_beamFree04D.Contains(f)) _beamFree04D.Add(f);
+            if (f == null) return;
+            f.Thread.Off();
+            if (f.Beam != null) f.Beam.Off();
         }
 
-        /// <summary>A glowing bar from a to b (an aim line, a beam, a decoy pillar). Null when the fight no longer owns new things.</summary>
+        /// <summary>A line of light from a to b (an aim line, a beam, a decoy pillar). Null when the fight no longer owns new things.</summary>
         private Beam04DLive AddBeam04D(Vector3 a, Vector3 b, float width, Color color, float alpha, int serial)
         {
             if (_ledger == null || !_ledger.Open(BossOwned04D.Beam)) return null;
             Beam04DLive bm = new Beam04DLive();
-            bm.Fx = TakeBeamFx04D();
+            bm.Fx = new BeamFx();
             bm.Width = width;
             bm.Color = color;
             bm.Alpha = alpha;
@@ -349,18 +335,19 @@ namespace NeonSyndicate
             bm.A = a;
             bm.B = b;
             BeamFx f = bm.Fx;
-            if (f == null || f.Go == null) return;
-            Vector3 d = b - a;
-            float len = d.magnitude;
-            if (len < 0.01f)
+            if (f == null) return;
+            if (bm.FadeLife > 0f)
             {
-                f.Go.SetActive(false);
-                return;
+                // It fires: the crystal beam of its family, which thins out as it fades.
+                if (f.Beam == null) f.Beam = BattleFx.Beam(CreatureSigns.Of(bm.Color));
+                f.Beam.Set(a, b, Mathf.Max(0.03f, bm.Width * 1.6f * Mathf.Clamp01(bm.Fade / bm.FadeLife)));
+                if (f.Beam.Body != null)
+                {
+                    f.Thread.Off();
+                    return;
+                }
             }
-            if (!f.Go.activeSelf) f.Go.SetActive(true);
-            f.Go.transform.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(d / len, Mathf.Abs(d.y / len) > 0.95f ? Vector3.forward : Vector3.up));
-            f.Go.transform.localScale = new Vector3(bm.Width, bm.Width, len);
-            Tint04D(f.R, f.Mpb, bm.Color * bm.Alpha);
+            f.Thread.Set(a, b, bm.Width, bm.Color, bm.Alpha);
         }
 
         /// <summary>The beam fires: full brightness, then it fades away over life seconds and is released.</summary>
@@ -391,8 +378,8 @@ namespace NeonSyndicate
                     RemoveBeamAt04D(i);
                     continue;
                 }
-                float k = bm.Fade / bm.FadeLife;
-                if (bm.Fx != null && bm.Fx.Go != null) Tint04D(bm.Fx.R, bm.Fx.Mpb, bm.Color * (1.6f * k));
+                bm.Alpha = 1.6f * bm.Fade / bm.FadeLife;
+                SetBeam04D(bm, bm.A, bm.B);
             }
         }
 

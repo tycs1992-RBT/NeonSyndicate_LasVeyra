@@ -143,6 +143,47 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheViewSwingsRoundABossAtHisBackUntilMalikShows()
+        {
+            Vector3 pivot = new Vector3(0f, 1.9f, 0f);
+            Assert.IsTrue(FightCamRules.Hides(2.9f, 0.5f), "a tall one hides him");
+            Assert.IsTrue(FightCamRules.Hides(1.6f, 1.4f), "a wide one too");
+            Assert.IsFalse(FightCamRules.Hides(1.9f, 0.4f), "a man covers only a bit of him");
+            Vector3 a, b;
+            // A boss of 2.9 m that ran through him and stands two metres behind him; the camera hangs eight metres back.
+            FightCamRules.BodyBox(new Vector3(0.1f, 0f, -2f), 0.5f, 2.9f, out a, out b);
+            List<Vector3> mins = new List<Vector3> { a }, maxs = new List<Vector3> { b };
+            float turn = FightCamRules.Swing(pivot, 0f, 9f, 8f, 1f, mins, maxs);
+            Assert.That(Mathf.Abs(turn), Is.InRange(15f, 75f), "it turns, but not all the way round");
+            Assert.AreEqual(1f, FightCamRules.Blocked(pivot, pivot + FightCamRules.Back(turn, 9f) * 8f, mins, maxs), 0.001f);
+            Assert.AreEqual(0f, FightCamRules.Swing(pivot, turn, 9f, 8f, 1f, mins, maxs), 0.001f, "there it stays");
+            Assert.AreEqual(0f, FightCamRules.Swing(pivot, 180f, 9f, 8f, 1f, mins, maxs), 0.001f, "in front of Malik he is no trouble");
+            // A tail of six joints that lies between him and the camera hides him as well as a body does.
+            List<Vector3> tailMin = new List<Vector3>(), tailMax = new List<Vector3>();
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 c, d;
+                FightCamRules.TailBox(new Vector3(-2f + i * 0.8f, 1.2f + i * 0.2f, -2.5f), 0.7f - i * 0.08f, out c, out d);
+                Assert.Greater(d.x - c.x, 0.3f);
+                tailMin.Add(c);
+                tailMax.Add(d);
+            }
+            Assert.Less(FightCamRules.Blocked(pivot, pivot + FightCamRules.Back(0f, 9f) * 8f, tailMin, tailMax), 1f);
+            float round = FightCamRules.Swing(pivot, 0f, 9f, 8f, 1f, tailMin, tailMax);
+            Assert.AreEqual(1f, FightCamRules.Blocked(pivot, pivot + FightCamRules.Back(round, 9f) * 8f, tailMin, tailMax), 0.001f, "the view finds the way round it");
+            // Straight behind him both ways are as long: it goes on to the side it was turning to.
+            FightCamRules.BodyBox(new Vector3(0f, 0f, -2f), 0.5f, 2.9f, out a, out b);
+            mins[0] = a; maxs[0] = b;
+            Assert.Greater(FightCamRules.Swing(pivot, 0f, 9f, 8f, 1f, mins, maxs), 0f);
+            Assert.Less(FightCamRules.Swing(pivot, 0f, 9f, 8f, -1f, mins, maxs), 0f);
+            // On his very spot, and a low beast the camera looks over anyway: nothing turns.
+            FightCamRules.BodyBox(Vector3.zero, 0.5f, 2.9f, out a, out b);
+            Assert.AreEqual(0f, FightCamRules.Swing(pivot, 0f, 9f, 8f, 1f, new List<Vector3> { a }, new List<Vector3> { b }), 0.001f);
+            FightCamRules.BodyBox(new Vector3(0f, 0f, -3f), 1f, 1.2f, out a, out b);
+            Assert.AreEqual(0f, FightCamRules.Swing(pivot, 0f, 14f, 8f, 1f, new List<Vector3> { a }, new List<Vector3> { b }), 0.001f);
+        }
+
+        [Test]
         public void TheWayIntoABoxIsFound()
         {
             float at;

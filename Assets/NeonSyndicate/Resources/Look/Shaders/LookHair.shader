@@ -25,7 +25,8 @@ Shader "NeonSyndicate/Look Hair"
     }
     void LookThin(float4 c, float2 uv)
     {
-        if (_Tone.w < 0.5) return;
+        // The filling below the strands (strand number 0) stays whole: no scalp lies behind it, one would see the sky through it.
+        if (_Tone.w < 0.5 || c.g < 0.01) return;
         float phase, hair = LookFibre(c, uv, phase), ribbon = 1.0 / max(fwidth(c.a), 1e-4), wide = ribbon / max(uv.x, 1e-4);
         // A ribbon of a few hairs (beard, short crop, fringe) is no strip of paper: it parts into its hairs from a quarter of
         // its length on and ends in one long point.

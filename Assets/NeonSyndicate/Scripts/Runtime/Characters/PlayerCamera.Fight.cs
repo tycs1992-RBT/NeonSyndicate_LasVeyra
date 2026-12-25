@@ -52,7 +52,11 @@ namespace NeonSyndicate
                 _foesNear = CountFoes(p);
             }
             _fightFoes = Mathf.MoveTowards(_fightFoes, Mathf.Max(1, _foesNear), dt * 2f);
-            if (locked == null) _fightExtra = Mathf.Lerp(_fightExtra, 0f, MathUtil.Damp(3f, dt));
+            if (locked == null)
+            {
+                _fightExtra = Mathf.Lerp(_fightExtra, 0f, MathUtil.Damp(3f, dt));
+                if (_fight > 0.5f && _noLookTime > FightCamRules.SwingAfter) SwingRoundBodies(p, dt);
+            }
         }
 
         private static int CountFoes(PlayerController p)

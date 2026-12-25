@@ -30,6 +30,8 @@ namespace NeonSyndicate
             public MeshRenderer Crystal;
             public Interactable Use;
             public UBossBeamVis Tether;
+            /// <summary>The grown crystal on the stand; the plain lamp of the machine shows only without it.</summary>
+            public GameObject Shown;
             public bool Relit;
             public string Name;
             public string Label;
@@ -40,6 +42,8 @@ namespace NeonSyndicate
             public MachineRig Rig;
             public MeshRenderer R;
             public Vector3 Center;
+            /// <summary>The ice on the plate and the crystals round it: gone while the plate is spent.</summary>
+            public GameObject Ice, Shards;
             public float ReadyAt;
             public bool Ready { get { return Time.time >= ReadyAt; } }
         }
@@ -209,6 +213,8 @@ namespace NeonSyndicate
                 l.Target.Broken = t => LureDown(index, true);
                 l.Target.Hit = (t, amount) => { if (l.Crystal != null) UnderBossFx.Emission(l.Crystal, new Color(1f, 0.9f, 0.6f) * 6f); };
                 l.Crystal = l.Rig.Renderer("Crystal");
+                l.Shown = UnderBossFx.Crystal("solo_8", "ember", l.Rig.Get("Crystal"), new Vector3(0f, -0.45f, 0f), Quaternion.Euler(0f, i * 80f, 0f), 1.25f);
+                if (l.Shown != null && l.Crystal != null) l.Crystal.enabled = false;
                 l.Use = Interactable.Create("Matron lure " + names[i], pos, 2.6f, "Press E to shut down lure " + names[i], () => { if (l.Target != null && l.Target.Armed && State == FightState.Fighting) l.Target.Break(); }, root);
                 l.Use.Condition = () => l.Target != null && l.Target.Armed && State == FightState.Fighting;
                 _lures[i] = l;
@@ -224,8 +230,38 @@ namespace NeonSyndicate
                 p.Rig = UnderBossMachine.Prop(UnderBossShapes04E.CooledPlate(PlateRadius), ArenaRoot, gameObject, c + Vector3.up * 0.02f, a, false);
                 p.R = p.Rig.Renderer("Plate");
                 if (p.Rig.Colliders[0] != null) p.Rig.Colliders[0].enabled = false;
+                Freeze(p, i, a);
                 _plates[i] = p;
             }
+        }
+
+        /// <summary>
+        /// Lays real ice on a cooled plate and sets crystals round it. The glowing board of the machine is only the spare: at
+        /// night it was a white disc.
+        /// </summary>
+        private void Freeze(Plate p, int index, float yaw)
+        {
+            if (p.R == null || !LookMats.On) return;
+            GameObject shards = new GameObject("Plate crystals");
+            shards.transform.SetParent(ArenaRoot, false);
+            shards.transform.SetPositionAndRotation(p.Center, Quaternion.Euler(0f, yaw, 0f));
+            bool any = false;
+            for (int k = 0; k < 9; k++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, k * 40f + 12f * Mathf.Sin(k * 2.3f), 0f);
+                float tall = 0.42f + 0.40f * Mathf.Repeat(k * 0.618f + index * 0.27f, 1f);
+                any |= UnderBossFx.Crystal(k % 2 == 0 ? "solo_6" : "solo_7", "glass", shards.transform, turn * new Vector3(0f, -0.03f, PlateRadius * 0.93f), turn * Quaternion.Euler(20f, k * 77f, 0f), tall) != null;
+            }
+            if (!any)
+            {
+                Destroy(shards);
+                return;
+            }
+            p.Shards = shards;
+            p.Ice = BreachFloor.Lay(ArenaRoot, p.Center, (int)WarFamily.Glass, 3 + index * 5, PlateRadius * 1.02f, 0.06f);
+            Material[] skins = (Material[])UnderBossFx.MachineMaterials.Clone();
+            skins[UnderBossFx.SubCoolant] = skins[UnderBossFx.SubDark];
+            p.R.sharedMaterials = skins;
         }
 
         private float LureHealth { get { return Diff == DifficultyLevel.Story ? 120f : (Diff == DifficultyLevel.Veteran ? 200f : 160f); } }
@@ -261,6 +297,7 @@ namespace NeonSyndicate
                 l.Tether = null;
             }
             if (l.Crystal != null) UnderBossFx.Emission(l.Crystal, new Color(0.2f, 0.08f, 0.02f));
+            if (l.Shown != null) l.Shown.SetActive(false);
             if (!announce) return;
             if (Game.Fx != null) Game.Fx.GlassBurst(l.Rig.Parts[1].position, new Color(1f, 0.6f, 0.2f), 24);
             Underheart04ESounds.Play(UhSfx.PlateCrack, l.Rig.Parts[1].position, 1f, 1.1f);
@@ -361,6 +398,7 @@ namespace NeonSyndicate
                 }
                 Vector3 top = l.Rig.Parts[1].position;
                 if (l.Tether == null) l.Tether = UnderBossFx.TakeBeam();
+                if (l.Shown != null && !l.Shown.activeSelf) l.Shown.SetActive(true);
                 float pulse = 0.45f + 0.35f * Mathf.Sin(now * 6f + i);
                 UnderBossFx.PlaceBeam(l.Tether, top, chest, 0.07f, new Color(1f, 0.5f, 0.15f, 1f), pulse);
                 if (l.Crystal != null) UnderBossFx.Emission(l.Crystal, new Color(1f, 0.6f, 0.2f) * (2.5f + 1.5f * pulse));
@@ -756,6 +794,15 @@ namespace NeonSyndicate
                 Plate pl = _plates[i];
                 if (pl == null || pl.R == null) continue;
                 bool novaTell = Telling && Move == UBossMove.MaCinderNova;
+                if (pl.Shards != null)
+                {
+                    // During the nova every plate is safe, also a spent one: it freezes over again for that moment.
+                    bool cold = pl.Ready || novaTell;
+                    if (pl.Shards.activeSelf != cold) pl.Shards.SetActive(cold);
+                    if (pl.Ice != null && pl.Ice.activeSelf != cold) pl.Ice.SetActive(cold);
+                    pl.Shards.transform.localScale = new Vector3(1f, novaTell ? 1.7f + 0.25f * Mathf.Sin(now * 9f) : 1f, 1f);
+                    continue;
+                }
                 float k = pl.Ready ? (novaTell ? 2.8f + Mathf.Sin(now * 12f) : 1.4f) : (novaTell ? 1.8f : 0.25f);
                 UnderBossFx.Emission(pl.R, new Color(0.25f, 0.65f, 1f) * k);
             }

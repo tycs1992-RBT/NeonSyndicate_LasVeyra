@@ -14,6 +14,8 @@ Shader "NeonSyndicate/Look Light"
         _Deepen("Depth of the painted colours", Range(1,3)) = 1
         // What the lit panes of a hall are made of: 0 nothing, 1 glass in lead, 2 ice with cracks, 3 a slow haze.
         _Pane("Pane", Range(0,3)) = 0
+        // A line of light or a spark right before the eye would fill the picture: nearer than this it fades away.
+        _Close("Fades before the eye (metres, 0 is never)", Float) = 0
         [HideInInspector] _SrcBlend("Source", Float) = 5
         [HideInInspector] _DstBlend("Target", Float) = 1
         [HideInInspector] _Cull("Cull", Float) = 0
@@ -37,7 +39,7 @@ Shader "NeonSyndicate/Look Light"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST;
-            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull, _Deepen, _Pane;
+            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull, _Deepen, _Pane, _Close;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             float _LookEye;
@@ -85,6 +87,7 @@ Shader "NeonSyndicate/Look Light"
                 }
                 c.rgb *= pow(max(_LookEye, 1.0), -_EyeShare);
                 c.a = clamp(c.a, 0.0, _DstBlend > 1.5 ? 1.0 : 4.0);
+                if (_Close > 0.01) c.a *= smoothstep(_Close * 0.25, _Close, length(_WorldSpaceCameraPos - i.ws));
                 if (_Sheet < 1.5 && i.uv.x > _Sheet)
                 {
                     float3 to = _WorldSpaceCameraPos - i.ws, n = cross(ddy(i.ws), ddx(i.ws));

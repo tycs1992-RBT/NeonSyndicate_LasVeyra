@@ -290,6 +290,12 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(2, CalmLayout.CalloutLines(H, H - 130f), "nothing stands below");
             Assert.AreEqual(2, CalmLayout.CalloutLines(H, CalmLayout.LowTop(H, false, false, 0f, 44f)), "a button prompt");
             Assert.GreaterOrEqual(CalmLayout.CalloutLines(H, CalmLayout.BossTop(H, 0f) - 34f), 2, "a boss bar");
+            // An Underheart boss has two more lines above its bar: they end under the heat row and leave the crosshair free.
+            float block = CalmLayout.BossTop(H, 0f) - CalmLayout.UnderBossRise;
+            Assert.GreaterOrEqual(block, HudLayout04E.HeatTop(H) + HudLayout04E.HeatRowHeight, "clear of the heat row");
+            Assert.GreaterOrEqual(CalmLayout.CalloutLines(H, block), 2, "room for the combat words");
+            Assert.Less(CalmLayout.LowTop(H, false, true, 0f, 44f, CalmLayout.UnderBossRise) + 44f, block, "the button to press stands above it");
+            Assert.AreEqual(CalmLayout.LowTop(H, false, true, 0f, 44f), CalmLayout.LowTop(H, false, true, 0f, 44f, CalmLayout.BossRise), 0.001f);
             Assert.AreEqual(0, CalmLayout.CalloutLines(H, H * 0.5f + 150f));
         }
 

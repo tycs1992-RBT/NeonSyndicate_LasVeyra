@@ -14,11 +14,11 @@ namespace NeonSyndicate
         public MeshRenderer BarR;
     }
 
-    /// <summary>A pooled glowing bar between two points (aim lines, beams, reflector beams, lure tethers).</summary>
+    /// <summary>A line between two points: a soft thread (aim lines, reflector rays, lure tethers), and a crystal beam while it fires.</summary>
     public sealed class UBossBeamVis
     {
-        public GameObject Go;
-        public MeshRenderer R;
+        internal readonly ThreadLook Thread = new ThreadLook();
+        internal BeamLook Beam;
     }
 
     /// <summary>A pooled flat glowing disc on the floor (burning ground, plate highlights).</summary>
@@ -29,9 +29,9 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// The Underheart bosses' telegraph shapes and shared machine materials. Lanes, beams and discs are pooled flat
-    /// additive meshes without colliders sharing one material each, tinted per renderer with a property block (no
-    /// material is made per lane, beam or frame). The machine palette (iron, brass, heat glow, dark, core glow,
+    /// The Underheart bosses' telegraph shapes and shared machine materials. Beams and aim lines are the threads and
+    /// crystal beams every fight uses (BattleFx). Lanes here are only the spare for a fight that has run out of ground
+    /// signs; discs mark a goal. Both are pooled flat meshes without colliders, tinted with a property block. The machine palette (iron, brass, heat glow, dark, core glow,
     /// coolant) is made once per session. Every static here resets through UnderBossStatics.
     /// </summary>
     public static class UnderBossFx
@@ -45,24 +45,22 @@ namespace NeonSyndicate
         public static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
         private static Transform _root;
-        private static Material _laneMat, _beamMat, _discMat, _bandMat;
+        private static Material _laneMat, _discMat, _bandMat;
+        private static readonly int EyeId = Shader.PropertyToID("_LookEye");
         private static Material[] _machine;
         private static MaterialPropertyBlock _mpb;
         private static readonly List<UBossLaneVis> _laneFree = new List<UBossLaneVis>();
-        private static readonly List<UBossBeamVis> _beamFree = new List<UBossBeamVis>();
         private static readonly List<UBossDiscVis> _discFree = new List<UBossDiscVis>();
 
         public static void ResetStatics()
         {
             _root = null;
             _laneMat = null;
-            _beamMat = null;
             _discMat = null;
             _bandMat = null;
             _machine = null;
             _mpb = null;
             _laneFree.Clear();
-            _beamFree.Clear();
             _discFree.Clear();
         }
 
@@ -93,20 +91,11 @@ namespace NeonSyndicate
             }
         }
 
-        private static Material BeamMat
-        {
-            get
-            {
-                if (_beamMat == null) _beamMat = Mats.Additive("Underheart Boss Beam", Color.white, UIKit.White);
-                return _beamMat;
-            }
-        }
-
         private static Material DiscMat
         {
             get
             {
-                if (_discMat == null) _discMat = Mats.Additive("Underheart Boss Disc", Color.white, UIKit.Circle);
+                if (_discMat == null) _discMat = PowerFx.Laid(BattleFx.LightMat("Underheart Boss Disc", Color.white, UIKit.Ring));
                 return _discMat;
             }
         }
@@ -159,13 +148,16 @@ namespace NeonSyndicate
             r.SetPropertyBlock(m);
         }
 
+        /// <summary>What a light is multiplied with so that it keeps its colour while the eye is open at night (1 by day).</summary>
+        public static float EyeShare(float share) { return Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -share); }
+
         /// <summary>Sets a lit renderer's emission (its emissive submeshes glow this colour; others ignore it).</summary>
         public static void Emission(Renderer r, Color c)
         {
             if (r == null) return;
             MaterialPropertyBlock m = Mpb;
             m.Clear();
-            m.SetColor(EmissionId, c);
+            m.SetColor(EmissionId, c * EyeShare(0.8f));
             r.SetPropertyBlock(m);
         }
 
@@ -229,49 +221,32 @@ namespace NeonSyndicate
 
         // ================================================================== beams
 
-        public static UBossBeamVis TakeBeam()
-        {
-            while (_beamFree.Count > 0)
-            {
-                UBossBeamVis f = _beamFree[_beamFree.Count - 1];
-                _beamFree.RemoveAt(_beamFree.Count - 1);
-                if (f != null && f.Go != null)
-                {
-                    f.Go.SetActive(true);
-                    return f;
-                }
-            }
-            UBossBeamVis n = new UBossBeamVis();
-            n.Go = Shapes.MeshObject("Boss Beam", Shapes.CubeMesh, new[] { BeamMat }, Root, false);
-            n.R = n.Go.GetComponent<MeshRenderer>();
-            n.R.receiveShadows = false;
-            n.R.shadowCastingMode = ShadowCastingMode.Off;
-            return n;
-        }
+        /// <summary>A line of its own; its parts come from the pools of BattleFx when it is placed.</summary>
+        public static UBossBeamVis TakeBeam() { return new UBossBeamVis(); }
 
         public static void FreeBeam(UBossBeamVis f)
         {
-            if (f == null || f.Go == null) return;
-            f.Go.SetActive(false);
-            if (!_beamFree.Contains(f)) _beamFree.Add(f);
+            if (f == null) return;
+            f.Thread.Off();
+            if (f.Beam != null) f.Beam.Off();
         }
 
-        /// <summary>Stretches a beam from a to b with a square section of width.</summary>
+        /// <summary>
+        /// Lays a line from a to b: a soft thread, or the crystal beam of the nearest family when it is wide and stronger
+        /// than 1, which means it fires. Call it every frame while it fires.
+        /// </summary>
         public static void PlaceBeam(UBossBeamVis f, Vector3 a, Vector3 b, float width, Color color, float alpha)
         {
-            if (f == null || f.Go == null) return;
-            Vector3 d = b - a;
-            float len = d.magnitude;
-            if (len < 0.01f)
+            if (f == null) return;
+            if (alpha > 1.3f && width > 0.7f)
             {
-                f.Go.SetActive(false);
-                return;
+                if (f.Beam == null) f.Beam = BattleFx.Beam(CreatureSigns.Of(color));
+                f.Beam.Set(a, b, width);
+                // Every beam is taken: the thread shows it, as wide as it hurts.
+                if (f.Beam.Body != null) { f.Thread.Off(); return; }
             }
-            if (!f.Go.activeSelf) f.Go.SetActive(true);
-            Vector3 up = Mathf.Abs(d.y) > len * 0.98f ? Vector3.forward : Vector3.up;
-            f.Go.transform.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(d / len, up));
-            f.Go.transform.localScale = new Vector3(width, width, len);
-            Tint(f.R, color * alpha);
+            else if (f.Beam != null) f.Beam.Off();
+            f.Thread.Set(a, b, width, color, alpha);
         }
 
         // ================================================================== discs
@@ -310,6 +285,51 @@ namespace NeonSyndicate
             float d = Mathf.Max(0.2f, radius * 2f);
             f.Go.transform.localScale = new Vector3(d, 1f, d);
             Tint(f.R, color * alpha);
+        }
+
+        // ================================================================== a blow along a lane
+
+        /// <summary>
+        /// A blow runs along a lane: crystals of the family break out of the ground on both sides, one after the other from
+        /// its start to its end, stand for a moment and go.
+        /// </summary>
+        public static void Eruption(Vector3 from, Vector3 dir, float length, float halfWidth, WarFamily f)
+        {
+            Vector3 side = new Vector3(dir.z, 0f, -dir.x);
+            int rows = Mathf.Clamp(Mathf.RoundToInt(length / 1.5f), 2, 12);
+            for (int i = 0; i < rows; i++)
+            {
+                float t = (i + 0.5f) / rows, wait = 0.18f * t;
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float off = halfWidth * (0.35f + 0.45f * Mathf.Repeat(i * 0.618f + (s > 0 ? 0.3f : 0f), 1f));
+                    Vector3 at = from + dir * (length * t) + side * (off * s);
+                    float y;
+                    if (Floor(at, 1.2f, 2.4f, out y)) at.y = y;
+                    float tall = Mathf.Lerp(0.7f, 1.5f, Mathf.Repeat(i * 0.382f + (s > 0 ? 0.5f : 0f), 1f)) * Mathf.Clamp(halfWidth * 0.8f, 0.6f, 1.3f);
+                    BattleFx.Grow(f, at, Vector3.up + dir * 0.35f + side * (0.25f * s), tall, wait, wait + 0.75f);
+                }
+            }
+        }
+
+        // ================================================================== crystals of the kit
+
+        /// <summary>
+        /// A grown crystal of the kit (solo_1 to solo_9) of a height on a machine, bright at night like the crystals of a
+        /// fight. Null without the kit, then the machine keeps its own plain lamp.
+        /// </summary>
+        public static GameObject Crystal(string part, string style, Transform parent, Vector3 at, Quaternion turn, float height)
+        {
+            LookPart p = LookMats.On && parent != null ? LookKit.Get(part) : null;
+            if (p == null || p.Levels.Length == 0) return null;
+            int level = Mathf.Min(1, p.Levels.Length - 1);
+            Material[] skins = new Material[p.Slots[level].Length];
+            for (int i = 0; i < skins.Length; i++) skins[i] = LookMats.FightSurface(part, p.Slots[level][i], style);
+            GameObject go = Shapes.MeshObject("Look " + part, p.Levels[level], skins, parent, false);
+            go.transform.localPosition = at;
+            go.transform.localRotation = turn;
+            go.transform.localScale = Vector3.one * (height / Mathf.Max(0.05f, p.Bounds.size.y));
+            return go;
         }
 
         // ================================================================== ground probes

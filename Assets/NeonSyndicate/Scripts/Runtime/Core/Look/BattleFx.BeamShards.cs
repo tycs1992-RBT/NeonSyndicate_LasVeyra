@@ -13,6 +13,7 @@ namespace NeonSyndicate
             _beamSheath = null;
             _beamCore = null;
             _beamDark = null;
+            ResetThreads();
         }
 
         /// <summary>The cross cut of a beam: full in the middle, nothing at its rims, so it never looks like a flat bar.</summary>

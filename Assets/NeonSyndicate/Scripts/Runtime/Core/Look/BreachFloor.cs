@@ -27,7 +27,10 @@ namespace NeonSyndicate
         }
 
         /// <summary>Lays the floor of a family (0 Ember, 1 Storm, 2 Void, 3 Glass) round a foot point. Returns null when it cannot.</summary>
-        public static GameObject Lay(Transform parent, Vector3 foot, int family, int seed)
+        public static GameObject Lay(Transform parent, Vector3 foot, int family, int seed) { return Lay(parent, foot, family, seed, BreachFloorRules.Radius, 0f); }
+
+        /// <summary>The same with its reach in metres, lifted off the land (a plate stands under it).</summary>
+        public static GameObject Lay(Transform parent, Vector3 foot, int family, int seed, float reach, float lift)
         {
             try
             {
@@ -56,9 +59,9 @@ namespace NeonSyndicate
                 go.transform.rotation = Quaternion.identity;
                 Material mat = new Material(_shader) { name = "Breach floor" };
                 mat.SetTexture("_Pat", _pattern);
-                mat.SetVector("_Fl", new Vector4(BreachFloorRules.Radius, Mathf.Clamp(family, 0, 3), (seed % 17) * 1.37f, 0f));
+                mat.SetVector("_Fl", new Vector4(reach, Mathf.Clamp(family, 0, 3), (seed % 17) * 1.37f, 0f));
                 mat.SetVector("_Mid", new Vector4(foot.x, foot.y, foot.z, 0f));
-                go.AddComponent<MeshFilter>().sharedMesh = Sheet(foot);
+                go.AddComponent<MeshFilter>().sharedMesh = Sheet(foot, reach / BreachFloorRules.Radius, lift);
                 MeshRenderer r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterial = mat;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -71,19 +74,19 @@ namespace NeonSyndicate
             }
         }
 
-        private static Mesh Sheet(Vector3 foot)
+        private static Mesh Sheet(Vector3 foot, float size, float lift)
         {
             int rings = BreachFloorRules.Rings, spokes = BreachFloorRules.Spokes;
             List<Vector3> points = new List<Vector3>(rings * spokes + 1);
             List<int> corners = new List<int>(rings * spokes * 6);
-            points.Add(new Vector3(0f, Drop(foot, 0f, 0f), 0f));
+            points.Add(new Vector3(0f, Drop(foot, 0f, 0f) + lift, 0f));
             for (int ring = 1; ring <= rings; ring++)
             {
-                float far = BreachFloorRules.RingAt(ring);
+                float far = BreachFloorRules.RingAt(ring) * size;
                 for (int s = 0; s < spokes; s++)
                 {
                     float a = s * Mathf.PI * 2f / spokes, x = Mathf.Sin(a) * far, z = Mathf.Cos(a) * far;
-                    points.Add(new Vector3(x, Drop(foot, x, z), z));
+                    points.Add(new Vector3(x, Drop(foot, x, z) + lift, z));
                 }
             }
             for (int s = 0; s < spokes; s++)

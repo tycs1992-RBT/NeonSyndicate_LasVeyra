@@ -122,6 +122,9 @@ namespace NeonSyndicate
         /// <summary>The boss bar keeps clear of both sides too.</summary>
         public static float BossWidth(float W, bool vehicle) { return Mathf.Max(420f, Mathf.Min(900f, W * 0.55f, W - 2f * Aside(vehicle))); }
 
+        /// <summary>What stands above the top edge of a boss's bar: its name; with an Underheart boss also what drives it and the move it winds up.</summary>
+        public const float BossRise = 34f, UnderBossRise = 86f;
+
         /// <summary>The boss bar stands above what is said (the rule of Hud.BossBarTop).</summary>
         public static float BossTop(float H, float saidTop) { return saidTop > 0f ? Mathf.Min(H - 150f, saidTop - 30f) : H - 150f; }
 
@@ -129,10 +132,13 @@ namespace NeonSyndicate
         /// The top of the one box above it all (the button to press, or the pet's link prompt): at its usual height, or
         /// higher when a boss bar or a long subtitle needs the room.
         /// </summary>
-        public static float LowTop(float H, bool underground, bool boss, float saidTop, float height)
+        public static float LowTop(float H, bool underground, bool boss, float saidTop, float height) { return LowTop(H, underground, boss, saidTop, height, BossRise); }
+
+        /// <summary>The same with the height a boss's lines take above its bar.</summary>
+        public static float LowTop(float H, bool underground, bool boss, float saidTop, float height, float bossRise)
         {
             float top = HudLayout04E.PromptsTop(H, underground);
-            float floor = boss ? BossTop(H, saidTop) - 34f : saidTop > 0f ? saidTop - 4f : H - 130f;
+            float floor = boss ? BossTop(H, saidTop) - bossRise : saidTop > 0f ? saidTop - 4f : H - 130f;
             if (top + height <= floor) return top;
             top = floor - height - 2f;
             float heat = HudLayout04E.HeatTop(H);

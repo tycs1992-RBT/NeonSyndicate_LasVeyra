@@ -63,6 +63,10 @@ namespace NeonSyndicate
             public UBossLaneVis LaneVis;
             public UBossBeamVis BeamVis;
             public UBossDiscVis DiscVis;
+            /// <summary>The ground sign of a lane (the same as under the crews' attacks); LaneVis only when no sign is free.</summary>
+            public TellMark Sign;
+            /// <summary>The crystal field of burning ground; DiscVis only when no field is free.</summary>
+            public ZoneLook Field;
             /// <summary>Called once when the hazard bursts (a ring under a shot that lands, a quench check).</summary>
             public Action<Hazard> OnBurst;
         }
@@ -114,8 +118,13 @@ namespace NeonSyndicate
             h.Flags = flags;
             h.Fx = fx;
             h.Color = FxColor(fx);
-            h.LaneVis = UnderBossFx.TakeLane();
-            UnderBossFx.PlaceLane(h.LaneVis, geo, y, 0f, h.Color, 0.6f);
+            Vector3 from = new Vector3(geo.Origin.x, y, geo.Origin.z);
+            h.Sign = BattleFx.Line(from, from + geo.Dir * geo.Length, geo.HalfWidth * 2f, CreatureSigns.Of(h.Color), h.Delay + h.Fill);
+            if (!h.Sign.Live)
+            {
+                h.LaneVis = UnderBossFx.TakeLane();
+                UnderBossFx.PlaceLane(h.LaneVis, geo, y, 0f, h.Color, 0.6f);
+            }
             _hazards.Add(h);
             return h;
         }
@@ -140,8 +149,12 @@ namespace NeonSyndicate
             h.Color = FxColor(BurstFx.Fire);
             h.Shown = true;
             h.Burst = true;
-            h.DiscVis = UnderBossFx.TakeDisc();
-            UnderBossFx.PlaceDisc(h.DiscVis, c, h.Radius, h.Color, 0.5f);
+            h.Field = BattleFx.Zone(c, h.Radius, CreatureSigns.Of(h.Color), h.Active);
+            if (!h.Field.Live)
+            {
+                h.DiscVis = UnderBossFx.TakeDisc();
+                UnderBossFx.PlaceDisc(h.DiscVis, c, h.Radius, h.Color, 0.5f);
+            }
             _hazards.Add(h);
             return h;
         }
@@ -245,6 +258,7 @@ namespace NeonSyndicate
                 Vector3 mid = h.Lane.Origin + h.Lane.Dir * (h.Lane.Length * 0.5f);
                 mid.y = h.Y;
                 BurstEffect(mid, h.Lane.HalfWidth * 2f, h.Fx);
+                if (h.Damage > 0f) UnderBossFx.Eruption(new Vector3(h.Lane.Origin.x, h.Y, h.Lane.Origin.z), h.Lane.Dir, h.Lane.Length, h.Lane.HalfWidth, CreatureSigns.Of(h.Color));
                 PlayerController p = Game.Player;
                 if (p != null && !p.IsDead)
                 {
@@ -383,6 +397,17 @@ namespace NeonSyndicate
             {
                 h.Ring.Release();
                 h.Ring = null;
+            }
+            if (h.Sign != null)
+            {
+                // After the blow the sign ends its own flash.
+                if (cancelled || !h.Burst) h.Sign.Cancel();
+                h.Sign = null;
+            }
+            if (h.Field != null)
+            {
+                h.Field.End();
+                h.Field = null;
             }
             if (h.LaneVis != null)
             {

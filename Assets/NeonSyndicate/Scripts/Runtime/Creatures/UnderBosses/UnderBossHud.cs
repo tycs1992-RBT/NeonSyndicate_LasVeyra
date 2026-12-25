@@ -8,9 +8,10 @@ namespace NeonSyndicate
     /// live mechanic underneath), the move winding up (its name, a filling bar and a "!!" over the boss), the open
     /// punish window (a shrinking bar and rings on the parts to strike), targets such as lures and furnace vents, the
     /// boundary countdown, the seal withdrawal and the exit after a victory, and the Choir mechanism panel. Shapes
-    /// and words carry the information, never colour alone. The boss block and the mechanism panel sit in the shared
-    /// encounter slot under the banners (HudLayout04E), because a boss fight always runs inside a quest whose objective
-    /// and tracker own the bottom centre.
+    /// and words carry the information, never colour alone. On the calm screen the boss's bar stands at the bottom like
+    /// every boss's bar, above what is said, with its lines on top of it (Hud.UnderBossPlace): under the banners it was
+    /// written right across the body. The full screen keeps it, and both keep the mechanism panel, in the shared encounter
+    /// slot (HudLayout04E).
     /// </summary>
     public static class UnderBossHud
     {
@@ -51,6 +52,13 @@ namespace NeonSyndicate
             return gui.x > -40f && gui.x < w + 40f && gui.y > -40f && gui.y < h + 40f;
         }
 
+        /// <summary>The size at which a line fits into a width (12 at least).</summary>
+        private static int Fit(string words, int size, float width)
+        {
+            float wide = UIKit.Measure(words, size, FontStyle.Bold).x;
+            return wide <= width ? size : Mathf.Max(12, Mathf.FloorToInt(size * width / wide));
+        }
+
         // ================================================================== boss
 
         private static void DrawFight(UnderBossFight f, Camera cam, float w, float h)
@@ -80,8 +88,9 @@ namespace NeonSyndicate
             }
             if (!f.Running) return;
             // The bar: name and phase above it, then one status line (the boundary or seal warning wins over the mechanic).
-            Rect bar = HudLayout04E.BossBar(w, h);
-            float bw = bar.width, bx = bar.x, top = slot.y;
+            bool low = CalmHud.On && Game.Hud != null;
+            Rect bar = low ? Game.Hud.UnderBossPlace(w, h) : HudLayout04E.BossBar(w, h);
+            float bw = bar.width, bx = bar.x, top = low ? bar.y - 30f : slot.y;
             UIKit.Text(new Rect(bx, top, bw, 28f), f.Profile.Title, 24, new Color(1f, 0.9f, 0.8f), TextAnchor.LowerLeft, FontStyle.Bold);
             string words = BossShow.Words(f.LockProxy, f.PhaseLabel);
             UIKit.Text(new Rect(bx, top, bw, 28f), words, 18, f.WindowOpen ? Open : new Color(1f, 0.75f, 0.45f), TextAnchor.LowerRight, FontStyle.Bold);
@@ -89,7 +98,7 @@ namespace NeonSyndicate
             float[] marks = f.Profile.PhaseThresholds;
             if (marks != null) for (int i = 0; i < marks.Length; i++) UIKit.Rect(new Rect(bx + bw * marks[i] - 1f, bar.y, 2f, bar.height), new Color(1f, 1f, 1f, 0.5f));
             BossShow.DrawBar(bar, new Rect(bx, top, bw, 28f), f.LockProxy, words);
-            Rect line = new Rect(bx, bar.yMax + 4f, bw, 24f);
+            Rect line = new Rect(bx, low ? top - 24f : bar.yMax + 4f, bw, 24f);
             float wp = f.WithdrawProgress;
             if (f.LeavingWarning)
                 UIKit.Text(line, "LEAVING THE ARENA: RETURN WITHIN " + Mathf.CeilToInt(f.LeavingSecondsLeft) + " S OR THE FIGHT RESETS", 20, Tell, TextAnchor.UpperCenter, FontStyle.Bold);
@@ -101,15 +110,15 @@ namespace NeonSyndicate
             else
             {
                 string mech = f.MechanicLine;
-                if (!string.IsNullOrEmpty(mech)) UIKit.Text(line, mech, 17, new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperCenter, FontStyle.Bold);
+                if (!string.IsNullOrEmpty(mech)) UIKit.Text(line, mech, Fit(mech, 17, bw), new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperCenter, FontStyle.Bold);
             }
             // The move winding up, or the open window.
-            float ty = top + 80f;
+            float ty = low ? line.y - 32f : top + 80f, under = low ? 24f : 27f, thick = low ? 6f : 8f;
             if (f.Telling)
             {
                 float k = f.TellProgress;
                 UIKit.Text(new Rect(bx, ty, bw, 26f), UnderBossProfiles.MoveLabel(f.CurrentMove), 20, Tell, TextAnchor.MiddleCenter, FontStyle.Bold);
-                CrystalUi.Bar(new Rect(cx - 200f, ty + 27f, 400f, 8f), k, Tell, 0.65f);
+                CrystalUi.Bar(new Rect(cx - 200f, ty + under, 400f, thick), k, Tell, 0.65f);
                 Vector2 g;
                 if (ToGui(cam, f.HeadPoint, w, h, out g))
                 {
@@ -121,8 +130,8 @@ namespace NeonSyndicate
             {
                 float k = f.PunishWindow.Remaining01(Time.time);
                 UIKit.Text(new Rect(bx, ty, bw, 26f), f.PunishWindow.Label, 20, Open, TextAnchor.MiddleCenter, FontStyle.Bold);
-                CrystalUi.Bar(new Rect(cx - 200f, ty + 27f, 400f, 8f), 0f, Open, 0.65f);
-                CrystalUi.Fill(new Rect(cx - 200f * k, ty + 27f, 400f * k, 8f), 1f, Open);
+                CrystalUi.Bar(new Rect(cx - 200f, ty + under, 400f, thick), 0f, Open, 0.65f);
+                CrystalUi.Fill(new Rect(cx - 200f * k, ty + under, 400f * k, thick), 1f, Open);
             }
             // Targets: rings on what to strike or shut down.
             f.Targets(_points, _labels);

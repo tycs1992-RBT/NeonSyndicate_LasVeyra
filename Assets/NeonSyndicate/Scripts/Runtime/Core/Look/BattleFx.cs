@@ -190,7 +190,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (_dot == null) _dot = LightMat("Battle dot", new Color(1.5f, 1.5f, 1.5f, 1f), Tex.SoftDot());
+                if (_dot == null) _dot = Fading(LightMat("Battle dot", new Color(1.5f, 1.5f, 1.5f, 1f), Tex.SoftDot()), 0.8f);
                 return _dot;
             }
         }
