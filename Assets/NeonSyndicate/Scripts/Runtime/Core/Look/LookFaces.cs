@@ -209,7 +209,9 @@ namespace NeonSyndicate
             Material m;
             if (Materials.TryGetValue(key, out m) && m != null) return m;
             m = new Material(_hair) { name = "Look head b", hideFlags = HideFlags.DontSave };
-            m.SetVector("_Tone", new Vector4(face.Hair.r * Shades[shade], face.Hair.g * Shades[shade], face.Hair.b * Shades[shade], 1f));
+            // Grey hair keeps close to the grey that is painted on the skin below it.
+            float tone = Mathf.Lerp(Shades[shade], 1f, Mathf.InverseLerp(0.12f, 0.35f, face.Hair.g) * 0.7f);
+            m.SetVector("_Tone", new Vector4(face.Hair.r * tone, face.Hair.g * tone, face.Hair.b * tone, 1f));
             Materials[key] = m;
             return m;
         }

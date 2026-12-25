@@ -6,7 +6,7 @@ namespace NeonSyndicate
     /// Turns the notes shapes leave behind (LookStandIn) into drawn Blender parts, in the stone, rock or crystal of the
     /// place they stand in, and hands back the geometry that no part replaced (Solid does the same for collision).
     /// </summary>
-    public static class LookBuild
+    public static partial class LookBuild
     {
         private static readonly string[] Rocks = { "rock_1", "rock_2", "rock_3", "rock_4", "rock_5", "rock_6", "rock_7", "rock_8" };
         private static readonly string[] Big = { "outcrop_1", "rock_3", "outcrop_1", "rock_6", "rock_2" };

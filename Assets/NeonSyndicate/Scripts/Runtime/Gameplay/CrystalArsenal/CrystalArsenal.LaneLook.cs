@@ -10,7 +10,7 @@ namespace NeonSyndicate
         /// </summary>
         private bool LaneWallLook(Vector3 middle, Quaternion turn, Vector3 size)
         {
-            Material stone = LookMats.Canal();
+            Material stone = LookMats.Masonry();
             if (stone == null) return false;
             MeshBuilder m = new MeshBuilder(2);
             float foot = -size.y * 0.5f, top = size.y * 0.5f, x = size.x * 0.5f;
@@ -27,7 +27,7 @@ namespace NeonSyndicate
             GameObject go = new GameObject("Backstop masonry");
             go.transform.SetParent(_laneRoot.transform, false);
             go.transform.SetPositionAndRotation(middle, turn);
-            Shapes.MeshObject("Backstop stones", OwnedMeshes.Track(go, m.ToMesh("Backstop stones")), new[] { stone, Mats.SignalLamp(2, true) }, go.transform, true);
+            Shapes.MeshObject("Backstop stones", OwnedMeshes.Track(go, m.ToMesh("Backstop stones")), new[] { stone, Mats.Solid(new Color(0.16f, 0.62f, 0.58f), 0.55f) }, go.transform, true);
             for (int s = -1; s <= 1; s += 2)
                 LookBuild.Crystal(s < 0 ? "solo_1" : "solo_2", "teal", middle + turn * new Vector3(s * x, top + 0.47f, 0f), 0.95f, 40f * s);
             return true;

@@ -206,6 +206,11 @@ namespace NeonSyndicate
             int hs = Mathf.Abs(seed);
             float s = 0.75f + (hs % 100) / 160f;
             float h = 9.5f * s;
+            if (LookBuild.Pine(p, hs, h * 1.03f))
+            {
+                AddCapsule(p, 0.4f * s, h * 0.65f);
+                return;
+            }
             float trunkH = h * 0.22f;
             Get(p, Mats.PalmTrunk, 1f).Cylinder(0, p, 0.3f * s, 0.18f * s, trunkH + 0.8f, 6, Quaternion.identity, false);
             MeshBuilder needles = Get(p, Mats.PineNeedles, 1f);
@@ -236,8 +241,11 @@ namespace NeonSyndicate
             Vector3 radii = new Vector3(s, s * 0.6f, s * 0.8f);
             Quaternion rot = Quaternion.Euler(0f, seed % 360, 0f);
             Vector3 c = p + Vector3.up * radii.y * 0.4f;
-            Get(p, Mats.FrostRock, 3f).Sphere(0, c, radii, 4, 7, rot);
-            Get(p, Mats.SnowPeak, 1f).Sphere(0, c + Vector3.up * radii.y * 0.42f, new Vector3(radii.x * 0.82f, radii.y * 0.62f, radii.z * 0.82f), 4, 7, rot);
+            if (!LookBuild.SnowRock(p, radii, seed % 360))
+            {
+                Get(p, Mats.FrostRock, 3f).Sphere(0, c, radii, 4, 7, rot);
+                Get(p, Mats.SnowPeak, 1f).Sphere(0, c + Vector3.up * radii.y * 0.42f, new Vector3(radii.x * 0.82f, radii.y * 0.62f, radii.z * 0.82f), 4, 7, rot);
+            }
             GameObject go = new GameObject("c");
             go.transform.SetParent(ColliderParent(p), false);
             go.transform.position = c;
@@ -254,6 +262,13 @@ namespace NeonSyndicate
         {
             int hs = Mathf.Abs(seed);
             int n = 3 + hs % 4;
+            float top = 2.2f + MathUtil.Hash01(hs, 91) * 1.4f;
+            for (int i = 1; i < n; i++) top = Mathf.Max(top, 0.8f + MathUtil.Hash01(hs, i + 40) * 1.6f);
+            if (LookBuild.IceCluster(p, hs, top * 1.15f))
+            {
+                AddCapsule(p, 0.7f, top * 0.8f);
+                return;
+            }
             MeshBuilder mb = Get(p, Mats.IceCrystal, 1f);
             float tallest = 0f;
             for (int i = 0; i < n; i++)
@@ -329,13 +344,15 @@ namespace NeonSyndicate
                 Quaternion rot = lean * Quaternion.Euler(0f, s.Yaw, 0f);
                 Vector3 basePos = s.Position + Vector3.down * 0.6f;
                 MeshBuilder ice = Get(s.Position, Mats.GlacierIce, 1f);
-                ZoneShapes.Crystal(ice, basePos, s.Radius, s.Height, rot);
+                if (!LookBuild.IcePillar(basePos, rot, s.Radius, s.Height)) ZoneShapes.Crystal(ice, basePos, s.Radius, s.Height, rot);
                 // A broken shard beside some pillars, and a snow drift at every foot.
                 int hs = MathUtil.Hash(Mathf.RoundToInt(s.Position.x), Mathf.RoundToInt(s.Position.z));
                 if (hs % 3 == 0)
                 {
                     Vector3 side = MathUtil.RightOf(toCenter) * (s.Radius + 1.2f);
-                    ZoneShapes.Crystal(ice, s.Position + side + Vector3.down * 0.3f, s.Radius * 0.45f, s.Height * 0.35f, Quaternion.AngleAxis(25f, toCenter) * Quaternion.Euler(0f, hs % 60, 0f));
+                    Vector3 foot = s.Position + side + Vector3.down * 0.3f;
+                    Quaternion fallen = Quaternion.AngleAxis(25f, toCenter) * Quaternion.Euler(0f, hs % 60, 0f);
+                    if (!LookBuild.IcePillar(foot, fallen, s.Radius * 0.45f, s.Height * 0.35f)) ZoneShapes.Crystal(ice, foot, s.Radius * 0.45f, s.Height * 0.35f, fallen);
                 }
                 Get(s.Position, Mats.SnowPeak, 1f).Sphere(0, s.Position + Vector3.down * 0.25f, new Vector3(s.Radius * 2.4f, 0.8f, s.Radius * 2f), 4, 8, Quaternion.Euler(0f, hs % 180, 0f));
                 // Collider follows the lean: a capsule along the pillar's axis.
@@ -486,6 +503,11 @@ namespace NeonSyndicate
             float faceDist = Mathf.Abs(face.x) > 0.5f ? fp.Width * 0.5f : fp.Depth * 0.5f;
             Vector3 wallC = center + face * (faceDist + 0.05f);
             Quaternion faceRot = Quaternion.LookRotation(face, Vector3.up);
+            if (LookMats.On)
+            {
+                LodgeTimber(center, axis, length - 1.2f, span, wallH, rise, face, MathUtil.Hash(Mathf.RoundToInt(center.x), Mathf.RoundToInt(center.z)));
+                return;
+            }
             Get(wallC, Mats.DarkMetal, 1f).Box(0, wallC + Vector3.up * 1.35f, new Vector3(1.4f, 2.3f, 0.1f), faceRot, UVMode.Unit);
             Vector3 right = faceRot * Vector3.right;
             float wspan = (Mathf.Abs(face.x) > 0.5f ? fp.Depth : fp.Width) * 0.3f;
@@ -502,6 +524,7 @@ namespace NeonSyndicate
             Get(c, Mats.WardenStone, 1f).Box(0, c + Vector3.up * 2f, new Vector3(w + 0.5f, 4f, d + 0.5f), UVMode.Unit);
             Get(c, Mats.Wood, 3f).Box(0, c + Vector3.up * 7.5f, new Vector3(w, 7f, d), Quaternion.identity, UVMode.World, 1 | 2 | 16 | 32);
             AddBoxCollider(c + Vector3.up * 5.5f, new Vector3(w + 0.5f, 11f, d + 0.5f), Quaternion.identity);
+            if (LookMats.On) TowerTimber(c, w, d, 4f, 10.95f);
             Vector3 deck = c + Vector3.up * 11.1f;
             Get(deck, Mats.Wood, 2f).Box(0, deck, new Vector3(w + 1.6f, 0.3f, d + 1.6f), Quaternion.identity, UVMode.World);
             AddBoxCollider(deck, new Vector3(w + 1.6f, 0.3f, d + 1.6f), Quaternion.identity);

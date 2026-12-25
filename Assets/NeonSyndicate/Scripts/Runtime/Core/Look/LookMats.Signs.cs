@@ -17,6 +17,7 @@ namespace NeonSyndicate
             Texts.Clear();
             _canal = null;
             _grave = null;
+            _masonry = null;
         }
 
         /// <summary>Soft light of one colour, or null when the look is off.</summary>
@@ -63,8 +64,26 @@ namespace NeonSyndicate
         public static Material Grave()
         {
             if (!On) return null;
-            if (_grave == null) _grave = Make("Look grave stone", new LookRow { Map = "StoneRough", Tile = 1.7f, Desat = 0.55f, Tint = C(1.02f, 1.00f, 0.95f), Bump = 1.1f, Smooth = 0.7f, Grime = 0.6f, Moss = 0.7f });
+            if (_grave == null)
+            {
+                LookRow row = new LookRow { Map = "StoneRough", Tile = 1.7f, Desat = 0.55f, Tint = C(1f, 1f, 1f), Bump = 1.1f, Smooth = 0.7f, Grime = 0.45f, Moss = 0.7f };
+                _grave = Make("Look grave stone", row, TintTo(row, C(0.64f, 0.625f, 0.59f)));
+            }
             return _grave;
+        }
+
+        private static Material _masonry;
+
+        /// <summary>The dressed stone of a garden wall in the sun, or null when the look is off.</summary>
+        public static Material Masonry()
+        {
+            if (!On) return null;
+            if (_masonry == null)
+            {
+                LookRow row = new LookRow { Map = "StoneAshlar", Tile = 2.4f, Desat = 0.35f, Tint = C(1f, 1f, 1f), Bump = 1.1f, Smooth = 0.8f, Grime = 0.5f, Moss = 0.35f };
+                _masonry = Make("Look garden masonry", row, TintTo(row, C(0.60f, 0.565f, 0.49f)));
+            }
+            return _masonry;
         }
     }
 }

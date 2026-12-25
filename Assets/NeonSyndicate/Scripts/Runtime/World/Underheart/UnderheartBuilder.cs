@@ -160,6 +160,7 @@ namespace NeonSyndicate
                 if (i % 8 == 7) yield return null;
             }
             Step("landmarks", BuildLandmarks);
+            Step("lamps clear of signs", ClearSignLamps);
             Step("lamp shafts", BuildLampShafts);
             yield return null;
             FlushAll();

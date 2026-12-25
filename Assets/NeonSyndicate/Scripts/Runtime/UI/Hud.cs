@@ -747,7 +747,7 @@ namespace NeonSyndicate
                 _saidFrame = Time.frameCount;
                 CrystalUi.Panel(new Rect(W * .5f - width04L * .5f - 12f, sy - 8f, width04L + 24f, height04L + 16f), CrystalUi.Gold, .85f, .78f);
                 UIKit.Text(new Rect(W * .5f - width04L * .5f, sy, width04L, height04L), speaker + _subLine, font04L, Color.white, TextAnchor.UpperCenter, FontStyle.Bold, true, true);
-                sy -= 48f;
+                sy -= 64f;
             }
             if (!string.IsNullOrEmpty(_objective))
             {

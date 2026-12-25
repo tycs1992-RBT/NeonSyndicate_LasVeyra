@@ -442,12 +442,13 @@ class Head(More):
         stray(5 if st == 'crop' else 12)
         b = q['beard']
         if b:
-            n = dict(full=850, short=950, stubble=0, goatee=340)[b]
+            n = dict(full=720, short=820, stubble=0, goatee=300)[b]; s.sort = 5   # a beard has a budget of its own: thinned with the head it kept one hair in ten
             if n:
                 P, N = s.roots(s.beard, n)
                 for p, m in zip(P, N):
                     low = step(s.mouth + .01, s.chin, p[2]); e = R.random(); L = dict(full=.012 + .034 * low, short=.007 + .004 * low, goatee=.008 + .012 * low)[b] * R.uniform(.7, 1.25); d = unit(m * (.55 if b == 'full' else .75) + U(np.sign(p[0]) * (.5 if p[2] > s.mouth + .004 else .05), -.10, -1.) + R.normal(0, .20, 3)); t = np.linspace(0, 1, 6); u = unit(np.cross(d, m) + 1e-5); ph = R.random() * 6.28
                     a = p + m * .0006 + d * (L * t)[:, None] + m * (.006 * low * np.sin(t * 2.6) * (b == 'full'))[:, None] + u * (np.sin(ph + t * 9) * .0014 * t * (1 + (b == 'full')))[:, None]; s.add(a, np.tile(unit(m * .8 + d * .2), (6, 1)), R.uniform(.0024, .0040), .42 + .58 * t * (.5 + .5 * e))
+            s.sort = 0
         for (n, f), pts in zip(s.lashf, s.lash):
             if not len(f) or s.spec.get('old'): continue   # the lashes of the very old are thin and white: as cards they would lie over the eye like a film
             upper = '-1' in n; vv = np.unique(f); near = {int(i): s.tree.find_nearest(Vector(s.V[i]))[3] for i in vv}; cut = np.median(list(near.values())); base = [i for i in vv if near[int(i)] <= cut]; tip = [i for i in vv if near[int(i)] > cut]
@@ -524,7 +525,7 @@ class Head(More):
         ws = lambda x: struct.pack('<i', len(x)) + x.encode(); buf = b'LKF1' + struct.pack('<6f', *s.tone, *s.spec['hair']) + struct.pack('<i', len(s.names)) + b''.join(ws(b) for b in s.names) + struct.pack('<i', len(s.covers)) + b''.join(ws(b) for b in s.covers) + struct.pack('<i', 2); told = []
         for level in (0, 1):
             G, N, TG, uv, col, W, T, M = s.skin(1. if level == 0 else .26); i, w = s.pack(W); a = np.zeros(len(G), dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('t', 'i1', 4), ('uv', '<f4', 2), ('c', 'u1', 4), ('i', 'u1', 4), ('w', 'u1', 4)]); a['p'] = G; a['n'][:, :3] = np.round(N * 127); a['t'] = np.round(TG * 127); a['uv'] = uv; a['c'] = np.round(np.clip(col, 0, 1) * 255); a['i'] = i; a['w'] = w
-            body = np.cumsum([k == 0 for k in s.kind]); use = [(k, x) for k, x in enumerate(s.strands) if level == 0 or (s.kind[k] == 0 and body[k] % 2 == 0)]; pts = []; heads = []; o = 0
+            body = np.cumsum([k == 0 for k in s.kind]); use = [(k, x) for k, x in enumerate(s.strands) if level == 0 or (s.kind[k] == 0 and body[k] % 2 == 0) or (s.kind[k] == 5 and k % 3 == 0)]; pts = []; heads = []; o = 0
             for k, (p, n, x, num, lay, wd) in use:
                 if level: j = np.unique(np.round(np.linspace(0, len(p) - 1, max(3, len(p) // 2))).astype(int)); p, n, x, lay, wd = p[j], n[j], x[j], lay[j], wd[j] * 1.9
                 heads.append((o, len(p), s.sbits[k])); o += len(p); pts.append((p, n, x, np.full(len(p), num), lay, wd))

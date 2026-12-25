@@ -78,7 +78,7 @@ Shader "NeonSyndicate/Look Hair"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
-            #define LOOK_BOUNCE 0.45
+            #define LOOK_BOUNCE (_Tone.w > 0.5 ? 0.6 : 0.45)
             #include "LookCommon.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             struct A { float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; float4 c:COLOR; };
@@ -159,6 +159,15 @@ Shader "NeonSyndicate/Look Hair"
                 extra += s.col * sun.color * sun.shadowAttenuation * back * 0.5 * (under ? 0.0 : 1.0);
                 extra += s.col * SampleSH(n) * pow(1.0 - ndv, 3.0) * 0.7 * ao;
                 s.emission = extra + _EmissionColor.rgb;
+                if (own)
+                {
+                    // A ribbon stands off the skin at an angle, but the hair it stands for lies on it: it takes the light of the skin
+                    // below. White and grey hair lets light through, so its roots never sink into black.
+                    float pale = smoothstep(0.10, 0.30, dot(_Tone.rgb, float3(0.3, 0.59, 0.11)));
+                    s.n = normalize(normalize(i.nw) * 1.6 + n * 0.4);
+                    s.ao = lerp(s.ao, max(s.ao, 0.72), pale);
+                    s.col = lerp(s.col, saturate(s.col * lerp(1.25, 1.0, ao)), pale);
+                }
                 return LookLight(s, i.ws, i.pos, i.fog);
             }
             ENDHLSL

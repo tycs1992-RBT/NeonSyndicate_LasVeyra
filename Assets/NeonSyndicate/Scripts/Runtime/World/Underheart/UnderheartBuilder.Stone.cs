@@ -168,6 +168,7 @@ namespace NeonSyndicate
             LookPart part = s != null ? LookKit.Get("under_sign") : null;
             Font font = Mats.UIFont;
             if (part == null || part.Levels == null || part.Levels.Length == 0 || font == null) { Sign(text, at, yaw, width, charSize, color); return; }
+            NoteSign(at, yaw, width);
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
             string[] slots = part.Slots[0];
             Material[] mats = new Material[slots.Length];

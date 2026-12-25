@@ -345,6 +345,7 @@ namespace NeonSyndicate
         public void Sign(string text, Vector3 at, float yaw, float width, float charSize, Color color)
         {
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
+            NoteSign(at, yaw, width);
             // The text reads toward the sign's yaw; its backing plate sits just behind it.
             PBox(Mats.UhIron, at - q * new Vector3(0f, 0f, 0.05f), new Vector3(width, charSize * 9f, 0.05f), yaw);
             Font font = Mats.UIFont;

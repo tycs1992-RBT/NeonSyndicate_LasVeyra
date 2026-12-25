@@ -226,7 +226,7 @@ class More:
     def thin(s, room=ROOM):
         """Keeps the ribbons of one head under their number of triangles. Straight runs lose their middle points; when that is
         not enough, some ribbons of the body of the hair go and the ones that stay grow wider, so the head stays as full. The
-        fine ones (hair line, loose hairs, lashes) are left alone."""
+        fine ones (hair line, loose hairs, lashes) and the beard are left alone."""
         def keep(p, x, tol):
             k = np.zeros(len(p), bool); k[[0, -1]] = True; todo = [(0, len(p) - 1)]
             if len(p) > 4: k[int(np.abs(x - .2).argmin())] = True; k[int(np.abs(x - .6).argmin())] = True
@@ -238,7 +238,7 @@ class More:
             return k
         sparse = s.spec.get('sparse', 1.); room = int(room * (.55 + .45 * sparse)); was = sum(2 * (len(q[0]) - 1) for q in s.strands); out = []
         for (p, n, x, num, lay, w), kind in zip(s.strands, s.kind): k = keep(p, x, .0016 if kind == 0 else .0008); out.append((p[k], n[k], x[k], num, lay[k], w[k]))
-        tri = lambda q: 2 * (len(q[0]) - 1); body = [i for i, k in enumerate(s.kind) if k == 0]; fine = sum(tri(out[i]) for i, k in enumerate(s.kind) if k); have = sum(tri(out[i]) for i in body); share = min(1., max(room - fine, 1500) / max(have, 1))
+        tri = lambda q: 2 * (len(q[0]) - 1); body = [i for i, k in enumerate(s.kind) if k == 0]; fine = sum(tri(out[i]) for i, k in enumerate(s.kind) if k and k != 5); have = sum(tri(out[i]) for i in body); share = min(1., max(room - fine, 1500) / max(have, 1))
         if share < 1:
             stay = set(int(body[j]) for j in s.rng.permutation(len(body))[:int(len(body) * share)]); wider = max(1., min(sparse ** 1.5 / share, 3.))
             out2 = []; kind2 = []
