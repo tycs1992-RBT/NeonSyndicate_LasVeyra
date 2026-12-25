@@ -857,7 +857,7 @@ namespace NeonSyndicate
                     Vector3 p = quarry.Position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * quarry.Radius;
                     Vector3 size = new Vector3(26f, 14f + (i % 4) * 3f, 12f);
                     Quaternion rot = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f);
-                    Get(p, Mats.Rock, 6f).Box(0, p + Vector3.up * size.y * 0.5f, size, rot, UVMode.World);
+                    if (!LookBuild.Face(p, rot, size, i)) Get(p, Mats.Rock, 6f).Box(0, p + Vector3.up * size.y * 0.5f, size, rot, UVMode.World);
                     AddBoxCollider(p + Vector3.up * size.y * 0.5f, size, rot);
                 }
                 TiledRect(Mats.Dirt, new RectF(quarry.Position.x - quarry.Radius, quarry.Position.z - quarry.Radius, quarry.Position.x + quarry.Radius, quarry.Position.z + quarry.Radius), 0.005f, 6f);
@@ -872,12 +872,14 @@ namespace NeonSyndicate
                     {
                         Vector3 p = new Vector3(canyon.Position.x + side * (28f + (i % 3) * 3f), 0f, canyon.Position.z - 120f + i * 30f);
                         Vector3 size = new Vector3(18f, 26f + (i % 3) * 8f, 32f);
-                        Get(p, Mats.Rock, 6f).Box(0, p + Vector3.up * size.y * 0.5f, size, Quaternion.Euler(0f, side * (i % 2) * 6f, 0f), UVMode.World);
+                        if (!LookBuild.Face(p, Quaternion.Euler(0f, side * (i % 2) * 6f + 90f, 0f), new Vector3(size.z, size.y, size.x), i + (side > 0 ? 1 : 0))) Get(p, Mats.Rock, 6f).Box(0, p + Vector3.up * size.y * 0.5f, size, Quaternion.Euler(0f, side * (i % 2) * 6f, 0f), UVMode.World);
                         AddBoxCollider(p + Vector3.up * size.y * 0.5f, size, Quaternion.Euler(0f, side * (i % 2) * 6f, 0f));
                     }
                 }
                 Vector3 back = new Vector3(canyon.Position.x, 0f, canyon.Position.z + 130f);
-                Get(back, Mats.Rock, 6f).Box(0, back + Vector3.up * 20f, new Vector3(120f, 40f, 20f), Quaternion.identity, UVMode.World);
+                bool faces = true;
+                for (int i = 0; i < 4 && faces; i++) faces = LookBuild.Face(back + Vector3.right * (i * 30f - 45f), Quaternion.identity, new Vector3(32f, 40f + (i % 2) * 5f, 20f), i);
+                if (!faces) Get(back, Mats.Rock, 6f).Box(0, back + Vector3.up * 20f, new Vector3(120f, 40f, 20f), Quaternion.identity, UVMode.World);
                 AddBoxCollider(back + Vector3.up * 20f, new Vector3(120f, 40f, 20f), Quaternion.identity);
             }
             // Crystal Manor glow pillars.

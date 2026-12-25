@@ -13,7 +13,9 @@ namespace NeonSyndicate
             foreach(WildPatch04OC patch in L.WildPatches04OC)
             {
                 MeshBuilder terrain=new MeshBuilder(1);GothicRealmGeometry04OB.WildTerrain04OC(terrain,L,patch);
-                EmitWildMesh04OC(patch.Area.Center(0f),terrain,patch.Region==1?Mats.Grass:GothicRealmMaterials04OB.For("stone"),true,"WR02/terrain",patch.Seed);
+                // Look Revamp: a hill of its own stone stood on the lawn as a square plate. It wears the ground it rises from now.
+                bool look=LookMats.On;if(look)LookHills.Soften(terrain);
+                EmitWildMesh04OC(patch.Area.Center(0f),terrain,look?LiveGroundMaterialsL3.Floor:patch.Region==1?Mats.Grass:GothicRealmMaterials04OB.For("stone"),true,look?"":"WR02/terrain",patch.Seed);
             }
             });
             Timed("wild scenery", () =>

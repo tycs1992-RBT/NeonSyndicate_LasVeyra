@@ -123,6 +123,22 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// A rock face in place of a plain block of rock, as wide, high and deep as the wall that stops the player
+        /// (false: the parts are not here, draw the block).
+        /// </summary>
+        public static bool Face(Vector3 foot, Quaternion turn, Vector3 size, int seed)
+        {
+            if (!LookKit.On) return false;
+            string part = Pick(Cliffs, seed & 0xff);
+            LookPart p = LookKit.Get(part);
+            if (p == null) return false;
+            Bounds b = p.Bounds;
+            Vector3 k = new Vector3(size.x * 1.08f / Mathf.Max(0.05f, b.size.x), size.y * 1.1f / Mathf.Max(0.05f, b.size.y), size.z * 1.12f / Mathf.Max(0.05f, b.size.z));
+            Matrix4x4 m = Matrix4x4.TRS(foot - Vector3.up * (size.y * 0.05f), turn, k) * Matrix4x4.Translate(new Vector3(-b.center.x, -b.min.y, -b.center.z));
+            return LookField.Add(part, Rock(foot), m, null);
+        }
+
         private static Matrix4x4 Local(Vector3 at, Vector3 scale) { return LookStandIn.Frame(at, 0f, scale); }
 
         /// <summary>Plants are noted with the height they should have; this turns it into a scale.</summary>

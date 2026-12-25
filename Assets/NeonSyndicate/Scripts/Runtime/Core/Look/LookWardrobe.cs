@@ -510,7 +510,7 @@ namespace NeonSyndicate
 
         private static void Build(Outfit outfit, Matrix4x4[] bind, string id, bool ownHair)
         {
-            int hair = ownHair ? Array.IndexOf(outfit.Slots, "hair") : -1;
+            int hair = ownHair ? Array.IndexOf(outfit.Slots, "hair") : -1, band = ownHair && LookClothRules.BareHeaded(id) ? Array.IndexOf(outfit.Slots, "scarf") : -1;
             outfit.Levels = new Mesh[outfit.LevelAt.Length];
             for (int level = 0; level < outfit.Levels.Length; level++)
             {
@@ -542,13 +542,14 @@ namespace NeonSyndicate
                     mesh.boneWeights = weight;
                     mesh.bindposes = bind;
                     int[] all = Faces(r, faces);
-                    if (hair >= 0)
+                    if (hair >= 0 || band >= 0)
                     {
                         // The sewn cap of hair stays off: the new head grows its own.
                         int kept = 0;
                         for (int i = 0; i < all.Length; i += 3)
                         {
-                            if (Mathf.Clamp((int)((colour[all[i]].b + 0.5f) / 25f), 0, 9) == hair) continue;
+                            int slot = Mathf.Clamp((int)((colour[all[i]].b + 0.5f) / 25f), 0, 9);
+                            if (slot == hair || slot == band) continue;
                             all[kept] = all[i]; all[kept + 1] = all[i + 1]; all[kept + 2] = all[i + 2];
                             kept += 3;
                         }

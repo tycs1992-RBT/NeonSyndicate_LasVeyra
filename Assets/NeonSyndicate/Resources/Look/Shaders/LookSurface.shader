@@ -142,8 +142,11 @@ Shader "NeonSyndicate/Look Surface"
                 UNITY_BRANCH if (_Blend > 0.5)
                 {
                     LookMaps q = LookTri(TEXTURE2D_ARGS(_BaseMap2, sampler_BaseMap), _BumpMap2, _MaskMap2, i.os / _Tile2, normalize(i.no) * side, _BumpScale, vary, k);
-                    float4 bn = LookN(float3(i.ws.xz / (_BlendSize * 4.0), 0.77));
-                    float share = lerp(_BlendBias, i.region.r * 1.5 - 0.95 + _BlendBias, _BlendGreen);
+                    float3 bent = LookBent(i.ws) / (_BlendSize * 4.0);
+                    float4 bn = LookN(float3(bent.x * 0.874 - bent.z * 0.486, 0.77, bent.x * 0.486 + bent.z * 0.874));
+                    // A much broader layer says where there are many patches and where few.
+                    float many = LookN(float3(bent.z * 0.23 + 0.19, 0.31, bent.x * 0.23)).r;
+                    float share = lerp(_BlendBias, i.region.r * 1.5 - 0.95 + _BlendBias, _BlendGreen) + many * 0.26;
                     float bw = smoothstep(0.30, 0.70, bn.r * 0.62 + bn.g * 0.34 + share + 0.5 + (q.mask.b - m.mask.b) * 0.45);
                     col = lerp(col, q.col * _BaseColor2.rgb, bw);
                     mask = lerp(mask, q.mask, bw);

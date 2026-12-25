@@ -182,10 +182,22 @@ float LookSootAt(float3 ws)
     return soot;
 }
 
+// The wide noises repeat after a few dozen metres. Seen from the air that read as mown stripes and as rows of equal patches,
+// so every wide layer looks up a place that is bent along slow waves and then turned by an angle of its own.
+float3 LookBent(float3 ws)
+{
+    ws.xz += 9.0 * float2(sin(ws.z * 0.0213 + 1.3) + 0.7 * sin(ws.z * 0.0087 + ws.x * 0.0049), sin(ws.x * 0.0171 + 0.4) + 0.7 * sin(ws.x * 0.0073 - ws.z * 0.0061 + 2.1));
+    return ws;
+}
+
 // Everything the world does to a surface over the years: applied after the scanned maps, the same way everywhere.
 void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, float4 region)
 {
-    float4 a = LookN(ws / 13.0), b = LookN(ws / 61.0 + 0.37);
+    float3 bent = LookBent(ws);
+    float4 a = LookN(float3(bent.x * 0.825 - bent.z * 0.565, ws.y, bent.x * 0.565 + bent.z * 0.825) / 13.0);
+    float4 b = LookN(float3(bent.x * 0.939 + bent.z * 0.343, ws.y, bent.z * 0.939 - bent.x * 0.343) / 61.0 + 0.37);
+    // From far above the small stains melt together.
+    a.r *= lerp(1.0, 0.45, smoothstep(120.0, 420.0, distance(ws, _WorldSpaceCameraPos)));
     // One fine tap (cells of 30 and 7 cm) breaks the edge of the damp band, the chips and the worn tops.
     float4 f = LookN(ws * 0.83 + 0.19);
     float up = saturate(ng.y), wall = saturate(1.0 - abs(ng.y) * 1.6);

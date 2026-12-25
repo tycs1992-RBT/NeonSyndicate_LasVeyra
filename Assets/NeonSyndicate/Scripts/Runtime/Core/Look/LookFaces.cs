@@ -373,7 +373,7 @@ namespace NeonSyndicate
         /// <summary>The levels of a head under one outfit. Outfits that cover nothing share one set.</summary>
         private static Mesh[] Build(Face face, string outfit, Matrix4x4[] bind, Transform[] bones)
         {
-            int cover = Array.IndexOf(face.Covers, outfit);
+            int cover = LookClothRules.BareHeaded(outfit) ? -1 : Array.IndexOf(face.Covers, outfit);
             Mesh[] levels;
             if (face.Built.TryGetValue(cover, out levels)) return levels;
             face.Built[cover] = null;

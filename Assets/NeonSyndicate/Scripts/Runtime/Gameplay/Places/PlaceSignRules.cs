@@ -63,7 +63,7 @@ namespace NeonSyndicate
                     for (int i = 0; i < 12; i++)
                     {
                         float t = i / 11f;
-                        Add(all, 0, 97f * i, 2.5f + 10f * t, 62f + 66f * t * t, 9.5f - 6f * t, 10f + 16f * t);
+                        Add(all, 0, 97f * i, 6f + 16f * t, 66f + 104f * t * t, 22f - 12f * t, 10f + 16f * t);
                     }
                     break;
                 case PlaceId.Tide:
@@ -76,13 +76,13 @@ namespace NeonSyndicate
                         }
                     break;
                 case PlaceId.Cage:
-                    for (int i = 0; i < 12; i++) Add(all, 1, 30f * i, 28f, (i & 1) == 0 ? 86f : 91f, (i & 1) == 0 ? 12f : 8f, 16f);
-                    for (int i = 0; i < 6; i++) Add(all, 1, 60f * i + 15f, 12f, 108f, 6.5f, 10f);
-                    Add(all, 1, 0f, 0f, 113f, 16f, 0f);
+                    for (int i = 0; i < 12; i++) Add(all, 1, 30f * i, 34f, (i & 1) == 0 ? 87f : 94f, (i & 1) == 0 ? 20f : 14f, 16f);
+                    for (int i = 0; i < 6; i++) Add(all, 1, 60f * i + 15f, 13f, 111f, 10f, 10f);
+                    Add(all, 1, 0f, 0f, 119f, 27f, 0f);
                     break;
                 case PlaceId.Rime:
-                    for (int i = 0; i < 10; i++) Add(all, 3, 36f * i, 17f, (i & 1) == 0 ? 48f : 52f, (i & 1) == 0 ? 15f : 10f, 20f);
-                    Add(all, 0, 0f, 0f, 49f, 16f, 0f);
+                    for (int i = 0; i < 10; i++) Add(all, 3, 36f * i, 22f, (i & 1) == 0 ? 51f : 58f, (i & 1) == 0 ? 26f : 17f, 20f);
+                    Add(all, 0, 0f, 0f, 54f, 30f, 0f);
                     break;
                 case PlaceId.Well:
                     for (int i = 0; i < 7; i++) Add(all, 2, 360f / 7f * i, 10f, 66f, 5.5f, 14f);

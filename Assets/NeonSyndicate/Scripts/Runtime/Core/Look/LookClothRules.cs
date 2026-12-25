@@ -27,6 +27,12 @@ namespace NeonSyndicate
         /// <summary>The most triangles the clothes of one person may have at each of the three levels.</summary>
         public const int NearTriangles = 9000, ThinTriangles = 1600, FarTriangles = 1000;
 
+        /// <summary>
+        /// True for an outfit whose head cloth was sewn round the old cap of hair (the smith's). Round one of the new heads it
+        /// would hang in the air like a ring, so it stays off and the head shows all its own hair.
+        /// </summary>
+        public static bool BareHeaded(string outfit) { return outfit != null && outfit.EndsWith("artisan", System.StringComparison.Ordinal); }
+
         /// <summary>Big pieces: tunics, vests, robes, dresses.</summary>
         public static readonly ClothDye[] Mains =
         {

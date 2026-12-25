@@ -172,17 +172,39 @@ namespace NeonSyndicate
                 GameObject label = new GameObject("04C physical sign / " + source.id); label.transform.SetParent(transform, false);
                 label.transform.localPosition = ArtInhabitedCity04C.Vector(source.position);
                 label.transform.localRotation = Quaternion.Euler(0f, source.yaw, 0f);
-                TextMesh text = label.AddComponent<TextMesh>(); text.font = font; text.text = source.text;
+                TextMesh text = label.AddComponent<TextMesh>(); text.font = LookMats.On ? UIHead.Font : font; text.text = LookMats.On ? LookWords.Sign(source.text) : source.text;
                 text.fontSize = 64;
                 // The Look Revamp arches are narrower than the old plain openings: the name has to fit between the stones.
                 text.characterSize = source.characterSize;
                 text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
-                text.color = new Color(1f, .93f, .73f);
+                text.color = LookMats.On ? new Color(.95f, .71f, .34f) : new Color(1f, .93f, .73f);
+                if (LookMats.On) text.fontStyle = FontStyle.Bold;
                 LookMats.Fit(text, 2.7f);
-                MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = LookMats.Text(font);
+                if (LookMats.On && source.id == "entrance_name") Inlay(label.transform);
+                MeshRenderer renderer = label.GetComponent<MeshRenderer>(); renderer.sharedMaterial = LookMats.Text(text.font);
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
                 RendererCount++;
             }
+        }
+
+        /// <summary>
+        /// Look Revamp: the frame of a name over a door. Two brass lines above and two below, and a small crystal at each end:
+        /// a carved lintel, not a shop sign.
+        /// </summary>
+        private void Inlay(Transform label)
+        {
+            MeshBuilder made = new MeshBuilder(2);
+            made.FixedUV = new Vector2(.5f, .5f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                made.Box(0, new Vector3(0f, .455f * side, .025f), new Vector3(3.1f, .04f, .04f), UVMode.Unit);
+                made.Box(0, new Vector3(0f, .395f * side, .030f), new Vector3(2.8f, .014f, .03f), UVMode.Unit);
+                LookWardens.Shard(made, 1, new Vector3(1.62f * side, 0f, .01f), .075f, .30f, Quaternion.identity);
+            }
+            Mesh mesh = made.ToMesh("Look lintel inlay");
+            GameObject frame = Shapes.MeshObject("Look lintel inlay", mesh, new[] { GothicRealmMaterials04OB.For("trim"), Mats.SignalLamp(_layout.id == "forge" ? 0 : 2, true) }, label, false);
+            OwnedMeshes.Track(frame, mesh);
+            RendererCount++;
         }
 
         private void OnEnable() { if (!LiveViews.Contains(this)) LiveViews.Add(this); }

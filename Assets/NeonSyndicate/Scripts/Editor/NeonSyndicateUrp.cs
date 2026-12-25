@@ -306,10 +306,12 @@ namespace NeonSyndicate.EditorTools
         /// </summary>
         private static void ConfigureAmbientOcclusion(SerializedObject so)
         {
-            SetFloat(so, "m_Settings.Intensity", 0.9f);
+            // It is laid over the finished picture, light of its own included. At 0.9 it drew dark blotches on every face, coat and
+            // gauntlet near the camera (measured 2026-12-24 with flat grey faces); buildings look the same at a quarter of that.
+            SetFloat(so, "m_Settings.Intensity", 0.25f);
             SetBool(so, "m_Settings.AfterOpaque", true);
             SetInt(so, "m_Settings.Source", 0);
-            SetFloat(so, "m_Settings.Radius", 0.55f);
+            SetFloat(so, "m_Settings.Radius", 0.35f);
             SetFloat(so, "m_Settings.DirectLightingStrength", 0.30f);
             SetFloat(so, "m_Settings.Falloff", 180f);
             SetBool(so, "m_Settings.Downsample", true);

@@ -12,7 +12,7 @@ namespace NeonSyndicate
         /// <summary>He follows his enemy with his aim for this share of the sign, then he is committed.</summary>
         private const float FollowShare = 0.62f;
 
-        private bool _crewAsked, _crewOn, _crewLanded, _crewClash, _crewWind, _crewStrikesBack;
+        private bool _crewAsked, _crewOn, _crewLanded, _crewClash, _crewWind, _crewStrikesBack, _crewStood;
         private float _crewSteady;
         private CrewLook _crewLook;
         private CrewWard _crewWard;
@@ -85,7 +85,8 @@ namespace NeonSyndicate
             _crewReady = new float[_crewMoves.Length];
             _crewNearBy = new Collider[32];
             _crewRay = new RaycastHit[16];
-            for (int i = 0; i < _crewReady.Length; i++) _crewReady[i] = Time.time + Random.Range(0f, _crewMoves[i].Wait * 0.6f);
+            // An ordinary fighter opens soon: he lasts only a few seconds, and one attack of his belongs into every fight.
+            for (int i = 0; i < _crewReady.Length; i++) _crewReady[i] = Time.time + Random.Range(0f, _crewMoves[i].Wait * (_crewRank == 0 ? 0.15f : 0.6f));
             _nextAttackAt = Mathf.Max(_nextAttackAt, Time.time + Random.Range(0.3f, 1.1f));
             // The gun goes away: his hands are crystal now. He may still leave it behind when he falls.
             if (Weapons.Current != null && Weapons.Current.Id != WeaponId.Fists)
@@ -115,8 +116,21 @@ namespace NeonSyndicate
         /// <summary>He stands and strikes like the crystal of his crew: the first form of its family, a captain like the third (maul, spear, hook, fans).</summary>
         private void CrewStance() { Anim.Form1 = 1 + (int)CrewFamily + (_crewRank == 2 ? 8 : 0); }
 
-        /// <summary>He has been down or reeling a moment ago: an elite or captain stands firm now, whatever hits him.</summary>
-        private bool CrewSteady { get { return _crewOn && _crewRank > 0 && Time.time < _crewSteady; } }
+        /// <summary>
+        /// He has been down or reeling a moment ago: an elite or captain stands firm now, whatever hits him. The very first
+        /// attack of an ordinary fighter stands firm too (hits still hurt), so there is something to answer in every fight.
+        /// </summary>
+        private bool CrewSteady { get { return _crewOn && (_crewRank > 0 ? Time.time < _crewSteady : CrewOpens); } }
+
+        /// <summary>True while an ordinary fighter winds up the first attack of the fight.</summary>
+        private bool CrewOpens
+        {
+            get
+            {
+                if (!_crewOn || _crewRank > 0 || _crewStood) return false;
+                return _crewNow >= 0 ? !_crewLanded : _crewBlowOf >= 0 && _attack != null && _attackT <= _attack.Windup + 0.1f;
+            }
+        }
 
         /// <summary>He goes down or reels. When he is up again he answers at once with a pulse that makes room.</summary>
         private void CrewThrown(float seconds)
@@ -402,6 +416,7 @@ namespace NeonSyndicate
                 return;
             }
             _crewReady[_crewBlowOf] = Time.time + m.Wait;
+            _crewStood = true;
             _crewBlowOf = -1;
             _crewSpoke = true;
             CombatDirector.ReleaseMeleeToken(this);
@@ -503,7 +518,7 @@ namespace NeonSyndicate
             }
             if (!_crewLanded)
             {
-                _crewLanded = true;
+                _crewLanded = _crewStood = true;
                 _crewMark = null;
                 _crewFlare = null;
                 if (_crewWind) CrewSwing(Mathf.Max(0.12f, m.Live));
@@ -877,6 +892,7 @@ namespace NeonSyndicate
         /// <summary>Past a certain point of a wind-up a light hit does not stop him any more. A heavy one does. His very first attack no light hit stops.</summary>
         private bool CrewHolds(DamageInfo info)
         {
+            if (CrewOpens) return true;
             if (!_crewOn || (info.Flags & DamageFlags.Heavy) != 0) return false;
             float commit = _crewSpoke ? CrewRules.CommitAt : 0f;
             if (_attack != null) return _attackT > _attack.Windup * commit;

@@ -22,7 +22,8 @@ namespace NeonSyndicate.Tests
                 {
                     if (p.Family >= 0) crystals++;
                     Assert.That(p.Family, Is.InRange(-1, 3));
-                    Assert.That(p.Tall, Is.InRange(3f, 17f), id + ": seen from afar, but not a second tower");
+                    // 30 m since the pictures from 560 m: at 17 m three of the five signs were a handful of dots.
+                    Assert.That(p.Tall, Is.InRange(3f, 30f), id + ": seen from afar, but not a second tower");
                     low = Mathf.Min(low, p.At.y - p.Tall * 0.5f);
                     high = Mathf.Max(high, p.At.y + p.Tall);
                 }

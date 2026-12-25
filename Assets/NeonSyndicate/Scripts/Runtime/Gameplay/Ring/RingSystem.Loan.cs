@@ -65,10 +65,14 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>A pet button needs a pet: without one of his own the ring lends the first.</summary>
+        /// <summary>A pet button needs a pet that can fight: when his own rests at home, or is too young, the ring lends the first.</summary>
         private static void EnsurePet()
         {
-            if (Game.Bonds != null && Game.Bonds.Active == null && Game.Bonds.OnLoan < 0) Game.Bonds.Loan(0, WarFamily.Ember);
+            BondSystem b = Game.Bonds;
+            if (b == null || b.OnLoan >= 0) return;
+            CompanionRecord r = b.Active;
+            if (r != null && BondRules.CanCombatAssist(r.Rank) && r.State == (int)CompanionState.Following) return;
+            b.Loan(0, WarFamily.Ember);
         }
 
         /// <summary>Ends the loan. With back his own powers and energy return; his hands, quick buttons, facets and pet always do.</summary>

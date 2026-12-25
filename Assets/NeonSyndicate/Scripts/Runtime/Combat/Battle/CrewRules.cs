@@ -55,7 +55,7 @@ namespace NeonSyndicate
         public static float Health(CrewKind k, int rank)
         {
             if (rank >= 2) return 7.5f;
-            if (rank == 1) return 2.6f;
+            if (rank == 1) return 3.1f;
             return k == CrewKind.Striker ? 3.2f : k == CrewKind.Caster ? 2.2f : k == CrewKind.Warder ? 1.2f : 1.1f;
         }
 
