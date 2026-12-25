@@ -689,8 +689,7 @@
   {
    "reason": "Owner order 2026-12-24 (Fable sprints): Owner order 2026-12-24 (Fable sprints): bigger hordes, the Strip field, nine rebuilt objects, zone fields",
    "files": [
-    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Gothic04OB.cs",
-    "ProjectSettings/EditorSettings.asset"
+    "Assets/NeonSyndicate/Scripts/Runtime/World/Underheart/UnderheartBuilder.Gothic04OB.cs"
    ]
   },
   {

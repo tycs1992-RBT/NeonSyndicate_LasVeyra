@@ -23,6 +23,22 @@ namespace NeonSyndicate
             _signSpots.Add(new SignSpot { At = at, Out = q * Vector3.forward, Along = q * Vector3.right, Half = width * 0.5f });
         }
 
+        /// <summary>How far a point of the world is from the nearest sign board, in metres (large when there is none near).</summary>
+        public float SignDistance(Vector3 world)
+        {
+            if (Root == null) return 99f;
+            Vector3 p = Root.InverseTransformPoint(world);
+            float best = 99f * 99f;
+            for (int i = 0; i < _signSpots.Count; i++)
+            {
+                SignSpot s = _signSpots[i];
+                Vector3 d = p - s.At;
+                d -= s.Along * Mathf.Clamp(Vector3.Dot(d, s.Along), -s.Half, s.Half);
+                if (d.sqrMagnitude < best) best = d.sqrMagnitude;
+            }
+            return Mathf.Sqrt(best);
+        }
+
         /// <summary>Moves every lamp that hangs right before a sign out into the passage and a little lower.</summary>
         private void ClearSignLamps()
         {

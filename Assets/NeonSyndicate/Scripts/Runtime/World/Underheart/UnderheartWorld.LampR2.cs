@@ -26,7 +26,14 @@ namespace NeonSyndicate
                 _ownLight.shadows = LightShadows.None;
             }
             bool on = below && LookMats.On;
-            _ownLight.intensity = Mathf.MoveTowards(_ownLight.intensity, on ? 3.2f : 0f, Time.unscaledDeltaTime * 2.4f);
+            float want = on ? 3.2f : 0f;
+            // Right under a sign it would burn the letters white: the nearer the board, the weaker the light.
+            if (on && _builder != null)
+            {
+                float d = _builder.SignDistance(_ownLight.transform.position);
+                want = Mathf.Min(want, 0.45f * d * d);
+            }
+            _ownLight.intensity = Mathf.MoveTowards(_ownLight.intensity, want, Time.unscaledDeltaTime * (want < _ownLight.intensity ? 14f : 2.4f));
             bool shown = _ownLight.intensity > 0.01f;
             if (_ownLight.enabled != shown) _ownLight.enabled = shown;
         }

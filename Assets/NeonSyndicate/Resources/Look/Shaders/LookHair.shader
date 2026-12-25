@@ -165,8 +165,8 @@ Shader "NeonSyndicate/Look Hair"
                     // below. White and grey hair lets light through, so its roots never sink into black.
                     float pale = smoothstep(0.10, 0.30, dot(_Tone.rgb, float3(0.3, 0.59, 0.11)));
                     s.n = normalize(normalize(i.nw) * 1.6 + n * 0.4);
-                    s.ao = lerp(s.ao, max(s.ao, 0.72), pale);
-                    s.col = lerp(s.col, saturate(s.col * lerp(1.25, 1.0, ao)), pale);
+                    s.ao = lerp(s.ao, max(s.ao, 0.92), pale);
+                    s.col = lerp(max(s.col, float3(0.024, 0.021, 0.019) * (0.55 + 0.9 * hairs)), saturate(col * lerp(0.95, 1.05, ao)), pale);
                 }
                 return LookLight(s, i.ws, i.pos, i.fog);
             }

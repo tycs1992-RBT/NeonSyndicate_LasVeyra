@@ -46,7 +46,11 @@ namespace NeonSyndicate
         private static readonly List<ZoneBody> _zones = new List<ZoneBody>();
         private static readonly Vector3[] _beamPts = new Vector3[BeamPoints];
 
-        private static void ResetBeams() { _beams.Clear(); }
+        private static void ResetBeams()
+        {
+            _beams.Clear();
+            ResetBeamLight();
+        }
         private static void ResetZones()
         {
             _zones.Clear();
@@ -213,7 +217,7 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ one pooled beam
 
-        internal sealed class BeamBody
+        internal sealed partial class BeamBody
         {
             public Transform Root;
             public BeamLook Owner;
@@ -233,6 +237,7 @@ namespace NeonSyndicate
                 _sheath = MakeLine("Sheath", 0);
                 _fork = MakeLine("Fork", 1);
                 _core = MakeLine("Core", 2);
+                GrowShards();
                 go.SetActive(false);
             }
 
@@ -242,7 +247,9 @@ namespace NeonSyndicate
                 go.transform.SetParent(Root, false);
                 LineRenderer l = go.AddComponent<LineRenderer>();
                 l.useWorldSpace = true;
-                l.sharedMaterial = LineMat;
+                l.sharedMaterial = BeamCore;
+                l.widthCurve = BeamShape;
+                l.numCapVertices = 4;
                 l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 l.receiveShadows = false;
                 l.sortingOrder = order;
@@ -258,17 +265,18 @@ namespace NeonSyndicate
                 _jag = 0f;
                 _end = 0f;
                 _shown = false;
-                Color light = Tint(f), hot = Hot(f);
+                Color light = PowerFlareRules.Deepen(PowerFlareRules.Deep(f)), hot = Hot(f);
                 bool dark = f == WarFamily.Void, storm = f == WarFamily.Storm;
-                _sheath.sharedMaterial = LineMat;
-                _sheath.startColor = _sheath.endColor = new Color(light.r, light.g, light.b, f == WarFamily.Glass ? 0.45f : 0.75f);
-                _core.sharedMaterial = dark ? DarkMat : LineMat;
+                _sheath.sharedMaterial = _fork.sharedMaterial = BeamSheath;
+                _sheath.startColor = _sheath.endColor = new Color(light.r, light.g, light.b, f == WarFamily.Glass ? 0.70f : 0.88f);
+                _core.sharedMaterial = dark ? BeamDark : BeamCore;
                 _core.startColor = _core.endColor = dark ? new Color(0.015f, 0.004f, 0.03f, 0.94f) : hot;
                 _fork.startColor = _fork.endColor = light;
                 _fork.enabled = storm || f == WarFamily.Ember;
                 _sheath.positionCount = storm ? BeamPoints : 2;
                 _fork.positionCount = BeamPoints;
                 _core.positionCount = 2;
+                DressShards(f);
             }
 
             public void Free()
@@ -292,6 +300,7 @@ namespace NeonSyndicate
                     _jag = 0.05f;
                     Root.gameObject.SetActive(true);
                     Draw(true);
+                    Fly(0f);
                     return;
                 }
                 Draw(false);
@@ -309,7 +318,8 @@ namespace NeonSyndicate
 
             private void Draw(bool jag)
             {
-                float w = _width;
+                // The soft rims take half of a line's width, so it is drawn wider; it beats like something alive.
+                float w = _width * (Calm ? 1.8f : 1.8f + 0.16f * Mathf.Sin(Time.time * 37f) + 0.08f * Mathf.Sin(Time.time * 91f));
                 _core.SetPosition(0, _from);
                 _core.SetPosition(1, _to);
                 switch (_family)
@@ -346,6 +356,7 @@ namespace NeonSyndicate
                 if (!_shown) { _idle += dt; if (_idle > 6f) Free(); return; }
                 _idle += dt;
                 if (_idle > 0.5f) { Free(); return; }
+                Fly(dt);
                 _jag -= dt;
                 if (_jag <= 0f)
                 {
