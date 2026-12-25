@@ -76,7 +76,12 @@ namespace NeonSyndicate
                 return CreateRegional04OE(live.Loot, parent, out muzzle);
             CrystalBehavior crystal = CrystalCombatPolicy04F.Behavior(live);
             if (crystal != CrystalBehavior.None)
+            {
+                // The maker's own shape in the hand; the crystal shapes stay for the six named foci and for the plain look.
+                GameObject held = LootGunModels.CreateHeld(id, live != null ? live.Loot : null, crystal, "Weapon " + id, parent, out muzzle);
+                if (held != null) return held;
                 return CrystalFocusModels.Create(crystal, live != null ? live.Loot : null, "Crystal Focus " + id, parent, out muzzle);
+            }
             if (Weapons.IsLoot(id))
             {
                 WeaponDef ld = Weapons.Get(id);

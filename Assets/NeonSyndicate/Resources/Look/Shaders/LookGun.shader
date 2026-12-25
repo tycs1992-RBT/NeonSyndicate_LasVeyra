@@ -16,19 +16,23 @@ Shader "NeonSyndicate/Look Gun"
         _HeartColor("Light of the heart", Color) = (0.2,0.9,1,1)
         _Rarity("Rarity step", Float) = 0
         _Loose("Loose parts: bob, turn per second, drift", Vector) = (0,0,0,0)
+        _Life("Charge, kick of the last shot, running, too hot", Vector) = (0,0,0,0)
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _BaseColor, _SeamColor, _HeartColor, _Loose;
+    float4 _BaseColor, _SeamColor, _HeartColor, _Loose, _Life;
     float _Style, _Rarity;
     CBUFFER_END
-    // A loose piece (phase above 0) circles the axis of the gun, bobs and drifts; everything else stays where it is.
+    // A loose piece (phase above 0) circles the axis of the gun, bobs and drifts. A charge draws the loose pieces in, a shot
+    // throws them apart and pushes the front of the gun back a little.
     void GunLoose(inout float3 p, inout float3 n, float4 uv)
     {
-        if (_Style > 0.5 || uv.z <= 0.0) return;
-        float t = _Time.y, a = t * _Loose.y, s = sin(a), c = cos(a);
-        float2 q = float2(p.x, p.y - uv.w);
+        if (_Style > 0.5) return;
+        p.z -= _Life.y * 0.022 * smoothstep(0.02, 0.34, p.z);
+        if (uv.z <= 0.0) return;
+        float t = _Time.y, a = t * _Loose.y + _Life.y * 0.5, s = sin(a), c = cos(a);
+        float2 q = float2(p.x, p.y - uv.w) * (1.0 - 0.30 * _Life.x + 0.55 * _Life.y);
         p.x = q.x * c - q.y * s; p.y = q.x * s + q.y * c + uv.w;
         n.xy = float2(n.x * c - n.y * s, n.x * s + n.y * c);
         p.y += _Loose.x * sin(t * 1.7 + uv.z * 6.2832);
@@ -206,6 +210,13 @@ Shader "NeonSyndicate/Look Gun"
                     col = lerp(col, _SeamColor.rgb * (0.30 + 0.25 * rc.y), alive * 0.78); smooth = lerp(smooth, 0.92, alive);
                     col *= 1.0 - groove * 0.72; high -= groove * 0.0006;
                     seam += _SeamColor.rgb * (line0 * (0.55 + 0.42 * rs) * breath + alive * (0.30 + 0.5 * fres + 0.35 * rc.y)) * lit;
+                }
+                if (own)
+                {
+                    // The life of a held gun: brighter while it charges, on the shot and while it runs; red when it is too hot.
+                    float wake = 1.0 + 1.1 * _Life.x + 1.8 * _Life.y + 0.8 * _Life.z;
+                    seam *= k == 10 || k == 11 || k == 12 || k == 14 || k == 15 ? wake : 1.0 + 0.45 * (wake - 1.0);
+                    seam = lerp(seam, float3(1.0, 0.13, 0.025) * (dot(seam, float3(0.4, 0.4, 0.4)) * 1.5 + 0.10 * saturate(p.z * 3.0 + mid.r - 0.2)), saturate(_Life.w) * 0.85);
                 }
                 LookSurfaceData s = (LookSurfaceData)0; float fade = saturate(1.6 - length(_WorldSpaceCameraPos - i.ws) * 0.12);
                 s.col = col; s.n = Bump(n, i.ws, high * fade); s.smooth = saturate(smooth); s.metal = metal; s.ao = ao * (0.72 + 0.28 * saturate(mid.a * 0.5 + 0.7)); s.height = 0.5; s.emission = seam;

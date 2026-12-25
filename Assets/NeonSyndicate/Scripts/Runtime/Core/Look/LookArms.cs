@@ -424,14 +424,17 @@ namespace NeonSyndicate
             bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             WarFamily f = GauntletRules.Family(s.Kind);
             float flick = f == WarFamily.Ember && !calm ? 0.88f + 0.12f * Mathf.PerlinNoise(Time.time * 11f, s.Left ? 0.7f : 0.3f) : 1f;
-            s.Lamp.enabled = s.Growth > 0.05f;
+            // With only the roots out (a gun in the hand, a vehicle) the glove stays dark: the lamp sits inside the fist and would
+            // paint the leather like hot iron.
+            float grown = Mathf.Clamp01((s.Growth - Roots - 0.03f) / (1f - Roots - 0.03f));
+            s.Lamp.enabled = grown > 0f;
             s.Lamp.color = LookPower.Light(ArmRules.Family(s.Kind));
             float push = s.Left ? 0f : Charge;
             // On a dark night the picture opens up to three times: the lamp goes down with it, or his face burns white.
             float eye = Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.7f);
             // Under the sun a small lamp must not paint his whole coat: it is at its full strength only after dark.
             float sun = Game.Atmo != null ? Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(Game.Atmo.NightFactor)) : 1f;
-            s.Lamp.intensity = eye * sun * BattleFx.OwnLight * s.Growth * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
+            s.Lamp.intensity = eye * sun * BattleFx.OwnLight * grown * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
             s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f);
         }
 

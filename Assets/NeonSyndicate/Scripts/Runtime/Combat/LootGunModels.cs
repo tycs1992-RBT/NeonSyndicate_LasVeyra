@@ -59,9 +59,13 @@ namespace NeonSyndicate
 
         public static GameObject Create(LootGun g, string name, Transform parent, out Transform muzzle)
         {
-            // 04D crystal foci have their own authored silhouettes (CrystalFocusModels); every other loot gun is unchanged.
+            // The six named foci have their own authored silhouettes (CrystalFocusModels); every other gun is its maker's.
             CrystalBehavior crystal = g != null ? CrystalCombatPolicy04F.LootBehavior(g) : CrystalBehavior.None;
-            if (crystal != CrystalBehavior.None) return CrystalFocusModels.Create(crystal, g, name, parent, out muzzle);
+            if (crystal != CrystalBehavior.None)
+            {
+                GameObject held = CreateHeld(WeaponId.Fists, g, crystal, name, parent, out muzzle);
+                return held != null ? held : CrystalFocusModels.Create(crystal, g, name, parent, out muzzle);
+            }
             return CreateBase(g, name, parent, out muzzle);
         }
 
@@ -81,6 +85,11 @@ namespace NeonSyndicate
                     _lookCache[key] = b;
                 }
                 go = Shapes.MeshObject(name, b.Mesh, new[] { whole }, parent, true);
+                // Loose pieces circle the gun in the shader: leave room for them, so the gun is not culled early. The mesh keeps
+                // its true size, because the hands read the stock and the grip from it.
+                Bounds room = b.Mesh.bounds;
+                room.Expand(0.3f);
+                go.GetComponent<MeshRenderer>().localBounds = room;
             }
             else
             {
@@ -261,10 +270,6 @@ namespace NeonSyndicate
             mesh.SetUVs(0, w.Uv);
             mesh.SetTriangles(w.Triangles, 0, false);
             mesh.RecalculateBounds();
-            // Loose pieces circle the gun in the shader: leave room for them so the gun is not culled early.
-            Bounds box = mesh.bounds;
-            box.Expand(0.24f);
-            mesh.bounds = box;
             return new Built { Mesh = mesh, Muzzle = w.Muzzle, Foregrip = w.Foregrip, TwoHanded = IsTwoHanded(g) };
         }
 
