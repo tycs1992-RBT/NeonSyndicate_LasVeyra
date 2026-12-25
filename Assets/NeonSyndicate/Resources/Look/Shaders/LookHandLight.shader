@@ -74,7 +74,11 @@ Shader "NeonSyndicate/Look Hand Light"
                     float3 away = normalize(mid - axis * (_Axis.w + _Span.x * 0.5) + (r.zxy - 0.5) * 0.6 * _Span.y + 1e-4);
                     float w = gone * (3.0 + 6.0 * r.y);
                     float fly = 1.0 - (1.0 - gone) * (1.0 - gone);
-                    p = mid + Turn(p - mid, turn, w) * (1.0 - gone * gone);
+                    // It thins to a splinter along the hand while it flies: a lump that only gets smaller looks like gravel.
+                    float3 part = p - mid;
+                    float slim = dot(part, axis);
+                    part = axis * slim + (part - axis * slim) * (1.0 - 0.85 * gone);
+                    p = mid + Turn(part, turn, w) * (1.0 - gone * gone);
                     p += away * (fly * _Span.z * (0.45 + 0.75 * r.z)) + _Push.xyz * (fly * (0.55 + 0.6 * r.y));
                     n = Turn(n, turn, w);
                 }
@@ -164,7 +168,7 @@ Shader "NeonSyndicate/Look Hand Light"
                 float frontLine = saturate(1.0 - (_Grow - i.k.x) * 14.0) * step(_Grow, 0.999);
                 col = lerp(col, hot * (1.25 * shine), frontLine);
                 float go = i.k.z;
-                col = lerp(col, rimC * shine, saturate(go * 2.0 - 0.9) * 0.7);
+                col = lerp(col, rimC * shine, saturate(go * 2.0 - 0.9) * saturate(0.12 + edge + bend));
                 alpha = saturate(alpha + edge + rim * 0.5 + vein * 0.5 + core * 0.3 + frontLine) * saturate((1.0 - go) * 3.0);
                 col = MixFog(col, i.mid.z);
                 return half4(min(max(col, 0.0), 12.0), alpha);

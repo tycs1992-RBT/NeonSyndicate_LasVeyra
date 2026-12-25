@@ -145,7 +145,8 @@ namespace NeonSyndicate
             bool calm = BattleFx.Calm;
             float wide = HandFistRules.Wide(tone.Crowd), strong = Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(charge));
             Vector3 side = SideOf(ahead), normal;
-            Vector3 g = FistFloor(fist + ahead * 0.6f, out normal);
+            // The fist is still behind him when he lets go: the ground breaks open a step in front of him, not at his knees.
+            Vector3 g = FistFloor(fist + ahead * 1.2f, out normal);
             _gatherFrame = -100;
             HandLight.Throw(HandShape.Fist, false, fist + ahead * 0.3f, fist + ahead * 2.4f, FsFacing(ahead, Vector3.up), HandFistRules.ChargedFist * strong, 0.16f, tone);
             FsFlare(f, fist + ahead * 0.2f, 1.1f * strong, 0.09f, 0f, HandFistRules.Edge(f));
@@ -200,7 +201,8 @@ namespace NeonSyndicate
                     break;
             }
             BattleFx.Trace(f, g + ahead * (reach * 0.5f), ahead, reach * 0.45f);
-            BattleFx.Glint(fist + ahead, f, 3f, 7f, 0.22f);
+            // The lamp of the blow stands at the one who is hit: next to the fist it painted his whole coat.
+            BattleFx.Glint(fist + ahead * 3.2f + Vector3.up * 0.3f, f, 1.6f, 4f, 0.16f);
             HandSounds.Play(HandSound.Shock, f, fist, 1f);
             BattleSounds.FamilyPlay(FamilySound.Heavy, f, fist, 0.8f);
         }
@@ -236,6 +238,13 @@ namespace NeonSyndicate
                 case WarFamily.Void:
                     // Gravity lets go: a black floor, stones that rise and hang, slow dark threads upward.
                     FsDisc(f, g, up, 1.15f, 0.75f, 0f);
+                    // Pillars of night with a violet heart, standing round them: what lifts them can be seen.
+                    for (int k = HandFistRules.Count(6, calm), n = k; k > 0; k--)
+                    {
+                        float an = k * 6.2832f / n + 0.4f;
+                        Vector3 at = g + (side * Mathf.Cos(an) + Vector3.Cross(side, up) * Mathf.Sin(an)) * 0.62f;
+                        FsLine(f, at, at + up * (height * (0.75f + 0.45f * ((k * 5) % n) / n)), 0.10f, 0.42f, 0.5f, 0.025f * k, HandFistRules.Light(f));
+                    }
                     for (int k = HandFistRules.Count(7, calm), n = k; k > 0; k--) FsFloat(f, g + (side * FistRnd(-1f, 1f) + Vector3.Cross(side, up) * FistRnd(-1f, 1f)) * 0.9f, height * (0.25f + 0.75f * k / n), FistRnd(0.09f, 0.2f), 0.85f, 0.02f * k);
                     for (int k = HandFistRules.Count(5, calm); k > 0; k--) FsStreak(f, g + FistDir() * 0.6f + up * 0.6f, up * FistRnd(2.5f, 4.5f), 0.7f, 0.05f, 0.7f, 0.03f * k, 0f, 1.2f, HandFistRules.Body(f), true);
                     break;
@@ -295,6 +304,7 @@ namespace NeonSyndicate
         private static void StepGather(float dt)
         {
             WarFamily f = _gatherTone.Family;
+            _hard = f == WarFamily.Glass;
             float share = _gatherShare;
             Color light = HandFistRules.Light(f), edge = HandFistRules.Edge(f), body = HandFistRules.Body(f);
             _gatherSpin += dt * (1.5f + 5f * share);
@@ -324,8 +334,9 @@ namespace NeonSyndicate
             if (share >= 1f && !_gatherFull)
             {
                 _gatherFull = true;
-                FsFlare(f, _gatherAt, 0.9f, 0.1f, 0f, edge);
-                if (HandFistRules.Rim(_gatherTone.Rarity)) FsFlare(f, _gatherAt, 1.2f, 0.18f, 0.02f, RarityOf(_gatherTone));
+                // Small and short: the hand flies on at once, and a big star stayed behind at his hip.
+                FsFlare(f, _gatherAt, 0.45f, 0.07f, 0f, edge);
+                if (HandFistRules.Rim(_gatherTone.Rarity)) FsFlare(f, _gatherAt, 0.4f, 0.07f, 0f, RarityOf(_gatherTone));
                 BattleSounds.Play(BattleSounds.Clip.Loaded, f, _gatherAt, 0.7f, 1.2f);
             }
         }
@@ -335,6 +346,7 @@ namespace NeonSyndicate
         private static void StepDash(float dt)
         {
             WarFamily f = _dashTone.Family;
+            _hard = f == WarFamily.Glass;
             bool calm = BattleFx.Calm;
             Vector3 ahead = _dashAhead, up = Vector3.up, side = SideOf(ahead), body = _dashBody.position + up * 1.2f, fist = body + ahead * 0.55f;
             Color light = HandFistRules.Light(f), edge = HandFistRules.Edge(f), dark = HandFistRules.Body(f);
@@ -349,8 +361,9 @@ namespace NeonSyndicate
                     for (int k = -1; k <= 1; k++)
                     {
                         Vector3 tail = fist - ahead * (1.6f - 0.4f * Mathf.Abs(k)) + (side * k + up * (0.3f * Mathf.Abs(k))) * 0.3f, s = (k == 0 ? up : side) * 0.16f;
-                        FistTri(true, fist + ahead * 0.2f + s * 1.3f, fist + ahead * 0.2f - s * 1.3f, tail, FsFade(dark, 0.8f), FsFade(dark, 0.8f), FsFade(dark, 0f));
-                        FistTri(false, fist + ahead * 0.25f + s, fist + ahead * 0.25f - s, tail, FsFade(edge, 1f), FsFade(light, 1f), FsFade(light, 0f));
+                        Vector3 nose = fist + ahead * 0.35f + s * (0.6f * k);
+                        FistBlade(true, nose, (tail - nose) * 1.15f, 0.62f, FsFade(dark, 0.7f), FsFade(dark, 0.4f));
+                        FistBlade(false, nose, tail - nose, k == 0 ? 0.5f : 0.36f, FsFade(edge, 1f), FsFade(light, 1f));
                     }
                     for (int k = 0; k < emit; k++)
                     {
@@ -362,7 +375,7 @@ namespace NeonSyndicate
                     // A blink: one bolt from where he stood to the fist, and afterimages of arcs in the shape of a man.
                     FistJag(_dashFrom, fist, 0.1f, 0.22f, (int)(Time.time / Reseed) * 37, 7, FsFade(light, 0.55f), FsFade(light, 0.5f));
                     FistJag(_dashFrom, fist, 0.035f, 0.22f, (int)(Time.time / Reseed) * 37, 7, edge, edge);
-                    if (emit > 0)
+                    if (emit > 0 && FistRnd() < 0.3f)
                     {
                         Vector3 feet = _dashBody.position;
                         FsBolt(f, feet + side * 0.18f, feet + up * 1.75f, 0.022f, 0.16f, 0.3f, 0f, 6);

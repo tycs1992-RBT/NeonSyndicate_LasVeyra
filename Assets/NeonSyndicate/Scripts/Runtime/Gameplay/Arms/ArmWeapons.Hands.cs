@@ -352,6 +352,7 @@ namespace NeonSyndicate
             _aimed = target;
             _wantYaw = target != null ? YawTo(p, target) : CameraYaw(p);
             Vector3 from = Palms(p), want = ((target != null ? target.ChestPosition : p.AimPoint) - from).normalized;
+            if (HordeSystem.InBreach && GauntletRules.Family(_kind) != WarFamily.Void) want = HandMoveRules.LevelBeam(want);
             _beamWay = Vector3.RotateTowards(_beamWay, want, 4.4f * dt, 0f).normalized;
             float far = HandMoveRules.BeamReach * Mathf.Clamp01(_beamT / 0.16f);
             _beamBite += dt;

@@ -158,7 +158,7 @@ namespace NeonSyndicate
                     break;
             }
             BattleFx.Trace(f, g, z, Mathf.Min(r * 0.6f, 4f));
-            BattleFx.Glint(g + up * 0.8f, f, 3.5f, r * 1.6f, 0.25f);
+            BattleFx.Glint(g + up * 0.8f, f, 2.4f, r * 1.4f, 0.2f);
         }
 
         /// <summary>How much of a standing thing may be shown at this place, so that nothing fills the camera (0, a half or 1).</summary>

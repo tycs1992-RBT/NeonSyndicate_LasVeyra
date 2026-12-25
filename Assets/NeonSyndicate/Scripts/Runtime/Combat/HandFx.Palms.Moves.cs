@@ -22,13 +22,10 @@ namespace NeonSyndicate
                 case WarFamily.Void: PalmVoid(ref a, head, u, since); break;
                 default: PalmGlass(ref a, head, u, since); break;
             }
-            // A small palm leads the way, so the shape is there even before the echo hand is drawn.
-            if (since < 0f && f != WarFamily.Glass) HandPrint(f, head, a.S, Vector3.up, HandPalmRules.PalmSize * a.Wide, 0.15f, 0f, a.Left, 0.95f);
-            // The hard frame: the print of the palm where it stopped, then a fast fall.
+            // The crystal hand (HandLight) leads the way. Where it stops: the mark of a rare gauntlet, then a fast fall.
             if (since >= 0f && since < 0.24f)
             {
                 float k = HandPalmRules.Fall(since, 0.24f), size = (a.Struck ? 2.0f : 1.4f) * a.Wide * (1f + since * 1.2f);
-                HandPrint(f, a.B, a.S, Vector3.up, size, 0.3f, 0f, a.Left, k);
                 if (HandPalmRules.Rim(a.Rarity)) Cut(a.B, size * (0.62f + since * 2.5f), 0.07f, 0.785f + since, Al(Rare(a.Rarity), k));
                 int ring = HandPalmRules.RingShards(a.Rarity);
                 for (int n = 0; n < ring; n++)
@@ -57,7 +54,7 @@ namespace NeonSyndicate
                 Vector3 d = Norm(a.X + Vector3.up * (0.25f + 0.5f * (1f - s)), a.X);
                 float len = (0.55f + 0.7f * PH(a.Seed, i + 20)) * (0.6f + 0.6f * s);
                 Sliver(true, p - d * 0.08f, d, len * 1.7f, 0.46f * a.Wide, Al(dk, k * 0.7f), Al(dk, k * 0.35f));
-                Sliver(false, p, d, len * 1.5f, 0.32f * a.Wide, Al(i % 2 == 0 ? body : core, k), Al(core, k));
+                Sliver(false, p, d, len * 1.5f, 0.32f * a.Wide, Al(i % 3 == 0 ? core : body, k * 0.85f), Al(body, k * 0.8f));
             }
             if (since < 0f) return;
             // Embers and coal chips fall down again.
@@ -227,14 +224,14 @@ namespace NeonSyndicate
                     {
                         float back = Mathf.Max(0f, uc - 0.35f);
                         Vector3 q = s.A + d * (dist * back) + bend * Mathf.Sin(back * 3.1416f);
-                        Fork(s.F, q, p, 0.085f, 0.18f, s.Seed, 4, Al(core, 1f));
+                        Fork(s.F, q, p, 0.05f, 0.18f, s.Seed, 4, Al(core, 1f));
                     }
                     else if (go <= 0f)
                     {
                         for (int i = 0; i < 2; i++)
                         {
                             Vector3 v = Norm(side * (PH(s.Seed + (int)(_pClock * 24f), i) - 0.5f) + Vector3.up * (PH(s.Seed + (int)(_pClock * 24f), i + 5) - 0.5f), Vector3.up);
-                            Fork(s.F, p - v * 0.62f, p + v * 0.62f, 0.07f, 0.18f, s.Seed + i, 3, Al(i == 0 ? core : body, 1f));
+                            Fork(s.F, p - v * 0.62f, p + v * 0.62f, 0.035f, 0.18f, s.Seed + i, 4, Al(i == 0 ? core : body, 1f));
                         }
                     }
                     else Fork(s.F, p, p + Vector3.up * (1.2f * (1f - kGo) + 0.3f), 0.03f, 0.15f, s.Seed, 4, Al(core, kGo));
@@ -253,8 +250,8 @@ namespace NeonSyndicate
                         float len = Mathf.Min(run, 1.5f);
                         Sliver(true, p, -way, len, 0.56f, Al(dk, 0.98f), Al(dk, 0.85f));
                         Vector3 wing = Across(p, way) * 0.28f, mid = p - way * (len * 0.3f), tail = p - way * len;
-                        PLine(false, p, mid + wing, 0.05f, 0.075f, Al(core, 1f), Al(body, 1f)); PLine(false, mid + wing, tail, 0.075f, 0.01f, Al(body, 1f), Al(body, 0.4f));
-                        PLine(false, p, mid - wing, 0.05f, 0.075f, Al(core, 1f), Al(body, 1f)); PLine(false, mid - wing, tail, 0.075f, 0.01f, Al(body, 1f), Al(body, 0.4f));
+                        PLine(false, p, mid + wing, 0.03f, 0.045f, Al(core, 1f), Al(body, 1f)); PLine(false, mid + wing, tail, 0.045f, 0.01f, Al(body, 1f), Al(body, 0.4f));
+                        PLine(false, p, mid - wing, 0.03f, 0.045f, Al(core, 1f), Al(body, 1f)); PLine(false, mid - wing, tail, 0.045f, 0.01f, Al(body, 1f), Al(body, 0.4f));
                     }
                     else
                     {

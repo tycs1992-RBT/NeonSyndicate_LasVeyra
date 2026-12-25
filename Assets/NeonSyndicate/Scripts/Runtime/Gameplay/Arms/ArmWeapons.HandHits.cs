@@ -268,7 +268,7 @@ namespace NeonSyndicate
             _ray.Clear();
             _ray.AddRange(Foes(p, from + _beamWay * (far * 0.5f), far * 0.5f + 2.5f));
             CharacterBase first = null;
-            float firstAt = float.MaxValue;
+            float firstAt = float.MaxValue, lastAt = 0f;
             for (int i = _ray.Count - 1; i >= 0; i--)
             {
                 CharacterBase c = _ray[i];
@@ -280,20 +280,22 @@ namespace NeonSyndicate
                     first = c;
                     firstAt = along;
                 }
+                if (inside) lastAt = Mathf.Max(lastAt, along);
                 // Those outside stay in the list for the split of the Glass ray.
                 if (!inside) continue;
                 if (f != WarFamily.Glass) { if (f != WarFamily.Ember) _ray.RemoveAt(i); }
-                if (!bite || f == WarFamily.Storm) continue;
+                if (!bite || (f == WarFamily.Storm && !crowd)) continue;
                 Bite(p, c, blows, _beamWay);
                 if (f == WarFamily.Ember && c.Health != null && !c.IsDead) c.Health.Burning = Mathf.Max(c.Health.Burning, 1.6f);
             }
             if (first == null) return false;
             if (f == WarFamily.Ember) return true;
-            _beamEnd = first.ChestPosition;
+            // Through a swarm the ray runs on to the last of them.
+            _beamEnd = crowd ? from + _beamWay * Mathf.Min(far, lastAt + 1f) : first.ChestPosition;
             if (!bite) return true;
             if (f == WarFamily.Storm)
             {
-                Bite(p, first, blows, _beamWay);
+                if (!crowd) Bite(p, first, blows, _beamWay);
                 JumpOn(p, first, _kind, GauntletMoves.BaseDamage(_kind) * blows * 0.5f, HandMoveRules.Jumps(HandMove.Beam) + (crowd ? 2 : 0));
                 return true;
             }

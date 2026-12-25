@@ -15,6 +15,8 @@ namespace NeonSyndicate
         public const float Rest = 0.55f, Roots = 0.06f;
         /// <summary>How far the old bracer is out while the glove parts are missing, and the most Worn tells of a growth.</summary>
         public const float Glove = 0.14f;
+        /// <summary>How much of its light the lamp of a hand keeps while the hand hangs at his side.</summary>
+        private const float LampAtRest = 0.12f;
         /// <summary>How far the knuckles lie from the wrist along the hand, in metres on a body of scale 1.</summary>
         public const float Knuckles = 0.086f;
 
@@ -428,8 +430,13 @@ namespace NeonSyndicate
             float eye = Mathf.Pow(Mathf.Max(1f, Shader.GetGlobalFloat(EyeId)), -0.7f);
             // Under the sun a small lamp must not paint his whole coat: it is at its full strength only after dark.
             float sun = Game.Atmo != null ? Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(Game.Atmo.NightFactor)) : 1f;
-            s.Lamp.intensity = eye * sun * BattleFx.OwnLight * grown * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
-            s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f);
+            // A hand that hangs at his side is a hand's breadth from his coat: there the lamp is almost out, and it comes up as
+            // the fist goes out, is charged or strikes.
+            Vector3 at = Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f), off = at - _player.transform.position;
+            off.y = 0f;
+            float away = Mathf.Max(Mathf.InverseLerp(0.42f, 0.70f, off.magnitude / Mathf.Max(0.3f, _rig.Scale)), Mathf.Max(push * 0.7f, s.Kick));
+            s.Lamp.intensity = eye * sun * Mathf.Lerp(LampAtRest, 1f, away) * BattleFx.OwnLight * grown * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
+            s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : at + off.normalized * (0.06f * (1f - away));
         }
 
         private void OnDestroy()

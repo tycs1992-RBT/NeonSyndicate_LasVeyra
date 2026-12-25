@@ -88,8 +88,10 @@ namespace NeonSyndicate
             _fist[i].P = at; _fist[i].U = halfWide; _fist[i].W = halfHigh;
         }
 
+        /// <summary>The flare of a hand: a small burst of fine rays, never wider than an arm is long.</summary>
         private static void FsFlare(WarFamily f, Vector3 at, float size, float life, float delay, Color c)
         {
+            size = Mathf.Min(0.75f, size * 0.62f);
             int i = NewFistPiece(KFlare, f, life, delay);
             if (i < 0) return;
             _fist[i].P = at; _fist[i].A = size; _fist[i].C0 = c;
@@ -250,24 +252,32 @@ namespace NeonSyndicate
                 }
                 case KFlare:
                 {
-                    // Four hard rays, two long and two short: the hand flares, it never glows as a ball.
-                    float s = p.A * (0.6f + 0.4f * (1f - t)), a = 1f - t;
-                    Vector3 x = _fistCamRight, y = _fistCamUp;
-                    Color core = FsFade(p.C0, a), out0 = FsFade(p.C0, 0f);
-                    FistQuad(false, p.P - x * s, p.P + y * (s * 0.09f), p.P + x * s, p.P - y * (s * 0.09f), out0, core, out0, core);
-                    FistQuad(false, p.P - y * (s * 0.6f), p.P + x * (s * 0.07f), p.P + y * (s * 0.6f), p.P - x * (s * 0.07f), out0, core, out0, core);
+                    // Fine rays of unequal length: the hand flares, it never glows as a ball and never stands there as a cross.
+                    float s = p.A * (0.65f + 0.35f * (1f - t)), a = 1f - t;
+                    _hard = false;
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float an = (k + 0.8f * BattleSounds.Jit(p.Seed, k)) * 0.6981f, high = BattleSounds.Jit(p.Seed, k + 11), len = s * (0.25f + 0.75f * high * high);
+                        Vector3 d = _fistCamRight * Mathf.Cos(an) + _fistCamUp * Mathf.Sin(an);
+                        FistBlade(false, p.P + d * (len * 0.1f), d * len, 0.012f + len * 0.09f, FsFade(p.C0, a), FsFade(p.C0, a * 0.5f));
+                    }
                     break;
                 }
                 default:
                 {
-                    // A tongue of fire: a dark foot, a body of lava orange, a hot core, and it leans as it rises.
+                    // A fire: smoke behind it, three tongues that sway in their own time, a hot heart at the foot.
                     float grown = Mathf.Clamp01(t / 0.18f), a = t > 0.55f ? 1f - (t - 0.55f) / 0.45f : 1f;
                     Vector3 side = Vector3.Cross(p.U, _fistCam - p.P).normalized * p.A;
-                    Vector3 tip = p.P + p.U * grown + side * (0.7f * Mathf.Sin(p.Age * 14f + p.B)), mid = p.P + p.U * (grown * 0.45f) + side * (0.35f * Mathf.Sin(p.Age * 11f + p.B + 1f));
-                    FistQuad(true, p.P - side * 1.25f, p.P + side * 1.25f, mid + side * 0.9f, mid - side * 0.9f, FsFade(body, 0.85f * a), FsFade(body, 0.85f * a), FsFade(body, 0f), FsFade(body, 0f));
-                    FistQuad(false, p.P - side, p.P + side, mid + side * 0.75f, mid - side * 0.75f, FsFade(light, 0.75f * a), FsFade(light, 0.75f * a), FsFade(light, 0.95f * a), FsFade(light, 0.95f * a));
-                    FistTri(false, mid - side * 0.75f, mid + side * 0.75f, tip, FsFade(light, 0.95f * a), FsFade(light, 0.95f * a), FsFade(light, 0f));
-                    FistTri(false, p.P - side * 0.4f, p.P + side * 0.4f, mid + (tip - mid) * 0.5f, FsFade(edge, a), FsFade(edge, a), FsFade(edge, 0f));
+                    // It stands on the floor with its own soft foot. Sunk into it, the floor cut it off along a straight line.
+                    Vector3 foot = p.P - p.U.normalized * 0.05f;
+                    FistBlade(true, foot, p.U * (grown * 1.2f), p.A * 3.4f, FsFade(body, 0.6f * a), FsFade(body, 0.25f * a));
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        float sway = Mathf.Sin(p.Age * (10f + 3f * k) + p.B + k * 2f), high = k == 0 ? 1.1f : 0.68f + 0.14f * sway;
+                        FistBlade(false, foot + side * (0.6f * k), p.U * (grown * high) + side * (0.45f * k + 0.5f * sway), p.A * (k == 0 ? 2.5f : 1.9f), FsFade(light, a), FsFade(light, 0.9f * a));
+                    }
+                    for (int k = -1; k <= 1; k += 2) FistBlade(false, foot + side * (1.1f * k), p.U * (grown * 0.34f) + side * (0.3f * k), p.A * 1.7f, FsFade(light, a), FsFade(light, 0.9f * a));
+                    FistBlade(false, foot, p.U * (grown * 0.5f), p.A * 1.6f, FsFade(edge, a), FsFade(light, a));
                     break;
                 }
             }
@@ -300,11 +310,11 @@ namespace NeonSyndicate
                         case WarFamily.Ember:
                         {
                             // Slag: a dark band, a glowing seam on its inner side and a tooth that stands on every piece.
-                            FistQuad(true, prev - prevDir * thick, prev, at, at - dir * thick, FsFade(body, 0f), FsFade(body, 0.9f * a), FsFade(body, 0.9f * a), FsFade(body, 0f));
+                            FistQuad(true, prev - prevDir * thick, prev + prevDir * (thick * 0.3f), at + dir * (thick * 0.3f), at - dir * thick, FsFade(body, 0.4f * a), FsFade(body, 0.9f * a), FsFade(body, 0.9f * a), FsFade(body, 0.4f * a), Strip);
                             FistFlat(false, prev - prevDir * (thick * 0.3f), at - dir * (thick * 0.3f), n, thick * 0.28f, thick * 0.28f, FsFade(light, a), FsFade(edge, a));
                             float high = thick * (0.9f + 1.4f * BattleSounds.Jit(p.Seed, j + 40)) * (1f - t);
                             Vector3 midp = (prev + at) * 0.5f;
-                            FistTri(false, prev, at, midp + n * high + dir * (high * 0.5f), FsFade(light, 0.9f * a), FsFade(light, 0.9f * a), FsFade(edge, a));
+                            FistBlade(false, midp - n * (high * 0.15f), n * (high * 1.7f) + dir * (high * 0.7f), (at - prev).magnitude * 1.3f, FsFade(light, a), FsFade(light, 0.85f * a));
                             break;
                         }
                         case WarFamily.Storm:
@@ -338,25 +348,37 @@ namespace NeonSyndicate
             if (length < 0.01f) return;
             Vector3 dir = p.U / length, side = Vector3.Cross(p.W, dir).normalized;
             Color light = HandFistRules.Light(p.F), edge = HandFistRules.Edge(p.F), body = HandFistRules.Body(p.F);
-            int segs = p.F == WarFamily.Glass ? 5 : 10;
+            int segs = p.F == WarFamily.Glass ? 8 : 12;
             int seed = p.F == WarFamily.Storm ? p.Seed + (int)(p.Age / Reseed) * 53 : p.Seed;
-            float wild = p.F == WarFamily.Ember ? 0.30f : p.F == WarFamily.Storm ? 0.45f : p.F == WarFamily.Void ? 0.10f : 0.22f;
+            float wild = p.F == WarFamily.Ember ? 0.32f : p.F == WarFamily.Storm ? 0.45f : p.F == WarFamily.Void ? 0.16f : 0.26f;
             Vector3 prev = p.P;
+            float before = p.C;
             for (int k = 1; k <= segs; k++)
             {
                 float u = k / (float)segs;
                 if (u > head + 0.001f) break;
                 Vector3 at = p.P + dir * (length * u) + side * ((BattleSounds.Jit(seed, k) - 0.5f) * 2f * wild * (k == segs ? 0f : 1f));
-                float w = p.C * (1f - 0.6f * u);
-                if (p.F != WarFamily.Storm) FistFlat(true, prev, at, p.W, w * 2.4f, w * 2.4f, FsFade(body, 0.9f * a), FsFade(body, 0.9f * a));
+                // It breaks open broad and ends in a hair, no two pieces are equally wide, and every second one sends a twig to the side.
+                float w = p.C * (1f - 0.93f * u) * (0.55f + 0.9f * BattleSounds.Jit(p.Seed, k + 50));
+                if (p.F != WarFamily.Storm)
+                {
+                    FistFlat(true, prev, at, p.W, before * 2.1f, w * 2.1f, FsFade(body, 0.9f * a), FsFade(body, 0.9f * a));
+                    if ((k & 1) == 1 && k < segs)
+                    {
+                        Vector3 twig = at + (dir * 0.8f + side * (3f * (BattleSounds.Jit(p.Seed, k + 70) - 0.5f))).normalized * (length * 0.17f * (1f - 0.5f * u));
+                        FistFlat(true, at, twig, p.W, w * 1.7f, 0.01f, FsFade(body, 0.85f * a), FsFade(body, 0.6f * a));
+                        if (p.F != WarFamily.Void) FistFlat(false, at, twig, p.W, w * 0.7f, 0.004f, FsFade(light, 0.9f * a), FsFade(light, 0.5f * a));
+                    }
+                }
                 if (p.F == WarFamily.Void) { FistFlat(false, prev + side * w, at + side * w, p.W, w * 0.25f, w * 0.25f, FsFade(light, a), FsFade(edge, a)); }
                 else
                 {
-                    FistFlat(false, prev, at, p.W, w * (p.F == WarFamily.Storm ? 1.6f : 1f), w, FsFade(light, a * (p.F == WarFamily.Storm ? 0.55f : 1f)), FsFade(light, a * 0.8f));
-                    FistFlat(false, prev, at, p.W, w * 0.35f, w * 0.35f, FsFade(edge, a), FsFade(edge, a));
+                    FistFlat(false, prev, at, p.W, before * (p.F == WarFamily.Storm ? 1.6f : 1f), w, FsFade(light, a * (p.F == WarFamily.Storm ? 0.55f : 1f)), FsFade(light, a * 0.8f));
+                    FistFlat(false, prev, at, p.W, before * 0.35f, w * 0.35f, FsFade(edge, a), FsFade(edge, a));
                 }
                 if (p.F == WarFamily.Storm && (k & 1) == 0) FistLine(false, at, at + p.W * (0.5f + 0.8f * BattleSounds.Jit(seed, k + 20)) + side * (BattleSounds.Jit(seed, k + 30) - 0.5f), w * 0.5f, 0f, FsFade(edge, a), FsFade(light, 0f));
                 prev = at;
+                before = w;
             }
         }
     }

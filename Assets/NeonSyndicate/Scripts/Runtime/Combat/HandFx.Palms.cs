@@ -182,6 +182,7 @@ namespace NeonSyndicate
                 _acts[i].Age += dt;
                 if (_acts[i].Age >= _acts[i].Life) { _acts[i].Live = false; continue; }
                 live++;
+                _hard = _acts[i].F == WarFamily.Glass;
                 if (_acts[i].Kind == KPalm) DrawPalmAct(ref _acts[i]);
                 else if (_acts[i].Kind == KClap) DrawClapAct(ref _acts[i]);
                 else DrawBurstAct(ref _acts[i]);
@@ -192,11 +193,13 @@ namespace NeonSyndicate
                 _shards[i].Age += dt;
                 if (_shards[i].Age >= HandPalmRules.ShardLife(_shards[i].Delay, _shards[i].Fly)) { _shards[i].Live = false; continue; }
                 live++;
+                _hard = _shards[i].F == WarFamily.Glass;
                 DrawShard(ref _shards[i]);
             }
             for (int i = 0; i < BeamCap; i++) if (_beams[i] != null && _beams[i].Step(dt)) live++;
             for (int i = 0; i < GrabCap; i++) if (_grabs[i] != null && _grabs[i].Step(dt)) live++;
             _palmLive = live;
+            _hard = false;
             StepDebugPalms(dt);
             PEnd();
         }

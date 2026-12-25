@@ -28,8 +28,6 @@ namespace NeonSyndicate
                 float size = HandPalmRules.ClapPalm * (a.Great ? 1f : 0.7f) * a.Wide;
                 Vector3 mid = a.A + a.X * 0.9f + Vector3.up * (size * 0.18f);
                 float gap = size * (0.75f * (1f - meet) + 0.21f);
-                HandPrint(f, mid + a.S * gap, a.S, Vector3.up, size, 0.2f, 0f, false, k);
-                HandPrint(f, mid - a.S * gap, a.S, Vector3.up, size, 0.2f, 0f, true, k);
                 if (meet >= 1f) Star(mid, size * 0.9f, 7, a.Seed, Al(Core(f), k));
                 int ring = HandPalmRules.RingShards(a.Rarity);
                 for (int n = 0; n < ring; n++)
@@ -68,7 +66,6 @@ namespace NeonSyndicate
             Color body = Body(a.F), core = Core(a.F), dk = Dusk(a.F);
             float k = since < 0f ? 1f : HandPalmRules.Fall(since, 0.38f);
             int n = HandPalmRules.Amount(a.Great ? (a.Wide > 1f ? 44 : 30) : 16, a.Calm);
-            int flick = (int)(_pClock * 18f);
             if (k > 0.01f && front > 0.3f)
             {
                 for (int row = 0; row < 3; row++)
@@ -81,14 +78,16 @@ namespace NeonSyndicate
                     {
                         float an = Mathf.Lerp(-a.Half, a.Half, (i + 0.5f + (PH(a.Seed, i + row * 40) - 0.5f) * 0.6f) / n);
                         Vector3 foot = Fan(ref a, an, d + (PH(a.Seed, i + 70) - 0.5f) * 0.5f);
-                        float h = rowTall * (0.55f + 0.6f * PH(a.Seed + flick, i + row * 17));
-                        Vector3 lean = Norm(Vector3.up + (a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an)) * 0.28f + a.S * ((PH(a.Seed + flick, i + 5) - 0.5f) * 0.3f), Vector3.up);
+                        // Every tongue sways in its own time; thrown anew eighteen times a second they flickered like a torn film.
+                        float sway = Mathf.Sin(_pClock * (9f + 7f * PH(a.Seed, i + 3)) + i * 2.1f + row);
+                        float h = rowTall * (0.62f + 0.42f * PH(a.Seed, i + row * 17) + 0.14f * sway);
+                        Vector3 lean = Norm(Vector3.up + (a.X * Mathf.Cos(an) + a.S * Mathf.Sin(an)) * 0.28f + a.S * (0.16f * sway), Vector3.up);
                         float w = Mathf.Min(1.15f, (d * a.Half * 2f / n) * 2.2f);
                         Sliver(true, foot - lean * 0.1f, lean, h * 1.1f, w * 1.3f, Al(dk, k * 0.75f), Al(dk, k * 0.3f));
                         // A deep orange tongue with a hot heart at its foot: all one colour it looked like a paper crown.
                         Sliver(false, foot, lean, h, w, Al(body, k), Al(body, k * 0.8f));
                         if (row < 2) Sliver(false, foot + lean * (h * 0.04f), lean, h * 0.55f, w * 0.45f, Al(core, k), Al(body, k));
-                        if (row == 0 && i % 2 == 0) Chunk(foot + Vector3.up * (0.15f + h * 0.35f * PH(a.Seed + flick / 3, i)), 0.16f, a.Seed + i, Al(dk, k), Al(core, k));
+                        if (row == 0 && i % 2 == 0) Chunk(foot + Vector3.up * (0.15f + h * 0.35f * PH(a.Seed, i + 61)), 0.16f, a.Seed + i, Al(dk, k), Al(core, k));
                     }
                 }
             }

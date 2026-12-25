@@ -54,6 +54,9 @@ namespace NeonSyndicate
         /// <summary>After an uppercut that landed the next heavy press is the slam, this many seconds long; how fast he jumps after them.</summary>
         public const float SlamWindow = 1.3f, SlamHop = 8.5f;
 
+        /// <summary>From this share of a dodge on a press is kept for the dash punch at its end. Earlier it is the press that began it.</summary>
+        public const float DashEarly = 0.12f;
+
         /// <summary>Giant hand: it closes, it lets go, it is over (seconds); how high it lifts (metres).</summary>
         public const float GrabCloses = 0.26f, GrabThrows = 0.66f, GrabSeconds = 1.0f, GrabLift = 1.25f;
         /// <summary>Giant hand: metres a second of the throw, seconds and half width of the flight, blows to everyone he hits.</summary>
@@ -184,6 +187,22 @@ namespace NeonSyndicate
 
         /// <summary>How strong the beam is after this many seconds (0.35 at once, 1 when it has grown).</summary>
         public static float BeamPower(float seconds) { return Mathf.Clamp01(0.35f + 0.65f * Mathf.Clamp01(seconds / BeamGrow)); }
+
+        /// <summary>The steepest way down the beam takes against a swarm: from the height of his palms it meets the floor 12 m on.</summary>
+        public const float BeamDip = 0.1f;
+
+        /// <summary>
+        /// The way of the beam against a swarm. Aimed at the feet of the nearest one it would end in the floor two metres on, so it
+        /// stays nearly level and runs through them all. Straight down stays straight down.
+        /// </summary>
+        public static Vector3 LevelBeam(Vector3 way)
+        {
+            if (way.y >= -BeamDip) return way;
+            float flat = Mathf.Sqrt(way.x * way.x + way.z * way.z);
+            if (flat < 0.05f) return way;
+            float s = Mathf.Sqrt(1f - BeamDip * BeamDip) / flat;
+            return new Vector3(way.x * s, -BeamDip, way.z * s);
+        }
 
         /// <summary>How far the beam bites to both sides of its line: Ember widens, Storm and Glass stay thin, Void is a ball at the end.</summary>
         public static float BeamHalf(WarFamily f, float share, float power, bool crowd)

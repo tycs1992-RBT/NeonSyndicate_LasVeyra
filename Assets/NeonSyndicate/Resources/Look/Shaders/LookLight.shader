@@ -16,6 +16,8 @@ Shader "NeonSyndicate/Look Light"
         _Pane("Pane", Range(0,3)) = 0
         // A line of light or a spark right before the eye would fill the picture: nearer than this it fades away.
         _Close("Fades before the eye (metres, 0 is never)", Float) = 0
+        // The hand moves are painted as coloured strips and blades: with this each gets a torn rim, a deep edge and a hot heart.
+        _Flame("Strips get the body of fire", Range(0,1)) = 0
         [HideInInspector] _SrcBlend("Source", Float) = 5
         [HideInInspector] _DstBlend("Target", Float) = 1
         [HideInInspector] _Cull("Cull", Float) = 0
@@ -39,7 +41,7 @@ Shader "NeonSyndicate/Look Light"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST;
-            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull, _Deepen, _Pane, _Close;
+            float _EyeShare, _Sheet, _SrcBlend, _DstBlend, _Cull, _Deepen, _Pane, _Close, _Flame;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             float _LookEye;
@@ -58,9 +60,39 @@ Shader "NeonSyndicate/Look Light"
                 o.uv = float3(TRANSFORM_TEX(i.uv, _BaseMap), ComputeFogFactor(o.pos.z));
                 return o;
             }
+            // The place in the quad: across 0 to 1, along 0 to 1; plus 2 it is a blade with two points, plus 4 a hard face.
+            float4 Fire(float4 c, float2 at, float3 ws)
+            {
+                float kind = floor(at.x * 0.5 + 0.25);
+                if (kind > 1.5) return c;
+                float2 q = saturate(at - kind * 2.0);
+                float n = SAMPLE_TEXTURE3D_LOD(_LookNoise, sampler_LookNoise, ws * float3(0.72, 0.42, 0.72) - float3(0.0, _Time.y * 0.85, 0.0), 0).g - 0.5;
+                float body, shown, heat;
+                if (kind < 0.5)
+                {
+                    body = 1.0 - abs(q.x * 2.0 - 1.0) + n * 0.9;
+                    shown = smoothstep(0.02, 0.42, body);
+                    heat = smoothstep(0.30, 1.0, body);
+                }
+                else
+                {
+                    float s = q.x + q.y, wide = min(s, 2.0 - s);
+                    float along = 0.3 * max(q.x, q.y) + 0.7 * min(q.x, q.y);
+                    body = (1.0 - abs(q.x - q.y) / max(wide, 1e-3)) * smoothstep(0.0, 0.14, along) * (1.0 - 0.8 * along * along) + n * lerp(0.7, 2.0, along);
+                    shown = smoothstep(0.10, 0.42, body) * (1.0 - smoothstep(0.82, 1.0, along));
+                    heat = smoothstep(0.30, 0.95, body);
+                }
+                float top = max(c.r, max(c.g, max(c.b, 1e-4)));
+                float3 hue = max(c.rgb / top, 1e-4);
+                float3 deep = top * 0.42 * pow(hue, 1.7), hot = top * 1.35 * pow(hue, 0.68);
+                c.rgb = heat < 0.5 ? lerp(deep, c.rgb, heat * 2.0) : lerp(c.rgb, hot, heat * 2.0 - 1.0);
+                c.a *= shown;
+                return c;
+            }
             half4 Frag(V i) : SV_Target
             {
                 float4 c = i.c * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
+                if (_Flame > 0.01) c = lerp(c, Fire(c, i.uv.xy, i.ws), _Flame);
                 if (_Pane > 0.5)
                 {
                     float3 n = normalize(cross(ddy(i.ws), ddx(i.ws)));

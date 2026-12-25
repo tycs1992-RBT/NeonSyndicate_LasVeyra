@@ -13,7 +13,7 @@ namespace NeonSyndicate
         {
             private HandTone _tone;
             private int _seed, _idle;
-            private Vector3 _r, _l, _e;
+            private Vector3 _r, _l, _e, _fr, _fe;
             private bool _struck, _on, _fed, _ending, _calm;
             private float _power, _age, _endAge, _loopAt;
 
@@ -36,6 +36,21 @@ namespace NeonSyndicate
                     _loopAt = HandSounds.Seconds(HandSound.BeamStart) * 0.6f;
                 }
                 _r = right; _l = left; _e = end; _struck = struck; _power = Mathf.Clamp01(power); _fed = true;
+                Vector3 n;
+                _fr = BattleFx.Ground((right + left) * 0.5f, out n) + n * 0.05f;
+                _fe = BattleFx.Ground(end, out n) + n * 0.05f;
+            }
+
+            /// <summary>Its light on the floor. Seen from behind the beam itself is short, the streak shows how far it reaches.</summary>
+            private void Streak(WarFamily f, float w, float k)
+            {
+                if (_fr.y > _r.y - 0.4f) return;
+                bool hard = _hard;
+                _hard = false;
+                float flick = 0.86f + 0.14f * Mathf.Sin(_pClock * 31f);
+                if (f == WarFamily.Void) PFlat(true, _fr, _fe, 0.4f, 1.6f + w, Al(Dusk(f), k * 0.25f), Al(Dusk(f), k * 0.8f));
+                else PFlat(false, _fr, _fe, 0.6f + w, 1.4f + w * 2f, Al(Body(f), k * 0.12f), Al(Body(f), k * 0.5f * flick));
+                _hard = hard;
             }
 
             public override void Off(bool burst)
@@ -80,12 +95,21 @@ namespace NeonSyndicate
                 if (len < 0.3f) return true;
                 dir /= len;
                 WarFamily f = _tone.Family;
+                _hard = f == WarFamily.Glass;
                 float w = HandPalmRules.BeamWidth(_power) * Wide;
                 // The start: both palms flare, the hard frame of the beam.
                 if (_age < 0.12f)
                 {
                     Star(_r, 0.5f, 5, _seed, Al(Core(f), 1f - _age / 0.12f));
                     Star(_l, 0.5f, 5, _seed + 1, Al(Core(f), 1f - _age / 0.12f));
+                }
+                Streak(f, w, k);
+                if (f != WarFamily.Void)
+                {
+                    // Both palms burn as long as it lasts.
+                    int burn = _seed + (int)(_pClock * 24f);
+                    Star(_r, 0.2f + w * 0.5f, 6, burn, Al(Core(f), k * 0.9f));
+                    Star(_l, 0.2f + w * 0.5f, 6, burn + 9, Al(Core(f), k * 0.9f));
                 }
                 Vector3 mouth = mid + dir * Mathf.Min(0.7f, len * 0.3f);
                 switch (f)
@@ -137,7 +161,7 @@ namespace NeonSyndicate
                     Vector3 d = Norm(dir + Vector3.up * (0.15f + 0.3f * s), dir);
                     float l = (0.9f + 1.2f * PH(_seed, i + 150)) * (0.5f + s) * (0.6f + half);
                     Sliver(true, p - d * 0.08f, d, l * 1.1f, (0.22f + 0.5f * s) * (0.6f + half), Al(dk, k * 0.7f), Al(dk, k * 0.3f));
-                    Sliver(false, p, d, l, (0.14f + 0.34f * s) * (0.6f + half), Al(i % 2 == 0 ? body : core, k), Al(core, k));
+                    Sliver(false, p, d, l, (0.14f + 0.34f * s) * (0.6f + half), Al(i % 4 == 0 ? core : body, k * 0.85f), Al(body, k * 0.8f));
                 }
                 if (!_struck) return;
                 int flick = _seed + (int)(_pClock * 20f);
@@ -156,8 +180,12 @@ namespace NeonSyndicate
                 Vector3 s1 = Across(mouth, dir), s2 = Vector3.Cross(dir, s1);
                 Fork(f, _r, mouth, 0.04f, 0.08f, _seed + 3, 3, Al(core, k));
                 Fork(f, _l, mouth, 0.04f, 0.08f, _seed + 5, 3, Al(core, k));
-                int segs = _calm ? 9 : 14, tick = _seed + (int)(_pClock * 30f) * 13;
+                int segs = _calm ? 12 : 20, tick = _seed + (int)(_pClock * 30f) * 13;
                 float length = (_e - mouth).magnitude;
+                // The body: a river of light that the braids run round. Without it the beam is a knot of wire from behind.
+                PLine(true, mouth, _e, w * 2.8f, w * 2.2f, Al(dk, k * 0.4f), Al(dk, k * 0.4f));
+                PLine(false, mouth, _e, w * 1.7f, w * 1.3f, Al(body, k * 0.75f), Al(body, k * 0.6f));
+                PLine(false, mouth, _e, w * 0.5f, w * 0.4f, Al(core, k), Al(core, k));
                 for (int j = 0; j < 3; j++)
                 {
                     Vector3 last = mouth;
@@ -166,8 +194,8 @@ namespace NeonSyndicate
                         float u = i / (float)segs, env = Mathf.Sin(u * 3.1416f), ph = u * length * 1.3f + j * 2.094f - _pClock * 22f;
                         Vector3 p = Vector3.Lerp(mouth, _e, u) + (s1 * Mathf.Cos(ph) + s2 * Mathf.Sin(ph)) * ((0.12f + w * 0.9f) * env)
                             + (s1 * (PH(tick, i + j * 20) - 0.5f) + s2 * (PH(tick, i + j * 20 + 60) - 0.5f)) * (w * 0.7f * env);
-                        PLine(true, last, p, 0.10f + w * 0.3f, 0.10f + w * 0.3f, Al(dk, k * 0.85f), Al(dk, k * 0.85f));
-                        PLine(false, last, p, 0.04f + w * 0.12f, 0.04f + w * 0.12f, Al(j == 0 ? core : body, k), Al(j == 0 ? core : body, k));
+                        PLine(true, last, p, 0.06f + w * 0.16f, 0.06f + w * 0.16f, Al(dk, k * 0.45f), Al(dk, k * 0.45f));
+                        PLine(false, last, p, 0.03f + w * 0.07f, 0.03f + w * 0.07f, Al(j == 0 ? core : body, k), Al(j == 0 ? core : body, k));
                         last = p;
                     }
                 }

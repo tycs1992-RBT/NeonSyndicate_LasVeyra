@@ -5,7 +5,7 @@ namespace NeonSyndicate
     /// <summary>
     /// The drawing table of the open hand moves: every flame, fork, pane, needle, dark ball and hand print is written as plain
     /// coloured triangles into two meshes, one of light that is laid over the picture and one that covers (coal, the dark of the
-    /// Void, the dark edge beside every light). Two draw calls for everything, no textures, so every edge is hard.
+    /// Void, the dark edge beside every light). Two draw calls for everything, no textures (HandFx.Body gives them their body).
     /// </summary>
     public static partial class HandFx
     {
@@ -14,6 +14,7 @@ namespace NeonSyndicate
 
         private static Vector3[] _pv, _qv;
         private static Color[] _pc, _qc;
+        private static Vector2[] _pu, _qu;
         private static int[] _pIdx;
         private static int _pn, _qn, _pDropped;
         private static Mesh _pMesh, _qMesh;
@@ -33,8 +34,8 @@ namespace NeonSyndicate
         private static void PTables()
         {
             if (_pv != null) return;
-            _pv = new Vector3[PLightQuads * 4]; _pc = new Color[PLightQuads * 4];
-            _qv = new Vector3[PDarkQuads * 4]; _qc = new Color[PDarkQuads * 4];
+            _pv = new Vector3[PLightQuads * 4]; _pc = new Color[PLightQuads * 4]; _pu = new Vector2[PLightQuads * 4];
+            _qv = new Vector3[PDarkQuads * 4]; _qc = new Color[PDarkQuads * 4]; _qu = new Vector2[PDarkQuads * 4];
             _pIdx = new int[PLightQuads * 6];
             for (int q = 0, k = 0; q < PLightQuads; q++)
             {
@@ -52,16 +53,7 @@ namespace NeonSyndicate
             GameObject go = new GameObject("Hand palm effects");
             go.AddComponent<HandPalmRunner>();
             _pRoot = go.transform;
-            // Laid over the picture instead of added to it: an added orange turns cream against a bright sky.
-            Material light = BattleFx.LightMat("Hand palm light", Color.white, null);
-            if (light != null && light.HasProperty("_DstBlend"))
-            {
-                light.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                light.color = new Color(PalmGain, PalmGain, PalmGain, 1f);
-            }
-            Material dark = Mats.SpriteMat("Hand palm dark", Color.white, null);
-            if (light != null && light.HasProperty("_Cull")) light.SetFloat("_Cull", 0f);
-            if (dark != null && dark.HasProperty("_Cull")) dark.SetFloat("_Cull", 0f);
+            Material light = TableMat("Hand palm light", PalmGain, false), dark = TableMat("Hand palm dark", 1f, true);
             _qMesh = new Mesh { name = "Hand palm dark" };
             _qMesh.MarkDynamic();
             _pMesh = new Mesh { name = "Hand palm light" };
@@ -104,11 +96,11 @@ namespace NeonSyndicate
         {
             if (_pOffline) return;
             Bounds all = new Bounds(_pEye, new Vector3(600f, 600f, 600f));
-            PUpload(_pMesh, _pRend, _pv, _pc, _pn, all);
-            PUpload(_qMesh, _qRend, _qv, _qc, _qn, all);
+            PUpload(_pMesh, _pRend, _pv, _pc, _pu, _pn, all);
+            PUpload(_qMesh, _qRend, _qv, _qc, _qu, _qn, all);
         }
 
-        private static void PUpload(Mesh mesh, MeshRenderer rend, Vector3[] v, Color[] c, int n, Bounds all)
+        private static void PUpload(Mesh mesh, MeshRenderer rend, Vector3[] v, Color[] c, Vector2[] u, int n, Bounds all)
         {
             if (mesh == null || rend == null) return;
             if (n <= 0)
@@ -119,6 +111,7 @@ namespace NeonSyndicate
             mesh.Clear(true);
             mesh.SetVertices(v, 0, n);
             mesh.SetColors(c, 0, n);
+            mesh.SetUVs(0, u, 0, n);
             mesh.SetIndices(_pIdx, 0, n / 4 * 6, MeshTopology.Triangles, 0, false, 0);
             mesh.bounds = all;
             if (!rend.enabled) rend.enabled = true;
@@ -168,10 +161,10 @@ namespace NeonSyndicate
         {
             switch (f)
             {
-                case WarFamily.Ember: return new Color(1f, 0.33f, 0.045f);
+                case WarFamily.Ember: return new Color(1f, 0.26f, 0.03f);
                 case WarFamily.Storm: return new Color(0.28f, 1f, 0.82f);
                 case WarFamily.Void: return new Color(0.44f, 0.20f, 1f);
-                default: return new Color(0.42f, 0.74f, 1f);
+                default: return new Color(0.26f, 0.58f, 1f);
             }
         }
 
@@ -208,30 +201,32 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ writing triangles
 
-        private static void PQuad(bool dark, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ca, Color cb, Color cc, Color cd)
+        private static void PQuad(bool dark, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ca, Color cb, Color cc, Color cd, float kind = Face)
         {
             if (dark)
             {
                 if (_qn + 4 > _qv.Length) { _pDropped++; return; }
                 _qv[_qn] = a; _qv[_qn + 1] = b; _qv[_qn + 2] = c; _qv[_qn + 3] = d;
                 _qc[_qn] = ca; _qc[_qn + 1] = cb; _qc[_qn + 2] = cc; _qc[_qn + 3] = cd;
+                Corners(_qu, _qn, kind);
                 _qn += 4;
                 return;
             }
             if (_pn + 4 > _pv.Length) { _pDropped++; return; }
             _pv[_pn] = a; _pv[_pn + 1] = b; _pv[_pn + 2] = c; _pv[_pn + 3] = d;
             _pc[_pn] = ca; _pc[_pn + 1] = cb; _pc[_pn + 2] = cc; _pc[_pn + 3] = cd;
+            Corners(_pu, _pn, kind);
             _pn += 4;
         }
 
-        /// <summary>A hard thin line that turns its flat side to the camera.</summary>
+        /// <summary>A thin line that turns its flat side to the camera.</summary>
         private static void PLine(bool dark, Vector3 a, Vector3 b, float wa, float wb, Color ca, Color cb)
         {
             Vector3 side = Vector3.Cross(b - a, _pEye - (a + b) * 0.5f);
             float m = side.magnitude;
             if (m < 1e-6f) return;
-            side /= m;
-            PQuad(dark, a - side * (wa * 0.5f), a + side * (wa * 0.5f), b + side * (wb * 0.5f), b - side * (wb * 0.5f), ca, ca, cb, cb);
+            side *= (_hard ? 1f : Softer) / m;
+            PQuad(dark, a - side * (wa * 0.5f), a + side * (wa * 0.5f), b + side * (wb * 0.5f), b - side * (wb * 0.5f), ca, ca, cb, cb, _hard ? Face : Strip);
         }
 
         /// <summary>A light line with its dark edge beside it: the light stays readable against bright stone.</summary>
@@ -242,22 +237,23 @@ namespace NeonSyndicate
             PLine(false, a, b, w, w, ca, cb);
         }
 
-        /// <summary>A hard thin line that lies flat on the floor.</summary>
+        /// <summary>A thin line that lies flat on the floor.</summary>
         private static void PFlat(bool dark, Vector3 a, Vector3 b, float wa, float wb, Color ca, Color cb)
         {
             Vector3 side = Vector3.Cross(Vector3.up, b - a);
             float m = side.magnitude;
             if (m < 1e-6f) return;
-            side /= m;
-            PQuad(dark, a - side * (wa * 0.5f), a + side * (wa * 0.5f), b + side * (wb * 0.5f), b - side * (wb * 0.5f), ca, ca, cb, cb);
+            side *= (_hard ? 1f : Softer) / m;
+            PQuad(dark, a - side * (wa * 0.5f), a + side * (wa * 0.5f), b + side * (wb * 0.5f), b - side * (wb * 0.5f), ca, ca, cb, cb, _hard ? Face : Strip);
         }
 
         /// <summary>A blade with a point: broad a third of the way, sharp at its tip.</summary>
         private static void Sliver(bool dark, Vector3 at, Vector3 dir, float len, float wid, Color tail, Color tip)
         {
-            Vector3 side = Across(at, dir) * (wid * 0.5f);
+            Vector3 side = Across(at, dir) * (wid * (_hard ? 0.5f : 0.5f * Softer));
+            if (!_hard) { at -= dir * (len * 0.05f); len *= 1.12f; }
             Vector3 mid = at + dir * (len * 0.3f);
-            PQuad(dark, at, mid - side, at + dir * len, mid + side, tail, tip, tip, tip);
+            PQuad(dark, at, mid - side, at + dir * len, mid + side, tail, tip, tip, tip, _hard ? Face : Blade);
         }
 
         /// <summary>A rough lump of stone with a lit crack across it.</summary>
@@ -285,13 +281,19 @@ namespace NeonSyndicate
             Vector3 s1 = Across(a, dir), s2 = Vector3.Cross(dir, s1);
             int tick = seed + (int)(_pClock * 30f) * 31;
             Vector3 last = a;
-            Color d = Al(Dusk(f), c.a * 0.8f);
+            Color d = Al(Dusk(f), c.a * 0.45f);
+            segs *= 2;
             for (int k = 1; k <= segs; k++)
             {
-                float u = k / (float)segs, taper = Mathf.Sin(u * 3.1416f);
-                Vector3 p = a + dir * (len * u) + (s1 * (PH(tick, k) - 0.5f) + s2 * (PH(tick, k + 40) - 0.5f)) * (2f * wild * taper);
-                PLine(true, last, p, width * 2.6f, width * 2.6f, d, d);
-                PLine(false, last, p, width, width, c, c);
+                // Two sizes of kink: a bolt that only bends every half metre looks like a bent wire.
+                int j = k / 2;
+                bool odd = (k & 1) == 1;
+                float kx = odd ? (PH(tick, j) + PH(tick, j + 1)) * 0.5f - 0.5f + 0.6f * (PH(tick, k + 120) - 0.5f) : PH(tick, j) - 0.5f;
+                float ky = odd ? (PH(tick, j + 40) + PH(tick, j + 41)) * 0.5f - 0.5f + 0.6f * (PH(tick, k + 160) - 0.5f) : PH(tick, j + 40) - 0.5f;
+                float u = k / (float)segs, taper = Mathf.Sin(u * 3.1416f), thick = width * (0.7f + 0.6f * PH(tick, k + 200));
+                Vector3 p = a + dir * (len * u) + (s1 * kx + s2 * ky) * (2f * wild * taper);
+                PLine(true, last, p, thick * 2.2f, thick * 2.2f, d, d);
+                PLine(false, last, p, thick, thick, c, c);
                 if (k == segs / 2 && wild > 0.05f)
                 {
                     Vector3 q = p + (dir * 0.5f + s1 * (PH(tick, 90) - 0.5f) * 2f + s2 * (PH(tick, 91) - 0.5f) * 2f) * (len * 0.16f);
@@ -329,7 +331,7 @@ namespace NeonSyndicate
                 Vector3 p = at + r * (Mathf.Cos(a) * radius) + u * (Mathf.Sin(a) * radius);
                 Vector3 o = (p - at) * (width / Mathf.Max(0.01f, radius));
                 Vector3 lo = (last - at) * (width / Mathf.Max(0.01f, radius));
-                PQuad(dark, last, last + lo, p + o, p, c, c, c, c);
+                PQuad(dark, last, last + lo, p + o, p, c, c, c, c, _hard ? Face : Strip);
                 last = p;
             }
         }
@@ -387,52 +389,21 @@ namespace NeonSyndicate
             PLine(false, Vector3.Lerp(a, e, 0.3f), Vector3.Lerp(b, c, 0.75f), t * 0.6f, t * 0.6f, Al(Core(f), edge * 0.55f), Al(Core(f), 0f));
         }
 
-        /// <summary>A star of blades in the view: the flare of a hand.</summary>
+        /// <summary>A burst of fine rays of unequal length in the view: the flare of a hand.</summary>
         private static void Star(Vector3 at, float size, int n, int seed, Color c)
         {
             Vector3 r = Across(at, Vector3.up);
             Vector3 u = Norm(Vector3.Cross(_pEye - at, r), Vector3.up);
+            n += 4;
+            bool hard = _hard;
+            _hard = false;
             for (int k = 0; k < n; k++)
             {
-                float a = (k + PH(seed, k) * 0.5f) * 6.2832f / n;
+                float a = (k + PH(seed, k) * 0.8f) * 6.2832f / n, high = PH(seed, k + 20), len = size * (0.28f + 0.72f * high * high);
                 Vector3 d = r * Mathf.Cos(a) + u * Mathf.Sin(a);
-                Sliver(false, at + d * (size * 0.12f), d, size * (0.6f + 0.4f * PH(seed, k + 20)), size * 0.16f, c, Al(c, c.a * 0.3f));
+                Sliver(false, at + d * (len * 0.1f), d, len, size * 0.06f + len * 0.05f, c, Al(c, c.a * 0.4f));
             }
-        }
-
-        /// <summary>
-        /// The print of an open hand, flat in the plane of right and up: a palm, four fingers and a thumb. Spread 0 holds the
-        /// fingers together, 1 splays them. Close 0 to 1 bends the fingers down (a grab that shuts).
-        /// </summary>
-        private static void HandGlyph(bool dark, Vector3 mid, Vector3 right, Vector3 up, float size, float spread, float close, bool left, Color c)
-        {
-            if (left) right = -right;
-            float pw = size * 0.42f, ph = size * 0.40f;
-            Vector3 low = mid - up * (size * 0.5f);
-            PQuad(dark, low - right * (pw * 0.42f), low + right * (pw * 0.42f), low + right * (pw * 0.5f) + up * ph, low - right * (pw * 0.5f) + up * ph, c, c, c, c);
-            for (int k = 0; k < 4; k++)
-            {
-                float x = (k - 1.5f) / 4f * pw * 1.02f, fan = (k - 1.5f) * (0.05f + 0.20f * spread);
-                float len = size * (k == 0 ? 0.40f : k == 1 ? 0.50f : k == 2 ? 0.52f : 0.44f) * (1f - 0.45f * close);
-                Vector3 baseAt = low + right * x + up * (ph + size * 0.02f);
-                Vector3 d = up * Mathf.Cos(fan) + right * Mathf.Sin(fan);
-                Vector3 s = (right * Mathf.Cos(fan) - up * Mathf.Sin(fan)) * (pw * 0.105f);
-                PQuad(dark, baseAt - s, baseAt + s, baseAt + d * len + s * 0.7f, baseAt + d * len - s * 0.7f, c, c, c, c);
-            }
-            float ta = -0.9f - 0.3f * spread;
-            Vector3 tb = low - right * (pw * 0.46f) + up * (ph * 0.35f);
-            Vector3 td = up * Mathf.Cos(ta) + right * Mathf.Sin(ta);
-            Vector3 ts = (right * Mathf.Cos(ta) - up * Mathf.Sin(ta)) * (pw * 0.13f);
-            float tl = size * 0.30f * (1f - 0.3f * close);
-            PQuad(dark, tb - ts, tb + ts, tb + td * tl + ts * 0.7f, tb + td * tl - ts * 0.7f, c, c, c, c);
-        }
-
-        /// <summary>The hand print with its dark body under the light: reads by day and by night.</summary>
-        private static void HandPrint(WarFamily f, Vector3 mid, Vector3 right, Vector3 up, float size, float spread, float close, bool left, float light)
-        {
-            HandGlyph(true, mid, right, up, size * 1.12f, spread, close, left, Al(Dusk(f), light * 0.9f));
-            HandGlyph(false, mid, right, up, size, spread, close, left, Al(Body(f), light));
-            HandGlyph(false, mid + up * (size * 0.02f), right, up, size * 0.62f, spread, close, left, Al(Core(f), light * 0.8f));
+            _hard = hard;
         }
     }
 

@@ -110,6 +110,7 @@ namespace NeonSyndicate
                 if (_phase == 0) return false;
                 _age += dt; _phaseAge += dt; _unfed += dt;
                 WarFamily f = _tone.Family;
+                _hard = f == WarFamily.Glass;
                 float size = _size;
                 if (_phase == 1)
                 {
@@ -129,7 +130,7 @@ namespace NeonSyndicate
                     Dress(size, close);
                     // The hard frame when it shuts.
                     if (_phaseAge >= HandPalmRules.GripSeconds && _phaseAge < HandPalmRules.GripSeconds + 0.12f)
-                        Star(_at, size * 0.7f, 8, _seed, Al(Core(f), 1f - (_phaseAge - HandPalmRules.GripSeconds) / 0.12f));
+                        Star(_at, size * 0.45f, 8, _seed, Al(Core(f), 1f - (_phaseAge - HandPalmRules.GripSeconds) / 0.12f));
                     if (_unfed > 1f) Drop();
                     return true;
                 }

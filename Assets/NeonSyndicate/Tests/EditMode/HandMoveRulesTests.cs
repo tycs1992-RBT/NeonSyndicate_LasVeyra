@@ -20,6 +20,26 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheBeamRunsLevelThroughASwarm()
+        {
+            // From palms 1.25 m up at the feet of something two metres away: it would end in the floor behind it.
+            Vector3 steep = new Vector3(0.6f, -1f, 1.9f).normalized, level = HandMoveRules.LevelBeam(steep);
+            Assert.AreEqual(1f, level.magnitude, 0.001f);
+            Assert.AreEqual(-HandMoveRules.BeamDip, level.y, 0.0001f);
+            Assert.Greater(1.25f / -level.y, 10f, "it meets the floor more than ten metres on");
+            Assert.AreEqual(Mathf.Atan2(steep.x, steep.z), Mathf.Atan2(level.x, level.z), 0.001f, "it keeps its heading");
+            foreach (Vector3 way in new[] { Vector3.forward, new Vector3(0f, 0.5f, 1f).normalized, new Vector3(0f, -0.05f, 1f).normalized, Vector3.down })
+                Assert.Less((HandMoveRules.LevelBeam(way) - way).magnitude, 0.0001f, way.ToString());
+        }
+
+        [Test]
+        public void APressEarlyInADodgeIsKeptForTheDashPunch()
+        {
+            // Before, a hit pressed in the first 40 percent of a dodge was forgotten.
+            Assert.That(HandMoveRules.DashEarly, Is.InRange(0.05f, 0.2f));
+        }
+
+        [Test]
         public void EveryCloseBlowOfEveryStyleFindsARowOfTheHands()
         {
             for (int i = 0; i < 6; i++)

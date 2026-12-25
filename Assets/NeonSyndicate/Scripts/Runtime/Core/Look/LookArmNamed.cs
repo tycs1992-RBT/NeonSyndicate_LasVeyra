@@ -123,7 +123,7 @@ namespace NeonSyndicate
             }
             catch (System.Exception e) { Log.Warn("Named show: the ordinary form could not be built (" + e.Message + ")."); }
             Wearer w = new Wearer { Show = holder.transform, IsShow = true, Form = (ArmKind)named, Named = named, Rarity = (int)Rarity.Legendary };
-            Build(w.R, named, w.Rarity, forearm, hand, stand, other, 1f);
+            Build(w.R, named, w.Rarity, forearm, hand, stand, other, 1f, true);
             string end = LookArmNamedRules.LooseEnd(named);
             if (end != null)
             {
@@ -156,7 +156,7 @@ namespace NeonSyndicate
             if (!a.Built)
             {
                 Transform stand = w.Arms.transform.Find(a.Left ? "Stand Left" : "Stand Right");
-                Build(a, w.Named, w.Rarity, forearm, a.Left ? rig.HandL : rig.HandR, stand, a.Left ? rig.HandR : rig.HandL, Mathf.Max(0.3f, rig.Scale) / LookArmRules.MadeFor);
+                Build(a, w.Named, w.Rarity, forearm, a.Left ? rig.HandL : rig.HandR, stand, a.Left ? rig.HandR : rig.HandL, Mathf.Max(0.3f, rig.Scale) / LookArmRules.MadeFor, false);
             }
             int form = (int)w.Form;
             if ((form == 9 && w.Arms.SpearOut) || (form == 11 && w.Arms.FansOut)) growth = Mathf.Min(growth, 0.45f);
@@ -182,7 +182,7 @@ namespace NeonSyndicate
             return n;
         }
 
-        private static void Build(ArmSkin a, int named, int rarity, Transform forearm, Transform hand, Transform stand, Transform other, float scale)
+        private static void Build(ArmSkin a, int named, int rarity, Transform forearm, Transform hand, Transform stand, Transform other, float scale, bool ringed)
         {
             a.Named = named; a.Rarity = rarity; a.Forearm = forearm; a.Hand = hand; a.Stand = stand; a.Other = other; a.Scale = scale;
             a.Built = true;
@@ -213,7 +213,8 @@ namespace NeonSyndicate
                     }
                 }
             }
-            if (rarity >= 0 && forearm != null)
+            // On his own arms the gauntlet shows the rarity itself (LookGlove): the ring is only for the row of pictures.
+            if (ringed && rarity >= 0 && forearm != null)
             {
                 GameObject ring = Shapes.MeshObject("Look named ring", RingMesh(), new[] { RingMat(rarity) }, forearm, false);
                 ring.layer = forearm.gameObject.layer;

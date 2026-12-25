@@ -296,7 +296,7 @@ namespace NeonSyndicate
             }
             if (State == Phase.Dodging)
             {
-                if (_dodgeT / _dodgeDur > 0.4f && !_backstep)
+                if (_dodgeT / _dodgeDur > (GauntletsOn ? HandMoveRules.DashEarly : 0.4f) && !_backstep)
                 {
                     _queued = kind;
                     _hasQueue = true;
