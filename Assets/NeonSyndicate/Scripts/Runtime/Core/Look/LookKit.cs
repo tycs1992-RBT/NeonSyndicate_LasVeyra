@@ -212,6 +212,7 @@ namespace NeonSyndicate
                 case "wood": return LookMats.Make("Look kit wood", new LookRow { Map = "WoodPlanks", Tile = 1.4f, Tint = C(0.80f, 0.74f, 0.68f), Smooth = 0.75f, Grime = 0.5f, Moss = 0.25f });
                 case "iron": return LookMats.Make("Look kit iron", new LookRow { Map = "MetalPlate2", Tile = 1.1f, Desat = 1f, Tint = C(0.80f, 0.80f, 0.82f), Metal = 0.8f, Smooth = 0.9f, SmoothAdd = 0.04f, Grime = 0.5f, Moss = 0.05f, Snow = 0.4f });
                 case "rock":
+                    if (LookMounts.IsSkin(style)) return LookMounts.Skin(style);
                     m = LookMats.Make("Look kit rock " + style, RockRow(style));
                     if (m != null && style == "peak") m.SetFloat("_SnowLine", 62f);
                     return m;

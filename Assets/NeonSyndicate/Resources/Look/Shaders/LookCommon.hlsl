@@ -213,6 +213,11 @@ float3 LookBent(float3 ws)
     return ws;
 }
 
+// 1 while a mountain of the horizon is painted: its snow lies in broad fields and its haze ends much further out.
+static float LookPeak = 0.0;
+// x: where ordinary things end, y: where the far ranges end (metres, 0 until the player's camera has set them).
+float4 _LookView;
+
 // Everything the world does to a surface over the years: applied after the scanned maps, the same way everywhere.
 void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, float4 region)
 {
@@ -298,6 +303,13 @@ void LookWeathering(inout LookSurfaceData s, LookWear w, float3 ws, float3 ng, f
         // The field ends in patches. Any trace of frost in the coarse map used to make flat ground wholly white, up to a line.
         float lies = smoothstep(0.16, 0.50, region.g + a.g * 0.20 + b.a * 0.16 + f.r * 0.10 + (0.5 - s.height) * 0.12);
         float k = smoothstep(0.32, 0.62, up * 0.9 + s.n.y * 0.25 + a.g * 0.22 + sn * 0.35 - 0.42) * lies;
+        if (LookPeak > 0.5)
+        {
+            // On a mountain the snow keeps to the gentle slopes and fills the gullies; ribs and walls are blown clean.
+            float4 c = LookN(float3(bent.x, ws.y * 0.36, bent.z) / 52.0 + 0.11);
+            float hold = up * 1.30 + c.r * 0.36 + b.g * 0.18 + a.g * 0.05 + (1.0 - s.ao) * 0.24 + saturate(region.g) * 0.55 - 0.74;
+            k = smoothstep(0.50, 0.70, hold) * smoothstep(0.02, 0.30, region.g);
+        }
         // Drifts: white on their backs, blue in their hollows, with a grain that shows close by. One flat white has no ground in it.
         float drift = saturate(0.55 + 0.50 * a.a + 0.34 * b.r + 0.16 * f.g);
         s.col = lerp(s.col, lerp(float3(0.37, 0.46, 0.61), float3(0.68, 0.725, 0.79), drift), k);
@@ -338,6 +350,12 @@ float3 LookFog(float3 c, float3 ws, float fogFactor)
     float3 to = ws - _WorldSpaceCameraPos;
     float dist = length(to);
     float3 d = to / max(dist, 1e-3);
+#if defined(FOG_EXP2)
+    // Haze lies low: a mountain or a high tower far away stands out of it as a pale shape long after the street at its foot
+    // is gone. Close to the distance where things stop being drawn the haze is whole again, so nothing ends in plain sight.
+    float ends = LookPeak > 0.5 ? _LookView.y : _LookView.x, clear = smoothstep(16.0, 150.0, ws.y) * (1.0 - smoothstep(0.72, 0.96, dist / max(ends, 1.0)));
+    fogFactor = min(fogFactor, 0.72) + max(fogFactor - 0.72, 0.0) * lerp(1.0, 0.30, clear);
+#endif
     float y0 = max(_WorldSpaceCameraPos.y - _LookMist.z, 0.0) * _LookMist.y, y1 = max(ws.y - _LookMist.z, 0.0) * _LookMist.y;
     float mean = abs(y1 - y0) > 1e-3 ? (exp(-y0) - exp(-y1)) / (y1 - y0) : exp(-y0);
     float keep = ComputeFogIntensity(fogFactor) * exp(-_LookMist.x * max(dist - 6.0, 0.0) * mean);

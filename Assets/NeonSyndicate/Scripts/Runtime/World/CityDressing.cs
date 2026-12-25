@@ -909,6 +909,8 @@ namespace NeonSyndicate
             for (int i = 0; i < L.Mountains.Count; i++)
             {
                 MountainSpec mt = L.Mountains[i];
+                // The look: a mountain carved in Blender, with ridges, valleys and beds, in the same footprint.
+                if (LookMounts.Draw(mt, i)) continue;
                 Quaternion rot = Quaternion.Euler(0f, mt.Yaw, 0f);
                 // Rugged faceted ridges (owner direction 2026-10-24: a visible upgrade): a main peak and two lower
                 // shoulders from the wilds' noise rock, instead of one smooth half sphere. Same specs and positions.
@@ -931,6 +933,7 @@ namespace NeonSyndicate
                     WildsShapes.RockInto(Get(mt.Position, Mats.SnowPeak, 1f), 0, null, mt.Position + Vector3.up * (ry * 0.67f), new Vector3(2f * rx * w, ry * 0.5f, 2f * rz * w), rot, gr, 2, 0.14f);
                 }
             }
+            LookMounts.DrawFar();
             // A few desert mesas inside the walls for silhouettes.
             foreach (MesaSpec ms in L.Mesas)
             {

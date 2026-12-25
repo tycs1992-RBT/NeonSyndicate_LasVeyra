@@ -16,7 +16,7 @@ import bpy
 from kitlib import write, fbm, show
 
 N = 176            # cells along one side of the field that is worn
-LEVELS = (15000, 3800, 850)
+LEVELS = (15000, 4200, 1300)
 HIGH = .80         # a mountain is about this high for a half width of 1: for its slopes and its light
 
 
@@ -72,39 +72,69 @@ def finer(z, n):
     a = z[i] * (1 - t)[:, None] + z[i + 1] * t[:, None]; return a[:, i] * (1 - t)[None] + a[:, i + 1] * t[None]
 
 
-def ground(kind, n, seed):
+def ground(n, seed):
     """where the land rises, and where the plain begins"""
     rng = np.random.default_rng(seed); g = np.linspace(-1, 1, n); X, Y = np.meshgrid(g, g, indexing='ij')
-    r = np.sqrt(X ** 2 + Y ** 2) * (1 + .13 * field(1.1, seed + 5, 2, n)); edge = np.clip((.96 - r) / .96, 0, 1); base = edge <= .004
-    if kind == 'alp':
-        # one long crest and arms that leave it: the ground rises most along them
-        ph = rng.uniform(0, 6.28); yaw = rng.uniform(-.6, .6); c, s = math.cos(yaw), math.sin(yaw); a, b = X * c - Y * s, X * s + Y * c
-        U = np.exp(-((b - .18 * np.sin(2.4 * a + ph)) / .34) ** 2)
-        for q in range(4):
-            t = yaw + rng.uniform(.7, 2.4) + math.pi * (q % 2); px = rng.uniform(-.55, .55); py = -.1; d = np.abs((X - px) * math.sin(t) - (Y - py) * math.cos(t)); al = (X - px) * math.cos(t) + (Y - py) * math.sin(t)
-            U += .6 * np.exp(-(d / .16) ** 2) * (al > 0) * np.exp(-(al / .7) ** 2)
-        U = (.16 + U) * edge ** .7 * (1 + .55 * field(1.5, seed + 9, 3, n))
-    else:
-        U = np.clip(edge * 3.2, 0, 1) ** .8 * (1 + .30 * field(1.4, seed + 9, 3, n))
+    r = np.sqrt(X ** 2 + Y ** 2) * (1 + .13 * field(1.1, seed + 5, 2, n)); edge = np.clip(np.minimum((.96 - r) / .96, (.972 - np.hypot(X, Y)) * 2), 0, 1); base = edge <= .004
+    # one long crest and arms that leave it: the ground rises most along them
+    ph = rng.uniform(0, 6.28); yaw = rng.uniform(-.6, .6); c, s = math.cos(yaw), math.sin(yaw); a, b = X * c - Y * s, X * s + Y * c
+    U = np.exp(-((b - .18 * np.sin(2.4 * a + ph)) / .34) ** 2)
+    for q in range(4):
+        t = yaw + rng.uniform(.7, 2.4) + math.pi * (q % 2); px = rng.uniform(-.55, .55); py = -.1; d = np.abs((X - px) * math.sin(t) - (Y - py) * math.cos(t)); al = (X - px) * math.cos(t) + (Y - py) * math.sin(t)
+        U += .6 * np.exp(-(d / .16) ** 2) * (al > 0) * np.exp(-(al / .7) ** 2)
+    U = (.16 + U) * edge ** .7 * (1 + .55 * field(1.5, seed + 9, 3, n))
     return np.maximum(U, 0), base, edge
 
 
-def carve(kind, seed):
-    alp = kind == 'alp'; n = 80; U, base, edge = ground(kind, n, seed)
+def runs(z, seed, length, grain=1.):
+    """noise drawn out along the fall of the land: rills and ribs that run downhill, about -1 to 1"""
+    rng = np.random.default_rng(seed); w = blur(rng.uniform(-1, 1, z.shape), int(grain)); gx, gy = np.gradient(blur(z, 3)); L = np.maximum(np.hypot(gx, gy), 1e-6); gx, gy = gx / L, gy / L
+    g = np.arange(N) * 1.; X, Y = np.meshgrid(g, g, indexing='ij'); o = w.copy(); k = 1
+    for way in (1, -1):
+        x, y = X.copy(), Y.copy()
+        for q in range(length):
+            i = np.clip(np.round(x).astype(int), 0, N - 1); j = np.clip(np.round(y).astype(int), 0, N - 1); x += way * gx[i, j]; y += way * gy[i, j]
+            i = np.clip(np.round(x).astype(int), 0, N - 1); j = np.clip(np.round(y).astype(int), 0, N - 1); o += w[i, j]; k += 1
+    o /= k; o -= blur(o, 40); return np.clip(o / (2.2 * o.std()), -1, 1)
+
+
+def alp(seed):
+    """a mountain of ridges: lifted, cut by rivers in two sizes, scree at its foot, rills on every face"""
+    n = 80; U, base, edge = ground(n, seed)
     z = np.where(base, 0, HIGH * .10 * (field(4., seed + 2, 4, n) + 1)); hard = np.exp(.8 * field(2.4, seed + 21, 3, n))
-    z = wear_down(z, U, (.26 if alp else .16) * hard, .5, 1, 1.7 if alp else 2.2, 80, base, .05)
-    z = finer(z, N); U, base, edge = ground(kind, N, seed); z = np.where(base, 0, z + z.max() * .045 * field(9., seed + 33, 4) * np.clip(z / z.max() * 5, 0, 1)); hard = np.exp(.7 * field(4.1, seed + 41, 3))
-    z = wear_down(z, U, (.12 if alp else .08) * hard, .5, 2, 1.9 if alp else 2.6, 12, base, .04)
-    cell = 2. / (N - 1); z = np.maximum(z, 0) / z.max()
-    if not alp:
-        # hard beds: the height is laid in steps, scree below and a wall above; every bed wavers, and the top is nearly flat
-        top = .66 + .09 * field(1.2, seed + 3, 2); z = np.where(z > top, top + (z - top) * .22, z); z /= z.max(); rng = np.random.default_rng(seed + 1)
-        beds = np.cumsum(np.concatenate([[0], rng.uniform(.10, .42, 9)])); q = z + .035 * field(1.3, seed + 13, 2) * (z > .02); o = np.zeros_like(z); torn = field(5.5, seed + 51, 3)
-        for i in range(9):
-            h = beds[i + 1] - beds[i]; t = np.clip((q - beds[i]) / h, 0, 1); wall = np.clip(rng.uniform(.40, .80) + .30 * torn, .1, .9); w = np.clip(rng.uniform(.12, .22) + .10 * torn, .07, .4)
-            o += h * np.where(t < 1 - w, (1 - wall) * t / (1 - w), 1 - wall + wall * (t - 1 + w) / w)
-        z = np.where(base, 0, np.maximum(o, 0)); z = slide(z, 4.2 * cell / HIGH, 2)
-    z = np.maximum(z, 0) * np.clip(edge * 9, 0, 1); z = z / z.max()
+    z = wear_down(z, U, .20 * hard, .5, 2, 1.6, 80, base, .05)
+    z = finer(z, N); U, base, edge = ground(N, seed); z = np.where(base, 0, z + z.max() * .03 * field(8., seed + 33, 4) * np.clip(z / z.max() * 4, 0, 1)); hard = np.exp(.7 * field(4.1, seed + 41, 3))
+    z = wear_down(z, U, .09 * hard, .5, 4, 1.8, 10, base, .05); z = np.maximum(z, 0) / z.max(); cell = 2. / (N - 1)
+    # rills and ribs on every face, broad ones first; the crest itself keeps its line
+    for k, (size, length, grain) in enumerate(((.050, 34, 9), (.028, 24, 4), (.012, 14, 2))):
+        steep = blur(np.clip((np.hypot(*np.gradient(blur(z, 2) * HIGH, cell)) - .45) / 1.0, 0, 1), 3); z = z + steep * size * runs(z, seed + 61 + k, length, grain)
+    z = np.maximum(slide(z, 2.6 * cell / HIGH, 2), 0)
+    # the foot runs out into the plain
+    low = np.clip(z / .16, 0, 1); z = np.where(z < .16, .16 * (low * low * (2 - low) * .75 + low * .25), z)
+    return z, base, edge
+
+
+def mesa(seed):
+    """a table of hard beds: capes and bays in its outline, walls above and scree below, a smaller table on top"""
+    rng = np.random.default_rng(seed); g = np.linspace(-1, 1, N); X, Y = np.meshgrid(g, g, indexing='ij')
+    wx = X + .16 * field(1.6, seed + 71, 3); wy = Y + .16 * field(1.6, seed + 72, 3); r = np.hypot(wx, wy); an = np.arctan2(wy, wx)
+    bay = 1 - np.abs(field(2.1, seed + 73, 3)); bay = np.clip((bay - .72) / .28, 0, 1) ** 1.5
+    out = .93 - r * (1.02 + .10 * field(.9, seed + 74, 2)) - .34 * bay * np.clip(r * 1.5 - .15, 0, 1) - .035 * field(5., seed + 75, 3)
+    edge = np.clip(np.minimum(out, .972 - np.hypot(X, Y)), 0, 1); base = edge <= .002; torn = field(4.5, seed + 76, 3)
+    # the section through the table: scree, wall, bench, scree, wall, top
+    a, b = rng.uniform(.11, .15), rng.uniform(.20, .25); h1, h2 = rng.uniform(.40, .52), rng.uniform(.70, .80)
+    k1 = a + .02 * torn; k2 = k1 + .014; k3 = b + .035 * field(2.6, seed + 77, 2) + .07; k4 = k3 + .013
+    z = np.interp(edge / k1, (0, .35, 1), (0, .05, h1 * .42)); z = np.where(edge > k1, h1 * .42 + (h1 * .58) * np.clip((edge - k1) / .014, 0, 1), z)
+    q = np.clip((edge - k2) / np.maximum(k3 - k2, .02), 0, 1); z = np.where(edge > k2, h1 + (h2 - h1) * .55 * q ** 1.5, z)
+    z = np.where(edge > k3, h1 + (h2 - h1) * .55 + (h2 - h1) * .45 * np.clip((edge - k3) / .013, 0, 1), z); z = np.where(edge > k4, h2 + .03 * np.clip((edge - k4) / .2, 0, 1) + .015 * field(3., seed + 78, 3), z)
+    k5 = k4 + rng.uniform(.09, .14) + .05 * field(1.7, seed + 79, 2); q = np.clip((edge - k5) / .06, 0, 1); z = z + (1 - h2) * (.45 * q ** 1.4 + .55 * np.clip((edge - k5 - .06) / .013, 0, 1))
+    z = np.where(base, 0, z); s = np.hypot(*np.gradient(z * HIGH, 2. / (N - 1))); wall = blur(np.clip((s - 1.4) / 1.5, 0, 1), 1); scree = blur(np.clip((s - .15) / .5, 0, 1) * (1 - np.clip((s - 1.2) / .6, 0, 1)), 1)
+    z = z + wall * .030 * runs(z, seed + 81, 5, 2) + scree * (.014 * runs(z, seed + 82, 18, 3))
+    return np.where(base, 0, np.maximum(blur(z, 1) * .20 + z * .80, 0)), base, edge
+
+
+def carve(kind, seed):
+    z, base, edge = (alp if kind == 'alp' else mesa)(seed); z = np.maximum(z, 0) * np.clip(edge * 30, 0, 1); z = z / z.max()
     return np.where(base, -.07, z), None
 
 
@@ -150,7 +180,7 @@ def build(name, kind, seed, folder, pics):
         res.append((P, T, n[T], C[T], np.zeros(len(T), int), ['rock'], P[:, :2])); bpy.data.objects.remove(ob)
     p = os.path.join(folder, name + '.bytes'); write(p, res)
     print('MOUNT', name, kind, 'worn %.1fs' % (t1 - t0), 'tris', [len(q[1]) for q in res], 'kb', os.path.getsize(p) // 1024, 'steep %.2f' % np.percentile(np.hypot(*np.gradient(z * HIGH, cell))[z > .02], 90), flush=True)
-    if pics != '-': picture(name, res, pics)
+    if pics != '-': picture(name, res, pics); walker(name, res, pics)
 
 
 def picture(name, res, folder):
@@ -164,13 +194,24 @@ def picture(name, res, folder):
         me = bpy.data.meshes.new(name); me.from_pydata((P * S + [q * 560, 0, 0]).tolist(), [], T.tolist()); me.update(); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
         c = C.reshape(-1, 4); k = np.ones((len(c), 4)); k[:, :3] = np.array([.52, .44, .36]) * (.35 + .65 * c[:, :1]) * (.6 + .8 * c[:, 1:2]); a.data.foreach_set('color', k.astype(np.float32).ravel())
         n2 = nn.reshape(-1, 3) / S; n2 /= np.linalg.norm(n2, axis=1, keepdims=True); me.normals_split_custom_set(n2.tolist()); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+    me = bpy.data.meshes.new('plain'); me.from_pydata([(-2500, -2500, 0), (2500, -2500, 0), (2500, 2500, 0), (-2500, 2500, 0)], [], [(0, 1, 2, 3)]); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', [.42, .33, .24, 1] * 4); sc.collection.objects.link(bpy.data.objects.new('plain', me))
     from mathutils import Vector
-    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 5000; cam.data.lens = 30; sc.render.resolution_x = 1100; sc.render.resolution_y = 480
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 5000; cam.data.lens = 26; sc.render.resolution_x = 1100; sc.render.resolution_y = 480
     for tag, at, look in (('plain', (200, -720, 12), (260, 0, 70)), ('high', (120, -640, 420), (260, 0, 30))):
         cam.location = at; cam.rotation_euler = (Vector(look) - Vector(at)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(folder, name + '_' + tag + '.png'); bpy.ops.render.render(write_still=True)
 
 
-PARTS = {'mount_alp_1': ('alp', 11), 'mount_alp_2': ('alp', 23), 'mount_alp_3': ('alp', 37), 'mount_mesa_1': ('mesa', 5), 'mount_mesa_2': ('mesa', 19)}
+def walker(name, res, folder):
+    """the near level alone, as large as a player sees it from the plain"""
+    sc = bpy.context.scene
+    from mathutils import Vector
+    cam = sc.camera; cam.data.angle = math.radians(74); sc.render.resolution_x = 1600; sc.render.resolution_y = 700
+    for o in list(sc.objects):
+        if o.name.startswith(name) and o.location.x > 0: bpy.data.objects.remove(o)
+    cam.location = (-60, -430, 2); cam.rotation_euler = (Vector((0, 0, 95)) - Vector(cam.location)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(folder, name + '_walk.png'); bpy.ops.render.render(write_still=True)
+
+
+PARTS = {'mount_alp_1': ('alp', 11), 'mount_alp_2': ('alp', 23), 'mount_alp_3': ('alp', 37), 'mount_alp_4': ('alp', 58), 'mount_mesa_1': ('mesa', 5), 'mount_mesa_2': ('mesa', 19), 'mount_mesa_3': ('mesa', 31)}
 
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]

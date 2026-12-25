@@ -51,7 +51,7 @@ namespace NeonSyndicate
             internal Material[][] Materials;
             internal Reach Far;
             internal Batch[] Seen, Cast, Shade;
-            internal int Levels;
+            internal int Levels, Layer;
         }
 
         internal struct Item
@@ -136,7 +136,7 @@ namespace NeonSyndicate
             LookPart p = LookKit.Get(part);
             if (p != null)
             {
-                k = new Kind { Part = p, Levels = p.Levels.Length, Far = ReachOf(part) };
+                k = new Kind { Part = p, Levels = p.Levels.Length, Far = ReachOf(part), Layer = part.StartsWith(MountRules.Style, System.StringComparison.Ordinal) ? Layers.Horizon : Layers.World };
                 k.Materials = new Material[k.Levels][];
                 k.Seen = new Batch[k.Levels];
                 k.Cast = new Batch[k.Levels];
@@ -194,6 +194,8 @@ namespace NeonSyndicate
             {
                 case "rock": case "pebbles": return new Reach(5f, 16f, 1000f, -120f, 60f);
                 case "outcrop": case "cliff": return new Reach(5f, 16f, 1000f, -130f, 60f);
+                // Mountains are measured against 260 m: carved finely to some 360 m, coarsely beyond 1200, and never out of sight.
+                case "mount": return new Reach(1.4f, 4.6f, 1000f, -120f, 30f);
                 case "hoodoo": case "rockarch": case "butte": return new Reach(2.2f, 8f, 1000f, -150f, 30f);
                 case "cluster": case "solo": return new Reach(4f, 14f, 1000f, -130f, 40f);
                 case "tree": case "island": case "jacaranda": return new Reach(20f, 72f, 210f, 900f, 130f);
@@ -331,7 +333,7 @@ namespace NeonSyndicate
                 if (m == null) continue;
                 RenderParams rp = new RenderParams(m)
                 {
-                    layer = Layers.World,
+                    layer = k.Layer,
                     worldBounds = bounds,
                     shadowCastingMode = shadows,
                     receiveShadows = true,

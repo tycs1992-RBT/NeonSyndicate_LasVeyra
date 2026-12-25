@@ -82,6 +82,7 @@ namespace NeonSyndicate
         {
             LookPart p = LookKit.Get(part);
             if (p == null) return;
+            if (part.StartsWith(MountRules.Style, System.StringComparison.Ordinal)) { Mount(cells, part, p, m); return; }
             float high = p.Bounds.size.y * ((Vector3)m.GetColumn(1)).magnitude;
             if (LookSolidRules.Natural(part) && high < LookSolidRules.LowestRock) return;
             Vector3 c = m.MultiplyPoint3x4(p.Bounds.center);
@@ -103,11 +104,40 @@ namespace NeonSyndicate
             Copies++;
         }
 
-        private static Coarse Shape(string part, LookPart p)
+        /// <summary>A mountain: its slopes inside the map feel exactly as they look, everything beyond the border needs no solid.</summary>
+        private static void Mount(Dictionary<long, Batch> cells, string part, LookPart p, Matrix4x4 m)
+        {
+            Coarse s = Shape(part, p, 0);
+            const float most = CityLayout.MapHalf + 12f;
+            int[] at = new int[s.Points.Length];
+            Vector3[] w = new Vector3[s.Points.Length];
+            for (int i = 0; i < w.Length; i++) { w[i] = m.MultiplyPoint3x4(s.Points[i]); at[i] = -1; }
+            Batch b = null;
+            for (int i = 0; i + 2 < s.Faces.Length; i += 3)
+            {
+                bool inside = false;
+                for (int k = 0; k < 3 && !inside; k++) { Vector3 v = w[s.Faces[i + k]]; inside = v.y > -3f && Mathf.Abs(v.x) < most && Mathf.Abs(v.z) < most; }
+                if (!inside) continue;
+                if (b == null)
+                {
+                    long key = ((long)Mathf.FloorToInt(m.m03 / Cell) << 32) ^ (uint)Mathf.FloorToInt(m.m23 / Cell);
+                    if (!cells.TryGetValue(key, out b)) { b = new Batch(); cells.Add(key, b); }
+                }
+                for (int k = 0; k < 3; k++)
+                {
+                    int v = s.Faces[i + k];
+                    if (at[v] < 0) { at[v] = b.Points.Count; b.Points.Add(w[v]); }
+                    b.Faces.Add(at[v]);
+                }
+            }
+            if (b != null) Copies++;
+        }
+
+        private static Coarse Shape(string part, LookPart p, int level = 2)
         {
             Coarse s;
             if (Meshes.TryGetValue(part, out s)) return s;
-            Mesh mesh = p.Levels[Mathf.Min(2, p.Levels.Length - 1)];
+            Mesh mesh = p.Levels[Mathf.Min(level, p.Levels.Length - 1)];
             s = new Coarse { Points = mesh.vertices, Faces = mesh.triangles };
             Meshes.Add(part, s);
             return s;

@@ -44,13 +44,14 @@ Shader "NeonSyndicate/Look Surface"
         _Night("Window glass, lit at night", Float) = 0
         _SnowLine("Snow above this height in metres (0 is off)", Float) = 0
         _Strata("Beds and cracks on cliffs", Range(0,1)) = 0
+        _Mount("A mountain of the horizon", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST, _BaseColor, _BaseColor2, _EmissionColor, _UvScale;
-    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine, _Strata;
+    float _Tile, _BumpScale, _Desat, _Smoothness, _SmoothAdd, _Metallic, _MetalMap, _Macro, _Grime, _Moss, _Dust, _Snow, _Wet, _Puddle, _VColor, _Tile2, _BlendSize, _BlendBias, _Cull, _UseUv, _Vary, _Blend, _BlendGreen, _Kit, _Night, _SnowLine, _Strata, _Mount;
     CBUFFER_END
     ENDHLSL
     SubShader
@@ -105,6 +106,7 @@ Shader "NeonSyndicate/Look Surface"
                 UNITY_SETUP_INSTANCE_ID(i);
                 float side = front ? 1.0 : -1.0;
                 float3 ng = normalize(i.nw) * side;
+                LookPeak = _Mount;
                 LookMaps m;
                 float3 N;
                 bool vary = _Vary > 0.5;
@@ -112,6 +114,7 @@ Shader "NeonSyndicate/Look Surface"
                 UNITY_BRANCH if (vary) k = LookN(float3(i.ws.xz / (_Tile * 26.0), 0.31)).r;
                 // A Blender part carries a number per stone: every stone takes its own piece of the scan and its own tone.
                 float stone = 0.5, copy = 0.5, big = 1.0;
+                float3 hand = i.os; // the scan at its own size, for a mountain one stands on
                 UNITY_BRANCH if (_Kit > 0.5)
                 {
                     float3 at = UNITY_MATRIX_M._m03_m13_m23;
@@ -141,13 +144,14 @@ Shader "NeonSyndicate/Look Surface"
                 float3 mask = m.mask;
                 UNITY_BRANCH if (_Blend > 0.5)
                 {
-                    LookMaps q = LookTri(TEXTURE2D_ARGS(_BaseMap2, sampler_BaseMap), _BumpMap2, _MaskMap2, i.os / _Tile2, normalize(i.no) * side, _BumpScale, vary, k);
+                    LookMaps q = LookTri(TEXTURE2D_ARGS(_BaseMap2, sampler_BaseMap), _BumpMap2, _MaskMap2, (_Mount > 0.5 ? hand : i.os) / _Tile2, normalize(i.no) * side, _BumpScale, vary, k);
                     float3 bent = LookBent(i.ws) / (_BlendSize * 4.0);
                     float4 bn = LookN(float3(bent.x * 0.874 - bent.z * 0.486, 0.77, bent.x * 0.486 + bent.z * 0.874));
                     // A much broader layer says where there are many patches and where few.
                     float many = LookN(float3(bent.z * 0.23 + 0.19, 0.31, bent.x * 0.23)).r;
                     float share = lerp(_BlendBias, i.region.r * 1.5 - 0.95 + _BlendBias, _BlendGreen) + many * 0.26;
                     float bw = smoothstep(0.30, 0.70, bn.r * 0.62 + bn.g * 0.34 + share + 0.5 + (q.mask.b - m.mask.b) * 0.45);
+                    if (_Mount > 0.5) { bw = 0.94 - 0.94 * smoothstep(24.0, 210.0, distance(i.ws, _WorldSpaceCameraPos)); q.col = lerp(q.col, dot(q.col, float3(0.3, 0.6, 0.1)).xxx, _Desat); }
                     col = lerp(col, q.col * _BaseColor2.rgb, bw);
                     mask = lerp(mask, q.mask, bw);
                     N = normalize(lerp(N, TransformObjectToWorldNormal(q.n), bw));
@@ -161,7 +165,7 @@ Shader "NeonSyndicate/Look Surface"
                     s.col *= (0.80 + 0.40 * stone) * (1.0 + (i.c.g - 0.5) * 0.75) * lerp(0.80, 1.0, saturate(i.c.r * 1.5));
                     // Small chips at the edges a Blender part knows about: fresh pale stone in cells of a few centimetres.
                     float3 cell = floor(i.p2 * 36.0 + stone * 9.0);
-                    float chip = smoothstep(0.66, 0.74, i.c.g + (LookHash(cell.xy + cell.z * 7.3) - 0.5) * 0.22) * (1.0 - _MetalMap);
+                    float chip = smoothstep(0.66, 0.74, i.c.g + (LookHash(cell.xy + cell.z * 7.3) - 0.5) * 0.22) * (1.0 - _MetalMap) * (1.0 - _Mount);
                     s.col = lerp(s.col, s.col * 1.30 + 0.03, chip * 0.55);
                 }
                 s.n = N;
@@ -189,23 +193,45 @@ Shader "NeonSyndicate/Look Surface"
                     s.smooth = lerp(s.smooth, 0.35, lead);
                     s.emission *= _LookWeather.y * step(0.38, copy) * (1.0 - lead * 0.95) * (0.45 + 0.75 * pane) * (0.55 + 0.6 * copy);
                 }
-                UNITY_BRANCH if (_Strata * big > 0.01)
+                UNITY_BRANCH if (_Mount > 0.5)
                 {
-                    // Cliffs and mesas: beds of harder and softer rock worn back by different amounts, long cracks running
-                    // down them, and wide pale and dark fields, so a hill is never one repeated photograph.
-                    float4 m0 = LookN(i.ws * 0.0085 + 0.2), m1 = LookN(float3(i.ws.x, i.ws.y * 0.16, i.ws.z) * 0.060 + 0.7);
-                    float y = i.ws.y * 0.36 + m0.r * 3.4 + m0.g * 1.3 + m1.b * 0.35, id = floor(y), f = y - id;
+                    // A mountain has its ridges, gullies and benches in its shape. The paint tells the rest: broad beds of harder
+                    // and softer rock on the steep faces, fine ribs that run down them, iron stains and sun bleached fields.
+                    float4 m0 = LookN(i.ws * 0.0041 + 0.2), m1 = LookN(float3(i.ws.x, i.ws.y * 0.20, i.ws.z) * 0.023 + 0.7);
+                    float steep = saturate(1.62 - abs(ng.y) * 1.75);
+                    float y = i.ws.y * 0.082 + m0.r * 2.1 + m1.b * 0.30, id = floor(y), f = y - id;
+                    float tone = lerp(LookHash(float2(id, 3.1)), LookHash(float2(id + 1.0, 3.1)), smoothstep(0.66, 1.0, f));
+                    float under = smoothstep(0.66, 0.92, f) * (1.0 - smoothstep(0.94, 1.0, f));
+                    float3 beds = lerp(float3(0.66, 0.60, 0.58), float3(1.30, 1.20, 1.10), tone) * (1.0 - 0.34 * under);
+                    s.col *= lerp(float3(1, 1, 1), beds, steep * _Strata);
+                    s.col *= (1.0 + 0.38 * m0.a) * (1.0 + 0.26 * m1.r * steep) * lerp(1.10, 0.96, steep);
+                    s.ao *= 1.0 - 0.30 * steep * smoothstep(0.05, -0.35, m1.g);
+                    s.n = normalize(s.n + float3(m1.g, 0, m1.a) * 0.70 * steep);
+                }
+                else if (_Strata * big > 0.01)
+                {
+                    // Cliffs and mesas: beds of harder and softer rock, broken by upright joints into blocks that stand out or
+                    // lie back, each bed with blocks of its own width, and wide pale and dark fields. The bed lines jump from
+                    // one column to the next and fade in and out: an even line that runs on for ever looks like grain in wood.
+                    float4 m0 = LookN(i.ws * 0.0085 + 0.2), m1 = LookN(float3(i.ws.x, i.ws.y * 0.16, i.ws.z) * 0.060 + 0.7), m3 = LookN(i.ws * 0.23 + 0.4);
+                    bool turned = abs(ng.x) > abs(ng.z);
+                    float u = turned ? i.ws.z : i.ws.x, column = floor(u * 0.085 + m1.g * 0.8);
+                    float y = i.ws.y * 0.36 + m0.r * 1.7 + m3.r * 0.14 + LookHash(float2(column, 11.0)) * 0.9, id = floor(y), f = y - id;
+                    float narrow = lerp(0.12, 0.33, LookHash(float2(id, 8.7))), x = u * narrow + LookHash(float2(id, 5.3)) * 19.0 + m3.g * 0.20, ix = floor(x), fx = x - ix;
+                    float block = LookHash(float2(ix, id * 1.7 + 0.3)), pixel = max(length(fwidth(i.ws)), 0.01);
+                    float joint = (1.0 - smoothstep(0.04, 0.15 + pixel, min(fx, 1.0 - fx) / narrow)) * step(0.45, LookHash(float2(ix + step(0.5, fx), id + 3.0))) * saturate(1.25 - pixel);
                     float steep = saturate(1.50 - abs(ng.y) * 1.35) * _Strata * big;
                     // Gullies: broad ravines that shape a whole hillside.
                     float4 m2 = LookN(float3(i.ws.x, i.ws.y * 0.30, i.ws.z) * 0.0165 + 0.35);
                     float gully = smoothstep(0.26, 0.0, abs(m2.r)) * saturate(1.7 - abs(ng.y) * 1.5) * _Strata * big;
-                    float tone = lerp(LookHash(float2(id, 3.1)), LookHash(float2(id + 1.0, 3.1)), smoothstep(0.80, 1.0, f));
-                    float under = smoothstep(0.80, 0.95, f), lip = 1.0 - smoothstep(0.0, 0.18, f);
-                    float crack = smoothstep(0.10, 0.0, abs(m1.r)) * saturate(0.5 + m0.b * 2.0);
-                    float3 beds = lerp(float3(0.66, 0.61, 0.60), float3(1.28, 1.20, 1.12), tone);
+                    float tone = LookHash(float2(id, 3.1)) * 0.62 + block * 0.38;
+                    float under = smoothstep(0.78, 0.97, f) * saturate(block * 1.5 - 0.30 + m3.b * 0.8), lip = (1.0 - smoothstep(0.0, 0.16, f)) * saturate(1.3 - block);
+                    float crack = joint;
+                    float3 beds = lerp(float3(0.70, 0.65, 0.63), float3(1.24, 1.17, 1.10), tone);
                     s.col *= lerp(1.0, beds * (1.0 - 0.45 * under) * (1.0 - 0.50 * crack), steep) * (1.0 + 0.45 * m0.a * _Strata * big) * (1.0 - 0.42 * gully);
                     s.ao *= 1.0 - steep * saturate(0.45 * under + 0.5 * crack);
-                    s.n = normalize(s.n + float3(0, 1, 0) * steep * (lip * 0.55 - under * 0.7) + float3(m1.g, 0, m1.a) * 0.35 * steep + float3(m2.g, 0, m2.a) * 0.75 * _Strata * big * saturate(1.6 - abs(ng.y) * 1.3));
+                    float lean = (fx > 0.5 ? 1.0 : -1.0) * joint * 0.7 + (block - 0.5) * 0.34;
+                    s.n = normalize(s.n + float3(0, 1, 0) * steep * (lip * 0.55 - under * 0.7 + (frac(block * 7.3) - 0.5) * 0.24) + (turned ? float3(0, 0, 1) : float3(1, 0, 0)) * lean * steep + float3(m2.g, 0, m2.a) * 0.75 * _Strata * big * saturate(1.6 - abs(ng.y) * 1.3));
                 }
                 LookWear w;
                 w.macro = _Macro; w.grime = _Grime; w.moss = _Moss; w.dust = _Dust; w.snow = _Snow; w.wet = _Wet; w.puddle = _Puddle;

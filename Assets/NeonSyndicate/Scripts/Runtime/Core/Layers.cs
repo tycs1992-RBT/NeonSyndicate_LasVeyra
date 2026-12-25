@@ -18,6 +18,8 @@ namespace NeonSyndicate
         /// <summary>Active ragdoll bones (collide with world, vehicles, debris and other ragdolls, never with walking characters).</summary>
         public const int Ragdoll = 14;
         public const int Minimap = 30;
+        /// <summary>The mountains, drawn beyond the end of the ordinary picture. Nothing with collision is ever on it.</summary>
+        public const int Horizon = 28;
 
         /// <summary>What bullets and melee can hit.</summary>
         public static int ShootMask

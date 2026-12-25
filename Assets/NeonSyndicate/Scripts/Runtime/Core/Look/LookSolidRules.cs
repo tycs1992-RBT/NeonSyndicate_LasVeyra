@@ -123,7 +123,7 @@ namespace NeonSyndicate
             if (cut <= 0) return false;
             switch (part.Substring(0, cut))
             {
-                case "rock": case "outcrop": case "cliff": case "hoodoo": case "butte": case "rockarch": case "cluster": case "solo":
+                case "rock": case "outcrop": case "cliff": case "hoodoo": case "butte": case "rockarch": case "cluster": case "solo": case "mount":
                     return part != "cluster_column";
                 default: return false;
             }

@@ -48,6 +48,51 @@ def scan_rock(model,name,budget=(2400,620,130),sink=.06):
         V,T,_,_,_=load(model)[name]; V,T=cut(V,T,budget[k.lod]); lo,hi=V.min(0),V.max(0); lo=lo.copy(); lo[2]+=(hi[2]-lo[2])*sink
         k.add(unit(V,lo,hi),T,.5,True,'rock')
     return fn
+def front_depth(V,T,N=120):
+    """how far back the surface lies behind every point of a front view (x, z); nan where the sky shows"""
+    D=np.full((N,N),np.inf)
+    for t in T:
+        a,b,c=V[t]; x=(np.array([a[0],b[0],c[0]])+.5)*N-.5; z=np.array([a[2],b[2],c[2]])*N-.5
+        i0,i1,j0,j1=max(0,math.ceil(x.min())),min(N-1,math.floor(x.max())),max(0,math.ceil(z.min())),min(N-1,math.floor(z.max()))
+        if i1<i0 or j1<j0: continue
+        d=(z[1]-z[2])*(x[0]-x[2])+(x[2]-x[1])*(z[0]-z[2])
+        if abs(d)<1e-9: continue
+        G,H=np.meshgrid(np.arange(i0,i1+1),np.arange(j0,j1+1),indexing='ij'); w0=((z[1]-z[2])*(G-x[2])+(x[2]-x[1])*(H-z[2]))/d; w1=((z[2]-z[0])*(G-x[2])+(x[0]-x[2])*(H-z[2]))/d; w2=1-w0-w1
+        ok=(w0>=-1e-6)&(w1>=-1e-6)&(w2>=-1e-6); y=w0*a[1]+w1*b[1]+w2*c[1]; S=D[i0:i1+1,j0:j1+1]; S[ok]=np.minimum(S[ok],y[ok])
+    return np.where(np.isfinite(D),D,np.nan)
+def closed_face(model,name,budget,sink,seed):
+    """A scanned rock face has a front only. A core of rock behind it closes its back, its sides, its top and the holes under its
+    overhangs, so a wall can be walked round. The scan keeps the front three quarters of the depth."""
+    keep={}
+    def around(A,n,f): return f(np.stack([np.roll(np.pad(A,n,mode='edge'),(i,j),(0,1))[n:-n,n:-n] for i in range(-n,n+1) for j in range(-n,n+1)]),0)
+    def fn(k):
+        V,T,_,_,_=load(model)[name]; V,T=cut(V,T,budget[k.lod]); lo,hi=V.min(0),V.max(0); lo=lo.copy(); lo[2]+=(hi[2]-lo[2])*sink
+        U=unit(V,lo,hi); U[:,1]=(U[:,1]+.5)*.76-.5; k.add(U,T,.5,True,'rock')
+        if not keep:
+            D=front_depth(U,T); N=len(D); seen=np.isfinite(D); high=np.array([(np.nonzero(c)[0].max()+1)/N if c.any() else 0. for c in seen])
+            high=np.where(high<.1,.1,high); high=np.min([np.roll(np.pad(high,3,mode='edge'),i)[3:-3] for i in range(-3,4)],0); high=np.convolve(np.pad(high,3,mode='edge'),np.ones(7)/7,'valid')
+            G=D.copy()
+            while np.isnan(G).any(): G=np.where(np.isnan(G),around(G,1,lambda a,x:np.nanmean(np.where(np.isnan(a).all(0),np.nan,a),x)),G)
+            keep.update(D=around(G,2,np.max)+.03,seen=around(seen,2,np.min).astype(bool),high=high,N=N)
+        N,D=keep['N'],keep['D']; n,m=((46,20),(22,9),(10,4))[k.lod]; X=np.linspace(-.49,.49,n+1); H=np.interp((X+.5)*N-.5,np.arange(N),keep['high'])*.985; W=np.linspace(0,1,m+1)
+        x=np.broadcast_to(X[:,None],(n+1,m+1)); z=H[:,None]*W[None]-.03*(W[None]==0); a=np.clip(((x+.5)*N-.5).round().astype(int),0,N-1); b=np.clip((z*N-.5).round().astype(int),0,N-1); front=D[a,b]; hid=keep['seen'][a,b]
+        P=np.stack([x*2.4,0*x+seed,z*2.4],2).reshape(-1,3); rib=ridge(P*[1,1,.35],1.7,3,seed).reshape(x.shape); lump=fbm(P,1.3,3,seed+1).reshape(x.shape); ledge=np.round(z*6+.7*lump)/6
+        back=.5-.15*np.clip(ledge,0,1)**1.4-.30*np.abs(2*x)**5-.10*np.clip(rib-.25,0,1)-.05*np.abs(lump); back=np.clip(np.maximum(back,front+.08),-.45,.5)
+        S=(7,3,1)[k.lod]; w=np.linspace(0,1,S+2)[1:-1][:,None]
+        def rough(Q,amt=.034): O=Q.reshape(-1,3)*[1,1,1.6]+seed*3.1; return np.clip(Q+amt*np.stack([1.5*fbm(O,4.1,3,7),fbm(O,4.1,3,29),.45*fbm(O,4.1,2,53)],1).reshape(Q.shape),[-.5,-.5,-.05],[.5,.5,.995])
+        side=lambda i,sg: np.stack([0*w+X[i]-sg*.05*(1-(2*w-1)**2)*(1+0*z[i][None]),front[i][None]*(1-w)+back[i][None]*w,np.broadcast_to(z[i][None],(S,m+1))],2)
+        R=rough(np.concatenate([np.stack([x,front,z],2),side(n,1),np.stack([x,back,z],2)[::-1],side(0,-1)[::-1]],0)); L=len(R); q=np.arange(L*(m+1)).reshape(L,m+1); F=[]
+        for i in range(L):
+            for j in range(m):
+                t=(i+1)%L
+                if i<n and hid[i,j] and hid[i+1,j] and hid[i,j+1] and hid[i+1,j+1]: continue
+                F.append((q[i,j],q[t,j],q[t,j+1],q[i,j+1]))
+        k.add(R.reshape(-1,3),F,.5,True,'rock')
+        # the top: a worn back between the front edge and the back edge
+        A,B=R[:n+1,m],R[n+1+S:2*n+2+S,m][::-1]; g=np.concatenate([[0],w[:,0],[1]]); ends=(R[n+1:n+1+S,m],R[2*n+2+S:,m][::-1]); E=A[:,None]*(1-g[None,:,None])+B[:,None]*g[None,:,None]
+        E[:,1:-1]=rough(E[:,1:-1],.03); E[n,1:-1]=ends[0]; E[0,1:-1]=ends[1]; e=np.arange((S+2)*(n+1)).reshape(n+1,S+2)
+        k.add(E.reshape(-1,3),[(e[i,j],e[i+1,j],e[i+1,j+1],e[i,j+1]) for i in range(n) for j in range(S+1)],.5,True,'rock')
+    return fn
 def dirs(a): return np.cos(a),np.sin(a)
 def skin(k,na,z,rad,axis=None,top=True,slot='rock',rnd=.5,smooth=True):
     """a closed skin round an upright axis: rad(angle grid, height grid) -> radius x, radius y"""
@@ -431,7 +476,7 @@ def pebbles(seed):
 
 P={}
 for i,(m,n) in enumerate((('namaqualand_boulder_05','namaqualand_boulder_05'),('rock_moss_set_02','rock_moss_set_02_rock07'),('rock_moss_set_02','rock_moss_set_02_rock08'),('rock_moss_set_02','rock_moss_set_02_rock10'),('rock_moss_set_02','rock_moss_set_02_rock12'),('rock_moss_set_01','rock_moss_set_01_rock02'),('rock_moss_set_01','rock_moss_set_01_rock05'),('rock_moss_set_01','rock_moss_set_01_rock06'))): P['rock_%d'%(i+1)]=(scan_rock(m,n,sink=(.14,.06,.05,.13,.06,.20,.20,.20)[i]),dict(ao=.45))
-P['outcrop_1']=(scan_rock('coast_rocks_05','coast_rocks_05',(8000,2000,420),.10),dict(ao=.35)); P['cliff_1']=(scan_rock('rock_face_01','rock_face_01',(6000,1600,340),.02),dict(ao=.35)); P['cliff_2']=(scan_rock('rock_face_02','rock_face_02',(6000,1600,340),.04),dict(ao=.35))
+P['outcrop_1']=(scan_rock('coast_rocks_05','coast_rocks_05',(8000,2000,420),.10),dict(ao=.35)); P['cliff_1']=(closed_face('rock_face_01','rock_face_01',(6000,1600,340),.02,3),dict(ao=.35)); P['cliff_2']=(closed_face('rock_face_02','rock_face_02',(6000,1600,340),.04,8),dict(ao=.35))
 for i in range(3): P['hoodoo_%d'%(i+1)]=(hoodoo(21+i*7,cap=i<2),dict(ao=.35)); P['cluster_%d'%(i+1)]=(void(5+i*3),dict(ao=.30)); P['solo_%d'%(i+1)]=(void(41+i,SQ,5.5,2.2),dict(ao=.60)); P['grass_%d'%(i+1)]=(lawn(60+i),dict()); P['meadow_%d'%(i+1)]=(lawn(70+i,1.,(170,70,24),(.16,.46),.0062,(1,1.8,3.2),(.25,1.0),.7),dict())
 for i in range(2):   # the other three families: storm 4 and 5, glass 6 and 7, ember 8 and 9
     for n,(f,w) in enumerate(((storm,2.0),(glass,2.6),(ember,2.4))): P['cluster_%d'%(4+n*2+i)]=(f(31+n*10+i*3),dict(ao=.30)); P['solo_%d'%(4+n*2+i)]=(f(61+n*10+i*3,SQ,5.5,w),dict(ao=.60))

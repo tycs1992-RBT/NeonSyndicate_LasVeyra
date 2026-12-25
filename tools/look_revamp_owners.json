@@ -705,6 +705,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/UnderBosses/UnderBossFx.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Underheart/CreatureRoleDriver04E.Construct.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 3 closing: real mountains, a mountain horizon and closed cliffs",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Core/Layers.cs"
+   ]
   }
  ],
  "new_in": [

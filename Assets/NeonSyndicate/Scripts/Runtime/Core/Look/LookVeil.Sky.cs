@@ -102,7 +102,8 @@ namespace NeonSyndicate
             _skyMat.SetVector(IdTo, way);
             _skyMat.SetFloat(IdFade, blend * (0.72f + 0.28f * _beat));
             if (_moon == null) return;
-            float far = cam.farClipPlane * 0.80f;
+            // Not the far plane of the camera: only mountains are drawn out there (LookHorizon).
+            float far = Settings.ViewDistance * 0.80f;
             _moon.position = cam.transform.position + way * far;
             _moon.localScale = Vector3.one * (far * Mathf.Tan(MoonWide * Mathf.Deg2Rad));
             // The broken side looks to the left, toward the middle of the player's first view, and is the lit one. It turns very slowly.

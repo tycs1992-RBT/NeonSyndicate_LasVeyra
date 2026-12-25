@@ -77,7 +77,7 @@ namespace NeonSyndicate
             go.tag = "MainCamera";
             Camera cam = go.AddComponent<Camera>();
             cam.nearClipPlane = 0.15f;
-            cam.farClipPlane = Settings.ViewDistance;
+            LookHorizon.Set(cam);
             cam.fieldOfView = Settings.FieldOfView;
             cam.cullingMask = ~(1 << Layers.Minimap);
             cam.clearFlags = CameraClearFlags.Skybox;
@@ -168,7 +168,7 @@ namespace NeonSyndicate
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             if (Cam == null) return;
             RestoreBasePose();
-            Cam.farClipPlane = Settings.ViewDistance;
+            LookHorizon.Set(Cam);
             PlayerController p = Game.Player;
             if (_cinematic)
             {
