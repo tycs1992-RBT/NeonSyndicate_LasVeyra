@@ -37,6 +37,7 @@ namespace NeonSyndicate
         {
             _wards.Clear();
             ResetShells();
+            ResetHeartShard();
             for (int i = 0; i < Families; i++) { _wardStone[i] = null; _wardCrystal[i] = null; }
         }
 

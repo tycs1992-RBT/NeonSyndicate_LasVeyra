@@ -14,8 +14,8 @@ namespace NeonSyndicate
         internal bool ClashAlways { get { return _crewOn && _crewRank >= 2; } }
 
         /// <summary>
-        /// True while a blow of crystal is on its way that a fist can meet: the end of a striker's chain, every blow of an
-        /// elite or a captain, a rush and the great surge. Lands is the seconds until it lands.
+        /// True while a blow of crystal is on its way that a fist can meet: every blow of a chain, a rush and the great
+        /// surge. Lands is the seconds until it lands. (The rest between two clashes keeps them rare.)
         /// </summary>
         internal bool ClashBlow(out float lands)
         {
@@ -23,9 +23,6 @@ namespace NeonSyndicate
             if (!_crewOn || IsDead || _crewClash || IsStaggered || IsRagdolled || _crewMoves == null || Target == null || !Target.IsPlayer) return false;
             if (_attack != null && _crewBlowOf >= 0)
             {
-                CrewMove m = _crewMoves[_crewBlowOf];
-                bool end = m.Count > 1 && _crewBlow >= m.Count - 1;
-                if (!end && _crewRank < 1) return false;
                 lands = _attack.Windup - _attackT;
                 return _attackT < _attack.Windup;
             }

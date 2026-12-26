@@ -38,7 +38,8 @@ namespace NeonSyndicate
                 float lands;
                 if (n.ClashBlow(out lands))
                 {
-                    if (n.ClashGlintDue(lands)) Glint(n);
+                    // The glint is a promise: strike now and the fists meet. So it only shows when a clash may begin.
+                    if (may && n.ClashGlintDue(lands)) Glint(n);
                     if (blow && may && far < FistReach && Vector3.Angle(ahead, MathUtil.Flat(to)) < 70f && ClashRules.FistMeets(lands, d) && BeginWith(p, n, ClashKind.Fist)) break;
                 }
                 if (!beam || n.CrewKind != CrewKind.Caster) continue;

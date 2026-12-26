@@ -72,6 +72,7 @@ namespace NeonSyndicate
                         continue;
                     }
                     alive++;
+                    if (seals[i] != null) seals[i].Watch();
                     float d = MathUtil.FlatDistance(n.transform.position, Game.PlayerPosition);
                     if (d < best) { best = d; nearest = i; }
                 }
@@ -179,6 +180,25 @@ namespace NeonSyndicate
         {
             if (_kind != KeeperKind.Floating || _open || _owner == null || _owner.IsDead || Game.Player == null || !Crack(at)) return;
             // The last third went to his own bolt: he falls as he would to a volley.
+            Fall(at);
+        }
+
+        /// <summary>
+        /// Asked every frame: he clapped or came down on the ground close to this Keeper and in front of it. That counts even
+        /// when the wave of the move ends a step before the crystal.
+        /// </summary>
+        public void Watch()
+        {
+            if (_open || _owner == null || _owner.IsDead || Game.Player == null) return;
+            HandMove move = StoryHandRules.Shown(_kind);
+            if (_kind == KeeperKind.Floating || !_watch.Did(move)) return;
+            Vector3 way = MathUtil.Flat(_owner.transform.position - Game.PlayerPosition);
+            if (!StoryHandRules.CloseMoveCounts(move, way.magnitude, Vector3.Dot(way.normalized, Game.Player.transform.forward)) || !Crack(_owner.ChestPosition)) return;
+            Fall(_owner.ChestPosition);
+        }
+
+        private void Fall(Vector3 at)
+        {
             DamageInfo end = DamageInfo.Make(_owner.Health.Health + _owner.Health.Armor + 1000f, at, Vector3.up, Game.Player.gameObject, DamageType.Power);
             end.Flags |= DamageFlags.Unblockable;
             _owner.Health.TakeDamage(end);

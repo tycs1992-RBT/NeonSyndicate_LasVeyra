@@ -24,6 +24,7 @@ namespace NeonSyndicate
         {
             public NpcController Who;
             public bool Fallen;
+            public System.Action<DamageInfo> Toll;
             /// <summary>The attack he announces now: whether there is one, how far it has run, its best answer, the game seconds until it lands and when the test player could first see it.</summary>
             public bool Open;
             public float Run, Left, SeenAt;
@@ -307,6 +308,7 @@ namespace NeonSyndicate
             _began = now;
             _firstHit = _lastFall = _away = 0f;
             _healNow = false;
+            TollStart();
             Spawn(r, p);
             if (_foes.Count == 0)
             {
@@ -345,6 +347,8 @@ namespace NeonSyndicate
                 else if (his == 2) n.MakeChampion("Test captain", 0);
                 n.FightAs(k, f, his);
                 n.Health.Damaged += FoeHurt;
+                foe.Toll = info => TollHurt(n, info);
+                n.Health.Damaged += foe.Toll;
                 n.Attack(p);
             }
         }
@@ -389,6 +393,7 @@ namespace NeonSyndicate
                 Finish("not finished, " + stopped);
                 return;
             }
+            TollTick();
             Watch(p, now);
             Play(p, now);
         }
@@ -430,6 +435,7 @@ namespace NeonSyndicate
             if (r == null) return;
             Close(r, how);
             Say(FightWalkRules.Line(r));
+            Say(TollLine());
             WriteFiles("running, " + _done.Count + " of " + _rounds.Count);
         }
 
@@ -464,7 +470,7 @@ namespace NeonSyndicate
             {
                 NpcController n = _foes[i].Who;
                 if (n == null) continue;
-                if (n.Health != null) n.Health.Damaged -= FoeHurt;
+                if (n.Health != null) { n.Health.Damaged -= FoeHurt; n.Health.Damaged -= _foes[i].Toll; }
                 if (n.CrewBeast != null) Destroy(n.CrewBeast.gameObject);
                 Destroy(n.gameObject);
             }

@@ -110,11 +110,17 @@ namespace NeonSyndicate
         /// <summary>A crystal from the kit in a style, this high, or null when the kit has none.</summary>
         public static GameObject Kit(Transform parent, string name, string style, Vector3 localPos, float yaw, float height)
         {
+            return Kit(parent, name, style, localPos, yaw, height, false);
+        }
+
+        /// <summary>The same; whole gives the rock at its foot the skin of the crystal too, for crystal that grows on a body or a wagon.</summary>
+        public static GameObject Kit(Transform parent, string name, string style, Vector3 localPos, float yaw, float height, bool whole)
+        {
             LookPart part = LookKit.On ? LookKit.Get(name) : null;
             if (part == null || part.Levels == null || part.Levels.Length == 0 || part.Levels[0] == null) return null;
             string[] slots = part.Slots[0];
             Material[] mats = new Material[slots.Length];
-            for (int i = 0; i < slots.Length; i++) mats[i] = LookKit.Surface(name, slots[i], style);
+            for (int i = 0; i < slots.Length; i++) mats[i] = whole ? LookMats.FightSurface(name, "crystal", style) : LookKit.Surface(name, slots[i], style);
             GameObject go = Shapes.MeshObject(name, part.Levels[0], mats, parent, false);
             float k = height / Mathf.Max(0.01f, part.Bounds.size.y);
             go.transform.localScale = Vector3.one * k;
@@ -123,24 +129,15 @@ namespace NeonSyndicate
             return go;
         }
 
-        /// <summary>A heart shard: kit crystal when there is one, else a small glowing spindle. No light, no collider.</summary>
+        /// <summary>A heart shard: a clear violet crystal pointed at both ends, lit from inside, this high. No light, no collider.</summary>
         public static GameObject Shard(Transform parent, Vector3 localPos, int seed, float height)
         {
-            GameObject go = Kit(parent, "solo_" + (1 + Mathf.Abs(seed) % 9), "violet", localPos, seed * 47f, height);
-            if (go != null)
-            {
-                ShardLight.Put(go, height * Mathf.Max(0.01f, parent != null ? parent.lossyScale.y : 1f), seed);
-                return go;
-            }
-            MeshBuilder b = new MeshBuilder(1);
-            b.FixedUV = new Vector2(0.5f, 0.5f);
-            b.Sphere(0, new Vector3(0f, height * 0.5f, 0f), new Vector3(height * 0.2f, height * 0.5f, height * 0.2f), 2, 6, Quaternion.identity);
-            GameObject holder = new GameObject("Heart shard");
-            holder.transform.SetParent(parent, false);
-            holder.transform.localPosition = localPos;
-            Shapes.MeshObject("Heart shard mesh", OwnedMeshes.Track(holder, b.ToMesh("Heart shard")), new[] { Glow(new Color(0.62f, 0.25f, 1f), 1.8f) }, holder.transform, false);
-            ShardLight.Put(holder, height * Mathf.Max(0.01f, parent != null ? parent.lossyScale.y : 1f), seed);
-            return holder;
+            GameObject go = Shapes.MeshObject("Heart shard", BattleFx.HeartShard(seed), new[] { BattleFx.HeartStone() }, parent, false);
+            go.transform.localScale = Vector3.one * height;
+            go.transform.localRotation = Quaternion.Euler(0f, seed * 47f, 0f);
+            go.transform.localPosition = localPos;
+            ShardLight.Put(go, height * Mathf.Max(0.01f, parent != null ? parent.lossyScale.y : 1f), seed);
+            return go;
         }
 
         /// <summary>
@@ -173,7 +170,7 @@ namespace NeonSyndicate
             {
                 float t = shards > 1 ? i / (float)(shards - 1) : 0.5f;
                 Vector3 at = new Vector3(((i * 37 + seed) % 5 - 2) * hx * 0.25f, -hy + 0.05f, Mathf.Lerp(-hz * 0.75f, hz * 0.75f, t));
-                GameObject s = Shard(root.transform, at, seed + i, size.y * (0.55f + 0.08f * (i % 3)));
+                GameObject s = Shard(root.transform, at, seed + i, size.y * (shards == 1 ? 0.8f : 0.62f + 0.09f * (i % 3)));
                 s.name = "Heart shard";
             }
             return root;

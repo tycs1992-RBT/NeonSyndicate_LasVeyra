@@ -10,7 +10,7 @@ namespace NeonSyndicate
     public static class CrewStandRules
     {
         /// <summary>What each further fighter on his feet adds to the cover, and how many of them count.</summary>
-        public const float PerFriend = 0.36f;
+        public const float PerFriend = 0.55f;
         public const int MostFriends = 4;
         /// <summary>Fighters further from the player than this cover nobody.</summary>
         public const float Near = 26f;
@@ -29,5 +29,8 @@ namespace NeonSyndicate
         {
             return 1f / (1f + PerFriend * Mathf.Clamp(standing - 1, 0, MostFriends));
         }
+
+        /// <summary>The share of a plain blow's push that reaches his balance: friends steady him too, but less than they cover him.</summary>
+        public static float Balance(float worth) { return Mathf.Sqrt(Mathf.Clamp01(worth)); }
     }
 }

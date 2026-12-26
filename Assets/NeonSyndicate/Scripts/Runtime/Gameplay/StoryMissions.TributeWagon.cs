@@ -100,7 +100,7 @@ namespace NeonSyndicate
             Transform t = wagon.transform;
             GameObject cage = StoryHands.Cage(t, new Vector3(0f, h + 0.55f, -l * 0.12f), new Vector3(w * 0.8f, 1.1f, l * 0.55f), StoryHandRules.PlateMoves.Length * StoryHandRules.ShardsOfPlate, 909);
             c.Objects.Add(cage);
-            StoryHands.Kit(cage.transform, "cluster_7", "violet", new Vector3(0f, 0.55f, 0f), 30f, 0.7f);
+            StoryHands.Kit(cage.transform, "cluster_7", "violet", new Vector3(0f, 0.55f, 0f), 30f, 0.7f, true);
             Vector3[] at = { new Vector3(-w * 0.5f - 0.08f, h * 0.55f, -l * 0.12f), new Vector3(w * 0.5f + 0.08f, h * 0.55f, -l * 0.12f), new Vector3(0f, h * 0.55f, -l * 0.5f - 0.08f) };
             Vector3[] outward = { Vector3.left, Vector3.right, Vector3.back };
             List<GameObject> shards = new List<GameObject>();
@@ -158,7 +158,13 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.SetCounter("Lock plates", off, plates.Count);
                 if (off >= plates.Count) break;
                 // The giant hand has no swaying enemy here: the use button at the plate calls it.
-                if (giant != null && grab == null && held == null)
+                // Only while that plate is the nearest one, so that it never shows at a plate that wants another hand.
+                if (grab != null && near != giant && held == null)
+                {
+                    Object.Destroy(grab.gameObject);
+                    grab = null;
+                }
+                if (giant != null && near == giant && grab == null && held == null)
                 {
                     LockPlate target = giant;
                     grab = Interactable.Create("Mission interact", target.transform.position, 3.4f, "Press E to tear the plate off with the Giant Hand", () => held = target, target.transform);

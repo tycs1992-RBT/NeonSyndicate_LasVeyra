@@ -123,5 +123,15 @@ namespace NeonSyndicate.Tests
             Assert.That(StoryHandRules.ShardRadius, Is.InRange(1.5f, 3f));
             Assert.Greater(StoryHandRules.ShardRibbon * StoryHandRules.ShardSpeed, 20f, "a long ribbon behind each shard");
         }
+
+        [Test]
+        public void AClapOrAPoundCloseToAKeeperCountsByItself()
+        {
+            Assert.IsTrue(StoryHandRules.CloseMoveCounts(HandMove.Clap, 5.5f, 0.9f), "he claps in front of it, a step away");
+            Assert.IsFalse(StoryHandRules.CloseMoveCounts(HandMove.Clap, 5.5f, -0.5f), "he claps with his back to it");
+            Assert.IsFalse(StoryHandRules.CloseMoveCounts(HandMove.Clap, 9f, 1f), "too far away");
+            Assert.IsTrue(StoryHandRules.CloseMoveCounts(HandMove.Pound, 4f, -1f), "the ground shakes on every side");
+            Assert.IsFalse(StoryHandRules.CloseMoveCounts(HandMove.Volley, 3f, 1f), "a volley has to hit");
+        }
     }
 }

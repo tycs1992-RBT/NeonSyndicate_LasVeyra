@@ -70,7 +70,8 @@ namespace NeonSyndicate
                 after[i].Attack(c.Player);
             }
             Vector3 forge = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
-            yield return c.DriveTo(forge, 9f, "Bring the heart shard home to Jax's forge. It rides at your shoulder.", null);
+            // He stands where Jax waited in the beginning, so that the two talk face to face.
+            yield return c.DriveTo(MissionManager.PoiPos("Jax Calder", forge), 9f, "Bring the heart shard home to Jax's forge. It rides at your shoulder.", null);
             yield return ExitVehicleStep(c, "Get off the ride.");
             if (shard != null)
             {

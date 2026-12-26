@@ -22,7 +22,7 @@ namespace NeonSyndicate.Tests
         public void AFullCrewIsHardButABlowStillCounts()
         {
             float five = CrewStandRules.Worth(5);
-            Assert.That(five, Is.InRange(0.35f, 0.6f));
+            Assert.That(five, Is.InRange(0.28f, 0.6f));
             Assert.AreEqual(five, CrewStandRules.Worth(40), 1e-5f, "a crowd is not harder than a crew of five");
         }
 
@@ -41,6 +41,15 @@ namespace NeonSyndicate.Tests
         {
             Assert.That(CrewStandRules.LinkedHand, Is.InRange(0.4f, 0.8f));
             Assert.Greater(MeleeComboRules.FinishShare(false, false), 1f, "the full finish of a swaying enemy still ends him");
+        }
+
+        [Test]
+        public void FriendsSteadyHimButLessThanTheyCoverHim()
+        {
+            Assert.AreEqual(1f, CrewStandRules.Balance(CrewStandRules.Worth(1)), 1e-5f, "alone he sways like everybody");
+            float five = CrewStandRules.Worth(5);
+            Assert.Greater(CrewStandRules.Balance(five), five);
+            Assert.Less(CrewStandRules.Balance(five), 0.75f, "a crew of five is not thrown off balance one after the other");
         }
     }
 }

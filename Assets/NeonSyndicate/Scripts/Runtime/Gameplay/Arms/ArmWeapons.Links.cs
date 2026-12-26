@@ -27,8 +27,6 @@ namespace NeonSyndicate
         private readonly Vector3[] _seeds = new Vector3[LinkRules.SeedMost];
         private int _seedCount, _seedSown;
         private Vector3 _seedMiddle;
-        /// <summary>The pair that clapped them into the ground.</summary>
-        private ArmKind _seedForm;
 
         // ================================================================== for others (the fight tester reads these)
 
@@ -113,8 +111,9 @@ namespace NeonSyndicate
             ArmKind form = Gauntlets.Main;
             LinkStarts(LinkRules.Pound);
             LinkSign.HoldSeeds(LinkRules.SeedWait);
-            WarFamily ended = GauntletRules.Family(form);
-            PetJoins(p, LinkRules.Pound, LinkRules.PetHands(LinkRules.Pound, ended, GauntletRules.Family(_seedForm)) == ended ? form : _seedForm, _seedMiddle, null);
+            // The clap brought both pairs together: the pet follows whichever of them this link belongs to.
+            WarFamily front = GauntletRules.Family(form);
+            PetJoins(p, LinkRules.Pound, LinkRules.PetHands(LinkRules.Pound, front, GauntletRules.Family(Gauntlets.Off)) == front ? form : Gauntlets.Off, _seedMiddle, null);
         }
 
         /// <summary>He did a link: it counts, its card is learned, and the pet joins when this is the one it joins.</summary>
@@ -301,7 +300,6 @@ namespace NeonSyndicate
         {
             Vector3 feet = p.transform.position;
             WarFamily f = GauntletRules.Family(form);
-            _seedForm = form;
             int n = LinkRules.Seeds(Calm);
             _seedCount = 0;
             Vector3 middle = Vector3.zero;

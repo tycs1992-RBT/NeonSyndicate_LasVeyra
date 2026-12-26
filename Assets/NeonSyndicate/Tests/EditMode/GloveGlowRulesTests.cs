@@ -112,7 +112,7 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(3f, GloveGlowRules.Reach(GloveGlowRules.Full), 1e-4f);
             Assert.AreEqual(5f, GloveGlowRules.Reach(GloveGlowRules.Flare), 1e-4f);
             Assert.Less(GloveGlowRules.Halo(GloveGlowRules.Fight), 0.25f, "small in a fight");
-            Assert.Greater(GloveGlowRules.Halo(GloveGlowRules.Flare), 1f, "big in a flare");
+            Assert.Greater(GloveGlowRules.Halo(GloveGlowRules.Flare), 0.7f, "big in a flare");
             float last = 0f;
             for (float l = 0.3f; l <= 8f; l += 0.1f)
             {

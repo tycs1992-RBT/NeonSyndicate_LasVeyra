@@ -3,19 +3,19 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The light of a heart shard: a warm white heart that breaks through the violet shell, a soft violet halo that beats
-    /// slowly, and a ribbon of light behind it once it is free. No real light, no collider; it owns its two materials and
-    /// gives them back when the shard goes.
+    /// The light round a heart shard: a soft violet halo that beats slowly like a heart, and a thin ribbon of light behind
+    /// it once it is free. The white heart itself burns inside the stone (BattleFx.HeartStone). No real light, no collider;
+    /// it owns its material and gives it back when the shard goes.
     /// </summary>
     public sealed class ShardLight : MonoBehaviour
     {
-        private Transform _heart, _halo;
+        private Transform _halo;
         private TrailRenderer _trail;
         private Material _haloMat;
         private float _size, _phase;
 
-        /// <summary>Violet of the shell and warm white of the heart.</summary>
-        public static readonly Color Shell = new Color(0.66f, 0.3f, 1f), Warm = new Color(1f, 0.9f, 0.74f);
+        /// <summary>Violet of the shell.</summary>
+        public static readonly Color Shell = new Color(0.55f, 0.20f, 1f);
 
         /// <summary>Gives a shard its light. Size is the height of the shard in metres (world space).</summary>
         public static ShardLight Put(GameObject shard, float size, int seed)
@@ -39,13 +39,8 @@ namespace NeonSyndicate
             Vector3 s = transform.lossyScale;
             holder.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, s.x), 1f / Mathf.Max(0.001f, s.y), 1f / Mathf.Max(0.001f, s.z));
             holder.transform.position = Middle();
-            MeshBuilder b = new MeshBuilder(1);
-            b.FixedUV = new Vector2(0.5f, 0.5f);
-            b.Sphere(0, Vector3.zero, new Vector3(_size * 0.24f, _size * 0.46f, _size * 0.24f), 3, 8, Quaternion.identity);
-            GameObject heart = Shapes.MeshObject("Heart", OwnedMeshes.Track(holder, b.ToMesh("Shard heart")), new[] { Mats.Emissive(Warm, 3.2f) }, holder.transform, false);
-            _heart = heart.transform;
             _haloMat = new Material(BattleFx.DotMat) { name = "Shard halo", hideFlags = HideFlags.DontSave };
-            Color tint = new Color(Shell.r * 1.5f, Shell.g * 1.5f, Shell.b * 1.5f, calm ? 0.45f : 0.85f);
+            Color tint = new Color(Shell.r, Shell.g, Shell.b, calm ? 0.3f : 0.55f);
             if (_haloMat.HasProperty("_Color")) _haloMat.SetColor("_Color", tint);
             if (_haloMat.HasProperty("_TintColor")) _haloMat.SetColor("_TintColor", tint);
             if (_haloMat.HasProperty("_BaseColor")) _haloMat.SetColor("_BaseColor", tint);
@@ -58,9 +53,9 @@ namespace NeonSyndicate
             _trail.sharedMaterial = BattleFx.LineMat;
             _trail.time = 0.5f;
             _trail.minVertexDistance = 0.15f;
-            _trail.startWidth = Mathf.Clamp(_size * 0.45f, 0.1f, 0.4f);
+            _trail.startWidth = Mathf.Clamp(_size * 0.17f, 0.05f, 0.12f);
             _trail.endWidth = 0f;
-            _trail.startColor = new Color(1f, 0.82f, 0.95f, 0.95f);
+            _trail.startColor = new Color(0.74f, 0.40f, 1f, 0.7f);
             _trail.endColor = new Color(Shell.r, Shell.g, Shell.b, 0f);
             _trail.numCornerVertices = 2;
             _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -89,12 +84,11 @@ namespace NeonSyndicate
 
         private void Beat()
         {
-            if (_heart == null || _halo == null) return;
+            if (_halo == null) return;
             // A slow beat: two soft pushes, then a rest, like a heart.
             float t = Mathf.Repeat(Time.time * 0.8f + _phase, 1f);
             float push = Mathf.Exp(-t * 9f) + 0.6f * Mathf.Exp(-Mathf.Abs(t - 0.28f) * 14f);
-            _heart.localScale = Vector3.one * (1f + 0.22f * push);
-            _halo.localScale = Vector3.one * (_size * (1.5f + 0.7f * push));
+            _halo.localScale = Vector3.one * (_size * (1.35f + 0.55f * push));
         }
 
         private void OnDestroy()
@@ -104,8 +98,8 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// A freed heart shard on its way home: it shoots out of the cage, circles once round Malik at shoulder height, then
-    /// streams up and away over the roofs toward the Manor. It destroys itself.
+    /// A freed heart shard on its way home: it shoots out of the cage, flies one round before Malik a little above his head
+    /// (never between him and the camera), then streams up and away over the roofs toward the Manor. It destroys itself.
     /// </summary>
     public sealed class FreedShard : MonoBehaviour
     {
@@ -114,7 +108,7 @@ namespace NeonSyndicate
         /// <summary>False: it does not circle him first (the shard that leaves his shoulder at the forge).</summary>
         public bool Circle = true;
         private float _t, _angle;
-        private Vector3 _from;
+        private Vector3 _from, _ahead = Vector3.forward;
         private bool _started;
 
         private void Update()
@@ -125,6 +119,9 @@ namespace NeonSyndicate
             {
                 _started = true;
                 _from = transform.position;
+                Camera cam = Camera.main;
+                Vector3 look = cam != null ? MathUtil.Flat(cam.transform.forward) : Vector3.forward;
+                _ahead = look.sqrMagnitude > 0.01f ? look.normalized : Vector3.forward;
                 Vector3 off = MathUtil.Flat(_from - Centre());
                 _angle = Mathf.Atan2(off.z, off.x);
                 ShardLight l = ShardLight.Put(gameObject, 0.6f, 0);
@@ -164,9 +161,10 @@ namespace NeonSyndicate
             if (s > StoryHandRules.ShardStream) Destroy(gameObject);
         }
 
-        private static Vector3 Centre()
+        private Vector3 Centre()
         {
-            return Game.Player != null ? Game.Player.transform.position + Vector3.up * 1.45f : Game.PlayerPosition + Vector3.up * 1.45f;
+            Vector3 him = Game.Player != null ? Game.Player.transform.position : Game.PlayerPosition;
+            return him + Vector3.up * 2f + _ahead * (StoryHandRules.ShardRadius + 0.7f);
         }
 
         /// <summary>A point of the one round he is given, 0 to 1; it climbs a little at the end, ready to leave.</summary>

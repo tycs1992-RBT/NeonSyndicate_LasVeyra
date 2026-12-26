@@ -121,9 +121,9 @@ namespace NeonSyndicate
         public static float Reach(float level) { return Steps(level, 1.5f, 3f, 5f); }
 
         /// <summary>The strength of that light: off at rest, 0.45 in a fight, 1.3 at a full charge, 2.8 in a flare; at night it goes down with the open eye.</summary>
-        public static float Lamp(float level, float eye) { return Steps(level, 0.45f, 1.3f, 2.8f) * Mathf.Pow(Mathf.Max(1f, eye), -EyeLamp); }
+        public static float Lamp(float level, float eye) { return Steps(level, 0.45f, 1.1f, 1.7f) * Mathf.Pow(Mathf.Max(1f, eye), -EyeLamp); }
 
         /// <summary>The width in metres of the halo round the fist: none at rest, small in a fight (0.22), 0.5 at a full charge, 1.1 in a flare.</summary>
-        public static float Halo(float level) { return Steps(level, 0.22f, 0.5f, 1.1f); }
+        public static float Halo(float level) { return Steps(level, 0.13f, 0.36f, 0.85f); }
     }
 }

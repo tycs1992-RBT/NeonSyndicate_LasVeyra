@@ -56,6 +56,16 @@ namespace NeonSyndicate
             return done == HandMove.Pound || done == HandMove.Clap ? KeeperNear : KeeperReach;
         }
 
+        /// <summary>
+        /// True when a move done close to a Keeper counts by itself, whatever its wave has touched: near enough, and for the
+        /// clap he also has to look at it (facing is 1 when he looks straight at it, 0 beside him).
+        /// </summary>
+        public static bool CloseMoveCounts(HandMove done, float metres, float facing)
+        {
+            if (done != HandMove.Pound && done != HandMove.Clap) return false;
+            return metres <= KeeperNear && (done == HandMove.Pound || facing > 0.35f);
+        }
+
         /// <summary>The hand move a Keeper shows on its body (the first one that opens it).</summary>
         public static HandMove Shown(KeeperKind keeper)
         {

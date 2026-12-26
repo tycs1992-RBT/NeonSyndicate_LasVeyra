@@ -82,9 +82,9 @@ namespace NeonSyndicate
 
         /// <summary>
         /// The hands the pet follows in a link that two pairs share (a clap uses both and changes the pair in front): the one
-        /// whose link this is, else the pair that ended it.
+        /// whose link this is, else the pair in front.
         /// </summary>
-        public static WarFamily PetHands(int link, WarFamily ended, WarFamily began) { return PetLink(ended) != link && PetLink(began) == link ? began : ended; }
+        public static WarFamily PetHands(int link, WarFamily front, WarFamily other) { return PetLink(front) != link && PetLink(other) == link ? other : front; }
 
         /// <summary>True when the pet joins this link now.</summary>
         public static bool PetJoins(int link, WarFamily hands, float petAway, float rested) { return link == PetLink(hands) && petAway <= PetNear && rested >= PetRest; }

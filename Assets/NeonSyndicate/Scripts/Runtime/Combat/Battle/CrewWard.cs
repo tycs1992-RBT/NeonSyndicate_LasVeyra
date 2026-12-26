@@ -67,7 +67,12 @@ namespace NeonSyndicate
             if (info.FromPlayer && info.Type == DamageType.Melee && Owner.ClashWaits && Game.Player.Combat != null && Game.Player.Combat.MeetsClash && CrewBattle.TryClash(Owner, Game.Player.Combat.Charged)) return false;
             if (info.FromPlayer && CrewBattle.Learn(Owner, Up, finisher || bullet, ref info)) return false;
             // A crew covers each other against plain blows; answers keep their full worth.
-            if (info.FromPlayer && !finisher && !bullet) info.Amount *= CrewBattle.Cover(Owner);
+            if (info.FromPlayer && !finisher && !bullet)
+            {
+                float worth = CrewBattle.Cover(Owner);
+                info.Amount *= worth;
+                info.Poise *= CrewStandRules.Balance(worth);
+            }
             if (Up)
             {
                 float off = CrewRules.OnWard(info.Amount, bullet, has, mine, Owner.CrewFamily) * (finisher ? 3f : 1f);

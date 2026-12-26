@@ -108,7 +108,7 @@ namespace NeonSyndicate
 
         private GameObject Piece(Transform parent, string kit, Vector3 at, float height)
         {
-            GameObject go = StoryHands.Kit(parent, kit, Style(_kind), at, _pieces.Count * 67f, height);
+            GameObject go = StoryHands.Kit(parent, kit, Style(_kind), at, _pieces.Count * 67f, height, true);
             if (go != null) return go;
             // Without the kit: a dark block with a bright edge, the same size.
             go = Shapes.Box("Keeper crystal", parent, at + Vector3.up * (height * 0.5f), new Vector3(height * 0.4f, height, height * 0.4f), StoryHands.Iron(), false);
@@ -152,7 +152,7 @@ namespace NeonSyndicate
                 float a = i * Mathf.PI * 2f / n;
                 Vector3 side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 string kit = _kind == KeeperKind.Stone ? "cluster_" + (1 + i) : "solo_" + (1 + i);
-                GameObject go = StoryHands.Kit(transform.parent, kit, Style(_kind), transform.parent != null ? transform.parent.InverseTransformPoint(at + Vector3.up * (0.5f + 0.2f * (i % 3)) + side * 0.25f) : at + Vector3.up * 0.6f + side * 0.25f, i * 51f, 0.7f + 0.15f * (i % 3));
+                GameObject go = StoryHands.Kit(transform.parent, kit, Style(_kind), transform.parent != null ? transform.parent.InverseTransformPoint(at + Vector3.up * (0.5f + 0.2f * (i % 3)) + side * 0.25f) : at + Vector3.up * 0.6f + side * 0.25f, i * 51f, 0.7f + 0.15f * (i % 3), true);
                 if (go == null) continue;
                 if (_kind == KeeperKind.Glass) go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(1.5f, 1f, 0.14f));
                 TornPiece.Throw(go, side, 12f, _kind == KeeperKind.Glass ? 90f : 72f, i);
