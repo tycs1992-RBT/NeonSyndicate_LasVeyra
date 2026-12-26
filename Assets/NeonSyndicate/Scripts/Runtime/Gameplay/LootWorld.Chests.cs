@@ -116,7 +116,7 @@ namespace NeonSyndicate
                 s.maxDistance = k == LootChestKind.Vault ? 34f : 24f;
                 s.dopplerLevel = 0f;
                 s.pitch = k == LootChestKind.Sealed ? 0.85f : (k == LootChestKind.Vault ? 0.7f : 1f);
-                s.volume = 0.32f * Settings.SfxVolume;
+                s.volume = 0.32f * Settings.SfxVolume * RecordedSounds.Settle(s);
                 c.Hum = s;
             }
             Chest chest = c;

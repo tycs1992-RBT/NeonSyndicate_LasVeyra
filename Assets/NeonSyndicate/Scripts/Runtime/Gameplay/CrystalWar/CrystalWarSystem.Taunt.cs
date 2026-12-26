@@ -21,7 +21,7 @@ namespace NeonSyndicate
             _taunt = null;
             if (Game.Hud == null || StoryMission || _garrison == null || _garrison.View != view) yield break;
             NpcController captain = _garrison.Captain;
-            if (captain != null && !captain.IsDead) Game.Hud.Subtitle(view.Definition.captain, view.Definition.taunt, 5f);
+            if (captain != null && !captain.IsDead) Game.Hud.SubtitleAfter(view.Definition.captain, view.Definition.taunt, 5f);
         }
     }
 }

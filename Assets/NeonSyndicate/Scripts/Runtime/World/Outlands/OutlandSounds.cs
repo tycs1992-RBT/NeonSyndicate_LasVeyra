@@ -87,8 +87,7 @@ namespace NeonSyndicate
             s.pitch = pitch;
             s.minDistance = 5f;
             s.maxDistance = far;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>A looping source for a fire. The caller sets its volume and destroys it with its parent.</summary>
@@ -99,9 +98,10 @@ namespace NeonSyndicate
             s.transform.localPosition = local;
             s.clip = _clips[(int)Clip.Fire];
             s.loop = true;
-            s.volume = 0.5f * Settings.SfxVolume * RecordedSounds.LevelOf(s.clip);
+            s.volume = 0.5f * Settings.SfxVolume * RecordedSounds.Settle(s);
             s.minDistance = 2.5f;
             s.maxDistance = 38f;
+            RecordedSounds.Fit(s);
             s.time = Random.value * Mathf.Min(2f, s.clip.length * 0.9f);
             s.Play();
             return s;

@@ -111,7 +111,7 @@ namespace NeonSyndicate
 
         public void PlayAt(SfxId id, Vector3 pos, float volume = 1f, float pitch = 1f, float maxDistance = 90f)
         {
-            if (!Ready) return;
+            if (!Ready || !RecordedSounds.InReach(pos, maxDistance)) return;
             // Steps and landings sound like their ground, swings and blows have several versions (StepSounds, BlowSounds).
             if (StepSounds.Take(id, pos, volume, pitch, maxDistance) || BlowSounds.Take(id, pos, volume, pitch, maxDistance)) return;
             AudioClip clip = Clip(id);
@@ -127,8 +127,7 @@ namespace NeonSyndicate
             s.pitch = pitch * (_slowMo ? 0.6f : 1f);
             s.minDistance = Mathf.Lerp(2f, 8f, Mathf.Clamp01(volume));
             s.maxDistance = maxDistance;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
             _poolStart[best] = Time.time;
         }
 
@@ -151,7 +150,7 @@ namespace NeonSyndicate
         /// </summary>
         public void PlayClipAt(AudioClip clip, Vector3 pos, float volume, float pitch, float minDistance, float maxDistance)
         {
-            if (!Ready || clip == null) return;
+            if (!Ready || clip == null || !RecordedSounds.InReach(pos, maxDistance)) return;
             int best = PickVoice();
             if (best < 0) return;
             AudioSource s = _pool[best];
@@ -161,8 +160,7 @@ namespace NeonSyndicate
             s.pitch = pitch * (_slowMo ? 0.6f : 1f);
             s.minDistance = Mathf.Max(0.5f, minDistance);
             s.maxDistance = Mathf.Max(s.minDistance + 1f, maxDistance);
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
             _poolStart[best] = Time.time;
         }
 
@@ -175,8 +173,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         public void PlayVar(SfxId id, Vector3 pos, float volume, float pitchVariance, float maxDistance)
@@ -194,8 +191,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>Creates a looping 3D source attached to a transform (engines, sirens, rotors, fire).</summary>
@@ -209,10 +205,12 @@ namespace NeonSyndicate
             s.rolloffMode = AudioRolloffMode.Logarithmic;
             s.minDistance = 3f;
             s.maxDistance = maxDistance;
+            RecordedSounds.Fit(s);
             s.dopplerLevel = 0.4f;
-            s.volume = volume * Settings.SfxVolume * RecordedSounds.LevelOf(s.clip);
+            volume *= RecordedSounds.Settle(s);
+            s.volume = volume * Settings.SfxVolume;
             if (s.clip != null) s.Play();
-            KeepLoop(s, volume * RecordedSounds.LevelOf(s.clip));
+            KeepLoop(s, volume);
             return s;
         }
 

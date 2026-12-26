@@ -851,14 +851,14 @@ namespace NeonSyndicate
                 {
                     float load = Mathf.Abs(Throttle);
                     _engine.pitch = Def.EnginePitch * (0.55f + Rpm01 * 1.25f + load * 0.08f) * (GameTime.Scale < 0.9f ? 0.7f : 1f);
-                    _engine.volume = (0.28f + load * 0.45f + Rpm01 * 0.15f) * Settings.SfxVolume * (PlayerDriving ? 0.85f : 0.6f);
+                    _engine.volume = (0.28f + load * 0.45f + Rpm01 * 0.15f) * Settings.SfxVolume * (PlayerDriving ? 0.85f : 0.6f) * RecordedSounds.LevelOf(_engine.clip) * VoicePlayer.EffectShare;
                 }
             }
             if (_skid != null)
             {
                 float skidTarget = GroundedWheels > 0 && Speed > 3f ? Mathf.Clamp01((SlipAmount - 0.1f) * 1.8f) : 0f;
                 if (skidTarget > 0.02f && !_skid.isPlaying && camDist < 60f) _skid.Play();
-                _skid.volume = Mathf.MoveTowards(_skid.volume, skidTarget * 0.6f * Settings.SfxVolume, dt * 3f);
+                _skid.volume = Mathf.MoveTowards(_skid.volume, skidTarget * 0.6f * Settings.SfxVolume * RecordedSounds.LevelOf(_skid.clip) * VoicePlayer.EffectShare, dt * 3f);
                 if (_skid.isPlaying && _skid.volume < 0.01f) _skid.Stop();
             }
             UpdateHorn(dt);
@@ -933,7 +933,7 @@ namespace NeonSyndicate
             {
                 if (siren && !_siren.isPlaying) _siren.Play();
                 if (!siren && _siren.isPlaying) _siren.Stop();
-                _siren.volume = 0.85f * Settings.SfxVolume;
+                _siren.volume = 0.85f * Settings.SfxVolume * RecordedSounds.LevelOf(_siren.clip) * VoicePlayer.EffectShare;
             }
             // Warden lanterns: gold, then blue, each for most of a second. A slow turn of light, not a flashing bar.
             int phase = siren ? (Mathf.FloorToInt(Time.time * 1.25f) & 1) : -1;

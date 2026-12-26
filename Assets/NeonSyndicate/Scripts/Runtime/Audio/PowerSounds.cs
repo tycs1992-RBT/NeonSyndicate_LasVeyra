@@ -104,8 +104,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.spatialBlend = placed ? 1f : 0f;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         // ================================================================== recipes (plain float maths)

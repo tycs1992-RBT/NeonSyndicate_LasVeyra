@@ -52,11 +52,15 @@ SOURCES = {
     'glass_bits': (['glass|shard', 'debris|pieces|shard|falling|sweep|scatter|broken|bits'], 'small|floor', 'full', 6),
     'glass_clink': (['glass|crystal|bottle|cup', 'clink|tink|tap|ting|ding|hit|cheers|clank'], 'single|small|wine', 'break|smash|shatter|water', 8),
     'glass_bowl': (['singing bowl|wine glass|glass harp|glass rim|crystal glass|tibetan bowl|glass bowl'], 'rub|ring|long|soft', 'break|pour|smash', 5),
+    'glass_rub': (['wine glass|glass harp|glass rim|crystal glass'], 'rub', 'break|pour|smash|clink', 1),
     'glass_chime': (['wind chime|chimes|glass chime|shell chime'], 'glass|soft|small', 'clock|door bell', 2),
     'ice': (['ice', 'crack|break|crush|smash|scrap|frozen'], 'lake|thick', 'cream|cube|drink|glass|nice', 6),
     # fire and electricity
     'fire': (['fire|campfire|fireplace|bonfire'], 'crackl|wood|burn|close', 'work|gun|alarm|truck|engine|cracker|machine|cease', 6),
     'flame': (['flame|torch|ignit|fireball|flamethrower|burner|gas stove|lighter|match'], 'burst|whoosh|start|light', 'flash|laptop|football', 6),
+    'flame_swing': (['torch|fire stick|flame'], 'wav|swing|swung', 'gas|light', 1),
+    'flame_jet': (['gas torch|blow torch|flamethrower|gas flow|burner'], 'roar|flow', 'car', 2),
+    'electric_fizz': (['spark|sparkler|crackl', 'electric|spark|weld|fuse'], 'fizz|small', 'guitar|plug', 3),
     'electric': (['electric|electricity|spark|tesla|arc |zap|short circuit|high voltage|taser'], 'crackl|buzz|discharg', 'guitar|piano|toothbrush|shaver|car|train|bass|drill|razor', 8),
     # water
     'drop': (['drip|drop', 'water|sink|cave|tap|drip'], 'single|cave|echo', 'bass|beat|object', 5),
@@ -132,7 +136,8 @@ SOURCES = {
 }
 
 LAYERS = [
-    (r'town square', 'crowd'), (r'(hall|cathedral|storehouse|library|quiet|workshop|office) .*loop|^quiet (room|stone room)|cave air|cave echo', 'room'),
+    (r'wind through leaves|breath of wind', 'wind'), (r'knuckle punch', 'punch'), (r'catches leather', 'slap'), (r'whip swung', 'whoosh'), (r'hit on thick glass', 'glass_bowl'),
+    (r'wind sucked', 'wind'), (r'brass thump', 'metal_heavy'), (r'wood block|wooden sticks|sticks in wood', 'wood_knock'), (r'valve wheel', 'metal_creak'), (r'sand hiss', 'sand'), (r'town square', 'crowd'), (r'(hall|cathedral|storehouse|library|quiet|workshop|office) .*loop|^quiet (room|stone room)|cave air|cave echo', 'room'),
     (r'pieces rain down', 'rubble'), (r'rocket launch', 'explosion'), (r'whoosh falling', 'whoosh'), (r'clockwork', 'clock'), (r'hammer', 'anvil'), (r'explosion', 'explosion'),
     (r'footstep in deep snow|footstep in snow', 'step_snow'), (r'footstep.*sand', 'step_sand'), (r'footstep.*grass', 'step_grass'), (r'footstep.*gravel', 'step_gravel'),
     (r'footstep.*puddle', 'step_water'), (r'footstep.*metal|heavy metal footstep', 'step_metal'), (r'footstep.*wood', 'step_wood'), (r'footstep.*tiles', 'step_tiles'),
@@ -147,12 +152,13 @@ LAYERS = [
     (r'roar in pain|animal roar|lion|dragon roar|low roar|huge roar|creature call|animal call|creature roar', 'roar'),
     (r'chirp|chatter|small creature|far creatures', 'chirp'), (r'growl|snarl|grunt|groan, last|animal soft', 'growl'), (r'jaw|bite|bone', 'crunch'),
     (r'heavy bag|punch|hits body|hand catches|pillow', 'punch'), (r'slap on skin|hand clap|clap', 'slap'), (r'wet|splat|meat', 'wet'),
-    (r'glass bowl|wine glass|glass rod|struck crystal|crystal glass', 'glass_bowl'), (r'wind chimes', 'glass_chime'),
+    (r'rim rubbed|bowls? (soft glass bowl )?rubbed|rubbed', 'glass_rub'), (r'crystal glass', 'glass_clink'), (r'glass bowl|wine glass|glass rod', 'glass_bowl'), (r'wind chimes', 'glass_chime'),
     (r'glass pieces|pieces tinkling|glass and metal pieces|glass chip|crystals poured|coins and crystals', 'glass_bits'),
     (r'glass.*(shatter|breaks?\b|cracks?\b|snap)|(shatter|breaks).*glass|window glass|thick glass', 'glass_break'), (r'glass|shimmer', 'glass_clink'),
     (r'\bice\b', 'ice'), (r'clay|pot breaks', 'clay'), (r'coins', 'coins'),
-    (r'electric start|electric power up|electric charge up|electric|sparks sizzle|small sparks', 'electric'),
-    (r'thunder', 'thunder'), (r'torch|fire (burst|puff|whoosh|hiss)|flame|lighter|gas torch|fuse|furnace blast|fire growing', 'flame'),
+    (r'fizz|sizzle|small sparks|electric crackle|crackling', 'electric_fizz_or_fire'), (r'electric', 'electric'),
+    (r'thunder', 'thunder'), (r'torch swung|torch whoosh|fire whoosh|fire puff', 'flame_swing'), (r'gas torch|flamethrower|fuse|furnace blast|fire growing', 'flame_jet'),
+    (r'torch|fire (burst|hiss)|flame|lighter', 'flame'),
     (r'fire|coals|burning|fireplace|lava cave|forge', 'fire'), (r'lava|bubbl', 'bubble'),
     (r'heavy rain|rain on|steady rain|\brain', 'rain'), (r'wave rolls', 'wave'), (r'deep water|falls into water', 'splash'), (r'water drops?|drip|drops', 'drop'), (r'water|gutter|gurgle|swirl down', 'stream'),
     (r'steam|hiss|valve|air release|gas canister', 'hiss'), (r'breath', 'breath'),
@@ -179,8 +185,35 @@ LAYERS = [(re.compile(p), s) for p, s in LAYERS]
 def source_of(layer):
     """The kind of recording a wished layer is made from."""
     for p, s in LAYERS:
-        if p.search(layer): return s
+        if p.search(layer): return s if s != 'electric_fizz_or_fire' else 'electric_fizz' if re.search(r'electric|spark|fizz', layer) else 'fire'
     return None
+
+
+# How every kind is treated before its hits are looked for: (speed, nothing below this pitch, nothing above it). Below lie wind and
+# the hand on the microphone, above lies what is sharp to the ear.
+TREAT = {
+    'step_stone': (1.0, 75, 6000), 'step_metal': (1.0, 85, 5500), 'step_wood': (1.0, 75, 5500), 'step_water': (1.0, 110, 6000), 'step_snow': (1.0, 120, 5500), 'step_sand': (1.0, 130, 5500),
+    'step_grass': (1.0, 130, 5500), 'step_gravel': (1.0, 120, 6000), 'step_tiles': (1.0, 90, 6000), 'claws': (0.95, 220, 5500),
+    'cloth': (1.0, 140, 5500), 'cloth_flap': (1.0, 110, 5000), 'cloth_tear': (0.95, 160, 6000), 'leather': (0.95, 130, 5500), 'paper': (1.0, 200, 6500), 'coins': (0.85, 300, 6500), 'keys': (0.9, 200, 6000),
+    'punch': (0.95, 60, 4500), 'slap': (0.95, 120, 5500), 'thump': (1.0, 45, 3000), 'wet': (0.9, 110, 5000), 'crunch': (0.9, 110, 5500), 'gulp': (1.0, 130, 4500),
+    'whoosh': (1.0, 100, 5500), 'wings': (1.0, 100, 5000), 'wind': (1.0, 80, 4000), 'hiss': (0.9, 250, 5000), 'bottle': (1.0, 70, 3500), 'cork': (1.0, 130, 5000), 'breath': (0.95, 160, 4500),
+    'boom': (1.0, 34, 2500), 'explosion': (1.0, 34, 5000), 'rumble': (1.0, 36, 1200), 'drum': (1.0, 34, 4000), 'thunder': (1.0, 38, 3500),
+    'glass_break': (0.85, 160, 5500), 'glass_bits': (0.9, 300, 5500), 'glass_clink': (0.85, 300, 6000), 'glass_bowl': (1.0, 110, 5000), 'glass_rub': (1.0, 150, 4500), 'glass_chime': (0.95, 250, 6000), 'ice': (0.8, 120, 5000),
+    'fire': (0.95, 120, 5000), 'flame': (1.0, 80, 4500), 'flame_swing': (1.0, 70, 4000), 'flame_jet': (0.85, 80, 3500), 'electric': (0.9, 90, 5000), 'electric_fizz': (0.85, 150, 5000),
+    'drop': (1.0, 160, 5000), 'stream': (1.0, 130, 5000), 'splash': (0.95, 90, 5500), 'rain': (1.0, 160, 5000), 'wave': (1.0, 90, 4500), 'bubble': (0.9, 110, 4000),
+    'rock': (0.9, 55, 4500), 'rubble': (0.9, 90, 5000), 'stone_grind': (0.55, 70, 3000), 'earth': (0.95, 70, 4500), 'sand': (0.8, 200, 5000), 'clay': (0.85, 130, 5500),
+    'metal_ring': (0.9, 100, 5500), 'metal_heavy': (0.85, 65, 5000), 'metal_scrape': (0.75, 160, 5000), 'metal_creak': (0.85, 100, 4500), 'metal_tick': (0.9, 220, 5500), 'sword': (0.8, 160, 5500), 'chain': (0.9, 130, 5500), 'anvil': (0.85, 90, 5000),
+    'wood_creak': (0.95, 100, 4500), 'wood_break': (0.85, 90, 5000), 'wood_knock': (0.95, 75, 4500), 'door_wood': (1.0, 60, 5000), 'door_iron': (0.95, 55, 4500), 'lock': (0.9, 160, 5500), 'chest': (1.0, 70, 4500),
+    'switch': (0.85, 180, 5000), 'gears': (0.9, 130, 5000), 'clock': (1.0, 220, 5500), 'machine': (1.0, 55, 3500), 'engine': (1.0, 45, 3500), 'crash': (1.0, 45, 5000), 'skid': (1.0, 160, 4500),
+    'carhorn': (0.95, 130, 4000), 'siren': (0.95, 150, 3500), 'cart': (1.0, 90, 4500), 'gun': (1.0, 42, 5500), 'gun_auto': (1.0, 45, 5500), 'gun_parts': (0.9, 160, 5500), 'ricochet': (0.9, 130, 5000), 'bow': (1.0, 110, 5500),
+    'growl': (0.85, 65, 4000), 'roar': (0.85, 55, 4000), 'yelp': (0.9, 160, 4500), 'purr': (1.0, 65, 3000), 'screech': (0.8, 200, 4500), 'chirp': (0.9, 500, 5500), 'howl': (0.9, 130, 4000), 'snort': (0.9, 100, 4500),
+    'insect': (0.85, 1000, 5500), 'spit': (1.0, 200, 5000), 'bell_small': (0.85, 200, 5500), 'bell_big': (1.0, 90, 4000), 'cymbal': (0.85, 120, 5000), 'horn': (1.0, 60, 4000), 'strings': (1.0, 60, 4000),
+    'crowd': (1.0, 130, 4000), 'cheer': (1.0, 130, 4500), 'room': (1.0, 60, 2500),
+}
+
+
+# wishes that are really several sounds at once
+SPLIT = {'damp cave with leaves and drops loop': [('big cave air calm loop', 1.0), ('wind through leaves loop', 0.5), ('water drops', 0.3)]}
 
 
 def layers_of(wish):
@@ -190,4 +223,4 @@ def layers_of(wish):
         m = re.match(r'^(.*?)\s+([0-9.]+)$', part.strip())
         if m: out.append((m.group(1).strip(), float(m.group(2))))
         elif part.strip(): out.append((part.strip(), 1.0))
-    return [l for l in out if not re.match(r'(silence|then)\b', l[0])]
+    return [n for l in out if not re.match(r'(silence|then)\b', l[0]) for n in (SPLIT[l[0]] if l[0] in SPLIT else [l])]

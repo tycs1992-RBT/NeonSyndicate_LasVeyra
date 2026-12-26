@@ -113,6 +113,57 @@ namespace NeonSyndicate.Tests
 
         private const string Table = "d1|day\nd2|day\nd3|day\nn1|night\nf1|frost\nf2|frost\nw1|wilds\nw2|wilds\nv1|veil\na1|fight\na2|fight\nb1|fight_big\nc1|boss\ne1|breach\nt1|title\nz1|victory\nz2|defeat";
 
+        // ------------------------------------------------------------------ the settings page "Sounds"
+
+        /// <summary>What TuneClips.Switch does: the piece counts as missing, and the deck that plays it is closed from outside.</summary>
+        private static void SwitchOff(Evening e, string file)
+        {
+            e.Gone.Add(file);
+            e.Gone.Add("not here " + file);
+            if (e.A.File == file) e.A.Close();
+            if (e.B.File == file) e.B.Close();
+        }
+
+        [Test]
+        public void APieceThatIsSwitchedOffInAFightMakesWayForAnother()
+        {
+            foreach (int seed in new[] { 7, 8, 9, 10 })
+            {
+                Evening e = new Evening(Table, seed);
+                e.Run(20f);
+                e.Scene.Fight = true;
+                Assert.That(e.Until(() => e.Heard.StartsWith("a"), 20f), Is.GreaterThanOrEqualTo(0f));
+                List<string> off = new List<string>();
+                while (off.Count < 12 && e.Until(() => e.Heard.Length > 0, 10f) >= 0f)
+                {
+                    Assert.That(off, Does.Not.Contain(e.Heard), "what is off stays off");
+                    off.Add(e.Heard);
+                    SwitchOff(e, e.Heard);
+                }
+                Assert.That(off.GetRange(0, 2), Is.EquivalentTo(new[] { "a1", "a2" }), "the other fight piece takes its turn first");
+                Assert.That(off.Count, Is.LessThan(12));
+                e.Run(60f);
+                Assert.That(e.Heard, Is.Empty, "none is left, so the fight has no music");
+                e.Scene.Fight = false;
+                Assert.That(e.Until(() => e.Heard.StartsWith("d"), 400f), Is.GreaterThanOrEqualTo(0f), "and the calm pieces go on");
+            }
+        }
+
+        [Test]
+        public void ACalmPieceThatIsSwitchedOffNeverComesBack()
+        {
+            Evening e = new Evening(Table);
+            e.Until(() => e.Heard.Length > 0, 30f);
+            string first = e.Heard;
+            SwitchOff(e, first);
+            for (float t = 0f; t < 3000f; t += Dt)
+            {
+                e.Frame();
+                Assert.That(e.Heard, Is.Not.EqualTo(first));
+            }
+            Assert.That(e.Until(() => e.Heard.Length > 0, 400f), Is.GreaterThanOrEqualTo(0f));
+        }
+
         // ------------------------------------------------------------------ calm
 
         [Test]

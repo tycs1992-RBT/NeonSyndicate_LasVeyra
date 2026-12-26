@@ -13,10 +13,10 @@ namespace NeonSyndicate
 
         private static readonly AimHelpLevel[] AimSteps = { AimHelpLevel.Off, AimHelpLevel.Light, AimHelpLevel.Normal, AimHelpLevel.Strong };
 
-        /// <summary>Opens the pause menu on a page of the settings, 0 to 3.</summary>
+        /// <summary>Opens the pause menu on a page of the settings, 0 to 4.</summary>
         internal bool OpenSettings(int page)
         {
-            _settingsPage = Mathf.Clamp(page, 0, SeeingPage);
+            _settingsPage = Mathf.Clamp(page, 0, SoundsPage);
             return OpenPage("SETTINGS");
         }
 

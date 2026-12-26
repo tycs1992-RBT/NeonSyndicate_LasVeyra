@@ -251,7 +251,7 @@ namespace NeonSyndicate
                     site.Ambience.spatialBlend = 1f;
                     site.Ambience.minDistance = 2f;
                     site.Ambience.maxDistance = 17f;
-                    site.Ambience.rolloffMode = AudioRolloffMode.Logarithmic;
+                    RecordedSounds.Fit(site.Ambience);
                     site.Ambience.dopplerLevel = 0f;
                     site.Ambience.Play();
                 }
@@ -264,7 +264,7 @@ namespace NeonSyndicate
                 }
             }
             if (site.Ambience != null)
-                site.Ambience.volume = Settings.SfxVolume * (site.Venue.Definition.Id == _owner.OccupiedId ||
+                site.Ambience.volume = Settings.SfxVolume * RecordedSounds.LevelOf(site.Ambience.clip) * (site.Venue.Definition.Id == _owner.OccupiedId ||
                     (LivingCity04CQa.FocusOverride && site.Venue.View.Contains(LivingCity04CQa.FocusPoint)) ? 0.18f : 0f);
         }
 

@@ -91,8 +91,7 @@ namespace NeonSyndicate
             s.clip = Get(c, kind);
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>The swell of a wave that pours, everywhere at once, a tone higher with each wave.</summary>
@@ -102,8 +101,7 @@ namespace NeonSyndicate
             _wide.clip = Get(Clip.Roar, (int)f);
             _wide.volume = 0.85f * Settings.SfxVolume;
             _wide.pitch = SwarmFeelRules.RoarPitch(wave);
-            RecordedSounds.Dress(_wide);
-            _wide.Play();
+            if (RecordedSounds.Dress(_wide)) _wide.Play();
         }
 
         /// <summary>The recipe of a clip in the voice of a kind (plain maths).</summary>

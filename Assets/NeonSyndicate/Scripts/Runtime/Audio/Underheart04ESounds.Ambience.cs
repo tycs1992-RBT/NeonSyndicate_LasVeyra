@@ -64,7 +64,7 @@ namespace NeonSyndicate
                         s.volume = 0f;
                         s.Play();
                     }
-                    s.volume = _bedLevel[z] * sfx;
+                    s.volume = _bedLevel[z] * sfx * RecordedSounds.LevelOf(s.clip);
                 }
                 else if (s.isPlaying)
                 {
@@ -104,7 +104,7 @@ namespace NeonSyndicate
             s.maxDistance = Mathf.Max(45f, spec.MaxRange * 2.5f);
             s.volume = Mathf.Clamp01(spec.Volume * weight) * Settings.SfxVolume;
             s.pitch = 1f + (pitch01 * 2f - 1f) * spec.PitchJitter;
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         private static void TickMusic(float dt)

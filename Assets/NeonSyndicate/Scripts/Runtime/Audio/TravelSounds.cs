@@ -115,7 +115,7 @@ namespace NeonSyndicate
             if (_wind == null) return;
             float want = playing && mode != TravelMode.None ? Mathf.Clamp01((speed - 6f) / 36f) : 0f;
             _windLevel = Mathf.MoveTowards(_windLevel, want, dt * 1.5f);
-            float vol = _windLevel * _windLevel * 0.85f * Settings.SfxVolume;
+            float vol = _windLevel * _windLevel * 0.85f * Settings.SfxVolume * RecordedSounds.LevelOf(_wind.clip);
             if (vol > 0.002f)
             {
                 if (!_wind.isPlaying) _wind.Play();
@@ -143,8 +143,7 @@ namespace NeonSyndicate
             s.clip = _clips[(int)c];
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch * (Time.timeScale < 0.8f ? 0.75f : 1f);
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
     }
 }

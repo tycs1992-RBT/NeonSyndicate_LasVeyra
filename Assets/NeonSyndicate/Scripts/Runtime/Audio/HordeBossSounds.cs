@@ -82,8 +82,7 @@ namespace NeonSyndicate
             s.clip = Get(c, (int)f);
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>The ground tone of a family: Ember low and rough, Storm high and hard, Void lowest, Glass a bell.</summary>

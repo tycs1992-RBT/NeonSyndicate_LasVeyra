@@ -107,8 +107,7 @@ namespace NeonSyndicate
             s.clip = _clips[(int)Clip.ThunderNear + LookRainRules.ThunderKind(distance)];
             s.volume = volume;
             s.pitch = Random.Range(0.86f, 1.08f);
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         // ------------------------------------------------------------------ recipes (pure maths, on a worker thread)

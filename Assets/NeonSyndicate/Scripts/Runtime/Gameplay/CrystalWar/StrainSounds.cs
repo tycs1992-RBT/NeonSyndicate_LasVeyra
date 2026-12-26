@@ -87,8 +87,7 @@ namespace NeonSyndicate
             s.spatialBlend = 1f;
             s.minDistance = 4f;
             s.maxDistance = maxDistance;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>One clip as plain numbers (pure float maths, tested offline).</summary>

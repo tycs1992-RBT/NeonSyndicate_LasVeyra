@@ -409,6 +409,9 @@ namespace NeonSyndicate
         /// <summary>Plays the template's lines as subtitles (skippable with Enter or A), without taking over the HUD objective.</summary>
         public IEnumerator SayLines()
         {
+            // Whoever speaks at this moment finishes first.
+            float patience = Time.time + 6f;
+            while (VoicePlayer.Speaking && Time.time < patience) yield return null;
             foreach (DialogueLine l in T.Lines)
             {
                 float seconds = VoicePlayer.Stay(l.Speaker, l.Text, Mathf.Clamp(1.4f + l.Text.Length * 0.055f, 2f, 7f));

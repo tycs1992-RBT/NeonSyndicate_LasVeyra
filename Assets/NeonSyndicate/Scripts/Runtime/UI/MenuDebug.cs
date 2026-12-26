@@ -56,7 +56,7 @@ namespace NeonSyndicate
             return Game.Gps != null && Game.Gps.HasWaypoint ? "waypoint " + Game.Gps.Waypoint : "no waypoint";
         }
 
-        /// <summary>Opens a page of the settings: 1 General, 2 Combat and controller, 3 Graphics, 4 Colours and hits.</summary>
+        /// <summary>Opens a page of the settings: 1 General, 2 Combat and controller, 3 Graphics, 4 Colours and hits, 5 Sounds.</summary>
         public static string SettingsPage(int number)
         {
             return Game.Menus != null && Game.Menus.OpenSettings(number - 1) ? "settings page " + number : "no menu";

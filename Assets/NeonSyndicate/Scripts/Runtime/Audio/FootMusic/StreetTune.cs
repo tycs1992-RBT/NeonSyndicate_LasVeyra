@@ -56,6 +56,7 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ the seat among the open pieces
 
         public bool Empty { get { return _track == null; } }
+        public string Piece { get { return _track != null ? _track.File : ""; } }
         public bool Sounds { get { return _plays && _source != null && _source.volume > Audible; } }
         /// <summary>Above a calm piece and a fight that only stands ready, below the story.</summary>
         public int Worth { get { return 7; } }
@@ -175,6 +176,7 @@ namespace NeonSyndicate
             if (_track.Start > 0.05f) _source.time = _track.Start;
             _source.Play();
             _last = _track.File;
+            TuneClips.Heard(_last);
             _plays = _heard = true;
             _still = 0;
         }

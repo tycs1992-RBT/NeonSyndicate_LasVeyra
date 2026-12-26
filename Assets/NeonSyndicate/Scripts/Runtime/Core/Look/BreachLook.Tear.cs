@@ -290,7 +290,7 @@ namespace NeonSyndicate
             bool silent = _bossTime >= 0f && !_boss;
             float want = _folding || silent ? 0f : _boss ? 0.85f : _wave < 0 ? 0.22f : _wave == 0 ? 0.32f : 0.45f + 0.3f * _light;
             _volume = Mathf.MoveTowards(_volume, want, dt * (silent ? 8f : 1.2f));
-            _loop.volume = _volume * Settings.SfxVolume;
+            _loop.volume = _volume * Settings.SfxVolume * RecordedSounds.LevelOf(_loop.clip);
             float pitch = BreachSounds.Voice(_family) * BreachShapes.ChordStep(_top + (_boss ? 1 : 0));
             _loop.pitch = Mathf.MoveTowards(_loop.pitch, pitch, dt * 0.6f);
         }

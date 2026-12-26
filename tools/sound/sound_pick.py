@@ -1,9 +1,9 @@
 """Chooses the recordings for the effects by their title, tags, description and ratings, from the lists of the FSD50K collection.
 
-    python -I sound_pick.py names.tsv lists_folder clips_pick.tsv [--most 300] [--not words.txt] [--drop ids.txt]
+    python -I sound_pick.py names.tsv lists_folder clips_pick.tsv [--most 300] [--hand sound_hand.txt] [--not words.txt] [--drop ids.txt]
 
 Only recordings given to the public domain (CC0) count, and nothing made by a synthesizer. --not names a list of words that must
-not be in a title (a brand, a song), --drop a list of ids that were heard or looked at and are not wanted. Every kind of sound_sources.py gets at
+not be in a title (a brand, a song), --hand the list of what was chosen by hand (those kinds get exactly these), --drop a list of ids that were heard or looked at and are not wanted. Every kind of sound_sources.py gets at
 least one, the ones the game needs most get more. The result is read by the downloader and by sound_mix.py, nothing is fetched here."""
 import collections
 import json
@@ -78,6 +78,7 @@ def read(folder):
     votes = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     if not isinstance(votes, dict): votes = {}
     clips, bad, drop = [], listed('--not'), set(listed('--drop'))
+    sure_ones = {i for v in by_hand().values() for i in v}
     for part in ('dev', 'eval'):
         path = os.path.join(folder, part + '_clips_info_FSD50K.json')
         if not os.path.exists(path): continue
@@ -87,7 +88,7 @@ def read(folder):
             title = re.sub(r'[_\-.]+', ' ', name).lower()
             tags = ' '.join(str(t).replace('-', ' ') for t in tag).lower() if isinstance(tag, (list, tuple)) else str(tag).lower()
             text = re.sub(r'<[^>]+>|https?://\S+', ' ', str(field(c, 'descr'))).lower()[:400]
-            if MADE.search(title) or MADE.search(tags) or MADE.search(text) or any(b in title or b in tags for b in bad): continue
+            if (part, k) not in sure_ones and (MADE.search(title) or MADE.search(tags) or MADE.search(text) or any(b in title or b in tags for b in bad)): continue
             clips.append((part, k, name, maker, licence, title, tags, text, sure(votes.get(k, {}))))
     return clips
 
@@ -102,14 +103,28 @@ def need(names):
     return n
 
 
+def by_hand():
+    """The kinds with a choice made by hand: kind = [(part, id)]."""
+    out = {}
+    for l in listed('--hand'):
+        k, ids = l.split(':')
+        out[k.strip()] = [({'d': 'dev', 'e': 'eval'}[i[0]], i[1:]) for i in ids.split()]
+    return out
+
+
 def main():
     args = sys.argv[1:4]
     most = int(sys.argv[sys.argv.index('--most') + 1]) if '--most' in sys.argv else 300
     names, folder, out = args[:3]
-    clips, n = read(folder), need(names)
+    clips, n, hand = read(folder), need(names), by_hand()
+    known = {(c[0], c[1]): c for c in clips}
+    lost = [k + ' ' + i[1] for k, v in hand.items() for i in v if i not in known]
+    if lost: print('chosen by hand but not free, not recorded or not in the lists:', lost)
     print('free recordings to choose from:', len(clips))
     best = {}
     for k, kind in SOURCES.items():
+        if k in hand:
+            best[k] = [(9.0, known[i]) for i in hand[k] if i in known]; continue
         if not n[k]: continue
         r = []
         for c in clips:
@@ -121,8 +136,10 @@ def main():
             if a[c[3]] >= max(2, (kind[3] + 1) // 2): continue
             a[c[3]] += 1; keep.append((s, c))
         best[k] = keep
-    taken, got = {}, collections.Counter()
-    while len(taken) < most:
+    taken, got = {(k, j + 1): c for k in hand for j, c in enumerate(best.get(k, []))}, collections.Counter({k: len(best.get(k, [])) for k in hand})
+    files = lambda: len({(c[0], c[1]) for _, c in taken.values()})
+    for k in hand: best.pop(k, None)
+    while files() < most:
         # who gets the next one: first everybody once, then by need divided by what is there already
         k = max((k for k in best if got[k] < min(SOURCES[k][3], len(best[k]))), key=lambda k: (got[k] == 0, n[k] ** 0.5 / (got[k] + 1)), default=None)
         if k is None: break
@@ -131,7 +148,7 @@ def main():
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('slug\ttake\tfrom\tid\ttitle\tauthor\tlicense\tscore\n')
         for (k, i), (s, c) in sorted(taken.items()): f.write('\t'.join([k, str(i), c[0], c[1], re.sub(r'\s+', ' ', c[2]), re.sub(r'\s+', ' ', c[3]), c[4], '%.2f' % s]) + '\n')
-    print('chosen:', len(taken), 'recordings for', len(got), 'kinds, different files:', len({(c[0], c[1]) for _, c in taken.values()}))
+    print('chosen:', len(taken), 'recordings for', len(got), 'kinds, different files:', files())
     print('kinds with nothing:', [k for k in best if not best[k]] or 'none')
 
 

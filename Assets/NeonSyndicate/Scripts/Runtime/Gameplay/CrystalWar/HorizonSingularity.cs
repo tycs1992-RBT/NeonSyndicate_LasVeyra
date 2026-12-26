@@ -74,8 +74,9 @@ namespace NeonSyndicate
             _hum.spatialBlend = 1f;
             _hum.minDistance = 4f;
             _hum.maxDistance = 60f;
+            RecordedSounds.Fit(_hum);
             _hum.dopplerLevel = 0f;
-            _hum.volume = 0.8f * Settings.SfxVolume;
+            _hum.volume = 0.8f * Settings.SfxVolume * RecordedSounds.Settle(_hum);
             if (_hum.clip != null) _hum.Play();
             if (Game.Fx != null)
             {

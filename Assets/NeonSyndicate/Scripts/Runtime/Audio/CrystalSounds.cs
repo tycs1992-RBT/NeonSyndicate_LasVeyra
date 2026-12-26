@@ -248,7 +248,7 @@ namespace NeonSyndicate
                 float rate = v.Target >= v.Vol ? LoopVolume / 0.05f : LoopVolume / Mathf.Max(0.01f, v.FadeOut);
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, rate * dt);
                 v.Pitch = Mathf.MoveTowards(v.Pitch, v.TargetPitch, dt * 1.5f);
-                v.Src.volume = v.Vol * Settings.SfxVolume * RecordedSounds.LevelOf(v.Src.clip);
+                v.Src.volume = v.Vol * Settings.SfxVolume * RecordedSounds.LevelOf(v.Src.clip) * VoicePlayer.EffectShare;
                 v.Src.pitch = v.Pitch * slow;
                 if (v.Stopping && v.Vol <= 0.0001f)
                 {
@@ -328,8 +328,7 @@ namespace NeonSyndicate
             s.spatialBlend = spatial;
             s.minDistance = 3f;
             s.maxDistance = maxDistance;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         private static bool EnsureReady()
@@ -409,6 +408,7 @@ namespace NeonSyndicate
             s.spatialBlend = loop ? 0.75f : 0.7f;
             s.minDistance = 3f;
             s.maxDistance = loop ? 70f : 110f;
+            if (loop) RecordedSounds.Fit(s);
             s.volume = 0f;
             return s;
         }

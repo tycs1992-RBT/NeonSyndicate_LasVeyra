@@ -259,6 +259,11 @@ namespace NeonSyndicate
             CombatDirector.BeginParley();
             try
             {
+                // Whoever still speaks from the road finishes the sentence (a moment at most, and a key press cuts it short).
+                // What only waited to be said is dropped: the story has moved on.
+                if (Game.Hud != null) Game.Hud.ForgetWaitingLines();
+                float patience = Time.time + 2.5f;
+                while (VoicePlayer.Speaking && Time.time < patience && !(GInput.DialogueInputReady && (GInput.UiConfirm || GInput.UiBack))) yield return null;
                 for (int i = 0; pairs != null && i + 1 < pairs.Length; i += 2)
                 {
                     LinePerformance04L(pairs[i], pairs[i + 1], i / 2);
@@ -792,6 +797,7 @@ namespace NeonSyndicate
             {
                 Game.Hud.ClearObjective();
                 Game.Hud.ClearSubtitle();
+                Game.Hud.ForgetWaitingLines();
                 Game.Hud.ClearTimer();
                 Game.Hud.ClearCounter();
             }

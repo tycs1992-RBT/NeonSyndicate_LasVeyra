@@ -115,6 +115,7 @@ namespace NeonSyndicate
             _scroll = Vector2.zero;
             GInput.GameplayBlocked = true;
             GInput.SetCursorLocked(false);
+            if (pause && !GameTime.Paused) RecordedSounds.Pausing();
             if (pause) GameTime.SetPaused(true);
             if (Game.State == GameState.Playing) Game.State = GameState.Paused;
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.PhoneOpen, 0.5f);
@@ -237,6 +238,7 @@ namespace NeonSyndicate
 
         private void Update()
         {
+            TickSounds();
             _statusTime -= Time.unscaledDeltaTime;
             if (_spinTime > 0f)
             {
@@ -796,15 +798,17 @@ namespace NeonSyndicate
         private void DrawSettings(Rect r)
         {
             float x = r.x + 40f, y = r.y + 24f;
-            string[] pages = { "General", "Combat and controller", "Graphics", "Colours and hits" };
+            string[] pages = { "General", "Combat and controller", "Graphics", "Colours and hits", "Sounds" };
             float pageW = Mathf.Min(300f, (r.width - 80f) / pages.Length);
+            int pageFont = UiFit.LargestFont(20, 13, pageW - 24f, s => UIKit.Measure(pages[1], s, FontStyle.Bold).x);
             for (int i = 0; i < pages.Length; i++)
             {
-                if (UIKit.Button(new Rect(x + i * pageW, y, pageW - 10f, 42f), pages[i], _settingsPage == i, 20)) _settingsPage = i;
+                if (UIKit.Button(new Rect(x + i * pageW, y, pageW - 10f, 42f), pages[i], _settingsPage == i, pageFont)) _settingsPage = i;
             }
             y += 62f;
             float lw = 300f, sw = Mathf.Min(420f, r.width - lw - 140f);
-            if (_settingsPage == SeeingPage) DrawSeeing(r, x, y);
+            if (_settingsPage == SoundsPage) DrawSounds(r, x, y);
+            else if (_settingsPage == SeeingPage) DrawSeeing(r, x, y);
             else if (_settingsPage == 0)
             {
                 Settings.MouseSensitivity = SettingSlider(ref y, x, lw, sw, "Mouse sensitivity", Settings.MouseSensitivity, 0.2f, 8f, Settings.MouseSensitivity.ToString("0.0"));

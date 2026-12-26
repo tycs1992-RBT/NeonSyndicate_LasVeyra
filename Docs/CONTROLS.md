@@ -313,6 +313,7 @@ The Veil opens once the Third Eye is unlocked. Entering costs 25 crystal energy 
 | Hide or show the HUD | Tap F3 | |
 | Show the whole HUD for a moment | Hold F3 | Hold View (Create): the slate opens and everything shows |
 | Calm or full screen: only what matters now, or everything all the time | Pause > SETTINGS > General > Screen | The same |
+| A sound annoys you: hear it again, or switch it off for good (music too) | Pause > SETTINGS > Sounds | The same |
 | Screenshot | F12 | |
 
 Controller settings (Pause > Settings > Combat and controller): look speed, invert Y, aim help (Off, Light, Normal, Strong), vibration. On DualSense and DualShock pads the light bar shows your health (violet when healthy, pulsing red when low), turns cyan in Third Eye and flashes red and blue while you are wanted.

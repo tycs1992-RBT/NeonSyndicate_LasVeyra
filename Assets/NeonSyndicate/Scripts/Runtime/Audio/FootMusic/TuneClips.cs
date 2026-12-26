@@ -9,6 +9,8 @@ namespace NeonSyndicate
     {
         /// <summary>Nothing is open here.</summary>
         bool Empty { get; }
+        /// <summary>The file of the open piece, "" when there is none.</summary>
+        string Piece { get; }
         /// <summary>It can be heard, so it must not be closed for another.</summary>
         bool Sounds { get; }
         /// <summary>When room is needed, silent seats that are worth less are closed first.</summary>
@@ -60,11 +62,12 @@ namespace NeonSyndicate
                     Log.Info(LogPrefix + "There are no recorded pieces here (Resources/" + TuneBook.Table + ".txt), so the game has no music.");
                 }
                 else if (_book.Problems.Count > 0) Log.Warn(LogPrefix + "tracks.txt: " + string.Join("; ", _book.Problems));
+                foreach (TuneTrack t in _book.Tracks) if (RecordedSounds.Memory.IsOff(SoundMemory.MusicHead + t.File)) Gone.Add(t.File);
                 return _book;
             }
         }
 
-        /// <summary>The files of the table that are not on this PC.</summary>
+        /// <summary>The files of the table that are not on this PC, and those the player switched off.</summary>
         public static ICollection<string> Missing { get { return Gone; } }
 
         /// <summary>True when a piece for this role may be there (listed, and not known to be missing).</summary>
@@ -122,6 +125,48 @@ namespace NeonSyndicate
                 if (clip != null) Resources.UnloadAsset(clip);
             };
         }
+
+        // ------------------------------------------------------------------ the settings page "Sounds"
+
+        /// <summary>A piece that is switched off counts as missing and ends where it plays, so another one takes its turn.</summary>
+        internal static void Switch(string file, bool on)
+        {
+            if (on) { Gone.Remove(file); return; }
+            Gone.Add(file);
+            for (int i = 0; i < Seats.Count; i++) if (Seats[i].Piece == file) Seats[i].Close();
+        }
+
+        /// <summary>A piece begins to be heard.</summary>
+        internal static void Heard(string file)
+        {
+            if (Settings.MusicVolume > 0.001f) RecordedSounds.Memory.Heard(SoundMemory.MusicHead + file, file, Time.time, false);
+        }
+
+        /// <summary>The pieces that can be heard now.</summary>
+        internal static List<string> Sounding()
+        {
+            List<string> files = new List<string>();
+            for (int i = 0; i < Seats.Count; i++) if (Settings.MusicVolume > 0.001f && !Seats[i].Empty && Seats[i].Sounds) files.Add(Seats[i].Piece);
+            return files;
+        }
+
+        /// <summary>A piece for the page, which plays a moment of it while the game stands still. LetGo has to follow.</summary>
+        internal static AudioClip Again(string file, out float volume, out float from)
+        {
+            volume = from = 0f;
+            foreach (TuneTrack t in Book.Tracks)
+            {
+                if (t.File != file) continue;
+                volume = Settings.MusicVolume * t.Gain * TuneRules.Level(t.Roles.Length > 0 ? t.Roles[0] : "");
+                from = t.Start;
+                Item it;
+                return Items.TryGetValue(file, out it) && it.Clip != null ? it.Clip : Resources.Load<AudioClip>(TuneBook.Folder + file);
+            }
+            return null;
+        }
+
+        /// <summary>The page is done with it. When a deck has it as well, the deck lets it go.</summary>
+        internal static void LetGo(string file, AudioClip clip) { if (clip != null && !Items.ContainsKey(file)) Resources.UnloadAsset(clip); }
 
         // ------------------------------------------------------------------ never more than two
 

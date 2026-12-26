@@ -132,8 +132,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         // ------------------------------------------------------------------ the recipes (plain maths)

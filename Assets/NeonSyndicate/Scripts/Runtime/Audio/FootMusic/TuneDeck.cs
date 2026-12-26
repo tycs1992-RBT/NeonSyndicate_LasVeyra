@@ -52,6 +52,7 @@ namespace NeonSyndicate
         public TuneTrack Track { get { return _track; } }
         /// <summary>Its file, "" when the deck is empty.</summary>
         public string File { get { return _track != null ? _track.File : ""; } }
+        public string Piece { get { return File; } }
         public bool Empty { get { return _track == null; } }
         /// <summary>True when it can start in this frame: opened, or already playing.</summary>
         public bool Ready { get { return _laid; } }
@@ -93,6 +94,7 @@ namespace NeonSyndicate
             _still = 0;
             _voice[_on].volume = Whisper;
             _voice[_on].UnPause();
+            TuneClips.Heard(_track.File);
         }
 
         /// <summary>Fades away; then it stays held at its place (hold) or is closed.</summary>
@@ -196,6 +198,7 @@ namespace NeonSyndicate
             _runs = true;
             _still = 0;
             v.UnPause();
+            TuneClips.Heard(_track.File);
         }
 
         private void Start(AudioSource v, float from)

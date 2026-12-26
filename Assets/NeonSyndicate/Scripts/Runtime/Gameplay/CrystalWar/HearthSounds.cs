@@ -84,8 +84,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.maxDistance = reach;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         // ================================================================== recipes (pure float maths)

@@ -8,8 +8,8 @@ namespace NeonSyndicate
     /// Gives every line on the screen its voice: recorded English from Resources/Sound/Voices, loaded in the background. The
     /// HUD and the ending say what is shown; SpeechCast knows who speaks and SpokenLines which recording it is. The voice
     /// comes from the head of the speaker when he stands near, else from everywhere. A line that is skipped or replaced fades
-    /// within a blink. A line without a recording is only text. Music that multiplies with MusicShare steps back while
-    /// somebody speaks.
+    /// within a blink. A line without a recording is only text. While somebody speaks, music that multiplies with MusicShare
+    /// and effects that multiply with EffectShare step back, and in a fight a voice calls louder.
     /// </summary>
     public sealed partial class VoicePlayer : MonoBehaviour
     {
@@ -17,12 +17,16 @@ namespace NeonSyndicate
         public const int MostClips = 24;
         /// <summary>The music keeps this share of its loudness while somebody speaks.</summary>
         public const float SpeechShare = 0.75f;
+        /// <summary>The effects keep this share of their loudness while somebody speaks to him.</summary>
+        public const float EffectSpeechShare = 0.38f;
+        /// <summary>In a fight a voice is this much louder.</summary>
+        public const float FightLift = 1.6f;
 
         private const float Near = 25f, SkipFade = 0.08f, TooLate = 1.5f;
         private const string SampleLine = "This is how I sound now. Good enough?";
 
         private static VoicePlayer _live;
-        private static float _share = 1f;
+        private static float _share = 1f, _effects = 1f;
 
         /// <summary>A recording, on its way or ready.</summary>
         private sealed class Kept { public string Key; public ResourceRequest Request; public AudioClip Clip; public int Used; public bool Lost; }
@@ -39,12 +43,15 @@ namespace NeonSyndicate
         private Wish _wish;
         private Mouth _talking;
         private int _uses, _lost, _played;
-        private float _heard = -1f, _sampleIn, _saidUntil;
+        private float _heard = -1f, _sampleIn, _saidUntil, _lift = 1f;
         private string _said;
         private bool _broken;
 
         /// <summary>What the music multiplies its volume with: 1, and 0.75 while somebody speaks, with soft ramps.</summary>
         public static float MusicShare { get { return _share; } }
+
+        /// <summary>What the effects multiply their volume with: 1, and EffectSpeechShare while somebody speaks to him, with quick ramps.</summary>
+        public static float EffectShare { get { return _effects; } }
 
         /// <summary>True while a line is spoken or its recording is on the way (callers in the street do not count).</summary>
         public static bool Speaking
@@ -81,6 +88,7 @@ namespace NeonSyndicate
         {
             _live = null;
             _share = 1f;
+            _effects = 1f;
             SpokenLines.ResetStatics();
         }
 
@@ -163,6 +171,7 @@ namespace NeonSyndicate
         {
             _broken = true;
             _share = 1f;
+            _effects = 1f;
             Log.Exception("Voices", e);
             for (int i = 0; i < _mouths.Length; i++) if (_mouths[i] != null && _mouths[i].Source != null) _mouths[i].Source.Stop();
         }
@@ -360,10 +369,10 @@ namespace NeonSyndicate
             s.Play();
         }
 
-        private static void Follow(Mouth m)
+        private void Follow(Mouth m)
         {
             if (m.Who != null) m.Source.transform.position = m.Who.HeadPosition;
-            m.Source.volume = Settings.VoiceVolume * m.Level * m.Gain;
+            m.Source.volume = Settings.VoiceVolume * m.Level * m.Gain * _lift;
             // Slow motion only colours a voice a little: the words must stay words, and no longer than their line.
             m.Source.pitch = Mathf.Lerp(0.95f, 1f, GameTime.Scale);
         }
@@ -382,7 +391,8 @@ namespace NeonSyndicate
                 _wish.Age += dt;
                 Begin();
             }
-            bool speech = false;
+            _lift = Mathf.MoveTowards(_lift, CombatDirector.InCombat ? FightLift : 1f, dt * 0.8f);
+            bool speech = false, toHim = _wish != null && !_wish.Street;
             for (int i = 0; i < _mouths.Length; i++)
             {
                 Mouth m = _mouths[i];
@@ -399,7 +409,10 @@ namespace NeonSyndicate
                 }
                 Follow(m);
                 speech |= !m.Ending;
+                // A voice that a pause holds in the middle of its line covers nothing.
+                toHim |= !m.Ending && !m.Street && (!GameTime.Paused || m.Source.ignoreListenerPause);
             }
+            _effects = Mathf.MoveTowards(_effects, toHim ? EffectSpeechShare : 1f, dt * (toHim ? 5f : 1.2f));
             _share = Mathf.MoveTowards(_share, speech ? SpeechShare : 1f, dt * (speech ? 1f : 0.3f));
             Sample(dt);
             Parade();

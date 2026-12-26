@@ -275,8 +275,7 @@ namespace NeonSyndicate
             s.pitch = CreatureSounds.PitchFor(size) * Random.Range(0.93f, 1.07f) * (Time.timeScale < 0.8f ? 0.7f : 1f);
             s.minDistance = big ? 8f : 2.5f;
             s.maxDistance = big ? 160f : 60f;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
     }
 }

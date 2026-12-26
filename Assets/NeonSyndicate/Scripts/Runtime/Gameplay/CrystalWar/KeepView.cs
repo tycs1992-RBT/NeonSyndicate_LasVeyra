@@ -190,6 +190,7 @@ namespace NeonSyndicate
             _hum.rolloffMode = AudioRolloffMode.Logarithmic;
             _hum.minDistance = 5f;
             _hum.maxDistance = 70f;
+            RecordedSounds.Fit(_hum);
             _hum.dopplerLevel = 0f;
             _hum.playOnAwake = false;
             if (_hum.clip != null) _hum.Play();
@@ -404,7 +405,7 @@ namespace NeonSyndicate
             }
             if (_hum != null)
             {
-                _hum.volume = 0.55f * Settings.SfxVolume;
+                _hum.volume = 0.55f * Settings.SfxVolume * RecordedSounds.LevelOf(_hum.clip);
                 _hum.pitch = siphoning ? 1.12f : 1f;
             }
             bool inRing = InRing(player);

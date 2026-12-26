@@ -166,8 +166,7 @@ namespace NeonSyndicate
             s.spatialBlend = spatial;
             s.minDistance = 3f;
             s.maxDistance = 90f;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         public static void Play2D(Clip c, float volume, float pitch)

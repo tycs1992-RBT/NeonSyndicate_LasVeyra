@@ -7,3 +7,25 @@
 # To exchange a piece change its line. A file that is not there is left out: its role borrows a related piece or is silent.
 # Made by tools/sound/music_make.py, which writes the lines of its own table anew and keeps all others.
 
+fight_1 | fight | 1 | 0 | 4.6
+night_1 | night, radio_5 | 1 | 0 | 0
+strip_1 | strip, radio_0 | 1 | 0 | 0
+wilds_1 | wilds, day | 1 | 0 | 0
+home_1 | home, radio_4 | 1 | 0 | 0
+big_1 | fight_big | 1 | 0 | 9.7
+boss_1 | boss, end_power | 1 | 0 | 3.2
+breach_1 | breach | 1 | 0 | 4.5
+veil_1 | veil | 1 | 0 | 0
+underheart_1 | underheart | 1 | 0 | 0
+frost_1 | frost | 1 | 0 | 0
+title_1 | title, end_mercy, victory | 1 | 0 | 0
+defeat_1 | defeat | 1 | 0 | 5.7
+club_1 | street_0, radio_3 | 1 | 0 | 0
+day_2 | day, wilds, radio_5 | 1 | 0 | 0
+night_2 | night, strip, radio_1 | 1 | 0 | 0
+boss_2 | boss | 1 | 0 | 1.1
+big_2 | fight_big | 1 | 0 | 4.1
+wilds_2 | wilds, night, radio_0 | 1 | 0 | 0
+veil_2 | veil | 1 | 0 | 0
+frost_2 | frost, radio_4 | 1 | 0 | 0
+fight_3 | fight | 1 | 0 | 2.7

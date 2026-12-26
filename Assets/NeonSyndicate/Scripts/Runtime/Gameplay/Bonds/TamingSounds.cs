@@ -63,8 +63,7 @@ namespace NeonSyndicate
             s.clip = _clips[(int)c];
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = Mathf.Clamp(pitch, 0.5f, 2f);
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>The samples of one clip (pure float maths, tested offline).</summary>

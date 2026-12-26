@@ -1,0 +1,749 @@
+# What every sound is for, in plain words, for the settings page "Sounds". Written by tools/sound/sound_words.py: name, tab, words.
+arm_bigbolt	Full lightning from the arm
+arm_bolt	Lightning from the arm
+arm_burn	The cut burns on
+arm_catch	He catches the shield again
+arm_charge	The arm charges, held
+arm_denied	The arm is empty
+arm_fold	The crystal folds away
+arm_grow	Crystal grows out of his bracer
+arm_lunge	He lunges with the arm
+arm_punch	The heavy crystal fist lands
+arm_reflect	The shield throws a shot back
+arm_shatter	The crystal shield on his arm breaks
+arm_shieldhit	A hit on the ice shield
+arm_shieldup	Ice shield opens
+arm_slam	The crystal fist slams the ground
+arm_slash	Burning cut of the arm blade
+arm_slashheavy	Heavy burning cut
+arm_throw	The shield is thrown
+arm_tick	One step of the charge is full
+arm_wall	A wall of crystal stands up
+armorpickup	Armour is picked up
+bathit	A bat hits
+battle_beam_ember	Enemy: a beam sweeps, Ember
+battle_beam_glass	Enemy: a beam sweeps, Glass
+battle_beam_storm	Enemy: a beam sweeps, Storm
+battle_beam_void	Enemy: a beam sweeps, Void
+battle_bolt_ember	Enemy: a bolt is shot, Ember
+battle_bolt_glass	Enemy: a bolt is shot, Glass
+battle_bolt_storm	Enemy: a bolt is shot, Storm
+battle_bolt_void	Enemy: a bolt is shot, Void
+battle_catch_ember	Malik: catches an attack out of the air, Ember
+battle_catch_glass	Malik: catches an attack out of the air, Glass
+battle_catch_storm	Malik: catches an attack out of the air, Storm
+battle_catch_void	Malik: catches an attack out of the air, Void
+battle_charge_ember	Malik: a held blow gathers, Ember
+battle_charge_glass	Malik: a held blow gathers, Glass
+battle_charge_storm	Malik: a held blow gathers, Storm
+battle_charge_void	Malik: a held blow gathers, Void
+battle_clashlose_ember	Malik loses the clash, Ember
+battle_clashlose_glass	Malik loses the clash, Glass
+battle_clashlose_storm	Malik loses the clash, Storm
+battle_clashlose_void	Malik loses the clash, Void
+battle_clashstart_ember	Two powers meet and hold, Ember
+battle_clashstart_glass	Two powers meet and hold, Glass
+battle_clashstart_storm	Two powers meet and hold, Storm
+battle_clashstart_void	Two powers meet and hold, Void
+battle_clashwin_ember	Malik wins the clash, Ember
+battle_clashwin_glass	Malik wins the clash, Glass
+battle_clashwin_storm	Malik wins the clash, Storm
+battle_clashwin_void	Malik wins the clash, Void
+battle_drink_ember	Malik drinks the caught attack, Ember
+battle_drink_glass	Malik drinks the caught attack, Glass
+battle_drink_storm	Malik drinks the caught attack, Storm
+battle_drink_void	Malik drinks the caught attack, Void
+battle_grind_ember	The clash holds, two forces grind, Ember
+battle_grind_glass	The clash holds, two forces grind, Glass
+battle_grind_storm	The clash holds, two forces grind, Storm
+battle_grind_void	The clash holds, two forces grind, Void
+battle_grindbreak_ember	The clash breaks apart, Ember
+battle_grindbreak_glass	The clash breaks apart, Glass
+battle_grindbreak_storm	The clash breaks apart, Storm
+battle_grindbreak_void	The clash breaks apart, Void
+battle_guard_ember	Malik: blocks a blow with his arms, Ember
+battle_guard_glass	Malik: blocks a blow with his arms, Glass
+battle_guard_storm	Malik: blocks a blow with his arms, Storm
+battle_guard_void	Malik: blocks a blow with his arms, Void
+battle_heavy_ember	Malik: heavy blow with crystal power lands, Ember
+battle_heavy_glass	Malik: heavy blow with crystal power lands, Glass
+battle_heavy_storm	Malik: heavy blow with crystal power lands, Storm
+battle_heavy_void	Malik: heavy blow with crystal power lands, Void
+battle_hush_ember	After a slip: the fight goes quiet for one breath, Ember
+battle_hush_glass	After a slip: the fight goes quiet for one breath, Glass
+battle_hush_storm	After a slip: the fight goes quiet for one breath, Storm
+battle_hush_void	After a slip: the fight goes quiet for one breath, Void
+battle_light_ember	Malik: light blow with crystal power lands, Ember
+battle_light_glass	Malik: light blow with crystal power lands, Glass
+battle_light_storm	Malik: light blow with crystal power lands, Storm
+battle_light_void	Malik: light blow with crystal power lands, Void
+battle_loaded_ember	The caught attack waits in his arm, Ember
+battle_loaded_glass	The caught attack waits in his arm, Glass
+battle_loaded_storm	The caught attack waits in his arm, Storm
+battle_loaded_void	The caught attack waits in his arm, Void
+battle_parry_ember	Malik: parry at the right moment, Ember
+battle_parry_glass	Malik: parry at the right moment, Glass
+battle_parry_storm	Malik: parry at the right moment, Storm
+battle_parry_void	Malik: parry at the right moment, Void
+battle_parryring_ember	The ring after a parry, Ember
+battle_parryring_glass	The ring after a parry, Glass
+battle_parryring_storm	The ring after a parry, Storm
+battle_parryring_void	The ring after a parry, Void
+battle_shatter_ember	A body of crystal breaks when somebody dies, Ember
+battle_shatter_glass	A body of crystal breaks when somebody dies, Glass
+battle_shatter_storm	A body of crystal breaks when somebody dies, Storm
+battle_shatter_void	A body of crystal breaks when somebody dies, Void
+battle_slip_ember	Malik: slips past a blow at the last moment, Ember
+battle_slip_glass	Malik: slips past a blow at the last moment, Glass
+battle_slip_storm	Malik: slips past a blow at the last moment, Storm
+battle_slip_void	Malik: slips past a blow at the last moment, Void
+battle_special_ember	Malik: special move or burst, Ember
+battle_special_glass	Malik: special move or burst, Glass
+battle_special_storm	Malik: special move or burst, Storm
+battle_special_void	Malik: special move or burst, Void
+battle_swing_ember	Malik: arm with crystal power moves through the air, Ember
+battle_swing_glass	Malik: arm with crystal power moves through the air, Glass
+battle_swing_storm	Malik: arm with crystal power moves through the air, Storm
+battle_swing_void	Malik: arm with crystal power moves through the air, Void
+battle_tell_ember	Enemy: warning, a normal attack comes now, Ember
+battle_tell_glass	Enemy: warning, a normal attack comes now, Glass
+battle_tell_storm	Enemy: warning, a normal attack comes now, Storm
+battle_tell_void	Enemy: warning, a normal attack comes now, Void
+battle_tellbig_ember	Enemy: warning, a big attack comes, get away, Ember
+battle_tellbig_glass	Enemy: warning, a big attack comes, get away, Glass
+battle_tellbig_storm	Enemy: warning, a big attack comes, get away, Storm
+battle_tellbig_void	Enemy: warning, a big attack comes, get away, Void
+battle_turn_ember	Crystal creeps over a body, then one glint, Ember
+battle_turn_glass	Crystal creeps over a body, then one glint, Glass
+battle_turn_storm	Crystal creeps over a body, then one glint, Storm
+battle_turn_void	Crystal creeps over a body, then one glint, Void
+battle_wardbreak_ember	Enemy: the ward breaks, Ember
+battle_wardbreak_glass	Enemy: the ward breaks, Glass
+battle_wardbreak_storm	Enemy: the ward breaks, Storm
+battle_wardbreak_void	Enemy: the ward breaks, Void
+battle_wardhit_ember	Enemy: a blow on the ward, Ember
+battle_wardhit_glass	Enemy: a blow on the ward, Glass
+battle_wardhit_storm	Enemy: a blow on the ward, Storm
+battle_wardhit_void	Enemy: a blow on the ward, Void
+battle_wardup_ember	Enemy: a ward (shield) stands up, Ember
+battle_wardup_glass	Enemy: a ward (shield) stands up, Glass
+battle_wardup_storm	Enemy: a ward (shield) stands up, Storm
+battle_wardup_void	Enemy: a ward (shield) stands up, Void
+battle_zone_ember	Enemy: the marked ground goes off, Ember
+battle_zone_glass	Enemy: the marked ground goes off, Glass
+battle_zone_storm	Enemy: the marked ground goes off, Storm
+battle_zone_void	Enemy: the marked ground goes off, Void
+beep	A small signal: arrival, countdown
+blow_airblade	A blade through the air
+blow_airclub	A club through the air
+blow_airfist	Malik: bare fist through the air
+blow_airheavy	A heavy weapon through the air
+blow_airlong	A long weapon through the air
+blow_armor	A blow on armour
+blow_block	Somebody blocks
+blow_break	A guard is broken
+blow_crystal	A blow on a crystal body
+blow_edge	An edge cuts
+blow_finish	The last blow on an enemy
+blow_flesh	A blow on a body
+blow_missheavy	A heavy blow meets nothing
+blow_misslight	A light blow meets nothing
+blow_parry	A blow is parried
+blow_ring	The crystal of the weapon rings after a charged blow
+blow_shield	A blow on an energy shield
+blow_smoke	A blow on a body of smoke
+blow_stone	A blow on a stone body
+blow_weightheavy	The weight under a heavy blow
+blow_weightlight	The weight under a jab
+blow_weightmid	The weight under a normal blow
+bodyfall	A body falls
+boss_show_break	A boss loses a piece
+boss_show_card	The name of the boss appears
+boss_show_lastblow	The last blow on a boss
+boss_show_reward	The reward of a boss
+boss_show_roar	A boss shows itself
+boss_show_strike	A boss strikes
+breach_chest	The chest of the breach springs open
+breach_drop	Silence, and the blow when it splits for the boss
+breach_fold	The breach folds shut
+breach_loop	An open breach sounds
+breach_roar	A wave pours out of the breach
+bulletflesh	A shot hits a body
+bulletimpact	A shot hits a wall
+busted	He is caught
+caralarm	The alarm of a car
+cashpickup	Silver is picked up
+cityloop	The town far away
+collectible	A rare thing is found
+combat_armorcrack	Armour gets a crack
+combat_burst	Power bursts on a marked enemy
+combat_heatcritical	The weapon is about to overheat
+combat_heatwarn	The weapon gets hot
+combat_kill	An enemy falls
+combat_killheavy	A strong enemy falls
+combat_partbreak	A part of a creature breaks
+combat_phaseshift	A big enemy changes
+combat_platebreak	A plate of armour comes off
+combat_prime	An enemy is marked
+combat_ventready	The weapon is cool again
+crash	Crash
+crashheavy	Heavy crash
+creature_chitter	Creature: small ones talk
+creature_grind	Creature: a stone one moves
+creature_groan	Creature: dies
+creature_hiss	Creature: a snake warns
+creature_howl	Creature: calls its pack
+creature_roar	Creature: big one is angry
+creature_rumble	Creature: something big is near
+creature_screech	Creature: a flying one attacks
+creature_slam	Creature: slams the ground
+creature_snarl	Creature: warning, it will bite
+creature_thud	Creature: heavy step or fall
+creature_whisper	Creature: a ghost of light passes
+creature_wings	Creature: a wing beat
+creature_yelp	Creature: is hurt
+crystal_beamloop	Crystal gun Prism Thread holds the beam
+crystal_chargeloop	A crystal gun loads
+crystal_chargeready	Crystal gun is loaded
+crystal_choirvolley	Crystal gun Mirage Choir shoots
+crystal_denied	Crystal gun is empty
+crystal_gyrethrow	Crystal gun Gyre Crescent throws
+crystal_impactair	Crystal shot ends in the air
+crystal_impactarmor	Crystal shot hits armour
+crystal_impactcrystal	Crystal shot hits crystal
+crystal_impactflesh	Crystal shot hits a body
+crystal_impactstone	Crystal shot hits stone
+crystal_impactweakpoint	Crystal shot hits a weak spot
+crystal_mirrorpulse	Crystal gun Mirrorwake shoots
+crystal_power_blade	A blade of light cuts
+crystal_power_cinderhit	A burning meteor of his lands
+crystal_power_darthit	A dart of Void hits
+crystal_power_dashring	A ring of force as he dashes
+crystal_power_emberfast	Malik: quick cast of Ember, Ember
+crystal_power_emberheavy	Malik: heavy cast of Ember, Ember
+crystal_power_glassfast	Malik: quick cast of Glass, Glass
+crystal_power_glassheavy	Malik: heavy cast of Glass, Glass
+crystal_power_needlehit	A needle of Glass hits
+crystal_power_stormfast	Malik: quick cast of Storm, Storm
+crystal_power_stormheavy	Malik: heavy cast of Storm, Storm
+crystal_power_voidfast	Malik: quick cast of Void, Void
+crystal_power_voidheavy	Malik: heavy cast of Void, Void
+crystal_reward	A crystal gun is won
+crystal_shardshot	Crystal gun Shardwake shoots
+crystal_sunderlaunch	Crystal gun Sunderheart shoots
+crystal_threadignite	Crystal gun Prism Thread: the beam starts
+crystal_threadrelease	Crystal gun Prism Thread: the beam ends
+crystal_vent	Crystal gun lets off heat
+crystal_war_alarm	A keep is warned
+crystal_war_chainflare	Fire jumps on
+crystal_war_chime	A crystal of the war answers
+crystal_war_claim	A keep is his
+crystal_war_domeshatter	The dome of a keep shatters
+crystal_war_horizonboom	Great power: the black star bursts
+crystal_war_horizonpull	Great power: the black star pulls
+crystal_war_humember	The ward over an Ember keep
+crystal_war_humglass	The ward over a Glass keep
+crystal_war_humstorm	The ward over a Storm keep
+crystal_war_humvoid	The ward over a Void keep
+crystal_war_overclock	His powers run hot
+crystal_war_pylonbreak	A pylon breaks
+crystal_war_pylonhit	A pylon is hit
+crystal_war_shatter	The heart of a keep shatters
+crystal_war_siphondone	The crystal is drained
+crystalchime	Crystals: a small gift, a sign
+discovery_chime	A rune of a ground shrine is touched
+doorclose	A door shuts
+dooropen	A door opens
+emptyclick	The gun is empty
+enginebike	Hover bike
+enginesmall	Small hover car
+enginesport	Fast hover car
+enginetruck	Hover truck
+enginev8	Strong hover car
+explosion	Big explosion
+explosionsmall	Small explosion
+fireloop	Fires and torches
+footstep	A plain step
+fuse	A fuse burns
+fusion_flashfreeze	Two marks fuse: everything freezes
+fusion_found	A fusion is found for the first time
+fusion_overtone	Two marks fuse: a ringing wave
+fusion_plasmaarc	Two marks fuse: burning lightning jumps on
+fusion_prisonclose	Two marks fuse: a cage of crystal closes
+fusion_prisonshatter	The cage breaks
+fusion_railbolt	The line is shot
+fusion_railpull	Two marks fuse: the line is drawn
+fusion_shatterburst	Two marks fuse: glass and fire burst
+fusion_vortexblast	The whirl bursts
+fusion_vortexpull	Two marks fuse: a whirl pulls them in
+gadget_burst	The canister bursts
+gadget_chirp	The mine warns
+gadget_denied	Gadget is not ready
+gadget_deploy	Gadget is set up
+gadget_flame	The small turret burns
+gadget_heal	Healing
+gadget_modpickup	A part for a gadget
+gadget_pulse	The scanner looks
+gadget_ready	Gadget is ready again
+gadget_shieldbreak	The shield breaks
+gadget_shieldhit	A hit on the shield
+gadget_shieldup	The shield stands up
+gadget_turretshot	The small turret shoots
+gadget_zap	The drone zaps
+glassbreak	A window breaks
+grenadelauncher	Grenade launcher
+gun_brassjaw	Gun by Brassjaw, an extra sound
+gun_chiptick	Gun: an empty chip falls
+gun_cinderline	Gun by Cinderline, an extra sound
+gun_dunehold	Gun by Dunehold, an extra sound
+gun_feel_close	Reload: shuts
+gun_feel_crystal	Reload: fresh crystal
+gun_feel_miss	Reload: too early
+gun_feel_open	Reload: opens
+gun_feel_perfect	Reload: just right
+gun_feel_shotbrassjaw	Shot of a gun by Brassjaw
+gun_feel_shotcinderline	Shot of a gun by Cinderline
+gun_feel_shotdunehold	Shot of a gun by Dunehold
+gun_feel_shotoddwire	Shot of a gun by Oddwire
+gun_feel_shotsaltglass	Shot of a gun by Saltglass
+gun_feel_shotveyra	Shot of a gun by Veyra
+gun_markarmor	Gun: armour
+gun_markbreak	Gun: armour breaks
+gun_markburst	Gun: crystal burst
+gun_markcrit	Gun: a shot hits well
+gun_markhit	Gun: a shot hits
+gun_markkill	Gun: he is down
+gun_markshield	Gun: a shield
+gun_markweak	Gun: a weak spot
+gun_oddwire	Gun by Oddwire, an extra sound
+gun_plateclank	Gun: a piece of plate falls
+gun_saltglass	Gun by Saltglass, an extra sound
+gun_tailin	Gun: the echo of a shot in a room
+gun_tailout	Gun: the echo of a shot outside
+gun_trait_boon	Gun trait: a gift
+gun_trait_burst	Gun trait: a crystal bursts
+gun_trait_cool	Gun trait: a kill cools the gun
+gun_trait_nova	Gun trait: a nova
+gun_trait_ready	Gun trait: a rested gun
+gun_trait_stick	Gun trait: a shard sticks in a wall
+gun_trait_verdict	Gun trait: a verdict
+gun_trait_zap	Gun trait: lightning jumps
+gun_veyra	Gun by Veyra, an extra sound
+hand_beamend_ember	Malik: beam ends, Ember
+hand_beamend_glass	Malik: beam ends, Glass
+hand_beamend_storm	Malik: beam ends, Storm
+hand_beamend_void	Malik: beam ends, Void
+hand_beamloop_ember	Malik: beam of both palms holds, Ember
+hand_beamloop_glass	Malik: beam of both palms holds, Glass
+hand_beamloop_storm	Malik: beam of both palms holds, Storm
+hand_beamloop_void	Malik: beam of both palms holds, Void
+hand_beamstart_ember	Malik: beam of both palms opens, Ember
+hand_beamstart_glass	Malik: beam of both palms opens, Glass
+hand_beamstart_storm	Malik: beam of both palms opens, Storm
+hand_beamstart_void	Malik: beam of both palms opens, Void
+hand_clapgreat_ember	Malik: great clap, thunder out of two hands, Ember
+hand_clapgreat_glass	Malik: great clap, thunder out of two hands, Glass
+hand_clapgreat_storm	Malik: great clap, thunder out of two hands, Storm
+hand_clapgreat_void	Malik: great clap, thunder out of two hands, Void
+hand_clapsmall_ember	Malik: small clap pushes them back, Ember
+hand_clapsmall_glass	Malik: small clap pushes them back, Glass
+hand_clapsmall_storm	Malik: small clap pushes them back, Storm
+hand_clapsmall_void	Malik: small clap pushes them back, Void
+hand_crush_ember	Malik: the giant hand crushes, Ember
+hand_crush_glass	Malik: the giant hand crushes, Glass
+hand_crush_storm	Malik: the giant hand crushes, Storm
+hand_crush_void	Malik: the giant hand crushes, Void
+hand_dash_ember	Malik: dash punch, air torn open, Ember
+hand_dash_glass	Malik: dash punch, air torn open, Glass
+hand_dash_storm	Malik: dash punch, air torn open, Storm
+hand_dash_void	Malik: dash punch, air torn open, Void
+hand_fist_ember	Malik: heavy punch at the end of the chain lands, Ember
+hand_fist_glass	Malik: heavy punch at the end of the chain lands, Glass
+hand_fist_storm	Malik: heavy punch at the end of the chain lands, Storm
+hand_fist_void	Malik: heavy punch at the end of the chain lands, Void
+hand_fling_ember	Malik: the giant hand throws, Ember
+hand_fling_glass	Malik: the giant hand throws, Glass
+hand_fling_storm	Malik: the giant hand throws, Storm
+hand_fling_void	Malik: the giant hand throws, Void
+hand_gather_ember	Malik: the charged fist gathers force, rises until full, Ember
+hand_gather_glass	Malik: the charged fist gathers force, rises until full, Glass
+hand_gather_storm	Malik: the charged fist gathers force, rises until full, Storm
+hand_gather_void	Malik: the charged fist gathers force, rises until full, Void
+hand_grab_ember	Malik: the giant crystal hand closes round somebody, Ember
+hand_grab_glass	Malik: the giant crystal hand closes round somebody, Glass
+hand_grab_storm	Malik: the giant crystal hand closes round somebody, Storm
+hand_grab_void	Malik: the giant crystal hand closes round somebody, Void
+hand_knuckle_ember	Malik: light punch of the chain lands (bare hand), Ember
+hand_knuckle_glass	Malik: light punch of the chain lands (bare hand), Glass
+hand_knuckle_storm	Malik: light punch of the chain lands (bare hand), Storm
+hand_knuckle_void	Malik: light punch of the chain lands (bare hand), Void
+hand_pound_ember	Malik: ground pound lands with both fists, Ember
+hand_pound_glass	Malik: ground pound lands with both fists, Glass
+hand_pound_storm	Malik: ground pound lands with both fists, Storm
+hand_pound_void	Malik: ground pound lands with both fists, Void
+hand_rise_ember	Malik: uppercut lifts them, Ember
+hand_rise_glass	Malik: uppercut lifts them, Glass
+hand_rise_storm	Malik: uppercut lifts them, Storm
+hand_rise_void	Malik: uppercut lifts them, Void
+hand_shard_ember	Malik: one shard leaves a fingertip, Ember
+hand_shard_glass	Malik: one shard leaves a fingertip, Glass
+hand_shard_storm	Malik: one shard leaves a fingertip, Storm
+hand_shard_void	Malik: one shard leaves a fingertip, Void
+hand_shock_ember	Malik: the charged fist lets go, a boom and a wave that runs away, Ember
+hand_shock_glass	Malik: the charged fist lets go, a boom and a wave that runs away, Glass
+hand_shock_storm	Malik: the charged fist lets go, a boom and a wave that runs away, Storm
+hand_shock_void	Malik: the charged fist lets go, a boom and a wave that runs away, Void
+hand_slam_ember	Malik: slams them into the ground, Ember
+hand_slam_glass	Malik: slams them into the ground, Glass
+hand_slam_storm	Malik: slams them into the ground, Storm
+hand_slam_void	Malik: slams them into the ground, Void
+hand_slap_ember	Malik: open palm strikes flat, Ember
+hand_slap_glass	Malik: open palm strikes flat, Glass
+hand_slap_storm	Malik: open palm strikes flat, Storm
+hand_slap_void	Malik: open palm strikes flat, Void
+healthpickup	Life is picked up
+heartbeat	Third Eye starts, or a mark comes near
+helicopter	The lantern in the air that looks for him
+home_bell	Home: the ward bell announces the night
+home_gatebreak	Home: the gate breaks
+home_gatehit	Home: a hit on the gate
+home_held	Home: the night is held
+home_horn	Home: the horn opens the night
+home_rise	Home: a new building rises
+home_spitland	Home: the spit lands
+home_spitthrow	Home: something is spat over the wall
+home_turretdown	Home: a turret falls
+home_wardfall	Home: the ward falls
+home_wardhit	Home: a hit on the ward
+home_wave	Home: a new wave
+home_waygate	Home: the waygate
+horde_boss_call_ember	Horde boss calls the swarm, Ember
+horde_boss_call_glass	Horde boss calls the swarm, Glass
+horde_boss_call_storm	Horde boss calls the swarm, Storm
+horde_boss_call_void	Horde boss calls the swarm, Void
+horde_boss_crystal_ember	Horde boss freezes to crystal, Ember
+horde_boss_crystal_glass	Horde boss freezes to crystal, Glass
+horde_boss_crystal_storm	Horde boss freezes to crystal, Storm
+horde_boss_crystal_void	Horde boss freezes to crystal, Void
+horde_boss_eat_ember	Horde boss eats a swarmer, Ember
+horde_boss_eat_glass	Horde boss eats a swarmer, Glass
+horde_boss_eat_storm	Horde boss eats a swarmer, Storm
+horde_boss_eat_void	Horde boss eats a swarmer, Void
+horde_boss_enter_ember	Horde boss climbs out of the tear, Ember
+horde_boss_enter_glass	Horde boss climbs out of the tear, Glass
+horde_boss_enter_storm	Horde boss climbs out of the tear, Storm
+horde_boss_enter_void	Horde boss climbs out of the tear, Void
+horde_boss_half_ember	Horde boss at half life, Ember
+horde_boss_half_glass	Horde boss at half life, Glass
+horde_boss_half_storm	Horde boss at half life, Storm
+horde_boss_half_void	Horde boss at half life, Void
+horde_boss_swallow_ember	The tear swallows the pieces, Ember
+horde_boss_swallow_glass	The tear swallows the pieces, Glass
+horde_boss_swallow_storm	The tear swallows the pieces, Storm
+horde_boss_swallow_void	The tear swallows the pieces, Void
+horde_boss_throw_ember	Horde boss throws a swarmer, Ember
+horde_boss_throw_glass	Horde boss throws a swarmer, Glass
+horde_boss_throw_storm	Horde boss throws a swarmer, Storm
+horde_boss_throw_void	Horde boss throws a swarmer, Void
+horde_boss_turn_ember	The last horde boss turns, Ember
+horde_boss_turn_glass	The last horde boss turns, Glass
+horde_boss_turn_storm	The last horde boss turns, Storm
+horde_boss_turn_void	The last horde boss turns, Void
+horn	Horn
+horntruck	Big horn
+itempickup	A thing is picked up
+jump	He jumps
+knifeslash	A knife cuts
+land	He lands
+loot_chest_hum	A chest near him can be found by ear
+loot_chime	A good thing drops
+loot_epicchime	A very good thing drops
+loot_fanfare	The best thing drops
+loot_vent	A strange gun lets off heat
+loot_zap	A strange gun zaps
+metalhit	Metal is hit
+minigun	Gun shot: big automatic
+missionfailed	A mission is lost
+missionpassed	A mission is won
+music:big_1	Music in a big fight, piece 1
+music:big_2	Music in a big fight, piece 2
+music:boss_1	Music against a boss, piece 1
+music:boss_2	Music against a boss, piece 2
+music:breach_1	Music in a breach, piece 1
+music:club_1	Music behind the door of a club and on the radio, piece 1
+music:day_2	Music in the wilds and by day, piece 2
+music:defeat_1	Music after a defeat, piece 1
+music:fight_1	Music in a fight, piece 1
+music:fight_3	Music in a fight, piece 3
+music:frost_1	Music in the Frostline, piece 1
+music:frost_2	Music in the Frostline and on the radio, piece 2
+music:home_1	Music at home and on the radio, piece 1
+music:night_1	Music by night and on the radio, piece 1
+music:night_2	Music on the Strip and by night, piece 2
+music:strip_1	Music on the Strip and on the radio, piece 1
+music:title_1	Music on the title screen, piece 1
+music:underheart_1	Music in the Underheart, piece 1
+music:veil_1	Music in the Veil, piece 1
+music:veil_2	Music in the Veil, piece 2
+music:wilds_1	Music in the wilds and by day, piece 1
+music:wilds_2	Music in the wilds and by night, piece 2
+notify	A new line on the screen
+oath_gallery_stone_resonance	The hall of oaths
+original_04c_archive_room_tone	Room: the archive
+original_04c_bondkeeper_room_tone	Room: the refuge of the creatures
+original_04c_clinic_room_tone	Room: the healer
+original_04c_depot_room_tone	Room: the storehouse
+original_04c_dispatch_room_tone	Room: the office of the riders
+original_04c_forge_room_tone	Room: the forge
+original_04c_garage_room_tone	Room: the workshop
+original_04c_inn_room_tone	Room: the inn
+original_04c_lofts_room_tone	Room: his home
+original_04c_observatory_room_tone	Room: the observatory
+original_04c_office_room_tone	Room: the office of the houses
+original_04c_pressure_room_tone	Room: the pressure house
+outland_charge	The waystone wakes
+outland_chord	All crystals right
+outland_dig	Digging in the wilds
+outland_fail	The run is lost
+outland_fire	Camp fire
+outland_go	The run begins
+outland_note	A crystal in the wilds gives a note
+outland_open	A chest in the wilds opens
+outland_pass	Through a ring of light
+outland_song	A creature of the wilds sings from far away
+outland_wrong	The wrong crystal
+pet_bite	Glint: bites
+pet_heartset	Glint: gets a new crystal heart
+pet_leap	Glint: leaps at an enemy
+pet_link	Glint and Malik: one more link
+pet_linkfull	Glint and Malik: ready for the blow together
+pet_slam	Glint: a big one lands
+pet_strikeember	Glint: strikes with the power of its crystal, Ember
+pet_strikeglass	Glint: strikes with the power of its crystal, Glass
+pet_strikestorm	Glint: strikes with the power of its crystal, Storm
+pet_strikevoid	Glint: strikes with the power of its crystal, Void
+pet_together	Glint and Malik: blow together
+phoneopen	The speaking slate opens
+phonering	A call or news on the slate
+phonering_loop	A phone rings at the roadside
+pin	The pin of a grenade
+pistol	Gun shot: pistol
+place_breachroom	A room tears open
+place_casket	A casket opens
+place_done	The place is done
+place_falldim	Guardian: his light goes out
+place_fallkneel	Guardian: he kneels down
+place_falllight	Guardian: light breaks out of him
+place_falls	A guardian falls
+place_gate	The gate of a hidden place opens
+place_kindend	The breach shuts by itself
+place_matter	Stone, metal, ice or fire answers his touch
+place_objbreak	An old thing breaks
+place_objdig	Digging
+place_objdiglast	The last cut of digging
+place_objlink	Two things join
+place_objopen	An old thing opens
+place_objread	An old writing is read
+place_objrefuse	An old thing stays shut
+place_pull	A hidden place calls from far away
+place_relicchord	The hall of Artifacts
+place_relictone	The tone of one Artifact
+place_rest	A hidden place at rest
+place_rise	The prize rises
+place_room	Inside a hidden place
+place_shrine	A shrine answers
+place_stagger	Guardian: staggers
+place_stormtakes	The storm takes the place
+place_stormwarn	The storm comes back soon
+place_wakes	A guardian wakes
+place_wavedown	A wave is beaten
+place_wheelright	A wheel fits
+place_wheelsolved	The wheels stand right
+place_wheelwrong	A wheel does not fit
+place_windup	Guardian: warning, he draws back
+power	Old power sound
+punch	A plain punch
+rain_roof	Rain on the roof above him
+rain_storm	Storm rain in the open, Storm
+rain_thunderfar	Thunder far away
+rain_thundermid	Thunder in the middle distance
+rain_thundernear	Thunder close
+rain_trickle	Water runs off an edge
+rainloop	Rain everywhere
+reload	Reload
+reloadshotgun	Reload a shotgun
+revolver	Gun shot: revolver
+ricochet	A shot jumps off
+rifle	Gun shot: rifle
+rocketlaunch	Rocket starts
+shardwood_mineral_canopy	The crystal wood
+shield	Old shield sound
+shotgun	Gun shot: shotgun
+silenced	Gun shot: silenced
+siren	The siren of the watch
+sirenyelp	The siren of the watch, fast
+slotspin	A wheel of fortune turns
+slotwin	A win at the wheel
+smg	Gun shot: light automatic
+sniper	Gun shot: long rifle
+snowstep	A plain step in snow
+splash	Into the water
+starslost	The watch lost him
+starup	The watch is after him, one star more
+step	Footsteps on every ground
+strain_corerise	The core rises
+strain_current	A current runs through the ground
+strain_decoyburst	The decoy bursts
+strain_decoyrise	A decoy stands up
+strain_flarehit	The shard lands
+strain_flarethrow	A shard leaves the ward
+strain_glassburst	Glass bursts
+strain_kilnburst	The kiln bursts
+strain_kin	Its kin answers
+strain_mirror	A hit is passed on to another
+strain_ringrise	A ring stands up
+strain_splithit	A splinter lands
+strain_splitthrow	A splinter is thrown
+strain_stonefall	Stones fall
+strain_tide	A tide of force rolls
+strain_toll	A heavy bell strikes
+strain_twinroc	The bird strikes a second time
+swarm_bite_cindermite	A swarmer bites Malik (warning and blow), Ember
+swarm_bite_glasseye	A swarmer bites Malik (warning and blow), Glass
+swarm_bite_grasp	A swarmer bites Malik (warning and blow), Void
+swarm_bite_sparkhound	A swarmer bites Malik (warning and blow), Storm
+swarm_hit_cindermite	A swarmer is hit, Ember
+swarm_hit_glasseye	A swarmer is hit, Glass
+swarm_hit_grasp	A swarmer is hit, Void
+swarm_hit_sparkhound	A swarmer is hit, Storm
+swarm_pop_cindermite	A small swarmer dies, Ember
+swarm_pop_glasseye	A small swarmer dies, Glass
+swarm_pop_grasp	A small swarmer dies, Void
+swarm_pop_sparkhound	A small swarmer dies, Storm
+swarm_roar_cindermite	A wave pours out, far and everywhere, Ember
+swarm_roar_glasseye	A wave pours out, far and everywhere, Glass
+swarm_roar_grasp	A wave pours out, far and everywhere, Void
+swarm_roar_sparkhound	A wave pours out, far and everywhere, Storm
+swarm_spawn_cindermite	A swarmer climbs out, Ember
+swarm_spawn_glasseye	A swarmer climbs out, Glass
+swarm_spawn_grasp	A swarmer climbs out, Void
+swarm_spawn_sparkhound	A swarmer climbs out, Storm
+swarm_zap_cindermite	The chain jumps through the swarm, Ember
+swarm_zap_glasseye	The chain jumps through the swarm, Glass
+swarm_zap_grasp	The chain jumps through the swarm, Void
+swarm_zap_sparkhound	The chain jumps through the swarm, Storm
+swing	A plain swing
+taming_feed	Taming: it eats from his hand
+taming_kneel	Taming: the creature kneels
+taming_miss	Taming: too early, it shies
+taming_off	Taming: it runs off
+taming_tame	Taming: it is his friend
+throw	Something is thrown
+thunder	Thunder
+tirescreech	Car slides
+town_bellhigh	The smaller bell answers
+town_belllow	The big bell of the old town strikes the great hours
+town_horn	A horn far away
+town_insects	Insects at night in the wilds
+town_pass	A cart of light passes far away
+town_roofwind	Gusts on the roofs
+travel_boom	Surge or flight starts
+travel_landheavy	He lands hard
+travel_landsoft	He lands softly
+travel_whoosh	Leap and glide
+travel_wind	Wind in his ears while he runs fast, leaps, glides, flies
+uiback	Menu: back
+uiclick	Menu: something is chosen
+uihover	Menu: the pointer moves
+underheart_04e_arcdash	Fused: dashes in lightning
+underheart_04e_assistburst	The drake: strikes with him
+underheart_04e_assistreveal	The drake: shows a hidden thing
+underheart_04e_beamcharge	Below: warning, a beam loads
+underheart_04e_bed_canals	Below: the canals
+underheart_04e_bed_crown	Below: the crown
+underheart_04e_bed_gardens	Below: the gardens
+underheart_04e_bed_refuge	Below: the refuge
+underheart_04e_bed_reliquary	Below: the reliquary
+underheart_04e_bed_serviceinterior	Below: the service rooms
+underheart_04e_bed_workshops	Below: the workshops
+underheart_04e_bondchime	The drake: a bond is made
+underheart_04e_bossdefeat	Below, boss: he falls
+underheart_04e_bossphase	Below, boss: he changes
+underheart_04e_bosstelegraph	Below, boss: warning, a blow comes
+underheart_04e_bossvulnerable	Below, boss: now he is open
+underheart_04e_braceram	Fused: rams
+underheart_04e_burroweremerge	Below: a burrower breaks out of the ground
+underheart_04e_carechime	The drake: is cared for
+underheart_04e_castercharge	Below: warning, a caster loads
+underheart_04e_clampbreak	Below: the clamp breaks
+underheart_04e_companiondowned	The drake: is down
+underheart_04e_companionfollow	The drake: comes along
+underheart_04e_companionhurt	The drake: is hurt
+underheart_04e_companionrecall	The drake: is called back
+underheart_04e_companionrefuse	The drake: cannot do that now
+underheart_04e_companionwait	The drake: waits
+underheart_04e_conduitpulse	Below: force runs through a line
+underheart_04e_crabwarn	Below: a crab warns
+underheart_04e_detail_chainrattle	Below, now and then: a chain
+underheart_04e_detail_chime	Below, now and then: a far bell
+underheart_04e_detail_crystalcrackle	Below, now and then: crystal
+underheart_04e_detail_deepboom	Below, now and then: far below
+underheart_04e_detail_distanthammer	Below, now and then: a hammer
+underheart_04e_detail_drip	Below, now and then: a drop
+underheart_04e_detail_furnacethrob	Below, now and then: the furnace
+underheart_04e_detail_metaltick	Below, now and then: metal
+underheart_04e_detail_murmur	Below, now and then: people far away
+underheart_04e_detail_pipetick	Below, now and then: a pipe
+underheart_04e_detail_relayclick	Below, now and then: a switch
+underheart_04e_detail_resonanttone	Below, now and then: the rock
+underheart_04e_detail_steampuff	Below, now and then: a puff of steam
+underheart_04e_detail_valveclank	Below, now and then: a valve
+underheart_04e_detail_watergurgle	Below, now and then: water
+underheart_04e_detail_windgust	Below, now and then: a gust
+underheart_04e_drakewarn	The drake: warns Malik
+underheart_04e_furnaceroar	Below: the furnace roars
+underheart_04e_fusedenied	Not possible now
+underheart_04e_fuselock	Companion and car are one
+underheart_04e_fusestart	Companion and car become one
+underheart_04e_gateopen	Below: a gate opens
+underheart_04e_glasswingscreech	Below: a glass wing screams
+underheart_04e_guardianbrace	The stone companion braces
+underheart_04e_heattick	Below: it is too hot for him
+underheart_04e_lavawarn	Below: warning, the lava rises
+underheart_04e_liftclank	Below: the lift starts and stops
+underheart_04e_loop_beamlane	Below: danger, a beam stands in the way
+underheart_04e_loop_formhum	Fused car hums
+underheart_04e_loop_furnace	Below: a furnace burns
+underheart_04e_loop_lava	Below: lava
+underheart_04e_loop_liftmotor	Below: the lift moves
+underheart_04e_loop_receiver	The receiver on the mast
+underheart_04e_loop_steam	Below: steam leaks
+underheart_04e_lurehum	Below: a lure calls the creatures
+underheart_04e_machinestep	Below: a heavy machine walks
+underheart_04e_mothflutter	Below: a moth flutters
+underheart_04e_platecrack	Below: a plate cracks
+underheart_04e_receiverping	The receiver on the mast hears something
+underheart_04e_repairpulse	Below: something mends itself
+underheart_04e_rescueclamp	Below: the clamp that holds the young drake
+underheart_04e_restchime	Below: a place to rest
+underheart_04e_scavengerchitter	Below: a scavenger clicks
+underheart_04e_sentinelscan	Below: a sentinel looks for him
+underheart_04e_separatedone	Companion and car are two again
+underheart_04e_separatestart	Companion and car part
+underheart_04e_shortcutopen	Below: a short way opens
+underheart_04e_skimmerarc	The storm companion strikes
+underheart_04e_steamburst	Below: steam bursts out
+underheart_04e_uiaccept	A task is accepted
+underheart_04e_uicard	A card with news appears
+underheart_04e_uiclaim	A reward is taken
+underheart_04e_uidenied	Not possible
+underheart_04e_uitrack	A new goal is followed
+underheart_04e_valveturn	Below: a valve is turned
+underheart_04e_ventburst	Fused: burst of hot air
+underheart_04e_ventglide	Fused: glides on hot air
+veil_whisper	Whisper on the other side
+wasted	He dies
+waterspray	Water sprays
+weaponswitch	Another weapon in the hand
+whoosh	Quick movement, dash
+windloop	Wind

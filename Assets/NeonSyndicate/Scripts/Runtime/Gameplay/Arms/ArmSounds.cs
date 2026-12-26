@@ -79,8 +79,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.maxDistance = far;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>One sound of a form: two clips at their own pitch, played together.</summary>

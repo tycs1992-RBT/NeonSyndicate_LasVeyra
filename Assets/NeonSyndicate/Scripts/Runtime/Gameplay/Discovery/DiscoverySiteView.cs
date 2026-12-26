@@ -65,7 +65,11 @@ namespace NeonSyndicate
                 _audio = Root.AddComponent<AudioSource>(); _audio.playOnAwake = false;
                 _audio.spatialBlend = 1f; _audio.minDistance = 2f; _audio.maxDistance = 24f;
                 _audio.dopplerLevel = 0f; _audio.rolloffMode = AudioRolloffMode.Logarithmic;
-                for (int i = 0; i < _tones.Length; i++) _tones[i] = Resources.Load<AudioClip>("CrystalDiscovery02G/Audio/chime_" + i);
+                for (int i = 0; i < _tones.Length; i++)
+                {
+                    _tones[i] = RecordedSounds.Clip("Discovery Chime " + (i + 1));
+                    if (_tones[i] == null) _tones[i] = Resources.Load<AudioClip>("CrystalDiscovery02G/Audio/chime_" + i);
+                }
                 MapMarker = Blip.Add(BlipKind.Activity, Root.transform, points[0], UIKit.Cyan, "D", def.title + " (ground shrine)", false);
                 MapMarker.ShowOnMap = true; MapMarker.ShowOnMinimap = true;
                 Root.SetActive(true);
@@ -100,7 +104,10 @@ namespace NeonSyndicate
             // AudioManager already owns AudioListener.volume; do not multiply MasterVolume a second time.
             _audio.pitch = wrong ? .65f : 1f;
             AudioClip clip = _tones[Mathf.Clamp(rune,0,3)];
-            if (clip != null) _audio.PlayOneShot(clip);
+            if (clip == null) return;
+            _audio.clip = clip;
+            RecordedSounds.Weigh(_audio);
+            _audio.PlayOneShot(clip);
         }
         public void Tick(DiscoveryEntrySave status, Transform viewer, bool inCity, float delta)
         {

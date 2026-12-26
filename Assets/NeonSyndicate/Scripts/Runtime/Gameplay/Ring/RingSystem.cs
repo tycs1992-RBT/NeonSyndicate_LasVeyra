@@ -232,7 +232,7 @@ namespace NeonSyndicate
         private void Call()
         {
             Save.Ring |= CalledBit;
-            if (Game.Hud != null) Game.Hud.Subtitle(RingRules.KeeperName, RingRules.KeeperCall, 8f);
+            if (Game.Hud != null) Game.Hud.SubtitleAfter(RingRules.KeeperName, RingRules.KeeperCall, 8f);
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 0.5f, 0.9f);
             ShowTheWay(false);
             MoveBook.Teach("ring.place");

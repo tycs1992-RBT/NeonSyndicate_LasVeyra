@@ -120,7 +120,8 @@ namespace NeonSyndicate
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             src.pitch = kind == (int)HandSound.BeamLoop ? 1f : 0.95f + 0.10f * BattleSounds.Jit(_plays, kind);
-            if (kind != (int)HandSound.BeamLoop) RecordedSounds.Dress(src);
+            if (kind == (int)HandSound.BeamLoop) RecordedSounds.Weigh(src);
+            else if (!RecordedSounds.Dress(src)) return;
             src.Play();
         }
 

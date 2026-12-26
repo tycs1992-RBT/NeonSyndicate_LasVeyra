@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-26, at the end of Run 6 (pets that grow). One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-26, after Run 6 (pets that grow) and the recorded sound. One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game before Run 2: 41 percent. Now: 97 percent.**
+**The whole game before Run 2: 41 percent. Now: 98 percent.**
 
-Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 87 finished, 7 code complete, 4 half, 0 missing. The three sound rows went down on purpose: what was there is out.
+Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 90 finished, 7 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Nobody has listened to them yet, so they say that it plays, not that it sounds good.
 
 
 ## Story and tasks
@@ -119,9 +119,9 @@ Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 87 fini
 | Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Many were pressed with a test controller in Unity, not every one. |
 | Settings and graphics | Finished | Finished | Four presets. High in the built game at 1920x1080, all stops together: 9.8 milliseconds a frame, 102 frames per second; a fight against ten 78 to 92, a horde of 48 109 to 144 (25 December, Unity closed). An open Unity editor beside the game takes its graphics memory and makes it crawl. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
-| Music | Half | Half | The computed songs are out, they were annoying. The player for recorded music and the list of pieces are built, but no piece is in the game yet: the download waits for the owner's yes. Until then there is no music. |
-| Sounds | Half | Half | Every sound asks for a recording first now. The recordings wait for the same yes; until then the computed sounds are kept short and quiet. |
-| Voices | Missing | Half | The murmur is out. All 1,451 lines have a speaker with a voice of their own and can be spoken in real English by a free voice program; its download waits for the same yes. Until then the lines are silent text. |
+| Music | Half | Finished | 22 recorded pieces by musicians who gave them to the public: day, night, the Strip, the wilds, the Frostline, the Veil, home, the Underheart, fights, great fights, bosses, breaches, the title, victory, defeat and five stations in the rides. Every kind was seen playing in Unity. The street musician and the player at the court are silent: the pieces meant for them had another license. |
+| Sounds | Half | Finished | 1,132 of 1,133 sounds are made from real recordings that their makers gave to the public, as loud as the computed ones were and without a delay. Only the heartbeat is still computed. Every sound ends at its distance: battles far away used to be heard everywhere. Settings, page Sounds, names what was just heard, plays it again and switches it off for good. |
+| Voices | Missing | Finished | All 1,451 lines are spoken in English by 94 different voices of a free speech program. Every recording was checked by a speech recognizer (76 of 100 words understood), and nobody is cut off by the next line. In a fight effects step back, so a voice stands about 4 decibels over everything else. |
 | Help for players who need it | Half | Half (code complete, not seen working) | Text size, contrast, colours, subtitles, hints and lessons. |
 
 ## Crystal battles, hordes and hidden places

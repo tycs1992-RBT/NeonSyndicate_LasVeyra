@@ -173,8 +173,7 @@ namespace NeonSyndicate
             s.spatialBlend = spatial;
             s.minDistance = 4f;
             s.maxDistance = maxDistance;
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         // ------------------------------------------------------------------ recipes (plain maths)

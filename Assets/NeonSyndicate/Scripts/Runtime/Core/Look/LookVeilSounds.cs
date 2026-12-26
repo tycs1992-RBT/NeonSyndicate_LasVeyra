@@ -48,8 +48,7 @@ namespace NeonSyndicate
             _source.pitch = 0.88f + 0.2f * Mathf.PerlinNoise(Time.time * 3.7f, 0.2f);
             _source.volume = 0.34f * Settings.SfxVolume;
             _source.clip = _clip;
-            RecordedSounds.Dress(_source);
-            _source.Play();
+            if (RecordedSounds.Dress(_source)) _source.Play();
         }
 
         /// <summary>The samples: noise through two moving formants, cut into six soft syllables, with a dark echo.</summary>

@@ -10,6 +10,21 @@ namespace NeonSyndicate
         private float _containUntil04F;
         private float _quietUntil04F;
         public int IncidentDispatched04F { get { return _incidentSpent04F; } }
+
+        private const float AdviceEvery = 240f;
+        private float _adviceAt = -AdviceEvery;
+        /// <summary>
+        /// The wardens answer in this moment and say what to do. Then the horn keeps quiet, so one voice speaks and not two. The
+        /// advice comes with the first trouble and then at most every four minutes; in between the horn tells what goes on.
+        /// </summary>
+        public bool Advises { get { return !_responseActive && !StoryPursuit04F && Time.time - _adviceAt >= AdviceEvery; } }
+
+        private void Advise()
+        {
+            if (Game.Hud == null || StoryPursuit04F || Time.time - _adviceAt < AdviceEvery) return;
+            _adviceAt = Time.time;
+            Game.Hud.SubtitleAfter("Crystal Wardens", "Lower your hands and stand still to give up, or get out of sight and leave the area.", 6f);
+        }
         public bool StoryPursuit04F
         {
             get
@@ -63,7 +78,7 @@ namespace NeonSyndicate
                 CombatDirector.ReleaseShotToken(officer);
                 officer.GuardAt(officer.transform.position);
             }
-            if (Game.Hud != null) Game.Hud.Subtitle("Crystal Wardens", "We are pulling back. Stay out of sight and leave the marked area.", 6f);
+            if (Game.Hud != null) Game.Hud.SubtitleAfter("Crystal Wardens", "We are pulling back. Stay out of sight and leave the marked area.", 6f);
         }
 
         private CrystalNpcRole04F WardenRole04F(int severity, bool heavy, int ordinal)

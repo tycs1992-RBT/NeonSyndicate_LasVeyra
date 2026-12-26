@@ -371,6 +371,7 @@ namespace NeonSyndicate
         {
             if (Game.Hud == null || _scannerCooldown > 0f) return;
             _scannerCooldown = 8f;
+            if (Game.Police != null && Game.Police.Advises) return;
             string where = CityLayout.DistrictName(CityLayout.DistrictAt(Game.PlayerPosition));
             string[] lines =
             {
@@ -380,7 +381,7 @@ namespace NeonSyndicate
                 "Warden dispatch: ward sentinel authorized around " + where + ".",
                 "Warden dispatch: serious incident. Contain the last known area in " + where + "."
             };
-            Game.Hud.Subtitle("Warden Horn", lines[Mathf.Clamp(stars - 1, 0, 4)], 4.5f);
+            Game.Hud.SubtitleAfter("Warden Horn", lines[Mathf.Clamp(stars - 1, 0, 4)], 4.5f);
         }
 
         private bool PoliceWitness(Vector3 pos, CrimeType type)

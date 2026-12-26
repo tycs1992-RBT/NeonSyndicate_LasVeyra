@@ -254,9 +254,10 @@ public static Vector3 OpenGround(MissionContext c, Vector3 p, Vector3 toward)
             return PedManager.Ground(toward);
         }
 
+        // A line in the middle of the play. Two in a row are both heard to their end: the second waits for the first.
         private static void Line(string speaker, string text, float seconds)
         {
-            if (Game.Hud != null) Game.Hud.Subtitle(speaker, text, seconds);
+            if (Game.Hud != null) Game.Hud.SubtitleAfter(speaker, text, seconds);
         }
 
         private static IEnumerator ExitVehicleStep(MissionContext c, string objective)

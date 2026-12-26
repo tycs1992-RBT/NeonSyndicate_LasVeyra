@@ -447,7 +447,7 @@ namespace NeonSyndicate
             Remaining -= dt;
             float life = Mathf.Clamp01(Remaining / 2f);
             if (_light != null) _light.intensity = (2.4f + Mathf.PerlinNoise(Time.time * 9f, 0.3f) * 1.8f) * life;
-            if (_loop != null) _loop.volume = 0.6f * life * Settings.SfxVolume;
+            if (_loop != null) _loop.volume = 0.6f * life * Settings.SfxVolume * RecordedSounds.LevelOf(_loop.clip);
             _fxTimer -= dt;
             if (_fxTimer <= 0f && Game.Fx != null)
             {

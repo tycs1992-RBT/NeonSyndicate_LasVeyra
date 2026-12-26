@@ -256,6 +256,7 @@ namespace NeonSyndicate
             }
             // The words wait through a pause, with the voice in the middle of its line or without one.
             if (!VoicePlayer.Waits && !GameTime.Paused) _subTime -= dt;
+            TickWaitingLines(dt);
             if (CalmHud.BannerRuns) _bannerTime -= dt;
             _bigTime -= dt;
             _damageDirTime -= dt;

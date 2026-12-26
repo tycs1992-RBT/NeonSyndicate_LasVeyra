@@ -108,8 +108,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = Voice(f);
-            RecordedSounds.Dress(s);
-            s.Play();
+            if (RecordedSounds.Dress(s)) s.Play();
         }
 
         /// <summary>Sets a source up the way every breach sound is heard: in the world, from 8 m full to 75 m gone.</summary>

@@ -679,8 +679,8 @@ namespace NeonSyndicate
             Face(s, QuestWorld.YawToward(s.Actor.transform.position, playerPos), true);
             s.Actor.Anim.Greet();
             // One line at most, and none over a running mission's own dialogue (the first-meeting line then waits for
-            // the next meeting instead of being lost).
-            if (Game.Hud == null || (Game.Missions != null && Game.Missions.Active != null)) return;
+            // the next meeting instead of being lost). Nobody greets into another person's sentence either.
+            if (Game.Hud == null || VoicePlayer.Speaking || (Game.Missions != null && Game.Missions.Active != null)) return;
             bool first = !_save.Met.Contains(s.Def.Id);
             string line = first ? s.Def.Intro : GreetingFor(s.Def);
             string memory = SagaDirection04L.Acknowledgement(s.Def.Name, Game.Missions != null ? Game.Missions.StoryProgress : 0);
