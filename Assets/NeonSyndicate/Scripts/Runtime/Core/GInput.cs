@@ -118,6 +118,7 @@ namespace NeonSyndicate
             _navHeldDir = 0;
             _navFrame = -1;
             Pad.ResetStatics();
+            TestKeys.ResetStatics();
 #if NS_KBM_NEW
             _textHooked = null;
             _typed.Length = 0;
@@ -140,7 +141,7 @@ namespace NeonSyndicate
             if (f == _pollFrame) return;
             _pollFrame = f;
             _sprintTap = false;
-            bool sh = RawHeld(Keys.Sprint);
+            bool sh = RawHeld(Keys.Sprint) || TestKeys.Held(Keys.Sprint);
             if (sh && _sprintDownAt < 0f) _sprintDownAt = Time.unscaledTime;
             else if (!sh && _sprintDownAt >= 0f)
             {
@@ -152,7 +153,7 @@ namespace NeonSyndicate
             _typed.Length = 0;
             HookText();
 #endif
-            if (RawAnyKeyDown() || RawMouseMoved()) Pad.NotifyKeyboardUsed();
+            if (RawAnyKeyDown() || RawMouseMoved() || TestKeys.Any) Pad.NotifyKeyboardUsed();
         }
 
         // ------------------------------------------------------------------ keyboard and mouse backend
@@ -386,12 +387,12 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ public keyboard and mouse api
 
-        public static bool Held(KeyCode key) { Poll(); return RawHeld(key); }
-        public static bool Down(KeyCode key) { Poll(); return RawDown(key); }
-        public static bool Up(KeyCode key) { Poll(); return RawUp(key); }
-        public static bool Mouse(int button) { Poll(); return RawMouse(button); }
-        public static bool MouseDown(int button) { Poll(); return RawMouseDown(button); }
-        public static bool MouseUp(int button) { Poll(); return RawMouseUp(button); }
+        public static bool Held(KeyCode key) { Poll(); return RawHeld(key) || TestKeys.Held(key); }
+        public static bool Down(KeyCode key) { Poll(); return RawDown(key) || TestKeys.Down(key); }
+        public static bool Up(KeyCode key) { Poll(); return RawUp(key) || TestKeys.Up(key); }
+        public static bool Mouse(int button) { Poll(); return RawMouse(button) || TestKeys.Held(KeyCode.Mouse0 + button); }
+        public static bool MouseDown(int button) { Poll(); return RawMouseDown(button) || TestKeys.Down(KeyCode.Mouse0 + button); }
+        public static bool MouseUp(int button) { Poll(); return RawMouseUp(button) || TestKeys.Up(KeyCode.Mouse0 + button); }
         public static Vector3 MousePosition { get { return RawMousePosition(); } }
         public static string TypedText { get { Poll(); return RawTyped(); } }
         public static bool AnyKeyDown { get { Poll(); return RawAnyKeyDown() || Pad.AnyDown(); } }

@@ -17,9 +17,9 @@ namespace NeonSyndicate
     /// jumps, shoots and drives through a round of places, while frame times and every error go to a file with a picture of
     /// each place. It starts only with "-lookAutopilot minutes" on the command line, and nothing is saved while it runs.
     /// </summary>
-    public sealed class LookAutopilot : MonoBehaviour
+    public sealed partial class LookAutopilot : MonoBehaviour
     {
-        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde }
+        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde, Hands, Breach }
 
         private struct Leg
         {
@@ -27,7 +27,10 @@ namespace NeonSyndicate
             public Vector3 At;
             public float Yaw;
             public Kind Do;
-            public Leg(string name, float x, float y, float z, float yaw, Kind what) { Name = name; At = new Vector3(x, y, z); Yaw = yaw; Do = what; }
+            /// <summary>For the places of the hands: the family of his gauntlets, and whether mouse and keyboard play instead of the gamepad.</summary>
+            public int Family;
+            public bool OnKeys;
+            public Leg(string name, float x, float y, float z, float yaw, Kind what, int family = 0, bool onKeys = false) { Name = name; At = new Vector3(x, y, z); Yaw = yaw; Do = what; Family = family; OnKeys = onKeys; }
         }
 
         private static readonly Leg[] Round =
@@ -148,11 +151,16 @@ namespace NeonSyndicate
             }
             // The game's own story cards wait for a key that nobody presses here, and the world stands still behind them.
             if (Game.State != GameState.Title && Game.Menus != null && Game.Menus.IsOpen) Game.Menus.Close();
+            HoldKeys();
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
             if (_pad == null) return;
-            GamepadState s = new GamepadState { leftStick = _move, rightStick = _turn, leftTrigger = _aim ? 1f : 0f, rightTrigger = _fire };
-            if (_run) s = s.WithButton(GamepadButton.East);
-            if (_jump) s = s.WithButton(GamepadButton.South);
+            // While mouse and keyboard play, the pretend gamepad rests.
+            GamepadState s = _onKeys ? new GamepadState() : new GamepadState { leftStick = _move, rightStick = _turn, leftTrigger = _aim ? 1f : 0f, rightTrigger = _fire };
+            if (_run && !_onKeys) s = s.WithButton(GamepadButton.East);
+            if (_jump && !_onKeys) s = s.WithButton(GamepadButton.South);
+            if (_light && !_onKeys) s = s.WithButton(GamepadButton.RightShoulder);
+            if (_clap && !_onKeys) s = s.WithButton(GamepadButton.West);
+            if (_grab && !_onKeys) s = s.WithButton(GamepadButton.North);
             InputSystem.QueueStateEvent(_pad, s);
 #endif
         }
@@ -187,10 +195,12 @@ namespace NeonSyndicate
             if (Game.Player.Health != null) Game.Player.Health.Invulnerable = true;
             if (Game.Player.Weapons != null) Game.Player.Weapons.Inventory.Give(WeaponId.ArcCarbine, 600);
             float end = Time.realtimeSinceStartup + _minutes * 60f;
+            // "-lookOnly fight,fight_ten" plays just those places, at the same hours each time. The places of the hands play only so.
+            List<Leg> round = new List<Leg>(Round);
+            if (!string.IsNullOrEmpty(_only)) round.AddRange(HandLegs);
             for (int leg = 0, played = 0; Time.realtimeSinceStartup < end && leg < 400; leg++)
             {
-                Leg next = Round[leg % Round.Length];
-                // "-lookOnly fight,fight_ten" plays just those places, at the same hours each time.
+                Leg next = round[leg % round.Count];
                 if (!string.IsNullOrEmpty(_only) && Array.IndexOf(_only.Split(','), next.Name) < 0) continue;
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
@@ -226,7 +236,7 @@ namespace NeonSyndicate
                 if (Time.realtimeSinceStartup - stuckAt > 2f)
                 {
                     Vector3 now = Game.Player.transform.position;
-                    if (leg.Do != Kind.Fight && leg.Do != Kind.Ten && leg.Do != Kind.Horde && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
+                    if (leg.Do != Kind.Fight && leg.Do != Kind.Ten && leg.Do < Kind.Horde && (now - last).sqrMagnitude < 1f) { turnUntil = Time.realtimeSinceStartup + 0.8f; turnTo = -turnTo * 1.05f; }
                     last = now;
                     stuckAt = Time.realtimeSinceStartup;
                 }
@@ -246,6 +256,10 @@ namespace NeonSyndicate
                         break;
                     case Kind.Horde:
                         Horde(t);
+                        break;
+                    case Kind.Hands:
+                    case Kind.Breach:
+                        Hands(leg, t);
                         break;
                     default:
                         _run = t % 12f > 5f;
@@ -272,7 +286,8 @@ namespace NeonSyndicate
             _measure = false;
             LetGo();
             // The name of a horde row says how many swarmers were alive on average while it was measured.
-            Row(number, leg.Do == Kind.Horde && _aliveFrames > 0 ? leg.Name + "_" + _alive / _aliveFrames : leg.Name, hour, rain, Time.realtimeSinceStartup - start);
+            Row(number, _aliveFrames > 0 ? leg.Name + "_" + _alive / _aliveFrames : leg.Name, hour, rain, Time.realtimeSinceStartup - start);
+            if (leg.Do >= Kind.Hands) NoteHands(leg.Name);
             try { Clear(); }
             catch (Exception e) { Log.Exception("Look autopilot clean-up", e); }
             yield return null;
@@ -327,6 +342,7 @@ namespace NeonSyndicate
                 HordeSystem.DebugCap(60);
                 Log.Info("Look autopilot horde: " + HordeSystem.DebugSwarm(400));
             }
+            else if (leg.Do >= Kind.Hands) PrepareHands(leg, o, f, r, rnd);
             if (leg.Do == Kind.Fight || leg.Do == Kind.Beasts || leg.Do == Kind.Ten) Game.Player.Weapons.Inventory.Select(WeaponId.ArcCarbine);
         }
 
@@ -370,7 +386,7 @@ namespace NeonSyndicate
         private void LetGo()
         {
             _move = _turn = Vector2.zero;
-            _aim = _run = _jump = false;
+            _aim = _run = _jump = _light = _clap = _grab = false;
             _fire = 0f;
         }
 

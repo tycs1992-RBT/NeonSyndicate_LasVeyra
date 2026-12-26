@@ -24,9 +24,12 @@ namespace NeonSyndicate
 
         /// <summary>How long a tap is, and how long he holds the guard for an answer.</summary>
         private const float Tap = 0.09f, Hold = 0.2f;
+        /// <summary>So long he waits before he presses Y at the same swaying enemy again (seconds).</summary>
+        private const float GiantAgain = 0.5f;
 
         private float _lightTo, _heavyTo, _guardTo, _dodgeTo, _swapTo, _contextTo, _lockTo, _farTo, _powerTo, _specialTo, _chargeTo;
-        private float _nextAct, _lockAt, _swapAt, _specialAt, _powerAt, _petAt, _chargeFrom, _hammer;
+        private float _nextAct, _lockAt, _swapAt, _specialAt, _powerAt, _petAt, _chargeFrom, _hammer, _giantAt;
+        private bool _inGiant;
         private int _chain, _powerNo, _side = 1;
         private bool _inClash;
         private Foe _at;
@@ -43,6 +46,8 @@ namespace NeonSyndicate
             _petAt = now + 5f;
             _chargeFrom = now;
             _hammer = 0f;
+            _giantAt = now;
+            _inGiant = false;
             _chain = 0;
             _inClash = false;
             _at = null;
@@ -87,6 +92,10 @@ namespace NeonSyndicate
                 _inClash = false;
                 _nextAct = now + FightPace.Reaction;
             }
+
+            bool giant = c != null && c.GiantOn;
+            if (giant && !_inGiant) _now.Giants++;
+            _inGiant = giant;
 
             BattleAnswer best;
             FightChoice choice;
@@ -167,7 +176,12 @@ namespace NeonSyndicate
                 _lockAt = now + 0.8f;
                 Press(ref _lockTo, now, Tap, 0.05f);
             }
-            else if (c.FinishTarget != null && dist < 3.5f) Press(ref _contextTo, now, Tap, 0.6f);
+            else if (c.FinishTarget != null && now >= _giantAt)
+            {
+                // An enemy whose balance broke sways: Y calls the giant hand, which takes him and throws him where the camera looks.
+                _giantAt = now + GiantAgain;
+                Press(ref _contextTo, now, Tap, 0.3f);
+            }
             else if (dist < 3.2f && now >= _swapAt)
             {
                 _swapAt = now + 5.5f;

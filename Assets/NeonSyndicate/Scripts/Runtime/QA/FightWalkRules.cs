@@ -39,8 +39,8 @@ namespace NeonSyndicate
         /// <summary>Damage the player took, the share of his health that was left, and how often he would have fallen.</summary>
         public float Taken, Health = 1f;
         public int Falls;
-        /// <summary>What he did: gauntlet hits, button presses, swaps, off hand specials, quick powers, pet moves, clashes.</summary>
-        public int Hits, Presses, Swaps, Specials, Powers, Tags, Clashes;
+        /// <summary>What he did: gauntlet hits, button presses, swaps, off hand specials, quick powers, pet moves, clashes, giant hands.</summary>
+        public int Hits, Presses, Swaps, Specials, Powers, Tags, Clashes, Giants;
         /// <summary>The time of every frame in milliseconds.</summary>
         public readonly List<float> Frames = new List<float>(4096);
         /// <summary>Errors in the log while it ran.</summary>
@@ -273,7 +273,7 @@ namespace NeonSyndicate
         private static string N(float v, int digits) { return v.ToString("F" + digits, CultureInfo.InvariantCulture); }
 
         public const string CsvHead = "name,class,kind,family,enemies,pet,how,seconds,real_seconds,signs,exchanges,guard,parry,catch,slip,clash,damage_taken,health_end_percent,falls,"
-            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
+            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
 
         public static string CsvRow(FightResult r)
         {
@@ -302,6 +302,7 @@ namespace NeonSyndicate
             Put(b, N(r.Powers, 0));
             Put(b, N(r.Tags, 0));
             Put(b, N(r.Clashes, 0));
+            Put(b, N(r.Giants, 0));
             Put(b, N(r.Frames.Count, 0));
             Put(b, N(r.Fps, 0));
             Put(b, N(r.FpsAt(95f), 0));
