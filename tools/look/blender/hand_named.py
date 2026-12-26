@@ -38,7 +38,7 @@ class Fr:
 # The forged family cuffs carry their own crest on the outside of the elbow half (coals, prongs, crescent, fan), so the
 # crest of a named pair stands on the outside of the WRIST half, where the arm is thin and the lames are low.
 XC, OUT0 = L * .82, .011
-FINR = Fr(fore(L * .80, PI / 2, OUT0)[0], (.92, 0, 0), (0, .92, 0), (0, 0, .92))     # for the round ones (sun, moon)
+FINR = Fr(fore(L * .85, PI / 2, OUT0)[0], (.92, 0, 0), (0, .92, 0), (0, 0, .92))     # for the round ones (sun, moon)
 FIN = Fr(fore(XC, PI / 2, OUT0)[0], (.95, 0, 0), (0, 1, 0), (0, 0, 1.1))            # stands on the outside of the cuff
 TILT = lambda sg, deg=32.: Fr(FIN.O, FIN.u, A(0, math.cos(math.radians(deg)), sg * math.sin(math.radians(deg))), A(0, -sg * math.sin(math.radians(deg)), math.cos(math.radians(deg))) * 1.1)
 HND = Fr(back(.042, 0, .0075)[0], (1, 0, 0), (0, 0, 1), (0, 1, 0))             # lies round the heart stone
@@ -143,9 +143,9 @@ def zig(p0, p1, n, amp):
 # every entry: cuff(s), hand(s), live(s, fr) and LIVE = (board, pivot on the board (x, y, z))
 
 def cuff0(s):       # Dawnsplitter: a sun that rises over the cuff, split by one white hot edge
-    s.base(FINR, -.040, .040)
+    s.base(FINR, -.040, .030)
     s.disc('nk', FINR, (0, .006), .024, .018, n=12, bev=.2); s.disc('nb', FINR, (0, .006), .016, .023, n=10, bev=.35)
-    for i, ang in enumerate((22, 48, 70, 110, 132, 158)): Lp, Rp = leaf(pol(.024, ang, (0, .006)), ang, (.028, .034, .038)[min(i, 5 - i)], .012); s.strip('nb', FINR, Lp, Rp, .009, 0, .45)
+    for i, ang in enumerate((46, 68, 112, 134, 158)): Lp, Rp = leaf(pol(.024, ang, (0, .006)), ang, (.034, .038, .038, .034, .028)[i], .012); s.strip('nb', FINR, Lp, Rp, .009, 0, .45)
     s.strip('nb', FINR, [(-.0032, .004), (-.0024, .050), (0, .068)], [(.0032, .004), (.0024, .050), (0, .068)], .011, 0, .5)
 
 def hand0(s):
@@ -156,10 +156,10 @@ def hand0(s):
     s.strip('nb', HND, [(-.022, -.002), (-.036, 0)], [(-.022, .002), (-.036, 0)], .005, .001, .5)
 
 def live0(s, fr):   # the small rays between the big ones shimmer
-    for ang in (35, 59, 90.01, 121, 145):
+    for ang in (57, 90.01, 123, 146):
         if abs(ang - 90) < 1: continue
         Lp, Rp = leaf(pol(.0255, ang), ang, .015, .006, 4); s.strip('na', fr, Lp, Rp, .005, .0, .45)
-    for ang in (10, 170): Lp, Rp = leaf(pol(.0255, ang), ang, .013, .006, 4); s.strip('na', fr, Lp, Rp, .005, 0, .45)
+    for ang in (170,): Lp, Rp = leaf(pol(.0255, ang), ang, .013, .006, 4); s.strip('na', fr, Lp, Rp, .005, 0, .45)
 
 
 def cuff1(s):       # Thunderhead: a tower of dark cloud glass on a flat base, the bolt across its face
@@ -203,7 +203,7 @@ def live2(s, fr):   # grit that floats up from the face of the anvil
 def kite(k, c=(0, 0)): return [(c[0] - .78 * k, c[1] - .50 * k), (c[0] - .30 * k, c[1] - .62 * k), (c[0] + .45 * k, c[1] - .40 * k), (c[0] + 1.0 * k, c[1]), (c[0] + .45 * k, c[1] + .40 * k), (c[0] - .30 * k, c[1] + .62 * k), (c[0] - .78 * k, c[1] + .50 * k)]
 
 def cuff3(s):       # Pale Aegis: a milk white kite shield lies on the cuff, a boss in its middle, frost growing over it
-    f = Fr(fore(L * .80, PI / 2, .017)[0], (.80, 0, 0), (0, 0, .86), (0, 1, 0))                                                                           # lies flat, faces out
+    f = Fr(fore(L * .78, PI / 2, .020)[0], (1, 0, 0), (0, 0, 1), (0, 1, 0))                                                                           # lies flat, faces out
     s.poly('nm', f, kite(.058), .008, 0, .12); s.poly('na', f, kite(.050), .012, .003, .3)
     s.disc('nm', f, (-.004, 0), .012, .010, .010, n=8, bev=.3); s.gem('nb', f.p(-.004, 0, .014), f.n, .008, .009, 6)
     for sg in (-1, 1):
@@ -398,7 +398,7 @@ def wing(s, fr, root, angs, lens, w, h, z=0., eyes=True, zf=0., sides=(-1, 1)):
 
 def cuff11(s):      # Mirage Wings: a pair of wings of feather panes opens in a V over the wrist, an eye in every pane
     s.base(FIN, -.012, .044)
-    for sg in (-1, 1): wing(s, TILT(sg), (.026, .004), (96, 116, 136, 154), (.056, .066, .070, .062), .025, .005, sides=(sg,))
+    for sg in (-1, 1): wing(s, TILT(sg), (.026, .004), (96, 116, 136, 154), (.064, .076, .080, .070), .029, .005, sides=(sg,))
     s.disc('nm', FIN, (.026, .008), .011, .024, n=8, bev=.3)
 
 def hand11(s):

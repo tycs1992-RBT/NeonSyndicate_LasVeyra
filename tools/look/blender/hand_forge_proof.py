@@ -14,6 +14,7 @@ LIGHT = {'ember': (1., .42, .06), 'storm': (.15, .92, 1.), 'void': (.62, .22, 1.
 SLOT = {'ember': (.50, .09, .04), 'hot': (1., .42, .06), 'storm': (.22, .70, .72), 'spark': (.15, .92, 1.), 'void': (.07, .04, .14), 'voidlit': (.62, .22, 1.),
         'glass': (.50, .78, .95), 'ice': (.42, .72, .98), 'crack': (.75, .95, 1.)}
 BODY = (.13, .13, .14)
+LOD = 0                                  # which level of detail the parts are shown at
 FOV = 60.
 
 
@@ -31,7 +32,7 @@ class Scene:
         s.add(P, [t[::-1] for t in T] if flip else T, np.tile(np.asarray(col, float), (36, 1)))
     def part(s, res, fam, place, lit=True):
         """place: arm coordinates (a, b, t) of the part's points to the world"""
-        V, T, N, C, sl, names, uv = res[0]; arm = np.stack([-V[:, 2], V[:, 0], V[:, 1]], 1); W = place(arm); base = []
+        V, T, N, C, sl, names, uv = res[min(LOD, len(res) - 1)]; arm = np.stack([-V[:, 2], V[:, 0], V[:, 1]], 1); W = place(arm); base = []
         for n in names:
             if n == 'steel': base.append(STEEL[fam])
             elif n == 'rim': base.append(tuple(min(1., c * 2.1 + .05) for c in STEEL[fam]))
@@ -59,8 +60,7 @@ def arm(s, ALL, fam, E, side, mastery=3, core=3, rarity=3, bend=0.):
     def brick(lo, hi, col): s.obox(world([[(lo, hi)[i][0], (lo, hi)[j][1], (lo, hi)[k][2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)]), col, side < 0)
     def put(name, place=lambda P: P, lit=True):
         if name not in ALL: return
-        V, T = ALL[name][0][0], ALL[name][0][1]
-        res = ALL[name] if side > 0 else [(V, T[:, ::-1]) + tuple(ALL[name][0][2:])]
+        res = ALL[name] if side > 0 else [(r_[0], r_[1][:, ::-1]) + tuple(r_[2:]) for r_ in ALL[name]]
         s.part(res, fam, lambda P: world(place(P)), lit)
     xs = np.linspace(-.02, L, 9); an = np.linspace(0, 2 * math.pi, 17)[:-1]; R = [fore(x, a_)[0] for x in xs for a_ in an]; T = []
     for i in range(8):
@@ -91,10 +91,10 @@ def man(s, ALL, fam, x, bend=0., y=0.):
         arm(s, ALL, fam, A(x + q * .27, y, 1.15), q, bend=bend)
 
 
-def shoot(path, at, d, w, h, ortho=None):
+def shoot(path, at, d, w, h, ortho=None, far=4.):
     sc = bpy.context.scene; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; d = Vector(d).normalized()
     if ortho: cam.data.type = 'ORTHO'; cam.data.ortho_scale = ortho; cam.location = Vector(at) + d * 20
-    else: cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(FOV); cam.location = Vector(at) + d * 4.
+    else: cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(FOV); cam.location = Vector(at) + d * far
     cam.data.clip_start = .05; cam.data.clip_end = 100; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     sc.render.resolution_x = w; sc.render.resolution_y = h; sc.render.resolution_percentage = 100; sc.render.filepath = path; bpy.ops.render.render(write_still=True); print('PROOF', path, flush=True)
 
@@ -102,9 +102,9 @@ def shoot(path, at, d, w, h, ortho=None):
 def run(ALL, fams, pics):
     import os
     os.makedirs(pics, exist_ok=True)
-    s = Scene(); s.box((-6, -3, -.02), (6, 8, 0), (.42, .40, .37)); d = np.array((.50, -.80, .33)); r = U(np.cross(-d, (0, 0, 1)))       # fists up, seen over the right shoulder
-    for i, fam in enumerate(fams): c = r * (i - (len(fams) - 1) / 2) * .95; man(s, ALL, fam, c[0], 118., c[1])
-    s.build(False); shoot(os.path.join(pics, 'posed_colour.png'), (0, 0, 1.25), d, 1920, 1080)
+    s = Scene(); s.box((-6, -3, -.02), (6, 8, 0), (.42, .40, .37)); d = np.array((.80, .52, .22)); r = U(np.cross(-d, (0, 0, 1)))       # forearms raised, seen from his right and a little from the front, 2.6 m away
+    for i, fam in enumerate(fams): c = r * (i - (len(fams) - 1) / 2) * .80; man(s, ALL, fam, c[0], 100., c[1])
+    s.build(False); shoot(os.path.join(pics, 'posed_colour.png'), (0, .15, 1.18), d, 1920, 1080, far=2.6)
     for fam in fams:        # mastery 1 to 5 and core 1 to 5 side by side, seen from where the studs look
         s = Scene(); d = (.64, -.77, .30); r = U(np.cross(-np.array(d), (0, 0, 1)))
         for i in range(5): arm(s, ALL, fam, r * (i - 2) * .34 + A(0, 0, .22), 1, mastery=i + 1, core=i + 1, rarity=0)
@@ -119,3 +119,9 @@ def run(ALL, fams, pics):
             s = Scene(); dv = np.array(d, float); r = U(np.cross(-dv, (0, 0, 1)))
             for i, fam in enumerate(fams): arm(s, ALL, fam, r * (i - (len(fams) - 1) / 2) * .42 + A(0, 0, .22), 1, mastery=3, core=i + 2 if name != 'behind' else 3)
             s.build(black); shoot(os.path.join(pics, 'close_%s_%s.png' % (name, 'black' if black else 'colour')), (0, 0, 0), d, 1920, 800, 1.72)
+    global LOD
+    for LOD in (1, 2):      # the two lower levels of detail, as the game shows them from further away
+        s = Scene(); r = A(1, 0, 0)
+        for i, fam in enumerate(fams): arm(s, ALL, fam, r * (i - (len(fams) - 1) / 2) * .42 + A(0, 0, .22), 1)
+        s.build(False); shoot(os.path.join(pics, 'close_behind_lod%d.png' % LOD), (0, 0, 0), (.25, -1, .2), 1920, 800, 1.72)
+    LOD = 0

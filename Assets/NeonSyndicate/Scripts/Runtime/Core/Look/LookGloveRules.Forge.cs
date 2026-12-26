@@ -21,9 +21,9 @@ namespace NeonSyndicate
         /// <summary>How high the metal of each family's cuff stands over the sleeve under each stud, in metres.</summary>
         private static readonly float[][] StudSeat =
         {
-            new[] { 0.0227f, 0.0232f, 0.0187f, 0.0188f, 0.0144f },
+            new[] { 0.0220f, 0.0224f, 0.0219f, 0.0181f, 0.0142f },
             new[] { 0.0109f, 0.0119f, 0.0129f, 0.0094f, 0.0095f },
-            new[] { 0.0198f, 0.0176f, 0.0179f, 0.0178f, 0.0142f },
+            new[] { 0.0196f, 0.0180f, 0.0176f, 0.0179f, 0.0139f },
             new[] { 0.0102f, 0.0114f, 0.0125f, 0.0135f, 0.0092f }
         };
         /// <summary>The sleeve of the forearm the cuffs were made on: where along it, and half its width to the thumb side and to the back of the hand.</summary>

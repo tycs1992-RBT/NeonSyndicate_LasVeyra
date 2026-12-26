@@ -405,6 +405,7 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 19:34 | Step 67: the Clash is won by timing (three beats, one press on each, no hammering; also Twin Beam against a caster's beam), living fists (glow in a fight, climb with a charge, flare on a blow) and an arm of light that joins the big hand to his cuff, mission m09 is the Warden's tribute wagon, the fight tester can film a fight | compiles, 233 touching tests passed outside Unity. NOT SEEN in Unity yet |
 | 25th 19:38 | Step 68: gauntlets forged new in Blender, one outline per family (first version), mastery studs and a heart crystal on them, the twelve named pairs with a crest of their own (first version), missions m07 (three Seal Keepers) and m01 (the caged heart shard) | compiles, touching tests passed outside Unity. NOT SEEN in Unity yet |
 | 25th 19:34 | A copy of the old save (slot 0, world revision 10) loaded in the finished game of step 66 and played four places on Medium, copy deleted, real saves the same | 0 exceptions, 12.11 ms on average while my compile ran beside it, so not a clean speed number |
+| 25th 19:42 | Play P73, the first look at Run 5 in Unity: four families and twelve named pairs photographed (48 pictures), the arm of light in every family, the clash of fists and of beams played with the left mouse | 0 errors; 140 of 140 touching tests passed in Unity; clash won 2, lost 3, great 1 by a clock, not by eye |
 
 ## HANDOFF, hands first (25 December 2026, evening)
 

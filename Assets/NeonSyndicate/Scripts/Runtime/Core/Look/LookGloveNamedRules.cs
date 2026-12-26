@@ -67,7 +67,7 @@ namespace NeonSyndicate
         private static readonly NamedGloveRow[] Rows =
         {
             Row("a sun rising over the cuff, split by one white hot edge", "gild", C(0.86f, 0.60f, 0.24f), C(1f, 0.50f, 0.10f), C(0.55f, 0.12f, 0.02f), C(1.9f, 0.75f, 0.12f), 0.05f, C(1f, 0.80f, 0.36f), C(0.20f, 0.07f, 0.03f),
-                NamedGloveLife.Sway, V(0.0720f, -0.2144f), Vector3.forward, 13f, 5f, 0.074f, 1882),
+                NamedGloveLife.Sway, V(0.0696f, -0.2278f), Vector3.forward, 13f, 5f, 0.074f, 1720),
             Row("a tower of dark cloud glass with the bolt across its face", "dark", C(0.09f, 0.12f, 0.16f), C(0.07f, 0.20f, 0.26f), C(0.008f, 0.03f, 0.045f), C(0.05f, 0.36f, 0.46f), 0.45f, C(0.30f, 0.90f, 1f), C(0.03f, 0.05f, 0.07f),
                 NamedGloveLife.Blink, V(0.0655f, -0.2198f), Vector3.forward, 0.30f, 0.22f, 0.069f, 944),
             Row("a black anvil with one violet seam", "rubber", C(0.035f, 0.03f, 0.04f), C(0.034f, 0.022f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.14f, 0.045f, 0.28f), 0f, C(0.62f, 0.20f, 1f), C(0.012f, 0.01f, 0.016f),
@@ -79,7 +79,7 @@ namespace NeonSyndicate
             Row("three wires braided along the ridge, bright knots, a forked tongue", "steel", C(0.10f, 0.42f, 0.28f), C(0.08f, 0.66f, 0.46f), C(0.01f, 0.20f, 0.14f), C(0.06f, 0.55f, 0.36f), 0.30f, C(0.50f, 1f, 0.72f), C(0.03f, 0.10f, 0.08f),
                 NamedGloveLife.Rise, V(0.0896f, -0.1554f), new Vector3(-0.015f, -0.104f, 0f), 1f, 2.8f, 0.083f, 1578),
             Row("a thin violet moon whose outer edge is black", "steel", C(0.30f, 0.08f, 0.30f), C(0.40f, 0.16f, 0.78f), C(0.08f, 0.02f, 0.20f), C(0.72f, 0.22f, 1.65f), 0.05f, C(0.98f, 0.36f, 0.88f), C(0.006f, 0.004f, 0.012f),
-                NamedGloveLife.Spin, V(0.1033f, -0.2089f), Vector3.forward, 1f, 7f, 0.084f, 1443),
+                NamedGloveLife.Spin, V(0.1009f, -0.2223f), Vector3.forward, 1f, 7f, 0.084f, 1443),
             Row("a wall of tall clear ice with a string of light across its tips", "dark", C(0.11f, 0.19f, 0.33f), C(0.22f, 0.62f, 1f), C(0.02f, 0.14f, 0.42f), C(0.10f, 0.40f, 0.85f), 0.10f, C(0.72f, 0.93f, 1f), C(0.05f, 0.09f, 0.18f),
                 NamedGloveLife.Spin, V(0.0895f, -0.2198f), Vector3.forward, 1f, 9f, 0.078f, 2880),
             Row("a small kiln of fired clay with a furnace in its mouth, a stone heart", "brass", C(0.46f, 0.22f, 0.12f), C(0.85f, 0.16f, 0.03f), C(0.20f, 0.018f, 0.006f), C(1.25f, 0.30f, 0.045f), 0.05f, C(1f, 0.70f, 0.15f), C(0.07f, 0.04f, 0.03f),
@@ -89,7 +89,7 @@ namespace NeonSyndicate
             Row("a chain of sea worn links, and an anchor round the heart stone", "brass", C(0.12f, 0.24f, 0.20f), C(0.20f, 0.12f, 0.62f), C(0.03f, 0.015f, 0.16f), C(0.30f, 0.10f, 0.95f), 0.05f, C(0.46f, 0.34f, 1f), C(0.02f, 0.02f, 0.05f),
                 NamedGloveLife.Sway, V(0.0755f, -0.1647f), Vector3.forward, 16f, 3.4f, 0.069f, 1415),
             Row("a wing of feather panes with an eye in every pane", "chrome", C(0.74f, 0.62f, 0.82f), C(0.38f, 0.42f, 1f), C(0.05f, 0.08f, 0.40f), C(0.20f, 0.30f, 1.2f), 0.10f, C(0.55f, 0.95f, 1f), C(0.05f, 0.08f, 0.40f),
-                NamedGloveLife.Sway, V(0.0735f, -0.2445f), Vector3.forward, 7f, 4.5f, 0.070f, 2110)
+                NamedGloveLife.Sway, V(0.0735f, -0.2445f), Vector3.forward, 7f, 4.5f, 0.078f, 2110)
         };
 
         private static Color C(float r, float g, float b) { return new Color(r, g, b, 1f); }

@@ -59,7 +59,7 @@ class F(G):
     def dome(s, slot, p, n, r, h, sides=8, rings=3, long=1., along=(1, 0, 0), keep=2):
         """a smooth round boss on p"""
         if s.lod > keep: return
-        sides = (sides, max(5, sides - 2), 4)[s.lod]; rings = (rings, 2, 1)[s.lod]; n = U(n); al = np.asarray(along, float); u = U(al - n * (al @ n)); v = np.cross(n, u)
+        sides = (sides, max(5, sides - 2), 6)[s.lod]; rings = (rings, 2, 2 if r > .012 else 1)[s.lod]; n = U(n); al = np.asarray(along, float); u = U(al - n * (al @ n)); v = np.cross(n, u)
         an = np.arange(sides) * 2 * PI / sides; V = []
         for k in range(rings):
             ph = k / rings * PI / 2; V += list(p - n * (.002 if k == 0 else 0.) + (np.cos(an)[:, None] * u * long + np.sin(an)[:, None] * v) * r * math.cos(ph) + n * h * math.sin(ph))
@@ -73,7 +73,7 @@ class F(G):
         if s.lod > keep: return
         idx = list(range(0, len(P), 1 + s.lod))
         if idx[-1] != len(P) - 1: idx.append(len(P) - 1)
-        P = [np.asarray(P[i], float) for i in idx]; R = [R[i] for i in idx]; n = (sides, max(4, sides - 2), 3)[s.lod]; an = np.arange(n) * 2 * PI / n; V = []
+        P = [np.asarray(P[i], float) for i in idx]; R = [R[i] for i in idx]; n = (sides, max(4, sides - 2), 4 if sides > 4 else 3)[s.lod]; an = np.arange(n) * 2 * PI / n; V = []
         for i, p in enumerate(P):
             d = U(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]); up = A(0, p[1], p[2]); up = U(up - d * (up @ d)); sd = np.cross(d, up)
             V += list(p + (np.cos(an)[:, None] * sd + np.sin(an)[:, None] * up) * R[i])
