@@ -420,6 +420,52 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 25th 23:40 | The clip of one real fight (56 seconds, the finished game, a captain and four fighters, played by the test player with a controller) and the sheet of gauntlets are with Tyler. The sound of the clip showed 21 places where so many effects met that their sum ran over full scale, which is heard as a crackle. A soft ceiling beside the listener now turns the whole mix down in time and slowly up again; what is quieter is not touched (SoundCeilingRules, five tests). | clip and sheet sent; ceiling: compiled and tested without Unity, not heard in the game yet |
 | 25th 23:45 | The test player of whole fights had only ever used a controller, so clash, catch and links were never played in a real fight on mouse and keyboard. He now has a pretend mouse and keyboard as well (-fightKeys 1), with the timing of the mouse: a punch starts when the button is let go. The whole test set without Unity on step 81: 4,450 passed, 12 failed as before (2 old known ones, 10 that fail only outside Unity). | compiled, 63 touching tests passed without Unity; the fight on keys itself NOT RUN yet: the owner plays and memory is short |
 | 25th 23:55 | Tyler wants better sound and real words, and the download still waits for a yes. The part that turns recordings into the game's effects was only a plan: which recording for which sound, how they are cut, mixed, packed and credited. | Four tools in tools/sound (pick, mix, pack, credits), tried from end to end with stand-in files: 300 recordings chosen for all 106 kinds the game needs (only public domain, none made by a synthesizer), all 1129 effects built in 14 seconds as loud as today's, 87 loops without a seam, 1649 files packed in half a minute (27 MB). Two faults found and fixed on the way: a word that began like silence was skipped, loops clicked where they join. NOT RUN: anything with real recordings, nothing is downloaded. |
+| 26th 00:25 | Run 5 is closed: whole test set 4,637 of 4,645 (the 8 old ones), whole story walked with 0 problems, Windows build with 0 shader errors, saves the same, guard check 7 of 7. Its handoff stands below. Run 6 (pets that grow) began at 23:59; its plan and the plan of all six pet runs is Docs/BOND.md. | done |
+
+## HANDOFF, fights that fight back (26 December 2026, 00:25)
+
+### Five things that were not possible yesterday
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| 1. Win a Clash: his fist meets an enemy's crystal blow, or his Twin Beam meets a caster's beam. A ring closes three times, press as it closes. No mashing. | left mouse | RB (or RT) |
+| 2. Catch a crystal bolt in the open palm and throw it back | hold right mouse, then left mouse | hold LT, then RB |
+| 3. Take a flying enemy out of the air with the Giant Hand (uppercut first) | left, left, hold it; then E while he hangs | RB, RB, RT; then Y while he hangs |
+| 4. Break open an enemy who has learned: when plates with the shape of your move grow on their forearms, use any other move. They stand open for a moment and take half as much again. | any other hand move | any other hand move |
+| 5. Three missions that are fantasy now: rip open the Warden's tribute wagon (Crownless Mile), fell three giant Seal Keepers, each with a different hand move (Glass Saints), break the cage of a captive heart shard on a skyride (The Caged Shard) | the hand moves, E for the Giant Hand | the hand moves, Y for the Giant Hand |
+
+Two more links: Crystal Clap, then hold left mouse (RT): he hops up and pounds the frozen crowd. Palm Blast, then Left Shift and left mouse (B and RB): he flies after it with his fist first.
+The pet joins one link for each family: with Ember hands the clap and pound, with Storm the palm and dash, with Void and Glass the uppercut and Giant Hand.
+
+Where: the Proving Ring in the court where Free Roam starts, E or Y at the ring, HAND MOVES (the links are parts 11 to 13). Everything stands in Pause > MOVES, and every new move shows a hint the first time.
+
+### What changed
+
+- Gauntlets: overlapping forged plates, knuckles, crystal that grows out of the metal, a shape that follows the forearm. Four outlines, one for each family. The twelve named pairs each have their own big sign. Mastery and core show on the cuff.
+- His fists live: a glow while he fights, the light climbs up the cuff as he charges, a flare on a hit. The big hand of light grows out of his real hand.
+- Enemies: a crew stands together, takes far turns, blocks or dodges the third same move, clashes, strikes back on Balanced and Hard (never on Story).
+- Three missions with new places, goals, enemies, lines and rewards; the lines later in the story that spoke of the old events are changed too. Mission ids, checkpoints and saves are as they were.
+- Twenty faults found by two readers of the new code are fixed. The ones you would notice: the Void palm really pulls now (from 7.5 to 1.5 metres), enemies that dodge really step aside (almost two metres), and nobody was moved by a push before. In a clash no other key can break it off. On a controller, opening the palms (LT) breaks a punch off, so a bolt can be caught in the middle of a fight.
+- Sound, your message: the made music and the murmur are out of the game. The made effects are fewer, shorter and quieter, and a ceiling over the whole mix keeps big fights from crackling. Real voices, music and recorded sounds: not in the game yet. They wait for your yes to one download of free material (the question stands at the end of my last message).
+
+### Proof
+
+- `Builds/Look/RUN5/proof/one_real_fight.mp4`, 56 seconds: one real fight in the finished game, a captain and four fighters, on Story, from the player's own camera, played by my test player with a pretend controller. Three bolts caught and thrown back, four clashes won, six links, one with the pet. Bars and cards are hidden for the film. Its sound is today's calm made sound, without music and speech, recorded before the ceiling was built, so it still crackles in places.
+- `Builds/Look/RUN5/proof/gauntlets_first.jpg`: the four families from behind and the twelve named pairs.
+
+### Checks
+
+- Whole test set in Unity, 00:24: 4,637 of 4,645 passed. The other 8 are the same ones that failed before this run (one old art receipt, two map models, one paused scene, one skin cover, one art catalog, two lift floors). None is about fights, the story or saves.
+- The whole story from the first night to Sunrise Debt walked once with pictures on, 00:06: 0 problems. Missions 9, 7 and 1 also passed one by one on the evening before.
+- Windows build, 00:02: finished, 0 shader errors.
+- Speed in real fights of the finished game (High, 1920x1080, while it was being filmed): 91 and 96 pictures a second on average, the slowest one in a hundred at 60 to 62. The long speed run on this last state: NOT RUN here, it comes with the closing of Run 6.
+- A copy of your old save loaded and played on step 66. On the last state: NOT RUN here, it comes with the closing of Run 6.
+- Your real saves: the same, 4 of 4 files. Guard check of the project: passed.
+
+### Not checked, and what is parked
+
+- Nobody has listened to the sounds. Tests cannot hear.
+- NOT RUN: a whole real fight on keyboard and mouse in the finished game (the ten moves and the links are tested on keys one by one), the new ceiling over the sound in the running game, a development build.
 
 ## HANDOFF, hands first (25 December 2026, evening)
 

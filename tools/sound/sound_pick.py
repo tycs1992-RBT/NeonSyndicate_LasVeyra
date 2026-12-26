@@ -51,22 +51,44 @@ def listed(name):
     return [l.strip().lower() for l in open(sys.argv[sys.argv.index(name) + 1], encoding='utf-8') if l.strip() and not l.startswith('#')]
 
 
+def field(clip, *names):
+    """A field of a clip whatever its exact name is ('license', 'clip license', 'License')."""
+    for k, v in clip.items():
+        if any(n in str(k).lower() for n in names): return v
+    return ''
+
+
+def sure(votes):
+    """How sure the listeners were that the sound is really there: more when it stands in front, less when it only plays along."""
+    each = votes.values() if isinstance(votes, dict) else [votes]
+    each = [v if isinstance(v, (list, tuple)) else [v] for v in each]
+    each = [sum(map(float, v)) / len(v) for v in each if v and all(isinstance(x, (int, float)) for x in v)]
+    return 0.0 if not each else 0.6 if max(each) >= 0.75 else -0.6
+
+
+def entries(data):
+    """The clips of a list with their ids, whether the list is a table by id or a plain row of clips."""
+    if isinstance(data, dict): return [(str(k), c) for k, c in data.items() if isinstance(c, dict)]
+    return [(str(field(c, 'fname', 'id')), c) for c in data if isinstance(c, dict)]
+
+
 def read(folder):
     """Every free, recorded clip: (from, id, title, author, licence, title, tags, text in small letters, sure)."""
-    votes = json.load(open(os.path.join(folder, 'pp_pnp_ratings_FSD50K.json'), encoding='utf-8')) if os.path.exists(os.path.join(folder, 'pp_pnp_ratings_FSD50K.json')) else {}
+    path = os.path.join(folder, 'pp_pnp_ratings_FSD50K.json')
+    votes = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    if not isinstance(votes, dict): votes = {}
     clips, bad, drop = [], listed('--not'), set(listed('--drop'))
     for part in ('dev', 'eval'):
         path = os.path.join(folder, part + '_clips_info_FSD50K.json')
         if not os.path.exists(path): continue
-        for k, c in json.load(open(path, encoding='utf-8')).items():
-            if k in drop or not free(str(c.get('license', ''))): continue
-            title = re.sub(r'[_\-.]+', ' ', str(c.get('title', ''))).lower()
-            tags = ' '.join(str(t).replace('-', ' ') for t in c.get('tags', [])).lower()
-            text = re.sub(r'<[^>]+>|https?://\S+', ' ', str(c.get('description', ''))).lower()[:400]
-            if MADE.search(title) or MADE.search(tags) or MADE.search(text): continue
-            if any(b in title or b in tags for b in bad): continue
-            v = [sum(r) / len(r) for r in votes.get(k, {}).values() if r]
-            clips.append((part, k, str(c.get('title', '')), str(c.get('uploader', '')), str(c.get('license', '')), title, tags, text, 0.0 if not v else 0.6 if max(v) >= 0.75 else -0.6))
+        for k, c in entries(json.load(open(path, encoding='utf-8'))):
+            name, maker, licence, tag = str(field(c, 'title')), str(field(c, 'uploader', 'user')), str(field(c, 'licen')), field(c, 'tag')
+            if k in drop or not free(licence): continue
+            title = re.sub(r'[_\-.]+', ' ', name).lower()
+            tags = ' '.join(str(t).replace('-', ' ') for t in tag).lower() if isinstance(tag, (list, tuple)) else str(tag).lower()
+            text = re.sub(r'<[^>]+>|https?://\S+', ' ', str(field(c, 'descr'))).lower()[:400]
+            if MADE.search(title) or MADE.search(tags) or MADE.search(text) or any(b in title or b in tags for b in bad): continue
+            clips.append((part, k, name, maker, licence, title, tags, text, sure(votes.get(k, {}))))
     return clips
 
 

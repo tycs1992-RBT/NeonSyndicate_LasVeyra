@@ -38,7 +38,7 @@ def main():
             key = r['from'] + ' ' + r['id']
             if key in seen or key not in used: continue
             seen.add(key); (notes if r['from'] == 'notes' else fsd).append('%s, by %s (%s)' % (plain(r['title']) or r['id'], plain(r['author']) or 'unknown', r['id']))
-        if fsd: out += ['EFFECTS', 'Recordings of the FSD50K collection (Freesound), each given to the public domain by its maker (CC0 1.0). The number is its place there.'] + sorted(fsd, key=str.lower) + ['']
+        if fsd: out += ['EFFECTS', 'Single recordings, each given to the public domain by its maker (CC0 1.0), found through the FSD50K collection of Fonseca, Favory, Pons, Font and Serra (the collection itself is CC BY). The number is the place on Freesound.'] + sorted(fsd, key=str.lower) + ['']
         if notes: out += ['SINGLE NOTES', 'From the VSCO 2 Community Edition orchestra (CC0 1.0).'] + sorted(notes, key=str.lower) + ['']
     open(a[1], 'w', encoding='ascii', newline='\n').write('\n'.join(out).rstrip() + '\n')
     print('credits:', len(out), 'rows')
