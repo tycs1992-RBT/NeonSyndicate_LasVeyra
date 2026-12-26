@@ -345,8 +345,8 @@ traits of loot gauntlets and never set anything off by themselves.
 - **Clash**: an enemy's fist glints shortly before his crystal blow lands. A blow of your own in that moment and the two fists meet
   and push. A caster answers your Twin Beam with his own and the two beams push. Beats come at 0.7, 1.4 and 2.1 seconds: a ring
   closes on the knot of light, press attack once as it touches. The window is 0.17 seconds to each side on Story, 0.13 on
-  Balanced, 0.09 on Veteran. Won: he reels and is wide open. Lost: you slide back three metres and take 8, 12 or 15 damage. The
-  others stand back meanwhile. One Clash in nine seconds with an ordinary enemy, captains always. Numbers: `Combat/Battle/ClashRules`.
+  Balanced, 0.09 on Veteran. Won: he reels and is wide open. Lost: you slide back three metres and take 8, 12 or 15 damage. Every
+  blow of a chain can be met. The others stand back meanwhile. One Clash in nine seconds with an ordinary enemy, captains always. Numbers: `Combat/Battle/ClashRules`.
 - **Catch and throw**: with open palms (hold right mouse | LT) a crystal bolt from the front stays in your hand. Attack, or let the
   palms go, and it flies back with 1.7 times its damage. Two bolts at most, three seconds. Numbers: `CatchThrowRules`.
 - **Enemies learn**: after the same hand move twice a crystal plate with the shape of that hand grows on their arms. The third time
@@ -361,8 +361,8 @@ traits of loot gauntlets and never set anything off by themselves.
 | Clap into Ground Pound | R, then hold left (he hops up by himself) | X, then RT | The clap leaves seeds in the ground, the pound bursts them | Ember hands (either pair of the clap) |
 | Palm Blast into Dash Punch | hold right, tap left, then Shift, left | hold LT, tap RB, then B, RB | He glows, you fly after him up to nine metres | Storm hands |
 
-- **A crew stands together**: while several stand, a plain blow is worth less on each (one alone 1, two 0.74, three 0.58, four 0.48,
-  five or more 0.41). Answers, broken plates and thrown bolts keep their worth. An ordinary fighter whose attack was broken
+- **A crew stands together**: while several stand, a plain blow is worth less on each (one alone 1, two 0.65, three 0.48, four 0.38,
+  five or more 0.31) and pushes his balance less. Answers, broken plates and thrown bolts keep their worth. An ordinary fighter whose attack was broken
   off stands firm in the next one. From three on, one caster may throw while somebody else presses you close. Numbers:
   `CrewStandRules`, code `CrewBattle.Stand`, `CombatDirector.FarTurn`.
 - **The gauntlets**: forged in Blender (`tools/look/blender/hand_forge.py`, `hand_named.py`, `hand_named_big.py`). Ember broad with

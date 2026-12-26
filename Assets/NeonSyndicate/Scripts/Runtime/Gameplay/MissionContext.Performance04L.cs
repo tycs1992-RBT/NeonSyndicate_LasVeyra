@@ -69,6 +69,10 @@ namespace NeonSyndicate
             }
             if (_partner04L == null) { _performers04L.Clear(); return; }
             if (!_performers04L.Contains(Player)) _performers04L.Add(Player);
+            // Somebody who waits here since the beginning may stand with his back to the player by now.
+            NpcController waits = _partner04L as NpcController;
+            if (waits != null && waits.Pacifist && !waits.InVehicle && (waits.transform.position - Player.transform.position).sqrMagnitude < 36f)
+                waits.transform.rotation = Quaternion.Euler(0f, QuestWorld.YawToward(waits.transform.position, Player.transform.position), 0f);
             _sceneOrigin04L = Player.transform.position;
             int chapter04L = SagaDirection04L.Chapter(Def != null ? Def.Id : null);
             if (chapter04L == 0 || chapter04L == 8 || chapter04L == 11)

@@ -743,6 +743,12 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Combat/NpcCrystal04FProjectile.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 5 order: three missions become fantasy",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/MissionContext.Performance04L.cs"
+   ]
   }
  ],
  "new_in": [
