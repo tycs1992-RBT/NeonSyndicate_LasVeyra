@@ -1,0 +1,144 @@
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>The three Seal Keepers of Glass Saints: each one falls to another hand move.</summary>
+    public enum KeeperKind { Stone = 0, Floating = 1, Glass = 2 }
+
+    /// <summary>
+    /// The numbers and words of the story missions that are told with his hands (Crownless Mile, Glass Saints, Heat Mirrors):
+    /// which hand move opens which lock, how near he must stand, how many checkpoints a mission has and what it pays in
+    /// crystal instead of coin. Engine free, tested by StoryHandRulesTests.
+    /// </summary>
+    public static class StoryHandRules
+    {
+        /// <summary>The lock plates of the tribute wagon, in the order they sit on it: left side, right side, back.</summary>
+        public static readonly HandMove[] PlateMoves = { HandMove.Charged, HandMove.Pound, HandMove.GiantHand };
+
+        /// <summary>He must stand this near a plate (metres) for a hand move to rip it off.</summary>
+        public const float PlateReach = 4.5f;
+        /// <summary>The giant hand closes on a plate or a cage for this long before it tears (seconds).</summary>
+        public const float GiantSeconds = 0.7f;
+        /// <summary>Heart shards that rise from each plate of the wagon.</summary>
+        public const int ShardsOfPlate = 4;
+        /// <summary>A freed shard rises this high (metres) in this many seconds, then it flies home.</summary>
+        public const float ShardRise = 7f, ShardRiseSeconds = 1.3f, ShardSpeed = 34f, ShardLife = 6f;
+
+        /// <summary>Valez holds the ward open this long (seconds). The old window was the same.</summary>
+        public const float WardWindow = 360f;
+        /// <summary>A hand move counts against a Keeper for this long after he did it (seconds), and from this far (metres).</summary>
+        public const float KeeperWindow = 1.6f, KeeperReach = 18f, KeeperNear = 6.5f;
+        /// <summary>The right hand move takes this share of a Keeper's life each time. Three good ones break it.</summary>
+        public const float KeeperShare = 0.34f;
+
+        /// <summary>True when this hand move, done this far from the plate, rips it off.</summary>
+        public static bool Rips(HandMove plate, HandMove done, float metres)
+        {
+            return done == plate && metres <= PlateReach;
+        }
+
+        /// <summary>True when this hand move gets through the seal of that Keeper.</summary>
+        public static bool Opens(KeeperKind keeper, HandMove done)
+        {
+            switch (keeper)
+            {
+                case KeeperKind.Stone: return done == HandMove.Pound;
+                case KeeperKind.Floating: return done == HandMove.Volley;
+                default: return done == HandMove.Clap || done == HandMove.Beam;
+            }
+        }
+
+        /// <summary>How near he must be for that move to count against a Keeper (the pound and the clap are close moves).</summary>
+        public static float Reach(HandMove done)
+        {
+            return done == HandMove.Pound || done == HandMove.Clap ? KeeperNear : KeeperReach;
+        }
+
+        /// <summary>The hand move a Keeper shows on its body (the first one that opens it).</summary>
+        public static HandMove Shown(KeeperKind keeper)
+        {
+            return keeper == KeeperKind.Stone ? HandMove.Pound : keeper == KeeperKind.Floating ? HandMove.Volley : HandMove.Clap;
+        }
+
+        /// <summary>The name over a Keeper's head.</summary>
+        public static string KeeperName(KeeperKind keeper)
+        {
+            return keeper == KeeperKind.Stone ? "Stone Seal Keeper" : keeper == KeeperKind.Floating ? "Drifting Seal Keeper" : "Glass Seal Keeper";
+        }
+
+        /// <summary>The shape of light that tells which hand move a lock wants.</summary>
+        public static HandShape Shape(HandMove move)
+        {
+            switch (move)
+            {
+                case HandMove.GiantHand: return HandShape.Grip;
+                case HandMove.Volley: return HandShape.Spread;
+                case HandMove.Clap:
+                case HandMove.Beam:
+                case HandMove.Palm: return HandShape.Palm;
+                default: return HandShape.Fist;
+            }
+        }
+
+        /// <summary>The colour of the sign of a hand move: deep and saturated, never white.</summary>
+        public static Color Tint(HandMove move)
+        {
+            switch (move)
+            {
+                case HandMove.Charged: return new Color(1f, 0.38f, 0.06f);
+                case HandMove.Pound: return new Color(0.05f, 0.78f, 0.70f);
+                case HandMove.GiantHand: return new Color(0.58f, 0.24f, 1f);
+                case HandMove.Volley: return new Color(0.10f, 0.80f, 0.75f);
+                default: return new Color(0.20f, 0.55f, 1f);
+            }
+        }
+
+        // ------------------------------------------------------------------ checkpoints and saves
+
+        /// <summary>
+        /// How many checkpoints the script of a story mission has (MissionContext.PartDone). A save only stores which mission
+        /// comes next, so a save from the middle of an older version starts that mission at its beginning; a try that failed
+        /// in this session goes on from the same checkpoint number.
+        /// </summary>
+        public static int Parts(string id)
+        {
+            switch (id)
+            {
+                case "m05_ashline_treaty": return 2;
+                case "m09_crownless_mile": return 2;
+                case "m10_long_switch": return 1;
+                case "m11_sunrise_debt": return 2;
+                default: return 0;
+            }
+        }
+
+        /// <summary>The checkpoint a new try goes on from when an older try had reached this one.</summary>
+        public static int Resume(string id, int kept) { return Mathf.Clamp(kept, 0, Parts(id)); }
+
+        // ------------------------------------------------------------------ what they pay
+
+        /// <summary>Coin a mission still pays. The three hand missions pay in crystal, mastery and a forged pair instead.</summary>
+        public static int Coin(string id)
+        {
+            return id == "m09_crownless_mile" || id == "m07_glass_saints" || id == "m01_heat_mirrors" ? 0 : -1;
+        }
+
+        /// <summary>Mastery points for the style he wears when the mission ends.</summary>
+        public static int Mastery(string id)
+        {
+            return id == "m09_crownless_mile" ? 400 : id == "m07_glass_saints" ? 300 : id == "m01_heat_mirrors" ? 120 : 0;
+        }
+
+        /// <summary>Shard chunks he is given, and the rarity of the pair of gauntlets forged for him (-1: none).</summary>
+        public static int Chunks(string id)
+        {
+            return id == "m09_crownless_mile" ? 12 : id == "m07_glass_saints" ? 9 : id == "m01_heat_mirrors" ? 5 : 0;
+        }
+
+        /// <summary>The rarity of the forged pair, 0 to 5, or -1 for none.</summary>
+        public static int PairRarity(string id)
+        {
+            return id == "m09_crownless_mile" ? 3 : id == "m07_glass_saints" ? 2 : id == "m01_heat_mirrors" ? 1 : -1;
+        }
+    }
+}

@@ -8,9 +8,9 @@ namespace NeonSyndicate
     /// </summary>
     internal static class FightSenses
     {
-        public static bool InClash { get { return CrewBattle.Clashing; } }
+        public static bool InClash { get { return CrewBattle.InClash; } }
         /// <summary>Seconds until the ring touches the knot (minus when it is past), 99 when there is none.</summary>
-        public static float BeatIn { get { return 99f; } }
+        public static float BeatIn { get { return CrewBattle.BeatIn; } }
         /// <summary>How many bolts he holds.</summary>
         public static int Caught { get { return 0; } }
         /// <summary>The hand move the enemies near him know now, or minus 1.</summary>
@@ -19,11 +19,7 @@ namespace NeonSyndicate
         public static int LinkTo { get { return -1; } }
 
         /// <summary>Seconds until the best moment to meet an enemy's blow with his own, 99 when there is none.</summary>
-        public static float FistClashIn(out NpcController who)
-        {
-            who = null;
-            return 99f;
-        }
+        public static float FistClashIn(out NpcController who) { return CrewBattle.FistClashIn(out who); }
     }
 
     /// <summary>

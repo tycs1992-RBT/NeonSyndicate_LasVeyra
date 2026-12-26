@@ -70,7 +70,7 @@ and lately that is the Warden.
 | June Pyre | Peace broker trying to stop a gang war while the tears spread. |
 | Iris Moon | Information dealer who speaks for the Frequency Order; she names the Warden and the four beasts. |
 | Officer Valez | An investigator who trades six minutes of blind eyes for honest work. |
-| Sable Knox | A fixer whose loyalty goes to the highest bidder, which is the Warden. |
+| Sable Knox | An oathbreaker of the Lotus court whose loyalty goes to the highest bidder, which is the Warden. |
 | The Shard Warden | The Manor's last steward, half crystal; wants Luma's voice to rule both worlds. |
 
 ## The twelve chapters
@@ -104,10 +104,12 @@ and lately that is the Warden.
 9. **The Signal War** (`m08_signal_war`, Ion Solane). Static Saints transmitters in Grave Frequency scan for Luma's
    signal and sell it to the Warden, and every scan rips the Veil wider. Malik blows up all three; Luma goes quiet and
    the tears over Grave Frequency start to close.
-10. **Crownless Mile** (`m09_crownless_mile`, Sable Knox). The Lotus Casino's armored truck carries two million, and it
-    is the Warden's payroll. Malik stops it and drives it to Jax's garage, where Sable double-crosses him because the
-    Warden pays better. Malik survives it; the hunters miss payday.
-11. **The Long Switch** (`m10_long_switch`, Mara Solane). With its payroll gone, the Warden takes what it wants: Shard
+10. **Crownless Mile** (`m09_crownless_mile`, Sable Knox). The Warden's tribute wagon rolls the Crownless Mile with a
+    cage of bound heart shards: he drinks one a night to go on living. Malik stops the wagon, holds off the collectors
+    and rips its three lock plates off with his hands (charged fist, ground pound, giant hand). The shards rise and fly
+    home to the Manor. Sable wanted them for the Warden's favour and turns on him; Malik breaks her oathbreakers.
+    The reward is crystal, mastery and a pair of gauntlets, not coin.
+11. **The Long Switch** (`m10_long_switch`, Mara Solane). With its tribute gone, the Warden takes what it wants: Shard
     Wolves snatch Luma and race for the airstrip so the Warden has her before dawn. Malik chases the van, beats the Wolf
     Seeker and frees her. Luma finally explains: the Manor calls her because it needs a keeper, that is her signal, and
     that is why the Veil keeps opening. The Warden wants her voice to bring the Heart back and rule both cities. They

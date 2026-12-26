@@ -4,7 +4,7 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>Two forces pressing against each other. Set it every frame; End decides it.</summary>
-    public sealed class ClashLook
+    public sealed partial class ClashLook
     {
         internal BattleFx.ClashBody Body;
 
@@ -229,7 +229,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _clashes.Count; i++) if (_clashes[i].Owner != null) _clashes[i].Step(dt);
         }
 
-        internal sealed class ClashBody
+        internal sealed partial class ClashBody
         {
             public Transform Root;
             public ClashLook Owner;
@@ -378,8 +378,8 @@ namespace NeonSyndicate
                 float grown = Mathf.Clamp01(_age / 0.15f);
                 grown = 1f - (1f - grown) * (1f - grown);
                 Vector3 shake = Random.insideUnitSphere * (0.012f * (1f - Mathf.Abs(_balance) * 0.5f));
-                int countA = Row(_a, _am, _mine, _from, _meet + shake, grown, (1f + 0.15f * _balance) * (1f + 0.12f * _kick), _turn);
-                int countB = Row(_b, _bm, _theirs, _to, _meet + shake, grown, (1f - 0.15f * _balance) * (1f + 0.12f * _kick), -_turn);
+                int countA = Row(_a, _am, _mine, _from, _meet + shake, BeamKind ? 0f : grown, (1f + 0.15f * _balance) * (1f + 0.12f * _kick), _turn);
+                int countB = Row(_b, _bm, _theirs, _to, _meet + shake, BeamKind ? 0f : grown, (1f - 0.15f * _balance) * (1f + 0.12f * _kick), -_turn);
                 // A splinter that is eaten breaks off where the rows meet.
                 if (grown >= 1f && countA < _countA) Shards(_mine, _meet, -way + Vector3.up * 0.5f, 3f, 0.8f, 0.09f, 0.5f, 1);
                 if (grown >= 1f && countB < _countB) Shards(_theirs, _meet, way + Vector3.up * 0.5f, 3f, 0.8f, 0.09f, 0.5f, 1);
@@ -398,6 +398,7 @@ namespace NeonSyndicate
                 CrownHalf(_c, _meet + shake, look, _balance, 1, grown, _kick, _turn);
                 CrownHalf(_d, _meet + shake, look, _balance, -1, grown, _kick, _turn);
                 CrownPaint(_sheet, _mine, _theirs, _meet, way, _balance, grown, _kick, _age);
+                Beats(dt);
                 _sheet.End();
             }
 

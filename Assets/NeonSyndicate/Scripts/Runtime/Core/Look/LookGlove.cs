@@ -11,7 +11,7 @@ namespace NeonSyndicate
     /// rest and flares on a kick, and so does the crystal in the middle of the palm, where his powers leave the hand.
     /// Nothing stands out; the weapons are light now (HandLight). A missing part is left out.
     /// </summary>
-    public sealed class LookGlove
+    public sealed partial class LookGlove
     {
         /// <summary>How wide and how tall the band on the wrist is, in metres on a body of normal size: it lies round the lip of the cuff.</summary>
         public const float BandWide = 0.121f, BandTall = 0.006f;
@@ -95,9 +95,7 @@ namespace NeonSyndicate
                 float size = LookGloveRules.PalmSize * _scale * (1f + 0.35f * k);
                 _palm.transform.localScale = new Vector3(_left ? -size : size, size, size);
             }
-            if (_glow == null) return;
-            float glow = BattleFx.Calm ? 1f + Flare * 0.5f * k : Glow(Time.time, k);
-            for (int i = 0; i < GlowNames.Length; i++) if (_glowHas[i]) _glow.SetColor(GlowNames[i], _glowBase[i] * glow);
+            Shine(k);
         }
 
         private void Build(WarFamily first, int steps)
@@ -135,6 +133,7 @@ namespace NeonSyndicate
         {
             for (int i = 0; i < _parts.Length; i++) Drop(ref _parts[i]);
             Drop(ref _band); Drop(ref _mark); Drop(ref _palm);
+            DropLights();
             if (_glow != null) Object.Destroy(_glow);
             _glow = null; _ready = false;
             _family = -1; _rarity = -1; _second = -1; _named = -2;
@@ -170,7 +169,7 @@ namespace NeonSyndicate
                     if (slot == "rim" && rim != null) mats[s] = rim;
                     else if (slot == "steel" && steel != null) mats[s] = steel;
                     else if (slot == "gem") mats[s] = gem;
-                    else if (slot == LitSlots[f] && _glow != null) mats[s] = _glow;
+                    else if ((slot == LitSlots[f] || slot == "gap") && _glow != null) mats[s] = LightOf(p, slot == "gap");
                 }
                 r.sharedMaterials = mats;
             }

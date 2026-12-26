@@ -323,7 +323,7 @@ namespace NeonSyndicate
             },
             new Lesson
             {
-                Title = "CLASH", Hint = "Hold your heavy hit into his great blow, then press fast.",
+                Title = "CLASH", Hint = "Hold your heavy hit into his great blow. Then press once each time the ring touches the knot.",
                 Keys = "Hold left mouse", Pad = "Hold RT", Wants = BattleAnswer.Clash, FillBond = true,
                 Says = "Now the captain. Meet his great blow with your own.", Praise = "You broke his blow. Finish it together.",
                 Then = "Your Bond bar is full. Hold the partner button: the Bond Form.", ThenKeys = "Hold C", ThenPad = "Hold Y",

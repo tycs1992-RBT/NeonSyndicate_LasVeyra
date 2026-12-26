@@ -22,6 +22,76 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void EveryBigHandStartsAtTheSizeOfHisFist()
+        {
+            for (float size = 0.3f; size < 4f; size += 0.37f)
+            {
+                Assert.AreEqual(HandLightRules.FistSize, size * HandLightRules.ThrownSize(0f, size), 1e-4f);
+                Assert.AreEqual(HandLightRules.FistSize, size * HandLightRules.LedSize(0f, size), 1e-4f);
+                Assert.AreEqual(1f, HandLightRules.ThrownSize(HandLightRules.ThrowGrow, size), 1e-5f);
+                Assert.AreEqual(1f, HandLightRules.LedSize(1f, size), 1e-5f);
+            }
+            Assert.AreEqual(1f, HandLightRules.StartShare(0.05f), "a hand smaller than his fist does not shrink first");
+            Assert.AreEqual(0f, HandLightRules.Out(0f));
+            Assert.AreEqual(1f, HandLightRules.Out(HandLightRules.OutShare), 1e-5f);
+            Assert.Less(HandLightRules.Out(0.1f), 0.15f, "it leaves the fist slowly");
+        }
+
+        [Test]
+        public void AHandThatFliesOffStaysOnItsCordForAFifthOfASecond()
+        {
+            Assert.IsTrue(HandLightRules.Corded(1.1f, 0.2f));
+            Assert.IsFalse(HandLightRules.Corded(0.2f, 0f), "a spark has no cord");
+            Assert.IsFalse(HandLightRules.Corded(1.5f, 16f), "a hand that falls from the sky has none");
+            Assert.AreEqual(0f, HandLightRules.CordBroken(0.19f, 0.6f, false));
+            Assert.Greater(HandLightRules.CordBroken(0.25f, 0.6f, false), 0f);
+            Assert.AreEqual(1f, HandLightRules.CordBroken(HandLightRules.CordSeconds + HandLightRules.BreakSeconds, 0.6f, false), 1e-5f);
+            Assert.AreEqual(0f, HandLightRules.CordBroken(0.09f, 0.09f, false), "a short hand keeps its arm to its end");
+            Assert.Greater(HandLightRules.CordBroken(0.12f, 0.09f, false), 0f);
+        }
+
+        [Test]
+        public void TheArmOfLightJoinsHisCuffAndTheWristOfTheHand()
+        {
+            Assert.AreEqual(6, HandLightRules.ArmPieces(0f));
+            Assert.AreEqual(10, HandLightRules.ArmPieces(9f));
+            for (float l = 0f; l < 6f; l += 0.2f) Assert.That(HandLightRules.ArmPieces(l), Is.InRange(6, 10));
+            Vector3 cuff = new Vector3(0.3f, 1.2f, 0.4f), forearm = Vector3.forward, wrist = new Vector3(1.5f, 1.6f, 2.5f), fingers = Vector3.right;
+            Assert.Less((HandLightRules.ArmPoint(cuff, forearm, wrist, fingers, 0f) - cuff).magnitude, 1e-5f);
+            Assert.Less((HandLightRules.ArmPoint(cuff, forearm, wrist, fingers, 1f) - wrist).magnitude, 1e-5f);
+            Assert.Greater(Vector3.Dot(HandLightRules.ArmWay(cuff, forearm, wrist, fingers, 0f).normalized, forearm), 0.999f, "it leaves along his forearm");
+            Assert.Greater(Vector3.Dot(HandLightRules.ArmWay(cuff, forearm, wrist, fingers, 1f).normalized, fingers), 0.999f, "it arrives along the fingers");
+            Assert.AreEqual(HandLightRules.CuffWide, HandLightRules.ArmWide(0f, HandLightRules.CuffWide, 0.3f), 1e-6f);
+            Assert.AreEqual(0.3f, HandLightRules.ArmWide(1f, HandLightRules.CuffWide, 0.3f), 1e-6f);
+            for (int f = 0; f < 4; f++)
+            {
+                Vector4 look = HandLightRules.ArmPlates((WarFamily)f);
+                Assert.That((int)look.x, Is.InRange(3, HandLightRules.ArmSides));
+                Assert.Less(look.w, 0.9f, "a dark gap between the plates");
+                for (int g = 0; g < f; g++) Assert.AreNotEqual(HandLightRules.ArmPlates((WarFamily)g), look, "every family its own shape");
+            }
+            Assert.Less(HandLightRules.ArmPlates(WarFamily.Void).y, 1f, "Void folds inwards");
+            Assert.Less(HandLightRules.ArmPlates(WarFamily.Storm).z, 0.2f, "Storm ends in spikes");
+        }
+
+        [Test]
+        public void NoHandOfLightHidesTheEnemyFromTheCamera()
+        {
+            Vector3 eye = new Vector3(0.6f, 1.8f, -4f), foe = new Vector3(0f, 1.2f, 5f);
+            Vector3 between = Vector3.Lerp(eye, foe, 0.6f);
+            Vector3 push = HandLightRules.Aside(eye, foe, between, 0.4f);
+            Assert.Greater(push.magnitude, 0.4f, "a hand right in the line of sight moves out of it");
+            Vector3 moved = between + push, line = (foe - eye).normalized;
+            Vector3 off = moved - eye - line * Vector3.Dot(moved - eye, line);
+            Assert.GreaterOrEqual(off.magnitude, 0.4f + HandLightRules.FoeHalf * 0.6f - 1e-3f, "now he is seen beside it");
+            Assert.Less(Vector3.Dot(push, Vector3.right), 0f, "from the dead middle it goes to the left of the picture");
+            Assert.AreEqual(Vector3.zero, HandLightRules.Aside(eye, foe, foe, 0.4f), "a hand that holds him stays on him");
+            Assert.AreEqual(Vector3.zero, HandLightRules.Aside(eye, foe, between + Vector3.right * 2f, 0.4f), "a hand beside the line stays");
+            Assert.AreEqual(Vector3.zero, HandLightRules.Aside(eye, foe, eye - line, 0.4f), "behind the camera nothing moves");
+            Assert.Less(HandLightRules.Aside(eye, foe, Vector3.Lerp(eye, foe, 0.93f), 0.4f).magnitude, 0.2f, "the push ends softly where it reaches him");
+        }
+
+        [Test]
         public void EveryStyleHasAWeaponOfLightAndNoRootsOrGripsInIt()
         {
             for (int k = 0; k < GauntletRules.Forms; k++)

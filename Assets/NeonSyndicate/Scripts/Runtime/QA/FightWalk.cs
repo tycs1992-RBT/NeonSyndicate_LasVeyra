@@ -90,6 +90,7 @@ namespace NeonSyndicate
             _report.Length = 0;
             Arena = new Vector3(2f, 0f, 24f);
             Facing = 350.5f;
+            ResetFilm();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -98,7 +99,9 @@ namespace NeonSyndicate
             if (Application.isEditor) return;
             string folder, only;
             float skill;
-            if (FightWalkRules.ReadArgs(Environment.GetCommandLineArgs(), out folder, out only, out skill)) Begin(only, skill, folder, true);
+            if (!FightWalkRules.ReadArgs(Environment.GetCommandLineArgs(), out folder, out only, out skill)) return;
+            ReadFilm(Environment.GetCommandLineArgs());
+            Begin(only, skill, folder, true);
         }
 
         private static bool Begin(string only, float skill, string folder, bool quit)
@@ -269,7 +272,7 @@ namespace NeonSyndicate
             if (Game.Atmo != null)
             {
                 Game.Atmo.SetWeather(Weather.Clear, true);
-                Game.Atmo.SetTime(14f);
+                Game.Atmo.SetTime(Hour);
                 Game.Atmo.Frozen = true;
             }
             _step = Step.Settle;
@@ -297,7 +300,7 @@ namespace NeonSyndicate
             _now = new FightResult { Round = r };
             _exchange = new ExchangeCount();
             _pace = new FightPace();
-            _rnd = new System.Random(100 + _index);
+            _rnd = new System.Random(100 + _index + Take * 37);
             _began = now;
             _firstHit = _lastFall = _away = 0f;
             _healNow = false;
@@ -308,6 +311,7 @@ namespace NeonSyndicate
                 return;
             }
             Ready(now);
+            FilmOn(r);
             _step = Step.Fight;
         }
 
@@ -318,21 +322,25 @@ namespace NeonSyndicate
             Quaternion face = Quaternion.Euler(0f, _yaw, 0f);
             bool many = r.Enemies > 1;
             int rank = r.Class == FightClass.Elite ? 1 : r.Class == FightClass.Captain ? 2 : 0;
+            // For a film they come from further away.
+            float away = _film != null || !string.IsNullOrEmpty(FilmTo) ? 15f : 9f;
             for (int i = 0; i < r.Enemies; i++)
             {
                 WarFamily f = many ? FightWalkRules.CrowdFamily(i) : r.Family;
                 CrewKind k = many ? FightWalkRules.CrowdKind(i) : r.Kind;
                 int gang = GangOf[(int)f];
-                Vector3 at = GameRoot.FindGround(p.transform.position + face * new Vector3((i - (r.Enemies - 1) * 0.5f) * 2.4f, 0f, 9f + i % 2 * 2f) + Vector3.up);
+                Vector3 at = GameRoot.FindGround(p.transform.position + face * new Vector3((i - (r.Enemies - 1) * 0.5f) * 2.4f, 0f, away + i % 2 * 2f) + Vector3.up);
                 NpcController n = NpcController.Spawn(at + Vector3.up * 0.05f, _yaw + 180f, NpcRole.Enemy, Gangs.Look(Gangs.Get(gang), _rnd), gang);
                 if (n == null) continue;
                 Foe foe = new Foe { Who = n };
                 _foes.Add(foe);
                 n.DropsLoot = false;
                 n.Arm(WeaponId.VectorSidearm);
-                if (rank == 1) n.MakeElite("Test elite");
-                else if (rank == 2) n.MakeChampion("Test captain", 0);
-                n.FightAs(k, f, rank);
+                // The crew called "band" is led by a captain; the others in it are ordinary.
+                int his = r.Led && i == 0 ? 2 : rank;
+                if (his == 1) n.MakeElite("Test elite");
+                else if (his == 2) n.MakeChampion("Test captain", 0);
+                n.FightAs(k, f, his);
                 n.Health.Damaged += FoeHurt;
                 n.Attack(p);
             }
@@ -415,7 +423,7 @@ namespace NeonSyndicate
             _now = null;
             LetGo();
             _step = Step.After;
-            _until = Time.unscaledTime + 1.6f;
+            _until = Time.unscaledTime + (_film != null ? FilmOut : 1.6f);
             if (r == null) return;
             Close(r, how);
             Say(FightWalkRules.Line(r));
@@ -438,6 +446,7 @@ namespace NeonSyndicate
 
         private void Next()
         {
+            FilmOff();
             SweepUp();
             if (++_index >= _rounds.Count) End("done");
             else _step = Step.Place;
@@ -733,6 +742,7 @@ namespace NeonSyndicate
                 Close(r, how);
                 Say(FightWalkRules.Line(r));
             }
+            Safely("film", FilmOff);
             Safely("controller", DropPad);
             Safely("enemies", SweepUp);
             Safely("give back", GiveBack);

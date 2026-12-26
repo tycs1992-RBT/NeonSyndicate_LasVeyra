@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The chases of the story: the van of The Long Switch, the armored truck of Crownless Mile, the courier of Nocturne
+    /// The chases of the story: the van of The Long Switch, the tribute wagon of Crownless Mile, the courier of Nocturne
     /// Market, the false king's car and the ambulance clock. Every one of them ends, whatever the player does to the car.
     /// </summary>
     public static partial class StoryMissions
@@ -89,104 +89,13 @@ namespace NeonSyndicate
             if (watch.End != ChaseEnd.Arrived && Game.Hud != null) Game.Hud.Notify("The van has stopped here. Its crew is coming!", 5f);
         }
 
-        // ------------------------------------------------------------------ Crownless Mile: the armored truck
-
-        /// <summary>The truck job from the first shot to Jax's garage. A new try can start at the stopped truck.</summary>
-        private static IEnumerator TruckJob(MissionContext c, Vector3 sable, GangDef lotus, Vector3 garage)
-        {
-            bool fresh = c.From.Number < 1;
-            Vector3 truckPos = fresh ? MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f)) : c.From.Car;
-            float yaw = fresh ? MissionManager.RoadYawNear(truckPos) : c.From.CarYaw;
-            Vehicle truck = c.Car(VehicleDb.Find("Anvil Sentinel Armored Truck"), truckPos, yaw, null);
-            c.Protected.Add(truck);
-            c.FailIfDestroyed(truck, "The armored truck was destroyed. The money burned with it.");
-            if (fresh) yield return StopTruck(c, truck, truckPos, yaw, lotus);
-            PutUpright(truck);
-            c.PartDone(1, Beside(c, truck, truckPos, -5f), truck);
-            yield return c.EnterVehicle(truck, "Take the armored truck.");
-            int gone = TiresGone(truck);
-            if (gone > 0 || truck.Health < truck.Def.Health * 0.6f)
-            {
-                // Two flat tires and half a truck would make the drive to Jax a punishment.
-                truck.Repair();
-                if (Game.Hud != null) Game.Hud.Notify("The truck's tires seal themselves. It drives again.", 4f);
-            }
-            if (Game.Wanted != null && Game.Wanted.Stars < 3) Game.Wanted.SetStars(3);
-            if (Game.Hud != null) Game.Hud.Notify("The wagon's ward stone called the wardens. Get it to Jax Calder Customs.", 5f);
-            yield return c.DriveTo(garage, 10f, "Drive the truck to Jax Calder Customs.", truck);
-            yield return ExitVehicleStep(c, "Get out of the truck.");
-            // Delivered: what happens to it in the gunfight no longer fails the job.
-            truck.Invulnerable = true;
-        }
+        // ------------------------------------------------------------------ Crownless Mile: the tribute wagon (StoryMissions.TributeWagon.cs)
 
         private static int TiresGone(Vehicle car)
         {
             int n = 0;
             for (int i = 0; car != null && i < car.TirePopped.Length; i++) if (car.TirePopped[i]) n++;
             return n;
-        }
-
-        private static IEnumerator StopTruck(MissionContext c, Vehicle truck, Vector3 truckPos, float yaw, GangDef lotus)
-        {
-            NpcController driver = c.Enemy(truckPos, WeaponId.VectorSidearm, Gangs.Look(lotus, new System.Random(3)), 120f);
-            driver.DisplayName = "Truck driver";
-            c.PutInDriverSeat(driver, truck);
-            TrafficDriver tai = truck.GetComponent<TrafficDriver>();
-            tai.Mode = DriveMode.GoTo;
-            tai.Destination = MissionManager.SitePos("Airstrip", new Vector3(1340f, 0f, 750f));
-            tai.SpeedScale = 0.6f;
-            Vector3 escortPos = truckPos - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 12f;
-            Vehicle escort = c.Car(VehicleDb.Find("Anvil Ridge"), escortPos, yaw, new Color(0.9f, 0.3f, 0.6f));
-            List<NpcController> guards = new List<NpcController>();
-            for (int i = 0; i < 3; i++)
-            {
-                NpcController g = c.Enemy(escortPos, WeaponId.CoilBurst, Gangs.Look(lotus, new System.Random(10 + i)), 100f);
-                if (i == 0) c.PutInDriverSeat(g, escort); else g.EnterVehicleImmediate(escort, i);
-                guards.Add(g);
-            }
-            TrafficDriver eai = escort.GetComponent<TrafficDriver>();
-            eai.Mode = DriveMode.Pursuit;
-            eai.PursuitTarget = driver;
-            c.FailIf(() => MathUtil.FlatDistance(truck.transform.position, tai.Destination) < 60f && truck.Driver == driver && !driver.IsDead, "The truck reached Palm Terminal.");
-            Blip tb = c.BlipOn(truck.transform, MissionYellow, "Armored truck", BlipKind.VehicleTarget);
-            Blip db = c.BlipOn(driver.transform, FoeRed, "Truck driver", BlipKind.Enemy);
-            List<Blip> gb = new List<Blip>();
-            foreach (NpcController g in guards) gb.Add(c.BlipOn(g.transform, FoeRed, "Guard", BlipKind.Enemy));
-            c.Objective("Stop the truck: shoot two tires, ram it until it stands, or take out its driver (red).");
-            c.Waits(StepKind.Stop, tai.Destination, 60f, false, truck);
-            ChaseWatch watch = new ChaseWatch { ArriveWithin = 0f, StillSpeed = 2f, WedgedFor = 30f };
-            while (true)
-            {
-                ChaseSight s = See(truck, driver, tai.Destination);
-                int gone = TiresGone(truck);
-                float health = truck.Health / truck.Def.Health, d = MathUtil.FlatDistance(Game.PlayerPosition, s.At);
-                bool crippled = StoryRules.Crippled(gone, health, s.DriverDown || s.DriverOut);
-                if (crippled && tai.Mode != DriveMode.Stopped)
-                {
-                    // A crippled truck grinds to a halt.
-                    tai.SpeedScale = 0.25f;
-                    tai.Mode = DriveMode.Stopped;
-                }
-                watch.StillFor = StoryRules.TruckStill(crippled);
-                // Standing in traffic far away from the player is not "stopped".
-                s.HoldStill = !crippled && d > 60f;
-                if (watch.Tick(s, Time.deltaTime) != ChaseEnd.None) break;
-                if (Game.Hud != null)
-                {
-                    string far = StoryRules.ChaseLine("the truck", d, 0f);
-                    if (far.Length > 0) Game.Hud.SetProgress(far, StoryRules.ChaseBar(d, 0f));
-                    else Game.Hud.SetProgress(gone > 0 ? "One tire gone. One more!" : "Slow it down", Mathf.Max(gone * 0.5f, Mathf.Clamp01((1f - health) * 2f)));
-                }
-                c.Target(s.At);
-                yield return null;
-            }
-            tai.Mode = DriveMode.Stopped;
-            OutAndFight(driver);
-            foreach (NpcController g in guards) if (g != null && !g.IsDead && (g.InVehicle || g.Target == null)) OutAndFight(g);
-            c.RemoveBlip(tb);
-            c.RemoveBlip(db);
-            foreach (Blip b in gb) c.RemoveBlip(b);
-            c.ClearTarget();
         }
 
         // ------------------------------------------------------------------ Nocturne Market: the courier

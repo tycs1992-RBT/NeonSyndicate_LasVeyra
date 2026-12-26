@@ -278,36 +278,4 @@ namespace NeonSyndicate
                 Act = CrewAct.Surge, Best = BattleAnswer.Clash, Tell = 1.5f, Live = 0.2f, From = 0f, To = 5.5f, Size = 4.6f, Damage = 30f, Count = 1, Wait = 8f };
         }
     }
-
-    /// <summary>The struggle of a clash: who pushes how hard, and when it is over. Engine-free.</summary>
-    public static class ClashRules
-    {
-        /// <summary>It never lasts longer than this (seconds).</summary>
-        public const float Longest = 2.2f;
-        /// <summary>What one press of an attack button pushes, and holding the button for a second.</summary>
-        public const float Press = 0.17f, Hold = 0.5f;
-
-        /// <summary>How hard the enemy pushes back, for each second.</summary>
-        public static float Enemy(DifficultyLevel d, bool boss)
-        {
-            return (d == DifficultyLevel.Story ? 0.35f : d == DifficultyLevel.Balanced ? 0.55f : 0.75f) * (boss ? 1.2f : 1f);
-        }
-
-        /// <summary>Where it starts: the family that beats the other has the better of it, a full charge helps.</summary>
-        public static float Start(WarFamily mine, WarFamily theirs, float charge)
-        {
-            float edge = GauntletRules.Edge(mine, theirs) > 0 ? 0.25f : GauntletRules.Edge(mine, theirs) < 0 ? -0.25f : 0f;
-            return edge + 0.2f * Math.Max(0f, Math.Min(1f, charge));
-        }
-
-        /// <summary>The balance after a step: minus 1 the enemy has won, plus 1 the player has.</summary>
-        public static float Step(float balance, float dt, int presses, bool held, float enemy)
-        {
-            float b = balance + presses * Press + (held ? Hold * dt : 0f) - enemy * dt;
-            return Math.Max(-1f, Math.Min(1f, b));
-        }
-
-        /// <summary>True when it is decided; the sign of the balance says for whom.</summary>
-        public static bool Over(float balance, float seconds) { return balance >= 1f || balance <= -1f || seconds >= Longest; }
-    }
 }

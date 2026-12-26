@@ -239,6 +239,19 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the clash
 
+        /// <summary>
+        /// A blow of his hands is out right now (fist chain, charged fist, dash punch, uppercut): from a moment before it
+        /// lands to the end of its swing. The clash asks this to see whether it meets an enemy's crystal blow.
+        /// </summary>
+        internal bool HandBlowLive
+        {
+            get
+            {
+                if (State != Phase.Attacking || !_gaunt || _move == null || _charging || Finishing || _clash != null) return false;
+                return _t >= _move.Windup - 0.06f && _t <= _move.Windup + _move.Active + 0.06f;
+            }
+        }
+
         /// <summary>He plants his feet and pushes (CrewBattle runs the clash itself).</summary>
         internal void HoldClash(CharacterBase with)
         {
@@ -262,8 +275,10 @@ namespace NeonSyndicate
             }
             Vector3 to = MathUtil.Flat(_clash.transform.position - P.transform.position);
             if (to.sqrMagnitude > 0.01f) Facing = Mathf.MoveTowardsAngle(Facing, MathUtil.YawOf(to), 540f * Time.unscaledDeltaTime);
-            float back = Mathf.Clamp(-CrewBattle.Balance, 0f, 1f) * 0.5f;
-            Motion = to.magnitude < 1.7f ? -to.normalized * 1.5f : -to.normalized * back;
+            // Fist to fist he holds his ground at arm's length and gives a little when he loses a beat; beam against beam he stands.
+            float back = Mathf.Clamp(-CrewBattle.Balance, 0f, 1f) * 0.5f, far = to.magnitude;
+            if (CrewBattle.Kind == ClashKind.Beam) Motion = Vector3.zero;
+            else Motion = far < 1.5f ? -to.normalized * 1.5f : far > 2.1f ? to.normalized * 2.5f : -to.normalized * back;
             P.Anim.Guard = 0f;
             P.Anim.CrystalStyle04G = CrystalBehavior.PrismThread;
             P.Anim.CrystalCast04G = 1f;
@@ -281,7 +296,7 @@ namespace NeonSyndicate
             P.Anim.CrystalCast04G = 0f;
         }
 
-        internal void ClashOver(bool won, CharacterBase with, WarFamily theirs)
+        internal void ClashOver(bool won, bool great, CharacterBase with, WarFamily theirs)
         {
             LetGoOfClash();
             if (with == null) return;
@@ -290,20 +305,19 @@ namespace NeonSyndicate
             {
                 NpcController n = with as NpcController;
                 if (n != null) _riposteTarget = n;
-                CombatDirector.Slow(0.45f, 0.35f);
+                CombatDirector.Slow(great ? 0.6f : 0.45f, 0.35f);
                 Answered(BattleAnswer.Clash, with, theirs, Vector3.Lerp(P.ChestPosition, with.ChestPosition, 0.6f), true);
                 return;
             }
             _poiseUntil = 0f;
-            // Thrown as far as the picture says: he brakes with 12 metres a second for each second.
-            Stagger(0.9f, away * Mathf.Sqrt(24f * AnswerFeel.ClashEnd(false, BattleFx.Calm).Throw));
-            DamageInfo hurt = DamageInfo.Make(15f, P.ChestPosition, away, with.gameObject, DamageType.Power);
+            // He slides back on his feet, never down: he brakes with 12 metres a second for each second.
+            Stagger(0.9f, away * Mathf.Sqrt(24f * ClashRules.LostSlide));
+            DamageInfo hurt = DamageInfo.Make(ClashRules.LostDamage(Settings.Difficulty), P.ChestPosition, away, with.gameObject, DamageType.Power);
             hurt.Crew = true;
             hurt.HasFamily = true;
             hurt.Family = theirs;
             hurt.Flags = DamageFlags.Unblockable;
             P.Health.TakeDamage(hurt);
-            if (Game.Hud != null) Game.Hud.CombatText("CLASH LOST", new Color(1f, 0.5f, 0.35f));
         }
 
         private void ResetAnswers()

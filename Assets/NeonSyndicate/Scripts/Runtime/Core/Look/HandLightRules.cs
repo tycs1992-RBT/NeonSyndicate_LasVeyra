@@ -102,6 +102,109 @@ namespace NeonSyndicate
             return new Vector3(0.02f, 0f, 0.45f);
         }
 
+        // ------------------------------------------------------------------ the arm of light (run 5)
+
+        /// <summary>The length of his own fist in metres: every big hand starts at this size.</summary>
+        public const float FistSize = 0.11f;
+        /// <summary>A hand that flies off stays on its cord this long; a hand shorter than CordHand has none, and none is tied farther from his fist than CordReach.</summary>
+        public const float CordSeconds = 0.2f, CordHand = 0.3f, CordReach = 2.2f;
+        /// <summary>A led hand has left his fist for its own place when it is shown this far.</summary>
+        public const float OutShare = 0.55f;
+        /// <summary>The arm of light has this many pieces (bands and rows of broken plates) and at most this many plates round each.</summary>
+        public const int ArmFew = 6, ArmMost = 10, ArmSides = 6;
+        /// <summary>Half the width of the wrist of a big hand and of his own cuff, as a share of the hand's length and in metres.</summary>
+        public const float WristWide = 0.2f, CuffWide = 0.075f;
+        /// <summary>Half the width of an enemy that must stay in sight, and how far a hand must have left his fist before it is moved out of the way.</summary>
+        public const float FoeHalf = 0.35f, AsideFrom = 0.6f;
+
+        /// <summary>The share of its full size at which a hand of this length (metres) starts: the size of his fist.</summary>
+        public static float StartShare(float size) { return Mathf.Clamp(FistSize / Mathf.Max(size, 0.01f), 0.01f, 1f); }
+
+        /// <summary>The size of a thrown hand of this length at an age: his fist at first, full after ThrowGrow.</summary>
+        public static float ThrownSize(float age, float size) { return Mathf.Lerp(StartShare(size), 1f, Grown(age, ThrowGrow)); }
+
+        /// <summary>The size of a led hand of this length that is shown so far (0 to 1).</summary>
+        public static float LedSize(float shown, float size) { return Mathf.Lerp(StartShare(size), 1f, Mathf.Clamp01(shown)); }
+
+        /// <summary>How far a led hand has left his fist for the place it is led to, 0 in the fist, 1 there.</summary>
+        public static float Out(float shown)
+        {
+            float t = Mathf.Clamp01(shown / OutShare);
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>True when a thrown hand of this length that starts this far from his fist hangs on a cord of light.</summary>
+        public static bool Corded(float size, float fromFist) { return size >= CordHand && fromFist <= CordReach; }
+
+        /// <summary>How far the cord of a thrown hand has snapped, 0 to 1: after CordSeconds, or when the hand ends before that.</summary>
+        public static float CordBroken(float age, float seconds, bool calm) { return Broken(age - Mathf.Min(CordSeconds, seconds), calm); }
+
+        /// <summary>How many pieces an arm of light of this length has: 6 to 10.</summary>
+        public static int ArmPieces(float length) { return Mathf.Clamp(Mathf.RoundToInt(ArmFew + length * 1.6f), ArmFew, ArmMost); }
+
+        /// <summary>Half the width of the arm of light at a share of its way from his cuff (0) to the wrist of the big hand (1).</summary>
+        public static float ArmWide(float t, float cuff, float wrist)
+        {
+            t = Mathf.Clamp01(t);
+            return Mathf.Lerp(cuff, wrist, t * (0.4f + 0.6f * t));
+        }
+
+        /// <summary>
+        /// A point of the arm of light: it leaves his cuff along his forearm and arrives at the wrist of the big hand along
+        /// its fingers, so it bends like an arm and never cuts a corner through his body.
+        /// </summary>
+        public static Vector3 ArmPoint(Vector3 cuff, Vector3 forearm, Vector3 wrist, Vector3 fingers, float t)
+        {
+            float reach = (wrist - cuff).magnitude / 3f, u = 1f - t;
+            Vector3 b = cuff + forearm * reach, c = wrist - fingers * reach;
+            return cuff * (u * u * u) + b * (3f * u * u * t) + c * (3f * u * t * t) + wrist * (t * t * t);
+        }
+
+        /// <summary>The way the arm of light runs at a share of its length (not of length 1).</summary>
+        public static Vector3 ArmWay(Vector3 cuff, Vector3 forearm, Vector3 wrist, Vector3 fingers, float t)
+        {
+            float reach = (wrist - cuff).magnitude / 3f, u = 1f - t;
+            Vector3 b = cuff + forearm * reach, c = wrist - fingers * reach;
+            return (b - cuff) * (3f * u * u) + (c - b) * (6f * u * t) + (wrist - c) * (3f * t * t);
+        }
+
+        /// <summary>
+        /// The shape language of a family for the rows of broken plates of the arm: x how many plates round the arm, y how
+        /// wide they open at their far end (above 1 flares out, below 1 folds inwards), z how much of its width a plate keeps
+        /// at its far end (0.1 a spike, 1 a slab), w how much of the ring a plate fills (the rest is a dark gap).
+        /// Ember rough broad plates, Storm thin swept spikes, Void slabs that fold inwards, Glass a fan of thin blades.
+        /// </summary>
+        public static Vector4 ArmPlates(WarFamily f)
+        {
+            switch (f)
+            {
+                case WarFamily.Ember: return new Vector4(5f, 1.2f, 0.85f, 0.86f);
+                case WarFamily.Storm: return new Vector4(4f, 1.75f, 0.1f, 0.5f);
+                case WarFamily.Void: return new Vector4(4f, 0.72f, 1f, 0.8f);
+                default: return new Vector4(6f, 1.45f, 0.4f, 0.62f);
+            }
+        }
+
+        /// <summary>
+        /// How a hand of light (its middle at a place, this wide) must move so that it does not hide the enemy from the eye:
+        /// zero when it does not stand in front of him. A hand that reaches him may touch him, so the push ends there.
+        /// </summary>
+        public static Vector3 Aside(Vector3 eye, Vector3 foe, Vector3 at, float radius)
+        {
+            Vector3 line = foe - eye;
+            float far = line.magnitude;
+            if (far < 0.5f) return Vector3.zero;
+            Vector3 dir = line / far;
+            float along = Vector3.Dot(at - eye, dir);
+            if (along <= 0.1f || along >= far - radius) return Vector3.zero;
+            Vector3 off = at - eye - dir * along;
+            float clear = radius + FoeHalf * along / far, d = off.magnitude;
+            if (d >= clear) return Vector3.zero;
+            // Straight in front of him it goes to the left of the picture: the camera stands a little to the right.
+            Vector3 side = d > 0.02f ? off / d : -Vector3.Cross(Vector3.up, dir).normalized;
+            return side * ((clear - d) * Mathf.Clamp01(far - radius - along));
+        }
+
         /// <summary>How many pieces a shape of so many triangles breaks into.</summary>
         public static int PieceCount(int triangles) { return Mathf.Clamp(triangles / 40, Mathf.Min(FewPieces, Mathf.Max(1, triangles)), MostPieces); }
 

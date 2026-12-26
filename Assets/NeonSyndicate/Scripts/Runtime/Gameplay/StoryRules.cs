@@ -154,13 +154,13 @@ namespace NeonSyndicate
             return !inVehicle || (speed < 2f && foesNear);
         }
 
-        /// <summary>The armored truck is crippled: two tires gone, half its health gone, or nobody left who drives it.</summary>
+        /// <summary>The tribute wagon is crippled: two runner stones (tires) gone, half its health gone, or nobody left who drives it.</summary>
         public static bool Crippled(int tiresGone, float health01, bool driverGone)
         {
             return driverGone || tiresGone >= 2 || health01 < 0.5f;
         }
 
-        /// <summary>How long the armored truck must stand before it counts as stopped.</summary>
+        /// <summary>How long the tribute wagon must stand before it counts as stopped.</summary>
         public static float TruckStill(bool crippled)
         {
             return crippled ? 1.5f : 6f;

@@ -43,8 +43,8 @@ namespace NeonSyndicate
             Add(m, "m08_signal_war", "The Signal War", "The Signal War", "Ion Solane", "O", 10000,
                 "Pirate transmitters in Grave Frequency are hunting Luma's signal for the Warden. Ion wants them gone.",
                 () => OutsideDoor("Veyra Lofts", 6f), M08);
-            Add(m, "m09_crownless_mile", "Crownless Mile", "Crownless Mile", "Sable Knox", "S", 25000,
-                "Sable Knox has the route of the Lotus Casino's armored truck: two million, and the Warden's payroll.",
+            Add(m, "m09_crownless_mile", "Crownless Mile", "Crownless Mile", "Sable Knox", "S", StoryHandRules.Coin("m09_crownless_mile"),
+                "Sable Knox knows the road of the Shard Warden's tribute wagon: a cage of bound heart shards, one for every night he means to go on living.",
                 () => MissionManager.PoiPos("Sable Knox", new Vector3(380f, 0f, 0f)), M09);
             Add(m, "m10_long_switch", "The Long Switch", "The Long Switch", "Mara Solane", "M", 12000,
                 "Something is wrong at Veyra Lofts. Luma's signal just went quiet.",
@@ -1050,32 +1050,7 @@ namespace NeonSyndicate
             yield return c.Talk("Ion Solane (phone)", "Signal's dead. Luma's quiet again, and the tears over Grave Frequency are closing. For a guy with a glowing eye, you're pretty subtle.");
         }
 
-        // ================================================================== 10. Crownless Mile
-
-        private static IEnumerator M09(MissionContext c)
-        {
-            if (c.From.Number < 1) yield return c.Talk("Sable Knox", "Every night at closing, the Lotus sends an armored truck to Palm Terminal. Two million in chips and cash.",
-                "Sable Knox", "That truck is the Warden's payroll. Every hunter who came for your girl got paid out of it.",
-                "Malik", "Then it stops running tonight. And after?",
-                "Sable Knox", "Plans are for people who expect to live long. Stop the truck, bring it to Jax's garage. We split it there.");
-            Vector3 sable = MissionManager.PoiPos("Sable Knox", new Vector3(380f, 0f, 0f));
-            GangDef lotus = Gangs.Get(2);
-            Vector3 garage = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
-            if (c.From.Number < 2) yield return TruckJob(c, sable, lotus, garage);
-            c.PartDone(2, Game.PlayerPosition);
-            c.ReleaseStagedContact04L("Sable Knox");
-            NpcController sableNpc = c.Enemy(garage + new Vector3(10f, 0f, 6f), WeaponId.CoilBurst, NamedLook(901, 4, 0, true), 260f);
-            sableNpc.DisplayName = "Sable Knox";
-            sableNpc.Health.AddArmor(80f);
-            List<NpcController> betray = Squad(c, garage, 5, 18f, new[] { WeaponId.CoilBurst, WeaponId.GlassShot, WeaponId.VectorSidearm }, 100f, r => Gangs.Look(lotus, r), 95);
-            betray.Add(sableNpc);
-            yield return c.Talk("Sable Knox", "Thanks for the delivery, bearer. The Warden pays better than you. My loyalty mutates.",
-                "Malik", "I was counting on it.");
-            yield return c.KillAll(betray, "Survive Sable's double-cross.", "Mirage Lotus");
-            yield return c.LoseWanted("Lose the wardens.");
-            c.KeepVehiclesOnPass = false;
-            yield return c.Talk("Jax Calder", "Two million and a dead fixer on my driveway. The Warden's hunters just missed payday. I'll wash the money.");
-        }
+        // ================================================================== 10. Crownless Mile: StoryMissions.TributeWagon.cs
 
         // ================================================================== 11. The Long Switch
 

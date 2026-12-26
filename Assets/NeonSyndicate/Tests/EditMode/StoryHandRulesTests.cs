@@ -1,0 +1,108 @@
+using NUnit.Framework;
+
+namespace NeonSyndicate.Tests
+{
+    /// <summary>The rules of the story missions told with his hands: which hand opens what, checkpoints, and what they pay.</summary>
+    public sealed class StoryHandRulesTests
+    {
+        [Test]
+        public void TheWagonHasThreePlatesAndEachWantsAnotherHand()
+        {
+            Assert.AreEqual(3, StoryHandRules.PlateMoves.Length);
+            CollectionAssert.AllItemsAreUnique(StoryHandRules.PlateMoves);
+            CollectionAssert.AreEquivalent(new[] { HandMove.Charged, HandMove.Pound, HandMove.GiantHand }, StoryHandRules.PlateMoves);
+        }
+
+        [Test]
+        public void APlateGivesOnlyToItsOwnHandMoveAndOnlyFromNear()
+        {
+            foreach (HandMove plate in StoryHandRules.PlateMoves)
+                for (int m = 0; m < HandMoveRules.Moves; m++)
+                {
+                    HandMove done = (HandMove)m;
+                    Assert.AreEqual(done == plate, StoryHandRules.Rips(plate, done, 1f), plate + " against " + done);
+                    Assert.IsFalse(StoryHandRules.Rips(plate, done, StoryHandRules.PlateReach + 0.1f));
+                }
+        }
+
+        [Test]
+        public void EveryKeeperFallsToAHandMoveNoOtherKeeperFallsTo()
+        {
+            for (int m = 0; m < HandMoveRules.Moves; m++)
+            {
+                int opens = 0;
+                for (int k = 0; k < 3; k++) if (StoryHandRules.Opens((KeeperKind)k, (HandMove)m)) opens++;
+                Assert.That(opens, Is.LessThanOrEqualTo(1), ((HandMove)m).ToString());
+            }
+            for (int k = 0; k < 3; k++)
+            {
+                KeeperKind keeper = (KeeperKind)k;
+                Assert.IsTrue(StoryHandRules.Opens(keeper, StoryHandRules.Shown(keeper)), "the move on its body opens it");
+                Assert.IsFalse(StoryHandRules.Opens(keeper, HandMove.Fists), "plain fists never do");
+                Assert.IsNotEmpty(StoryHandRules.KeeperName(keeper));
+            }
+            Assert.IsTrue(StoryHandRules.Opens(KeeperKind.Stone, HandMove.Pound));
+            Assert.IsTrue(StoryHandRules.Opens(KeeperKind.Floating, HandMove.Volley));
+            Assert.IsTrue(StoryHandRules.Opens(KeeperKind.Glass, HandMove.Clap));
+            Assert.IsTrue(StoryHandRules.Opens(KeeperKind.Glass, HandMove.Beam));
+        }
+
+        [Test]
+        public void ThreeRightHandMovesBreakAKeeperAndTheWindowIsTheOldSixMinutes()
+        {
+            Assert.That(StoryHandRules.KeeperShare * 3f, Is.GreaterThanOrEqualTo(1f));
+            Assert.That(StoryHandRules.KeeperShare * 2f, Is.LessThan(1f));
+            Assert.AreEqual(360f, StoryHandRules.WardWindow);
+            Assert.That(StoryHandRules.Reach(HandMove.Pound), Is.LessThan(StoryHandRules.Reach(HandMove.Volley)));
+        }
+
+        // A save stores only the number of the next story mission and the ids of the passed ones (SaveData.StoryProgress,
+        // SaveData.Flags). So an old save from the middle of one of these missions starts it at its beginning, and a failed
+        // try of this session goes on from the same checkpoint number. Both hold as long as ids and checkpoint counts stay.
+        [TestCase("m00_broken_map", 0)] [TestCase("m01_heat_mirrors", 0)] [TestCase("m05_ashline_treaty", 2)]
+        [TestCase("m07_glass_saints", 0)] [TestCase("m09_crownless_mile", 2)] [TestCase("m10_long_switch", 1)]
+        [TestCase("m11_sunrise_debt", 2)]
+        public void CheckpointCountsOfTheStoryStayAsTheyWere(string id, int parts)
+        {
+            Assert.AreEqual(parts, StoryHandRules.Parts(id));
+            Assert.That(SagaDirection04L.Chapter(id), Is.GreaterThanOrEqualTo(0), "the id is still a chapter of the story");
+            for (int kept = 0; kept <= 3; kept++)
+            {
+                int resume = StoryHandRules.Resume(id, kept);
+                Assert.AreEqual(kept <= parts ? kept : parts, resume, "an old checkpoint goes on at the same number");
+            }
+            Assert.AreEqual(0, StoryHandRules.Resume(id, -4));
+        }
+
+        [TestCase("m09_crownless_mile")] [TestCase("m07_glass_saints")] [TestCase("m01_heat_mirrors")]
+        public void TheHandMissionsPayInCrystalNotInCoin(string id)
+        {
+            Assert.AreEqual(0, StoryHandRules.Coin(id));
+            Assert.That(StoryHandRules.Chunks(id), Is.GreaterThan(0));
+            Assert.That(StoryHandRules.Mastery(id), Is.GreaterThan(0));
+            Assert.That(StoryHandRules.PairRarity(id), Is.InRange(0, 5));
+        }
+
+        [Test]
+        public void OtherMissionsKeepTheirCoin()
+        {
+            Assert.AreEqual(-1, StoryHandRules.Coin("m04_flooded_grid"));
+            Assert.AreEqual(0, StoryHandRules.Chunks("m04_flooded_grid"));
+            Assert.AreEqual(-1, StoryHandRules.PairRarity("m04_flooded_grid"));
+        }
+
+        [Test]
+        public void EverySignHasAShapeAndADeepColour()
+        {
+            for (int m = 0; m < HandMoveRules.Moves; m++)
+            {
+                UnityEngine.Color c = StoryHandRules.Tint((HandMove)m);
+                float least = UnityEngine.Mathf.Min(c.r, UnityEngine.Mathf.Min(c.g, c.b)), most = UnityEngine.Mathf.Max(c.r, UnityEngine.Mathf.Max(c.g, c.b));
+                Assert.That(most - least, Is.GreaterThan(0.6f), "saturated, never white: " + (HandMove)m);
+                Assert.That(StoryHandRules.Shape((HandMove)m), Is.Not.EqualTo(HandShape.Count));
+            }
+            Assert.AreEqual(HandShape.Grip, StoryHandRules.Shape(HandMove.GiantHand));
+            Assert.AreEqual(HandShape.Fist, StoryHandRules.Shape(HandMove.Charged));
+        }
+    }
+}

@@ -244,7 +244,11 @@ namespace NeonSyndicate
                     for (int i = 0; s.Targets != null && i < s.Targets.Count; i++)
                     {
                         NpcController n = s.Targets[i];
-                        if (n != null && !n.IsDead) n.Health.Kill(p.gameObject, DamageType.Bullet);
+                        if (n == null || n.IsDead) continue;
+                        // A Seal Keeper lets nothing through but one hand move: the walk opens its seal first.
+                        IStoryWalkThing seal = n.Health.Filter as IStoryWalkThing;
+                        if (seal != null) seal.WalkBreak();
+                        n.Health.Kill(p.gameObject, DamageType.Bullet);
                     }
                     break;
                 case StepKind.LoseWanted:
@@ -277,6 +281,9 @@ namespace NeonSyndicate
                         Component c = s.Things[i] as Component;
                         if (c == null) continue;
                         if (i == 0) PutPlayer(c.transform.position + Vector3.right * 14f, true);
+                        // Locks that only a hand move opens (lock plates, a shard cage) are opened the way the right hand would.
+                        IStoryWalkThing hands = s.Things[i] as IStoryWalkThing;
+                        if (hands != null) { hands.WalkBreak(); continue; }
                         s.Things[i].TakeDamage(DamageInfo.Make(200f, c.transform.position + Vector3.up, Vector3.forward, p.gameObject, DamageType.Explosion));
                     }
                     break;

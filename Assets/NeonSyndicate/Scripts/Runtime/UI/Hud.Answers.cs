@@ -137,18 +137,35 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// The three beats of a clash, a crystal for each: his own when he won it, the enemy's when he lost it, an empty ring
+        /// while it is still to come. The timing itself is the ring of light on the knot. Until he has won a few clashes the
+        /// button stands under them.
+        /// </summary>
         private static void DrawClash(float w, float h)
         {
-            Color mine = LookPower.Light(ArmRules.Family(Gauntlets.Main)), theirs = LookPower.Light(ArmRules.Family((ArmKind)(int)CrewBattle.Theirs));
-            float wide = 460f, x = w * 0.5f - wide * 0.5f, y = h * 0.72f, share = Mathf.Clamp01(0.5f + CrewBattle.Shown * 0.5f), at = x + wide * share;
-            UIKit.Rect(new Rect(x - 3f, y - 3f, wide + 6f, 20f), new Color(0.03f, 0.04f, 0.08f, 0.7f));
-            UIKit.Rect(new Rect(x, y, wide * share, 14f), new Color(mine.r, mine.g, mine.b, 0.95f));
-            UIKit.Rect(new Rect(at, y, wide * (1f - share), 14f), new Color(theirs.r, theirs.g, theirs.b, 0.95f));
-            PageIcons.Answer(PageIcons.Around(new Vector2(at, y + 7f), 44f), BattleAnswer.Clash);
+            WarFamily mine = GauntletRules.Family(Gauntlets.Main), theirs = CrewBattle.Theirs;
+            float y = h * 0.79f, step = 58f;
+            bool open = false;
+            for (int i = 0; i < ClashRules.Beats; i++)
+            {
+                Vector2 c = new Vector2(w * 0.5f + (i - 1) * step, y);
+                ClashBeat b = CrewBattle.BeatWas(i);
+                UIKit.Tex(new Rect(c.x - 21f, c.y - 21f, 42f, 42f), UIKit.Circle, new Color(0.03f, 0.04f, 0.08f, 0.62f));
+                if (b != ClashBeat.Open)
+                {
+                    PageIcons.Crystal(PageIcons.Around(c, 34f), b == ClashBeat.Good ? mine : theirs, b == ClashBeat.Good ? 1f : 0.55f);
+                    continue;
+                }
+                Color ring = LookPower.Light(ArmRules.Family(Gauntlets.Main));
+                ring.a = open ? 0.35f : 1f;
+                CrystalUi.Ring(new Rect(c.x - 19f, c.y - 19f, 38f, 38f), ring, 1f);
+                open = true;
+            }
+            BattleSave s = Gauntlets.Save;
+            if (s != null && s.Answers != null && (int)BattleAnswer.Clash < s.Answers.Length && s.Answers[(int)BattleAnswer.Clash] >= AnswerRules.LearnedAfter) return;
             bool pad = Pad.Connected && Pad.LastUsed;
-            float beat = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 18f);
-            UIKit.Text(new Rect(x, y - 46f, wide, 34f), "CLASH", 28, new Color(1f, 1f, 1f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(x, y + 20f, wide, 28f), "Press " + (pad ? Pad.Tag(PadButton.RB) : "[LMB]") + " fast", 20, new Color(1f, 0.92f, 0.6f, beat), TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(w * 0.5f - 260f, y + 28f, 520f, 26f), (pad ? Pad.Tag(PadButton.RB) : "[LMB]") + " as the ring closes", 18, new Color(1f, 0.94f, 0.72f, 0.95f), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         private static void DrawCaught(float w, float h, PlayerCombat c)

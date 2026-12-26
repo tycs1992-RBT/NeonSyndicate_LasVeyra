@@ -38,6 +38,10 @@ namespace NeonSyndicate
             public Vector3 From, To, Push;
             public Quaternion Facing;
             public int Stamp;
+            /// <summary>The body whose arm it grows out of, its arm of light, and whether that has begun to break.</summary>
+            public HumanoidRig Rig;
+            public Arm Arm;
+            public bool Snapped;
         }
 
         /// <summary>A led echo hand: it lives in a pooled renderer until it broke or the renderer was needed again.</summary>
@@ -91,7 +95,7 @@ namespace NeonSyndicate
         static partial void Reset()
         {
             _pool = null; _root = null; _light = null; _block = null; _plain = false; _looked = false;
-            Made.Clear(); Missed.Clear();
+            Made.Clear(); Missed.Clear(); ResetGlow(); ResetArms();
         }
 
         /// <summary>The family and rarity of a style as he wears it now.</summary>
@@ -151,6 +155,8 @@ namespace NeonSyndicate
                 if (it.Mode == Mode.Free) { best = it; break; }
                 if (best == null || it.Born < best.Born) best = it;
             }
+            Loose(best);
+            best.Rig = null; best.Snapped = false;
             best.Mode = mode; best.Shape = shape; best.Tone = tone; best.Stamp = ++_stamp;
             best.Born = Time.time; best.End = float.MaxValue; best.Cap = 1f; best.Shown = 1f; best.Push = Vector3.zero; best.Owner = null; best.Stand = false; best.NextAt = -1f;
             best.Filter.sharedMesh = shape.Mesh;
@@ -167,6 +173,7 @@ namespace NeonSyndicate
             it.Hand = shape; it.Left = left; it.From = from; it.To = to; it.Facing = facing; it.Size = size * (tone.Crowd ? 1.25f : 1f);
             it.Seconds = Mathf.Max(0.02f, seconds); it.End = it.Born + it.Seconds;
             it.Push = (to - from) / it.Seconds * 0.07f;
+            Join(it);
             Place(it, Time.time);
         }
 
@@ -175,6 +182,7 @@ namespace NeonSyndicate
             Item it = Take(Hand(shape), Mode.Led, tone);
             if (it == null) return;
             it.Hand = shape; it.Left = left; it.Shown = 0f; it.Size = 0f;
+            Join(it);
             hand = new LedHand { On = it, Stamp = it.Stamp };
         }
 
@@ -238,6 +246,7 @@ namespace NeonSyndicate
         {
             if (_pool == null || _root == null) return;
             float now = Time.time;
+            DebugArmTick(now);
             for (int i = 0; i < _pool.Length; i++) if (_pool[i].Mode != Mode.Free) Place(_pool[i], now);
         }
 
@@ -250,6 +259,7 @@ namespace NeonSyndicate
             bool mirror = false;
             if (broken >= 1f || (it.Mode == Mode.Flash && (it.Owner == null || it.Owner.Rig == null || it.Owner.Rig.ForearmR == null)))
             {
+                Loose(it);
                 it.Mode = Mode.Free;
                 it.Go.SetActive(false);
                 return;
@@ -282,9 +292,11 @@ namespace NeonSyndicate
                 if (it.NextAt > 0f && now >= it.NextAt) Turn(it, it.Next);
                 float fly = it.Mode == Mode.Thrown ? Mathf.Clamp01(age / it.Seconds) : 0f;
                 if (it.Mode == Mode.Thrown) at = Vector3.Lerp(it.From, it.To, fly);
+                // It grows out of his real hand: a led hand leaves his fist for its place, and none hides the enemy from the camera.
+                if (it.Rig != null) at = Tied(it, at);
                 // The part is a left hand, 1 long, the fingers along +z and the back up: an open hand turns its palm forward.
                 if (HandLightRules.PalmFirst(it.Hand)) turn = turn * Quaternion.LookRotation(Vector3.up, Vector3.back);
-                scale = it.Size / it.Shape.Unit * (it.Mode == Mode.Thrown ? HandLightRules.ThrownSize(age) : Mathf.Lerp(0.18f, 1f, it.Shown));
+                scale = it.Size / it.Shape.Unit * (it.Mode == Mode.Thrown ? HandLightRules.ThrownSize(age, it.Size) : HandLightRules.LedSize(it.Shown, it.Size));
                 grown = it.Mode == Mode.Thrown ? HandLightRules.Grown(age, HandLightRules.ThrowGrow) : it.Shown;
                 mirror = !it.Left;
                 Vector3 middle = HandLightRules.Middle(it.Hand) * scale;
@@ -303,7 +315,11 @@ namespace NeonSyndicate
             it.T.SetPositionAndRotation(at, turn);
             it.T.localScale = size;
             it.Render.enabled = true;
-            if (_plain) return;
+            if (_plain)
+            {
+                if (it.Arm != null) ArmTick(it, age, broken, calm, at, turn * Vector3.forward, scale, new Color(0f, 0f, 0f, 0f));
+                return;
+            }
             HandLightShape s = it.Shape;
             float spread = s.Size * (calm ? 0.3f : 0.6f) * (it.Tone.Crowd ? 1.3f : 1f);
             Vector3 push = it.Mode == Mode.Flash ? (Vector3)s.Axis * (s.Length * 0.5f) : it.T.InverseTransformVector(it.Push);
@@ -316,11 +332,35 @@ namespace NeonSyndicate
             _block.SetFloat(FamilyId, (int)it.Tone.Family);
             _block.SetFloat(GrowId, Mathf.Clamp01(grown));
             _block.SetFloat(BreakId, broken);
+            // A hand breaks from the fingertips to the wrist; a weapon of light all over at once.
+            _block.SetFloat(OrderId, it.Mode == Mode.Flash ? 0f : 1f);
             _block.SetVector(AxisId, s.Axis);
             _block.SetVector(SpanId, new Vector4(s.Length, s.Wide, spread, (it.Stamp % 97) * 0.37f));
             _block.SetVector(PushId, push);
             _block.SetColor(RimId, rim);
             it.Render.SetPropertyBlock(_block);
+            if (it.Arm != null) ArmTick(it, age, broken, calm, at, turn * Vector3.forward, scale, rim);
+        }
+
+        /// <summary>
+        /// Where a hand that is tied to his arm is drawn: a led hand comes out of his fist, and a hand that has left him is
+        /// moved aside when it would hide the enemy he fights from the camera.
+        /// </summary>
+        private static Vector3 Tied(Item it, Vector3 at)
+        {
+            Vector3 wrist, way;
+            float body;
+            if (!Cuff(it.Rig, it.Left, out wrist, out way, out body)) return at;
+            Vector3 fist = wrist + way * (0.08f * body);
+            if (it.Mode == Mode.Led) at = Vector3.Lerp(fist, at, HandLightRules.Out(it.Shown));
+            PlayerController p = Game.Player;
+            PlayerCombat c = p != null ? p.Combat : null;
+            CharacterBase foe = c != null ? (c.LockTarget != null ? c.LockTarget : c.SoftTarget) : null;
+            if (foe == null || foe.IsDead || Game.Cam == null) return at;
+            float gone = Mathf.Clamp01(((at - fist).magnitude - HandLightRules.AsideFrom) / 0.8f);
+            if (gone <= 0f) return at;
+            float size = it.Size * (it.Mode == Mode.Thrown ? 1f : it.Shown);
+            return at + HandLightRules.Aside(Game.Cam.transform.position, foe.ChestPosition, at, size * 0.35f) * gone;
         }
 
         /// <summary>

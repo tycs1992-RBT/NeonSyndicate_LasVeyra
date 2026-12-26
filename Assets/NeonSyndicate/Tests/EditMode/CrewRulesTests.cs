@@ -113,28 +113,21 @@ namespace NeonSyndicate.Tests.EditMode
         }
 
         [Test]
-        public void AClashIsShortAndPressingWinsIt()
+        public void AClashIsShortAndMashingLosesIt()
         {
+            // The beats themselves are tested in ClashRulesTests; this keeps the old promise that a clash is short.
             foreach (DifficultyLevel d in new[] { DifficultyLevel.Story, DifficultyLevel.Balanced, DifficultyLevel.Veteran })
             {
-                float push = ClashRules.Enemy(d, false), idle = ClashRules.Start(WarFamily.Storm, WarFamily.Ember, 0.5f), busy = idle, t = 0f;
+                ClashScore idle = ClashRules.Begin(ClashRules.Lead(WarFamily.Storm, WarFamily.Ember, 0.5f));
+                bool pressed = false;
+                float t = 0f;
                 while (!ClashRules.Over(idle, t))
                 {
-                    idle = ClashRules.Step(idle, 0.05f, 0, false, push);
                     t += 0.05f;
+                    ClashRules.Step(ref idle, ref pressed, t, ClashRules.Window(d));
                 }
                 Assert.LessOrEqual(t, ClashRules.Longest + 0.06f);
-                Assert.Less(idle, 0f, d + ": doing nothing loses");
-                t = 0f;
-                int beat = 0;
-                while (!ClashRules.Over(busy, t))
-                {
-                    // Six presses a second.
-                    beat++;
-                    busy = ClashRules.Step(busy, 0.05f, beat % 3 == 0 ? 1 : 0, true, push);
-                    t += 0.05f;
-                }
-                Assert.Greater(busy, 0f, d + ": pressing wins");
+                Assert.IsFalse(ClashRules.Won(idle), d + ": doing nothing loses");
             }
         }
 

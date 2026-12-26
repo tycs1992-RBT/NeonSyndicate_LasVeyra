@@ -30,7 +30,7 @@ namespace NeonSyndicate
             new Contact { Name = "June Pyre", UnlockAt = 6, Hello = "Empty? I can fill your power. It costs something, of course.", Talk = "Power always costs something, Malik. Make sure you're the one deciding the price." },
             new Contact { Name = "Iris Moon", UnlockAt = 7, Hello = "I know which calling stones sing. Ask me when you want a contract.", Talk = "Every secret is currency. You still owe me two." },
             new Contact { Name = "Officer Valez", UnlockAt = 8, Hello = "Wardens on your back? Call me. I can lose a file, for a price.", Talk = "We never had this conversation. We never have any conversation." },
-            new Contact { Name = "Sable Knox", UnlockAt = 10, Hello = "I buy guns nobody asks about. Call me before you throw them away.", Talk = "No hard feelings about the workshop. Okay, some hard feelings." },
+            new Contact { Name = "Sable Knox", UnlockAt = 10, Hello = "I buy guns nobody asks about. Call me before you throw them away.", Talk = "No hard feelings about the wagon. You freed forty hearts and broke mine. Okay, some hard feelings." },
             new Contact { Name = "The Collector", UnlockAt = 1, Hello = "Satchels are hidden all over this city. Find some, then call me.", Talk = "" },
         };
 

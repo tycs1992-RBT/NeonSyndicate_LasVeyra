@@ -19,6 +19,7 @@ Shader "NeonSyndicate/Look Hand Light"
         _Push("Push of the pieces (object space, metres)", Vector) = (0,0,0,0)
         [HDR] _Rim("Rim in the rarity colour (alpha 0: the family's own)", Color) = (0,0,0,0)
         _Seen("Sees what stands behind (the Void pull)", Range(0,1)) = 1
+        _Order("Breaks in order from the far end of the axis to its start (0 by chance, 1 in order)", Range(0,1)) = 0
         [MainTexture] _BaseMap("Unused", 2D) = "white" {}
     }
     SubShader
@@ -39,7 +40,7 @@ Shader "NeonSyndicate/Look Hand Light"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _Axis, _Span, _Push, _Rim, _BaseMap_ST;
-            float _Family, _Grow, _Break, _Seen;
+            float _Family, _Grow, _Break, _Seen, _Order;
             CBUFFER_END
             #include "LookCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
@@ -67,7 +68,9 @@ Shader "NeonSyndicate/Look Hand Light"
                 float3 p = i.p.xyz, n = i.n, axis = normalize(_Axis.xyz);
                 float3 r = Hash3(i.piece.w + 1.0);
                 // Every piece starts a little later than the last and is gone before the end.
-                float gone = saturate(_Break * 1.35 - r.x * 0.35);
+                float tipward = saturate((dot(i.piece.xyz, axis) - _Axis.w) / max(_Span.x, 1e-3));
+                float wait = lerp(r.x, 1.0 - tipward, _Order), late = lerp(0.35, 1.1, _Order);
+                float gone = saturate(_Break * (1.0 + late) - wait * late);
                 if (gone > 0.0)
                 {
                     float3 mid = i.piece.xyz, turn = normalize(r * 2.0 - 1.0 + 1e-3);

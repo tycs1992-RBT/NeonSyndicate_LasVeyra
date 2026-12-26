@@ -97,7 +97,7 @@ namespace NeonSyndicate
             },
             new TrialDef
             {
-                Id = Clash, Name = "Trial of the Clash", Task = "Meet a captain's great blow twice. Hold your heavy attack into it, then press attack fast.", Keys = "Hold left mouse, then tap it", Pad = "Hold RT, then tap RB",
+                Id = Clash, Name = "Trial of the Clash", Task = "Meet a captain's great blow twice. Hold your heavy attack into it, then press attack once as each ring closes.", Keys = "Hold left mouse, then press it on each beat", Pad = "Hold RT, then press RB on each beat",
                 Goal = TrialGoal.Answer, Answer = BattleAnswer.Clash, Need = 2, Crystal = 2, Floor = 1, Stone = true, Bronze = 120f, Silver = 70f, Gold = 40f,
                 Waves = new[] { new[] { O(CrewKind.Striker, WarFamily.Void, 2, BattleAnswer.Clash) } }
             },

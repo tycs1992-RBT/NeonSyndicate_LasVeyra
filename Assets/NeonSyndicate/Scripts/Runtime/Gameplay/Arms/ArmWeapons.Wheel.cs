@@ -223,7 +223,7 @@ namespace NeonSyndicate
             MoveBook.Add("answer.catch", five, "Catch", "Right mouse as it arrives", "LB as it arrives", "Green C: raise your guard as the bolt or beam arrives. Your open hand drinks it.");
             MoveBook.Add("answer.caught", five, "Give it back", "Hold left mouse or 1 to 4", "RT or D-pad", "You caught an attack. Your next heavy hit or power is free and much stronger.");
             MoveBook.Add("answer.slip", five, "Slip", "Shift as it lands", "B as it lands", "Blue S: dodge at the last moment. Time slows, and your next light hit is a counter.");
-            MoveBook.Add("answer.clash", five, "Clash", "Hold left mouse into it, then press it fast", "Hold RT into it, then press RB fast", "Pink X: meet a great blow with your charged hit. Win the struggle and the enemy reels.");
+            MoveBook.Add("answer.clash", five, "Clash", "Hit into the glint, then left mouse on each beat", "Hit into the glint, then RB on each beat", "Strike as an enemy's fist glints, or turn your Twin Beam on a caster. Press ONCE each time the ring touches the knot. Two good beats of three win.");
             MoveBook.Add("answer.ward", five, "Wards", "Hit", "Hit", "A ward takes every blow until it breaks. The family that beats his breaks it fast: Ember beats Glass, Glass beats Storm, Storm beats Void, Void beats Ember.");
             MoveBook.Add("answer.lazy", five, "Do not repeat yourself", "Mix your hits", "Mix your hits", "A striker turns the same light hit aside when it comes too often. Mix in heavy hits, a palm blast or a clap.");
             for (int i = 0; i < ArmRules.Count; i++)

@@ -20,6 +20,8 @@ namespace NeonSyndicate
         public WarFamily Family;
         public int Enemies;
         public bool Pet;
+        /// <summary>A captain leads this crew.</summary>
+        public bool Led;
     }
 
     /// <summary>What was measured in one fight.</summary>
@@ -163,6 +165,7 @@ namespace NeonSyndicate
                 l.Add(new FightRound { Name = "captain_" + Word(((WarFamily)f).ToString()), Class = FightClass.Captain, Kind = CrewKind.Striker, Family = (WarFamily)f, Enemies = 1, Pet = true });
             l.Add(new FightRound { Name = "nopet", Class = FightClass.Ordinary, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = 1, Pet = false });
             l.Add(new FightRound { Name = "five", Class = FightClass.Crew, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = CrewSize, Pet = true });
+            l.Add(new FightRound { Name = "band", Class = FightClass.Crew, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = CrewSize, Pet = true, Led = true });
             l.Add(new FightRound { Name = "ten", Class = FightClass.Crowd, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = CrowdSize, Pet = true });
             return l;
         }
@@ -246,7 +249,7 @@ namespace NeonSyndicate
         public static void Target(FightClass c, out float low, out float high)
         {
             low = c == FightClass.Ordinary ? 4f : c == FightClass.Elite || c == FightClass.Crew ? 15f : c == FightClass.Captain ? 45f : 0f;
-            high = c == FightClass.Ordinary ? 8f : c == FightClass.Elite ? 25f : c == FightClass.Captain || c == FightClass.Crew ? 75f : LongestFight;
+            high = c == FightClass.Ordinary ? 8f : c == FightClass.Elite ? 25f : c == FightClass.Captain ? 75f : c == FightClass.Crew ? 100f : LongestFight;
         }
 
         public static string TargetText(FightClass c)

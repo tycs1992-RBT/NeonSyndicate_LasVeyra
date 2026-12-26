@@ -724,6 +724,13 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/HandPose.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 5: fights that answer the hands, living fists, mission m09 as fantasy (owner order of 2026-12-25)",
+   "files": [
+    "Assets/NeonSyndicate/Tests/EditMode/OneGameStoryH8STests.cs",
+    "Docs/STORY.md"
+   ]
   }
  ],
  "new_in": [

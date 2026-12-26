@@ -54,7 +54,7 @@ namespace NeonSyndicate
             T("Riposte", "Answering", "A Parry throws this style's far move at once, for free.", All),
             T("Slipstream", "Slipping", "Time stays slow a little longer after a Slip.", All),
             T("Bulwark", "Stubborn", "Guarding costs a third less stamina.", Bits(ArmKind.Glass, ArmKind.Void, ArmKind.EmberMaul, ArmKind.VoidHook)),
-            T("Titan Grip", "Titan", "In a Clash every press counts twice.", All),
+            T("Titan Grip", "Titan", "In a Clash the good moment is a third wider.", All),
             T("Pack Bond", "Bonded", "Kills fill the Bond half again as fast.", All),
             T("Tag Echo", "Echoing", "The pet is ready for its next tag move three seconds sooner.", All),
             T("Molten Form", "Molten", "The Bond Form lasts four seconds longer, and every kill in it adds a little.", All),

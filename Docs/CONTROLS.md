@@ -28,7 +28,8 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | A fist out of the guard | Left mouse while guarding is the palm blast: let the guard go first | RB (R1) while LB (L1) is held longer than a moment |
 | Far move of your style (one for each of the twelve) | Hold right mouse, tap X (or the front mouse side button) | Hold LT (L2), tap RT (R2) |
 | Dodge, and slip past an attack at the last moment | Tap Left Shift | B (Circle) |
-| Clash with a great blow (elites, captains, bosses) | Hold left mouse until it lands, then press left mouse again and again | Hold RT (R2) until it lands, then press RB (R1) again and again |
+| Clash, fist against fist: strike as an enemy's fist glints, or hold a charged hit into a great blow. Then press ONCE each time the ring of light touches the knot; two good beats of three win | Left mouse | RB (R1) |
+| Clash, beam against beam: turn the Twin Beam on a caster and wait for his beam. The same three beats | Left mouse on each beat | RB (R1) on each beat |
 | Special of your second pair | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |

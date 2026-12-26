@@ -146,7 +146,7 @@ namespace NeonSyndicate.Tests
             for (int i = 0; i < 3; i++) list.Add(At("M08 transmitter " + (i + 1), masts[i] + new Vector3(3f, 0f, 3f)));
             Vector3 sable = MissionManager.PoiPos("Sable Knox", new Vector3(380f, 0f, 0f));
             list.Add(At("M09 start (Sable Knox)", sable));
-            list.Add(Car("M09 armored truck", MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f))));
+            list.Add(Car("M09 tribute wagon", MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f))));
             list.Add(Car("M10 van", MissionManager.RoadNear(home + new Vector3(180f, 0f, 60f))));
             list.Add(At("M10 motel", MissionManager.PoiPos("Starlite Motel Room 7", MissionManager.SitePos("StarliteMotel", new Vector3(1290f, 0f, -350f)))));
             list.Add(At("M11 start (Luma)", MissionManager.PoiPos("Luma", new Vector3(1290f, 0f, -340f))));
@@ -191,8 +191,7 @@ namespace NeonSyndicate.Tests
                 new KeyValuePair<string, Vector3[]>("M03 king's car to the meet", new[] { MissionManager.RoadNear(dante + new Vector3(60f, 0f, 30f)), MissionManager.RoadNear(meet) }),
                 new KeyValuePair<string, Vector3[]>("M04 ambulance to the canal", new[] { MissionManager.RoadNear(clinic + new Vector3(0f, 0f, 8f)), canal }),
                 new KeyValuePair<string, Vector3[]>("M04 ambulance back to the clinic", new[] { canal, clinic }),
-                new KeyValuePair<string, Vector3[]>("M09 truck to the airstrip", new[] { MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f)), air }),
-                new KeyValuePair<string, Vector3[]>("M09 truck to the garage", new[] { MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f)), garage }),
+                new KeyValuePair<string, Vector3[]>("M09 tribute wagon to the Warden's sky dock", new[] { MissionManager.RoadNear(sable + new Vector3(0f, 0f, 70f)), StoryMissions.WardenGate() }),
                 new KeyValuePair<string, Vector3[]>("M10 van to the airstrip", new[] { MissionManager.RoadNear(home + new Vector3(180f, 0f, 60f)), MissionManager.RoadNear(air + new Vector3(-80f, 0f, 0f)) })
             };
             foreach (KeyValuePair<string, Vector3[]> leg in legs)
@@ -219,12 +218,11 @@ namespace NeonSyndicate.Tests
         [Test]
         public void VehicleDeliveriesIntoTheCourtCanBeDriven()
         {
-            // Three story deliveries end inside the central court of the unified world, which has no streets of its own.
+            // Two story deliveries end inside the central court of the unified world, which has no streets of its own.
             CourtReachH8S court = new CourtReachH8S(_civic, _civicVenues, -200f, -170f, 200f, 280f);
             Vector3 garage = _civic.FindPoi("Jax Calder Customs").Position, clinic = _civic.FindPoi("Mara Solane Street Clinic").Position;
             Check(court, "M01 Vanta Arrow", "Vanta Arrow", garage, 9f);
             Check(court, "M04 ambulance", "Harbor Lifeline Ambulance", clinic, 10f);
-            Check(court, "M09 armored truck", "Anvil Sentinel Armored Truck", garage, 10f);
         }
 
         private static void Check(CourtReachH8S court, string label, string vehicle, Vector3 target, float deliveryRadius)

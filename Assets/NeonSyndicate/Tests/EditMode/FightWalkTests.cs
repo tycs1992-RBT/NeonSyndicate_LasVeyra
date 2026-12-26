@@ -42,8 +42,8 @@ namespace NeonSyndicate.Tests.EditMode
             Assert.AreEqual(4, captains.Count);
             Assert.AreEqual(1, alone, "one fight without the pet");
             Assert.AreEqual(1, crowds);
-            Assert.AreEqual(1, crews);
-            Assert.AreEqual(27, all.Count);
+            Assert.AreEqual(2, crews);
+            Assert.AreEqual(28, all.Count);
         }
 
         [Test]
@@ -72,9 +72,9 @@ namespace NeonSyndicate.Tests.EditMode
         [Test]
         public void NamesAndPartsOfNamesFindTheRightFights()
         {
-            Assert.AreEqual(27, FightWalkRules.Choose(null).Count);
-            Assert.AreEqual(27, FightWalkRules.Choose(" ").Count);
-            Assert.AreEqual(27, FightWalkRules.Choose("All").Count);
+            Assert.AreEqual(28, FightWalkRules.Choose(null).Count);
+            Assert.AreEqual(28, FightWalkRules.Choose(" ").Count);
+            Assert.AreEqual(28, FightWalkRules.Choose("All").Count);
             List<FightRound> one = FightWalkRules.Choose("striker_ember");
             Assert.AreEqual(1, one.Count);
             Assert.AreEqual(CrewKind.Striker, one[0].Kind);
