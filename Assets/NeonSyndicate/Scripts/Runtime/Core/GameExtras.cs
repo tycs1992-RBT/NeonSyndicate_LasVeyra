@@ -66,6 +66,7 @@ namespace NeonSyndicate
         {
             MoveBook.ResetStatics();
             LookLand2.ResetStatics(); LookSnow2.ResetStatics();
+            LootWorldLayout.ResetStatics();
             LookThrift.ResetStatics();
             MeleeImpact.ResetStatics();
             MeleeHud.ResetStatics();

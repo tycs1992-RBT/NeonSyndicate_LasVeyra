@@ -196,7 +196,6 @@ namespace NeonSyndicate
             Vector3 way = SaddleWay(pl);
             float reach = PetRideRules.BiteReach(r.Archetype, StageOf(r));
             bool close = !pl.MountAir && Before(pl, way, reach + 1f, 0.35f).Count > 0;
-            CombatDirector.MarkCombat();
             _body.PlayAction(close ? (_biteOther ? CreatureAction.Bite : CreatureAction.Claw) : CreatureAction.Spit, 0.42f, 0.18f, 0.32f, delegate { BiteLands(r, way, close); });
             BattleSounds.Play(BattleSounds.Clip.Slip, HeartOf(r), _body.MouthPosition, 0.45f, close ? 0.8f : 1.1f);
         }
@@ -220,13 +219,16 @@ namespace NeonSyndicate
                 }
                 if (foes.Count > 0)
                 {
+                    CombatDirector.MarkCombat();
                     PetXpAdd(r, PetBattleRules.XpOwnHit);
                     if (Game.Cam != null) Game.Cam.Shake(0.1f);
                     return;
                 }
             }
             CharacterBase far = SaddleTarget(pl, 34f);
-            if (far != null) FarShot(r, _body.MouthPosition, far, dmg * 0.8f, true);
+            if (far == null) return;
+            CombatDirector.MarkCombat();
+            FarShot(r, _body.MouthPosition, far, dmg * 0.8f, true);
         }
 
         /// <summary>Whom he means from the saddle: the one the camera looks at, else the nearest before the pet.</summary>
@@ -258,7 +260,6 @@ namespace NeonSyndicate
             _breathAt = Time.time + PetRideRules.BreathPause;
             _biteAt = Time.time + 0.7f;
             Vector3 way = SaddleWay(pl);
-            CombatDirector.MarkCombat();
             _body.Glow(2f);
             _body.PlayAction(CreatureAction.Breath, 0.8f, 0.3f, 0.45f, delegate { BreathLands(r, way); });
             BattleSounds.Play(BattleSounds.Clip.WardUp, HeartOf(r), _body.MouthPosition, 0.7f, 0.7f);
@@ -290,7 +291,9 @@ namespace NeonSyndicate
                 if (!c.IsDead && Light(c) && !c.IsRagdolled) c.Knockdown(way * 7f + Vector3.up * 3.5f, c.ChestPosition, 0.8f);
                 else if (!c.IsDead) Pin(c, 0.6f);
             }
-            if (foes.Count > 0) PetXpAdd(r, PetBattleRules.XpTagHit);
+            if (foes.Count == 0) return;
+            CombatDirector.MarkCombat();
+            PetXpAdd(r, PetBattleRules.XpTagHit);
         }
 
         /// <summary>At a gallop its shoulder throws whoever stands in its way.</summary>

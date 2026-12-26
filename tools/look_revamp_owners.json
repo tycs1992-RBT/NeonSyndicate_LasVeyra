@@ -801,7 +801,9 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/HumanoidPose.Ride.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Characters/PlayerCamera.Travel.cs",
-    "Assets/NeonSyndicate/Scripts/Runtime/Characters/TravelTypes.cs"
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/TravelTypes.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootWorldLayout.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/LootWorldTests.cs"
    ]
   }
  ],

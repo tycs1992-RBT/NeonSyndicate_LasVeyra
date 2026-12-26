@@ -85,11 +85,52 @@ namespace NeonSyndicate
 
         // ================================================================== chests
 
+        // Ten parts of the game ask for these places, two of them while he already plays, and working them out takes a third of a second.
+        // The plan of a city does not change once it stands, so each list is worked out once and handed out as a copy.
+        private static readonly object Gate = new object();
+        private static CityLayout _city;
+        private static int _seed, _plan;
+        private static List<LootChestSite> _chests;
+        private static List<LootCacheSite> _caches;
+
+        /// <summary>Forgets the city of the last session (called by GameExtras.ResetStatics).</summary>
+        public static void ResetStatics()
+        {
+            lock (Gate)
+            {
+                _city = null;
+                _chests = null;
+                _caches = null;
+            }
+        }
+
+        /// <summary>Drops the kept lists when another city is asked for, or the same one while its plan was still growing.</summary>
+        private static void KeepFor(CityLayout L, int seed)
+        {
+            int plan = L.Pois.Count + 7 * L.TreeSpots.Count + 13 * L.RockSpots.Count + 29 * L.PineSpots.Count + 53 * L.StreetLampSpots.Count;
+            if (ReferenceEquals(_city, L) && _seed == seed && _plan == plan) return;
+            _city = L;
+            _seed = seed;
+            _plan = plan;
+            _chests = null;
+            _caches = null;
+        }
+
         /// <summary>Every chest spot, in index order: city, Badlands, Frostline, then the Inner World vaults.</summary>
         public static List<LootChestSite> Chests(CityLayout L, int seed)
         {
+            if (L == null) return new List<LootChestSite>();
+            lock (Gate)
+            {
+                KeepFor(L, seed);
+                if (_chests == null) _chests = WorkOutChests(L, seed);
+                return new List<LootChestSite>(_chests);
+            }
+        }
+
+        private static List<LootChestSite> WorkOutChests(CityLayout L, int seed)
+        {
             List<LootChestSite> all = new List<LootChestSite>();
-            if (L == null) return all;
             List<Vector3> city = new List<Vector3>();
             CityCandidates(L, city);
             List<Vector3> bad = new List<Vector3>();
@@ -301,8 +342,18 @@ namespace NeonSyndicate
         /// <summary>Every Satchel spot, in index order: rooftops, ledges, then under the bridges.</summary>
         public static List<LootCacheSite> Caches(CityLayout L, int seed)
         {
+            if (L == null) return new List<LootCacheSite>();
+            lock (Gate)
+            {
+                KeepFor(L, seed);
+                if (_caches == null) _caches = WorkOutCaches(L, seed);
+                return new List<LootCacheSite>(_caches);
+            }
+        }
+
+        private static List<LootCacheSite> WorkOutCaches(CityLayout L, int seed)
+        {
             List<LootCacheSite> all = new List<LootCacheSite>();
-            if (L == null) return all;
             List<Vector3> roofs = new List<Vector3>();
             List<Vector3> ledges = new List<Vector3>();
             RoofCandidates(L, roofs, ledges);

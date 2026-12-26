@@ -96,6 +96,8 @@ namespace NeonSyndicate.Tests
         [Test]
         public void LayoutIsDeterministic()
         {
+            Assert.That(Chests.Count + Caches.Count, Is.GreaterThan(0));
+            LootWorldLayout.ResetStatics();
             List<LootChestSite> a = LootWorldLayout.Chests(TestData.City, TestData.DefaultSeed);
             List<LootCacheSite> b = LootWorldLayout.Caches(TestData.City, TestData.DefaultSeed);
             Assert.That(a.Count, Is.EqualTo(Chests.Count));
@@ -105,6 +107,22 @@ namespace NeonSyndicate.Tests
                 Assert.That(a[i].Kind, Is.EqualTo(Chests[i].Kind), "chest " + i);
             }
             for (int i = 0; i < b.Count; i++) Assert.That(b[i].Pos, Is.EqualTo(Caches[i].Pos), "satchel " + i);
+        }
+
+        [Test]
+        public void PlacesAreWorkedOutOnceAndHandedOutAsACopy()
+        {
+            List<LootChestSite> a = LootWorldLayout.Chests(TestData.City, TestData.DefaultSeed);
+            LootChestSite first = a[0];
+            a.Clear();
+            List<LootChestSite> b = LootWorldLayout.Chests(TestData.City, TestData.DefaultSeed);
+            Assert.That(b.Count, Is.EqualTo(LootWorldLayout.ChestCount), "a user who empties the list empties only the own copy");
+            Assert.That(b[0], Is.SameAs(first), "the second asker gets the places of the first one");
+            List<LootChestSite> other = LootWorldLayout.Chests(TestData.City, TestData.DefaultSeed + 1);
+            int moved = 0;
+            for (int i = 0; i < other.Count && i < b.Count; i++) if (other[i].Pos != b[i].Pos) moved++;
+            Assert.That(moved, Is.GreaterThan(50), "another seed has other places");
+            Assert.That(LootWorldLayout.Chests(TestData.City, TestData.DefaultSeed)[0].Pos, Is.EqualTo(first.Pos), "and the first seed keeps its own");
         }
 
         [Test]
