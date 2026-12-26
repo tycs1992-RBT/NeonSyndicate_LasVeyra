@@ -32,6 +32,14 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>The soft sound of a small text at the edge of the screen, at most one in twelve seconds.</summary>
+        public void Note()
+        {
+            if (!Ready) return;
+            if (SoundCalmRules.Note(Time.unscaledTime, _messageAt, VoicePlayer.MusicShare < 0.97f)) Play2D(SfxId.Notify, 0.35f);
+            else _held++;
+        }
+
         /// <summary>False for a message sound that comes too soon, and for a made sound that would only nag.</summary>
         private bool MayPlay(SfxId id, bool screen)
         {

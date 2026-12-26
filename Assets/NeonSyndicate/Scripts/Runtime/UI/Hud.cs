@@ -92,7 +92,7 @@ namespace NeonSyndicate
             foreach (Note n in _notes) if (n.Text == text) { n.Time = Mathf.Max(n.Time, seconds); return; }
             _notes.Add(new Note { Text = text, Time = seconds });
             if (_notes.Count > 7) _notes.RemoveAt(0);
-            if (Game.Audio != null) Game.Audio.Play2D(SfxId.Notify, 0.35f);
+            if (Game.Audio != null) Game.Audio.Note();
         }
 
         /// <summary>Long notes (tips, new quests) wait while the player fights; short ones that matter now still show.</summary>

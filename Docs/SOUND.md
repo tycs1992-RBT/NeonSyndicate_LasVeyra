@@ -46,7 +46,8 @@ voice and the words (`SpokenLines.Key`), so a changed line looks for a new recor
 ## The code
 
 - **Effects**: `Audio/Recorded`. Every bank asks `RecordedSounds.ClipOrMade(name, make)`. `SoundCalmRules` holds how loud and how
-  often a made sound may be heard; a recording ignores it. One message sound in 2.5 seconds at most, none while somebody speaks.
+  often a made sound may be heard; a recording ignores it. One message sound in 2.5 seconds at most, none while somebody speaks. A small text at
+  the edge of the screen (`Hud.Notify`) rings at most once in 12 seconds; the text itself always shows.
 - **The page Sounds**: `UI/MenuSystem.Sounds.cs`, `RecordedSounds.Heard.cs` and the engine-free `SoundMemory`. All versions of a
   sound share one switch (all footsteps are "step"). Whoever starts a sound has to go through one of these, or the page does not
   know it and its factor in `levels.txt` is ignored: `RecordedSounds.Dress` for a single sound, `Weigh` for one that must keep its

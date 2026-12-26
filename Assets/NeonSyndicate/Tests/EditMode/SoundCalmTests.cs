@@ -45,6 +45,17 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void ASmallTextRingsRarelyAndNewsThatMatterRingSooner()
+        {
+            Assert.IsTrue(SoundCalmRules.Note(100f, -99f, false));
+            Assert.IsFalse(SoundCalmRules.Note(111.9f, 100f, false), "ten texts in ten seconds are one sound");
+            Assert.IsTrue(SoundCalmRules.Note(112f, 100f, false));
+            Assert.IsFalse(SoundCalmRules.Note(200f, 100f, true), "not during a spoken line");
+            Assert.IsTrue(SoundCalmRules.Message(103f, 100f, false), "a mission or land in danger does not wait that long");
+            Assert.Greater(SoundCalmRules.NoteGap, 4f * SoundCalmRules.MessageGap);
+        }
+
+        [Test]
         public void ALoopThatBreathesIsSilentMostOfTheTime()
         {
             float[] tone = new float[2205];

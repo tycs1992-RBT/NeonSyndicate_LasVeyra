@@ -30,6 +30,9 @@ namespace NeonSyndicate
     {
         /// <summary>At most one message sound in so many seconds.</summary>
         public const float MessageGap = 2.5f;
+
+        /// <summary>Seconds a small text at the edge of the screen stays silent after the last message sound.</summary>
+        public const float NoteGap = 12f;
         /// <summary>No loop with a steady tone is heard for longer than this at a time.</summary>
         public const float MostTone = 4f;
 
@@ -196,6 +199,12 @@ namespace NeonSyndicate
 
         /// <summary>May a message sound start now? Not while somebody speaks, and not within MessageGap of the last one.</summary>
         public static bool Message(float now, float last, bool speaking) { return !speaking && now - last >= MessageGap; }
+
+        /// <summary>
+        /// May a small text at the edge of the screen ring? Hundreds of places show such texts, so it rests much longer than
+        /// the news that matter (a mission, land in danger, an event). The text itself always shows.
+        /// </summary>
+        public static bool Note(float now, float last, bool speaking) { return !speaking && now - last >= NoteGap; }
 
         /// <summary>The shortest time between two starts of the same made sound, so that ten pickups are not ten chimes.</summary>
         public static float Gap(SfxId id)
