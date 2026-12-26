@@ -359,7 +359,9 @@ namespace NeonSyndicate
                         _sheath.widthMultiplier = w * 0.34f;
                         _fork.widthMultiplier = Mathf.Min(w * 0.22f, 0.16f);
                         _core.widthMultiplier = w * 0.16f;
-                        if (jag) { Jag(_sheath, Mathf.Clamp(w * 1.6f, 0.12f, 0.5f)); Jag(_fork, Mathf.Clamp(w * 2.6f, 0.2f, 0.9f)); }
+                        // On a short way a wild line folds into a scribble: it may swing out by a share of its length only.
+                        float calm = (_to - _from).magnitude;
+                        if (jag) { Jag(_sheath, Mathf.Min(calm * 0.09f, Mathf.Clamp(w * 1.6f, 0.12f, 0.5f))); Jag(_fork, Mathf.Min(calm * 0.15f, Mathf.Clamp(w * 2.6f, 0.2f, 0.9f))); }
                         break;
                     case WarFamily.Void:
                         _sheath.SetPosition(0, _from); _sheath.SetPosition(1, _to);

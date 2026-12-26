@@ -42,6 +42,10 @@ namespace NeonSyndicate
             PlayerDamageHooks.Register("pet_step_in", 20, StepIn);
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
             DebugPages.Register(new MenuPage { Title = "Pets", Order = 57, Draw = PetDebug.Draw });
+            MoveBook.Add("pet.spark", "Pets", "Big spark (baby)", "C (or U)", "Y in a fight", "A baby sits on your shoulder and throws small sparks. Your button makes it throw a big one that leaves its mark. Nothing can hurt a baby.");
+            MoveBook.Add("pet.grow", "Pets", "It grows up", "E at a Veyari stone", "Y at a Veyari stone", "Baby, junior, senior, master. When your pet has done enough, bring it to one of the four stones and lay your hand on it. Pause > BONDS says what is missing and marks the nearest stone.");
+            MoveBook.Add("pet.fold", "Pets", "It folds into a light", "Hold N calls it out", "Hold LB + D-pad down", "A senior or a master is too big for doors and rooms. It waits as a light at your shoulder, fights on from there and comes out where there is room.");
+            MoveBook.Add("pet.unleash", "Pets", "Unleash (master)", "Hold right mouse, tap C", "Hold LT, tap Y", "With a full bond your master takes the shape of its ancient sire for ten seconds, three times its size. Then it rests.");
             MoveBook.Add("pet.assist", "Pets", "Tag move", "C (or U)", "Y in a fight", "One press in the middle of your combo and the pet does its big move: lances hold an enemy in the air, a taunt draws them all, or lightning runs through them.");
             MoveBook.Add("pet.heart", "Pets", "Crystal hearts", "Hold C (or U)", "Hold LB + D-pad up", "Pick another heart. It changes the pet's colours, the mark it leaves and what its bite does.");
             MoveBook.Add("pet.link", "Pets", "Link Strike", "Hit with any power", "Hit with any power", "Mark an enemy with a power. If your pet carries another crystal, it dives at him and both burst.");

@@ -16,8 +16,10 @@ namespace NeonSyndicate
 
         /// <summary>The point in the world. Set every frame while it is wanted.</summary>
         public Vector3 HandGoal;
-        /// <summary>0 none (it blends out), 1 the right fist goes to the point, 2 both palms are stretched at it, 3 the left fist goes to it.</summary>
+        /// <summary>0 none (it blends out), 1 the right fist goes to the point, 2 both palms are stretched at it, 3 the left fist goes to it, 4 the right palm is laid on it.</summary>
         public int HandGoalKind;
+        /// <summary>The shape of the hands that go to the point. Count leaves them as they are.</summary>
+        public HandShape HandGoalShape = HandShape.Count;
 
         private float _goalW;
         private int _goalShown;
@@ -37,7 +39,12 @@ namespace NeonSyndicate
             if (_goalW <= 0.001f || _goalShown <= 0) return;
             Vector3 point = QMath.AY(-p.RootYaw) * (_goalKept - p.RootPosition);
             Body a = b;
-            if (_goalShown == 1) a.AR = GoalArm(ref b, 1, point);
+            if (HandGoalShape != HandShape.Count && HandGoalKind > 0 && _goalW > 0.3f)
+            {
+                if (_goalShown != 3) ShapeWishR = HandGoalShape;
+                if (_goalShown == 2 || _goalShown == 3) ShapeWishL = HandGoalShape;
+            }
+            if (_goalShown == 1 || _goalShown == 4) a.AR = GoalArm(ref b, 1, point);
             else if (_goalShown == 3) a.AL = GoalArm(ref b, -1, point);
             else
             {
@@ -47,6 +54,8 @@ namespace NeonSyndicate
                 a.AR = GoalArm(ref b, 1, near + Vector3.right * (0.08f * _s));
                 a.AL = GoalArm(ref b, -1, near - Vector3.right * (0.08f * _s));
             }
+            // A palm that lies flat on a wall: the hand bent back at the wrist, the fingers up.
+            if (_goalShown == 4) a.AR.Wrist = QMath.AX(-58f);
             Blend(ref b, ref a, _goalW * _goalW * (3f - 2f * _goalW));
         }
 

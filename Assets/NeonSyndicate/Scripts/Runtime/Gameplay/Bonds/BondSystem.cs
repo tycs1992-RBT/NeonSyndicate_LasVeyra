@@ -207,8 +207,10 @@ namespace NeonSyndicate
                 TickLoan(dt);
             }
             RecordTrail();
+            TickStones();
+            TickRite(dt);
             ManageBody(dt);
-            if (playing) ReadInput();
+            if (playing && !RiteOn) ReadInput();
             else
             {
                 _hold.Reset();
@@ -364,6 +366,11 @@ namespace NeonSyndicate
                 if (_body != null && !_body.Hidden) _body.SetHidden(true);
                 return;
             }
+            if (RiteOn && _body != null)
+            {
+                RiteBody();
+                return;
+            }
             switch ((CompanionState)r.State)
             {
                 case CompanionState.Resting:
@@ -459,8 +466,8 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>Orders and, once ready, places (or swaps in) the body for the active record. True when a body is live.</summary>
-        private bool BuildBody(CompanionRecord r, int stage, string spec)
+        /// <summary>Orders a body (it is made on a worker thread). True when it lies ready.</summary>
+        private bool OrderBody(CompanionRecord r, int stage, string spec)
         {
             bool pendingMatches = _pendingBody != null && _pendingUid == r.Uid && _pendingEvo == stage && _pendingSpec == spec;
             if (!pendingMatches)
@@ -473,7 +480,7 @@ namespace NeonSyndicate
                     _bodyJob = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, stage, spec, CompanionLooks.DetailFor(r.Archetype, Settings.Graphics));
                     _bodyJobUid = r.Uid;
                 }
-                if (!_bodyJob.Finished) return _body != null;
+                if (!_bodyJob.Finished) return false;
                 if (_bodyJob.Failed || _bodyJob.Body == null)
                 {
                     if (!_buildFailReported)
@@ -483,7 +490,7 @@ namespace NeonSyndicate
                         Say(NameOf(r) + " could not appear (body build failed). It stays bonded; see the Console.", 5f, true);
                         ModuleStatus.Report("bonds", "Bonded companions", ModuleState.Partial, "A companion body failed to build: " + _bodyJob.Error, "Send the Console error along. The bond and progress are kept.");
                     }
-                    return _body != null;
+                    return false;
                 }
                 _pendingBody = _bodyJob.Body;
                 _pendingUid = r.Uid;
@@ -491,6 +498,13 @@ namespace NeonSyndicate
                 _pendingSpec = spec;
                 _bodyJob = null;
             }
+            return true;
+        }
+
+        /// <summary>Orders and, once ready, places (or swaps in) the body for the active record. True when a body is live.</summary>
+        private bool BuildBody(CompanionRecord r, int stage, string spec)
+        {
+            if (!OrderBody(r, stage, spec)) return _body != null;
             CompanionProfile prof = ProfileOf(r);
             Vector3 pos;
             float yaw;
@@ -641,6 +655,7 @@ namespace NeonSyndicate
         private void ClearRuntime()
         {
             CancelSynergy04N();
+            ClearRite();
             _trail.Clear();
             _cooldowns.Clear();
             _snapshots.Clear();
@@ -710,6 +725,8 @@ namespace NeonSyndicate
             _questsHooked = false;
             PlayerDamageHooks.Unregister(BraceHookKey);
             CloseHearts();
+            for (int i = 0; i < _stones.Count; i++) if (_stones[i].Mark != null) Blip.Remove(_stones[i].Mark);
+            _stones.Clear();
             HudOverlays.Unregister("bonds_04e");
             CompanionBudget.ResetStatics();
         }
@@ -745,6 +762,7 @@ namespace NeonSyndicate
             CompanionController.ResetStatics();
             PetStageProfile.ResetStatics();
             PetFaces.ResetStatics();
+            PetTitle.ResetStatics();
             CompanionTrailFx.ResetStatics();
             CompanionArt.ResetStatics();
             BondsPage.ResetStatics();

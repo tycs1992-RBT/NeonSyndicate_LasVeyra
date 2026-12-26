@@ -96,10 +96,17 @@ namespace NeonSyndicate
             BattleFx.Glint(mid, f, 2.6f, 4f + 2f * h, 0.2f);
         }
 
-        /// <summary>The folded pet: a crystal 0.18 m with a glow 0.4 m that bobs above and behind the right shoulder. Off lets it shrink away.</summary>
+        /// <summary>
+        /// The folded pet: a crystal 0.18 m with a glow 0.4 m that bobs above and behind the right shoulder. Off lets it shrink
+        /// away; off without a shoulder puts out every lantern.
+        /// </summary>
         public static void Lantern(Transform shoulder, WarFamily f, bool on)
         {
-            if (shoulder == null) return;
+            if (shoulder == null)
+            {
+                if (!on) for (int i = 0; i < Hangers; i++) if (_hung[i] != null) _hung[i].On = false;
+                return;
+            }
             Transform root = Root;
             if (root == null) return;
             int slot = -1;

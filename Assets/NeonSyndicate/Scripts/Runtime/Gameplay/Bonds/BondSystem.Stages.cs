@@ -46,13 +46,13 @@ namespace NeonSyndicate
         /// <summary>True when it has done enough for its next stage and only the rite is left.</summary>
         public static bool ReadyToGrow(CompanionRecord r)
         {
-            return r != null && PetStageRules.Ready(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank);
+            return r != null && PetStageRules.Ready(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust);
         }
 
         /// <summary>What is still missing for the next stage, in plain words.</summary>
         public static string MissingToGrow(CompanionRecord r)
         {
-            return r == null ? "" : PetStageRules.Missing(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank);
+            return r == null ? "" : PetStageRules.Missing(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust);
         }
 
         /// <summary>Once per second or so: pets from an old save get their stage, and he hears when one is ready for the rite.</summary>
@@ -90,6 +90,8 @@ namespace NeonSyndicate
             int was = StageOf(r);
             r.Stage = PetStageRules.Grown(was, stage);
             if (r.Stage == was) return;
+            // The rite of a master awakens it, when its bond has carried it this far (in Free Roam the rank stays as it is).
+            if (r.Stage >= PetStageRules.Master && (Game.Root == null || !Game.Root.FreeRoam)) BondRules.RaiseRank(r, BondIds.RankAwakened);
             r.Health01 = 1f;
             _readyTold = false;
             _cardRefreshH8S = 0f;

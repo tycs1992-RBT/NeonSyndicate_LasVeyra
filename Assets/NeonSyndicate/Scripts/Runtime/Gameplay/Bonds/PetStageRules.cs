@@ -18,8 +18,14 @@ namespace NeonSyndicate
         /// <summary>What the next stage asks for.</summary>
         public const int JuniorPetLevel = 2, SeniorPetLevel = 4, SeniorHeartLevel = 3;
 
+        /// <summary>
+        /// A senior that is not Awakened yet can also earn the last stage by its bond: this much trust and this pet level. The
+        /// rite then awakens it. (The reward that awakens a pet can be chosen for one pet only, and never for a tamed one.)
+        /// </summary>
+        public const int MasterTrust = 800, MasterPetLevel = 5;
+
         /// <summary>Near a master (this many metres) his own blows of its crystal are worth this much more.</summary>
-        public const float MasterReach = 12f, MasterWorth = 1.2f;
+        public const float MasterReach = 12f, MasterWorth = 1.2f, UnleashWorth = 1.4f;
 
         /// <summary>The spark of a baby: its own small one comes this often, the one he asks for (it leaves its mark) this often.</summary>
         public const float SparkPause = 5.5f, SparkAsked = 6f;
@@ -28,7 +34,7 @@ namespace NeonSyndicate
         public const float RiteSeconds = 10f;
 
         /// <summary>Unleash: how long the sire fights, how much larger it is than the master, and how long the pet rests after it.</summary>
-        public const float UnleashSeconds = 10f, UnleashSize = 3f, UnleashRest = 45f;
+        public const float UnleashSeconds = 10f, UnleashSize = 3f, UnleashRest = 45f, UnleashRestFree = 10f;
 
         private static readonly string[] Words = { "Baby", "Junior", "Senior", "Master" };
 
@@ -72,19 +78,19 @@ namespace NeonSyndicate
         public static int Grown(int now, int to) { return Mathf.Max(Limit(now), Limit(to)); }
 
         /// <summary>True when the pet has done enough for its next stage (the rite is still to come).</summary>
-        public static bool Ready(int stage, int petLevel, int heartLevel, int rank)
+        public static bool Ready(int stage, int petLevel, int heartLevel, int rank, int trust = 0)
         {
             switch (Limit(stage))
             {
                 case Baby: return petLevel >= JuniorPetLevel;
                 case Junior: return petLevel >= SeniorPetLevel && heartLevel >= SeniorHeartLevel;
-                case Senior: return rank >= BondIds.RankAwakened;
+                case Senior: return rank >= BondIds.RankAwakened || (trust >= MasterTrust && petLevel >= MasterPetLevel);
                 default: return false;
             }
         }
 
         /// <summary>What is still missing for the next stage, in plain words ("" when only the rite is left, or when it is a master).</summary>
-        public static string Missing(int stage, int petLevel, int heartLevel, int rank)
+        public static string Missing(int stage, int petLevel, int heartLevel, int rank, int trust = 0)
         {
             StringBuilder b = new StringBuilder(64);
             switch (Limit(stage))
@@ -97,7 +103,9 @@ namespace NeonSyndicate
                     if (heartLevel < SeniorHeartLevel) b.Append(b.Length > 0 ? ", " : "").Append("heart level ").Append(SeniorHeartLevel).Append(" (now ").Append(heartLevel).Append(')');
                     break;
                 case Senior:
-                    if (rank < BondIds.RankAwakened) b.Append("rank Awakened (now ").Append(BondRules.RankName(rank)).Append(')');
+                    if (rank >= BondIds.RankAwakened) break;
+                    if (petLevel < MasterPetLevel) b.Append("pet level ").Append(MasterPetLevel).Append(" (now ").Append(petLevel).Append(')');
+                    if (trust < MasterTrust) b.Append(b.Length > 0 ? ", " : "").Append("trust ").Append(MasterTrust).Append(" (now ").Append(trust).Append(')');
                     break;
             }
             return b.ToString();
@@ -116,6 +124,17 @@ namespace NeonSyndicate
         }
 
         // ------------------------------------------------------------------ what a stage can do
+
+        private static readonly string[] Can =
+        {
+            "Sits on your shoulder, finds things and throws sparks. Nothing can hurt it.",
+            "Fights beside you: its own attacks, the tag move, stepping in, the Bond Form.",
+            "Big enough to carry you one day. Stronger and wider moves. Folds into a light indoors.",
+            "A crowned great beast. Near it your blows of its crystal hit harder. Can be unleashed."
+        };
+
+        /// <summary>What a pet can do in this stage, in one or two short sentences.</summary>
+        public static string Does(int stage) { return Can[Limit(stage)]; }
 
         /// <summary>What its moves are worth.</summary>
         public static float Power(int stage) { return Pick(stage, 0.45f, 1f, 1.35f, 1.7f); }
@@ -165,6 +184,22 @@ namespace NeonSyndicate
         /// <summary>The height of this pet in this stage.</summary>
         public static float BodyHeight(string archetype, int stage) { return Tall[Mathf.Max(0, PetBattleRules.Index(archetype))][Limit(stage)]; }
 
+        /// <summary>
+        /// The real size of each body with crown, tail and wings, in metres: height, snout before its middle, tail behind it, half
+        /// the width (measured on the bodies in Resources/Look/Beasts).
+        /// </summary>
+        private static readonly PetSize[][] Sizes =
+        {
+            new[] { new PetSize(0.40f, 0.33f, 0.30f, 0.28f), new PetSize(1.18f, 1.14f, 1.52f, 1.47f), new PetSize(2.53f, 2.60f, 3.17f, 3.51f), new PetSize(4.98f, 4.71f, 6.18f, 6.35f) },
+            new[] { new PetSize(0.40f, 0.42f, 0.33f, 0.20f), new PetSize(1.31f, 1.60f, 1.43f, 0.65f), new PetSize(2.47f, 2.88f, 2.38f, 1.24f), new PetSize(4.29f, 4.86f, 4.08f, 2.22f) },
+            new[] { new PetSize(0.37f, 0.31f, 0.58f, 0.32f), new PetSize(1.13f, 1.07f, 2.04f, 1.73f), new PetSize(2.41f, 2.19f, 4.09f, 3.88f), new PetSize(4.27f, 3.76f, 7.34f, 6.98f) },
+            new[] { new PetSize(0.38f, 0.31f, 0.15f, 0.08f), new PetSize(1.06f, 0.98f, 0.79f, 0.22f), new PetSize(2.09f, 2.08f, 1.53f, 0.51f), new PetSize(3.75f, 3.58f, 2.55f, 1.27f) },
+            new[] { new PetSize(0.30f, 0.32f, 0.40f, 0.28f), new PetSize(1.13f, 1.14f, 1.73f, 1.57f), new PetSize(2.60f, 2.51f, 3.51f, 3.75f), new PetSize(5.12f, 4.57f, 6.46f, 7.22f) }
+        };
+
+        /// <summary>The real size of this pet in this stage.</summary>
+        public static PetSize Size(string archetype, int stage) { return Sizes[Mathf.Max(0, PetBattleRules.Index(archetype))][Limit(stage)]; }
+
         /// <summary>The radius of its trunk (wings left out).</summary>
         public static float BodyRadius(int stage) { return Pick(stage, 0.16f, 0.45f, 0.85f, 1.35f); }
 
@@ -193,5 +228,22 @@ namespace NeonSyndicate
                 default: return master;
             }
         }
+    }
+
+    /// <summary>How large a body is, in metres, with crown, tail and wings.</summary>
+    public struct PetSize
+    {
+        /// <summary>The height, how far the snout stands before the middle, how far the tail reaches behind it, half the width.</summary>
+        public float High, Front, Back, Side;
+
+        public PetSize(float high, float front, float back, float side)
+        {
+            High = high;
+            Front = front;
+            Back = back;
+            Side = side;
+        }
+
+        public float Long { get { return Front + Back; } }
     }
 }

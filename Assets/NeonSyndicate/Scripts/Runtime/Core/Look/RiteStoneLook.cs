@@ -90,7 +90,7 @@ namespace NeonSyndicate
                 {
                     body.Ring[k] = new GameObject("Ring stone " + k).transform;
                     body.Ring[k].SetParent(go.transform, false);
-                    body.Ring[k].localPosition = Dir(k * 1.0472f + 0.5236f) * 5f + Up * 0.8f;
+                    body.Ring[k].localPosition = Dir(k * 1.0472f) * 5f + Up * 0.8f;
                 }
                 _all.Add(body);
                 Wake(go, 0f);
@@ -152,8 +152,9 @@ namespace NeonSyndicate
                 Tri(p, n, t, v0, v1, v0 - Up * (top + 0.1f), Vector3.zero);
                 Tri(p, n, t, v1, v1 - Up * (top + 0.1f), v0 - Up * (top + 0.1f), Vector3.zero);
             }
-            for (int k = 0; k < 6; k++) Prism(p, n, t, Dir(k * 1.0472f + 0.5236f) * 5f - Up * 0.05f, 0.6f * (0.85f + 0.35f * R(seed + 80 + k)), 0.40f, 0.24f, 5, 2, seed + 90 + k * 7, 0.3f);
-            float[] where = { 1.31f, 3.49f, 5.41f };
+            // The front stays free: the pet that grows stands there.
+            for (int k = 0; k < 6; k++) Prism(p, n, t, Dir(k * 1.0472f) * 5f - Up * 0.05f, 0.6f * (0.85f + 0.35f * R(seed + 80 + k)), 0.40f, 0.24f, 5, 2, seed + 90 + k * 7, 0.3f);
+            float[] where = { 0.30f, 3.49f, 5.41f };
             for (int k = 0; k < 3; k++) Prism(p, n, t, Dir(where[k]) * 6.6f - Up * 0.05f, 1.5f + R(seed + 120 + k), 0.36f, 0.31f, 6, 3, seed + 130 + k * 11, 0.7f);
             if (f == WarFamily.Void)
                 for (int k = 0; k < 8; k++)
@@ -187,7 +188,7 @@ namespace NeonSyndicate
             Vector3 head = Up * (3.9f + lift);
             LookGear.Shard(p, n, t, head - Up * 0.1f, Up, 0.32f, 2.1f, 0.3f);
             for (int k = 0; k < 6; k++) LookGear.Shard(p, n, t, head + Dir(k * 1.047f) * 0.26f, (Dir(k * 1.047f) * 0.55f + Up).normalized, 0.16f, 0.9f + 0.6f * R(seed + 200 + k), k);
-            for (int k = 0; k < 6; k++) LookGear.Shard(p, n, t, Dir(k * 1.0472f + 0.5236f) * 5f + Up * 0.45f, (Dir(k * 2.1f) * 0.25f + Up).normalized, 0.05f, 0.34f, k);
+            for (int k = 0; k < 6; k++) LookGear.Shard(p, n, t, Dir(k * 1.0472f) * 5f + Up * 0.45f, (Dir(k * 2.1f) * 0.25f + Up).normalized, 0.05f, 0.34f, k);
             switch (f)
             {
                 case WarFamily.Ember:

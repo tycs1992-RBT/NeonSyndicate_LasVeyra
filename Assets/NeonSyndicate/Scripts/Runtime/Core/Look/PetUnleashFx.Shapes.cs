@@ -122,6 +122,43 @@ namespace NeonSyndicate
             });
         }
 
+        /// <summary>
+        /// One plate of the cocoon of the rite: a cut blade one unit long that swells outward (along z) in its middle, broad
+        /// below and pointed at the top, with a ridge down its face. Ten of them close like the husk of a bud.
+        /// </summary>
+        internal static Mesh Husk()
+        {
+            return Solid("big husk", (p, n, t) =>
+            {
+                float[] at = { -0.04f, 0.13f, 0.30f, 0.47f, 0.65f, 0.83f, 1.02f }, wide = { 0.110f, 0.155f, 0.176f, 0.170f, 0.138f, 0.082f, 0.004f };
+                for (int i = 0; i + 1 < at.Length; i++)
+                {
+                    Vector3[] a = Rib(at[i], wide[i], i), b = Rib(at[i + 1], wide[i + 1], i + 1);
+                    Vector3 inside = (a[1] + a[3] + b[1] + b[3]) * 0.25f;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int m = (k + 1) & 3;
+                        Tri(p, n, t, a[k], a[m], b[m], inside);
+                        Tri(p, n, t, a[k], b[m], b[k], inside);
+                    }
+                }
+            });
+        }
+
+        /// <summary>One cut through the plate: left edge, ridge, right edge, back.</summary>
+        private static Vector3[] Rib(float y, float w, int i)
+        {
+            float z = HuskSwell(y), cut = 0.05f * (BigKit.Rnd(i * 13 + 5) - 0.5f);
+            return new[] { new Vector3(-w, y, z - 0.028f - w * 0.22f), new Vector3(cut, y + cut * 0.4f, z + 0.045f), new Vector3(w, y, z - 0.028f - w * 0.22f), new Vector3(0f, y, z - 0.085f) };
+        }
+
+        /// <summary>How far the plate stands out at this height (0 foot, 1 tip), in units of its width scale.</summary>
+        internal static float HuskSwell(float y)
+        {
+            y = Mathf.Clamp01(y);
+            return 0.25f * Mathf.Sin(Mathf.PI * Mathf.Pow(y, 0.82f));
+        }
+
         /// <summary>One great crystal one unit high with a collar of six small ones.</summary>
         internal static Mesh Spike()
         {

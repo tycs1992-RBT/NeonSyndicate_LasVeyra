@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// specialization, the evolution stage, crystal tuning with the previewed cost against what you hold, care status,
     /// and make-active, send-home and summon (out of combat). With no companion yet it says where the first one is.
     /// </summary>
-    public static class BondsPage
+    public static partial class BondsPage
     {
         private static int _selected;
         private static string _message = "";
@@ -24,6 +24,7 @@ namespace NeonSyndicate
             _rename = "";
             _renameUid = 0;
             _field = null;
+            _details = false;
         }
 
         public static void Register()
@@ -38,7 +39,7 @@ namespace NeonSyndicate
             float pad = 20f;
             PagePanel.Title(new Rect(r.x + pad, r.y + 10f, 400f, 40f), "BONDS");
             float after = pad + CrystalUi.HeadWidth("BONDS", 28) + 26f;
-            UIKit.Text(new Rect(r.x + after, r.y + 20f, r.width - after - 20f, 24f), "Companions are friends, not weapons: they follow, help on command and grow through quests, care and crystal tuning.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
+            UIKit.Text(new Rect(r.x + after, r.y + 20f, r.width - after - 370f, 24f), "Baby, junior, senior, master: your pet grows by what it does with you, and by a rite at a Veyari stone.", 16, new Color(0.82f, 0.82f, 0.85f), TextAnchor.UpperLeft);
             if (b == null)
             {
                 UIKit.Text(new Rect(r.x + 40f, r.y + 80f, r.width - 80f, 40f), "Bonds are not available in this session (see the STATUS page).", 22, Color.white, TextAnchor.UpperLeft);
@@ -66,7 +67,9 @@ namespace NeonSyndicate
             float ly = list.y + b.Roster.Count * (rowH + 6f) + 10f;
             UIKit.Text(new Rect(list.x, ly, list.width, 80f), ControlsText(), 15, new Color(0.75f, 0.8f, 0.86f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             UIKit.Text(new Rect(list.x, ly + 72f, list.width, 130f), b.TameHint(), 15, new Color(0.62f, 0.95f, 0.98f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
-            DrawDetail(detail, b, sel, sel == active);
+            if (_details) DrawDetail(detail, b, sel, sel == active);
+            else DrawGrowing(detail, b, sel, sel == active);
+            DrawSwitch(new Rect(detail.xMax - 330f, r.y + 18f, 330f, 38f));
         }
 
         private static string ControlsText()
@@ -124,7 +127,7 @@ namespace NeonSyndicate
             UIKit.Rect(r, selected ? new Color(1f, 1f, 1f, 0.14f) : (hot ? new Color(1f, 1f, 1f, 0.09f) : new Color(0f, 0f, 0f, 0.45f)));
             UIKit.Rect(new Rect(r.x, r.y, 6f, r.height), p.Accent);
             UIKit.Text(new Rect(r.x + 16f, r.y + 6f, r.width - 120f, 26f), BondSystem.NameOf(c) + (active ? "  (active)" : ""), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x + 16f, r.y + 32f, r.width - 20f, 20f), p.Title + "  " + BondRules.RankName(c.Rank), 15, p.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 16f, r.y + 32f, r.width - 20f, 20f), BondSystem.StageTitle(c) + "  " + PetStageRules.Word(BondSystem.StageOf(c)), 15, p.Accent, TextAnchor.UpperLeft, FontStyle.Bold);
             UIKit.Text(new Rect(r.x + 16f, r.y + 50f, r.width - 20f, 20f), BondSystem.StateWord(c), 14, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperLeft);
             UIKit.Bar(new Rect(r.xMax - 108f, r.y + 14f, 96f, 6f), c.Health01, c.State == (int)CompanionState.Downed ? new Color(0.5f, 0.5f, 0.55f) : UIKit.Health, new Color(1f, 1f, 1f, 0.12f));
             if (selected) UIKit.Frame(r, UIKit.Gold, 2f);
