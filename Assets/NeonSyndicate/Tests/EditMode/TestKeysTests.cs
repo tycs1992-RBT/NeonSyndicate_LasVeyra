@@ -38,5 +38,25 @@ namespace NeonSyndicate.Tests
             TestKeys.Next();
             Assert.IsFalse(TestKeys.Up(KeyCode.R) || TestKeys.Any);
         }
+
+        [Test]
+        public void ThePretendMouseMovesInItsOwnFrameOnly()
+        {
+            Assert.AreEqual(Vector2.zero, TestKeys.Swipe);
+            TestKeys.Move(new Vector2(3f, -1f));
+            Assert.AreEqual(new Vector2(3f, -1f), TestKeys.Swipe);
+            Assert.IsFalse(TestKeys.Any, "a moved mouse is no pressed key");
+            TestKeys.Next();
+            Assert.AreEqual(Vector2.zero, TestKeys.Swipe);
+        }
+
+        [Test]
+        public void AWholeFightFitsIntoTheHands()
+        {
+            // Both mouse buttons, the dodge, a direction, a jump and a power at the same time.
+            KeyCode[] all = { KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.LeftShift, KeyCode.W, KeyCode.D, KeyCode.Space, KeyCode.Alpha1 };
+            foreach (KeyCode k in all) TestKeys.Hold(k);
+            foreach (KeyCode k in all) Assert.IsTrue(TestKeys.Held(k), k.ToString());
+        }
     }
 }

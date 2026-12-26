@@ -3,15 +3,18 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// A pretend mouse and keyboard for the test player of a finished build (LookAutopilot). GInput counts what is held here as
+    /// A pretend mouse and keyboard for the test players (LookAutopilot, FightWalk). GInput counts what is held here as
     /// pressed, next to the real devices, so the mouse and keyboard side of a move can be played with nobody at the PC. Nothing
     /// is ever held here in a normal game.
     /// </summary>
     public static class TestKeys
     {
-        private const int Most = 6;
+        private const int Most = 8;
         private static readonly KeyCode[] _now = new KeyCode[Most], _before = new KeyCode[Most];
         private static bool _used;
+
+        /// <summary>How far the pretend mouse moved in this frame, in the units of the real one.</summary>
+        public static Vector2 Swipe { get; private set; }
 
         /// <summary>True while a key or a mouse button is held here.</summary>
         public static bool Any { get { return _used && _now[0] != KeyCode.None; } }
@@ -23,9 +26,10 @@ namespace NeonSyndicate
             _used = false;
         }
 
-        /// <summary>A new frame: what was held belongs to the past, and nothing is held until Hold says so.</summary>
+        /// <summary>A new frame: what was held belongs to the past, and nothing is held or moved until Hold and Move say so.</summary>
         public static void Next()
         {
+            Swipe = Vector2.zero;
             for (int i = 0; i < Most; i++)
             {
                 _before[i] = _now[i];
@@ -45,6 +49,9 @@ namespace NeonSyndicate
                 return;
             }
         }
+
+        /// <summary>Moves the mouse in this frame.</summary>
+        public static void Move(Vector2 by) { Swipe = by; }
 
         public static bool Held(KeyCode key) { return _used && Has(_now, key); }
 

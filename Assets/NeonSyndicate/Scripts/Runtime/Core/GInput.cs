@@ -398,7 +398,7 @@ namespace NeonSyndicate
         public static bool AnyKeyDown { get { Poll(); return RawAnyKeyDown() || Pad.AnyDown(); } }
 
         /// <summary>Raw mouse delta in "mouse units" (before sensitivity).</summary>
-        public static Vector2 RawMouseDelta { get { return RawDelta(); } }
+        public static Vector2 RawMouseDelta { get { return RawDelta() + TestKeys.Swipe; } }
 
         /// <summary>
         /// Camera look in degrees for this frame: mouse delta with sensitivity, plus the right stick (response curve,

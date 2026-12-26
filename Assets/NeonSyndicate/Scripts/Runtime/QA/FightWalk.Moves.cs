@@ -48,6 +48,8 @@ namespace NeonSyndicate
         private const float PalmsEarly = 0.55f, HoldsBolt = 0.4f;
         /// <summary>From the press to the hit of the first punch (seconds).</summary>
         private const float PunchLead = 0.14f;
+        /// <summary>On the mouse a punch starts when the button is let go, and a charged blow when it has been down for this long.</summary>
+        private const float MouseHold = 0.18f;
 
         private HandPress[] _script;
         private float _scriptAt, _scriptEnd, _beatOff, _palmsTo, _boltSince, _fistAt;
@@ -130,7 +132,7 @@ namespace NeonSyndicate
         {
             NpcController who;
             float at = FightSenses.FistClashIn(out who);
-            if (who != null && wants && at < 90f && at <= PunchLead + off && at > -0.1f && dist < 3.4f && now > _fistAt + 0.6f)
+            if (who != null && wants && at < 90f && at <= PunchLead + (OnKeys ? Tap : 0f) + off && at > -0.1f && dist < 3.4f && now > _fistAt + 0.6f)
             {
                 _fistAt = now;
                 _pace.PressNow(now, Roll());
@@ -167,7 +169,7 @@ namespace NeonSyndicate
 
         private void Begin(HandMove move, float now)
         {
-            _script = HandPresses.OnPad[(int)move];
+            _script = (OnKeys ? HandPresses.OnKeys : HandPresses.OnPad)[(int)move];
             _scriptAt = move == HandMove.GiantHand ? now - 0.3f : now;
             _scriptEnd = _scriptAt + HandPresses.Length(_script) + HandPresses.Rests[(int)move] * 0.45f;
             _again = (int)move == _last ? _again + 1 : 1;

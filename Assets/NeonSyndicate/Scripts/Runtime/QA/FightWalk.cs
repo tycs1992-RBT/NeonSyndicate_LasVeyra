@@ -248,7 +248,7 @@ namespace NeonSyndicate
             if (_petBy <= 0f) _petBy = now + 8f;
             if (Game.Bonds != null && Game.Bonds.Active == null && now < _petBy) return;
             TakeOver(Game.Player);
-            if (!OpenPad())
+            if (!OnKeys && !OpenPad())
             {
                 End("this build cannot read a controller, so there is nobody who could play");
                 return;
@@ -603,7 +603,7 @@ namespace NeonSyndicate
             BattleHooks.PetTagged += OnPet;
             // Events and hunts of the open world stay away from the place while he fights there.
             LocalQuiet.AcquireAdmission(Quiet, _place, 90f);
-            Say("Fight walk: " + _rounds.Count + " fights, skill " + _skill.ToString("0.00", CultureInfo.InvariantCulture) + ", difficulty " + Settings.Difficulty + ", forms " + _main + " and " + _off + (_lent ? " (lent)" : "")
+            Say("Fight walk: " + _rounds.Count + " fights, skill " + _skill.ToString("0.00", CultureInfo.InvariantCulture) + ", difficulty " + Settings.Difficulty + (OnKeys ? ", on mouse and keyboard" : ", on a controller") + ", forms " + _main + " and " + _off + (_lent ? " (lent)" : "")
                 + ", health " + p.Health.MaxHealth.ToString("0", CultureInfo.InvariantCulture) + (r != null ? ", pet " + BondSystem.NameOf(r) : ", he has no pet, so every fight is without one"));
             Say("graphics " + Settings.Graphics + ", " + Screen.width + "x" + Screen.height + ", " + SystemInfo.graphicsDeviceName + (Application.isEditor ? ", in the editor (slower than the built game)" : ""));
         }

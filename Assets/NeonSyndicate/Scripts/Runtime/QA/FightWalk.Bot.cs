@@ -13,6 +13,9 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class FightWalk
     {
+        /// <summary>He plays on a pretend mouse and keyboard instead of a pretend controller.</summary>
+        public static bool OnKeys;
+
         /// <summary>What he does with the controller in this frame.</summary>
         private struct Hands
         {
@@ -30,7 +33,7 @@ namespace NeonSyndicate
         private float _lightTo, _heavyTo, _guardTo, _dodgeTo, _contextTo, _lockTo, _powerTo, _specialTo, _chargeTo;
         private float _palmSign, _nextAct, _lockAt, _specialAt, _powerAt, _petAt, _chargeFrom, _giantAt;
         private int _powerNo, _side = 1;
-        private bool _inClash, _inGiant, _threatFlies, _palmNext;
+        private bool _inClash, _inGiant, _threatFlies, _palmNext, _callsPet;
         private Foe _at;
 
         /// <summary>Before a fight: nothing is pressed, and he does not start with everything at once.</summary>
@@ -92,7 +95,7 @@ namespace NeonSyndicate
 
             BattleAnswer best;
             FightChoice choice;
-            float off, left = Threat(p, me, now, out best, out choice, out off), lead = FightWalkRules.Lead(best) + off;
+            float off, left = Threat(p, me, now, out best, out choice, out off), lead = FightWalkRules.Lead(best) + off + (OnKeys && best == BattleAnswer.Clash ? MouseHold : 0f);
             bool threat = best != BattleAnswer.None && c != null && !c.Finishing;
             bool wants = threat && choice == FightChoice.Best;
             if (Palms(ref h, threat && _threatFlies && best == BattleAnswer.Catch ? left : 99f, wants && _palmNext, now) || MeetsBlow(ref h, dist, off, !threat || wants, now))
@@ -178,6 +181,7 @@ namespace NeonSyndicate
             {
                 // An enemy whose balance broke sways: Y calls the giant hand, which takes him and throws him where the camera looks.
                 _giantAt = now + GiantAgain;
+                _callsPet = false;
                 Press(ref _contextTo, now, Tap, 0.3f);
             }
             else if (dist < 3f && now >= _specialAt)
@@ -196,6 +200,7 @@ namespace NeonSyndicate
             else if (_now.Round.Pet && now >= _petAt)
             {
                 _petAt = now + 6f;
+                _callsPet = true;
                 Press(ref _contextTo, now, Tap, 0.2f);
             }
             else NextMove(p, dist, now);
@@ -285,6 +290,50 @@ namespace NeonSyndicate
 
         private void LetGo() { Send(new Hands { Power = -1 }); }
 
+        // ================================================================== the pretend devices
+
+        /// <summary>The mouse turns the camera this fast (degrees a second): looking round, and the flick that changes the lock.</summary>
+        private const float MouseTurn = 200f, MouseFlick = 420f;
+
+        private void Send(Hands h)
+        {
+            if (OnKeys) HoldKeys(h);
+            else SendPad(h);
+        }
+
+        private void DropPad()
+        {
+            TestKeys.ResetStatics();
+            UnplugPad();
+        }
+
+        /// <summary>The same hands on a mouse and a keyboard, where light and heavy, guard and open palms share a button each.</summary>
+        private void HoldKeys(Hands h)
+        {
+            TestKeys.Next();
+            // LB with RT, the special of the second pair, has a key of its own here.
+            bool special = h.Guard && h.Heavy;
+            if (special) TestKeys.Hold(Keys.Cover);
+            else
+            {
+                if (h.Light || h.Heavy) TestKeys.Hold(KeyCode.Mouse0);
+                if (h.Guard || h.FarAim) TestKeys.Hold(KeyCode.Mouse1);
+            }
+            if (h.Dodge) TestKeys.Hold(Keys.Sprint);
+            if (h.Jump) TestKeys.Hold(Keys.Jump);
+            if (h.Swap) TestKeys.Hold(Keys.Reload);
+            if (h.Context) TestKeys.Hold(_callsPet && _script == null ? Keys.Shoulder : Keys.Interact);
+            if (h.Lock) TestKeys.Hold(Keys.LockOn);
+            if (h.Power >= 0) TestKeys.Hold(KeyCode.Alpha1 + h.Power);
+            if (h.Stick.y > 0.38f) TestKeys.Hold(Keys.Forward);
+            else if (h.Stick.y < -0.38f) TestKeys.Hold(Keys.Back);
+            if (h.Stick.x > 0.38f) TestKeys.Hold(Keys.Right);
+            else if (h.Stick.x < -0.38f) TestKeys.Hold(Keys.Left);
+            if (h.Look == Vector2.zero) return;
+            float turn = (Time.unscaledTime < _flickTo ? MouseFlick : MouseTurn) * Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            TestKeys.Move(h.Look * (turn / Mathf.Max(0.05f, Settings.MouseSensitivity)));
+        }
+
         // ================================================================== the pretend controller
 
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
@@ -308,7 +357,7 @@ namespace NeonSyndicate
             return _pad != null;
         }
 
-        private void DropPad()
+        private void UnplugPad()
         {
             if (_pad == null) return;
             InputSystem.RemoveDevice(_pad);
@@ -319,7 +368,7 @@ namespace NeonSyndicate
 #endif
         }
 
-        private void Send(Hands h)
+        private void SendPad(Hands h)
         {
             if (_pad == null) return;
             GamepadState s = new GamepadState { leftStick = h.Stick, rightStick = h.Look, leftTrigger = h.FarAim ? 1f : 0f, rightTrigger = h.Heavy ? 1f : 0f };
@@ -336,9 +385,9 @@ namespace NeonSyndicate
 #else
         private bool OpenPad() { return false; }
 
-        private void DropPad() { }
+        private void UnplugPad() { }
 
-        private void Send(Hands h) { }
+        private void SendPad(Hands h) { }
 #endif
     }
 }

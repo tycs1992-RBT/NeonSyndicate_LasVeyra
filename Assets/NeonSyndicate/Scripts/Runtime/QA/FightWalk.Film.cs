@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// The film of a fight (only when a tester asks for it): "-fightFilm folder" films every fight of the run from his own
     /// camera with its sound, "-fightPlace x,z,yaw" and "-fightHour 21" choose the place and the light, "-fightTake 3" another
     /// roll of the dice, "-fightHands 0,9" the two named pairs he wears, "-fightLevel 1" the difficulty for this run only (0 Story,
-    /// 1 Balanced, 2 Veteran). The enemies then come from further away, as they would on the street. Beside each film lies events.txt with the second of every clash, catch, throw, link and fall.
+    /// 1 Balanced, 2 Veteran), "-fightKeys 1" lets him play on a mouse and a keyboard. The enemies then come from further away, as they would on the street. Beside each film lies events.txt with the second of every clash, catch, throw, link and fall.
     /// </summary>
     public sealed partial class FightWalk
     {
@@ -43,6 +43,7 @@ namespace NeonSyndicate
             Take = 0;
             _filmMain = _filmOff = _filmLevel = -1;
             _filmHud = false;
+            OnKeys = false;
         }
 
         /// <summary>Reads the film's part of the command line.</summary>
@@ -56,6 +57,7 @@ namespace NeonSyndicate
                 else if (args[i] == "-fightHour" && Number(next, out v)) Hour = Mathf.Repeat(v, 24f);
                 else if (args[i] == "-fightTake" && Number(next, out v)) Take = Mathf.RoundToInt(v);
                 else if (args[i] == "-fightHud") _filmHud = next == "1";
+                else if (args[i] == "-fightKeys") OnKeys = next == "1";
                 else if (args[i] == "-fightLevel" && Number(next, out v)) _filmLevel = Mathf.Clamp(Mathf.RoundToInt(v), 0, 2);
                 else if (args[i] == "-fightHands")
                 {
