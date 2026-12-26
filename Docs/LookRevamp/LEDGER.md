@@ -429,6 +429,54 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 26th 03:46 | Run 6, step 90: young coats. The babies of Hob, the Neon Jackal and the Violet Wyvern were dark lumps on any ground; they wear a sandstone, a storm grey and a violet coat now and darken as they grow up (PetCoat, two more hide colours in the creature shader). Docs/BOND.md has a part for Run 7: what was built, where it lies, the riding points. | 30 of 30 and 10 of 10 touching tests in Unity, 0 shader errors. Plays P104 and P105: the three babies photographed beside Malik before and after. The picture sheet is built again with them. |
 | 26th 04:37 | Run 6, step 91: the last faults before the closing checks. In Free Roam the pet page listed only Glint: now it shows all five, CALL IT TO YOU brings one that is not his yet, SET also brings the pet and gives it the levels of that stage, so that a Master hits like a Master. The page works with a controller alone: it opens on the chosen pet, goes on to its stage, and left and right no longer jump to a button nearly straight above. Two code readers went through the new pet code for cases off the straight path; each finding was checked in the code. Fixed: a fused pet kept its giant body on the bike; a big pet could fold and unfold again and again in a gate; "wait here" did not hold a Senior or a Master; no pet in a room after loading there; the pet button hung while the pet was a light; the light stayed at his shoulder after sending the pet home or in the Bond Form; a ward that ran out during a rite left him unhurtable for good; a story scene that began during a rite left the controls dead; a boss with a glowing core could lose more than 12 percent, and two bosses shared one limit; the sire hung in the air or struck at empty ground when nobody was left (now it roars over the empty field and goes); no Unleash in the Underheart or under a bridge any more; a Master could come out in a room with its crown through the ceiling (a place must now be as high as the pet really is). My test players switch real controllers off while they run: one that is plugged in here holds its left stick to the left and walked Malik away. | P110: pet page by controller only, Hob and Dusk called and made Masters. P112: two breach bosses, one after the other, lost 12.0 and 11.0 percent to an Unleash. P114, the final code: 109 of 109 touching tests and nine cases in one play, 0 errors (gate, low roof, waiting, fusion, house, going home, Bond Form out of the light, an Unleash that has nobody left, a rite with a ward and a scene in it). Folding in a room and in a car and out again was run too (P98 to P103), rows 90 and 91 still call it not run. Story walk of the state before these fixes: m00 to m11, 0 problems. NOT RUN: two bosses at the same time |
 | 26th 05:40 | Run 6, closing checks (step 92), all on 903961c5. Windows build finished with 0 shader errors, story walk twelve of twelve missions with 0 problems, whole test set 4,674 of 4,682 (the 8 old ones), guard check 7 of 7. Finished game on High at 1920x1080: five Unleashes in a full breach 9.51 ms on average, ten hand places 12.47, fights and horde 10.81, ten minutes over 21 places 10.39 (p95 13.91, p99 17.15, slowest place 14.57), 0 errors. A copy of an old save on Medium 8.91 ms, 0 errors, removed again. Real saves the same, 4 of 4. Pet buttons on a pretend controller (Unleash, tag move, call) tried in P116: all three work. Handoff written. | done, Unity closed |
+| 26th 11:45 | Real sound (steps 93 to 95), after Tyler's yes to the three downloads. The computed music, effects and murmured speech are gone: 1,132 of 1,133 effects are recordings (FSD50K, only makers who gave them to the public domain, and VSCO orchestra notes; 1,652 files), 22 pieces of music (FreePD), and all 1,451 lines are spoken in English by 94 voices (Kokoro). Every piece stands in Resources/Sound/CREDITS.txt. New: Settings, page Sounds (what was just heard, HEAR, ON and OFF for good); nobody is cut off by the next line; every sound ends at its distance (the engine kept far battles at a floor for ever, 18 dB over the world around him); a crowd of blows makes room; effects step back under a voice and voices call louder in a fight; the four crystal families are about equally loud (tools/sound/sound_even.py); wind, rain and rooms are loops of 12 to 24 seconds and engines of 9 (the truck 2), so they do not come round like a clock; a small text on the screen rings at most once in 12 seconds. | Whole suite on 9fed4c31: 4,711 of 4,719 passed, the 8 failures are the old known ones; after the long loops 136 of 136 sound tests, and all 3,582 recordings load with the right length. Windows build on 25061daf: 0 shader errors, starts in 20.3 s, finds 1,908 spoken lines and 22 pieces of music. Story walk twelve of twelve missions, 0 problems. Finished game on High at 1920x1080, Unity closed (average, 95 of 100, worst): fights and horde 10.75, 14.27, 373 ms; ten minutes over 21 places 10.17, 14.12, 473 ms, the slowest place a fight with 14.06 ms on average (71 fps); a copy of an old save on Medium 8.79, 11.07, 139 ms; 0 errors in all of them. Another program was at work on one core meanwhile. Guard check 7 of 7, the real saves are the same 4 of 4. Heard by a speech recognizer (76 of 100 words of the clean lines), measured in a recording of the running game: in a fight a voice stands a median 4 dB over everything else (before: 7 dB under it). NOT RUN: nobody has listened. |
+
+## HANDOFF, real sound (26 December 2026)
+
+### What you can hear now that you could not hear before
+
+| What | How to hear it |
+|---|---|
+| 1. People speak English. Everybody who talks says the words on the screen, 94 different voices | Start the story, or walk up to anybody and press E (Y) |
+| 2. Recorded music on foot: at home, by day, by night, on the Strip, in the wilds, the Frostline, the Veil and the Underheart, with rests of quiet in between | Just walk. The title has its own piece |
+| 3. Fight music that comes with a real fight and goes with it, other pieces for a great fight, a boss and a breach | Open a breach and fight |
+| 4. Recorded blows, steps, doors, glass, fire, thunder, wind, creatures and weapons in place of the computed ones | Everywhere |
+| 5. The song crystal in every ride: five stations with recorded music | In a car or on a bike: the keys , and . (D-pad left and right) |
+
+**Something annoys you?** Pause (Esc or Start), SYSTEM, SETTINGS, page Sounds. It lists what you just heard, in plain words. HEAR
+plays it again. Switch it from ON to OFF and it stays quiet for good. It works for music too. The name in brackets is what to tell me, then
+I put a better recording in its place. The four sliders (Master, Music, Effects, Voices) are on the same page.
+
+**Battles far away are silent now.** I found this only by measuring: the engine let every sound fade with the distance, but only down
+to a floor, and then kept it there for ever. Street battles more than a kilometre away were played beside you all the time, about
+18 decibels louder than the birds, steps and wind around you. That was very likely a large part of what annoyed you. Now every
+sound ends where it should.
+
+**In a fight you can follow what people say.** Before, blows and music stood about 7 decibels over every voice there. Now a crowd of
+blows makes room for itself, effects step back while somebody speaks to you, and people call louder. The voice stands about 4
+decibels over everything else.
+
+**Nothing comes round like a clock.** Wind, rain and rooms take the longest calm part of their recording (12 to 24 seconds), engines 9
+(only the truck stays at 2, its recording is short), and the small sound of a text on the screen rings at most once in 12 seconds. The text itself always shows.
+
+Nobody cuts anybody off any more: a new line of the story waits until the one before it is out. In the prologue Luma was never
+heard, because Mara called in the same moment.
+
+### Not known, and silent on purpose
+
+- NOBODY HAS LISTENED. I cannot hear. The effects were chosen by title, by the votes of listeners and by pictures of the sound, the
+  music by title and length. A speech recognizer wrote down what it heard of every spoken line: 76 of 100 words were right.
+- The street musician and the player at the court are silent, and the song crystal skips its station Storm Break. The pieces
+  meant for them carried another licence in their own labels, so I left them out, like three more.
+- One sound of 1,133 is still computed: the heartbeat.
+- The people who made the FSD50K collection of recordings ask to be written to when somebody uses it commercially. Each single
+  recording in the game is public domain. Write to them before you sell the game.
+
+### Where it lies
+
+- `Assets/NeonSyndicate/Resources/Sound/CREDITS.txt` names every piece, its maker and its source.
+- The recordings (183 MB) are only on this PC, in the local branch look-revamp-art-local. GitHub has the lists and the tools.
+- `Docs/SOUND.md` says how to exchange a single sound, a piece of music or a voice.
 
 ## HANDOFF, pets that grow (26 December 2026, 05:40)
 
