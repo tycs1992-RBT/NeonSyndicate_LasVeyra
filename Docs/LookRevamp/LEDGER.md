@@ -428,6 +428,97 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 26th 03:38 | Run 6, step 89, the points of the judging look: in a fight the pet stands on a ring of light in the colour of its heart, stays nearer to the middle of the picture, its card says FIGHTING instead of FOLLOWING and the name of its tag move is half again as large; dusk falls while an ancient sire stands in the field (PostGrade.Hush) and its name stands low on the left instead of on its head; afterwards the tired master lies a few steps from Malik, not far off behind the breach crystal; in the rite the column of light is gone before the title comes and the lens opens for a master; a baby on the ground is drawn a third larger; the lantern of a folded pet hangs beside his head instead of behind his hair. The Blender scripts of the 25 bodies and the riding points for Run 7 are in tools/look/blender/stages. | 143 of 143 and 45 of 45 touching tests in Unity. Plays P102 and P103: five films (two Unleashes, a fight, two rites), baby in the picture 217 of 217 frames, lantern seen, folding in a lane of 1.8 m, 0 errors. Measured on the side: a test bot with Glint against a crew of six felled five in 42 s; the sixth had become a champion by the game's own rule and stood after 60 s. |
 | 26th 03:46 | Run 6, step 90: young coats. The babies of Hob, the Neon Jackal and the Violet Wyvern were dark lumps on any ground; they wear a sandstone, a storm grey and a violet coat now and darken as they grow up (PetCoat, two more hide colours in the creature shader). Docs/BOND.md has a part for Run 7: what was built, where it lies, the riding points. | 30 of 30 and 10 of 10 touching tests in Unity, 0 shader errors. Plays P104 and P105: the three babies photographed beside Malik before and after. The picture sheet is built again with them. |
 | 26th 04:37 | Run 6, step 91: the last faults before the closing checks. In Free Roam the pet page listed only Glint: now it shows all five, CALL IT TO YOU brings one that is not his yet, SET also brings the pet and gives it the levels of that stage, so that a Master hits like a Master. The page works with a controller alone: it opens on the chosen pet, goes on to its stage, and left and right no longer jump to a button nearly straight above. Two code readers went through the new pet code for cases off the straight path; each finding was checked in the code. Fixed: a fused pet kept its giant body on the bike; a big pet could fold and unfold again and again in a gate; "wait here" did not hold a Senior or a Master; no pet in a room after loading there; the pet button hung while the pet was a light; the light stayed at his shoulder after sending the pet home or in the Bond Form; a ward that ran out during a rite left him unhurtable for good; a story scene that began during a rite left the controls dead; a boss with a glowing core could lose more than 12 percent, and two bosses shared one limit; the sire hung in the air or struck at empty ground when nobody was left (now it roars over the empty field and goes); no Unleash in the Underheart or under a bridge any more; a Master could come out in a room with its crown through the ceiling (a place must now be as high as the pet really is). My test players switch real controllers off while they run: one that is plugged in here holds its left stick to the left and walked Malik away. | P110: pet page by controller only, Hob and Dusk called and made Masters. P112: two breach bosses, one after the other, lost 12.0 and 11.0 percent to an Unleash. P114, the final code: 109 of 109 touching tests and nine cases in one play, 0 errors (gate, low roof, waiting, fusion, house, going home, Bond Form out of the light, an Unleash that has nobody left, a rite with a ward and a scene in it). Folding in a room and in a car and out again was run too (P98 to P103), rows 90 and 91 still call it not run. Story walk of the state before these fixes: m00 to m11, 0 problems. NOT RUN: two bosses at the same time |
+| 26th 05:40 | Run 6, closing checks (step 92), all on 903961c5. Windows build finished with 0 shader errors, story walk twelve of twelve missions with 0 problems, whole test set 4,674 of 4,682 (the 8 old ones), guard check 7 of 7. Finished game on High at 1920x1080: five Unleashes in a full breach 9.51 ms on average, ten hand places 12.47, fights and horde 10.81, ten minutes over 21 places 10.39 (p95 13.91, p99 17.15, slowest place 14.57), 0 errors. A copy of an old save on Medium 8.91 ms, 0 errors, removed again. Real saves the same, 4 of 4. Pet buttons on a pretend controller (Unleash, tag move, call) tried in P116: all three work. Handoff written. | done, Unity closed |
+
+## HANDOFF, pets that grow (26 December 2026, 05:40)
+
+### Five things that were not possible yesterday
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| 1. See every pet at every size today: in Free Roam open Pause > BONDS. The list on the left shows all five. CALL IT TO YOU brings one you do not have yet, SET: BABY, JUNIOR, SENIOR or MASTER changes it at once | Esc, 5, then click | Start, RT to BONDS, D-pad and A |
+| 2. Unleash a Master in a fight: ten seconds as its ancient sire, three times its size. SET: MASTER fills the Bond bar for you, otherwise fights fill it | hold right mouse, tap C | hold LT, tap Y |
+| 3. The rite: let your pet grow up at one of the four Veyari stones. Pause > BONDS marks the nearest one, in Free Roam TAKE ME THERE brings you to it | E at the stone | Y at the stone |
+| 4. Send a Senior or a Master in: its tag move is a showpiece with its name on the screen | C | Y |
+| 5. Call your giant out of its light. A Senior or a Master folds into a lantern at your shoulder in rooms, narrow lanes and cars, and comes out where there is room | hold N | hold LB, hold D-pad down |
+
+Try it like this: Free Roam, Pause > BONDS, call Hob, SET: MASTER, close the menu. The map shows a torn diamond, below it stands a
+pillar of light: go there, open the breach with E (Y), let the swarm come close, then hold right mouse and tap C (hold LT, tap Y).
+
+### Not run, and not known
+
+- NOT RUN: the pace of growing on a new save. Junior after about an hour, Senior after five, Master after twelve is the first guess of
+  your order. Nobody has played twelve hours to check it.
+- NOT RUN: the rite inside the story with a pet that earned it by itself. The rites I played were in Free Roam, where a stone grows a
+  pet without conditions. The conditions themselves are tested.
+- NOT CHECKED: sound. Nobody has listened to the new pet sounds. They are made sounds, short and quiet, until your yes to the recordings.
+- NOT RUN: a real controller in a hand. The pet buttons were pressed on a pretend one in the running game, and all of them worked:
+  Unleash (LT and Y), the tag move (Y) and calling the giant out of its light (LB and D-pad down).
+- NOT RUN: a development build.
+- NOT RUN: two bosses at the same time under one Unleash. One after the other was measured.
+- NOT RUN: walking into an open venue, being taken by the wardens or going back to the title in the middle of an Unleash.
+
+### What changed
+
+- The pet is seen. In a fight it stands where the camera looks, on a ring of light in the colour of its heart. Its attacks are larger,
+  the name of its tag move stands over it, and a short sign says when it took a blow for you, set off a mark or ended an enemy. One block
+  shows its face, its stage, its health, the Bond bar and what its button does now.
+- Twenty bodies made in Blender: Glint, Hob, Skein, the Neon Jackal and the Violet Wyvern as Baby, Junior, Senior and Master, and five
+  ancient sires. It is the same animal growing up. All five have all four stages, nothing had to wait for Run 7.
+- Baby: on your shoulder while you walk, before your feet when you stand. It finds things, throws a spark and cannot be hurt.
+  Junior: the partner you know. Senior: moves 1.35 times as strong and 1.4 times as wide, the seat for riding is part of its body.
+  Master: 1.7 and 1.8 times, with a crown of crystal. Within 12 metres of it your blows of its crystal hit 20 percent harder.
+- The rite takes ten seconds: hand on the stone, a cocoon of crystal, once round with the camera, the new shape with its new title.
+- Unleash: each of the five has an attack of its own that fills the field, and it looks different in each of the four hearts. Dusk
+  falls while the sire stands there. Afterwards the Master lies beside you and rests 45 seconds (10 in Free Roam).
+- `Docs/BOND.md` holds the plan of all six runs and, for Run 7, what was built and where it lies.
+
+### What I decided for you (say so if you want it another way)
+
+- Free Roam starts with Glint at your side as before. The page there calls any of the other four to you, each as a Junior. The story
+  starts with Glint as a Baby, and the others are won as before.
+- A wild Jackal or Wyvern that you tame is grown already and joins as a Junior.
+- A pet from an old save wakes as a Junior, or as a Senior if it was Awakened at level 5. No pet starts as a Master, no stage goes back.
+- Master in the story: the rank Awakened, or 800 trust and pet level 5. Then the rite itself awakens it.
+- A boss loses at most 12 percent of its health to one Unleash, so that a boss fight stays a fight.
+- An Unleash needs open ground and open sky: not in houses and not in the Underheart. When nobody is left to fight, the sire
+  roars over the empty field and goes some seconds later.
+- Told to wait (tap N), a Senior or a Master stands where you left it. As a light at your shoulder it cannot be told to wait.
+- A pet that you set to a stage in Free Roam gets the levels of one that grew there, so that a Master hits like a Master.
+- Any pet may use any of the four stones. The nearest one is the Ember stone in the Steppe, 829 metres from Veyra Lofts.
+
+### Proof (in Builds/Look/RUN6/proof, on this PC only)
+
+- `pets_sheet.jpg`: the five pets in their four stages, each beside Malik, photographed in the game.
+- `pets_that_grow.mp4`, 58 seconds, from the player's own camera: the rite of Glint from Junior to Senior, a fight with Glint as a
+  Senior, and two Unleashes in a breach (Hob in the evening, Skein at night). It has no sound. In the clip the buttons are pressed by
+  my test player, and Malik cannot be hurt.
+
+### Checks
+
+- Whole test set in Unity, 05:00: 4,674 of 4,682 passed. The other 8 are the same ones that failed before this run (an old art receipt, two map models, a paused
+  scene, a skin cover, an art catalog, two lift floors). None is about pets, fights, the story or saves.
+- The whole story from the first night to Sunrise Debt walked once by my test player in the running game, 04:42: 0 problems, twelve of twelve missions.
+- Windows build, 04:39: finished, 0 shader errors.
+- Speed of the finished game (High, 1920x1080, Unity closed), pictures a second on average: the five Unleashes in a full breach 105,
+  the ten hand places 80, fights 92, the fight with ten enemies 76, ten minutes through 21 places 96. The slowest place is the court at
+  home with 69. In the long round one picture in a hundred was slower than 58 a second. 0 errors.
+- A copy of your save from 25 October loaded in the finished game and was played for two minutes on Medium: 112 pictures a second, 0 errors.
+  Its Glint got the new stage field. By the tested rule that is a Junior. The copy is gone again.
+- Your four real save files are byte for byte the same as before the run. Guard check of the project, 05:27: 7 of 7.
+- A test that froze the old look was rewritten: LookPetViewTests. Before, a pet before the camera faded as a whole; now a window opens in
+  it exactly where it covers you.
+
+### Small flaws I know
+
+- The raised wing tip of a Master leaves the picture at the top for a moment in its rite.
+- At night the wings of a sire look a little like a flat net.
+- In a crew one enemy sometimes becomes a champion by the game's own rule. That one takes about forty seconds, the others three to nine.
+- When you call a giant out of its light, it takes the first place with room. That can be behind you, where you do not see it at once.
+- Once after every start the game stands still for about 0.4 seconds, in the first place it shows. It has done so since 25 December. I
+  have not found the reason. It should be the first thing to look at in the next run.
+- Not the game: a controller on this PC reports its left stick pushed fully to the left all the time. With it Malik would walk by
+  himself. It is probably lying on its stick.
 
 ## HANDOFF, fights that fight back (26 December 2026, 00:25)
 
@@ -645,3 +736,5 @@ Gun models in Blender and firs for the snow land (both in work now), a closer lo
 Gear and gadgets on 2026-12-23 before the PC restart. Whole Game Run 2: 14:52 to 22:55, about 8 hours.
 Run 3 and the Fable sprints: 2026-12-23 23:50 to 2026-12-25 08:00, about 20 hours (seven more were lost on the 24th: lid shut, battery, restart; five on the 25th: the app was interrupted). After the reset without Fable: from 08:05, closing checks done at 13:47, building goes on.
 Hands first: 2026-12-25 14:10 to 18:12, about 4 hours. Weekly use at the end: 15 percent, Fable 9.
+Run 5, fights that fight back: 2026-12-25 19:06 to 23:59, closing checks until 00:25, about 5.5 hours.
+Run 6, pets that grow: 2026-12-25 23:59 to 05:45 on the 26th.
