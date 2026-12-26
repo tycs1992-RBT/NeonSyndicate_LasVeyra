@@ -71,6 +71,9 @@ namespace NeonSyndicate
             WorldObjectPlanner.PlaceGround(PlaceSystem.PlannedPlaces, 4f, into);
         }
 
+        /// <summary>Where the four rite stones of the Veyari stand. Empty when the lands could not be planned.</summary>
+        public static IReadOnlyList<RiteStoneSpot> RiteStones { get { return _world != null ? (IReadOnlyList<RiteStoneSpot>)_world.Stones : new RiteStoneSpot[0]; } }
+
         /// <summary>The things go into the list, their rock stands up. Called once, from Init.</summary>
         private void Settle()
         {

@@ -16,6 +16,8 @@ namespace NeonSyndicate
         public RescueHandle Handle;
         public RescueRules Rules;
         public CompanionProfile Profile;
+        /// <summary>How old the bound creature is (0 baby to 3 master).</summary>
+        public int Stage = PetStageRules.Junior;
         public CompanionController Body { get; private set; }
         public Vector3 Site { get; private set; }
         public float SiteYaw { get; private set; }
@@ -40,19 +42,20 @@ namespace NeonSyndicate
         private bool _flaringBefore;
 
         /// <summary>Builds the site: ground-snapped clamps (generated around the creature when no points are given) and the body order.</summary>
-        public static CompanionRescueSite Begin(Transform parent, string archetype, Vector3 site, float yaw, int clamps, Vector3[] clampPoints, RescueHandle handle, int seed, int detail)
+        public static CompanionRescueSite Begin(Transform parent, string archetype, Vector3 site, float yaw, int clamps, Vector3[] clampPoints, RescueHandle handle, int seed, int detail, int stage = PetStageRules.Junior)
         {
             GameObject go = new GameObject("Rescue Site - " + BondIds.Title(archetype));
             go.layer = Layers.IgnoreRaycast;
             if (parent != null) go.transform.SetParent(parent, false);
             CompanionRescueSite s = go.AddComponent<CompanionRescueSite>();
+            s.Stage = PetStageRules.Limit(stage);
             s.Setup(archetype, site, yaw, clamps, clampPoints, handle, seed, detail);
             return s;
         }
 
         private void Setup(string archetype, Vector3 site, float yaw, int clamps, Vector3[] clampPoints, RescueHandle handle, int seed, int detail)
         {
-            Profile = CompanionArchetypes.Get(archetype) ?? CompanionArchetypes.QuartzGuide;
+            Profile = PetStageProfile.For(CompanionArchetypes.Get(archetype) ?? CompanionArchetypes.QuartzGuide, Stage);
             Handle = handle;
             Site = Snap(site);
             SiteYaw = yaw;
@@ -108,7 +111,7 @@ namespace NeonSyndicate
             _tunePrompt.Condition = () => Rules != null && Rules.Phase == RescuePhase.Tuning;
             _tunePrompt.DynamicPrompt = () => PromptFor("tune as the ring closes (" + Rules.Beats + " of " + RescueRules.BeatsNeeded + ")");
             _tunePrompt.Use = PressTune;
-            _job = CompanionBodyFactory.Request(Profile.Archetype, seed, 0, "", detail);
+            _job = CompanionBodyFactory.RequestStage(Profile.Archetype, seed, Stage, "", detail);
             UpdateHandle();
         }
 
@@ -263,7 +266,7 @@ namespace NeonSyndicate
             {
                 Body = CompanionController.Create(job.Body, Profile, Site, SiteYaw, transform);
                 Body.DisplayName = BondIds.DefaultName(Profile.Archetype);
-                Body.BuiltEvolution = 0;
+                Body.BuiltStage = Stage;
                 Body.BuiltSpec = "";
                 Body.Mode = CompanionMode.Rescue;
                 Body.SetRescueMode(true, OnAttacked);

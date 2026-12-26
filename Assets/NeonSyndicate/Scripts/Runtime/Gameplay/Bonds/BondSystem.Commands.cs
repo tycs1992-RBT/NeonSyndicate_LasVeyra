@@ -116,6 +116,16 @@ namespace NeonSyndicate
                 Refuse(AssistRefusal.Cooldown, r, _body.RecallCooldownLeft);
                 return;
             }
+            if (_folded)
+            {
+                // Called by name: it unfolds wherever there is a place for it near him.
+                r.State = (int)CompanionState.Following;
+                _foldCalled = 2f;
+                NoteCommandH8S(false);
+                PlayerController near = Game.Player;
+                if (near == null || !UnfoldNow(r, near)) Say("There is no room for " + NameOf(r) + " here. Find an open place.", 3f, true);
+                return;
+            }
             EndAssist();
             EndBrace(false);
             string why;

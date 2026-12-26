@@ -41,8 +41,8 @@ namespace NeonSyndicate
             {
                 CompanionRecord r = Active;
                 PlayerController pl = Game.Player;
-                if (r == null || pl == null || _formOn || !PetHeartRules.Full(_linkMeter) || !BondRules.CanCombatAssist(r.Rank)) return false;
-                if (_body == null || _body.Hidden || _riding || pl.IsDead || pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null) return false;
+                if (r == null || pl == null || _formOn || !PetHeartRules.Full(_linkMeter) || !Partner(r) || UnleashOn) return false;
+                if (_body == null || (_body.Hidden && !_folded) || _riding || pl.IsDead || pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null) return false;
                 if (_synergyRunning04N || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Resting || r.State == (int)CompanionState.Fused) return false;
                 return CombatDirector.InCombat || FoeNear(pl.transform.position, 22f);
             }

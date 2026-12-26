@@ -310,7 +310,7 @@ namespace NeonSyndicate
                 PlayerController pl = Game.Player;
                 Vector3 to = MathUtil.Flat(aim - pl.transform.position);
                 _braceDir = to.sqrMagnitude > 0.01f ? to.normalized : pl.transform.forward;
-                _bracePoint = BracePoint(pl.transform.position, _braceDir);
+                _bracePoint = BigBrace(pl, target, out Vector3 beside) ? beside : BracePoint(pl.transform.position, _braceDir);
                 _body.SetGoal(_bracePoint, prof.SprintSpeed, false);
                 StartBraceLeap();
             }
@@ -346,6 +346,22 @@ namespace NeonSyndicate
         }
 
         /// <summary>Where the warden plants: 1.3 m in front of the player toward the threat, on solid floor and clear of walls.</summary>
+        /// <summary>A big warden would hide the fight if it came down before him: it lands at the enemy, on the far side.</summary>
+        private bool BigBrace(PlayerController pl, CharacterBase target, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            int stage = _body.BuiltStage;
+            Vector3 cam, look;
+            if (target == null || !PetFightPlace.Large(stage) || !View(out cam, out look)) return false;
+            for (int k = 0; k < 2; k++)
+            {
+                spot = PetFightPlace.Behind(look, pl.transform.position, target.transform.position, k == 0 ? _placeSide : -_placeSide, stage);
+                spot = Vector3.Lerp(spot, target.transform.position, 0.35f);
+                if (PlaceOk(pl, target, stage, ref spot)) return true;
+            }
+            return false;
+        }
+
         private static Vector3 BracePoint(Vector3 player, Vector3 dir)
         {
             Vector3 p = player + dir * 1.3f;

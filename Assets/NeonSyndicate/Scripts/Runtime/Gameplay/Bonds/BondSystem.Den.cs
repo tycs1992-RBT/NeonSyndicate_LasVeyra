@@ -13,7 +13,7 @@ namespace NeonSyndicate
     {
         private sealed class DenPet
         {
-            public int Uid, Evolution;
+            public int Uid, Stage;
             public string Spec;
             public Vector3 At;
             public float Yaw;
@@ -67,7 +67,7 @@ namespace NeonSyndicate
             {
                 CompanionRecord r = _data.Companions[i];
                 if (r == null || !BondIds.Has(r.Archetype) || r.State != (int)CompanionState.Resting || HasHome(r.Uid) || InDen(r.Uid)) continue;
-                DenPet d = new DenPet { Uid = r.Uid, Evolution = BondRules.EvolutionStage(r.Rank, r.Evolution), Spec = r.Specialization ?? "" };
+                DenPet d = new DenPet { Uid = r.Uid, Stage = StageOf(r), Spec = r.Specialization ?? "" };
                 if (!DenSpot(site, out d.At))
                 {
                     // No room: look again a little later, not every second.
@@ -76,7 +76,7 @@ namespace NeonSyndicate
                 }
                 Vector3 look = MathUtil.Flat(site - d.At);
                 d.Yaw = look.sqrMagnitude > 0.01f ? Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg : 0f;
-                d.Job = CompanionBodyFactory.Request(r.Archetype, r.Seed, d.Evolution, d.Spec, CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
+                d.Job = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, d.Stage, d.Spec, CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
                 _den.Add(d);
                 return;
             }

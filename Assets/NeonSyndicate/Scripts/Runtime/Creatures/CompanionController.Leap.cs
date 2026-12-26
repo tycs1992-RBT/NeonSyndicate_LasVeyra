@@ -176,7 +176,8 @@ namespace NeonSyndicate
             if (pl == null) return false;
             Vector3 pp = pl.transform.position;
             bool waits = _leapEnd == LeapEnd.WaitPoint;
-            Vector3 home = waits ? WaitPoint : FollowSlotH8S(pl, pp);
+            // In a fight it goes back to its place beside the enemy, not across the picture to him.
+            Vector3 home = waits ? WaitPoint : FightSet && !ShelterH8S ? FightAt : FollowSlotH8S(pl, pp);
             if ((home - pos).sqrMagnitude > 28f * 28f) return false;
             if (!LeapFloor(ref home) || !ClearPath(pos, home))
             {

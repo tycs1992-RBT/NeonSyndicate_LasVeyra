@@ -141,8 +141,7 @@ namespace NeonSyndicate
             {
                 if (_guardRetry > 0f) return;
                 _guardRetry = 20f;
-                int evo = BondRules.EvolutionStage(r.Rank, r.Evolution);
-                _guardJob = CompanionBodyFactory.Request(r.Archetype, r.Seed, evo, r.Specialization ?? "", CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
+                _guardJob = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, BondSystem.StageOf(r), r.Specialization ?? "", CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
                 return;
             }
             if (!_guardJob.Finished) return;

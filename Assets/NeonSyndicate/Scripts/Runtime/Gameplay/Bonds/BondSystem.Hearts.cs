@@ -85,7 +85,7 @@ namespace NeonSyndicate
         private void TeachPets()
         {
             CompanionRecord r = Active;
-            if (r == null || _body == null || _body.Hidden || !BondRules.CanCombatAssist(r.Rank)) return;
+            if (r == null || _body == null || _body.Hidden || !Partner(r)) return;
             if (CombatDirector.InCombat)
             {
                 MoveBook.Teach("pet.assist");

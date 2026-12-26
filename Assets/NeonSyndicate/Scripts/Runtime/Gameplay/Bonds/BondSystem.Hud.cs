@@ -35,6 +35,7 @@ namespace NeonSyndicate
             float x = panel.x, y = panel.y;
             // H8S: the compact card (BondSystem.CardH8S) fills the same box the panel always used.
             DrawCalmCard(panel, r, prof, pl);
+            DrawSeen(W, H);
             float hold = HoldProgress;
             float brace = BraceCapacity01;
             if (hold > 0f)

@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace NeonSyndicate.Tests
+{
+    /// <summary>The four stages of a pet: what they need, what an old pet wakes as, and that a stage never goes back.</summary>
+    public sealed class PetStageRulesTests
+    {
+        private static readonly string[] Kinds = { BondIds.QuartzGuide, BondIds.AshWarden, BondIds.StormSkimmer, BondIds.NeonJackal, BondIds.VioletWyvern };
+
+        [Test]
+        public void AStageNeedsWhatTheOwnerSaid()
+        {
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Baby, 1, 5, BondIds.RankAwakened));
+            Assert.IsTrue(PetStageRules.Ready(PetStageRules.Baby, 2, 1, BondIds.RankBonded));
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Junior, 4, 2, BondIds.RankAwakened));
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Junior, 3, 3, BondIds.RankAwakened));
+            Assert.IsTrue(PetStageRules.Ready(PetStageRules.Junior, 4, 3, BondIds.RankBonded));
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Senior, 5, 5, BondIds.RankHarmonized));
+            Assert.IsTrue(PetStageRules.Ready(PetStageRules.Senior, 4, 3, BondIds.RankAwakened));
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Master, 5, 5, BondIds.RankAwakened), "nothing comes after a master");
+        }
+
+        [Test]
+        public void WhatIsMissingIsEmptyExactlyWhenItIsReady()
+        {
+            for (int stage = 0; stage < PetStageRules.Master; stage++)
+                for (int level = 1; level <= 5; level++)
+                    for (int heart = 1; heart <= 5; heart++)
+                        for (int rank = BondIds.RankBonded; rank <= BondIds.RankAwakened; rank++)
+                            Assert.AreEqual(PetStageRules.Ready(stage, level, heart, rank), PetStageRules.Missing(stage, level, heart, rank).Length == 0, stage + " " + level + " " + heart + " " + rank);
+            Assert.AreEqual("", PetStageRules.Missing(PetStageRules.Master, 1, 1, 1));
+        }
+
+        [Test]
+        public void AnOldPetWakesAsAJuniorOrASeniorAndNeverAsAMaster()
+        {
+            for (int rank = 0; rank <= BondIds.RankAwakened; rank++)
+                for (int level = 1; level <= 5; level++)
+                    Assert.AreEqual(rank == BondIds.RankAwakened && level == 5 ? PetStageRules.Senior : PetStageRules.Junior, PetStageRules.Wakes(rank, level), rank + " " + level);
+        }
+
+        [Test]
+        public void AStageNeverGoesBack()
+        {
+            for (int now = 0; now < PetStageRules.Count; now++)
+                for (int to = 0; to < PetStageRules.Count; to++)
+                    Assert.GreaterOrEqual(PetStageRules.Grown(now, to), now);
+            Assert.AreEqual(PetStageRules.Master, PetStageRules.Grown(PetStageRules.Baby, 9));
+        }
+
+        [Test]
+        public void EachStageIsStrongerWiderAndBiggerThanTheOneBefore()
+        {
+            for (int s = 1; s < PetStageRules.Count; s++)
+            {
+                Assert.Greater(PetStageRules.Power(s), PetStageRules.Power(s - 1));
+                Assert.Greater(PetStageRules.Reach(s), PetStageRules.Reach(s - 1));
+                Assert.Greater(PetStageRules.Height(s), PetStageRules.Height(s - 1));
+                Assert.Greater(PetStageRules.HalfWidth(s), PetStageRules.HalfWidth(s - 1));
+                Assert.Greater(PetStageRules.Beside(s), PetStageRules.Beside(s - 1));
+                Assert.GreaterOrEqual(PetStageRules.Health(s), PetStageRules.Health(s - 1));
+            }
+            Assert.IsFalse(PetStageRules.CanBeHurt(PetStageRules.Baby));
+            Assert.IsFalse(PetStageRules.Partner(PetStageRules.Baby));
+            Assert.IsTrue(PetStageRules.Partner(PetStageRules.Junior));
+            Assert.IsFalse(PetStageRules.Folds(PetStageRules.Junior));
+            Assert.IsTrue(PetStageRules.Folds(PetStageRules.Senior) && PetStageRules.Carries(PetStageRules.Senior));
+        }
+
+        [Test]
+        public void OnlyAMasterWithAFullBarIsUnleashedAndOnlyItsOwnCrystalGainsNearIt()
+        {
+            Assert.IsFalse(PetStageRules.CanUnleash(PetStageRules.Senior, 1f));
+            Assert.IsFalse(PetStageRules.CanUnleash(PetStageRules.Master, 0.9f));
+            Assert.IsTrue(PetStageRules.CanUnleash(PetStageRules.Master, 1f));
+            Assert.AreEqual(PetStageRules.MasterWorth, PetStageRules.NearMaster(PetStageRules.Master, true, 5f));
+            Assert.AreEqual(1f, PetStageRules.NearMaster(PetStageRules.Master, false, 5f));
+            Assert.AreEqual(1f, PetStageRules.NearMaster(PetStageRules.Master, true, 30f));
+            Assert.AreEqual(1f, PetStageRules.NearMaster(PetStageRules.Senior, true, 5f));
+        }
+
+        [Test]
+        public void ASaveKeepsTheStageAndAnOldOneIsDecidedOnce()
+        {
+            BondSave d = new BondSave();
+            bool made;
+            CompanionRecord r = BondRoster.Grant(d, BondIds.QuartzGuide, "Glint", "test", BondIds.RankBonded, out made);
+            Assert.IsTrue(made);
+            Assert.AreEqual(PetStageRules.Baby, r.Stage, "a new pet is a baby");
+            r.Stage = PetStageRules.Senior;
+            Assert.AreEqual(PetStageRules.Senior, BondRoster.CopyForSave(d).Companions[0].Stage);
+            Assert.AreEqual(PetStageRules.Unknown, new CompanionRecord().Stage, "a record without the field is not known yet");
+            r.Stage = PetStageRules.Unknown;
+            r.Rank = BondIds.RankAwakened;
+            BondRoster.Normalize(d);
+            Assert.AreEqual(PetStageRules.Unknown, r.Stage, "the pet level is not known to the list, so it waits");
+            Assert.AreEqual(1, BondRoster.WakeStages(d, k => 5));
+            Assert.AreEqual(PetStageRules.Senior, r.Stage);
+            Assert.AreEqual(0, BondRoster.WakeStages(d, k => 1), "decided once");
+            Assert.AreEqual(PetStageRules.Senior, r.Stage);
+        }
+
+        [Test]
+        public void TheSameAnimalGrowsUp()
+        {
+            foreach (string kind in Kinds)
+            {
+                float last = 0f, head = 99f;
+                CreatureBody small = null;
+                for (int s = 0; s < PetStageLooks.Count; s++)
+                {
+                    CreatureLook k = PetStageLooks.For(kind, 11, s);
+                    CreatureBody b = CreatureBuilder.Build(k, 0);
+                    Assert.Greater(b.Height, last * 1.3f, kind + " stage " + s + " is clearly taller");
+                    float share = k.HeadSize * k.Scale / b.Height;
+                    Assert.LessOrEqual(share, head * 1.05f, kind + " stage " + s + " has a smaller head for its size");
+                    if (small != null) CollectionAssert.AreEqual(new List<string>(small.Skeleton.Names), new List<string>(b.Skeleton.Names), kind + " keeps its bones");
+                    last = b.Height;
+                    head = share;
+                    small = b;
+                }
+            }
+        }
+    }
+}

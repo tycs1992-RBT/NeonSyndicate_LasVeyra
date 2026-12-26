@@ -71,7 +71,7 @@ namespace NeonSyndicate
             BondSystem b = Game.Bonds;
             if (b == null || b.OnLoan >= 0) return;
             CompanionRecord r = b.Active;
-            if (r != null && BondRules.CanCombatAssist(r.Rank) && r.State == (int)CompanionState.Following) return;
+            if (BondSystem.Partner(r) && r.State == (int)CompanionState.Following) return;
             b.Loan(0, WarFamily.Ember);
         }
 

@@ -21,6 +21,8 @@ namespace NeonSyndicate
         public readonly List<ObjRock> Rocks = new List<ObjRock>(300);
         /// <summary>The ground they stand on, as circles: the open scatter makes room there, and later planners keep off.</summary>
         public readonly List<WildsLayout.Reserved> Feet = new List<WildsLayout.Reserved>(900);
+        /// <summary>The four rite stones of the Veyari, one for each crystal. They have no number: nothing about them is saved.</summary>
+        public readonly List<RiteStoneSpot> Stones = new List<RiteStoneSpot>(4);
         /// <summary>One line for each kind that found less ground than it wants.</summary>
         public readonly List<string> Notes = new List<string>();
     }
@@ -128,6 +130,7 @@ namespace NeonSyndicate
             Holds(w);
             Singles(w);
             Nodes(w);
+            Stones(w);
             for (int i = 0; i < WorldObjectTable.Kinds; i++)
                 if (w.Of[i].Count < Wants[i]) w.Plan.Notes.Add(WorldObjectTable.Name((ObjKind)i) + ": " + w.Of[i].Count + " of " + Wants[i] + " found ground");
             return w.Plan;
@@ -176,13 +179,15 @@ namespace NeonSyndicate
         public static WildsPlan Carve(WildsPlan plan, WorldObjectPlan things, out int carved)
         {
             carved = 0;
-            if (plan == null || things == null || things.Feet.Count == 0) return plan;
+            if (plan == null || things == null || things.Feet.Count + things.Stones.Count == 0) return plan;
+            List<WildsLayout.Reserved> feet = new List<WildsLayout.Reserved>(things.Feet);
+            for (int i = 0; i < things.Stones.Count; i++) feet.Add(new WildsLayout.Reserved(things.Stones[i].At, StoneFoot));
             const float cell = 32f;
             const int side = 100;
             List<int>[] near = new List<int>[side * side];
-            for (int i = 0; i < things.Feet.Count; i++)
+            for (int i = 0; i < feet.Count; i++)
             {
-                WildsLayout.Reserved f = things.Feet[i];
+                WildsLayout.Reserved f = feet[i];
                 int x0 = Side(f.Point.x - f.Radius - 4f, cell, side), x1 = Side(f.Point.x + f.Radius + 4f, cell, side), z0 = Side(f.Point.z - f.Radius - 4f, cell, side), z1 = Side(f.Point.z + f.Radius + 4f, cell, side);
                 for (int x = x0; x <= x1; x++)
                     for (int z = z0; z <= z1; z++) (near[x + z * side] ?? (near[x + z * side] = new List<int>(6))).Add(i);
@@ -200,7 +205,7 @@ namespace NeonSyndicate
                 float half = Mathf.Max(p.Size.x, p.Size.z) * 0.5f + 0.4f;
                 for (int k = 0; k < list.Count; k++)
                 {
-                    WildsLayout.Reserved f = things.Feet[list[k]];
+                    WildsLayout.Reserved f = feet[list[k]];
                     if (MathUtil.FlatDistance(f.Point, p.Position) >= f.Radius + half) continue;
                     p.Kind = PlacePlanner.Nothing;
                     p.Solid = false;

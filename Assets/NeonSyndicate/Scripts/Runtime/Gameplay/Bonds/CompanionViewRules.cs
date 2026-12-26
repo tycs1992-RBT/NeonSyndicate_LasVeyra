@@ -3,37 +3,35 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// Keeps a pet out of the player's picture (pure, tested): how high a flying pet hovers while Malik aims or fights, and how
-    /// far a body dissolves that still hangs between the camera and what the player looks at.
+    /// Keeps a pet out of the player's picture (pure, tested): how high a flying pet hovers while Malik aims or fights, and the
+    /// window a body opens that comes between the camera and Malik or the enemy he fights. Only the part of the body that
+    /// covers them vanishes, so even a great beast stays whole and nobody is ever hidden behind it.
     /// </summary>
     public static class CompanionViewRules
     {
-        /// <summary>The most a body dissolves: a shimmer of it always stays.</summary>
-        public const float Most = 0.88f;
+        /// <summary>The most a grain of the body vanishes: a shimmer of it always stays.</summary>
+        public const float Most = 0.94f;
         /// <summary>Where a flying pet hovers in a fight: above the upper edge of the picture.</summary>
         public const float FightHover = 3.6f;
+        /// <summary>How wide the window is round Malik and round the enemy he fights, in metres where they stand.</summary>
+        public const float HeroWindow = 1.2f, FoeWindow = 0.95f;
 
         /// <summary>The hover height for now. In a fight, or while Malik aims, a flyer climbs out of the picture.</summary>
         public static float Hover(float usual, bool busy) { return busy ? Mathf.Max(usual, FightHover) : usual; }
 
-        /// <summary>How far the body reaches sideways: wings for a flyer, the shoulders for a walker.</summary>
-        public static float Span(float bodyRadius, bool wings) { return wings ? Mathf.Max(1.1f, bodyRadius * 2.6f) : Mathf.Max(0.3f, bodyRadius); }
-
-        /// <summary>0 = solid, Most = a shimmer. A body dissolves when it is nearer than the player (or the fight) and covers the middle of the picture.</summary>
-        public static float Fade(Vector3 camera, Vector3 look, Vector3 player, Vector3 body, float span, bool busy)
+        /// <summary>
+        /// How much of the body vanishes at this point of it: 0 is solid, Most a shimmer. "Keep" is what has to stay in view. The
+        /// shader of the bodies does the same for every grain (LookNear in NeonCharacterURP.shader): change both together.
+        /// </summary>
+        public static float Gone(Vector3 camera, Vector3 keep, float window, Vector3 at)
         {
-            Vector3 to = body - camera;
-            float far = to.magnitude;
-            if (far < 0.05f) return Most;
-            float ahead = Vector3.Dot(to, look.normalized);
-            if (ahead < -span) return 0f;
-            float reach = Vector3.Distance(camera, player) + (busy ? 2.2f : 0.3f);
-            if (far > reach + span) return 0f;
-            if (far < span * 0.8f) return Most;
-            float middle = Mathf.Acos(Mathf.Clamp(ahead / far, -1f, 1f)) * Mathf.Rad2Deg, half = Mathf.Atan2(span, far) * Mathf.Rad2Deg;
-            float cone = busy ? 18f : 6f;
-            float over = Mathf.InverseLerp(cone + 9f, cone, middle - half), near = Mathf.InverseLerp(reach + span, reach, far);
-            return Most * over * near;
+            Vector3 to = keep - camera, way = at - camera;
+            float far = Mathf.Max(to.magnitude, 0.01f), along = Vector3.Dot(way, to / far);
+            float off = (way - to * (along / far)).magnitude, wide = window * Mathf.Clamp01(along / far) + 0.25f;
+            float cover = window > 0f ? Mathf.Clamp01((wide * 1.3f - off) / (wide * 0.45f)) * Mathf.Clamp01((far - 0.35f - along) * 1.6f) : 0f;
+            // Right before the lens nothing of it is left.
+            float lens = Mathf.Clamp01((2.2f - way.magnitude) * 1.2f);
+            return Most * Mathf.Max(cover, lens);
         }
     }
 }

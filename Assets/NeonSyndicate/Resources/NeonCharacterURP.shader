@@ -33,7 +33,7 @@ Shader "NeonSyndicate/Character URP"
         _LookWing ("Own wing colour", Color) = (0, 0, 0, 0)
         _LookHeart ("Crystal heart colour (a: how much)", Color) = (0, 0, 0, 0)
         _LookStain ("Crystal heart hide (a: how much)", Color) = (0, 0, 0, 0)
-        _LookFade ("Dissolved in front of the camera", Range(0, 1)) = 0
+        _LookFade ("Opens a window where it covers the hero", Range(0, 1)) = 0
     }
 
     SubShader
@@ -76,12 +76,25 @@ Shader "NeonSyndicate/Character URP"
             half _LookFade;
         CBUFFER_END
 
-        // A body that hangs in front of the camera dissolves grain by grain, so the player keeps seeing.
-        void LookNear(float2 pixel)
+        // What has to stay in view, the same for every body: Malik and the enemy he fights, and how wide the window is there (0 is none).
+        float4 _LookHero, _LookFoe;
+
+        // A body between the camera and one of them opens a window: only the grains that cover him vanish, so a great beast stays
+        // whole. The same rule stands in CompanionViewRules.Gone, where it is tested: change both together.
+        float LookWindow(float3 way, float4 keep)
         {
-            // It starts later and never takes more than two grains of three, so a pet a few steps away is no cloud of loose dots.
-            float lookGone = saturate(_LookFade * 1.6 - 0.6) * 0.66;
-            if (lookGone > 0.01) clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - lookGone);
+            float3 to = keep.xyz - _WorldSpaceCameraPos;
+            float dist = max(length(to), 0.01), along = dot(way, to / dist);
+            float off = length(way - to * (along / dist)), wide = keep.w * saturate(along / dist) + 0.25;
+            return keep.w > 0.0 ? saturate((wide * 1.3 - off) / (wide * 0.45)) * saturate((dist - 0.35 - along) * 1.6) : 0.0;
+        }
+
+        void LookNear(float4 pos)
+        {
+            if (_LookFade < 0.01) return;
+            float3 way = ComputeWorldSpacePosition(pos.xy / _ScaledScreenParams.xy, pos.z, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos;
+            float lookGone = max(max(LookWindow(way, _LookHero), LookWindow(way, _LookFoe)), saturate((2.2 - length(way)) * 1.2)) * 0.94 * _LookFade;
+            if (lookGone > 0.01) clip(frac(52.9829189 * frac(dot(floor(pos.xy), float2(0.06711056, 0.00583715)))) - lookGone);
         }
 
         TEXTURE2D(_MainTex);    SAMPLER(sampler_MainTex);
@@ -313,7 +326,7 @@ Shader "NeonSyndicate/Character URP"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                LookNear(input.positionCS.xy);
+                LookNear(input.positionCS);
 
                 // ---- the surface, exactly as NeonCharacter.shader's surf()
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv.xy);
@@ -500,7 +513,7 @@ Shader "NeonSyndicate/Character URP"
             #pragma fragment LookDepthOnly
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
-            half LookDepthOnly(Varyings input) : SV_Target { LookNear(input.positionCS.xy); return DepthOnlyFragment(input); }
+            half LookDepthOnly(Varyings input) : SV_Target { LookNear(input.positionCS); return DepthOnlyFragment(input); }
             ENDHLSL
         }
 
@@ -521,7 +534,7 @@ Shader "NeonSyndicate/Character URP"
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthNormalsPass.hlsl"
-            void LookDepthNormals(Varyings input, out half4 outNormalWS : SV_Target0) { LookNear(input.positionCS.xy); DepthNormalsFragment(input, outNormalWS); }
+            void LookDepthNormals(Varyings input, out half4 outNormalWS : SV_Target0) { LookNear(input.positionCS); DepthNormalsFragment(input, outNormalWS); }
             ENDHLSL
         }
 

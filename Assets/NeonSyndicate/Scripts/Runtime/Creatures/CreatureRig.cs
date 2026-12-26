@@ -98,10 +98,7 @@ namespace NeonSyndicate
             Renderer.bones = Bones;
             // The existing QuartzRegalia mesh gets a private 01B surface. Its bones, UVs and hit volumes stay intact. The
             // H8S look picks the creature material of its relief family (CreatureSurfaceH8S), else the shared character one.
-            _normalMat = body.Look != null && body.Look.CrystalRegalia ? CrystalDrakeSurface.Get() : CreatureSurfaceH8S.For(body.Look);
-            if (body.Look != null && body.Look.CrystalRegalia && mesh.name.StartsWith("Look ", System.StringComparison.Ordinal)) _normalMat = LookBeast.Drake(_normalMat);
-            _normalMat = LookBeast.Pet(mesh.name, _normalMat);
-            if (_normalMat == null) _normalMat = Mats.CharacterMaterial;
+            _normalMat = MaterialFor(body, mesh);
             Renderer.sharedMaterial = _normalMat;
             Renderer.updateWhenOffscreen = false;
             // The pose box holds the body in every pose the solver makes (wings up, coils, death sprawl), in the
@@ -114,6 +111,16 @@ namespace NeonSyndicate
             BuildColliders(body, layer);
             BuildAnchors(body);
             Pose = new CreaturePose(body);
+        }
+
+        /// <summary>The surface this body wears with this mesh.</summary>
+        public static Material MaterialFor(CreatureBody body, Mesh mesh)
+        {
+            bool regalia = body.Look != null && body.Look.CrystalRegalia;
+            Material m = regalia ? CrystalDrakeSurface.Get() : CreatureSurfaceH8S.For(body.Look);
+            if (regalia && mesh.name.StartsWith("Look ", System.StringComparison.Ordinal)) m = LookBeast.Drake(m);
+            m = LookBeast.Pet(mesh.name, m);
+            return m != null ? m : Mats.CharacterMaterial;
         }
 
         /// <summary>The Unity mesh for a body. Bind poses come straight from the skeleton (identity rotations, so each is a translation).</summary>

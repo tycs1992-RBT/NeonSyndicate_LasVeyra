@@ -110,6 +110,15 @@ namespace NeonSyndicate
             return new Rect(p.x - 4f, p.y - 4f, p.width + 8f, p.height + 8f);
         }
 
+        /// <summary>How wide the pet block is: face, stage, health and Bond bar in one place.</summary>
+        public const float PetBlockWidth = 408f;
+
+        /// <summary>The pet block at the place of this panel.</summary>
+        public static Rect PetBlockOf(Rect panel) { return new Rect(panel.x - 4f, panel.y - 4f, PetBlockWidth, panel.height + 8f); }
+
+        /// <summary>The pet block (BondSystem.PetBlock).</summary>
+        public static Rect PetBlock(float W, float H) { return PetBlockOf(BondsPanel(W, H)); }
+
         /// <summary>Companion messages stack upward from here when no companion is active.</summary>
         public static float BondsIdleMessagesBottom(float W, float H) { return BondsPanel(W, H).yMax + 4f; }
 
@@ -477,7 +486,7 @@ namespace NeonSyndicate
             List<HudBox04E> list = new List<HudBox04E>(16);
             bool foot = s != HudState04E.Vehicle && s != HudState04E.Fused;
             list.Add(new HudBox04E("guidance.route_hint", RouteHint(W, H), true));
-            list.Add(new HudBox04E("bonds.panel", BondsPanelBackground(W, H), true));
+            list.Add(new HudBox04E("bonds.panel", PetBlock(W, H), true));
             list.Add(new HudBox04E("bonds.above", BondsAbove(W, H), true));
             list.Add(new HudBox04E("guidance.bottom_strip", BottomStrip(W, H), true));
             list.Add(new HudBox04E("gadgets.gear_score", GearScoreLine(W, H), true));

@@ -74,7 +74,7 @@ namespace NeonSyndicate
         private void FillLink(float add)
         {
             CompanionRecord r = Active;
-            if (r == null || _formOn || !BondRules.CanCombatAssist(r.Rank)) return;
+            if (r == null || _formOn || UnleashOn || !Partner(r)) return;
             bool was = PetHeartRules.Full(_linkMeter);
             _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
             if (was || !PetHeartRules.Full(_linkMeter)) return;
@@ -120,7 +120,7 @@ namespace NeonSyndicate
             if (block == LinkBlock.Busy) return;
             CharacterBase target = _markTarget;
             _markTarget = null;
-            if (block == LinkBlock.None && BondRules.CanCombatAssist(r.Rank)) StartLink(r, target, _markState);
+            if (block == LinkBlock.None && Partner(r) && !UnleashOn) StartLink(r, target, _markState);
             else if (block == LinkBlock.SameFamily) MoveBook.Teach("pet.heart");
         }
 
@@ -256,7 +256,7 @@ namespace NeonSyndicate
         {
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
-            if (!PetHeartRules.Full(_linkMeter) || r == null || pl == null || _body == null || _body.Hidden || !BondRules.CanCombatAssist(r.Rank)) return false;
+            if (!PetHeartRules.Full(_linkMeter) || r == null || pl == null || _body == null || !Partner(r) || UnleashOn || !UnfoldNow(r, pl) || _body.Hidden) return false;
             if (pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return false;
             // The team chain has its own moment and goes first.
             if (_synergyRunning04N || ResonanceSystem.Chains04N.Available(Time.time)) return false;

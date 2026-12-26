@@ -58,6 +58,10 @@ namespace NeonSyndicate
             ResetReads();
             ResetCaught();
             BattleSounds.ResetStatics();
+            PetFx.ResetStatics();
+            PetUnleashFx.ResetStatics();
+            PetRiteFx.ResetStatics();
+            RiteStoneLook.ResetStatics();
         }
 
         /// <summary>Builds the pools and starts making the sounds, a few each frame. Optional: the first call of anything does it too.</summary>
@@ -343,6 +347,10 @@ namespace NeonSyndicate
                 StepZones(dt);
                 StepClashes(dt);
                 StepShatter(dt);
+                PetFx.Step(dt);
+                PetUnleashFx.Step(dt);
+                PetRiteFx.Step(dt);
+                RiteStoneLook.Step(dt);
                 StepFar(dt);
                 StepReads(dt);
             }

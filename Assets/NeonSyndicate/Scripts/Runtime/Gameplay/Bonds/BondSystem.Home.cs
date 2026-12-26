@@ -56,9 +56,8 @@ namespace NeonSyndicate
                 if (anchor == null) break;
                 Vector3 p = v.View.WorldPoint(anchor);
                 if ((p - v.View.transform.position).sqrMagnitude < 0.04f) continue;
-                int evo = BondRules.EvolutionStage(r.Rank, r.Evolution);
                 HomeBody h = new HomeBody { Uid = r.Uid, Anchor = anchor, Position = p, Yaw = v.View.AnchorYaw(anchor) };
-                h.Job = CompanionBodyFactory.Request(r.Archetype, r.Seed, evo, r.Specialization ?? "", CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
+                h.Job = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, StageOf(r), r.Specialization ?? "", CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
                 _home.Add(h);
             }
             CompanionBudget.Homes = CountHomeBodies();

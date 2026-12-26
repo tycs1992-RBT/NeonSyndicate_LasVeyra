@@ -56,7 +56,7 @@ namespace NeonSyndicate
         {
             Creature cr = target as Creature;
             float body = cr != null ? cr.Radius : 0.35f;
-            return body + _body.Profile.BodyRadius + 0.15f;
+            return body + _body.Profile.BodyRadius + 0.15f + PetStageRules.Snout(_body.BuiltStage);
         }
 
         /// <summary>The drakeling bites, the skimmer claws, the warden comes down with its weight.</summary>

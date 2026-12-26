@@ -53,7 +53,7 @@ namespace NeonSyndicate
             _rescueSeed = BondRoster.SeedFor(predicted, archetype);
             try
             {
-                _rescue = CompanionRescueSite.Begin(transform, archetype, site, yaw, Mathf.Clamp(clamps, 0, 6), clampPoints, h, _rescueSeed, CompanionLooks.DetailFor(archetype, Settings.Graphics));
+                _rescue = CompanionRescueSite.Begin(transform, archetype, site, yaw, Mathf.Clamp(clamps, 0, 6), clampPoints, h, _rescueSeed, CompanionLooks.DetailFor(archetype, Settings.Graphics), NewStage("rescue"));
             }
             catch (System.Exception e)
             {
@@ -125,7 +125,7 @@ namespace NeonSyndicate
                 {
                     b.transform.SetParent(transform, true);
                     b.Uid = r.Uid;
-                    b.BuiltEvolution = 0;
+                    b.BuiltStage = StageOf(r);
                     b.BuiltSpec = "";
                     b.Trail = _trail;
                     b.DisplayName = NameOf(r);

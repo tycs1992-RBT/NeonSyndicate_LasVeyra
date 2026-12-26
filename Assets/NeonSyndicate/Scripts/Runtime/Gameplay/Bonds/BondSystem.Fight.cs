@@ -19,7 +19,10 @@ namespace NeonSyndicate
             public Vector3 At, To;
             public WarFamily Family;
             public float Speed, Wait, Damage, Points, Size;
-            public bool Takes, Drops;
+            public bool Takes, Drops, Shown;
+            /// <summary>A far attack drawn by PetFx: which pet, in which stage, how wide (-1 = a plain lance).</summary>
+            public int Pet = -1, Stage;
+            public float Reach = 1f;
             public BattleSource Source;
         }
 
@@ -53,6 +56,11 @@ namespace NeonSyndicate
             TickTaunt();
             TickGetUp(r, pl, dt);
             TickGrowth(r, pl, dt);
+            TickStages(r);
+            TickPlace(r, pl);
+            TickBaby(r, pl);
+            TickFoldedFight(r, pl);
+            TickUnleash(r, pl, dt);
             if (!FightsNow(r, pl))
             {
                 _ownAt = Mathf.Max(_ownAt, Time.time + 0.6f);
@@ -71,7 +79,7 @@ namespace NeonSyndicate
         /// <summary>A fight is on, nobody told the pet to do something else, and Malik is not sneaking up on anybody.</summary>
         private bool FightsNow(CompanionRecord r, PlayerController pl)
         {
-            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !BondRules.CanCombatAssist(r.Rank)) return false;
+            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || UnleashOn) return false;
             if (_body == null || _body.Hidden || _riding || _formOn || _revealT >= 0f || AssistBusy || _bracing || _body.Leaping || _body.ActionPlaying) return false;
             return r.State == (int)CompanionState.Following || r.State == (int)CompanionState.Waiting;
         }
@@ -132,11 +140,12 @@ namespace NeonSyndicate
             if (_ak != AssistKind.Own || _body == null) return;
             CompanionRecord r = Find(_assistUid);
             if (r == null || !TargetLive() || !LineClear(_body.HeadPosition, TargetPoint)) return;
-            WarFamily f = HeartOf(r);
             CharacterBase c = _target;
-            StrikeShow(f, c.transform.position, c.ChestPosition, 0.4f, false);
+            Vector3 at = c.ChestPosition, feet = c.transform.position;
+            ShowOwn(r, feet, at);
             float dmg = OwnWorth(r);
             if (PetBlow(r, c, dmg, 1.5f, _body.MouthPosition, 14f, true, BattleSource.Pet)) SmallEffect(r, c, dmg);
+            Wide(r, c, at, PetStageRules.Wide(StageOf(r)), dmg * 0.6f);
             PetXpAdd(r, PetBattleRules.XpOwnHit);
         }
 
@@ -145,7 +154,7 @@ namespace NeonSyndicate
             if (_ak != AssistKind.Own || _body == null) return;
             CompanionRecord r = Find(_assistUid);
             if (r == null || !TargetLive()) return;
-            Lance(_body.MouthPosition, _target, HeartOf(r), 0.9f, 26f, 0f, OwnWorth(r) * 0.9f, 1.5f, true, BattleSource.Pet);
+            FarShot(r, _body.MouthPosition, _target, OwnWorth(r) * 0.9f, true);
             BattleSounds.Play(BattleSounds.Clip.Bolt, HeartOf(r), _body.MouthPosition, 0.5f, 1.2f);
             PetXpAdd(r, PetBattleRules.XpOwnHit);
         }
@@ -153,7 +162,7 @@ namespace NeonSyndicate
         /// <summary>What one hit of this pet is worth now: its kind, its rank and tuning, its level and the level of its heart.</summary>
         private float OwnWorth(CompanionRecord r)
         {
-            return PetBattleRules.OwnDamage(r.Archetype) * BondRules.RankPower(r.Rank) * BondRules.TuningPower(r.Tuning)
+            return PetStageRules.Power(StageOf(r)) * PetBattleRules.OwnDamage(r.Archetype) * BondRules.RankPower(r.Rank) * BondRules.TuningPower(r.Tuning)
                 * PetBattleRules.PetPower(PetBattleRules.PetLevel(PetXp(r))) * PetBattleRules.HeartPower(HeartLevelOf(HeartOf(r)));
         }
 
@@ -202,11 +211,16 @@ namespace NeonSyndicate
             WarFamily f = HeartOf(r);
             if (!LinkFusion.Hit(c, from, damage, pl.gameObject, poise, f)) return false;
             CombatDirector.MarkCombat();
-            if (c.IsDead) return true;
+            if (c.IsDead)
+            {
+                ShowSign(SignFinish, r);
+                return true;
+            }
             if (takes && MayTake(r, c) && ResonanceSystem.SetOff(c, f, damage * 1.5f, pl.gameObject, source))
             {
                 _petTookAt = Time.time;
                 PetXpAdd(r, PetBattleRules.XpSetOff);
+                ShowSign(SignSetOff, r);
                 if (_heartLook != null) _heartLook.Flare(1f);
                 return true;
             }
@@ -233,6 +247,8 @@ namespace NeonSyndicate
             s.Points = points;
             s.Takes = takes;
             s.Drops = false;
+            s.Shown = false;
+            s.Pet = -1;
             s.Source = source;
             _shots.Add(s);
         }
@@ -247,7 +263,12 @@ namespace NeonSyndicate
                     s.Wait -= dt;
                     if (s.Wait > 0f) continue;
                 }
-                if (s.Body == null)
+                if (s.Pet >= 0)
+                {
+                    if (!s.Shown) PetFx.Far(s.Pet, s.Family, s.Stage, s.At, s.To, Mathf.Max(0.08f, (s.To - s.At).magnitude / s.Speed), s.Reach);
+                    s.Shown = true;
+                }
+                else if (s.Body == null)
                 {
                     s.Body = BattleFx.Bolt(s.Family, s.Size);
                     if (s.Body != null) s.Body.transform.position = s.At;
@@ -262,7 +283,8 @@ namespace NeonSyndicate
                     if (s.Body != null) s.Body.transform.SetPositionAndRotation(s.At, Quaternion.LookRotation(way));
                     continue;
                 }
-                BattleFx.Impact(s.To, -way, s.Family, 0.7f * s.Size + 0.2f);
+                if (s.Pet >= 0) PetFx.FarLand(s.Pet, s.Family, s.Stage, s.To, way.sqrMagnitude > 1e-4f ? way.normalized : Vector3.forward, s.Reach);
+                else BattleFx.Impact(s.To, -way, s.Family, 0.7f * s.Size + 0.2f);
                 if (live) LanceLands(s, way);
                 DropShot(i);
             }
@@ -276,6 +298,7 @@ namespace NeonSyndicate
             BattleSounds.Play(BattleSounds.Clip.Catch, s.Family, s.To, 0.35f, UnityEngine.Random.Range(1.25f, 1.45f));
             if (s.Drops) DropHeld(c, r);
             else LiftHeld(c, 0.35f);
+            if (s.Pet >= 0) Wide(r, c, s.To, PetStageRules.Wide(s.Stage), s.Damage * 0.6f);
         }
 
         private void DropShot(int i)

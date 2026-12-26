@@ -22,7 +22,7 @@ namespace NeonSyndicate
         private readonly List<CharacterBase> _taunted = new List<CharacterBase>(8);
         private readonly List<CharacterBase> _tagList = new List<CharacterBase>(8);
         private float _tauntUntil, _pullLeft, _packAt;
-        private Vector3 _pullTo;
+        private Vector3 _pullTo, _tagFrom;
         private int _packLeft;
 
         /// <summary>The pet button in a fight. True when the pet did its tag move.</summary>
@@ -30,7 +30,7 @@ namespace NeonSyndicate
         {
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
-            if (r == null || pl == null || _body == null || _body.Hidden || _formOn || !BondRules.CanCombatAssist(r.Rank)) return false;
+            if (r == null || pl == null || _body == null || (_body.Hidden && !_folded) || _formOn || UnleashOn || !Partner(r)) return false;
             if (pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null) return false;
             if (r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused || r.State == (int)CompanionState.Resting || CombatCooldownLeft(r.Uid) > 0f) return false;
             // The team chain has its own moment and goes first.
@@ -38,12 +38,14 @@ namespace NeonSyndicate
             if (AssistBusy && _ak != AssistKind.Own) return false;
             CharacterBase target = TogetherTarget(pl);
             if (target == null || !IsHostileTarget(target)) return false;
+            if (_folded && !UnfoldNow(r, pl)) return FoldedTag(r, pl, target);
             if ((_body.transform.position - pl.transform.position).magnitude > PetHeartRules.LinkRange) return false;
             if (AssistBusy) EndAssist();
             if (_body.Leaping) _body.StopLeap();
             _body.ClearAction();
             NoteCommandH8S(false);
             BracketTargetH8S(target, false);
+            ShiftFirst(r, pl);
             StartTag(r, pl, target);
             return true;
         }
@@ -65,6 +67,7 @@ namespace NeonSyndicate
             _target = target;
             _bossTarget = null;
             _leapAimAt = target.ChestPosition;
+            _tagFrom = _body.ChestPosition;
             _packLeft = r.Archetype == BondIds.NeonJackal ? PetBattleRules.PackBites(level) : 0;
             _packAt = 0f;
             _tagList.Clear();
@@ -79,12 +82,20 @@ namespace NeonSyndicate
             TagDone(r, target);
         }
 
+        /// <summary>The showpiece of the tag move, large and in the crystal of its heart.</summary>
+        private void ShowTag(CompanionRecord r, Vector3 at, float seconds)
+        {
+            Vector3 dir = MathUtil.Flat(at - _body.transform.position);
+            PetFx.Tag(PetBattleRules.Index(r.Archetype), HeartOf(r), StageOf(r), _body.transform.position, at, dir.sqrMagnitude > 0.01f ? dir.normalized : _body.transform.forward, ReachOf(r), seconds);
+            if (Game.Cam != null) Game.Cam.Shake(0.12f + 0.05f * StageOf(r));
+        }
+
         private void TagDone(CompanionRecord r, CharacterBase target)
         {
             FillLink(PetHeartRules.AssistFill * 0.5f);
             // One line of its light from the pet to whom it goes for (Skein's chain is that line already).
             if (_body != null && target != null && r.Archetype != BondIds.StormSkimmer) BattleFx.Cable(HeartOf(r), _body.ChestPosition, target.ChestPosition, 0.3f);
-            if (Game.Hud != null) Game.Hud.CombatText(PetBattleRules.TagName(r.Archetype), PetHeartRules.Ink(HeartOf(r)));
+            ShowTagName(r);
             MoveBook.Used("pet.assist");
             BattleHooks.RaisePetTagged(target);
         }
@@ -134,9 +145,11 @@ namespace NeonSyndicate
             CharacterBase c = _target;
             int level = PetBattleRules.PetLevel(PetXp(r)), n = PetBattleRules.Lances(level);
             float dmg = OwnWorth(r);
-            StrikeShow(f, c.transform.position, c.ChestPosition, 0.7f, true);
+            Vector3 at = c.ChestPosition;
+            ShowTag(r, at, 0.5f + 0.26f * n);
             PetBlow(r, c, dmg, 2f, _body.MouthPosition, 24f, true, BattleSource.Pet);
-            HeartEffect(f, r, c, dmg * 0.5f, c.ChestPosition);
+            HeartEffect(f, r, c, dmg * 0.5f, at);
+            Wide(r, c, at, PetStageRules.Wide(StageOf(r)), dmg * 0.6f);
             PetXpAdd(r, PetBattleRules.XpTagHit);
             bool light = !c.IsDead && Light(c) && c is NpcController;
             if (light) Hold(c, pl, PetBattleRules.HoldSeconds + 0.12f * n);
@@ -224,7 +237,8 @@ namespace NeonSyndicate
             c.Ragdoll.HipsBody.linearVelocity = Vector3.down * 13f;
             WarFamily f = HeartOf(r);
             Vector3 feet = PedManager.Ground(c.ChestPosition);
-            LookPower.Burst(feet, feet + Vector3.up * 0.8f, PetHeartRules.MarkOf(f), ReducedEffectsH8S ? 0.6f : 0.95f);
+            if (r.Archetype == BondIds.VioletWyvern) PetFx.TagLink(4, f, feet + Vector3.up * 2.2f, feet, ReachOf(r), 0.6f);
+            else LookPower.Burst(feet, feet + Vector3.up * 0.8f, PetHeartRules.MarkOf(f), ReducedEffectsH8S ? 0.6f : 0.95f);
             PetSounds.Play(PetSounds.Clip.Slam, feet, 0.8f, 1.1f);
             if (Game.Cam != null) Game.Cam.Shake(0.2f);
         }
@@ -247,8 +261,8 @@ namespace NeonSyndicate
             pl.Health.AddArmor(armor);
             WarFamily f = HeartOf(r);
             // Rings on the ground belong to the enemy's signs: Hob throws up crystal instead.
-            BattleFx.Shards(f, at + Vector3.up * 0.25f, Vector3.up, 5.5f, 55f, 0.24f, 0.7f, ReducedEffectsH8S ? 8 : 18);
-            BattleFx.Inward(f, at + Vector3.up * 0.8f, 5f, ReducedEffectsH8S ? 6 : 14, 0.3f);
+            ShowTag(r, at, PetBattleRules.TauntSeconds);
+            Wide(r, null, at + Vector3.up, PetStageRules.Wide(StageOf(r)) * 1.6f, OwnWorth(r) * 0.8f);
             BattleSounds.Play(BattleSounds.Clip.WardUp, f, at, 0.9f, 0.8f);
             Streak(at + Vector3.up * 0.6f, pl.ChestPosition, PetHeartRules.Crystal(f));
             if (Game.Hud != null) Game.Hud.CombatText("+" + Mathf.RoundToInt(armor) + " kiln armour", PetHeartRules.Ink(f));
@@ -294,7 +308,8 @@ namespace NeonSyndicate
         {
             if (!TargetLive()) return;
             WarFamily f = HeartOf(r);
-            int most = 3 + PetBattleRules.PetLevel(PetXp(r)) / 2;
+            int most = 3 + PetBattleRules.PetLevel(PetXp(r)) / 2 + Mathf.Max(0, StageOf(r) - PetStageRules.Junior);
+            ShowTag(r, _target.ChestPosition, 0.8f);
             float dmg = OwnWorth(r) * 1.3f;
             CharacterBase main = _target, now = main;
             Vector3 from = _body.MouthPosition;
@@ -302,8 +317,7 @@ namespace NeonSyndicate
             for (int hop = 0; hop <= most && now != null; hop++)
             {
                 Vector3 to = now.ChestPosition;
-                Arc(from, to, PetHeartRules.Crystal(f));
-                LookArmFx.Strike(from, to, 0.12f, 0.24f);
+                PetFx.TagLink(2, f, from, to, ReachOf(r), 0.8f);
                 _tagList.Add(now);
                 PetBlow(r, now, dmg * Mathf.Pow(0.88f, hop), 2f, from, 22f, true, BattleSource.Pet);
                 if (hop == 0) HeartEffect(f == WarFamily.Storm ? WarFamily.Glass : f, r, now, dmg * 0.4f, to);
@@ -376,8 +390,11 @@ namespace NeonSyndicate
                 WarFamily f = HeartOf(r);
                 CharacterBase c = _target;
                 float dmg = OwnWorth(r) * 1.1f;
-                StrikeShow(f, c.transform.position, c.ChestPosition, 0.5f, false);
+                Vector3 at = c.ChestPosition;
+                PetFx.TagLink(3, f, _tagFrom, at, ReachOf(r), 0.7f);
                 PetBlow(r, c, dmg, 2f, _body.MouthPosition, 20f, true, BattleSource.Pet);
+                Wide(r, c, at, PetStageRules.Wide(StageOf(r)), dmg * 0.6f);
+                _tagFrom = at;
                 HeartEffect(f == WarFamily.Storm ? WarFamily.Glass : f, r, c, dmg * 0.4f, c.ChestPosition);
                 if (!c.IsDead) Pin(c, 0.45f);
                 _tagList.Add(c);
@@ -403,7 +420,7 @@ namespace NeonSyndicate
             WarFamily f = HeartOf(r);
             CharacterBase main = _target;
             float dmg = OwnWorth(r) * 1.4f;
-            StrikeShow(f, main.transform.position, main.ChestPosition, 0.9f, true);
+            ShowTag(r, main.ChestPosition, 1.5f);
             GatherLight(r, main, main.ChestPosition, pl);
             _tagList.Clear();
             _tagList.AddRange(LootCombat.FoesAround(main.ChestPosition, 5.5f, pl.gameObject));

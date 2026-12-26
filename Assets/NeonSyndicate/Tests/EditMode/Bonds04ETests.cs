@@ -28,7 +28,7 @@ namespace NeonSyndicate.Tests
             "Uid:Int32", "Archetype:String", "Name:String", "Rank:Int32", "Trust:Int32", "Health01:Single", "State:Int32",
             "Evolution:Int32", "Aspects:List<String>", "CareCooldown:Single", "Source:String", "Tuning:Int32",
             "Specialization:String", "RecoverIn:Single", "ContractCooldown:Single", "CareCount:Int32", "Seed:Int32",
-            "Owner:String", "Milestones:List<String>"
+            "Owner:String", "Milestones:List<String>", "Stage:Int32"
         };
 
         [Test]

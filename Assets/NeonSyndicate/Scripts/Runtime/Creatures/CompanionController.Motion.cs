@@ -111,7 +111,7 @@ namespace NeonSyndicate
             _recallCooldown = Mathf.Max(0f, _recallCooldown - dt);
             if (Mode != CompanionMode.Follow && _yieldH8S) ClearYieldH8S();
             Vector3 pos = transform.position;
-            if (!LeapStep(dt, ref pos)) switch (Mode)
+            if (!PerchStep(dt, ref pos) && !LeapStep(dt, ref pos)) switch (Mode)
             {
                 case CompanionMode.Follow: FollowStep(dt, ref pos); break;
                 case CompanionMode.Wait: HoldStep(dt, ref pos); break;
@@ -167,7 +167,7 @@ namespace NeonSyndicate
             if (_direct)
             {
                 target = _narrowSlot04I?pp-MathUtil.Flat(pl.transform.forward).normalized*(Profile.BodyRadius+1.1f):slot;
-                target = KeepViewClearH8S(target, pos, pp, pl, dt, true);
+                if (!FightOn) target = KeepViewClearH8S(target, pos, pp, pl, dt, true);
                 _crumbId = 0;
                 if (!WantsRecall || dist < CompanionFollowRules.CatchUpDistance) ClearBlock();
             }
@@ -182,12 +182,13 @@ namespace NeonSyndicate
             bool close = dist <= Profile.FollowDistance + 0.6f;
             bool los = _direct || (close && !Physics.Linecast(pos + Vector3.up * 0.4f, pp + Vector3.up * 0.9f, Layers.WorldMask, QueryTriggerInteraction.Ignore));
             bool idle = CompanionFollowRules.ShouldIdle(dist, Profile.FollowDistance + (_direct ? 0f : -0.2f), los, sameLayer);
+            if (FightOn && _direct) idle = MathUtil.FlatDistance(pos, target) < 0.8f;
             // Recover a comfortable formation when the player backs into the companion.
             if (_direct && dist < Profile.BodyRadius + 0.9f) idle = false;
             // H8S: a hurt companion settles only on its sheltered slot, and an idle one steps out of the player's lane.
             if (ShelterH8S && _direct) idle = MathUtil.FlatDistance(pos, target) < CompanionSpacingRulesH8S.ShelterStopRadius;
             Vector3 yieldTo = pos;
-            bool yielding = (idle || _yieldH8S) && YieldH8S(pos, pp, pl, dt, out yieldTo);
+            bool yielding = !FightOn && (idle || _yieldH8S) && YieldH8S(pos, pp, pl, dt, out yieldTo);
             if (yielding)
             {
                 idle = false;
@@ -196,6 +197,7 @@ namespace NeonSyndicate
             float slotDistance = MathUtil.FlatDistance(pos, target);
             float speed = idle ? 0f : CompanionFollowRules.Speed(dist, Profile, Combat);
             if (yielding) speed = Mathf.Max(speed, Profile.RunSpeed * 0.8f);
+            if (FightOn && !idle && _direct) speed = Mathf.Max(speed, slotDistance > 3f ? Profile.SprintSpeed : Profile.RunSpeed);
             if (_direct || yielding) speed *= CompanionMotion04G.Arrival(slotDistance);
             Vector3 before = pos;
             float reach = new Vector3(target.x - pos.x, 0f, target.z - pos.z).magnitude;
@@ -203,10 +205,10 @@ namespace NeonSyndicate
             if (idle)
             {
                 _stuck.Reset();
-                Vector3 face = pl.transform.forward;
+                Vector3 face = FightOn ? FightFace - pos : pl.transform.forward;
                 float want = MathUtil.YawOf(new Vector3(face.x, 0f, face.z));
-                _yaw = Mathf.MoveTowardsAngle(_yaw, want, Profile.TurnRate * 0.35f * dt);
-                SetLook(pl.ChestPosition + pl.transform.forward * 4f);
+                _yaw = Mathf.MoveTowardsAngle(_yaw, want, Profile.TurnRate * (FightOn ? 0.7f : 0.35f) * dt);
+                SetLook(FightOn ? FightFace : pl.ChestPosition + pl.transform.forward * 4f);
                 return;
             }
             ClearLook();

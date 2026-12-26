@@ -71,7 +71,7 @@ namespace NeonSyndicate
             switch (_petPress.Update(pressed || show, Act.CompanionAssistHeldRaw || show, Time.unscaledDeltaTime))
             {
                 case PetPress.Result.Tap:
-                    if (!TryTogether() && !TryTag()) RequestAssist();
+                    if (!BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
                     break;
                 case PetPress.Result.Open:
                     // In a fight with a full bond the held button makes them one; else it opens the hearts.
@@ -227,35 +227,6 @@ namespace NeonSyndicate
             UIKit.RotateAround(c, 45f);
             UIKit.Tex(new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size), UIKit.White, light);
             GUI.matrix = was;
-        }
-
-        // ------------------------------------------------------------------ beside the pet's card
-
-        /// <summary>The link display right of the pet's card: the ring until the next Link Strike, the heart, the meter.</summary>
-        private void DrawLinkHud(Rect panel, CompanionRecord r, PlayerController pl)
-        {
-            if (r == null || pl == null || pl.InVehicle || !BondRules.CanCombatAssist(r.Rank) || r.State == (int)CompanionState.Fused) return;
-            WarFamily f = HeartOf(r);
-            Color light = PetHeartRules.Ink(f);
-            bool awake = r.State != (int)CompanionState.Downed && r.State != (int)CompanionState.Resting;
-            float dim = awake ? 1f : 0.4f;
-            bool full = PetHeartRules.Full(_linkMeter) && awake;
-            Rect box = new Rect(panel.xMax + 8f, panel.y - 4f, 66f, panel.height + 8f);
-            UIKit.Rect(box, new Color(0f, 0f, 0f, 0.6f));
-            Vector2 c = new Vector2(box.center.x, box.y + 34f);
-            float fill = PetHeartRules.RingFill(LinkCooldownLeft);
-            int lit = Mathf.FloorToInt(fill * RingDots + 0.001f);
-            for (int i = 0; i < RingDots; i++)
-            {
-                float a = i * Mathf.PI * 2f / RingDots;
-                Vector2 p = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * 25f;
-                float s = i < lit ? 6f : 4f;
-                UIKit.Tex(new Rect(p.x - s * 0.5f, p.y - s * 0.5f, s, s), UIKit.Circle, i < lit ? new Color(light.r, light.g, light.b, dim) : new Color(1f, 1f, 1f, 0.2f));
-            }
-            HeartSign(c, 30f, PetHeartRules.Crystal(f), fill >= 1f ? dim : 0.55f * dim);
-            float pulse = full ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
-            UIKit.Bar(new Rect(box.x + 7f, box.y + 68f, box.width - 14f, 7f), _linkMeter, full ? new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, pulse) : new Color(light.r, light.g, light.b, 0.85f * dim), new Color(1f, 1f, 1f, 0.14f));
-            UIKit.Text(new Rect(box.x, box.y + 77f, box.width, 18f), _formOn ? "ONE" : full ? "HOLD " + (Act.Bare ? AssistKeyName() : Pad.Connected && Pad.LastUsed ? "UP" : "U") : "BOND", 12, full ? UIKit.Gold : new Color(1f, 1f, 1f, 0.6f * dim), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
     }
 }

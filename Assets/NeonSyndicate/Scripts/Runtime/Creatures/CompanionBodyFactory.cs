@@ -17,6 +17,8 @@ namespace NeonSyndicate
             public string Archetype = "";
             public int Seed;
             public int Evolution;
+            /// <summary>0 baby to 3 master; -1 the older bodies without stages.</summary>
+            public int Stage = -1;
             public string Spec = "";
             public int Detail = 1;
             public CreatureBody Body;
@@ -58,10 +60,33 @@ namespace NeonSyndicate
             return body;
         }
 
+        /// <summary>
+        /// The body of one of the four stages: the proportions of that age, and the body that was made for it in Blender
+        /// (Resources/Look/Beasts/pet_[archetype]_s[stage]). Pure (any thread).
+        /// </summary>
+        public static CreatureBody BuildStage(string archetype, int seed, int stage, string spec, int detail)
+        {
+            stage = PetStageRules.Limit(stage);
+            CreatureBody body = CreatureBuilder.Build(PetStageLooks.For(archetype, seed, stage), detail);
+            CompanionSculpt.Apply(body, archetype, Mathf.Min(2, stage), spec, detail);
+            if (body != null && body.Look != null) body.Look.Species = "pet_" + archetype + "_s" + stage;
+            return body;
+        }
+
+        /// <summary>Orders the body of a stage (0 baby to 3 master).</summary>
+        public static Job RequestStage(string archetype, int seed, int stage, string spec, int detail)
+        {
+            return Start(new Job { Archetype = archetype ?? "", Seed = seed, Evolution = Mathf.Min(2, PetStageRules.Limit(stage)), Stage = PetStageRules.Limit(stage), Spec = spec ?? "", Detail = detail });
+        }
+
         /// <summary>Orders a body. It is built on a worker thread when one is available, otherwise right away.</summary>
         public static Job Request(string archetype, int seed, int evolution, string spec, int detail)
         {
-            Job j = new Job { Archetype = archetype ?? "", Seed = seed, Evolution = evolution, Spec = spec ?? "", Detail = detail };
+            return Start(new Job { Archetype = archetype ?? "", Seed = seed, Evolution = evolution, Spec = spec ?? "", Detail = detail });
+        }
+
+        private static Job Start(Job j)
+        {
             if (!UseThreads)
             {
                 Run(j);
@@ -80,7 +105,7 @@ namespace NeonSyndicate
 
         private static void Run(Job j)
         {
-            try { j.Complete(BuildNow(j.Archetype, j.Seed, j.Evolution, j.Spec, j.Detail)); }
+            try { j.Complete(j.Stage >= 0 ? BuildStage(j.Archetype, j.Seed, j.Stage, j.Spec, j.Detail) : BuildNow(j.Archetype, j.Seed, j.Evolution, j.Spec, j.Detail)); }
             catch (Exception e) { j.Fail(e.GetType().Name + ": " + e.Message); }
         }
     }

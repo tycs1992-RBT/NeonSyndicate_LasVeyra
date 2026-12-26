@@ -58,40 +58,6 @@ namespace NeonSyndicate
             _cardUidH8S = 0;
         }
 
-        /// <summary>The card body inside the panel box (background, strip, rows); the panel's extras stay in DrawHud.</summary>
-        private void DrawCardH8S(Rect panel, CompanionRecord r, CompanionProfile prof, PlayerController pl)
-        {
-            float x = panel.x, y = panel.y, pw = panel.width, ph = panel.height;
-            bool reduced = ReducedEffectsH8S;
-            RefreshCardH8S(r, prof, pl);
-            CrystalUi.Plate(new Rect(x - 4f, y - 4f, pw + 8f, ph + 8f), new Color(0f, 0f, 0f, 0.62f), prof.Accent);
-            // Row 1: name, then kind and rank.
-            UIKit.Text(new Rect(x + 6f, y, pw - 12f, 26f), NameOf(r), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x + 6f, y + 3f, pw - 12f, 22f), CardRank(r, pw - 12f), 14, prof.Accent, TextAnchor.UpperRight, FontStyle.Bold);
-            // Row 2: health bar and points.
-            bool downed = r.State == (int)CompanionState.Downed;
-            bool low = CompanionCardRulesH8S.LowHealth(r.Health01);
-            Color hc = downed ? new Color(0.5f, 0.5f, 0.55f) : (low ? new Color(1f, 0.36f, 0.3f) : UIKit.Health);
-            if (low && !downed && !reduced) hc.a = 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f));
-            UIKit.Bar(new Rect(x + 6f, y + 29f, pw - 74f, 8f), r.Health01, hc, new Color(1f, 1f, 1f, 0.12f));
-            UIKit.Text(new Rect(x + pw - 66f, y + 25f, 60f, 16f), _cardHpH8S, 13, low ? new Color(1f, 0.55f, 0.5f) : new Color(0.85f, 0.88f, 0.92f), TextAnchor.MiddleRight, FontStyle.Bold);
-            // Row 3: the mode chip and its detail.
-            Color mc = CompanionCardRulesH8S.ColorOf(_cardModeH8S);
-            float pulse = CompanionCardRulesH8S.PulseAlpha(Time.unscaledTime - _cmdAtH8S, reduced);
-            Color glow = _cmdRefusedH8S ? new Color(1f, 0.55f, 0.25f) : mc;
-            Rect chip = new Rect(x + 6f, y + 42f, 112f, 20f);
-            CrystalUi.Plate(chip, new Color(0f, 0f, 0f, 0.4f), new Color(mc.r, mc.g, mc.b, 0.7f));
-            if (pulse > 0f) UIKit.Rect(chip, new Color(glow.r, glow.g, glow.b, 0.55f * pulse));
-            UIKit.Rect(new Rect(chip.x, chip.y, 3f, chip.height), mc);
-            UIKit.Text(new Rect(chip.x + 7f, chip.y + 1f, chip.width - 9f, 18f), CompanionCardRulesH8S.Label(_cardModeH8S), 13, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(chip.xMax + 8f, y + 42f, pw - chip.width - 20f, 20f), CardLine(pw - chip.width - 20f), _cardLineFont,
-                _cardDetailWarnH8S ? new Color(1f, 0.75f, 0.45f) : new Color(0.85f, 0.88f, 0.92f), TextAnchor.MiddleLeft, FontStyle.Normal, true, false);
-            // Row 4: the two assists, filling as their cooldowns run out.
-            float pill = (pw - 18f) * 0.5f;
-            DrawPillH8S(new Rect(x + 6f, y + 67f, pill, 20f), _cardExploreH8S, _cardExploreStateH8S, _cardExploreFillH8S, prof.Accent, false);
-            DrawPillH8S(new Rect(x + 12f + pill, y + 67f, pill, 20f), _cardCombatH8S, _cardCombatStateH8S, _cardCombatFillH8S, prof.Accent, _cardCombatLockedH8S);
-        }
-
         private static void DrawPillH8S(Rect r, string name, string state, float fill, Color accent, bool locked)
         {
             CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.3f), new Color(accent.r, accent.g, accent.b, locked ? 0.18f : 0.5f));

@@ -32,8 +32,8 @@ namespace NeonSyndicate
         /// <summary>The companion record this body belongs to (0 while it is still being rescued).</summary>
         public int Uid;
         public string Archetype { get { return Profile != null ? Profile.Archetype : ""; } }
-        /// <summary>The evolution stage and specialization the body was built for (a change rebuilds it).</summary>
-        public int BuiltEvolution;
+        /// <summary>The stage (PetStageRules) and specialization the body was built for (a change rebuilds it).</summary>
+        public int BuiltStage = PetStageRules.Junior;
         public string BuiltSpec = "";
         public CompanionMode Mode = CompanionMode.Follow;
         public bool Hidden { get; private set; }
@@ -91,6 +91,7 @@ namespace NeonSyndicate
             Rig.Pose.Solve(ref p, 1f / 60f);
             Rig.ApplyPose();
             ImportedVisual04OD.Attach(this);
+            gameObject.AddComponent<PetPerch>();
         }
 
         private float GroundAt(float x, float z) { return _groundY; }
@@ -112,6 +113,8 @@ namespace NeonSyndicate
                 _vel = Vector3.zero;
                 _stuck.Reset();
                 ResetSpacingH8S();
+                _perched = false;
+                _perchT = -1f;
             }
         }
 
@@ -274,6 +277,7 @@ namespace NeonSyndicate
             p.GroundHeight = _groundFn;
             p.Time = _clock;
             DenPose(ref p);
+            PerchPose(ref p);
             Rig.Pose.Solve(ref p, adt);
             Rig.ApplyPose();
             SwellLook();

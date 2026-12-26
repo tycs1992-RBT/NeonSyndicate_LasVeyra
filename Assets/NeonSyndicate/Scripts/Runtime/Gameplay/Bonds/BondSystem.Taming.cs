@@ -233,7 +233,7 @@ namespace NeonSyndicate
             _tameHealth = Game.Player != null && Game.Player.Health != null ? Game.Player.Health.Health : 0f;
             string id = _wild.Species.Id;
             // Its new body is built while the player feeds it.
-            if (_tameJob == null) _tameJob = CompanionBodyFactory.Request(id, _wild.Seed, 0, "", CompanionLooks.DetailFor(id, Settings.Graphics));
+            if (_tameJob == null) _tameJob = CompanionBodyFactory.RequestStage(id, _wild.Seed, PetStageRules.Junior, "", CompanionLooks.DetailFor(id, Settings.Graphics));
         }
 
         private void TickKneeling(PlayerController pl, float dt)
@@ -381,7 +381,7 @@ namespace NeonSyndicate
                     CompanionProfile prof = ProfileOf(r);
                     CompanionController b = CompanionController.Create(job.Body, prof, at + Vector3.up * (prof.Locomotion == CompanionLocomotion.Hover ? prof.HoverHeight : 0.02f), yaw, transform);
                     b.Uid = r.Uid;
-                    b.BuiltEvolution = 0;
+                    b.BuiltStage = PetStageRules.Junior;
                     b.BuiltSpec = "";
                     b.Trail = _trail;
                     b.DisplayName = NameOf(r);

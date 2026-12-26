@@ -85,6 +85,7 @@ namespace NeonSyndicate
                 return null;
             }
             if (!created) return r;
+            r.Stage = NewStage(source);
             Log.Info("Bonds: " + r.Name + " (" + BondIds.Title(r.Archetype) + ") joined the roster from " + (string.IsNullOrEmpty(source) ? "a grant" : source) + ".");
             if (Active != r && source != "rescue" && source != "tamed") Say(NameOf(r) + " the " + BondIds.Title(r.Archetype).ToLowerInvariant() + " joined your bonds. Bring it along at a care station or from the BONDS page.", 5f, false);
             RaiseBonded(r);
@@ -179,7 +180,7 @@ namespace NeonSyndicate
 
         public static CompanionProfile ProfileOf(CompanionRecord r)
         {
-            return WithHeart(CompanionArchetypes.Get(r != null ? r.Archetype : null) ?? CompanionArchetypes.QuartzGuide, r);
+            return PetStageProfile.For(WithHeart(CompanionArchetypes.Get(r != null ? r.Archetype : null) ?? CompanionArchetypes.QuartzGuide, r), StageOf(r));
         }
 
         public static string NameOf(CompanionRecord r)
@@ -190,7 +191,7 @@ namespace NeonSyndicate
 
         public float MaxHealthOf(CompanionRecord r)
         {
-            return r == null ? 1f : BondRules.MaxHealth(r.Archetype, r.Rank, r.Tuning);
+            return r == null ? 1f : BondRules.MaxHealth(r.Archetype, r.Rank, r.Tuning) * PetStageRules.Health(StageOf(r));
         }
 
         // ================================================================== frame
@@ -222,6 +223,8 @@ namespace NeonSyndicate
             TickHome();
             TickAutosave();
             TickMessages(Time.unscaledDeltaTime);
+            // The pictures of the pets for the card and the page are taken here, one in a frame, never while something is drawn.
+            PetFaces.Step();
             CompanionBudget.Bodies = _body != null && !_body.Hidden ? 1 : 0;
         }
 
@@ -281,6 +284,8 @@ namespace NeonSyndicate
         {
             CompanionRecord r = Active;
             if (r == null || amount <= 0f || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return;
+            // Nobody can hurt a baby, and nothing can hurt the ancient shape of an unleashed master.
+            if (!PetStageRules.CanBeHurt(StageOf(r)) || UnleashOn || _folded) return;
             _lastHurt = Time.time;
             float before01 = r.Health01;
             bool downed = BondRules.Hurt(r, amount, MaxHealthOf(r));
@@ -372,6 +377,14 @@ namespace NeonSyndicate
                     return;
             }
             if (InSeparationGrace(pl, dt)) return;
+            if (pl.InVehicle && r.State != (int)CompanionState.Waiting && Folds(r) && _body != null)
+            {
+                // A big one rides along as the light at his shoulder.
+                if (!_folded) Fold(r, pl);
+                Lantern(r, pl);
+                _riding = false;
+                return;
+            }
             if (pl.InVehicle && r.State != (int)CompanionState.Waiting)
             {
                 if (_body != null && !_body.Hidden)
@@ -385,13 +398,15 @@ namespace NeonSyndicate
                 _riding = true;
                 return;
             }
-            int evo = BondRules.EvolutionStage(r.Rank, r.Evolution);
+            int stage = StageOf(r);
             string spec = r.Specialization ?? "";
-            if (_body == null || _body.BuiltEvolution != evo || _body.BuiltSpec != spec)
+            if (_body == null || _body.BuiltStage != stage || _body.BuiltSpec != spec)
             {
-                if (!BuildBody(r, evo, spec)) return;
+                if (!BuildBody(r, stage, spec)) return;
             }
             if (_body == null) return;
+            if (_riding && Folds(r)) _riding = false;
+            if (TickFold(r, pl, dt)) return;
             if (_riding || (_body.Hidden && !pl.InVehicle))
             {
                 _placeRetry -= dt;
@@ -445,17 +460,17 @@ namespace NeonSyndicate
         }
 
         /// <summary>Orders and, once ready, places (or swaps in) the body for the active record. True when a body is live.</summary>
-        private bool BuildBody(CompanionRecord r, int evo, string spec)
+        private bool BuildBody(CompanionRecord r, int stage, string spec)
         {
-            bool pendingMatches = _pendingBody != null && _pendingUid == r.Uid && _pendingEvo == evo && _pendingSpec == spec;
+            bool pendingMatches = _pendingBody != null && _pendingUid == r.Uid && _pendingEvo == stage && _pendingSpec == spec;
             if (!pendingMatches)
             {
                 _pendingBody = null;
-                bool jobMatches = _bodyJob != null && _bodyJobUid == r.Uid && _bodyJob.Evolution == evo && _bodyJob.Spec == spec;
+                bool jobMatches = _bodyJob != null && _bodyJobUid == r.Uid && _bodyJob.Stage == stage && _bodyJob.Spec == spec;
                 if (!jobMatches)
                 {
                     if (_bodyJob != null) _bodyJob.Cancelled = true;
-                    _bodyJob = CompanionBodyFactory.Request(r.Archetype, r.Seed, evo, spec, CompanionLooks.DetailFor(r.Archetype, Settings.Graphics));
+                    _bodyJob = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, stage, spec, CompanionLooks.DetailFor(r.Archetype, Settings.Graphics));
                     _bodyJobUid = r.Uid;
                 }
                 if (!_bodyJob.Finished) return _body != null;
@@ -472,7 +487,7 @@ namespace NeonSyndicate
                 }
                 _pendingBody = _bodyJob.Body;
                 _pendingUid = r.Uid;
-                _pendingEvo = evo;
+                _pendingEvo = stage;
                 _pendingSpec = spec;
                 _bodyJob = null;
             }
@@ -516,7 +531,7 @@ namespace NeonSyndicate
                 return _body != null;
             }
             c.Uid = r.Uid;
-            c.BuiltEvolution = evo;
+            c.BuiltStage = stage;
             c.BuiltSpec = spec;
             c.Trail = _trail;
             c.DisplayName = NameOf(r);
@@ -525,7 +540,7 @@ namespace NeonSyndicate
             {
                 c.WaitPoint = _body.WaitPoint;
                 if (Game.Fx != null) Game.Fx.CrystalBurst(c.ChestPosition, prof.Accent, 18, 0.6f);
-                if (evo > _body.BuiltEvolution) Underheart04ESounds.Play(UhSfx.BondChime, pos, 1f, 0.9f);
+                if (stage > _body.BuiltStage) Underheart04ESounds.Play(UhSfx.BondChime, pos, 1f, 0.9f);
                 bool wasHidden = _body.Hidden;
                 Destroy(_body.gameObject);
                 if (wasHidden) c.SetHidden(true);
@@ -535,7 +550,9 @@ namespace NeonSyndicate
                 c.WaitPoint = pos;
                 _revealT = 0f;
                 c.SetDissolve(1f);
-                if (Game.Fx != null) Game.Fx.CrystalBurst(pos + Vector3.up * 0.4f, prof.Accent, 10, 0.4f);
+                // A big one begins as the light at his shoulder and unfolds where there is room.
+                if (Folds(r)) c.SetHidden(true);
+                else if (Game.Fx != null) Game.Fx.CrystalBurst(pos + Vector3.up * 0.4f, prof.Accent, 10, 0.4f);
             }
             _body = c;
             _summonFailures = 0;
@@ -644,6 +661,10 @@ namespace NeonSyndicate
             _call.Reset();
             ClearBehaviourH8S();
             ClearHearts();
+            ClearStages();
+            ClearFold();
+            ClearSeen();
+            EndUnleash(false);
             _loan = null;
             _loanIndex = -1;
             ClearFight();
@@ -722,6 +743,8 @@ namespace NeonSyndicate
             CompanionBudget.ResetStatics();
             CompanionBodyFactory.ResetStatics();
             CompanionController.ResetStatics();
+            PetStageProfile.ResetStatics();
+            PetFaces.ResetStatics();
             CompanionTrailFx.ResetStatics();
             CompanionArt.ResetStatics();
             BondsPage.ResetStatics();

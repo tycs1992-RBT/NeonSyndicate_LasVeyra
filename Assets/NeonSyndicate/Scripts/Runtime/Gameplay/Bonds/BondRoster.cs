@@ -74,6 +74,7 @@ namespace NeonSyndicate
             r.Source = source ?? "";
             r.Seed = SeedFor(uid, archetype);
             r.Owner = "player";
+            r.Stage = PetStageRules.Baby;
             d.Companions.Add(r);
             if (Active(d) == null) d.ActiveUid = uid;
             else r.State = (int)CompanionState.Resting;
@@ -120,7 +121,8 @@ namespace NeonSyndicate
                 CareCount = r.CareCount,
                 Seed = r.Seed,
                 Owner = r.Owner ?? "player",
-                Milestones = r.Milestones != null ? new List<string>(r.Milestones) : new List<string>()
+                Milestones = r.Milestones != null ? new List<string>(r.Milestones) : new List<string>(),
+                Stage = r.Stage
             };
             return c;
         }
@@ -217,6 +219,24 @@ namespace NeonSyndicate
             return fixes;
         }
 
+        /// <summary>
+        /// Pets from a save without stages get theirs, once: a junior, or a senior when it was Awakened at level 5. The caller
+        /// knows the pet levels (they live in another block). Returns how many were decided.
+        /// </summary>
+        public static int WakeStages(BondSave d, System.Func<string, int> petLevel)
+        {
+            if (d == null || d.Companions == null || petLevel == null) return 0;
+            int n = 0;
+            for (int i = 0; i < d.Companions.Count; i++)
+            {
+                CompanionRecord r = d.Companions[i];
+                if (r == null || r.Stage != PetStageRules.Unknown || !BondIds.Has(r.Archetype)) continue;
+                r.Stage = PetStageRules.Wakes(r.Rank, petLevel(r.Archetype));
+                n++;
+            }
+            return n;
+        }
+
         private static int NormalizeRecord(CompanionRecord r)
         {
             int fixes = 0;
@@ -252,6 +272,8 @@ namespace NeonSyndicate
             if (r.State != (int)CompanionState.Downed && r.Health01 <= 0f) { r.Health01 = BondRules.RecoverHealth; fixes++; }
             int evo = Mathf.Clamp(r.Evolution, 0, 2);
             if (evo != r.Evolution) { r.Evolution = evo; fixes++; }
+            int stage = Mathf.Clamp(r.Stage, PetStageRules.Unknown, PetStageRules.Master);
+            if (stage != r.Stage) { r.Stage = stage; fixes++; }
             int tune = Mathf.Clamp(r.Tuning, 0, BondRules.MaxTuning);
             if (tune != r.Tuning) { r.Tuning = tune; fixes++; }
             if (r.Specialization == null) { r.Specialization = ""; fixes++; }

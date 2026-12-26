@@ -158,7 +158,7 @@ Shader "NeonSyndicate/Look Crystal"
                 body *= kit ? lerp(0.62, 1.25, tip) * (0.86 + 0.28 * i.c.b) : 1.0;
                 // Flat upright panes are leaded windows: small diamonds of old glass, each a little different, in dark cames.
                 float3 on = normalize(TransformWorldToObjectNormal(ng));
-                float pane = kit || gear ? 0.0 : step(0.985, max(abs(on.x), abs(on.z)));
+                float pane = kit || gear || _Joined > 0.5 ? 0.0 : step(0.985, max(abs(on.x), abs(on.z)));
                 float2 uv = abs(on.x) > abs(on.z) ? i.os.zy : i.os.xy;
                 float2 q = float2(uv.x + uv.y * 0.62, uv.x - uv.y * 0.62) / 0.36, id = floor(q), dq = abs(frac(q) - 0.5);
                 float aa = max(fwidth(q.x), fwidth(q.y)) + 1e-4;
@@ -225,6 +225,8 @@ Shader "NeonSyndicate/Look Crystal"
                         fade *= 0.78;
                     }
                     heart *= breath * (1.0 - rim * 0.75) * (1.0 - cloudy * 0.35) * lerp(0.75, 1.0, shade) * low;
+                    // The great pieces of an attack burn all over: painted light from above keeps their facets apart, or they read as cut paper.
+                    if (_Joined > 0.5 && !kit) heart *= 0.30 + 1.05 * saturate(0.5 + 0.44 * ng.y + 0.30 * ng.x + 0.14 * ng.z);
                 }
                 // Ember at night: a dark crust, and the fire shows in the cracks of the skin itself.
                 float crust = grown * _NightLook.x, seam = 0;

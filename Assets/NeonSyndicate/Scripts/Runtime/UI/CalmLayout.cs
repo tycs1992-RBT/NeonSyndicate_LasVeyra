@@ -36,9 +36,6 @@ namespace NeonSyndicate
         /// <summary>The small pet card (portrait, name, health), at the foot of the panel's place.</summary>
         public static Rect PetSmall(Rect panel) { return new Rect(panel.x - 4f, panel.yMax + 4f - 46f, 214f, 46f); }
 
-        /// <summary>The pet's link box beside its open card (drawn by BondSystem.DrawLinkHud).</summary>
-        public static Rect PetLink(Rect panel) { return new Rect(panel.xMax + 8f, panel.y - 4f, 66f, panel.height + 8f); }
-
         /// <summary>The arm weapon's icon right of the slim compass; its button stands below it.</summary>
         public static Rect ArmIcon(float H) { return new Rect(382f, H - BottomGap - 82f, 54f, 54f); }
 

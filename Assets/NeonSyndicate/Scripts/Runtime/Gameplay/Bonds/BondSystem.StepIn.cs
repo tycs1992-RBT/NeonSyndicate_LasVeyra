@@ -21,7 +21,7 @@ namespace NeonSyndicate
             PlayerController pl = Game.Player;
             if (r == null || pl == null || pl.InVehicle || info.Source == null || info.FromPlayer || Time.time < _stepReadyAt) return true;
             if (info.Type == DamageType.Fall || info.Type == DamageType.Vehicle || info.Type == DamageType.Fire) return true;
-            if (_body == null || _body.Hidden || _riding || _revealT >= 0f || _bracing || _synergyRunning04N || !BondRules.CanCombatAssist(r.Rank)) return true;
+            if (_body == null || _body.Hidden || _riding || _revealT >= 0f || _bracing || _synergyRunning04N || UnleashOn || !Partner(r)) return true;
             if (r.State != (int)CompanionState.Following && r.State != (int)CompanionState.Waiting && r.State != (int)CompanionState.Assisting) return true;
             // It never gives its last strength: a nearly beaten pet keeps out of the way.
             if (r.Health01 < 0.2f || (_body.transform.position - pl.transform.position).magnitude > PetBattleRules.StepInReach) return true;
@@ -34,6 +34,7 @@ namespace NeonSyndicate
 
         private void StepBetween(CompanionRecord r, PlayerController pl, CharacterBase attacker, DamageInfo info)
         {
+            ShowSign(SignGuard, r);
             _stepReadyAt = Time.time + ArtifactRules.StepRest(PetBattleRules.StepInCooldown(r.Rank), RelicMods.StepSooner);
             Vector3 way = MathUtil.Flat(-info.Direction);
             if (way.sqrMagnitude < 0.01f && attacker != null) way = MathUtil.Flat(attacker.transform.position - pl.transform.position);

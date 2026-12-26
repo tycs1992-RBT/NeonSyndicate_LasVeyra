@@ -18,16 +18,14 @@ namespace NeonSyndicate
         {
             if (!CalmHud.On)
             {
-                DrawCardH8S(panel, r, prof, pl);
-                DrawLinkHud(panel, r, pl);
+                DrawPetBlock(panel, r, prof, pl);
                 return;
             }
             float open = CalmHud.Alpha(CalmBlock.PetDetail), small = open > 0f ? 0f : CalmHud.Alpha(CalmBlock.Pet);
             if (open > 0f)
             {
                 CalmHud.Part(CalmBlock.PetDetail);
-                DrawCardH8S(panel, r, prof, pl);
-                DrawLinkHud(panel, r, pl);
+                DrawPetBlock(panel, r, prof, pl);
             }
             else if (small > 0f)
             {
@@ -46,7 +44,7 @@ namespace NeonSyndicate
         private void DrawSmallCard(Rect box, CompanionRecord r, CompanionProfile prof, PlayerController pl)
         {
             RefreshCardH8S(r, prof, pl);
-            bool full = PetHeartRules.Full(_linkMeter) && BondRules.CanCombatAssist(r.Rank);
+            bool full = PetHeartRules.Full(_linkMeter) && Partner(r);
             CrystalUi.Plate(box, new Color(0f, 0f, 0f, 0.42f), prof.Accent);
             // The portrait: its crystal heart on a dark disc.
             Vector2 c = new Vector2(box.x + 27f, box.center.y);

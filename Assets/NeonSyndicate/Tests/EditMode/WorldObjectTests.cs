@@ -123,6 +123,28 @@ namespace NeonSyndicate.Tests
             Assert.That(row, Is.EqualTo(WorldObjectTable.WorldIds - 1));
         }
 
+        [Test]
+        public void ARiteStoneStandsInTheLandOfEachCrystal()
+        {
+            Assert.That(Plan.Stones.Count, Is.EqualTo(4));
+            Vector3 home = LookKeepsWorld.City.RealmCourt04OB;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                RiteStoneSpot s = Plan.Stones[i];
+                Assert.That((int)s.Family, Is.EqualTo(i), "one for each crystal");
+                Assert.That(WildsLayout.InWilds(s.At.x, s.At.z), Is.True, s.Family + " stands in the lands");
+                float far = MathUtil.FlatDistance(s.At, home);
+                nearest = Mathf.Min(nearest, far);
+                System.Console.WriteLine("rite stone " + s.Family + " at " + s.At + " yaw " + s.Yaw + ", " + far + " m from home, land " + WorldObjectPlanner.Lands[WorldObjectPlanner.LandOf(s.At)]);
+                for (int k = 0; k < i; k++) Assert.That(MathUtil.FlatDistance(s.At, Plan.Stones[k].At), Is.GreaterThan(250f), "not two at one place");
+                foreach (ObjPlace p in Plan.All) Assert.That(MathUtil.FlatDistance(p.Spot.At, s.At), Is.GreaterThan(WorldObjectPlanner.StoneFoot + 2f), "too near: " + Say(p.Spot));
+                foreach (WildSite w in LookKeepsWorld.Wilds.Sites) Assert.That(MathUtil.FlatDistance(w.Center, s.At), Is.GreaterThan(60f), "a named place");
+                foreach (WildsLayout.Reserved q in _named) Assert.That(MathUtil.FlatDistance(q.Point, s.At), Is.GreaterThan(24f), "a quest point");
+            }
+            Assert.That(nearest, Is.LessThan(900f), "the lands begin 850 m from the middle: the nearest one is a minute's ride away");
+        }
+
         // ------------------------------------------------------------------ the rule of standing
 
         [Test]

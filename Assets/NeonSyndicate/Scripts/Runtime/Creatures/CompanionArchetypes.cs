@@ -70,6 +70,9 @@ namespace NeonSyndicate
         public Color Accent = Color.white;
         /// <summary>The base creature look the body grows from (CreatureLooks species id).</summary>
         public string BaseLook = "";
+
+        /// <summary>A copy to change (another heart, another stage).</summary>
+        public CompanionProfile Copy() { return (CompanionProfile)MemberwiseClone(); }
     }
 
     /// <summary>

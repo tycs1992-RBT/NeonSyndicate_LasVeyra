@@ -771,6 +771,17 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.Cast.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/TrafficManager.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 6: the pets are seen in a fight and have four bodies each; the crystal shader lets joined big crystals go without the leaded pattern",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionRescueSite.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondData.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondRoster.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/BondSystem.Rescue.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/HudLayout04E.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/Bonds04ETests.cs"
+   ]
   }
  ],
  "new_in": [

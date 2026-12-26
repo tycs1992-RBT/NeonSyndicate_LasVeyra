@@ -43,8 +43,7 @@ namespace NeonSyndicate.Tests
             bool open = CalmRules.Want(CalmBlock.PetDetail, f) > 0f;
             if (open)
             {
-                Add(b, "pet", new Rect(panel.x - 4f, panel.y - 4f, panel.width + 8f, panel.height + 8f));
-                Add(b, "pet link", CalmLayout.PetLink(panel));
+                Add(b, "pet", HudLayout04E.PetBlockOf(panel));
             }
             else if (CalmRules.Want(CalmBlock.Pet, f) > 0f) Add(b, "pet small", CalmLayout.PetSmall(panel));
             if (m.PetLines > 0)

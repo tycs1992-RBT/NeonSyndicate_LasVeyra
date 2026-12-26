@@ -48,6 +48,8 @@ namespace NeonSyndicate
         public string Owner = "player";
         /// <summary>Campaign quests that already paid this companion trust (a replay never pays twice).</summary>
         public List<string> Milestones = new List<string>();
+        /// <summary>Its stage (PetStageRules: 0 baby, 1 junior, 2 senior, 3 master). -1 in a save from before the stages.</summary>
+        public int Stage = PetStageRules.Unknown;
     }
 
     /// <summary>What a fused companion keeps while hidden in the chassis, restored exactly on separation.</summary>

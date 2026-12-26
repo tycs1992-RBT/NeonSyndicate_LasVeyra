@@ -151,17 +151,5 @@ namespace NeonSyndicate
             _cardLineFont = _cardLine.Length == 0 ? 14 : PetCardText.Fit(UIKit.Measure(_cardLine, 14).x + 2f, room, 14, 11);
             return _cardLine;
         }
-
-        /// <summary>Kind and rank beside the name: the kind is left out when the name needs the place.</summary>
-        private string CardRank(CompanionRecord r, float room)
-        {
-            string name = NameOf(r);
-            if (ReferenceEquals(_cardRankFrom, _cardRankH8S) && _cardRankName == name) return _cardRankLine;
-            _cardRankFrom = _cardRankH8S;
-            _cardRankName = name;
-            float left = room - UIKit.Measure(name, 20, FontStyle.Bold).x - 10f;
-            _cardRankLine = UIKit.Measure(_cardRankH8S, 14, FontStyle.Bold).x <= left ? _cardRankH8S : BondRules.RankName(r.Rank);
-            return _cardRankLine;
-        }
     }
 }
