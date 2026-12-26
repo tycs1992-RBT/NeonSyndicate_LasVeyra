@@ -431,6 +431,97 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 26th 05:40 | Run 6, closing checks (step 92), all on 903961c5. Windows build finished with 0 shader errors, story walk twelve of twelve missions with 0 problems, whole test set 4,674 of 4,682 (the 8 old ones), guard check 7 of 7. Finished game on High at 1920x1080: five Unleashes in a full breach 9.51 ms on average, ten hand places 12.47, fights and horde 10.81, ten minutes over 21 places 10.39 (p95 13.91, p99 17.15, slowest place 14.57), 0 errors. A copy of an old save on Medium 8.91 ms, 0 errors, removed again. Real saves the same, 4 of 4. Pet buttons on a pretend controller (Unleash, tag move, call) tried in P116: all three work. Handoff written. | done, Unity closed |
 | 26th 11:45 | Real sound (steps 93 to 95), after Tyler's yes to the three downloads. The computed music, effects and murmured speech are gone: 1,132 of 1,133 effects are recordings (FSD50K, only makers who gave them to the public domain, and VSCO orchestra notes; 1,652 files), 22 pieces of music (FreePD), and all 1,451 lines are spoken in English by 94 voices (Kokoro). Every piece stands in Resources/Sound/CREDITS.txt. New: Settings, page Sounds (what was just heard, HEAR, ON and OFF for good); nobody is cut off by the next line; every sound ends at its distance (the engine kept far battles at a floor for ever, 18 dB over the world around him); a crowd of blows makes room; effects step back under a voice and voices call louder in a fight; the four crystal families are about equally loud (tools/sound/sound_even.py); wind, rain and rooms are loops of 12 to 24 seconds and engines of 9 (the truck 2), so they do not come round like a clock; a small text on the screen rings at most once in 12 seconds. | Whole suite on 9fed4c31: 4,711 of 4,719 passed, the 8 failures are the old known ones; after the long loops 136 of 136 sound tests, and all 3,582 recordings load with the right length. Windows build on 25061daf: 0 shader errors, starts in 20.3 s, finds 1,908 spoken lines and 22 pieces of music. Story walk twelve of twelve missions, 0 problems. Finished game on High at 1920x1080, Unity closed (average, 95 of 100, worst): fights and horde 10.75, 14.27, 373 ms; ten minutes over 21 places 10.17, 14.12, 473 ms, the slowest place a fight with 14.06 ms on average (71 fps); a copy of an old save on Medium 8.79, 11.07, 139 ms; 0 errors in all of them. Another program was at work on one core meanwhile. Guard check 7 of 7, the real saves are the same 4 of 4. Heard by a speech recognizer (76 of 100 words of the clean lines), measured in a recording of the running game: in a fight a voice stands a median 4 dB over everything else (before: 7 dB under it). NOT RUN: nobody has listened. |
 | 26th 12:30 | Tyler's verdict on the recorded sound: "Sounds good". (Sent before it: a minute of the game's own sound, Builds/Look/SOUND/listen.wav, and the finished game. Which of the two Tyler listened to is not known.) | The sound work is closed. Next in the plan is Run 7 (riding the pet), only after Tyler's yes. |
+| 26th 15:32 | Run 7 (steps 98 and 99), Tyler's order: ride a Senior, become ONE with a Master and reach it before the middle of the story, stop at 80 percent of the weekly limit. Built: riding on all five pets (gallop, leap or flight, bite, breath, dive, ram, tag move, hands free while aiming; numbers in PetRideRules, seats from the bodies' own anchors), five new merged bodies made in Blender on his own skeleton plus jaw, wings and tail (OneBodyRig, LookOneBody, OneRules), three aeries 132 m up with one gift each (AerieRules), and the pace: ready at the latest after 1, 3 and 5 of the twelve missions. One save field is new (BondSave.Aeries). Found by playing and mended: he sat inside the pet instead of on it; the merged crystals were dull grey; a car took him out of the saddle but left him riding; E or Y got him off and in the same frame back on; with a Master ready a held Y in a fight made them one instead of letting him off; the Crown of Dusk was black at night (it wears glowing cracks now). The stop of half a second right after the start had two causes: one reading of the whole ground in LookWildDetail (it runs on a worker now) and the places of the 140 chests, which ten parts of the game each worked out anew, two of them while he already played (LootWorldLayout works them out once per city now). In the finished game the worst frame after the first seconds was 473 and 384 ms before and is 67 ms now, and the start takes 18.4 seconds instead of 20.9. | Plays P127 to P136 in Unity with pictures of every pet ridden, of every merged body and of all three aeries, 0 errors in all of them; 14 edges (car, room, last blow, save while one, falling off in the air) and 5 lines of the growth in a new story all good; getting on and off with E, F and Y; strength measured on five crew fighters (health a second): fists 33 to 55, a ridden Senior 58, a ridden Master 100 to 200, as one with a Master 140, with the strikes of the pet 210 to 240. |
+| 26th 17:03 | Run 7 (step 100): last look at riding with fresh eyes. The pet bit people only: wards of a keep, turrets, targets, braziers, crates and hostile cars take its bite, breath and landing now (one helper for his powers, the ridden pet, the rings of the one being and the giants of Unleash), and a gallop scatters street props. An arrest or a fall out of the world while they are one parts the two first, the new body was squeezed into his own bones otherwise. As one with a gun raised the wings lie down and the camera stands further off (a wing covered half the picture). The line of his flight stands above the power row in a fight, it lay under the icons. The nest offers its gift from 8 m. Closing checks of Run 7. | P138: 18 edges of riding and being one, 18 good (put somewhere new, stage or pet changed in the middle, sent home, the Veil, a gun from the saddle and as one, urn, turret, three street props at a gallop, both landings, a ward stone from 525 to 0 by bites), 0 errors. The gift of the nest taken with a real press of E. A film of 71 seconds from the running game (Builds/Look/RUN7/riding_and_one.mp4). Whole suite on the last code 16:18 to 16:32: 4,747 tests, 4,739 passed, the same 8 old failures, none new. Story walk P139: twelve of twelve, 0 problems. Windows build 16:34 of exactly this code, 0 shader errors, 0 code errors. Finished game on High (average / 95 of 100 / 99 of 100 / worst, ms): fights and horde 10.80 / 14.45 / 15.88 / 62.4 (worst before 373), ten minutes over all places 10.18 / 13.85 / 16.36 / 110.6 (worst before 473), riding and being one in a breach three times: 8.62 / 11.29 / 12.61, 8.66 / 11.58 / 13.05, 8.65 / 11.56 / 12.90, worst 3461, 73.3, 39.6 (the one stop of 3.5 s came once in three runs, every step of the game before it took under 4 ms, so most likely the picture waited for Windows or the graphics card, graphics memory at most 3.5 of 8 GB; cause NOT proven). A copy of the old save on Medium 8.72 / 11.21 / 13.59 / 87.9. 0 errors, 0 exceptions in all. Guard check 7 of 7. Real saves the same, 4 of 4. |
+
+## HANDOFF, riding and becoming one (26 December 2026)
+
+### Five things you can do now that you could not do before
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| 1. Ride your pet, from Senior on. To see it at once: Free Roam, Pause > BONDS, SET: SENIOR | E beside it, Shift gallops, E or F gets off | Y beside it, hold B gallops, Y gets off (hold it in a fight) |
+| 2. Take off from its back. Glint, Skein and the wyvern fly, Hob and the jackal leap far | Space, hold it to climb, Ctrl sinks, Shift races | A, hold it to climb, L3 sinks, B races |
+| 3. Fight from its back: it bites, breathes its crystal, dives out of the air, throws whoever stands in its way, and your palms still work | left mouse bites, hold it for the breath, hold right mouse for your palms, C for its big move | RB bites, RT for the breath, hold LT for your palms, LB and D-pad up for its big move |
+| 4. Become ONE with a Master: your whole body changes into Prism Lord, Kiln Colossus, Tempest Herald, Stormfang or Dusk Reaver. SET: MASTER in Pause > BONDS | hold C, tap C and the pet strikes out of you, Space in the air for wings, hold C to part | hold LB and D-pad up (in a fight hold Y), tap Y strikes, A in the air for wings |
+| 5. Find three aeries, islands in the sky with a nest. Each gives you a gift for good. Windrest is seen from home, Pause > BONDS marks the nearest | land on it, get off, E in the nest | land on it, get off, Y in the nest |
+
+Try it like this: Free Roam, Pause > BONDS, take the Violet Wyvern, SET: MASTER, close the menu. Get on with E (Y), Space (A) and fly over
+the city. Land, get off, hold C (LB and D-pad up) and you two are the Dusk Reaver.
+
+### When you get it in the story
+
+Junior after the first mission at the latest, Senior after the third, Master after the fifth of twelve. So you ride from about a quarter
+of the story on and become one before the middle, as you wished. Playing with the pet still makes it grow faster. The rite stays: stand
+at one of the four stones and press E (Y).
+
+### The start of the game no longer freezes
+
+Right after the start the game stood still for half a second. Two things did that. The first was one reading of the whole ground of the
+world, it runs beside the game now. The second I found only in the finished game: the places of the 140 chests were worked out ten
+times by ten parts of the game, a third of a second each, two of them while you already played. They are worked out once now. The
+longest stop in ten minutes over all places was 473 ms and is 111 ms, and the game starts in 18.3 seconds instead of 20.9.
+
+### Not run, and not known
+
+- NOT KNOWN: how the pace feels. That you are ready after missions 1, 3 and 5 was played by a script in a new story, not by a person
+  over hours.
+- NOT RUN: a real controller in a hand. Every button of this run was pressed on a pretend one in the running game.
+- NOT RUN: a development build.
+- NOT CHECKED: sound. Riding, the change and the aeries use the recordings that were already there. I cannot hear.
+
+### What changed
+
+- A Senior and a Master carry you, all five of them. The seat, the grip of your hands and your feet come from the body of each pet.
+  Nothing throws you out of the saddle, and the pet takes a part of every hit. A car, a bike, a room or a mission takes you down first.
+- From its back and as one your blows also break things: crates, turrets, hostile cars and the ward stones of a keep. At a gallop what
+  stands in the street flies out of the way.
+- Guns work from the saddle and as one. While you fly in a fight your speed and height now stand above the row of powers, they lay
+  under the icons before.
+- A Master becomes one with you whenever you like. Outside a fight it lasts as long as you want. In a fight a full Bond bar lasts 24
+  seconds, every enemy you beat with your hands gives some back. A blow that would kill you parts you instead, you keep a quarter of your health.
+- A Senior already gives you arms, shoulders and head of the same body in the Bond Form.
+- Five new bodies and three islands, all made in Blender. Your saves got one new field, the gifts of the aeries. Nothing was removed.
+- How strong it is (health that five fighters lose a second): your fists 33 to 55, a ridden Senior 58, a ridden Master 100 to 200, as
+  one with a Master 140, with the strikes of the pet 210 to 240.
+
+### What I decided for you (say so if you want it another way)
+
+- With a Master beside you the wheel of hearts is on hold U, because hold C makes you one. On a controller it is LB and D-pad up in a
+  fight.
+- On a controller in a fight Y belongs to becoming one. So get on your pet before the fight starts, or use E on the keyboard.
+- Old saves: a pet that is a Junior or Senior by its level can be ready to grow at once, when your story is far enough. The rite at a
+  stone stays the door.
+
+### Proof (in Builds/Look/RUN7, on this PC only)
+
+- `riding_and_one.mp4`: the film. `riding_and_one.jpg`: all five pets ridden and all five merged beings on one page.
+- `aerie0_big.jpg` and `aerie12_big.jpg`: the three islands.
+
+### Checks
+
+- All tests on the last code: 4,747, of them 4,739 pass. The other 8 are the old ones known since before this run, no new one.
+- The story: a script walked all twelve missions, 0 problems.
+- The finished game on High at 1920x1080: ten minutes over all places 98 frames a second on average, fights and the horde 93, riding
+  and being one in a full breach 116. The slowest one of a hundred frames still makes 60.
+- A copy of your old save loads and plays, 115 frames a second on Medium. Your real saves are untouched, 4 of 4.
+- 0 errors in every play. The guard check says 7 of 7.
+- One thing stays open: in the first of three riding runs the picture stood still once for 3.5 seconds, 142 seconds in. No part of
+  the game was busy just before it, so most likely the picture waited for Windows or the graphics card. That is not proven. It did not
+  come back in the other two runs (worst 73 and 40 ms). If you ever see such a stop, tell me where you were.
+
+### Small flaws I know
+
+- In the first two seconds after the start the game still stutters a little while it sets out far places.
+- As a winged one with a gun raised a wing still covers about the left quarter of the picture. The aim itself is free.
+- A big crystal of the landscape can stand between the camera and you for a moment, most of all as one, the camera is further off then.
+- The wings of the one being hang like a cape when it stands still. The feet are plain, and the fur of Stormfang is short on arms and
+  legs.
+
+### Next
+
+Run 8 of the plan in `Docs/BOND.md`: the Link, a line of crystal light between your hand and the heart of your pet that you hold. The
+deepest part of Run 8, becoming one with the whole body, is done already.
 
 ## HANDOFF, real sound (26 December 2026)
 
