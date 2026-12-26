@@ -55,9 +55,7 @@ namespace NeonSyndicate
             int i = (int)c * Families + (family & 3);
             if (_clips[i] == null)
             {
-                float[] data = Make(c, family & 3);
-                _clips[i] = AudioClip.Create("Horde boss " + c + " " + (WarFamily)(family & 3), data.Length, 1, AudioSynth.Rate, false);
-                _clips[i].SetData(data, 0);
+                _clips[i] = RecordedSounds.ClipOrMade("Horde boss " + c + " " + (WarFamily)(family & 3), () => Make(c, family & 3));
             }
             return _clips[i];
         }
@@ -79,6 +77,7 @@ namespace NeonSyndicate
             s.clip = Get(c, (int)f);
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

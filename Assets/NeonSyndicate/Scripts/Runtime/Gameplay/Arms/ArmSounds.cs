@@ -38,9 +38,8 @@ namespace NeonSyndicate
             AudioClip[] clips = new AudioClip[(int)Clip.Count];
             for (int i = 0; i < clips.Length; i++)
             {
-                float[] data = Make((Clip)i);
-                clips[i] = AudioClip.Create("Arm " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                clips[i].SetData(data, 0);
+                Clip id = (Clip)i;
+                clips[i] = RecordedSounds.ClipOrMade("Arm " + id, () => Make(id));
             }
             AudioSource[] pool = new AudioSource[10];
             for (int i = 0; i < pool.Length; i++) pool[i] = Source(parent, "Arm Sound " + i);
@@ -80,6 +79,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.maxDistance = far;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -132,7 +132,7 @@ namespace NeonSyndicate
             if (on == _charge.isPlaying) return;
             if (!on) { _charge.Stop(); return; }
             _charge.clip = _clips[(int)Clip.Charge];
-            _charge.volume = 0.55f * Settings.SfxVolume;
+            _charge.volume = 0.55f * Settings.SfxVolume * RecordedSounds.LevelOf(_charge.clip);
             _charge.maxDistance = 40f;
             _charge.Play();
         }

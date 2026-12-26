@@ -120,6 +120,7 @@ namespace NeonSyndicate
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             src.pitch = kind == (int)HandSound.BeamLoop ? 1f : 0.95f + 0.10f * BattleSounds.Jit(_plays, kind);
+            if (kind != (int)HandSound.BeamLoop) RecordedSounds.Dress(src);
             src.Play();
         }
 
@@ -130,9 +131,7 @@ namespace NeonSyndicate
             int i = Mathf.Clamp((int)s, 0, Kinds - 1) * Families + ((int)f & 3);
             if (_clips[i] == null)
             {
-                float[] data = Make(s, f);
-                _clips[i] = AudioClip.Create("Hand " + s + " " + f, data.Length, 1, AudioSynth.Rate, false);
-                _clips[i].SetData(data, 0);
+                _clips[i] = RecordedSounds.ClipOrMade("Hand " + s + " " + f, () => Make(s, f));
             }
             return _clips[i];
         }

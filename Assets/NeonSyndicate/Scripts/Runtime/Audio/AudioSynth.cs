@@ -581,8 +581,7 @@ namespace NeonSyndicate
                     b = Buf(6f);
                     Noise(b, 0f, 6f, 1f, 0f, 0f, 260f, 30f, 76, 0.8f);
                     Noise(b, 0f, 6f, 0.25f, 0f, 0f, 1800f, 500f, 77);
-                    Tone(b, 1.3f, 0.35f, 400f, 400f, 0.06f, 0.02f, 0f, Wave.Square);
-                    Tone(b, 4.1f, 0.25f, 520f, 520f, 0.05f, 0.02f, 0f, Wave.Square);
+                    // The two small horns that came round every six seconds are gone: nobody could stand them.
                     LowPass(b, 2500f);
                     b = Looped(b, 0.4f);
                     Normalize(b, 0.45f);

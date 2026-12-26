@@ -99,6 +99,8 @@ namespace NeonSyndicate
             float k = CrewRules.Health(CrewKind, _crewRank);
             Health.MaxHealth *= k;
             Health.Health *= k;
+            MaxPoise *= CrewRules.Firm(CrewKind, _crewRank);
+            Poise = MaxPoise;
             // The older leaders had a guard of their own that came and went by the clock. The new ward takes its place.
             NpcWard04F old = GetComponent<NpcWard04F>();
             if (old != null)
@@ -146,6 +148,8 @@ namespace NeonSyndicate
             float k = CrewRules.Health(CrewKind, rank) / CrewRules.Health(CrewKind, _crewRank);
             Health.MaxHealth *= k;
             Health.Health *= k;
+            MaxPoise *= CrewRules.Firm(CrewKind, rank) / CrewRules.Firm(CrewKind, _crewRank);
+            Poise = MaxPoise;
             CancelCrew();
             _crewRank = rank;
             CrewStance();

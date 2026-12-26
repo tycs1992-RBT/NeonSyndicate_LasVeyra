@@ -119,6 +119,8 @@ namespace NeonSyndicate
 
         private static void Draw(float w, float h)
         {
+            // Not now: a clash owns the screen, the card waits until it is over.
+            if (CrewBattle.InClash) return;
             if (_shown == null)
             {
                 if (_waiting == 0) return;

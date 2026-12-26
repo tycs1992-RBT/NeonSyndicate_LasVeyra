@@ -22,6 +22,19 @@ namespace NeonSyndicate
         /// <summary>True while he stands open because his plate broke.</summary>
         internal bool ReadOpen { get { return !IsDead && Time.time < _readOpenUntil; } }
 
+        /// <summary>
+        /// His arms have nothing to do: no blow, no fall, no sway, and no gun or heavy weapon in both hands (those arms are up already).
+        /// While he knows a move he holds the plates up with them.
+        /// </summary>
+        internal bool ArmsFree
+        {
+            get
+            {
+                if (IsDead || IsStaggered || IsRagdolled || InVehicle || ReadOpen || _crewClash || _crewNow >= 0 || _attack != null) return false;
+                return Anim != null && !Anim.TwoHanded && (Weapons == null || !Weapons.Current.IsGun);
+            }
+        }
+
         /// <summary>He can block or dodge now: on his feet, not swaying, not in a clash, and the hit (it goes this way) does not come from behind.</summary>
         internal bool CanRefuse(Vector3 way)
         {

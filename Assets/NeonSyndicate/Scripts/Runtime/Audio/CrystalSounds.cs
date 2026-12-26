@@ -248,7 +248,7 @@ namespace NeonSyndicate
                 float rate = v.Target >= v.Vol ? LoopVolume / 0.05f : LoopVolume / Mathf.Max(0.01f, v.FadeOut);
                 v.Vol = Mathf.MoveTowards(v.Vol, v.Target, rate * dt);
                 v.Pitch = Mathf.MoveTowards(v.Pitch, v.TargetPitch, dt * 1.5f);
-                v.Src.volume = v.Vol * Settings.SfxVolume;
+                v.Src.volume = v.Vol * Settings.SfxVolume * RecordedSounds.LevelOf(v.Src.clip);
                 v.Src.pitch = v.Pitch * slow;
                 if (v.Stopping && v.Vol <= 0.0001f)
                 {
@@ -328,6 +328,7 @@ namespace NeonSyndicate
             s.spatialBlend = spatial;
             s.minDistance = 3f;
             s.maxDistance = maxDistance;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -385,10 +386,7 @@ namespace NeonSyndicate
             if (_clipFailed != null && _clipFailed[i]) return null;
             try
             {
-                float[] data = Make(c);
-                AudioClip ac = AudioClip.Create("Crystal " + c, data.Length, 1, AudioSynth.Rate, false);
-                ac.SetData(data, 0);
-                _clips[i] = ac;
+                _clips[i] = RecordedSounds.ClipOrMade("Crystal " + c, () => Make(c));
             }
             catch (Exception e)
             {

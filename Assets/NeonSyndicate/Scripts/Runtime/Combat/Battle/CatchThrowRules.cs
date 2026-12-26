@@ -23,7 +23,14 @@ namespace NeonSyndicate
         /// <summary>Seconds from the point where it was met into the middle of the palm.</summary>
         public const float Settle = 0.12f;
         /// <summary>Metres from the middle of his body to a bolt in his hand, so it is seen past his shoulders from behind.</summary>
-        public const float Wide = 0.52f;
+        public const float Wide = 0.58f;
+        /// <summary>The ball in his palm, metres across: three times as wide as the hand in its glove.</summary>
+        public const float Ball = 0.40f;
+        /// <summary>For at least this long everybody sees it in his palm: a quicker throw waits for it (seconds).</summary>
+        public const float Shows = 0.34f;
+
+        /// <summary>When a throw he asked for at one moment may begin with a bolt he has held since another.</summary>
+        public static float ThrowsAt(float asked, float since) { return Mathf.Max(asked, since + Shows); }
         /// <summary>How hard it hits their balance.</summary>
         public const float Poise = 46f;
 

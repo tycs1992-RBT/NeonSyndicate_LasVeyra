@@ -107,7 +107,7 @@ namespace NeonSyndicate.Tests
 
         [TestCase(1)]
         [TestCase(-1)]
-        public void TheArmThatHoldsABoltStandsOutBesideHimWithThePalmUp(int side)
+        public void TheArmThatHoldsABoltIsRaisedBesideHimAndTheCameraSeesIntoThePalm(int side)
         {
             const float upper = 0.29f, lower = 0.26f;
             Vector3 shoulder = new Vector3(0.19f * side, 1.42f, 0f), wrist = shoulder + CatchArm.Wrist(side), reached;
@@ -117,9 +117,38 @@ namespace NeonSyndicate.Tests
             Assert.Less((reached - wrist).magnitude, 0.001f, "the arm is long enough");
             Assert.Less(elbow.y, reached.y, "the forearm rises");
             Assert.Greater(elbow.x * side, shoulder.x * side, "the elbow stands away from his ribs");
-            Assert.Greater(CatchArm.Palm(side).normalized.y, 0.9f);
-            Assert.Greater(CatchArm.Fingers(side).normalized.z, 0.8f);
-            Assert.Greater(reached.x * side, 0.4f);
+            Assert.Greater(reached.y, shoulder.y, "the hand is raised over the shoulder");
+            Assert.Greater(reached.x * side, 0.4f, "beside him, not before his back");
+            Vector3 palm = CatchArm.Palm(side).normalized;
+            Assert.Greater(palm.y, 0.7f, "the palm carries the ball");
+            Assert.Less(palm.z, -0.5f, "and is turned back to the camera behind him");
+            Assert.Less(Mathf.Abs(Vector3.Dot(palm, CatchArm.Fingers(side).normalized)), 0.35f, "the fingers lie along the palm");
+            // The ball lies on the palm and does not sink into it.
+            Assert.Greater(CatchArm.Over, CatchThrowRules.Ball * 0.5f + 0.04f);
+        }
+
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void WhoKnowsAMoveHoldsBothForearmsUprightBeforeHisChest(int side)
+        {
+            const float upper = 0.29f, lower = 0.26f;
+            Vector3 shoulder = new Vector3(0.19f * side, 1.42f, 0f), wrist = shoulder + CatchArm.GuardWrist(side), reached;
+            Vector3 elbow = CatchArm.Elbow(shoulder, wrist, CatchArm.GuardPole(side), upper, lower, out reached), forearm = (reached - elbow).normalized;
+            Assert.Less((reached - wrist).magnitude, 0.001f, "the arm is long enough");
+            Assert.Greater(forearm.y, 0.75f, "the forearm stands, so the plate on it is read upright");
+            Assert.Greater(Vector3.Lerp(elbow, reached, 0.66f).z, 0.2f, "the plate is before his body");
+            Assert.Less(reached.y, 1.62f, "his face stays free");
+            Assert.Greater((elbow.x - reached.x) * side, -0.12f, "the elbows do not cross");
+        }
+
+        [Test]
+        public void EverybodySeesTheBallBeforeItFlies()
+        {
+            Assert.GreaterOrEqual(CatchThrowRules.Shows, 1f / 3f);
+            Assert.AreEqual(10f + CatchThrowRules.Shows, CatchThrowRules.ThrowsAt(10.05f, 10f), 1e-4f, "a quick press waits");
+            Assert.AreEqual(12f, CatchThrowRules.ThrowsAt(12f, 10f), 1e-4f, "a late one does not");
+            Assert.AreEqual(12f, CatchThrowRules.ThrowsAt(12f, -9f), 1e-4f);
+            Assert.Less(CatchThrowRules.Shows, CatchThrowRules.HoldSeconds, "it never falls apart in his hand because he had to wait");
         }
 
         [Test]

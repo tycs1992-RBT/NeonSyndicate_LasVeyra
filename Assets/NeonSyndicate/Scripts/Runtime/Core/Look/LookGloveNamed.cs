@@ -175,7 +175,8 @@ namespace NeonSyndicate
             Material[] m = Skins[named];
             if (m != null && m[0] != null && m[1] != null && m[2] != null && m[3] != null) return m;
             m = new Material[4];
-            m[0] = LookGear.Worn(r.MetalKind, r.Metal) ?? Mats.Solid(r.Metal, 0.6f);
+            Color steel = LookGloveNamedRules.DarkSteel(named, r.Metal);
+            m[0] = LookGear.Worn("forged", steel) ?? Mats.Solid(steel, 0.6f);
             Material stone = LookMats.Crystal("Look named glove " + named, r.Body, r.Deep, r.Glow, r.Cloudy);
             if (stone != null) stone.SetFloat("_Scale", 0.075f);
             m[1] = stone ?? Mats.Emissive(r.Body, 0.8f);

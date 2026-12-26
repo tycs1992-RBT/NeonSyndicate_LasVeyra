@@ -60,6 +60,16 @@ namespace NeonSyndicate
         /// True when a move done close to a Keeper counts by itself, whatever its wave has touched: near enough, and for the
         /// clap he also has to look at it (facing is 1 when he looks straight at it, 0 beside him).
         /// </summary>
+        /// <summary>Rings on the seal disc of a Keeper: one for every right hand move it takes.</summary>
+        public const int SealRings = 3;
+        /// <summary>How much taller than a man a Seal Keeper stands (its body is tall already, the rest is scale).</summary>
+        public const float KeeperScale = 1.3f, KeeperTall = 1.5f;
+        /// <summary>Seconds the trail of a freed shard lasts, and its width near the camera and far from it.</summary>
+        public const float ShardTrail = 2f, TrailNear = 0.1f, TrailFar = 0.45f, TrailFarFrom = 8f;
+
+        /// <summary>The width of a trail this many metres from the camera: thin close by, so no white band ever crosses the picture.</summary>
+        public static float TrailWidth(float metres) { return Mathf.Lerp(TrailNear, TrailFar, Mathf.InverseLerp(TrailFarFrom * 0.5f, TrailFarFrom, metres)); }
+
         public static bool CloseMoveCounts(HandMove done, float metres, float facing)
         {
             if (done != HandMove.Pound && done != HandMove.Clap) return false;

@@ -20,19 +20,20 @@ namespace NeonSyndicate
         /// <summary>Starts computing the clip.</summary>
         public static void Begin()
         {
-            if (_clip == null && _work == null) _work = Task.Run(() => Samples());
+            // Without a recording there is no whisper: a made one is a murmur, and nobody wants that.
+            if (_clip == null && _work == null && !SoundCalmRules.Gone("Veil whisper")) _work = Task.Run(() => Samples());
         }
 
         /// <summary>Plays one whisper from the left or the right (pan -1 to 1).</summary>
         public static void Whisper(Transform parent, float pan)
         {
+            if (_clip == null) _clip = RecordedSounds.Clip("Veil whisper");
             if (_clip == null)
             {
                 if (_work == null || !_work.IsCompleted || _work.IsFaulted) return;
                 float[] data = _work.Result;
                 _work = null;
-                _clip = AudioClip.Create("Veil whisper", data.Length, 1, AudioSynth.Rate, false);
-                _clip.SetData(data, 0);
+                _clip = RecordedSounds.Made("Veil whisper", data, AudioSynth.Rate);
             }
             if (_source == null)
             {
@@ -46,6 +47,8 @@ namespace NeonSyndicate
             _source.panStereo = Mathf.Clamp(pan, -0.8f, 0.8f);
             _source.pitch = 0.88f + 0.2f * Mathf.PerlinNoise(Time.time * 3.7f, 0.2f);
             _source.volume = 0.34f * Settings.SfxVolume;
+            _source.clip = _clip;
+            RecordedSounds.Dress(_source);
             _source.Play();
         }
 

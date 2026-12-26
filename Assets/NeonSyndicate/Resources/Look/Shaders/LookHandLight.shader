@@ -129,7 +129,7 @@ Shader "NeonSyndicate/Look Hand Light"
                 }
                 else if (fam < 1.5)
                 {
-                    body = float3(0.02, 0.38, 0.34); deep = float3(0.006, 0.16, 0.16); edgeC = float3(0.10, 1.15, 1.25); hot = float3(0.40, 1.60, 1.70); solid = 0.80;
+                    body = float3(0.02, 0.38, 0.34); deep = float3(0.006, 0.16, 0.16); edgeC = float3(0.10, 1.15, 1.25); hot = float3(0.40, 1.60, 1.70); solid = 0.86;
                     vein = Veins(q * 0.40 + float3(0, time * 2.6, floor(time * 14.0) * 0.37), 0.05);
                 }
                 else if (fam < 2.5)
@@ -139,7 +139,7 @@ Shader "NeonSyndicate/Look Hand Light"
                 }
                 else
                 {
-                    body = float3(0.06, 0.34, 0.80); deep = float3(0.012, 0.13, 0.44); solid = 0.62; hot = float3(0.40, 1.30, 1.60);
+                    body = float3(0.06, 0.34, 0.80); deep = float3(0.012, 0.13, 0.44); solid = 0.85; hot = float3(0.40, 1.30, 1.60);
                     // Prism edges: the colour of an edge turns with the eye, between aqua, violet and gold, never white.
                     float turn = frac(dot(n, v) * 1.9 + tone * 0.6 + i.k.w * 0.13);
                     edgeC = turn < 0.5 ? lerp(float3(0.20, 1.20, 1.50), float3(0.80, 0.35, 1.50), turn * 2.0) : lerp(float3(0.80, 0.35, 1.50), float3(1.50, 1.00, 0.25), turn * 2.0 - 1.0);

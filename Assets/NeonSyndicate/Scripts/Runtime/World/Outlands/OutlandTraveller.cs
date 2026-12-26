@@ -55,8 +55,9 @@ namespace NeonSyndicate
             if (_lines.Count == 0) return;
             _say -= dt;
             if (_say > 0f) return;
-            _say = 4.6f;
-            Say(_lines.Dequeue());
+            string line = _lines.Dequeue();
+            _say = VoicePlayer.Stay(Task.Who, line, 4.6f);
+            Say(line);
         }
 
         private void Say(string line)

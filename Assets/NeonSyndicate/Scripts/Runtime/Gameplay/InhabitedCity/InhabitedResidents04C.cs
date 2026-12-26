@@ -242,9 +242,7 @@ namespace NeonSyndicate
                     source.transform.SetParent(transform, false);
                     source.transform.position = site.Venue.Point("staff") + Vector3.up;
                     site.Ambience = source.AddComponent<AudioSource>();
-                    float[] data = VenueRoomTones04E.For(site.Venue.Definition.Kind, AudioSynth.Rate);
-                    site.Clip = AudioClip.Create("Original 04C " + site.Venue.Definition.Kind + " room tone", data.Length, 1, AudioSynth.Rate, false);
-                    if (!site.Clip.SetData(data, 0)) throw new InvalidOperationException("Room-tone sample upload failed.");
+                    site.Clip = RecordedSounds.ClipOrMade("Original 04C " + site.Venue.Definition.Kind + " room tone", () => VenueRoomTones04E.For(site.Venue.Definition.Kind, AudioSynth.Rate));
                     site.Ambience.clip = site.Clip;
                     site.Ambience.playOnAwake = false;
                     site.Ambience.loop = true;
@@ -278,7 +276,7 @@ namespace NeonSyndicate
         private void ReleaseAudio(Site site)
         {
             if (site.Ambience != null) { site.Ambience.Stop(); Destroy(site.Ambience.gameObject); site.Ambience = null; }
-            if (site.Clip != null) { Destroy(site.Clip); site.Clip = null; }
+            if (site.Clip != null) { RecordedSounds.Free(site.Clip); site.Clip = null; }
         }
 
         public void ClearPopulation() { foreach (Site site in _sites) Unload(site); _selected.Clear(); _slice = 0f; }

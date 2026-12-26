@@ -196,7 +196,7 @@ namespace NeonSyndicate
                 }
             }
             if (v.Source.clip != null) v.Source.transform.position = at;
-            v.Source.volume = v.Level * 0.9f * Settings.SfxVolume;
+            v.Source.volume = v.Level * 0.9f * Settings.SfxVolume * RecordedSounds.LevelOf(v.Source.clip);
         }
     }
 

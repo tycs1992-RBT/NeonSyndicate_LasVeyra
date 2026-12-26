@@ -130,6 +130,7 @@ namespace NeonSyndicate
             }
             if (_arriveLine >= 2) return;
             if (_minuteT < RingRules.ArriveLineAt(_arriveLine, _minuteCalm)) return;
+            if (VoicePlayer.Speaking && _minuteT < RingRules.ArriveLineAt(_arriveLine, _minuteCalm) + 3f) return;
             Speak(_arriveLine == 0 ? RingRules.KeeperHands : RingRules.KeeperWatch);
             _arriveLine++;
         }
@@ -160,7 +161,8 @@ namespace NeonSyndicate
 
         private void TickSay()
         {
-            if (_sayAt < 0f || Time.time < _sayAt) return;
+            // The keeper never cuts himself short: the next line waits until the last word is out (at most three seconds more).
+            if (_sayAt < 0f || Time.time < _sayAt || (VoicePlayer.Speaking && Time.time < _sayAt + 3f)) return;
             _sayAt = -1f;
             Speak(_sayLine);
         }

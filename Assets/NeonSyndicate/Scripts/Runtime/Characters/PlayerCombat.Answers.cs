@@ -206,7 +206,8 @@ namespace NeonSyndicate
             BattleSounds.Clip clip = a == BattleAnswer.Parry ? BattleSounds.Clip.ParryRing : a == BattleAnswer.Catch ? BattleSounds.Clip.Drink : a == BattleAnswer.Slip ? BattleSounds.Clip.Hush
                 : a == BattleAnswer.Clash ? BattleSounds.Clip.ClashWin : BattleSounds.Clip.Guard;
             if (a != BattleAnswer.Clash) BattleSounds.Play(clip, f, at, 0.9f, 1f);
-            if (Game.Hud != null) Game.Hud.CombatText(AnswerRules.Word(a), AnswerRules.Tint(a));
+            // The clash says it with its picture (the burst at the knot), never with a word.
+            if (Game.Hud != null && a != BattleAnswer.Clash) Game.Hud.CombatText(AnswerRules.Word(a), AnswerRules.Tint(a));
             MoveBook.Used(AnswerRules.Lesson(a));
             BattleHooks.RaiseAnswered(a, attacker, f);
         }
@@ -262,7 +263,7 @@ namespace NeonSyndicate
             // Fist to fist he holds his ground at arm's length and gives a little when he loses a beat; beam against beam he stands.
             float back = Mathf.Clamp(-CrewBattle.Balance, 0f, 1f) * 0.5f, far = to.magnitude;
             if (CrewBattle.Kind == ClashKind.Beam) Motion = Vector3.zero;
-            else Motion = far < 1.5f ? -to.normalized * 1.5f : far > 2.1f ? to.normalized * 2.5f : -to.normalized * back;
+            else Motion = to.normalized * (ClashCoreRules.Stand(far));
             P.Anim.Guard = 0f;
             P.Anim.CrystalStyle04G = CrystalBehavior.PrismThread;
             P.Anim.CrystalCast04G = 1f;

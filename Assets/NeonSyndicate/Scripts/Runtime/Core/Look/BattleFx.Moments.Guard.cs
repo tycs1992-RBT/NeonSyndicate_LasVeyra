@@ -8,7 +8,7 @@ namespace NeonSyndicate
     /// all but clear, its edge thin and bright with a dark line outside, and each family has its own pane: Ember a slab with
     /// glowing cracks, Storm a lattice of needles, Void a black plate with a violet rim, Glass a clear pane with a glint.
     /// A blow on it: a ring of cracks runs out from the point of the hit for a quarter second and the pane is pushed back a
-    /// hand's width and springs. One painted sheet, one draw call, nothing while no guard is held.
+    /// hand's width and springs. One painted sheet, one draw call, nothing while no guard is held or a caught bolt sits in his palm.
     /// </summary>
     public static partial class BattleFx
     {
@@ -89,7 +89,7 @@ namespace NeonSyndicate
             float now = Time.unscaledTime;
             bool demo = now < _guardDemoUntil;
             bool on = player != null && !player.IsDead && player.Rig != null && player.Rig.ForearmL != null && player.Rig.HandL != null
-                && (demo || (player.Combat != null && player.Combat.Guarding && player.Combat.GauntletsOn));
+                && (demo || (player.Combat != null && player.Combat.Guarding && player.Combat.GauntletsOn && ArmWeapons.CaughtBolts == 0));
             GuardPane p = _panes[0];
             if (on)
             {

@@ -52,10 +52,8 @@ namespace NeonSyndicate
                 AudioClip[] clips = new AudioClip[(int)Clip.Count];
                 for (int i = 0; i < clips.Length; i++)
                 {
-                    float[] data = Make((Clip)i);
-                    AudioClip c = AudioClip.Create("Gun " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                    c.SetData(data, 0);
-                    clips[i] = c;
+                    Clip id = (Clip)i;
+                    clips[i] = RecordedSounds.ClipOrMade("Gun " + id, () => Make(id));
                 }
                 _clips = clips;
             }
@@ -175,6 +173,7 @@ namespace NeonSyndicate
             s.spatialBlend = spatial;
             s.minDistance = 4f;
             s.maxDistance = maxDistance;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

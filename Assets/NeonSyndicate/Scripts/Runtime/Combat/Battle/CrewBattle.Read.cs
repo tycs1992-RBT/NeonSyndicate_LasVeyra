@@ -185,6 +185,7 @@ namespace NeonSyndicate
             if (plate.Look != null) plate.Look.Break(way);
             BrokenCount++;
             n.ReadOpens(ReadRules.OpenSeconds);
+            BattleFx.ChestLight(n, GauntletRules.Family(Gauntlets.Main), ReadRules.OpenSeconds);
             // One move can open a whole crew: the first one is loud, the others only add to it.
             bool alone = Time.time > _brokeAt + 0.15f;
             _brokeAt = Time.time;

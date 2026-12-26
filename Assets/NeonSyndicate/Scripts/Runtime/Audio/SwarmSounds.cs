@@ -64,9 +64,7 @@ namespace NeonSyndicate
             int i = (int)c * Kinds + (kind & 3);
             if (_clips[i] == null)
             {
-                float[] data = Make(c, kind & 3);
-                _clips[i] = AudioClip.Create("Swarm " + c + " " + (SwarmKind)(kind & 3), data.Length, 1, AudioSynth.Rate, false);
-                _clips[i].SetData(data, 0);
+                _clips[i] = RecordedSounds.ClipOrMade("Swarm " + c + " " + (SwarmKind)(kind & 3), () => Make(c, kind & 3));
             }
             return _clips[i];
         }
@@ -88,6 +86,7 @@ namespace NeonSyndicate
             s.clip = Get(c, kind);
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -98,6 +97,7 @@ namespace NeonSyndicate
             _wide.clip = Get(Clip.Roar, (int)f);
             _wide.volume = 0.85f * Settings.SfxVolume;
             _wide.pitch = SwarmFeelRules.RoarPitch(wave);
+            RecordedSounds.Dress(_wide);
             _wide.Play();
         }
 

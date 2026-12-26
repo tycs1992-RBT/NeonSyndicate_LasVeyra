@@ -3,8 +3,9 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// The signs of a link between two hand moves. The hand that does the next move flashes twice, the target wears a thin ring
-    /// that runs out with the time, the seeds of a clap glow in the ground, and the pet's part is drawn here too. Everything is
+    /// The signs of a link between two hand moves. A ribbon of light runs from the place where the first move ended into the hand
+    /// that does the next one, the hand flashes twice, one enemy glows and wears a ring that closes in on him as the time runs
+    /// out, the seeds of a clap glow in the ground, and the pet's part is drawn here too. Everything is
     /// written as plain coloured triangles into two meshes, light over dark, so it costs two draw calls while something lives
     /// and none at all otherwise. No texture, no light, nothing made per frame.
     /// </summary>
@@ -63,6 +64,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _marks.Length; i++) _marks[i] = new Mark();
             for (int i = 0; i < _seeds.Length; i++) _seeds[i] = new SeedLight();
             ResetParts();
+            ResetRibbon();
         }
 
         // ================================================================== what the links tell it
@@ -144,31 +146,76 @@ namespace NeonSyndicate
                 _right = cam.transform.right;
                 _up = cam.transform.up;
             }
-            for (int i = 0; i < _marks.Length; i++) if (_marks[i].On) { DrawMark(ref _marks[i], i); lives |= _marks[i].On; }
+            for (int i = 0; i < _marks.Length; i++)
+            {
+                _opens[i] = _marks[i].On && _marks[i].Went < 0f && _now >= _marks[i].Begins;
+                _aims[i] = _opens[i] && _marks[i].Who != null;
+                _since[i] = _marks[i].Begins;
+            }
+            int newest = LinkRules.Shown(_opens, _since), shown = LinkRules.Shown(_aims, _since);
+            // The glow lies furthest back, so it is painted first.
+            if (shown >= 0) DrawGlow(_marks[shown].F, _marks[shown].Who, Mathf.Clamp01((_now - _since[shown]) / 0.12f), _now - _since[shown]);
+            for (int i = 0; i < _marks.Length; i++) if (_marks[i].On) { DrawMark(ref _marks[i], i, i == newest, i == shown); lives |= _marks[i].On; }
             for (int i = 0; i < _seeds.Length; i++) if (_seeds[i].On) { DrawSeed(ref _seeds[i]); lives |= _seeds[i].On; }
             lives |= DrawParts();
+            lives |= DrawPet();
             Write(_lightMesh, _lightRend, _lv, _lc, _lu, _ln);
             Write(_darkMesh, _darkRend, _dv, _dc, _du, _dn);
             if (!lives && _runner != null) _runner.enabled = false;
         }
 
-        private static void DrawMark(ref Mark m, int link)
+        /// <summary>Which links are open now, which of them have a target, and since when.</summary>
+        private static readonly bool[] _opens = new bool[LinkRules.Count], _aims = new bool[LinkRules.Count];
+        private static readonly float[] _since = new float[LinkRules.Count];
+
+        /// <summary>One link: the newest one has the ribbon, and the one with the best target has the ring.</summary>
+        private static void DrawMark(ref Mark m, int link, bool newest, bool shown)
         {
-            float age = _now - m.Begins;
+            float age = _now - m.Begins, gone = m.Went >= 0f ? _now - m.Went : -1f;
             if (m.Who != null) m.Last = m.Who.ChestPosition;
-            if (m.Went >= 0f)
+            else if (link == LinkRules.Pound && gone < 0f) m.Last = SeedsMiddle(m.Last);
+            if (gone > LinkRules.RibbonGoes) { m.On = false; return; }
+            if (gone >= 0f && !m.Used)
             {
-                float gone = (_now - m.Went) / 0.16f;
-                if (gone >= 1f || link == LinkRules.Pound) { m.On = false; return; }
-                // Used: the ring shuts on him. Run out: it only fades.
-                DrawRing(m.F, m.Last, Wide(m.Who) * (m.Used ? 1f - 0.7f * gone : 1f + 0.15f * gone), 1f, 1f - gone, age, m.Used ? 2.2f : 1f);
+                // Run out: it only fades.
+                float fade = 1f - gone / 0.16f;
+                if (fade <= 0f) { m.On = false; return; }
+                if (m.P != null) DrawRibbon(m.F, m.Last, ArmWeapons.HandPoint(m.P, false), 0f, 1f, fade, age);
+                if (m.Who != null) DrawRing(m.F, m.Last, Wide(m.Who), 1f, fade, age, 1f);
                 return;
             }
             if (age < 0f) return;
-            if (m.P != null) DrawHand(m.F, ArmWeapons.HandPoint(m.P, false), LinkRules.HandFlash(m.Repeats ? age % 0.9f : age), m.Repeats ? age % 0.9f : age);
+            if (m.P != null)
+            {
+                Vector3 hand = ArmWeapons.HandPoint(m.P, false);
+                float tail, head;
+                LinkRules.Ribbon(age, gone, out tail, out head);
+                if (newest || gone >= 0f) DrawRibbon(m.F, m.Last, hand, tail, head, 1f, age);
+                // Two flashes when it opens; when the second move takes the light, the hand blazes once more.
+                float beat = m.Repeats ? age % 0.9f : age;
+                if (gone < 0f) DrawHand(m.F, hand, LinkRules.HandFlash(beat), beat);
+                else DrawHand(m.F, hand, Mathf.Clamp01(gone / LinkRules.RibbonGoes) * 1.25f, 0f);
+            }
             if (link == LinkRules.Pound || m.Who == null) return;
-            float left = LinkRules.RingLeft(age, m.Window), snap = Mathf.Clamp01(age / 0.14f);
-            DrawRing(m.F, m.Last, Wide(m.Who) * Mathf.Lerp(2.1f, 1f, 1f - (1f - snap) * (1f - snap)), left, snap, age, 1f);
+            if (gone >= 0f)
+            {
+                // Used: the ring shuts on him.
+                float shut = gone / 0.16f;
+                if (shut < 1f) DrawRing(m.F, m.Last, Wide(m.Who) * (1f - 0.7f * shut), 1f, 1f - shut, age, 2.2f);
+                return;
+            }
+            if (!shown) return;
+            float left = LinkRules.RingLeft(age, m.Window), snap = Mathf.Clamp01(age / 0.12f);
+            DrawRing(m.F, m.Last, Wide(m.Who) * LinkRules.RingWide(left), 1f, snap, age, 1.35f);
+        }
+
+        /// <summary>The middle of the seeds that glow in the ground.</summary>
+        private static Vector3 SeedsMiddle(Vector3 last)
+        {
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            for (int i = 0; i < _seeds.Length; i++) if (_seeds[i].On && _seeds[i].Bursts < 0f) { sum += _seeds[i].At + _seeds[i].Up * 0.35f; n++; }
+            return n > 0 ? sum / n : last;
         }
 
         private static float Wide(CharacterBase c) { return c != null ? Mathf.Max(0.45f, c.BodyRadius) + 0.34f : 0.8f; }

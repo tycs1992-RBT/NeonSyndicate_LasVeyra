@@ -224,27 +224,6 @@ namespace NeonSyndicate.Tests
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void TheMusicIsCleanAndLoopsWithoutAClick(bool power)
-        {
-            const int rate = 6000;
-            float[] a = StoryEndingMusic.Render(power, rate);
-            Assert.That(a.Length, Is.EqualTo((int)(StoryEndingMusic.ChordSeconds * StoryEndingMusic.Chords * rate)));
-            float peak = 0f, step = 0f;
-            double sum = 0.0;
-            for (int i = 0; i < a.Length; i++)
-            {
-                Assert.That(float.IsNaN(a[i]) || float.IsInfinity(a[i]), Is.False);
-                peak = Mathf.Max(peak, Mathf.Abs(a[i]));
-                step = Mathf.Max(step, Mathf.Abs(a[i] - a[(i + a.Length - 1) % a.Length]));
-                sum += a[i] * a[i];
-            }
-            Assert.That(peak, Is.InRange(0.7f, 0.85f));
-            Assert.That(Math.Sqrt(sum / a.Length), Is.GreaterThan(0.08), "audible");
-            Assert.That(Mathf.Abs(a[0] - a[a.Length - 1]), Is.LessThanOrEqualTo(step), "the seam is no larger than any other step");
-        }
-
         // ------------------------------------------------------------------ the credits
 
         private static string AllCredits()

@@ -30,7 +30,8 @@ namespace NeonSyndicate
             c.Protected.Add(ride);
             c.KeepVehiclesOnPass = false;
             float w = Mathf.Max(1.4f, ride.Def.Width), l = Mathf.Max(3f, ride.Def.Length), h = Mathf.Max(1f, ride.Def.Height);
-            ShardCage cage = ShardCage.Create(ride.transform, new Vector3(0f, h + 0.5f, -l * 0.22f), new Vector3(w * 0.62f, 0.9f, l * 0.3f), 901);
+            ShardCage cage = ShardCage.Create(ride.transform, new Vector3(0f, h + 0.95f, -l * 0.2f), new Vector3(w * 0.95f, 1.8f, l * 0.5f), 901);
+            cage.GrowShard(1.5f);
             c.Objects.Add(cage.gameObject);
             GangDef jury = Gangs.Get(6);
             System.Random r = new System.Random(5);
@@ -57,8 +58,8 @@ namespace NeonSyndicate
                 shard.transform.SetParent(c.M.transform, true);
                 c.Objects.Add(shard);
                 follow = shard.AddComponent<ShardCompanion>();
-                ShardLight glow = ShardLight.Put(shard, 0.45f, 901);
-                if (glow != null) glow.Ribbon(0.45f);
+                ShardLight glow = ShardLight.Put(shard, 0.6f, 901);
+                if (glow != null) glow.Ribbon(0.6f);
             }
             Line("Malik", "Easy. I have you. Let us get you home.", 3.5f);
             // The Jury sends two more after its tithe. They can be outrun or broken; they are no gate.
@@ -73,15 +74,19 @@ namespace NeonSyndicate
             // He stands where Jax waited in the beginning, so that the two talk face to face.
             yield return c.DriveTo(MissionManager.PoiPos("Jax Calder", forge), 9f, "Bring the heart shard home to Jax's forge. It rides at your shoulder.", null);
             yield return ExitVehicleStep(c, "Get off the ride.");
-            if (shard != null)
-            {
-                if (follow != null) Object.Destroy(follow);
-                StoryHands.Free(shard, forge + Vector3.up * 2.2f, 0.4f, c, false);
-            }
             StoryHands.Pay(c.Def.Id, 901);
             yield return c.Talk("Jax Calder", "Listen to that. My fire has its voice back. I thought I would be hammering cold iron for the rest of my days.",
                 "Jax Calder", "You and the girl have a friend with a hot forge now. When your hands want better iron, ride into my workshop.",
                 "Luma (phone)", "Dad, I felt you carry it. The stone sings louder every time you bring something home. It wants you in the sky.");
+            // It stayed at his shoulder through the talk; now it flies into the forge and the forge flares.
+            if (shard != null)
+            {
+                if (follow != null) Object.Destroy(follow);
+                StoryHands.Free(shard, forge + Vector3.up * 1.6f, 0f, c, false);
+                FreedShard last = shard.GetComponent<FreedShard>();
+                if (last != null) last.Flare = true;
+                yield return c.Wait(1.8f);
+            }
         }
 
         /// <summary>The Giant Hand breaks the cage: the use button at the cage calls it, since nobody sways there.</summary>
@@ -172,6 +177,13 @@ namespace NeonSyndicate
         }
 
         /// <summary>Hands the shard over (it leaves the cage), or null.</summary>
+        /// <summary>Makes the shard in the cage this many times as big (it grows from its lower point).</summary>
+        public void GrowShard(float times)
+        {
+            GameObject s = TakeShard();
+            if (s != null) s.transform.localScale *= times;
+        }
+
         public GameObject TakeShard()
         {
             foreach (Transform child in transform) if (child.name == "Heart shard") return child.gameObject;
@@ -179,20 +191,52 @@ namespace NeonSyndicate
         }
     }
 
-    /// <summary>The freed heart shard rides home at his shoulder: it follows him on foot and on any ride.</summary>
+    /// <summary>
+    /// The freed heart shard: it flies in an arc to his right shoulder, shrinks to the size of a companion on the way and
+    /// stays beside that shoulder (never before the camera) on foot, on any ride and through the talk.
+    /// </summary>
     public sealed class ShardCompanion : MonoBehaviour
     {
-        private Vector3 _speed;
+        /// <summary>Metres it is tall at his shoulder, seconds of the arc to it.</summary>
+        public const float Tall = 0.6f, Arc = 0.9f;
+        private Vector3 _speed, _from, _big, _small;
+        private float _t;
+        private bool _started;
+
+        private Vector3 Want(PlayerController p)
+        {
+            return p.ChestPosition + p.transform.right * 0.62f + Vector3.up * (0.05f + 0.05f * Mathf.Sin(Time.time * 2.4f)) - p.transform.forward * 0.12f;
+        }
 
         private void LateUpdate()
         {
             PlayerController p = Game.Player;
             if (p == null) return;
-            Vector3 want = p.ChestPosition + p.transform.right * 0.55f + Vector3.up * (0.45f + 0.06f * Mathf.Sin(Time.time * 2.4f)) - p.transform.forward * 0.25f;
+            if (!_started)
+            {
+                _started = true;
+                _from = transform.position;
+                _big = transform.localScale;
+                Renderer r = GetComponent<Renderer>();
+                float now = r != null ? r.bounds.size.y : Tall;
+                _small = _big * (Tall / Mathf.Max(0.05f, now));
+            }
+            _t += Time.deltaTime;
+            Vector3 want = Want(p);
+            transform.Rotate(0f, 90f * Time.deltaTime, 0f, Space.World);
+            if (_t < Arc)
+            {
+                // An arc over his head, from the cage to the shoulder.
+                float k = QMath.Smooth01(_t / Arc);
+                Vector3 mid = Vector3.Lerp(_from, want, 0.5f) + Vector3.up * 2.2f;
+                transform.position = Vector3.Lerp(Vector3.Lerp(_from, mid, k), Vector3.Lerp(mid, want, k), k);
+                transform.localScale = Vector3.Lerp(_big, _small, k);
+                return;
+            }
+            transform.localScale = _small;
             // Left far behind (a fast ride, a teleport): it is simply there again.
             if ((want - transform.position).sqrMagnitude > 900f) transform.position = want;
-            else transform.position = Vector3.SmoothDamp(transform.position, want, ref _speed, 0.18f);
-            transform.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World);
+            else transform.position = Vector3.SmoothDamp(transform.position, want, ref _speed, 0.12f);
         }
     }
 }

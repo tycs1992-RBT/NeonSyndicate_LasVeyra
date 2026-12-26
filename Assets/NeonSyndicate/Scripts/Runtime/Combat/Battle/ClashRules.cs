@@ -40,7 +40,7 @@ namespace NeonSyndicate
         /// <summary>A lost clash slides him this far (metres).</summary>
         public const float LostSlide = 3f;
         /// <summary>How big the ring is when a beat opens and when it touches the knot (metres across the screen).</summary>
-        public const float RingFar = 0.7f, RingNear = 0.2f;
+        public const float RingFar = 0.275f, RingNear = 0.12f;
 
         private static bool Story(DifficultyLevel d) { return d == DifficultyLevel.Story; }
         private static bool Middle(DifficultyLevel d) { return d == DifficultyLevel.Balanced; }

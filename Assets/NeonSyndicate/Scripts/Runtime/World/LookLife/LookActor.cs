@@ -70,7 +70,8 @@ namespace NeonSyndicate
         public void Say(string line, float seconds)
         {
             if (Game.Hud != null) Game.Hud.Subtitle(Who, line, seconds);
-            _talkUntil = Time.time + Mathf.Min(seconds, 3.5f);
+            // The hands move as long as the words last.
+            _talkUntil = Time.time + Mathf.Max(Mathf.Min(seconds, 3.5f), VoicePlayer.Stay(Who, line, 0f));
         }
 
         /// <summary>The player asked: a special answer first, else the next of the usual lines.</summary>

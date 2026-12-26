@@ -133,5 +133,25 @@ namespace NeonSyndicate.Tests
             Assert.IsTrue(StoryHandRules.CloseMoveCounts(HandMove.Pound, 4f, -1f), "the ground shakes on every side");
             Assert.IsFalse(StoryHandRules.CloseMoveCounts(HandMove.Volley, 3f, 1f), "a volley has to hit");
         }
+            [Test]
+        public void ATrailIsThinNearTheCameraAndGrowsFarFromIt()
+        {
+            Assert.AreEqual(StoryHandRules.TrailNear, StoryHandRules.TrailWidth(1f), 0.001f);
+            Assert.AreEqual(StoryHandRules.TrailNear, StoryHandRules.TrailWidth(4f), 0.001f);
+            Assert.AreEqual(StoryHandRules.TrailFar, StoryHandRules.TrailWidth(8f), 0.001f);
+            Assert.AreEqual(StoryHandRules.TrailFar, StoryHandRules.TrailWidth(60f), 0.001f);
+            Assert.Less(StoryHandRules.TrailWidth(6f), StoryHandRules.TrailFar);
+            Assert.Greater(StoryHandRules.TrailWidth(6f), StoryHandRules.TrailNear);
+            Assert.AreEqual(2f, StoryHandRules.ShardTrail, 0.001f);
+        }
+
+        [Test]
+        public void AKeeperIsAGiantWithOneRingForEveryRightMove()
+        {
+            Assert.AreEqual(3, StoryHandRules.SealRings);
+            Assert.That(StoryHandRules.SealRings * StoryHandRules.KeeperShare, Is.GreaterThan(1f), "the third move ends it");
+            Assert.That(StoryHandRules.KeeperScale * 1.16f, Is.EqualTo(StoryHandRules.KeeperTall).Within(0.05f), "about 1.5 times a man");
+            Assert.AreEqual(12, StoryHandRules.PlateMoves.Length * StoryHandRules.ShardsOfPlate, "a third of the cage for each plate");
+        }
     }
 }

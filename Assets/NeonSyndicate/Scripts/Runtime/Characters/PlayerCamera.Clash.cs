@@ -19,7 +19,7 @@ namespace NeonSyndicate
             float calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects ? 0.5f : 1f;
             // Soft: fast while far off, slow at the end, never a jump.
             float left = Mathf.Abs(Mathf.DeltaAngle(Yaw, want));
-            Yaw = Mathf.MoveTowardsAngle(Yaw, want, Mathf.Clamp(left * 3.5f, 12f, 150f) * calm * dt);
+            Yaw = Mathf.MoveTowardsAngle(Yaw, want, Mathf.Clamp(left * 4.5f, 20f, 190f) * calm * dt);
             LeanIn(closer * calm, 0.2f);
         }
     }

@@ -194,6 +194,25 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheChargeClimbsTheCuffFromTheWristToTheElbow()
+        {
+            GloveGlow rest = GloveGlow.AtRest, fight = new GloveGlow(true, 0f, 99f, 0f), half = new GloveGlow(true, 0.5f, 99f, 0f), full = new GloveGlow(true, 1f, 99f, 0f);
+            for (int third = 0; third < GloveGlowRules.Thirds; third++) Assert.Less(GloveGlowRules.CuffLevel(third, rest, 0f, true), 0.1f, "at rest the seams are dark");
+            Assert.GreaterOrEqual(GloveGlowRules.CuffLevel(0, fight, 0f, true), GloveGlowRules.Fight, "a fight lights the wrist");
+            Assert.Less(GloveGlowRules.CuffLevel(1, fight, 0f, true), 0.1f);
+            Assert.Greater(GloveGlowRules.CuffLevel(1, half, 0f, true), 0.9f, "half a charge reaches the middle");
+            Assert.Less(GloveGlowRules.CuffLevel(2, half, 0f, true), 0.1f, "and not the elbow");
+            Assert.Greater(GloveGlowRules.CuffLevel(2, full, 0f, true), GloveGlowRules.CuffLevel(0, full, 0f, true), "a full charge is brightest at its running edge, the elbow");
+            Assert.GreaterOrEqual(GloveGlowRules.CuffLevel(0, full, 0f, true), GloveGlowRules.Full);
+            // The wave of a blow passes the wrist before the elbow.
+            GloveGlow early = new GloveGlow(true, 0f, 0.13f, 0f), late = new GloveGlow(true, 0f, 0.24f, 0f);
+            Assert.Greater(GloveGlowRules.CuffLevel(0, early, 0f, false), 4f);
+            Assert.Less(GloveGlowRules.CuffLevel(2, early, 0f, false), 1f);
+            Assert.Greater(GloveGlowRules.CuffLevel(2, late, 0f, false), 4f);
+            Assert.Less(GloveGlowRules.CuffLevel(1, new GloveGlow(true, 0f, 1f, 0f), 0f, false), 0.1f, "and is gone after it");
+        }
+
+        [Test]
         public void TheHeartCrystalGrowsAndBrightensWithTheCore()
         {
             Assert.AreEqual(1, LookGloveRules.CoreStep(0));

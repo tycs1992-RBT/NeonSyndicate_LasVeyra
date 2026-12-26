@@ -3,26 +3,33 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// How he holds a caught bolt, free of the engine: the arm stands out beside him, the palm looks up and the fingers close
-    /// round the crystal that turns above it. Side is 1 for his right hand and -1 for the left one; x is his right, z his front.
+    /// Two poses of an arm, free of the engine. A caught bolt: the hand is raised beside his head, open, its palm up and turned
+    /// back, so that the camera behind him looks into it and sees the ball above it. And the guard of an enemy who knows a move:
+    /// both forearms upright before the chest, the plates on them. Side is 1 for a right arm and -1 for a left one; x is right, z front.
     /// </summary>
     public static class CatchArm
     {
         /// <summary>From his shoulder to his wrist, in metres for a body of scale 1.</summary>
-        public static Vector3 Wrist(int side) { return new Vector3(0.25f * side, -0.14f, 0.27f); }
+        public static Vector3 Wrist(int side) { return new Vector3(0.30f * side, 0.08f, 0.20f); }
 
         /// <summary>Where the elbow goes: down, out and a little back.</summary>
         public static Vector3 Pole(int side) { return new Vector3(0.7f * side, -0.65f, -0.3f); }
 
         /// <summary>Where his fingers point and where his palm looks.</summary>
-        public static Vector3 Fingers(int side) { return new Vector3(0.42f * side, 0.18f, 0.89f); }
-        public static Vector3 Palm(int side) { return new Vector3(0.22f * side, 1f, -0.1f); }
+        public static Vector3 Fingers(int side) { return new Vector3(0.55f * side, 0.45f, 0.70f); }
+        public static Vector3 Palm(int side) { return new Vector3(0.05f * side, 0.80f, -0.60f); }
 
         /// <summary>Metres from the middle of the palm to the middle of the bolt.</summary>
-        public const float Over = 0.16f;
+        public const float Over = 0.27f;
 
-        /// <summary>A hand about to close: the palm open, the fingers bent up round the crystal.</summary>
-        public static HandGrip Fingertips { get { return new HandGrip { Curl = 0.16f, IndexCurl = 0.10f, ThumbCurl = -0.35f, Spread = 1.1f, Claw = 0.55f }; } }
+        /// <summary>The guard of an enemy: his wrist from the shoulder, his elbow, his fingers and where the inside of his fist looks.</summary>
+        public static Vector3 GuardWrist(int side) { return new Vector3(0.06f * side, 0.07f, 0.34f); }
+        public static Vector3 GuardPole(int side) { return new Vector3(0.35f * side, -0.90f, 0.10f); }
+        public static Vector3 GuardFingers(int side) { return new Vector3(-0.10f * side, 1f, 0.25f); }
+        public static Vector3 GuardPalm(int side) { return new Vector3(-0.45f * side, 0.10f, -0.90f); }
+
+        /// <summary>An open hand under the ball: the fingers splayed, their tips a little up round it.</summary>
+        public static HandGrip Fingertips { get { return new HandGrip { Curl = 0.03f, IndexCurl = 0.01f, ThumbCurl = -0.40f, Spread = 1.25f, Claw = 0.16f }; } }
 
         /// <summary>
         /// Two bones of these lengths from the shoulder to a point: gives the elbow, bent the way of pole, and the point the wrist

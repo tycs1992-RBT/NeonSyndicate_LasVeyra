@@ -5,7 +5,8 @@ import bpy, math
 import numpy as np
 from mathutils import Vector
 import hand_gloves as hg
-from hand_gloves import L, A, U, KNUCKLE, SEG, THICK, fore, back
+from hand_gloves import L, A, U, KNUCKLE, SEG, THICK, back
+fore = lambda *a, **k: hg.fore(*a, **k)
 import sys
 hf = sys.modules["__main__"] if hasattr(sys.modules["__main__"], "SEATS") else __import__("hand_forge")
 
@@ -36,7 +37,7 @@ class Scene:
         for n in names:
             if n == 'steel': base.append(STEEL[fam])
             elif n == 'rim': base.append(tuple(min(1., c * 2.1 + .05) for c in STEEL[fam]))
-            elif n in ('gap', 'gem'): base.append(LIGHT[fam] if lit else tuple(c * .35 for c in STEEL[fam]))
+            elif n in ('gap', 'gem', 'gap0', 'gap1', 'gap2'): base.append(LIGHT[fam] if lit else tuple(c * .35 for c in STEEL[fam]))
             else: base.append(SLOT.get(n, (.6, .6, .6)))
         base = np.array(base)[sl]; dark = np.array([n in ('steel', 'rim') for n in names])[sl]
         c = np.repeat(base, 3, 0) * np.where(np.repeat(dark, 3)[:, None], (C.reshape(-1, 4)[:, :1] ** 1.3) * (.75 + .5 * C.reshape(-1, 4)[:, 1:2]), .85 + .15 * C.reshape(-1, 4)[:, :1])

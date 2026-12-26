@@ -19,7 +19,7 @@ namespace NeonSyndicate
             public float Begins, Life, Size;
         }
 
-        private const int KFire = 0, KBolt = 1, KPress = 2, KRide = 3, KCall = 4;
+        private const int KFire = 0, KBolt = 1, KPress = 2, KRide = 3, KCall = 4, KReach = 5;
         private static readonly Part[] _parts = new Part[24];
         private static int _partNext;
 
@@ -39,8 +39,13 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the pet's part
 
-        /// <summary>The pet joins: three short lines run together at it, so the eye finds it.</summary>
-        internal static void PetJoins(Vector3 at, WarFamily f) { Add(KCall, f, at, at, null, 0f, 0.35f, 0.9f); }
+        /// <summary>The pet joins: a thread of light runs from his hand to it, lines run together at it, and it leaves a trail in the same colour.</summary>
+        internal static void PetJoins(PlayerController p, CompanionController pet, WarFamily f)
+        {
+            if (pet == null || !Ready()) return;
+            Add(KCall, f, pet.ChestPosition, pet.ChestPosition, null, 0.1f, 0.35f, 0.9f);
+            PetThread(p, pet, f, pet.ChestPosition);
+        }
 
         /// <summary>Its fire flies from its mouth to a seed and lights it.</summary>
         internal static void Fire(Vector3 from, Vector3 to, WarFamily f, float wait) { Add(KFire, f, from, to, null, wait, 0.42f, 1f); }
@@ -53,9 +58,10 @@ namespace NeonSyndicate
             if (Crystal != null) Crystal.Grow(f, true, to, Quaternion.AngleAxis(Rnd(to.x) * 360f, Vector3.up), 1f, 0.07f, 0.5f, 0.2f);
         }
 
-        /// <summary>A heavy slab comes down on him and holds him there.</summary>
-        internal static void Press(Vector3 at, WarFamily f, float size)
+        /// <summary>A heavy slab comes down on him and holds him there; a ribbon from the pet shows whose slab it is.</summary>
+        internal static void Press(Vector3 pet, Vector3 at, WarFamily f, float size)
         {
+            Add(KReach, f, pet, at + Vector3.up * 0.7f, null, 0f, 0.7f, 1f);
             Add(KPress, f, at, at, null, 0f, 0.9f, size);
             BattleFx.Inward(f, at + Vector3.up * 0.5f, size, Calm ? 6 : 12, 0.2f);
             BattleFx.Impact(at, Vector3.up, f, 1.3f);
@@ -284,6 +290,9 @@ namespace NeonSyndicate
                     }
                     break;
                 }
+                case KReach:
+                    DrawRibbon(p.F, p.A, p.B, Mathf.Clamp01((t - 0.55f) / 0.45f), Mathf.Clamp01(t / 0.18f), 1f, t * p.Life);
+                    break;
                 default:
                 {
                     float near = Mathf.Lerp(1.5f, 0.55f, Mathf.Clamp01(t * 1.6f)) * p.Size;
@@ -298,7 +307,7 @@ namespace NeonSyndicate
             }
         }
 
-        private static readonly Vector3[] _path = new Vector3[12];
+        private static readonly Vector3[] _path = new Vector3[24];
 
         /// <summary>A band along the path that turns its flat side to the camera, without a seam between its pieces, and closes to a point in front.</summary>
         private static void Ribbon(bool dark, int n, float from, float to, Color ca, Color cb)

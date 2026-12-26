@@ -46,7 +46,7 @@ namespace NeonSyndicate
             if (_kind != KeeperKind.Floating || _burst || _owner == null || _owner.IsDead) return;
             HumanoidRig rig = _owner.Rig;
             if (rig == null || rig.Hips == null) return;
-            if (_hip < 0f) _hip = Mathf.Clamp(rig.Hips.position.y - transform.position.y, 0.7f, 1.3f);
+            if (_hip < 0f) _hip = Mathf.Clamp(rig.Hips.position.y - transform.position.y, 0.7f, 2.2f);
             Vector3 at = rig.Hips.position;
             at.y = transform.position.y + _hip + Float + Sway * Mathf.Sin(Time.time * 1.3f);
             rig.Hips.position = at;
@@ -140,6 +140,12 @@ namespace NeonSyndicate
         {
             if (_burst) return;
             _burst = true;
+            // Each falls in its own way.
+            Camera cam = Camera.main;
+            Vector3 look = cam != null ? cam.transform.forward : transform.forward;
+            if (_kind == KeeperKind.Stone) KeeperFalls.Crack(transform.position, Vector3.Cross(Vector3.up, look), transform.parent);
+            else if (_kind == KeeperKind.Floating) KeeperFalls.Rain(transform.position, transform.parent, Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects ? 6 : 12);
+            else KeeperFalls.Slam(transform.position, cam != null ? cam.transform.right : transform.right, 2.7f, transform.parent);
             while (_pieces.Count > 0) Off(_pieces.Count - 1, 10f);
             if (_ring != null) Destroy(_ring.gameObject);
             Vector3 at = transform.position;

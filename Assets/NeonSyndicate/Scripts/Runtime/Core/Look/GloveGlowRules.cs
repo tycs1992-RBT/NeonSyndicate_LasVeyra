@@ -91,6 +91,43 @@ namespace NeonSyndicate
             return Mathf.Lerp(rest, level, Awake(g));
         }
 
+        /// <summary>The cuff's seams and channels are lit in this many parts along the forearm: wrist, middle, elbow.</summary>
+        public const int Thirds = 3;
+        /// <summary>The seams of the cuff: nearly dark where the light has not come, the seconds a blow's white wave needs from the knuckles to the elbow, and how much brighter the running edge of a charge is.</summary>
+        public const float SeamDark = 0.04f, WaveSeconds = 0.25f, EdgeMore = 1.5f;
+
+        private static readonly float[] ThirdPlace = { 0.5f, 0.72f, 0.95f };
+
+        /// <summary>How much of a third of the cuff (0 wrist, 1 middle, 2 elbow) a charge has filled: half a charge reaches the middle, a full one the elbow.</summary>
+        public static float Filled(int third, float charge)
+        {
+            return Mathf.Clamp01(Mathf.Clamp01(charge) * Thirds - Mathf.Clamp(third, 0, Thirds - 1));
+        }
+
+        /// <summary>
+        /// The strength of the seams and channels of one third of the cuff. At rest they are nearly dark (only the heart
+        /// stone and the studs glow). In a fight the wrist third is lit. A charge fills them from the wrist to the elbow,
+        /// brightest at its running edge. A blow sends a short white wave from the knuckles to the elbow.
+        /// </summary>
+        public static float CuffLevel(int third, GloveGlow g, float time, bool calm)
+        {
+            third = Mathf.Clamp(third, 0, Thirds - 1);
+            float level = third == 0 ? Fight + (calm ? 0f : Pulse * Mathf.Sin(time * PulseTurns * 6.2832f)) : SeamDark;
+            float fill = Filled(third, g.Charge);
+            if (fill > 0f)
+            {
+                float full = Fight + (Full - Fight) * Mathf.Pow(Mathf.Clamp01(g.Charge), ChargeCurve);
+                bool edge = fill < 1f || (third == Thirds - 1 && g.Charge >= 1f) || Filled(third + 1, g.Charge) <= 0f && third < Thirds - 1;
+                level = Mathf.Max(level, Mathf.Lerp(SeamDark, full * (edge ? EdgeMore : 1f), fill));
+            }
+            if (g.SinceHit >= 0f && g.SinceHit < WaveSeconds * 1.6f)
+            {
+                float near = 1f - Mathf.Abs(g.SinceHit / WaveSeconds - ThirdPlace[third]) / 0.35f;
+                if (near > 0f) level = Mathf.Max(level, Mathf.Lerp(level, calm ? Flare * 0.5f : Flare, near));
+            }
+            return Mathf.Lerp(SeamDark, level, Awake(g));
+        }
+
         /// <summary>Kept for older callers: the strength is the number the light is multiplied with.</summary>
         public static float Shine(float level) { return Mathf.Max(0f, level); }
 

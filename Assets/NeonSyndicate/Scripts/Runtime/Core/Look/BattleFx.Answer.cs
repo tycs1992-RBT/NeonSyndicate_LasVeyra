@@ -397,7 +397,6 @@ namespace NeonSyndicate
                 Quaternion look = Quaternion.LookRotation(way, Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up);
                 CrownHalf(_c, _meet + shake, look, _balance, 1, grown, _kick, _turn);
                 CrownHalf(_d, _meet + shake, look, _balance, -1, grown, _kick, _turn);
-                CrownPaint(_sheet, _mine, _theirs, _meet, way, _balance, grown, _kick, _age);
                 Beats(dt);
                 _sheet.End();
             }
@@ -460,6 +459,7 @@ namespace NeonSyndicate
                 _me = null;
                 _foe = null;
                 _sheet.Hide();
+                HideLights();
                 if (Root != null) Root.gameObject.SetActive(false);
             }
 

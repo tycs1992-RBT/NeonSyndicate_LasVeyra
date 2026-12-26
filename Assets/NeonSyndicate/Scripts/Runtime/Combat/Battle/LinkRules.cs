@@ -123,6 +123,43 @@ namespace NeonSyndicate
         /// <summary>How much of the ring round the target is still there: it runs out with the time that is left (1 to 0).</summary>
         public static float RingLeft(float age, float window) { return window <= 0f ? 0f : Mathf.Clamp01(1f - age / window); }
 
+        /// <summary>
+        /// The ring round the target closes in on him with the time that is left: this many times as wide as he is at the start,
+        /// and at his skin when the link runs out. Quicker at the end, so that the last moment is felt.
+        /// </summary>
+        public const float RingStarts = 2f;
+        public static float RingWide(float left)
+        {
+            left = Mathf.Clamp01(left);
+            return Mathf.Lerp(1f, RingStarts, 1f - (1f - left) * (1f - left));
+        }
+
+        /// <summary>
+        /// Only one enemy wears the sign: the one of the link that opened last. Open tells which links have a target now, since
+        /// when each of them does. The number of the link, or None.
+        /// </summary>
+        public static int Shown(bool[] open, float[] since)
+        {
+            int best = None;
+            for (int i = 0; i < open.Length; i++) if (open[i] && (best < 0 || since[i] > since[best])) best = i;
+            return best;
+        }
+
+        /// <summary>Seconds the ribbon of light needs to reach his hand, and to run into it when the second move begins.</summary>
+        public const float RibbonGrows = 0.16f, RibbonGoes = 0.26f;
+
+        /// <summary>
+        /// Which part of the ribbon is there, from the place where the first move ended (0) to his hand (1): it shoots into the hand,
+        /// stands as long as the link is open, and when it is used its tail runs after it into the hand. Gone is below zero while it is open.
+        /// </summary>
+        public static void Ribbon(float age, float gone, out float tail, out float head)
+        {
+            head = Mathf.Clamp01(age / RibbonGrows);
+            head = 1f - (1f - head) * (1f - head);
+            tail = gone < 0f ? 0f : Mathf.Clamp01(gone / RibbonGoes);
+            tail *= tail;
+        }
+
         /// <summary>How many seeds a clap leaves, and the most there can be.</summary>
         public const int SeedMost = 9;
         public static int Seeds(bool calm) { return calm ? 5 : SeedMost; }

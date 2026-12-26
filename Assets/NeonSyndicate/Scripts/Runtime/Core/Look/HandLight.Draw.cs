@@ -248,6 +248,7 @@ namespace NeonSyndicate
             float now = Time.time;
             DebugArmTick(now);
             for (int i = 0; i < _pool.Length; i++) if (_pool[i].Mode != Mode.Free) Place(_pool[i], now);
+            ReachOut();
         }
 
         private static void Place(Item it, float now)

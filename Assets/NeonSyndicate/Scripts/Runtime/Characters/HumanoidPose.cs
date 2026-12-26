@@ -598,6 +598,7 @@ namespace NeonSyndicate
             }
             FormAnswer(ref p, ref b);
             PowerLayer(ref p, ref b);
+            HandGoals(ref p, ref b, dt);
             if (_float) Hover(ref b);
             AuthoredBodyH8(ref p,ref b,dt);
             // An action that ends with the feet planted hands them back planted, instead of to a gait that still

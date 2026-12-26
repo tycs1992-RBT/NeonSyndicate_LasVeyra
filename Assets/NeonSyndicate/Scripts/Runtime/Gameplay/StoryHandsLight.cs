@@ -53,9 +53,10 @@ namespace NeonSyndicate
             _trail.sharedMaterial = BattleFx.LineMat;
             _trail.time = 0.5f;
             _trail.minVertexDistance = 0.15f;
-            _trail.startWidth = Mathf.Clamp(_size * 0.17f, 0.05f, 0.12f);
+            _trail.startWidth = 1f;
+            _trail.widthMultiplier = StoryHandRules.TrailNear;
             _trail.endWidth = 0f;
-            _trail.startColor = new Color(0.74f, 0.40f, 1f, 0.7f);
+            _trail.startColor = new Color(0.80f, 0.42f, 1f, 0.95f);
             _trail.endColor = new Color(Shell.r, Shell.g, Shell.b, 0f);
             _trail.numCornerVertices = 2;
             _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -78,6 +79,12 @@ namespace NeonSyndicate
             _trail.Clear();
             _trail.time = seconds * (calm ? 0.5f : 1f);
             _trail.emitting = true;
+        }
+
+        /// <summary>Sets the width of the ribbon in metres (the freed shards ask for it by their distance from the camera).</summary>
+        public void Width(float metres)
+        {
+            if (_trail != null) _trail.widthMultiplier = metres;
         }
 
         private void Update() { Beat(); }
@@ -107,8 +114,11 @@ namespace NeonSyndicate
         public float Wait;
         /// <summary>False: it does not circle him first (the shard that leaves his shoulder at the forge).</summary>
         public bool Circle = true;
+        /// <summary>True: where it arrives the forge flares (a burst of Ember beside the burst of his own colour).</summary>
+        public bool Flare;
         private float _t, _angle;
-        private Vector3 _from, _ahead = Vector3.forward;
+        private Vector3 _from, _ahead = Vector3.forward, _v;
+        private ShardLight _light;
         private bool _started;
 
         private void Update()
@@ -124,8 +134,11 @@ namespace NeonSyndicate
                 _ahead = look.sqrMagnitude > 0.01f ? look.normalized : Vector3.forward;
                 Vector3 off = MathUtil.Flat(_from - Centre());
                 _angle = Mathf.Atan2(off.z, off.x);
-                ShardLight l = ShardLight.Put(gameObject, 0.6f, 0);
-                if (l != null) l.Ribbon(StoryHandRules.ShardRibbon);
+                _light = ShardLight.Put(gameObject, 0.6f, 0);
+                if (_light != null) _light.Ribbon(Circle ? StoryHandRules.ShardTrail : StoryHandRules.ShardRibbon);
+                // It shoots straight up out of the cage, a little away from him, and only then bends toward home.
+                Vector3 off2 = MathUtil.Flat(_from - Game.PlayerPosition);
+                _v = Vector3.up * 17f + (off2.sqrMagnitude > 0.01f ? off2.normalized : Vector3.forward) * 2.5f;
                 BattleFx.Impact(_from, Vector3.up, StoryHands.Mine(), 0.35f);
             }
             float t = _t - Wait;
@@ -137,28 +150,24 @@ namespace NeonSyndicate
                 if (t >= 1.2f)
                 {
                     BattleFx.Impact(Home, Vector3.up, StoryHands.Mine(), 0.9f);
+                    if (Flare)
+                    {
+                        BattleFx.Impact(Home, Vector3.up, WarFamily.Ember, 2.2f);
+                        BattleFx.Impact(Home + Vector3.up * 1.2f, Vector3.up, WarFamily.Ember, 1.4f);
+                        BattleSounds.Play(BattleSounds.Clip.WardBreak, WarFamily.Ember, Home, 0.9f, 0.7f);
+                    }
                     Destroy(gameObject);
                 }
                 return;
             }
-            float outT = StoryHandRules.ShardOut, roundT = StoryHandRules.ShardCircle;
-            if (t < outT)
-            {
-                transform.position = Vector3.Lerp(_from, Ring(0f), QMath.Smooth01(t / outT));
-                return;
-            }
-            if (t < outT + roundT)
-            {
-                transform.position = Ring((t - outT) / roundT);
-                return;
-            }
-            float s = t - outT - roundT;
-            Vector3 flat = MathUtil.Flat(Home - transform.position);
-            Vector3 way = flat.sqrMagnitude > 1f ? flat.normalized : Vector3.forward;
-            float speed = Mathf.Lerp(5f, StoryHandRules.ShardSpeed, Mathf.Clamp01(s / 2.2f));
-            float climb = Mathf.Lerp(9f, 2.5f, Mathf.Clamp01(s / 3f));
-            transform.position += (way * speed + Vector3.up * climb) * Time.deltaTime;
-            if (s > StoryHandRules.ShardStream) Destroy(gameObject);
+            // Up first, then the river home: the way bends slowly, so the trail stands as an arc over the roofs.
+            Vector3 to = Home + Vector3.up * 40f - transform.position;
+            Vector3 want = (to.sqrMagnitude > 1f ? to.normalized : Vector3.up) * StoryHandRules.ShardSpeed;
+            _v = Vector3.Lerp(_v, want, Mathf.Clamp01((t < 0.7f ? 0.35f : 1.5f) * Time.deltaTime));
+            transform.position += _v * Time.deltaTime;
+            Camera eye = Camera.main;
+            if (_light != null && eye != null) _light.Width(StoryHandRules.TrailWidth(Vector3.Distance(eye.transform.position, transform.position)));
+            if (t > StoryHandRules.ShardStream) Destroy(gameObject);
         }
 
         private Vector3 Centre()

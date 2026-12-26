@@ -108,7 +108,8 @@ namespace NeonSyndicate
             for (int i = 0; i < StoryHandRules.PlateMoves.Length; i++)
             {
                 LockPlate p = LockPlate.Create(t, at[i], outward[i], StoryHandRules.PlateMoves[i]);
-                for (int k = i; k < shards.Count; k += StoryHandRules.PlateMoves.Length) p.Shards.Add(shards[k]);
+                // A third of the cage belongs to each plate: the shards that stand together leave together.
+                for (int k = i * StoryHandRules.ShardsOfPlate; k < (i + 1) * StoryHandRules.ShardsOfPlate && k < shards.Count; k++) p.Shards.Add(shards[k]);
                 c.Objects.Add(p.gameObject);
                 plates.Add(p);
             }
@@ -203,7 +204,13 @@ namespace NeonSyndicate
             if (hand != null) hand.Drop();
             if (grab != null) Object.Destroy(grab.gameObject);
             // With the last plate the cage itself bursts open.
-            foreach (Transform child in wagon.transform) if (child.name == "Shard cage") StoryHands.BurstCage(child);
+            foreach (Transform child in wagon.transform)
+            {
+                if (child.name != "Shard cage") continue;
+                StoryHands.BurstCage(child);
+                // Empty and broken: nothing of crystal stays behind in it.
+                foreach (Transform inside in child) if (inside.name != "Bar" && inside.name != "Cage roof" && inside.name != "Cage floor") Object.Destroy(inside.gameObject);
+            }
             if (Game.Hud != null) Game.Hud.ClearCounter();
             c.ClearTarget();
             c.Objective("");
@@ -213,7 +220,7 @@ namespace NeonSyndicate
 
         private static void FreeShards(MissionContext c, LockPlate p, Vector3 home)
         {
-            for (int i = 0; i < p.Shards.Count; i++) StoryHands.Free(p.Shards[i], home, 0.1f + 0.22f * i, c);
+            for (int i = 0; i < p.Shards.Count; i++) StoryHands.Free(p.Shards[i], home, 0.1f + 0.28f * i, c);
             p.Shards.Clear();
             BattleSounds.Play(BattleSounds.Clip.WardBreak, StoryHands.Mine(), p.transform.position, 0.8f, 1.2f);
         }

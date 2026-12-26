@@ -38,9 +38,7 @@ namespace NeonSyndicate
         private float _oathGain04OG,_stormGain04OG;
         private AudioSource BuildFrontierBed04OG(bool azure,out AudioClip clip)
         {
-            float[] samples=FrontierSound04OG.Make(azure);
-            clip=AudioClip.Create(azure?"Shardwood mineral canopy":"Oath Gallery stone resonance",samples.Length,1,AudioSynth.Rate,false);
-            clip.SetData(samples,0);AudioSource source=gameObject.AddComponent<AudioSource>();
+            clip=RecordedSounds.ClipOrMade(azure?"Shardwood mineral canopy":"Oath Gallery stone resonance",()=>FrontierSound04OG.Make(azure));AudioSource source=gameObject.AddComponent<AudioSource>();
             source.clip=clip;source.playOnAwake=false;source.loop=true;source.spatialBlend=0;source.volume=0;
             source.ignoreListenerPause=false;return source;
         }
@@ -62,14 +60,14 @@ namespace NeonSyndicate
         private static void UpdateFrontierBed04OG(AudioSource source,float gain,bool active)
         {
             if(source==null)return;
-            source.volume=active?gain*Settings.SfxVolume*Underheart04ESounds.SurfaceGain:0;
+            source.volume=active?gain*Settings.SfxVolume*Underheart04ESounds.SurfaceGain*RecordedSounds.LevelOf(source.clip):0;
             if(active && gain>.001f){if(!source.isPlaying)source.Play();}
             else if(source.isPlaying)source.Stop();
         }
         private void OnDestroy()
         {
             if(_oathBed04OG!=null)_oathBed04OG.Stop();if(_stormBed04OG!=null)_stormBed04OG.Stop();
-            if(_oathClip04OG!=null)Destroy(_oathClip04OG);if(_stormClip04OG!=null)Destroy(_stormClip04OG);
+            RecordedSounds.Free(_oathClip04OG);RecordedSounds.Free(_stormClip04OG);
         }
     }
 }

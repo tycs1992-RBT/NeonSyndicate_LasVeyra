@@ -25,7 +25,7 @@ namespace NeonSyndicate
             public int Index, Owner, Filled;
             public float[] Data;
             public AudioClip Made;
-            public bool Ready, Urgent, Doomed, Working;
+            public bool Ready, Urgent, Doomed, Working, Recorded;
             public float Used;
         }
 
@@ -53,6 +53,13 @@ namespace NeonSyndicate
 
         private static int Key(PlaceClip c, int index) { return (int)c * 4096 + index; }
 
+        /// <summary>The samples as they may be played: calm while there is no recording, and nothing for a sound that is gone.</summary>
+        private static float[] MakeCalm(PlaceClip c, int index)
+        {
+            string name = SoundCatalogue.PlaceName(c, index);
+            return SoundCalmRules.Gone(name) ? new float[PlaceSynth.Rate / 10] : SoundCalmRules.Shape(name, PlaceSynth.Make(c, index), PlaceSynth.Rate);
+        }
+
         /// <summary>Asks for a clip to be made, if it is not there yet. Urgent ones are made first.</summary>
         internal static void Want(PlaceClip c, int index, int owner, bool urgent)
         {
@@ -70,7 +77,10 @@ namespace NeonSyndicate
             }
             e = new Entry { Clip = c, Index = index, Owner = owner, Urgent = urgent };
             _all[Key(c, index)] = e;
-            _queue.Add(e);
+            // A recording is there at once: nothing to work out, and not ours to destroy.
+            e.Made = RecordedSounds.Clip(SoundCatalogue.PlaceName(c, index));
+            e.Recorded = e.Ready = e.Made != null;
+            if (!e.Recorded) _queue.Add(e);
         }
 
         /// <summary>The clip, or null while it is not ready (then it is asked for).</summary>
@@ -84,7 +94,7 @@ namespace NeonSyndicate
                 return e.Made;
             }
             Want(c, index, owner, urgent);
-            return null;
+            return _all.TryGetValue(Key(c, index), out e) && e.Ready ? e.Made : null;
         }
 
         /// <summary>True when the clip can be played now.</summary>
@@ -143,7 +153,7 @@ namespace NeonSyndicate
                     return;
                 }
                 e.Data = done.Result;
-                e.Made = AudioClip.Create("Place " + e.Clip + " " + e.Index, e.Data.Length, 1, PlaceSynth.Rate, false);
+                e.Made = AudioClip.Create(SoundCatalogue.PlaceName(e.Clip, e.Index), e.Data.Length, 1, PlaceSynth.Rate, false);
                 e.Filled = 0;
                 _bytes += e.Data.Length * 4L;
                 _filling = e;
@@ -165,7 +175,7 @@ namespace NeonSyndicate
             int index = next.Index;
             next.Working = true;
             _working = next;
-            _work = Task.Run(() => PlaceSynth.Make(clip, index));
+            _work = Task.Run(() => MakeCalm(clip, index));
         }
 
         private static readonly List<int> Gone = new List<int>(16);
@@ -185,7 +195,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Gone.Count; i++)
             {
                 Entry e = _all[Gone[i]];
-                if (e.Made != null)
+                if (e.Made != null && !e.Recorded)
                 {
                     _bytes -= e.Made.samples * 4L;
                     UnityEngine.Object.Destroy(e.Made);

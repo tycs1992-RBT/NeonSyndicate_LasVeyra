@@ -411,13 +411,13 @@ namespace NeonSyndicate
         {
             foreach (DialogueLine l in T.Lines)
             {
-                float seconds = Mathf.Clamp(1.4f + l.Text.Length * 0.055f, 2f, 7f);
+                float seconds = VoicePlayer.Stay(l.Speaker, l.Text, Mathf.Clamp(1.4f + l.Text.Length * 0.055f, 2f, 7f));
                 if (Game.Hud != null) Game.Hud.Subtitle(l.Speaker, l.Text, seconds);
                 float end = Time.time + seconds;
                 yield return null;
                 while (Time.time < end)
                 {
-                    if (!GInput.GameplayBlocked && GInput.UiConfirm) break;
+                    if (!GInput.GameplayBlocked && GInput.UiConfirm) { VoicePlayer.Quiet(); break; }
                     yield return null;
                 }
             }

@@ -67,11 +67,12 @@ namespace NeonSyndicate.Tests
             {
                 Vector4 look = HandLightRules.ArmPlates((WarFamily)f);
                 Assert.That((int)look.x, Is.InRange(3, HandLightRules.ArmSides));
-                Assert.Less(look.w, 0.9f, "a dark gap between the plates");
+                Assert.Less(look.w, 0.97f, "a thin dark line between the plates");
                 for (int g = 0; g < f; g++) Assert.AreNotEqual(HandLightRules.ArmPlates((WarFamily)g), look, "every family its own shape");
             }
             Assert.Less(HandLightRules.ArmPlates(WarFamily.Void).y, 1f, "Void folds inwards");
-            Assert.Less(HandLightRules.ArmPlates(WarFamily.Storm).z, 0.2f, "Storm ends in spikes");
+            Assert.Greater(HandLightRules.ArmPlates(WarFamily.Storm).y, 1.1f, "Storm flares");
+            for (int f = 0; f < 4; f++) Assert.GreaterOrEqual(HandLightRules.ArmPlates((WarFamily)f).w, 0.9f, "a closed sleeve, no loose splinters at the join");
         }
 
         [Test]
@@ -226,6 +227,18 @@ namespace NeonSyndicate.Tests
             Assert.IsFalse(one[1], "the diagonal lies opposite corner 1 of the first triangle");
             bool[] two = HandLightRules.SharpEdges(points, tris, new[] { 0, 1 });
             for (int i = 0; i < two.Length; i++) Assert.IsTrue(two[i], "between two pieces every edge is a cut edge");
+        }
+
+        [Test]
+        public void NoGapOpensWhereTheLightLeavesHisArm()
+        {
+            float was = -1f;
+            for (float t = 0f; t <= 1f; t += 0.05f) { Assert.Greater(HandLightRules.ArmPlace(t), was); was = HandLightRules.ArmPlace(t); }
+            Assert.AreEqual(1f, HandLightRules.ArmPlace(1f), 1e-6f);
+            // An arm of three metres: the gap behind the first band is narrower than a hand.
+            int pieces = HandLightRules.ArmPieces(3f);
+            float gap = 3f * (HandLightRules.ArmPlace(1.08f / pieces) - HandLightRules.ArmPlace(0.46f / pieces));
+            Assert.Less(gap, 0.1f);
         }
     }
 }

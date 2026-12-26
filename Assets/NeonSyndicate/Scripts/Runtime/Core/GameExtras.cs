@@ -113,6 +113,7 @@ namespace NeonSyndicate
             GunTraitSystem.ResetStatics();
             TurfSystem.ResetStatics();
             FootMusic.ResetStatics();
+            RecordedSounds.ResetStatics();
             StepSounds.ResetStatics();
             BlowSounds.ResetStatics();
             TownSounds.ResetStatics();

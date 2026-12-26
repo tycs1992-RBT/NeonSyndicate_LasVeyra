@@ -27,19 +27,13 @@ namespace NeonSyndicate
         {
             int count = (int)SfxId.Count;
             _clips = new AudioClip[count];
+            _lastPlay = new float[count];
+            RecordedSounds.Prepare();
             for (int i = 0; i < count; i++)
             {
                 SfxId id = (SfxId)i;
-                float[] data;
-                try { data = AudioSynth.Make(id); }
-                catch (Exception e)
-                {
-                    Log.Exception("AudioSynth " + id, e);
-                    data = new float[64];
-                }
-                AudioClip clip = AudioClip.Create(id.ToString(), data.Length, 1, AudioSynth.Rate, false);
-                clip.SetData(data, 0);
-                _clips[i] = clip;
+                _clips[i] = RecordedSounds.ClipOrMade(id.ToString(), () => MakeSafe(id));
+                _lastPlay[i] = -99f;
                 if (i % 6 == 5)
                 {
                     if (progress != null) progress(i / (float)count);
@@ -48,13 +42,21 @@ namespace NeonSyndicate
             }
             try
             {
-                float[] snow = SnowStepSound.Make();
-                _snowStep = AudioClip.Create("SnowStep", snow.Length, 1, AudioSynth.Rate, false);
-                _snowStep.SetData(snow, 0);
+                _snowStep = RecordedSounds.ClipOrMade("SnowStep", SnowStepSound.Make);
             }
             catch (Exception e) { Log.Exception("AudioSynth SnowStep", e); }
             BuildPool();
             Ready = true;
+        }
+
+        private static float[] MakeSafe(SfxId id)
+        {
+            try { return AudioSynth.Make(id); }
+            catch (Exception e)
+            {
+                Log.Exception("AudioSynth " + id, e);
+                return new float[64];
+            }
         }
 
         private void BuildPool()
@@ -115,7 +117,7 @@ namespace NeonSyndicate
             AudioClip clip = Clip(id);
             // Footsteps in the Frostline snow crunch.
             if (id == SfxId.Footstep && _snowStep != null && SnowStepSound.OnSnow(pos)) clip = _snowStep;
-            if (clip == null) return;
+            if (clip == null || !MayPlay(id, false)) return;
             int best = PickVoice();
             if (best < 0) return;
             AudioSource s = _pool[best];
@@ -125,6 +127,7 @@ namespace NeonSyndicate
             s.pitch = pitch * (_slowMo ? 0.6f : 1f);
             s.minDistance = Mathf.Lerp(2f, 8f, Mathf.Clamp01(volume));
             s.maxDistance = maxDistance;
+            RecordedSounds.Dress(s);
             s.Play();
             _poolStart[best] = Time.time;
         }
@@ -158,6 +161,7 @@ namespace NeonSyndicate
             s.pitch = pitch * (_slowMo ? 0.6f : 1f);
             s.minDistance = Mathf.Max(0.5f, minDistance);
             s.maxDistance = Mathf.Max(s.minDistance + 1f, maxDistance);
+            RecordedSounds.Dress(s);
             s.Play();
             _poolStart[best] = Time.time;
         }
@@ -171,6 +175,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -183,12 +188,13 @@ namespace NeonSyndicate
         {
             if (!Ready) return;
             AudioClip clip = Clip(id);
-            if (clip == null) return;
+            if (clip == null || !MayPlay(id, true)) return;
             AudioSource s = _ui[_uiNext];
             _uiNext = (_uiNext + 1) % _ui.Length;
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -196,7 +202,7 @@ namespace NeonSyndicate
         public AudioSource CreateLoop(Transform parent, SfxId id, float volume, float maxDistance)
         {
             AudioSource s = parent.gameObject.AddComponent<AudioSource>();
-            s.clip = Clip(id);
+            s.clip = LoopClip(id);
             s.loop = true;
             s.playOnAwake = false;
             s.spatialBlend = 1f;
@@ -204,7 +210,7 @@ namespace NeonSyndicate
             s.minDistance = 3f;
             s.maxDistance = maxDistance;
             s.dopplerLevel = 0.4f;
-            s.volume = volume * Settings.SfxVolume;
+            s.volume = volume * Settings.SfxVolume * RecordedSounds.LevelOf(s.clip);
             if (s.clip != null) s.Play();
             return s;
         }
@@ -224,14 +230,14 @@ namespace NeonSyndicate
             // 04E zones: the street layers fade in service interiors and go silent underground. SurfaceGain is exactly 1 on
             // the surface, so street audio there is unchanged; the 04E zone beds play from Underheart04ESounds.
             float zone = Underheart04ESounds.SurfaceGain;
-            _rain.volume = Mathf.MoveTowards(_rain.volume, rain * 0.55f * sfx * exposure * zone, Time.deltaTime * 0.3f);
+            _rain.volume = Mathf.MoveTowards(_rain.volume, rain * 0.55f * sfx * exposure * zone * RecordedSounds.LevelOf(_rain.clip), Time.deltaTime * 0.3f);
             float windTarget = (sand * 0.7f + storm * 0.35f + 0.08f) * sfx;
             if (Game.PlayerPosition.y > 30f) windTarget += 0.25f * sfx;
-            _wind.volume = Mathf.MoveTowards(_wind.volume, windTarget * exposure * zone, Time.deltaTime * 0.3f);
+            _wind.volume = Mathf.MoveTowards(_wind.volume, windTarget * exposure * zone * RecordedSounds.LevelOf(_wind.clip), Time.deltaTime * 0.3f);
             bool inCity = !CityLayout.IsWilderness(CityLayout.DistrictAt(Game.PlayerPosition));
             float night = Game.Atmo != null ? Game.Atmo.NightFactor : 0f;
             float cityTarget = (inCity ? 0.35f : 0.06f) * (1f - night * 0.35f) * sfx;
-            _city.volume = Mathf.MoveTowards(_city.volume, cityTarget * (1f-Mathf.Max(_oathGain04OG,_stormGain04OG)*.85f) * (sheltered ? 0.35f : 1f) * zone, Time.deltaTime * 0.2f);
+            _city.volume = Mathf.MoveTowards(_city.volume, cityTarget * (1f-Mathf.Max(_oathGain04OG,_stormGain04OG)*.85f) * (sheltered ? 0.35f : 1f) * zone * RecordedSounds.LevelOf(_city.clip), Time.deltaTime * 0.2f);
         }
 
         public void PlayThunder(float delay)

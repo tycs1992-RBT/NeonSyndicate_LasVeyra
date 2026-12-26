@@ -1,57 +1,84 @@
-using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>What the music on foot looks at a few times a second: the place, the enemies, other music. And its debug calls.</summary>
+    /// <summary>
+    /// What the recorded music looks at a few times a second: the place, the enemies who attack him, bosses, breaches and big
+    /// battles, other music, and what has just been won. And its debug calls.
+    /// </summary>
     public sealed partial class FootMusic
     {
-        private const float FightRange = 46f, NearRange = 26f, HomeRange = 60f;
-        private static string _forced = "";
-        private static int _forcedLayer = -1;
+        private const float FightRange = 46f, BossRange = 70f, BossNear = 140f, HomeRange = 60f;
+        private static float _underLevel, _underDrive, _underAt = -99f;
 
-        private readonly List<AudioSource> _others = new List<AudioSource>(8);
-        private CharacterBase _lastFoe;
         private int _foes;
-        private float _sinceFoe = 99f;
+        private bool _strong, _wasDead, _played;
         private string _otherName = "";
+        private CharacterBase _boss;
+        private readonly TuneWins _wins = new TuneWins();
+        private QuestBook _quests;
+        private UnderheartBosses _underBosses;
+
+        /// <summary>
+        /// The Underheart tells what its score wants (called every frame by its ambience): level above 0 is a skirmish, drive
+        /// above 0 a boss. The same two decks play it, by the same rules.
+        /// </summary>
+        public static void Underheart(float level, float drive)
+        {
+            _underLevel = level;
+            _underDrive = drive;
+            _underAt = Time.unscaledTime;
+        }
 
         private void LookAround(float dt)
         {
             PlayerController p = Game.Player;
-            bool playing = p != null && !p.IsDead && (Game.State == GameState.Playing || Game.State == GameState.Cutscene || Game.State == GameState.Paused);
             Vector3 at = Game.PlayerPosition;
-            bool story, street;
-            OtherMusic(at, dt, out story, out street);
-            // The radio counts only while it can be heard; the Underheart has its own score.
-            bool radio = Game.Radio != null && Game.Radio.PlayerInVehicle;
-            bool ride = p != null && p.InVehicle;
+            TuneScene s = new TuneScene { Place = _scene.Place ?? TuneRole.Day, Title = Game.State == GameState.Title };
+            bool dead = p != null && p.IsDead;
+            bool playing = p != null && !dead && (Game.State == GameState.Playing || Game.State == GameState.Cutscene || Game.State == GameState.Paused);
+            if (dead && !_wasDead && _played) { _fight.Reset(); _mind.CloseWith(TuneRole.Defeat); }
+            _wasDead = dead;
+            if (!playing)
+            {
+                if (_played && (Game.State == GameState.Title || Game.State == GameState.Loading))
+                {
+                    _played = false;
+                    _mind.Begin();
+                }
+                _boss = null;
+                _wins.Forget();
+                _foes = 0;
+                _fight.Reset();
+                s.Quiet = FootQuiet.NotPlaying;
+                _scene = s;
+                return;
+            }
+            _played = true;
             bool below = WorldBounds.IsUnderground(at) || Underheart04ESounds.SurfaceGain < 0.6f;
-            _quiet = LookMusicRules.Quiet(playing, Settings.MusicVolume, radio || ride, below, story, street);
-            if (!playing) { _foes = 0; _alertGoal = false; _fightGoal = false; return; }
+            s.Place = Place(at, below);
 
-            FootMood want = Place(at);
-            if (want == _want) _wantFor += dt;
-            else { _want = want; _wantFor = 0f; }
+            CharacterBase boss = Enemies(p, at);
+            Battles(at, below, boss, ref s);
+            _fight.Step(_foes, _strong, dt);
+            s.Fight = _fight.On;
+            Won(s);
 
-            bool near;
-            int before = _foes;
-            _foes = Foes(p, at, out near);
-            _sinceFoe = _foes > 0 ? 0f : _sinceFoe + dt;
-            bool boss = Game.Creatures != null && Game.Creatures.ActiveBoss != null && (Game.Creatures.ActiveBoss.transform.position - at).sqrMagnitude < 70f * 70f;
-            bool fell = !ReferenceEquals(_lastFoe, null) && (_lastFoe == null || _lastFoe.IsDead);
-            if (LookMusicRules.Closes(before, _foes, fell, _fight)) { Close(); _sinceFoe = LookMusicRules.FightLinger; }
-            _fightGoal = (CombatDirector.InCombat && _sinceFoe < LookMusicRules.FightLinger) || boss;
-            _alertGoal = near || (Game.Wanted != null && Game.Wanted.Stars > 0);
+            bool story = Time.unscaledTime < _yieldUntil || StoryTune.Heard;
+            bool street = LookStreetMusic.Near(at);
+            bool ride = p.InVehicle || (Game.Radio != null && Game.Radio.PlayerInVehicle);
+            _otherName = StoryTune.Heard ? "Story music" : story ? _yieldWho : street ? "street music" : "";
+            s.Quiet = TuneRules.Quiet(true, Settings.MusicVolume, ride, story, street, s.Fight);
+            _scene = s;
         }
 
-        private static FootMood Place(Vector3 at)
+        private static string Place(Vector3 at, bool below)
         {
             bool veil = Game.Inner != null && Game.Inner.IsInner;
             District d = CityLayout.DistrictAt(at);
             float night = Game.Atmo != null ? Game.Atmo.NightFactor : 0f;
-            return LookMusicRules.MoodFor(veil, AtHome(at), d == District.Frostline, CityLayout.IsWilderness(d), d == District.MirageStrip, night);
+            return TuneRules.PlaceRole(veil, below, AtHome(at), d == District.Frostline, CityLayout.IsWilderness(d), d == District.MirageStrip, night);
         }
 
         /// <summary>The lofts from the inside, or the ground around Hearthspire's core.</summary>
@@ -62,124 +89,150 @@ namespace NeonSyndicate
             return Game.Strongholds != null && Game.Strongholds.CrystalWarHomeCore(out core) && MathUtil.Flat(core - at).sqrMagnitude < HomeRange * HomeRange;
         }
 
-        private int Foes(PlayerController p, Vector3 at, out bool near)
+        /// <summary>Counts those who really attack him (one that only stalks or warns does not count) and finds a boss among them.</summary>
+        private CharacterBase Enemies(PlayerController p, Vector3 at)
         {
-            near = false;
-            int n = 0;
-            float best = float.MaxValue;
-            CharacterBase last = null;
+            CharacterBase boss = null;
+            _foes = 0;
+            _strong = false;
+            // Somebody who hunts him from afar without a blow on either side is not a fight yet.
+            bool blows = CombatDirector.InCombat || _fight.On;
             for (int i = 0; i < NpcController.All.Count; i++)
             {
                 NpcController c = NpcController.All[i];
-                if (c == null || c.IsDead) continue;
-                float d = (c.transform.position - at).sqrMagnitude;
-                if (d > FightRange * FightRange) continue;
-                if (c.State == NpcState.Fight && c.Target == p)
-                {
-                    n++;
-                    if (d < best) { best = d; last = c; }
-                }
-                else if (d < NearRange * NearRange && c.IsHostileToPlayer) near = true;
+                if (c != null && !c.IsDead && c.State == NpcState.Fight && c.Target == p) Foe(c, at, blows, ref boss);
             }
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == null || c.IsDead) continue;
-                float d = (c.transform.position - at).sqrMagnitude;
-                if (d > FightRange * FightRange) continue;
-                // One that only stalks or warns is a reason to listen, not yet a fight.
-                if (c.IsEngaged && c.Mode == CreatureMode.Hunt)
-                {
-                    n++;
-                    if (d < best) { best = d; last = c; }
-                }
-                else if (c.IsEngaged) near = true;
+                if (c != null && !c.IsDead && c.IsEngaged && c.Mode == CreatureMode.Hunt) Foe(c, at, blows, ref boss);
             }
-            if (n > 0) _lastFoe = last;
-            return n;
+            CharacterBase arena = Game.Creatures != null ? Game.Creatures.ActiveBoss : null;
+            if (arena != null && (arena.transform.position - at).sqrMagnitude < BossRange * BossRange) boss = arena;
+            return boss;
         }
 
-        // Story music and street musicians are found by the names of their sources, so neither side has to know the other.
-        private void OtherMusic(Vector3 at, float dt, out bool story, out bool street)
+        private void Foe(CharacterBase c, Vector3 at, bool blows, ref CharacterBase boss)
         {
-            story = Time.unscaledTime < _yieldUntil;
-            street = false;
-            _otherName = story ? _yieldWho : "";
-            _scanTimer -= dt;
-            if (_scanTimer <= 0f && !_fightGoal)
+            if (!blows || (c.transform.position - at).sqrMagnitude > FightRange * FightRange) return;
+            _foes++;
+            if (CombatDirector.Ranked(c)) _strong = true;
+            if (BossShow.IsBoss(c)) boss = c;
+        }
+
+        private void Battles(Vector3 at, bool below, CharacterBase boss, ref TuneScene s)
+        {
+            // A boss, a breach and the Underheart's own fights count as real fights as long as they run.
+            bool under = Time.unscaledTime - _underAt < 0.5f && _underLevel > 0f;
+            s.Boss = boss != null || (under && _underDrive > 0f);
+            HordeStage stage = HordeSystem.InBreach ? HordeSystem.Stage : HordeStage.None;
+            s.Breach = stage >= HordeStage.Wave && stage <= HordeStage.Falling;
+            if (s.Boss || s.Breach || under) { _foes = Mathf.Max(_foes, 1); _strong = true; }
+            CrystalWarSystem war = CrystalWarSystem.Instance;
+            s.Big = RingSystem.BoutRunning || HearthSystem.HoldsWarClock || (war != null && war.Book != null && (war.Book.ActiveSiege != null || war.Book.ActiveAttack != null));
+            s.BigNear = s.Big;
+            s.BreachNear = stage != HordeStage.None;
+            CharacterBase far = Game.Creatures != null ? Game.Creatures.ActiveBoss : null;
+            s.BossNear = s.Boss || (far != null && (far.transform.position - at).sqrMagnitude < BossNear * BossNear);
+            if (boss != null) _boss = boss;
+        }
+
+        // ------------------------------------------------------------------ what has just been won
+
+        private void Won(TuneScene s)
+        {
+            bool dead = _boss != null && _boss.IsDead;
+            bool arena = Game.Encounters != null && Game.Encounters.State == EncounterState.Victory;
+            int story = Game.Missions != null ? Game.Missions.StoryProgress : 0;
+            bool won = _wins.Step(s.Boss, dead, HordeSystem.Closed, arena, story, _fight.On);
+            if (dead || !s.Boss) _boss = null;
+            Watch();
+            if (!won) return;
+            _fight.Reset();
+            _mind.CloseWith(TuneRole.Victory);
+        }
+
+        private void Watch()
+        {
+            if (_quests != Game.Quests)
             {
-                _scanTimer = 4f;
-                _others.Clear();
-                foreach (AudioSource s in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-                    if (s.name.StartsWith("Music ", System.StringComparison.Ordinal) || s.name == "Story music") _others.Add(s);
+                if (_quests != null) _quests.QuestCompleted -= OnQuest;
+                _quests = Game.Quests;
+                if (_quests != null) _quests.QuestCompleted += OnQuest;
             }
-            for (int i = 0; i < _others.Count; i++)
+            if (_underBosses != Game.UnderBosses)
             {
-                AudioSource s = _others[i];
-                if (s == null || !s.isPlaying || s.volume < 0.02f) continue;
-                if (s.spatialBlend < 0.5f) story = true;
-                else if ((s.transform.position - at).sqrMagnitude < s.maxDistance * s.maxDistance * 0.72f) street = true;
-                else continue;
-                _otherName = s.name;
+                if (_underBosses != null) _underBosses.Defeated -= OnUnderBoss;
+                _underBosses = Game.UnderBosses;
+                if (_underBosses != null) _underBosses.Defeated += OnUnderBoss;
             }
         }
+
+        private void Unwatch()
+        {
+            if (_quests != null) _quests.QuestCompleted -= OnQuest;
+            if (_underBosses != null) _underBosses.Defeated -= OnUnderBoss;
+            _quests = null;
+            _underBosses = null;
+        }
+
+        private void OnQuest(string id) { if (_played && TuneRules.Closes(false, false, true, _fight.On)) _mind.CloseWith(TuneRole.Victory); }
+
+        private void OnUnderBoss(string id) { if (_played) { _fight.Reset(); _mind.CloseWith(TuneRole.Victory); } }
 
         // ------------------------------------------------------------------ debug
 
         /// <summary>
-        /// Plays the piece of a word at once and keeps it, wherever he is: "day", "night", "strip", "wilds", "frost", "veil"
-        /// or "home". An empty word gives the choice back to the place. Returns what happened.
+        /// Holds a loud piece: "fight", "fight_big", "boss", "breach" or "title". "calm" lets the next calm piece of the place
+        /// begin at once. "victory" and "defeat" play a closing. "reload" reads tracks.txt again. An empty word gives the
+        /// choice back to the game. Returns what happens.
         /// </summary>
         public static string DebugPlay(string word)
         {
-            if (_instance == null) return "The music on foot is not running.";
-            FootMood m;
-            if (string.IsNullOrEmpty(word)) { _forced = ""; return "The place decides again."; }
-            if (!LookMusicBook.TryFind(word, out m)) return "Unknown piece. Use day, night, strip, wilds, frost, veil or home.";
-            _forced = word;
-            if (_instance._hasMood && _instance._mood == m && !_instance._calmOn) _instance._startAt = 0f;
-            return LookMusicBook.Of(m).Name + " comes in a moment.";
-        }
-
-        /// <summary>Holds a layer: "calm", "alert" or "fight". An empty word lets the enemies decide again.</summary>
-        public static string DebugLayer(string word)
-        {
-            switch ((word ?? "").ToLowerInvariant())
+            TuneMind m = _instance != null ? _instance._mind : null;
+            if (m == null) return "The recorded music is not running.";
+            word = (word ?? "").Trim().ToLowerInvariant();
+            m.Forced = "";
+            switch (word)
             {
-                case "calm": _forcedLayer = 0; break;
-                case "alert": _forcedLayer = 1; break;
-                case "fight": _forcedLayer = 2; break;
-                default: _forcedLayer = -1; break;
+                case "": return "The game decides again.";
+                case "reload":
+                    m.Reset();
+                    string said = TuneClips.DebugReload();
+                    m.Book = TuneClips.Book;
+                    return said;
+                case TuneRole.Victory: case TuneRole.Defeat: m.CloseWith(word); return "The closing comes. " + Known(word);
+                case TuneRole.Title: case TuneRole.Fight: case TuneRole.FightBig: case TuneRole.Boss: case TuneRole.Breach: m.Forced = word; return "Held. " + Known(word);
             }
-            return _forcedLayer < 0 ? "The enemies decide again." : "Held: " + word;
+            if (word != "calm") return "Unknown word. Use calm, fight, fight_big, boss, breach, title, victory, defeat, reload or nothing.";
+            m.CalmNow();
+            return "The next calm piece begins at once. " + Known(_instance._scene.Place);
         }
 
-        /// <summary>Plays the closing chord of the piece that is loaded.</summary>
-        public static void DebugEnd() { if (_instance != null) _instance.Close(); }
+        private static string Known(string role)
+        {
+            return TuneClips.May(role) ? TuneClips.Book.Of(role).Count + " pieces for " + role + "." : "There is no piece for " + role + " on this PC.";
+        }
 
-        /// <summary>One line: which piece, which layers, how loud, and why it plays or keeps quiet.</summary>
+        /// <summary>One line: what plays, what stands ready, how loud, and why it plays or keeps quiet.</summary>
         public static string DebugLine()
         {
             FootMusic m = _instance;
-            if (m == null) return "Music on foot: not running.";
-            if (m._broken) return "Music on foot: stopped after an error (see the log).";
-            StringBuilder b = new StringBuilder("Music on foot: ", 256);
-            if (!m._hasMood) b.Append("nothing loaded yet");
-            else
-            {
-                b.Append(LookMusicBook.Of(m._mood).Name).Append(" (").Append(m._mood).Append(')');
-                if (m._leaving) b.Append(", leaving for ").Append(m._want);
-                else if (m._calmOn) b.Append(", plays, ").Append(Mathf.Max(0f, (float)(m._calmEnd - AudioSettings.dspTime)).ToString("0")).Append(" s left");
-                else if (!m._calmReady) b.Append(", being made (").Append(m._job != null ? m._job.Part.ToString() : "waiting").Append(')');
-                else b.Append(", only the world for ").Append(Mathf.Max(0f, m._startAt - m._clock).ToString("0")).Append(" s");
-            }
-            b.Append("; calm ").Append(m._src[0].volume.ToString("0.00")).Append(" alert ").Append(m._src[1].volume.ToString("0.00")).Append(" fight ").Append(m._src[2].volume.ToString("0.00"));
-            b.Append("; foes ").Append(m._foes).Append(m._fightGoal ? ", fight" : (m._alertGoal ? ", alert" : ", calm"));
-            b.Append("; ").Append(LookMusicRules.Words(m._quiet));
+            if (m == null) return "Recorded music: not running.";
+            if (m._broken) return "Recorded music: stopped after an error (see the log).";
+            if (m._mind == null) return "Recorded music: not started yet.";
+            StringBuilder b = new StringBuilder("Recorded music: ", 384);
+            b.Append(m._mind.Now).Append(m._mind.Now == TuneMind.Use.Nothing ? "" : " " + m._mind.Role).Append(", place ").Append(m._scene.Place);
+            if (m._mind.Now == TuneMind.Use.Nothing) b.Append(", only the world for ").Append(m._mind.Wait.ToString("0")).Append(" s");
+            b.Append("; foes ").Append(m._foes).Append(m._strong ? " (strong)" : "").Append(m._fight.On ? ", fight" : ", no fight");
+            if (m._scene.Boss) b.Append(", boss");
+            if (m._scene.Breach) b.Append(", breach");
+            if (m._scene.Big) b.Append(", big battle");
+            b.Append("; ").Append(TuneRules.Words(m._scene.Quiet));
             if (m._otherName.Length > 0) b.Append(" [").Append(m._otherName).Append(']');
             if (Time.unscaledTime < _speechUntil) b.Append("; quiet under speech");
-            if (_forced.Length > 0) b.Append("; held on ").Append(_forced);
-            return b.ToString();
+            if (m._mind.Forced.Length > 0) b.Append("; held on ").Append(m._mind.Forced);
+            return b.Append("; ").Append(TuneClips.DebugLine()).ToString();
         }
     }
 }

@@ -49,6 +49,8 @@ namespace NeonSyndicate
             _body.Glow(2f);
             Vector3 chest = to + Vector3.up * 0.9f;
             Streak(was, chest, PetHeartRules.Crystal(f));
+            // A thread from his hand and the trail behind it say who jumped in: no words over the fight.
+            LinkSign.PetThread(pl, _body, f, was);
             BattleFx.Answer(BattleAnswer.Guard, chest + way * 0.4f, chest + way * 2f, f, 1.7f);
             BattleSounds.Play(BattleSounds.Clip.WardBreak, f, chest, 0.9f, 1.1f);
             if (Game.Fx != null) Game.Fx.CrystalBurst(chest, PetHeartRules.Crystal(f), 14, 0.5f);
@@ -59,7 +61,6 @@ namespace NeonSyndicate
             HurtActive(Mathf.Min(info.Amount * 0.6f, MaxHealthOf(r) * 0.3f), info.Direction);
             // Whoever struck reels from the crystal he hit.
             if (attacker != null && !attacker.IsDead && !attacker.IsPlayer && (attacker.transform.position - pl.transform.position).magnitude < 5f) Pin(attacker, 1f);
-            if (Game.Hud != null) Game.Hud.CombatText(NameOf(r) + " takes the blow", PetHeartRules.Ink(f));
             MoveBook.Teach("pet.guard");
             _cardRefreshH8S = 0f;
         }

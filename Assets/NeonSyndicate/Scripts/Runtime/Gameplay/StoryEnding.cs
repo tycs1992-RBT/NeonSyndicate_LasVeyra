@@ -194,6 +194,8 @@ namespace NeonSyndicate
             EndingLine[] lines = shot.Lines(_power);
             bool fades = !StoryEndingText.Cut(i + 1);
             float length = shot.Seconds(_power), t = 0f, next = StoryEndingText.LeadIn;
+            // A line whose recording is longer than its reading time makes the shot longer.
+            for (int k = 0; k < lines.Length; k++) length += Spoken(lines[k]) - lines[k].Seconds;
             int said = 0;
             while (t < length && !_skip)
             {
@@ -201,7 +203,7 @@ namespace NeonSyndicate
                 if (said < lines.Length && t >= next)
                 {
                     Say(i, lines[said]);
-                    next = t + lines[said].Seconds + StoryEndingText.Gap;
+                    next = t + Spoken(lines[said]) + StoryEndingText.Gap;
                     said++;
                 }
                 if (fades && t > length - StoryEndingText.FadeOut) ToBlack(1f, StoryEndingText.FadeOut);
@@ -212,13 +214,19 @@ namespace NeonSyndicate
             VoicePlayer.Quiet();
         }
 
+        /// <summary>How long a line of the film stands: its reading time, or as long as it is spoken.</summary>
+        private static float Spoken(EndingLine line)
+        {
+            return VoicePlayer.Stay(line.Speaker, line.Text, line.Seconds);
+        }
+
         private void Say(int i, EndingLine line)
         {
             VoicePlayer.Line(line.Speaker, line.Text, line.Seconds);
             _speaker = line.Speaker;
             _line = line.Text;
             _lineAge = 0f;
-            _lineFor = line.Seconds;
+            _lineFor = Spoken(line);
             Perform(i, line);
         }
 

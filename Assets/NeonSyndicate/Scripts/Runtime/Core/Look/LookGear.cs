@@ -177,7 +177,7 @@ namespace NeonSyndicate
                 case "canvas": r.Map = "Linen"; r.Desat = 0.8f; r.Tile = 0.35f; r.Bump = 0.9f; r.Smooth = 0.25f; r.Metal = 0f; break;
                 case "dark": r.Bump = 0.35f; r.Metal = 0.55f; r.Smooth = 0.8f; break;
                 // Hammered armour: bright enough that plates, lips and rivets show their shape by day.
-                case "forged": r.Tile = 0.26f; r.Bump = 0.8f; r.Metal = 0.6f; r.Smooth = 0.75f; r.SmoothAdd = 0.10f; break;
+                case "forged": r.Tile = 0.26f; r.Bump = 1.0f; r.Metal = 0.92f; r.Smooth = 0.52f; r.SmoothAdd = 0.10f; break;
             }
             return r;
         }

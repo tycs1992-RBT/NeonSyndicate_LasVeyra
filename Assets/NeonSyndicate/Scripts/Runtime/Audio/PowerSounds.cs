@@ -42,10 +42,8 @@ namespace NeonSyndicate
                 AudioClip[] clips = new AudioClip[(int)Clip.Count];
                 for (int i = 0; i < clips.Length; i++)
                 {
-                    float[] data = Make((Clip)i);
-                    AudioClip c = AudioClip.Create("Crystal power " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                    c.SetData(data, 0);
-                    clips[i] = c;
+                    Clip id = (Clip)i;
+                    clips[i] = RecordedSounds.ClipOrMade("Crystal power " + id, () => Make(id));
                 }
                 _clips = clips;
             }
@@ -106,6 +104,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.spatialBlend = placed ? 1f : 0f;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

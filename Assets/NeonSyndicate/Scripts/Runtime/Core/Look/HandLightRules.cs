@@ -112,8 +112,9 @@ namespace NeonSyndicate
         public const float OutShare = 0.55f;
         /// <summary>The arm of light has this many pieces (bands and rows of broken plates) and at most this many plates round each.</summary>
         public const int ArmFew = 6, ArmMost = 10, ArmSides = 6;
-        /// <summary>Half the width of the wrist of a big hand and of his own cuff, as a share of the hand's length and in metres.</summary>
-        public const float WristWide = 0.2f, CuffWide = 0.075f;
+        /// <summary>Half the width of the wrist of a big hand and of his own cuff, as a share of the hand's length and in metres; CuffUp is how far above his wrist, on the cuff, the arm of light starts.</summary>
+        public const float CuffUp = 0.07f;
+        public const float WristWide = 0.2f, CuffWide = 0.058f;
         /// <summary>Half the width of an enemy that must stay in sight, and how far a hand must have left his fist before it is moved out of the way.</summary>
         public const float FoeHalf = 0.35f, AsideFrom = 0.6f;
 
@@ -141,6 +142,16 @@ namespace NeonSyndicate
 
         /// <summary>How many pieces an arm of light of this length has: 6 to 10.</summary>
         public static int ArmPieces(float length) { return Mathf.Clamp(Mathf.RoundToInt(ArmFew + length * 1.6f), ArmFew, ArmMost); }
+
+        /// <summary>
+        /// Where along the arm a piece lies, for its place in the row (0 to 1): the pieces stand close together at his cuff
+        /// and further apart at the big hand, so no gap opens where the light leaves his own arm.
+        /// </summary>
+        public static float ArmPlace(float row)
+        {
+            float t = Mathf.Clamp01(row);
+            return t * (0.4f + 0.6f * t);
+        }
 
         /// <summary>Half the width of the arm of light at a share of its way from his cuff (0) to the wrist of the big hand (1).</summary>
         public static float ArmWide(float t, float cuff, float wrist)
@@ -172,16 +183,17 @@ namespace NeonSyndicate
         /// The shape language of a family for the rows of broken plates of the arm: x how many plates round the arm, y how
         /// wide they open at their far end (above 1 flares out, below 1 folds inwards), z how much of its width a plate keeps
         /// at its far end (0.1 a spike, 1 a slab), w how much of the ring a plate fills (the rest is a dark gap).
-        /// Ember rough broad plates, Storm thin swept spikes, Void slabs that fold inwards, Glass a fan of thin blades.
+        /// Every family is a closed sleeve of slabs now (no loose splinters at the join): Ember five rough broad plates,
+        /// Storm four that flare a little, Void four that fold inwards, Glass six narrow ones.
         /// </summary>
         public static Vector4 ArmPlates(WarFamily f)
         {
             switch (f)
             {
-                case WarFamily.Ember: return new Vector4(5f, 1.2f, 0.85f, 0.86f);
-                case WarFamily.Storm: return new Vector4(4f, 1.75f, 0.1f, 0.5f);
-                case WarFamily.Void: return new Vector4(4f, 0.72f, 1f, 0.8f);
-                default: return new Vector4(6f, 1.45f, 0.4f, 0.62f);
+                case WarFamily.Ember: return new Vector4(5f, 1.08f, 0.92f, 0.94f);
+                case WarFamily.Storm: return new Vector4(4f, 1.12f, 0.8f, 0.92f);
+                case WarFamily.Void: return new Vector4(4f, 0.94f, 1f, 0.94f);
+                default: return new Vector4(6f, 1.06f, 0.85f, 0.92f);
             }
         }
 

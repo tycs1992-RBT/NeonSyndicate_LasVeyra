@@ -106,7 +106,7 @@ namespace NeonSyndicate
                 if (focus == null) continue;
                 a.Anim.Direct04L(this, SagaDirection04L.Emotion(a.IsPlayer ? "Malik" : a.DisplayName,
                     SagaDirection04L.Chapter(Def != null ? Def.Id : null)), a == _speaker04L,
-                    a.DisplayName == "Luma", focus.HeadPosition, SagaDirection04L.ReadSeconds(line) + .5f);
+                    a.DisplayName == "Luma", focus.HeadPosition, VoicePlayer.Stay(name, line, SagaDirection04L.ReadSeconds(line)) + .5f);
             }
             TickPerformance04L();
         }

@@ -82,6 +82,7 @@ namespace NeonSyndicate
             if (_making == null)
             {
                 Clip next = (Clip)_made;
+                if (RecordedSounds.Has("Fusion " + next)) { Load(next); return false; }
                 _making = Task.Run(() => Make(next));
                 return false;
             }
@@ -95,13 +96,12 @@ namespace NeonSyndicate
 
         private static AudioClip Load(Clip c)
         {
-            return _clips[(int)c] != null ? _clips[(int)c] : Keep(c, Make(c));
+            return _clips[(int)c] != null ? _clips[(int)c] : Keep(c, null);
         }
 
         private static AudioClip Keep(Clip c, float[] data)
         {
-            AudioClip clip = AudioClip.Create("Fusion " + c, data.Length, 1, AudioSynth.Rate, false);
-            clip.SetData(data, 0);
+            AudioClip clip = RecordedSounds.ClipOrMade("Fusion " + c, () => data ?? Make(c));
             _clips[(int)c] = clip;
             return clip;
         }
@@ -137,6 +137,7 @@ namespace NeonSyndicate
             s.spatialBlend = blend;
             s.minDistance = 6f;
             s.maxDistance = 120f;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

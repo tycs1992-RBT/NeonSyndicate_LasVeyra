@@ -21,20 +21,20 @@ namespace NeonSyndicate
         /// <summary>How high the metal of each family's cuff stands over the sleeve under each stud, in metres.</summary>
         private static readonly float[][] StudSeat =
         {
-            new[] { 0.0180f, 0.0208f, 0.0182f, 0.0201f, 0.0178f },
-            new[] { 0.0140f, 0.0142f, 0.0119f, 0.0134f, 0.0111f },
-            new[] { 0.0282f, 0.0241f, 0.0250f, 0.0229f, 0.0213f },
-            new[] { 0.0132f, 0.0138f, 0.0154f, 0.0131f, 0.0147f }
+            new[] { 0.0163f, 0.0176f, 0.0160f, 0.0177f, 0.0161f },
+            new[] { 0.0121f, 0.0125f, 0.0109f, 0.0118f, 0.0103f },
+            new[] { 0.0193f, 0.0168f, 0.0182f, 0.0168f, 0.0161f },
+            new[] { 0.0118f, 0.0124f, 0.0135f, 0.0119f, 0.0130f }
         };
         /// <summary>The sleeve of the forearm the cuffs were made on: where along it, and half its width to the thumb side and to the back of the hand.</summary>
         private static readonly float[] SleeveAt = { 0f, 0.10f, 0.20f, ForeLength };
-        private static readonly float[] SleeveThumb = { 0.068f, 0.066f, 0.060f, 0.052f };
-        private static readonly float[] SleeveBack = { 0.068f, 0.066f, 0.058f, 0.046f };
+        private static readonly float[] SleeveThumb = { 0.047f, 0.047f, 0.049f, 0.052f };
+        private static readonly float[] SleeveBack = { 0.046f, 0.046f, 0.046f, 0.046f };
         /// <summary>The socket of the heart crystal on the hand bone, on a hand the parts were made for, before the back plate's roll and step.</summary>
         public static readonly Vector3 HeartSocket = new Vector3(0.0262f, -0.042f, 0f);
         /// <summary>The core stone on the back of the cuff near the wrist: where along the forearm (share of its length), how high each family's metal stands there, and how much bigger than the heart on the hand it is.</summary>
         public const float CoreAlong = 0.86f, CoreBigger = 1.3f;
-        private static readonly float[] CoreSeat = { 0.0156f, 0.0123f, 0.0199f, 0.0122f };
+        private static readonly float[] CoreSeat = { 0.0144f, 0.0110f, 0.0159f, 0.0111f };
         private static readonly float[] HeartSizes = { 0.56f, 0.67f, 0.78f, 0.89f, 1f };
 
         /// <summary>File of the heart crystal of a family, at its full size.</summary>

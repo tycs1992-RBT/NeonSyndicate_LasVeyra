@@ -103,24 +103,5 @@ namespace NeonSyndicate.Tests
             Assert.That(LookStreetPlan.Arc(0f, 5f), Is.EqualTo(0f).Within(0.0001f));
             Assert.That(LookStreetPlan.Arc(0.5f, 5f), Is.GreaterThan(0.8f));
         }
-
-        [Test]
-        public void MusicLoopsAreCleanAndCloseOnThemselves([Values(0, 1, 2)] int tune)
-        {
-            float[] s = LookStreetMusic.Samples((LookStreetMusic.Tune)tune);
-            Assert.That(s.Length, Is.GreaterThan(AudioSynth.Rate * 8));
-            float peak = 0f, step = 0f;
-            double sum = 0;
-            for (int i = 0; i < s.Length; i++)
-            {
-                Assert.That(float.IsNaN(s[i]) || float.IsInfinity(s[i]), Is.False);
-                peak = Mathf.Max(peak, Mathf.Abs(s[i]));
-                sum += s[i] * (double)s[i];
-                if (i > 0) step = Mathf.Max(step, Mathf.Abs(s[i] - s[i - 1]));
-            }
-            Assert.That(peak, Is.InRange(0.3f, 0.95f));
-            Assert.That(System.Math.Sqrt(sum / s.Length), Is.GreaterThan(0.03));
-            Assert.That(Mathf.Abs(s[0] - s[s.Length - 1]), Is.LessThanOrEqualTo(step + 0.02f), "no click at the seam");
-        }
     }
 }

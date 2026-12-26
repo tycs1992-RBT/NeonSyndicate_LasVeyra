@@ -140,5 +140,17 @@ namespace NeonSyndicate.Tests.EditMode
             Assert.Greater(AnswerRules.Drain(40f), AnswerRules.Drain(5f));
             Assert.LessOrEqual(AnswerRules.Drain(900f), 0.121f);
         }
+
+        [Test]
+        public void AnOrdinaryFighterInCrystalStandsFirmerAndLeadersKeepTheirOwn()
+        {
+            foreach (CrewKind k in new CrewKind[] { CrewKind.Striker, CrewKind.Caster, CrewKind.Warder, CrewKind.Handler })
+            {
+                Assert.That(CrewRules.Firm(k, 0), Is.InRange(1.4f, 2.2f), k.ToString());
+                Assert.AreEqual(1f, CrewRules.Firm(k, 1), 1e-5f);
+                Assert.AreEqual(1f, CrewRules.Firm(k, 2), 1e-5f);
+            }
+            Assert.Greater(CrewRules.Firm(CrewKind.Striker, 0), CrewRules.Firm(CrewKind.Caster, 0), "who strikes with his fists stands firmer than who throws");
+        }
     }
 }

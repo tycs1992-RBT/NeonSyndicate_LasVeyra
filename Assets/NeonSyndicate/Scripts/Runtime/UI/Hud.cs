@@ -103,6 +103,8 @@ namespace NeonSyndicate
 
         public void Subtitle(string speaker, string line, float seconds)
         {
+            // The words stay as long as somebody speaks them.
+            seconds = VoicePlayer.Stay(speaker, line, seconds);
             FootMusic.Speech(seconds);
             VoicePlayer.Line(speaker, line, seconds);
             if (!Settings.Subtitles && speaker != "Police Scanner" && speaker != "Warden Horn") return;
@@ -252,7 +254,8 @@ namespace NeonSyndicate
                 _money[i].Time -= dt;
                 if (_money[i].Time <= 0f) _money.RemoveAt(i);
             }
-            _subTime -= dt;
+            // While the pause holds a voice in the middle of its line, the words wait with it.
+            if (!VoicePlayer.Waits) _subTime -= dt;
             if (CalmHud.BannerRuns) _bannerTime -= dt;
             _bigTime -= dt;
             _damageDirTime -= dt;

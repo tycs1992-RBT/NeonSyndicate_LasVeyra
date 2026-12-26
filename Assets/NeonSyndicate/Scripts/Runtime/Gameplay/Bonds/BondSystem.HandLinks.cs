@@ -47,7 +47,7 @@ namespace NeonSyndicate
             if (_heartLook != null) _heartLook.Flare(1f);
             PetSounds.Play(PetSounds.Clip.Together, _body.ChestPosition, 0.75f, 1.05f);
             PetXpAdd(r, PetBattleRules.XpTagHit);
-            LinkSign.PetJoins(_body.ChestPosition, hands);
+            LinkSign.PetJoins(pl, _body, hands);
             switch (hands)
             {
                 case WarFamily.Ember:
@@ -79,7 +79,7 @@ namespace NeonSyndicate
             {
                 _body.SetLook(ground);
                 _body.PlayAction(CreatureAction.Slam, 0.7f, 0.05f, 0.08f, null);
-                LinkSign.Press(ground, hands, 2.2f);
+                LinkSign.Press(_body.ChestPosition, ground, hands, 2.2f);
                 PetSounds.Play(PetSounds.Clip.Slam, ground, 0.95f, 0.85f);
                 Around(r, ground, LinkRules.HoldWide, LinkRules.PetShare, LinkRules.PetPin, hands);
                 return;

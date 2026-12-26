@@ -221,5 +221,41 @@ namespace NeonSyndicate.Tests
             }
             Assert.AreEqual("", LinkWords.Whole(-1));
         }
+
+        [Test]
+        public void TheRingClosesInOnHimAsTheTimeRunsOut()
+        {
+            Assert.AreEqual(LinkRules.RingStarts, LinkRules.RingWide(1f), 1e-4f);
+            Assert.AreEqual(1f, LinkRules.RingWide(0f), 1e-4f);
+            for (int i = 1; i <= 20; i++) Assert.Less(LinkRules.RingWide((i - 1) / 20f), LinkRules.RingWide(i / 20f));
+            Assert.Greater(LinkRules.RingWide(1f) - LinkRules.RingWide(0.9f), 0f);
+            Assert.Greater(LinkRules.RingWide(0.1f) - LinkRules.RingWide(0f), LinkRules.RingWide(1f) - LinkRules.RingWide(0.9f), "the last moment is the quickest");
+        }
+
+        [Test]
+        public void OnlyOneEnemyWearsTheSign()
+        {
+            Assert.AreEqual(LinkRules.None, LinkRules.Shown(new bool[] { false, false, false }, new float[] { 1f, 2f, 3f }));
+            Assert.AreEqual(0, LinkRules.Shown(new bool[] { true, false, false }, new float[] { 1f, 2f, 3f }));
+            Assert.AreEqual(2, LinkRules.Shown(new bool[] { true, false, true }, new float[] { 1f, 9f, 3f }), "the link that opened last");
+            Assert.AreEqual(0, LinkRules.Shown(new bool[] { true, false, true }, new float[] { 4f, 9f, 3f }));
+        }
+
+        [Test]
+        public void TheRibbonRunsFromTheFirstMoveIntoTheHand()
+        {
+            float tail, head;
+            LinkRules.Ribbon(0f, -1f, out tail, out head);
+            Assert.AreEqual(0f, head, 1e-4f);
+            LinkRules.Ribbon(LinkRules.RibbonGrows, -1f, out tail, out head);
+            Assert.AreEqual(1f, head, 1e-4f, "it is in his hand before the first flash is over");
+            Assert.AreEqual(0f, tail, 1e-4f);
+            Assert.Less(LinkRules.RibbonGrows, LinkRules.FlashSeconds);
+            LinkRules.Ribbon(1f, LinkRules.RibbonGoes * 0.5f, out tail, out head);
+            Assert.Greater(tail, 0.1f);
+            Assert.Less(tail, head);
+            LinkRules.Ribbon(1f, LinkRules.RibbonGoes, out tail, out head);
+            Assert.AreEqual(1f, tail, 1e-4f, "all of it has gone into the hand");
+        }
     }
 }

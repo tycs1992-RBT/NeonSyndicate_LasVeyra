@@ -47,7 +47,7 @@ namespace NeonSyndicate
         /// <summary>Nothing of the rest gauntlet may stand further off the arm than this (the crests of the forged cuffs come close to it).</summary>
         public const float MaxOut = 0.08f;
         /// <summary>How far a cuff may reach up past the elbow (the prongs of Storm and the fan of Glass do).</summary>
-        public const float PastElbow = 0.05f;
+        public const float PastElbow = 0.14f;
         /// <summary>Four families, seventeen pieces a hand (cuff, back plate, five fingers of three joints), five gem steps.</summary>
         public const int Families = 4, PiecesPerHand = 17, GemSteps = 5;
 

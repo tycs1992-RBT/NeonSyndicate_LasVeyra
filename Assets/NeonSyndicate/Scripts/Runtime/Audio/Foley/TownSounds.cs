@@ -42,7 +42,7 @@ namespace NeonSyndicate
             try
             {
                 float[][] all = new float[Count][];
-                for (int i = 0; i < Count; i++) all[i] = LookTownRules.Make((TownSound)i);
+                for (int i = 0; i < Count; i++) if (!RecordedSounds.Has("Town " + (TownSound)i)) all[i] = LookTownRules.Make((TownSound)i);
                 _made = all;
             }
             catch (Exception e) { _error = e.GetType().Name + ": " + e.Message; }
@@ -51,7 +51,7 @@ namespace NeonSyndicate
 
         private void OnDestroy()
         {
-            if (_clips != null) foreach (AudioClip c in _clips) if (c != null) Destroy(c);
+            if (_clips != null) foreach (AudioClip c in _clips) RecordedSounds.Free(c);
             if (_live == this) _live = null;
         }
 
@@ -65,9 +65,9 @@ namespace NeonSyndicate
                 return;
             }
             // One clip a frame: the longest is seven seconds.
-            AudioClip clip = AudioClip.Create("Town " + (TownSound)_handed, _made[_handed].Length, 1, AudioSynth.Rate, false);
-            clip.SetData(_made[_handed], 0);
-            _clips[_handed] = clip;
+            TownSound id = (TownSound)_handed;
+            float[] made = _made[_handed];
+            _clips[_handed] = RecordedSounds.ClipOrMade("Town " + id, () => made ?? LookTownRules.Make(id));
             _made[_handed] = null;
             if (++_handed < Count) return;
             _made = null;
@@ -105,7 +105,7 @@ namespace NeonSyndicate
 
         private static void Fade(AudioSource a, float to, float dt)
         {
-            float v = Mathf.MoveTowards(a.volume, to * Settings.SfxVolume, dt * 0.12f);
+            float v = Mathf.MoveTowards(a.volume, to * Settings.SfxVolume * RecordedSounds.LevelOf(a.clip), dt * 0.12f);
             a.volume = v;
             if (v > 0.001f && !a.isPlaying) a.Play();
             else if (v <= 0.001f && a.isPlaying) a.Stop();
@@ -133,6 +133,8 @@ namespace NeonSyndicate
             _windTo = LookTownRules.RoofWind(at.y, roofed || p.InVehicle) * _open;
             _insectsTo = LookTownRules.Insects(wild, CityLayout.IsSnowGround(at.x, at.z), sky.NightFactor, sky.RainAmount) * _open;
             int strokes = _hour < 0f || sky.Day - _day > 1 ? 0 : LookTownRules.Strokes(_hour, sky.Hours);
+            // Without a recorded bell only the four great hours ring, not every one.
+            if (strokes == 1 && !RecordedSounds.IsRecorded(_clips[(int)TownSound.BellLow])) strokes = 0;
             _hour = sky.Hours;
             _day = sky.Day;
             if (strokes > 0 && _open > 0.05f)

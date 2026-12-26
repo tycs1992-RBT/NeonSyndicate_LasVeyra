@@ -236,7 +236,8 @@ namespace NeonSyndicate
                 v.Src.pitch = s.Pitch * slow;
                 v.Src.Play();
                 // Start somewhere inside the loop so two identical emitters never play in lockstep (silent until the fade-in).
-                v.Src.time = UnityEngine.Random.Range(0f, clip.length * 0.9f);
+                // One that breathes starts at its beginning, else it might begin with its rest.
+                v.Src.time = RecordedSounds.Rests(clip) ? 0f : UnityEngine.Random.Range(0f, clip.length * 0.9f);
                 s.Voice = fv;
             }
 
@@ -257,7 +258,7 @@ namespace NeonSyndicate
                         v.Releasing = false;
                         continue;
                     }
-                    v.Src.volume = v.Level * v.Gain * sfx;
+                    v.Src.volume = v.Level * v.Gain * sfx * RecordedSounds.LevelOf(v.Src.clip);
                     continue;
                 }
                 LoopSlot s;
@@ -269,7 +270,7 @@ namespace NeonSyndicate
                 v.PitchNow = Mathf.MoveTowards(v.PitchNow, s.Pitch, dt * 2f);
                 v.Src.transform.position = s.Pos;
                 v.Src.pitch = v.PitchNow * slow;
-                v.Src.volume = v.Level * v.Gain * sfx;
+                v.Src.volume = v.Level * v.Gain * sfx * RecordedSounds.LevelOf(v.Src.clip);
             }
         }
     }

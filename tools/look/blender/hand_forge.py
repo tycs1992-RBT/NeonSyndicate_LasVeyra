@@ -15,7 +15,7 @@ glove_stud       one stud of the mastery row, origin in its seat, looks along +b
 glove_gems_1 to _5 (wrist band of the cuff) and glove_gems_1_hand to _5_hand (round the heart): the stones of a rarity
 Axes as in hand_gloves.py: a along the arm to the fingertips, b out of the back of the hand, t to the thumb; in the
 game's bones x = b, y = -a, z = t. Slots: steel, rim (elbow mouth, wrist band, heart socket), lip (the worn bright edge of every other plate), pad (dark
-leather), gem, the family's crystal and light, and "gap": the light between the plates. REACH lines print how far a part stands off the skin, STUDS lines the seats of the mastery row for the rules.
+leather), gem, the family's crystal and light, and "gap": the light between the plates (on the cuff gap0, gap1, gap2: wrist, middle and elbow third, for the climbing charge). REACH lines print how far a part stands off the skin, STUDS lines the seats of the mastery row for the rules.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -29,6 +29,15 @@ import hand_gloves as hg
 from hand_gloves import L, A, U, FAM, KNUCKLE, SEG, THICK, fore, back, fing, G
 
 PI = math.pi
+
+
+def fore(x, ang, out=0.):
+    """the sleeve of the forearm as he really is: no wider at the elbow than at the wrist, so the cuffs follow the arm"""
+    rt = np.interp(x, [0, .10, .20, L], [.047, .047, .049, .052]); rb = np.interp(x, [0, .10, .20, L], [.046, .046, .046, .046])
+    c, s = math.cos(ang), math.sin(ang); n = U(A(0, s / rb, c / rt)); return A(x, rb * s, rt * c) + n * out, n
+
+
+hg.fore = fore
 V0, V1 = -.48, PI + .48                  # the lames cover the arm from here to here, the rest is the flat inside
 SA = math.radians(168.)                  # the mastery row: on the back of the cuff, where the camera behind him sees it
 STUD_X = (.40, .47, .54, .61, .68)       # along the forearm from the elbow, shares of its length
@@ -36,11 +45,16 @@ CORE_X = .86                             # the core stone on the back of the cuf
 HEART_A = .042                           # the heart crystal on the back of the hand
 ea, eb, et = A(1, 0, 0), A(0, 1, 0), A(0, 0, 1)
 CUFF = {
-    'ember': dict(top=.30, n=4, fat0=.007, fat1=.004, th=.0065, lean=(.006, .007, .008, .008), rough=.0016, zig=.024, teeth=-1, nv=16, smooth=False, riv=6, bulge=0., mouth=.009),
-    'storm': dict(top=.36, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.006, .006, .006, .006, .008), rough=0., zig=.014, teeth=5, nv=20, smooth=False, riv=4, bulge=0.),
-    'void': dict(top=.34, n=4, fat0=.012, fat1=.002, th=.0050, lean=(.004, .004, .005, .006), rough=0., zig=.012, teeth=-2, nv=16, smooth=True, riv=3, bulge=.0075),
-    'glass': dict(top=.34, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.007, .007, .007, .007, .009), rough=0., zig=.020, teeth=-3, nv=8, smooth=False, riv=4, bulge=0.),
+    'ember': dict(top=.30, n=4, fat0=.006, fat1=.004, th=.0065, lean=(.004, .005, .005, .006), rough=.0016, zig=.024, teeth=-1, nv=16, smooth=False, riv=6, bulge=0., mouth=.005),
+    'storm': dict(top=.36, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.004, .004, .004, .004, .005), rough=0., zig=.014, teeth=5, nv=20, smooth=False, riv=4, bulge=0.),
+    'void': dict(top=.34, n=4, fat0=.006, fat1=.002, th=.0050, lean=(.003, .003, .004, .004), rough=0., zig=.012, teeth=-2, nv=16, smooth=True, riv=3, bulge=.0050),
+    'glass': dict(top=.34, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.005, .005, .005, .005, .006), rough=0., zig=.020, teeth=-3, nv=8, smooth=False, riv=4, bulge=0.),
 }
+def third(x):
+    """the light zone of a place along the forearm: 0 the wrist third of the cuff, 1 the middle, 2 the elbow"""
+    return 0 if x >= L * .76 else 1 if x >= L * .55 else 2
+
+
 REACH = {}
 SEATS = {}
 CORE = {}
@@ -172,7 +186,7 @@ def cuff(fam):
             s.shell('steel', g, uw, ue, V0, V1, 3, P['nv'], .001, th, lean, P['rough'], P['smooth'])
             m = 2 * P['teeth'] + 1 if P['teeth'] > 0 else P['nv'] + 1
             s.bar('rim' if i == len(ls) - 1 else 'lip', [g(ue, v, .001 + th * .55 + lean)[0] for v in np.linspace(V0 + .02, V1 - .02, m)], .0056, th * .5 + .0016, rad, keep=1)    # the worked lip
-            if i < len(ls) - 1: nx = ls[i + 1]; s.patch('gap', nx[3], nx[0] + .004, nx[0] - .016, V0 + .10, V1 - .10, 1, P['nv'], .001 + th + .0004, .0008, lean=nx[2] * .4, keep=1)   # light on the next lame, under the lip
+            if i < len(ls) - 1 and fam != 'void': nx = ls[i + 1]; s.patch('gap%d' % third(nx[0]), nx[3], nx[0] + .004, nx[0] - .016, V0 + .10, V1 - .10, 1, P['nv'], .001 + th + .0004, .0008, lean=nx[2] * .4, keep=1)   # light on the next lame, under the lip
             for v in np.linspace(.35, PI - .35, P['riv']):
                 p, n = g(uw + (ue - uw) * .30, v + .11 * (i % 2), .001 + th + lean * .30); s.gem('lip', p, n, .0030, .0024, 5, keep=0)
         s.patch('rim', lambda u, v, o: fore(u, v, o), x1 - .005, x1 + .005, V0, V1, 1, 14, .004, .0055, smooth=True)   # the band at the wrist, where the stones sit
@@ -180,7 +194,18 @@ def cuff(fam):
         for v in np.linspace(V0, V1, 15):
             po = g(ue, v, .001 + lean)[0]; pi_ = f(ue - P['zig'] * tri(v, P['teeth']), v, .0004)[0]; Pp.append((po + pi_) / 2 + ea * .004); R.append(np.linalg.norm(po - pi_) / 2 + .0014)
         s.horn('pad', Pp, R, 5, keep=1)
-        s.patch('gap', g, ue + .0090, ue + .0035, 1.75, V1 - .05, 1, max(4, P['nv'] // 2), .001 + th + lean * (1 - .009 / (uw - ue)) + .0004, .0011, lean=lean * .0055 / (uw - ue))   # the seam of light along the elbow edge, on the back
+        s.patch('gap2', g, ue + .0090, ue + .0035, 1.75, V1 - .05, 1, max(4, P['nv'] // 2), .001 + th + lean * (1 - .009 / (uw - ue)) + .0004, .0011, lean=lean * .0055 / (uw - ue))   # the seam of light along the elbow edge, on the back
+        if fam == 'ember':                                                                                              # the notched top edge: merlons of steel with coals between them
+            vs = np.linspace(V0 + .25, V1 - .25, 9)
+            for j, v in enumerate(vs):
+                p = g(ue, v, .001 + th * .5 + lean)[0]; n = U(A(0, p[1], p[2]))
+                if j % 2 == 0: s.shard('steel', p + ea * .004, U(-ea + n * .12), .020, .0085, 4, mid=.75, fat=1., jag=.04)
+                else: s.shard('hot', p + ea * .004 - n * .002, U(-ea + n * .25), .012, .0060, 4, keep=1)
+        for va in (math.radians(196.), math.radians(140.)):                                                             # two channels of light from the wrist to the elbow, in three zones: the charge climbs them
+            xs = np.linspace(L * .965, x0 + .012, 26); pts = [fore(x, va, top(fam, x, va) + .0006)[0] for x in xs]
+            for z in range(3):
+                run = [p_ for x, p_ in zip(xs, pts) if third(x) == z]
+                if len(run) > 1: s.bar('gap%d' % z, run, .0075, .0020, rad, keep=2 if va > 3. else 1)
         seat = []
         for x in STUD_X:                                                                                               # the seats of the mastery row
             h = top(fam, L * x, SA) + .0006; p, n = fore(L * x, SA, h); seat.append(h); s.gem('lip', p - n * .001, n, .0105, .0028, 8, flat=.9, keep=1)
@@ -200,38 +225,31 @@ def crest(fam):
                 s.torn(p, d, r * 1.12, 8, .005); s.shard(cry, p - d * .010, d, ln + .010, r, 6, mid=.70, fat=1.02, jag=.2)
                 for q in (-1, 1): s.shard('hot', p + et * q * r * .95 + d * .002, U(d + et * q * .45), ln * .46, r * .42, 4, keep=1)
                 s.sprinkle('hot', fam, x, 2, .03)
-            s.patch('gap', f, x0 + .030, x0 + .008, V0 + .05, V1 - .05, 1, 12, .0016, .0012, keep=1)
-        elif fam == 'storm':    # two thick prongs, each forked into tines that point back past the elbow
-            for x, dd, ln, r, tines in ((.56, (-.92, .39), .090, .0125, (((-.995, .10), .105), ((-.80, .60), .046))), (.39, (-.88, .47), .050, .0110, (((-.97, .24), .066), ((-.80, .60), .044)))):
-                p, n = base(x, -.002); d = U(ea * dd[0] + eb * dd[1]); e = p + d * ln
-                s.torn(p, U(eb * .8 + d * .5), r * 1.15, 6, .004); s.horn(cry, [p - d * .010, p + d * ln * .5, e], [r, r, r * .9], 5, smooth=False)
-                for td, tl in tines:
-                    t_ = U(ea * td[0] + eb * td[1]); s.shard(cry, e - t_ * .008, t_, tl + .008, r * .82, 4, mid=.5, fat=.85, jag=.05)
-                    s.bar(lit, [e - et * r * .45, e + t_ * tl * .8 - et * .002], .0022, .0018, -et, keep=1, sides=3)
-                s.bar(lit, [p + d * .006 - et * (r + .0004), e - et * (r * .9 + .0004)], .0030, .0016, -et, keep=1, sides=3)
-            for x in (.72, .83, .93): p, n = base(x); s.shard(cry, p - n * .004, U(eb * .75 - ea * .66), .032, .0065, 4, mid=.3, squash=.4, wide=ea, jag=.05, keep=1)
+            s.patch('gap2', f, x0 + .030, x0 + .008, V0 + .05, V1 - .05, 1, 12, .0016, .0012, keep=1)
+        elif fam == 'storm':    # ONE long spike swept back far past the elbow, broad from behind and thin from the side
+            x, ln, r = .56, .285, .0165; p, n = base(x, -.002); d = U(-ea * .981 + eb * .195); side = np.cross(et, d)
+            s.torn(p, U(eb * .8 + d * .5), r * 1.1, 7, .004); s.shard(cry, p - d * .010, d, ln + .010, r, 5, mid=.22, fat=.95, squash=.5, wide=side, jag=.05)
+            for q in (-1, 1): s.bar(lit, [p + d * .012 + et * q * (r * .5), p + d * ln * .85 + et * q * .0024], .0026, .0018, et * q, keep=1 if q < 0 else 0, sides=3)
+            for x in (.72, .83, .93): p, n = base(x); s.shard(cry, p - n * .004, U(eb * .75 - ea * .66), .026, .0065, 4, mid=.3, squash=.4, wide=ea, jag=.05, keep=1)
             s.sprinkle(cry, fam, .50, 5, .05)
-        elif fam == 'void':     # a crescent wraps the arm like a horn; the plates under it are the round ones of the cuff
-            Pp = []; R = []
-            for j in range(19):
-                ph = math.radians(-50 + j * 280 / 18); w = math.cos((ph - PI / 2) / math.radians(140) * PI / 2); x = L * (.37 + .24 * w)
-                Pp.append(fore(x, ph, top(fam, x, ph) - .004 + .026 * w)[0]); R.append(.003 + .023 * w ** 1.3)
-            s.horn(cry, Pp, R, 7); s.horn(lit, [p_ + U(A(0, p_[1], p_[2])) * r * .86 - ea * r * .5 for p_, r in zip(Pp[4:15], R[4:15])], [r * .16 for r in R[4:15]], 3, keep=1, smooth=False)
-            for j in (3, 9, 15): s.torn(Pp[j] - U(A(0, Pp[j][1], Pp[j][2])) * R[j] * .8, U(A(0, Pp[j][1], Pp[j][2])), R[j] * 1.05 + .004, 6, .004)
-            s.sprinkle(cry, fam, .52, 7, .05)
-        else:                   # one broad flat pane with a squared top stands out of a split along the cuff
-            ln, th_, xa, xb = .077, .0055, .80, .80 - .070 / L; d = U(-ea * .50 + eb * .866)
-            pA = base(xa, -.010)[0]; pB = base(xb, -.010)[0]; V = []
-            for z in (th_ / 2, -th_ / 2): V += [pA + et * z, pB + et * z, pB + d * (ln + .010) + et * z * .6, pA + d * (ln + .010) + et * z * .6]
-            Fc = [(0, 1, 2, 3), (4, 5, 6, 7)] + [(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j) for j in range(4)]; c = np.mean(V, 0)
+        elif fam == 'void':     # a round crescent moon stands on the outside, horns up, its belly sunk in the plate
+            Rc = .062; pc = base(.58, -.007)[0]; C = pc + eb * Rc; ths = np.linspace(-1.45, 1.45, 15)
+            Pp = [C + Rc * (-ea * math.sin(t_) - eb * math.cos(t_)) for t_ in ths]; R = [.0025 + .0200 * math.cos(t_ / 1.45 * PI / 2) for t_ in ths]
+            s.horn(cry, Pp, R, 7); s.horn(lit, [p_ + U(C - p_) * r * .9 for p_, r in zip(Pp[2:13], R[2:13])], [r * .2 for r in R[2:13]], 3, keep=1, smooth=False)
+            s.torn(pc + eb * .006, eb, .020, 8, .004)
+            s.sprinkle(cry, fam, .56, 7, .05)
+        else:                   # one broad flat shield fin on the outside, no spike
+            ln, th_, xa, xb = .056, .0055, .90, .90 - .140 / L; d = U(-ea * .30 + eb * .954)
+            pA = base(xa, -.010)[0]; pB = base(xb, -.010)[0]; V = []; h = ln + .010
+            for z in (th_ / 2, -th_ / 2): V += [pA + et * z, pB + et * z, pB + d * h * .68 - ea * .010 + et * z * .8, pB + d * h + ea * .020 + et * z * .6, pA + d * h - ea * .026 + et * z * .6, pA + d * h * .68 + et * z * .8]
+            Fc = [(0, 1, 2, 3, 4, 5), (6, 7, 8, 9, 10, 11)] + [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)]; c = np.mean(V, 0)
             s.put('glass', V, Fc, [et, -et] + [np.mean([V[i] for i in g_], 0) - c for g_ in Fc[2:]])
-            tA, tB = pA + d * (ln + .010), pB + d * (ln + .010)
+            tA, tB = pA + d * h - ea * .026, pB + d * h + ea * .020
             s.bar(lit, [tB, tA], .0062, .0022, d, keep=1)
-            for z in (-1, 1): s.bar(lit, [pA + d * .020 + et * z * th_ / 2, pA * .55 + pB * .45 + d * ln * .55 + et * z * th_ * .45, tB - d * .006 + et * z * th_ * .32], .0024, .0012, et * z, keep=1 if z < 0 else 0, sides=3)
-            for j in range(6):
-                xx = xa + (xb - xa) * j / 5
+            for z in (-1, 1): s.bar(lit, [pA + d * .020 + et * z * th_ / 2, pA * .5 + pB * .5 + d * h * .5 + et * z * th_ * .45, tB - d * .006 + et * z * th_ * .32], .0024, .0012, et * z, keep=1 if z < 0 else 0, sides=3)
+            for j in range(9):
+                xx = xa + (xb - xa) * j / 8
                 for q in (-1, 1): pq, nq = base(xx); s.shard('lip', pq + et * q * .0058 - nq * .002, U(nq + et * q * .7), .0068, .0034, 3, mid=.35, fat=.8, keep=1)
-            for xx, q in ((xa + .03, 1), (xb - .02, -1)): pq, nq = base(xx, -.004); s.pane('glass', pq, U(eb * .85 - ea * .3 * q), .034, .010, et + ea * .3 * q, .003, keep=1)
             s.sprinkle('ice', fam, .68, 6, .05)
     return fn
 
@@ -312,6 +330,7 @@ def turned(res):
 
 
 SKIN_FREE = lambda p: float(np.linalg.norm(p))
+SKIN_FORE = lambda p: (lambda a: np.linalg.norm(p[1:]) - np.linalg.norm(fore(min(max(p[0], 0), L), a)[0][1:]))(math.atan2(p[1], p[2]))
 
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]; out = args[0]; pics = None if args[1] == '-' else args[1]; want = [a for a in args[2:] if not a.startswith('+')] or list(FAM) + ['gems']
@@ -322,12 +341,12 @@ if __name__ == '__main__':
         if bad: print('TURNED', name, bad, flush=True)
     for fam in FAM:
         if fam not in want: continue
-        mk('glove_%s_cuff' % fam, cuff(fam), hg.SKIN_FORE); mk('glove_%s_crest' % fam, crest(fam), hg.SKIN_FORE); mk('glove_%s_back' % fam, backplate(fam), hg.SKIN_BACK); mk('glove_%s_heart' % fam, heart(fam), SKIN_FREE)
+        mk('glove_%s_cuff' % fam, cuff(fam), SKIN_FORE); mk('glove_%s_crest' % fam, crest(fam), SKIN_FORE); mk('glove_%s_back' % fam, backplate(fam), hg.SKIN_BACK); mk('glove_%s_heart' % fam, heart(fam), SKIN_FREE)
         mk('glove_%s_seg' % fam, segment(fam, False), hg.SKIN_FING); mk('glove_%s_tip' % fam, segment(fam, True), hg.SKIN_FING)
         print('STUDS', fam, ', '.join('%.4ff' % h for h in SEATS[fam]), 'CORE %.4ff' % CORE[fam], flush=True)
     mk('glove_stud', stud, SKIN_FREE)
     if 'gems' in want:
-        for step in range(1, 6): mk('glove_gems_%d' % step, gems(step, False), hg.SKIN_FORE); mk('glove_gems_%d_hand' % step, gems(step, True), hg.SKIN_BACK)
+        for step in range(1, 6): mk('glove_gems_%d' % step, gems(step, False), SKIN_FORE); mk('glove_gems_%d_hand' % step, gems(step, True), hg.SKIN_BACK)
     for fam in FAM:
         if fam not in want: continue
         full = [len(ALL['glove_%s_%s' % (fam, q)][l][1]) * m for l in range(3) for q, m in (('cuff', 1), ('crest', 1), ('back', 1), ('heart', 1), ('seg', 10), ('tip', 5))]

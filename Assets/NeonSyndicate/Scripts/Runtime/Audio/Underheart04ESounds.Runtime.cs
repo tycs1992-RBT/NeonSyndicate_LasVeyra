@@ -189,7 +189,8 @@ namespace NeonSyndicate
                     }
                     float[] data = null;
                     string error = null;
-                    try { data = UhAudioBank.Make(i); }
+                    // A recorded sound is not worked out: the empty array says that it is ready to be taken over.
+                    try { data = RecordedSounds.Has("Underheart 04E " + UhAudioBank.Name(i)) ? new float[0] : UhAudioBank.Make(i); }
                     catch (Exception e) { error = e.GetType().Name + ": " + e.Message; }
                     lock (bank.Lock)
                     {
@@ -252,8 +253,7 @@ namespace NeonSyndicate
         {
             try
             {
-                AudioClip clip = AudioClip.Create("Underheart 04E " + UhAudioBank.Name(index), data.Length, 1, AudioSynth.Rate, false);
-                if (!clip.SetData(data, 0)) throw new InvalidOperationException("sample upload failed");
+                AudioClip clip = RecordedSounds.ClipOrMade("Underheart 04E " + UhAudioBank.Name(index), () => data.Length > 0 ? data : UhAudioBank.Make(index));
                 bank.Clips[index] = clip;
                 bank.Uploaded++;
                 lock (bank.Lock)
@@ -367,6 +367,8 @@ namespace NeonSyndicate
             }
             AudioClip clip = ClipAt(UhAudioBank.Sfx(id), true);
             if (clip == null) return;
+            // "A new goal" and "a card" are message sounds: they share one gate with all the others.
+            if (!positional && (id == UhSfx.UiTrack || id == UhSfx.UiCard) && !am.Message()) return;
             float vol = cue.Volume * Mathf.Clamp01(float.IsNaN(volume) ? 1f : volume);
             float p = Mathf.Clamp(float.IsNaN(pitch) ? 1f : pitch, 0.25f, 3f);
             if (cue.PitchJitter > 0f) p *= 1f + UnityEngine.Random.Range(-cue.PitchJitter, cue.PitchJitter);

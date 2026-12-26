@@ -46,12 +46,18 @@ namespace NeonSyndicate
             ThreadPool.QueueUserWorkItem(MakeAll);
         }
 
+        /// <summary>The name of clip number i: the set and the number of the variation.</summary>
+        internal static string NameOf(int i) { return "Blow " + (BlowSet)(i / LookBlowRules.Variations) + " " + i % LookBlowRules.Variations; }
+
+        /// <summary>The samples of clip number i.</summary>
+        internal static float[] MakeOne(int i) { return LookBlowRules.Make((BlowSet)(i / LookBlowRules.Variations), i % LookBlowRules.Variations); }
+
         private void MakeAll(object unused)
         {
             try
             {
                 float[][] all = new float[Sets * LookBlowRules.Variations][];
-                for (int i = 0; i < all.Length; i++) all[i] = LookBlowRules.Make((BlowSet)(i / LookBlowRules.Variations), i % LookBlowRules.Variations);
+                for (int i = 0; i < all.Length; i++) if (!RecordedSounds.Has(NameOf(i))) all[i] = MakeOne(i);
                 _made = all;
             }
             catch (Exception e) { _error = e.GetType().Name + ": " + e.Message; }
@@ -60,7 +66,7 @@ namespace NeonSyndicate
 
         private void OnDestroy()
         {
-            if (_clips != null) foreach (AudioClip c in _clips) if (c != null) Destroy(c);
+            if (_clips != null) foreach (AudioClip c in _clips) RecordedSounds.Free(c);
             if (_own != null) _own.Damaged -= Struck;
             if (_live == this) _live = null;
         }
@@ -89,10 +95,10 @@ namespace NeonSyndicate
             }
             for (int k = 0; k < 4 && _handed < _made.Length; k++, _handed++)
             {
-                AudioClip c = AudioClip.Create("Blow " + (BlowSet)(_handed / LookBlowRules.Variations) + " " + _handed % LookBlowRules.Variations, _made[_handed].Length, 1, AudioSynth.Rate, false);
-                c.SetData(_made[_handed], 0);
-                _clips[_handed] = c;
-                _made[_handed] = null;
+                int i = _handed;
+                float[] made = _made[i];
+                _clips[i] = RecordedSounds.ClipOrMade(NameOf(i), () => made ?? MakeOne(i));
+                _made[i] = null;
             }
             if (_handed < _made.Length) return;
             _made = null;

@@ -6,8 +6,8 @@ namespace NeonSyndicate
     /// The 04E zone ambience and encounter score. Every frame the zone is resolved (the caller's SetZone, the Underheart
     /// region the player stands in, depth), the weights step toward it over UhAudioRules.ZoneFade, each zone's bed plays
     /// at its equal-power gain (silent beds are stopped), AudioManager reads SurfaceGain for the street layers, details
-    /// of the dominant zone are scattered around the listener, and the score follows Underheart boss fights and
-    /// skirmishes, releasing over a few seconds after victory.
+    /// of the dominant zone are scattered around the listener, and the score asks for the recorded pieces of a fight or a
+    /// boss while Underheart skirmishes and boss fights run (FootMusic plays them, and the calm piece of the place).
     /// </summary>
     public static partial class Underheart04ESounds
     {
@@ -121,8 +121,8 @@ namespace NeonSyndicate
                 target = _debugMusic == 0 ? 0f : (_debugMusic == 2 ? 1f : 0.8f);
                 drive = _debugMusic == 2 ? 1f : 0f;
             }
-            // The car radio wins: no score over a playing station.
-            else if (Game.Radio != null && Game.Radio.PlayerInVehicle && Game.Radio.Station >= 0)
+            // The radio wins: no score over a playing station.
+            else if (Game.Radio != null && Game.Radio.PlayerInVehicle && Game.Radio.Playing)
             {
                 target = 0f;
                 drive = 0f;
@@ -131,44 +131,10 @@ namespace NeonSyndicate
             float down = dt / (_musicForceRelease ? 0.05f : UhAudioRules.MusicRelease);
             _musicLevel = target > _musicLevel ? Mathf.Min(target, _musicLevel + up) : Mathf.Max(target, _musicLevel - down);
             _driveLevel = drive > _driveLevel ? Mathf.Min(drive, _driveLevel + up) : Mathf.Max(drive, _driveLevel - down);
-            if (_musicLevel <= 0f && _driveLevel <= 0f)
-            {
-                _musicForceRelease = false;
-                if (_musicPlaying)
-                {
-                    for (int i = 0; i < _music.Length; i++)
-                        if (_music[i] != null)
-                        {
-                            _music[i].volume = 0f;
-                            _music[i].Stop();
-                        }
-                    _musicPlaying = false;
-                }
-                return;
-            }
-            if (!_musicPlaying)
-            {
-                AudioClip pulse = ClipAt(UhAudioBank.Music(UhAudioMusic.Pulse), false);
-                AudioClip driveClip = ClipAt(UhAudioBank.Music(UhAudioMusic.Drive), false);
-                if (pulse == null || driveClip == null || _music[0] == null || _music[1] == null)
-                {
-                    _musicLevel = 0f;
-                    _driveLevel = 0f;
-                    return;
-                }
-                // Both layers start together and share a length, so the drive stays on the beat when a boss arrives later.
-                _music[0].clip = pulse;
-                _music[1].clip = driveClip;
-                _music[0].volume = 0f;
-                _music[1].volume = 0f;
-                double start = AudioSettings.dspTime + 0.05;
-                _music[0].PlayScheduled(start);
-                _music[1].PlayScheduled(start);
-                _musicPlaying = true;
-            }
-            float mv = Settings.MusicVolume * VoicePlayer.MusicShare;
-            if (_music[0] != null) _music[0].volume = _musicLevel * 0.55f * mv;
-            if (_music[1] != null) _music[1].volume = _driveLevel * 0.5f * mv;
+            if (_musicLevel <= 0f && _driveLevel <= 0f) _musicForceRelease = false;
+            // The recorded pieces play it: a skirmish is a fight, the drive is a boss. FootMusic fades by its own rules.
+            _musicPlaying = target > 0f || _musicLevel > 0f;
+            if (_musicPlaying) FootMusic.Underheart(target, drive);
         }
     }
 }

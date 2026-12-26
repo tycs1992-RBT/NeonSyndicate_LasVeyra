@@ -226,7 +226,7 @@ namespace NeonSyndicate
         public IEnumerator Say(string speaker, string line)
         {
             _skipRest = false;
-            float seconds = SagaDirection04L.ReadSeconds(line);
+            float seconds = VoicePlayer.Stay(speaker, line, SagaDirection04L.ReadSeconds(line));
             if (Game.Hud != null) Game.Hud.Subtitle(speaker, line, seconds);
             int shownFrame = Time.frameCount;
             float end = Time.time + seconds;
@@ -263,7 +263,10 @@ namespace NeonSyndicate
                 {
                     LinePerformance04L(pairs[i], pairs[i + 1], i / 2);
                     IEnumerator e = Say(pairs[i], pairs[i + 1]);
-                    while (e.MoveNext()) yield return null;
+                    bool more = e.MoveNext();
+                    // The answer is fetched while this line is spoken.
+                    if (i + 3 < pairs.Length) VoicePlayer.Soon(pairs[i + 2], pairs[i + 3]);
+                    while (more) { yield return null; more = e.MoveNext(); }
                     if (_skipRest) { _skipRest = false; yield break; }
                 }
             }

@@ -20,9 +20,11 @@ E = brd()
 ANVIL = brd(.50, .012, -1.3, 1.25, 1.3)         # the first anvil, bigger, its horn to the elbow
 ANCHOR = brd(.38)
 WING = brd(.62)
-HEAD = brd(.72)
-KILN = brd(.66)
-SUN_C, KILN_C = (-.012, .032), (.000, .022)
+HEAD = brd(.72, .010)
+KILN = brd(.42)
+RING = brd(.80)
+COMB = brd(.64)
+SUN_C, KILN_C = (-.012, .032), (.000, .028)
 
 
 def big0(s):        # Dawnsplitter: a flat sun disc cut in two halves, light in the gap, short rays
@@ -72,17 +74,16 @@ def claws4(s):      # three claws of coal over the knuckles
         s.tube('na', P, [.0078, .0066, .0045, .0012], 5); s.ball('nk', P[0], .0095, axis=tuple(HND.n))
 
 
-def big5(s):        # Skein's Tongue: the forked tongue, big, both prongs in the plane he is seen in from behind
-    p0 = fore(L * .58, PI / 2, .022)[0]
-    s.tube('na', [p0 + A(.004, 0, 0), p0 + A(-.030, .010, 0), p0 + A(-.066, .016, 0), p0 + A(-.104, .008, 0)], [.0105, .0090, .0065, .0015], 6)
-    s.tube('na', [p0 + A(-.020, .006, 0), p0 + A(-.040, .026, 0), p0 + A(-.060, .046, 0), p0 + A(-.084, .061, 0)], [.0085, .0080, .0060, .0015], 6)
+def big5(s):        # Skein's Tongue: one big ring of wire stands over the wrist half, a bright bead on its top (Thunderhead is a cloud at the elbow)
+    c = (0, .035)
+    s.hoop('na', RING, c, .028, .0080, .010, n=16); s.hoop('nm', RING, c, .0195, .004, .013, n=12)
+    s.ball('nb', RING.p(0, .065), .0060, axis=(0, 1, 0)); s.strip('nm', RING, [(-.022, -.004), (-.018, .012)], [(.022, -.004), (.018, .012)], .022, 0, .15)
 
 
-def big6(s):        # Harrow: a dark ball, and a thin crescent of six tenths of a circle standing upright behind it
-    c = (-.022, .034)
-    s.disc('nk', E, c, .019, .034, n=14, bev=.45); s.ball('nk', E.p(c[0], c[1]), .0185, axis=(1, 0, 0))
-    arc = circ(c, .0335, 16, rad(72), rad(288)); s.rib('na', E, arc, [.0015 + .0065 * math.sin(PI * i / 16) for i in range(17)], .009, 0, .3)
-    s.strip('nm', E, [(-.060, -.004), (-.060, .018)], [(.016, -.004), (.016, .018)], .026, 0, .1)
+def big6(s):        # Harrow: a comb of six tall thin teeth along the whole outer side, swept to the elbow (Null Anvil is one block)
+    s.strip('nk', COMB, [(-.074, -.004), (-.074, .010)], [(.076, -.004), (.076, .010)], .022, 0, .15)
+    for i, u in enumerate((-.060, -.036, -.012, .012, .036, .060)):
+        h = .060 - .0035 * i; Lp, Rp = leaf((u, .006), 112, h, .0125, 4); s.strip('na' if i % 2 == 0 else 'nk', COMB, Lp, Rp, .009, 0, .35)
 
 
 def big7(s):        # Long Winter: a straight wall of five ice teeth, every one of another height
@@ -92,13 +93,13 @@ def big7(s):        # Long Winter: a straight wall of five ice teeth, every one 
     for t in tips: s.ball('nb', E.p(t[0], t[1], 0), .0034, keep=1, axis=(0, 0, 1))
 
 
-def big8(s):        # Kiln Heart: a round kiln mouth, the fire deep inside it, a short chimney
-    c = KILN_C; T = .034; K = KILN
-    s.disc('nm', K, c, .030, T, n=14, bev=.2, sx=1.5); s.disc('nk', K, c, .019, T + .002, n=12, bev=.0)
-    for z in (-1, 1): s.disc('nb', K, c, .012, .003, z * (T / 2 + .0015), n=8, bev=.3)
-    s.strip('nm', K, [(-.038, .030), (-.038, .064)], [(-.022, .040), (-.022, .064)], .018, 0, .1)
-    s.strip('nk', K, [(-.043, .062), (-.043, .068)], [(-.017, .062), (-.017, .068)], .024, 0, .15)
-    s.strip('nk', K, [(-.052, -.004), (-.052, .004)], [(.052, -.004), (.052, .004)], T + .006, 0, .1)
+def big8(s):        # Kiln Heart: a tall lantern stands over the elbow, fire in its window, a ring to carry it (Cinder Kin is a long head)
+    c = KILN_C; T = .030; K = KILN
+    s.strip('nm', K, [(-.030, .000), (-.030, .048)], [(.030, .000), (.030, .048)], T, 0, .12)
+    s.strip('nk', K, [(-.040, .046), (0, .060)], [(.040, .046), (0, .060)], T + .004, 0, .2)
+    for z in (-1, 1): s.strip('nb', K, [(-.020, c[1] - .016), (-.020, c[1] + .014)], [(.020, c[1] - .016), (.020, c[1] + .014)], .003, z * (T / 2 + .0012), .2)
+    s.hoop('nm', K, (0, .0655), .0065, .0032, .006, n=10)
+    s.strip('nk', K, [(-.038, -.005), (-.038, .003)], [(.038, -.005), (.038, .003)], T + .006, 0, .1)
 
 
 def big9(s):        # Rod of Nine: three upright rods, three separate dark rings on each, a ball head
@@ -128,5 +129,5 @@ BIG = (big0, big1, big2, big3, big4, big5, big6, big7, big8, big9, big10, big11)
 SKIP = (1, 2, 4, 7, 8, 9)
 HANDX = {4: claws4}
 # living things that moved with their crest: the anvil's grit, the beast's eye, the kiln's fire, the arc between the rods
-PIV = {2: (ANVIL, (0, .016, 0)), 4: (brd(.72, .012, .45, 1., 1.3), (-.012 / .45, .054, 0)), 8: (brd(.66, .012, 1., 1., 1.05), (KILN_C[0] - .004, KILN_C[1] - .004, 0)),
+PIV = {2: (ANVIL, (0, .016, 0)), 4: (brd(.72, .010, .45, 1., 1.3), (-.012 / .45, .054, 0)), 8: (brd(.42, .012, 1., 1., 1.05), (KILN_C[0] - .004, KILN_C[1] - .004, 0)),
        9: (Fr(E.p(0, .0455), (1.24, 0, 0), (0, .3, 0), (0, 0, 1)), (0, 0, 0))}

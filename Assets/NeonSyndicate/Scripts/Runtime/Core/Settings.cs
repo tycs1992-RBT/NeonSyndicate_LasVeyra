@@ -27,7 +27,7 @@ namespace NeonSyndicate
         public static float MasterVolume = 0.85f;
         public static float MusicVolume = 0.55f;
         public static float SfxVolume = 0.9f;
-        /// <summary>Loudness of the murmured voices of spoken lines (0: off).</summary>
+        /// <summary>Loudness of the recorded voices of spoken lines (0: off).</summary>
         public static float VoiceVolume = 0.6f;
         public static GraphicsPreset Graphics = GraphicsPreset.High;
         public static float TrafficDensity = 1f;

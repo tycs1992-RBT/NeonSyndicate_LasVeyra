@@ -229,10 +229,8 @@ namespace NeonSyndicate
             _lastPlayed = new float[n];
             for (int i = 0; i < n; i++)
             {
-                float[] data = CreatureSounds.Make((CreatureSounds.Clip)i);
-                AudioClip c = AudioClip.Create("Creature " + (CreatureSounds.Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                c.SetData(data, 0);
-                _clips[i] = c;
+                CreatureSounds.Clip id = (CreatureSounds.Clip)i;
+                _clips[i] = RecordedSounds.ClipOrMade("Creature " + id, () => CreatureSounds.Make(id));
                 _lastPlayed[i] = -9f;
             }
             _pool = new AudioSource[10];
@@ -277,6 +275,7 @@ namespace NeonSyndicate
             s.pitch = CreatureSounds.PitchFor(size) * Random.Range(0.93f, 1.07f) * (Time.timeScale < 0.8f ? 0.7f : 1f);
             s.minDistance = big ? 8f : 2.5f;
             s.maxDistance = big ? 160f : 60f;
+            RecordedSounds.Dress(s);
             s.Play();
         }
     }

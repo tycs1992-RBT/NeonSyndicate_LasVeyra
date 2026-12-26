@@ -88,10 +88,8 @@ namespace NeonSyndicate
             _clips = new AudioClip[n];
             for (int i = 0; i < n; i++)
             {
-                float[] data = TravelSounds.Make((TravelSounds.Clip)i);
-                AudioClip c = AudioClip.Create("Travel " + (TravelSounds.Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                c.SetData(data, 0);
-                _clips[i] = c;
+                TravelSounds.Clip id = (TravelSounds.Clip)i;
+                _clips[i] = RecordedSounds.ClipOrMade("Travel " + id, () => TravelSounds.Make(id));
             }
             _wind = NewSource(parent, "Travel Wind");
             _wind.loop = true;
@@ -145,6 +143,7 @@ namespace NeonSyndicate
             s.clip = _clips[(int)c];
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch * (Time.timeScale < 0.8f ? 0.75f : 1f);
+            RecordedSounds.Dress(s);
             s.Play();
         }
     }

@@ -31,7 +31,35 @@ namespace NeonSyndicate
         private static readonly int OrderId = Shader.PropertyToID("_Order");
         private static Arm[] _arms;
 
-        private static void ResetArms() { _arms = null; }
+        /// <summary>Where the wrists of the led hands of light are in this frame (right, left), and whether his pose follows one of them.</summary>
+        private static Vector3 _reachR, _reachL;
+        private static bool _wantR, _wantL, _reaching;
+
+        private static void ResetArms() { _arms = null; _wantR = _wantL = _reaching = false; }
+
+        /// <summary>
+        /// Called once a frame after the hands were placed: while one led hand of light hangs on his arm, his real arm is
+        /// stretched out at its wrist, so it is one long arm and never a sign that stands beside him. Two hands (the twin
+        /// beam) have a pose of their own, and a clash has the last word.
+        /// </summary>
+        private static void ReachOut()
+        {
+            PlayerController p = Game.Player;
+            HumanoidPose pose = p != null && p.Anim != null ? p.Anim.Pose : null;
+            bool one = _wantR != _wantL && pose != null && !CrewBattle.InClash;
+            if (one)
+            {
+                pose.HandGoal = _wantR ? _reachR : _reachL;
+                pose.HandGoalKind = _wantR ? 1 : 3;
+                _reaching = true;
+            }
+            else if (_reaching)
+            {
+                _reaching = false;
+                if (pose != null && !CrewBattle.InClash) pose.HandGoalKind = 0;
+            }
+            _wantR = _wantL = false;
+        }
 
         /// <summary>How many arms of light are drawn now.</summary>
         public static int LiveArms
@@ -55,6 +83,8 @@ namespace NeonSyndicate
             way = wrist - arm.position;
             way = way.sqrMagnitude > 1e-8f ? way.normalized : hand.forward;
             scale = Mathf.Max(0.3f, rig.Scale) / LookArmRules.MadeFor;
+            // The arm of light starts on his cuff, above the wrist, so its first band wraps the metal.
+            wrist -= way * (HandLightRules.CuffUp * scale);
             return true;
         }
 
@@ -151,6 +181,10 @@ namespace NeonSyndicate
                 a.Wide = HandLightRules.WristWide * unit;
                 a.T.SetPositionAndRotation(cuff, Quaternion.identity);
                 Lay(a, it.Tone.Family, forearm, wrist - cuff, fingers, HandLightRules.CuffWide * body, a.Wide);
+                if (it.Mode == Mode.Led && Game.Player != null && it.Rig == Game.Player.Rig)
+                {
+                    if (it.Left) { _wantL = true; _reachL = wrist; } else { _wantR = true; _reachR = wrist; }
+                }
             }
             else if (!it.Snapped)
             {
@@ -186,7 +220,7 @@ namespace NeonSyndicate
                 // Bands and rows of broken plates take turns; the first band lies round his cuff.
                 bool band = (i & 1) == 0;
                 int sides = band ? HandLightRules.ArmSides : Mathf.Clamp((int)look.x, 3, HandLightRules.ArmSides);
-                float t0 = (i + 0.08f) / pieces, t1 = (i + (band ? 0.46f : 0.94f)) / pieces;
+                float t0 = HandLightRules.ArmPlace((i + 0.08f) / pieces), t1 = HandLightRules.ArmPlace((i + (band ? 0.46f : 0.94f)) / pieces);
                 float open = band ? 1.04f : look.y, keep = band ? 1f : look.z, fill = band ? 0.93f : look.w;
                 Vector3 c0 = HandLightRules.ArmPoint(zero, forearm, to, fingers, t0), c1 = HandLightRules.ArmPoint(zero, forearm, to, fingers, t1);
                 Vector3 w0 = HandLightRules.ArmWay(zero, forearm, to, fingers, t0).normalized, w1 = HandLightRules.ArmWay(zero, forearm, to, fingers, t1).normalized;
@@ -196,7 +230,7 @@ namespace NeonSyndicate
                 float half = Mathf.PI / sides * fill, turn = i * 0.55f;
                 for (int j = 0; j < sides; j++)
                 {
-                    float at = turn + j * 2f * Mathf.PI / sides, rough = band ? 1f : 0.86f + 0.3f * ArmChance(i, j);
+                    float at = turn + j * 2f * Mathf.PI / sides, rough = band ? 1f : 0.95f + 0.1f * ArmChance(i, j);
                     Vector3 p0 = c0 + (u0 * Mathf.Cos(at - half) + v0 * Mathf.Sin(at - half)) * r0;
                     Vector3 p1 = c0 + (u0 * Mathf.Cos(at + half) + v0 * Mathf.Sin(at + half)) * r0;
                     Vector3 p2 = c1 + (u1 * Mathf.Cos(at + half * keep) + v1 * Mathf.Sin(at + half * keep)) * (r1 * rough);

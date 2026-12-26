@@ -43,7 +43,7 @@ namespace NeonSyndicate
             _work = Task.Run(() =>
             {
                 float[][] all = new float[(int)Clip.Count][];
-                for (int i = 0; i < all.Length; i++) all[i] = Make((Clip)i);
+                for (int i = 0; i < all.Length; i++) if (!RecordedSounds.Has("Breach " + (Clip)i)) all[i] = Make((Clip)i);
                 return all;
             });
         }
@@ -60,8 +60,8 @@ namespace NeonSyndicate
             if (_data == null || _made >= (int)Clip.Count) return;
             if (_clips == null) _clips = new AudioClip[(int)Clip.Count];
             float[] d = _data[_made];
-            _clips[_made] = AudioClip.Create("Breach " + (Clip)_made, d.Length, 1, AudioSynth.Rate, false);
-            _clips[_made].SetData(d, 0);
+            Clip id = (Clip)_made;
+            _clips[_made] = RecordedSounds.ClipOrMade("Breach " + id, () => d ?? Make(id));
             _made++;
             if (_made >= (int)Clip.Count) _data = null;
         }
@@ -108,6 +108,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = Voice(f);
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

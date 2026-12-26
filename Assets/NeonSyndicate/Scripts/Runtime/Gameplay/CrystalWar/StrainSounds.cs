@@ -58,10 +58,7 @@ namespace NeonSyndicate
 
         private static AudioClip Build(Clip c)
         {
-            float[] data = Make(c);
-            AudioClip clip = AudioClip.Create("Strain " + c, data.Length, 1, AudioSynth.Rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return RecordedSounds.ClipOrMade("Strain " + c, () => Make(c));
         }
 
         /// <summary>Makes a clip before it is needed, so nothing is built in the middle of a fight.</summary>
@@ -90,6 +87,7 @@ namespace NeonSyndicate
             s.spatialBlend = 1f;
             s.minDistance = 4f;
             s.maxDistance = maxDistance;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

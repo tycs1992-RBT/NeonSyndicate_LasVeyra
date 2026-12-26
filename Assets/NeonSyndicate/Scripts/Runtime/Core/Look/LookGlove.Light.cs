@@ -21,6 +21,7 @@ namespace NeonSyndicate
         }
 
         private readonly Material[] _lights = new Material[GloveGlowRules.Zones * 2];
+        private readonly Material[] _cuffLights = new Material[GloveGlowRules.Thirds];
         private readonly List<Own> _taken = new List<Own>();
         private readonly List<MeshRenderer> _found = new List<MeshRenderer>();
         private int _takenFor;
@@ -43,6 +44,14 @@ namespace NeonSyndicate
             return _lights[i];
         }
 
+        /// <summary>The light of the seams and channels of one third of the cuff (0 wrist, 1 middle, 2 elbow): the charge climbs them.</summary>
+        private Material CuffLight(int third)
+        {
+            third = Mathf.Clamp(third, 0, GloveGlowRules.Thirds - 1);
+            if (_cuffLights[third] == null) _cuffLights[third] = new Material(_glow) { name = _glow.name + " cuff " + third };
+            return _cuffLights[third];
+        }
+
         /// <summary>Sets the light of every glowing part for this frame. Kick is the old flare of the arm (0 to 1) and still lifts it a little.</summary>
         private void Shine(float kick)
         {
@@ -57,6 +66,7 @@ namespace NeonSyndicate
                 if (_lights[i] == null) continue;
                 Paint(_lights[i], _glowBase, _glowHas, GloveGlowRules.Level(i / 2, (i & 1) == 1, g, time, calm) + lift, eye, 1f);
             }
+            for (int i = 0; i < _cuffLights.Length; i++) if (_cuffLights[i] != null) Paint(_cuffLights[i], _glowBase, _glowHas, GloveGlowRules.CuffLevel(i, g, time, calm) + lift, eye, 1f);
             // The crystal in the palm, the lit studs, the heart crystal and everything taken go with the back of the hand.
             float hand = GloveGlowRules.Level(GloveGlowRules.Hand, false, g, time, calm) + lift;
             Paint(_glow, _glowBase, _glowHas, hand, eye, 1f);
@@ -72,6 +82,7 @@ namespace NeonSyndicate
             if (m == null) return false;
             if (m == _glow) return true;
             for (int i = 0; i < _lights.Length; i++) if (_lights[i] == m) return true;
+            for (int i = 0; i < _cuffLights.Length; i++) if (_cuffLights[i] == m) return true;
             return false;
         }
 
@@ -210,6 +221,11 @@ namespace NeonSyndicate
             {
                 if (_lights[i] != null) Object.Destroy(_lights[i]);
                 _lights[i] = null;
+            }
+            for (int i = 0; i < _cuffLights.Length; i++)
+            {
+                if (_cuffLights[i] != null) Object.Destroy(_cuffLights[i]);
+                _cuffLights[i] = null;
             }
             for (int i = 0; i < _taken.Count; i++) if (_taken[i].Copy != null) Object.Destroy(_taken[i].Copy);
             _taken.Clear();

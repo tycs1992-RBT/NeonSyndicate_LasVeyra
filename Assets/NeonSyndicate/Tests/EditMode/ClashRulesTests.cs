@@ -152,8 +152,8 @@ namespace NeonSyndicate.Tests.EditMode
             Assert.AreEqual(ClashRules.RingNear, ClashRules.Ring(0f), 1e-5f);
             Assert.AreEqual(ClashRules.RingNear, ClashRules.Ring(-0.1f), 1e-5f, "it holds on the knot, it does not grow again");
             Assert.Greater(ClashRules.Ring(0.5f), ClashRules.Ring(0.2f));
-            Assert.GreaterOrEqual(ClashRules.RingFar, 0.6f, "big enough to read from four metres");
-            Assert.LessOrEqual(ClashRules.RingFar, 0.9f, "and never taller than the screen at that distance");
+            Assert.LessOrEqual(ClashRules.RingFar * 2f, 0.55f + 1e-4f, "at most 0.55 m wide at the start");
+            Assert.Greater(ClashRules.RingNear, ClashCoreRules.Heart(0f), "it closes on the edge of the heart");
             s.Beat = ClashRules.Beats;
             Assert.AreEqual(99f, ClashRules.BeatIn(s, 1f), 1e-5f);
         }
@@ -174,6 +174,46 @@ namespace NeonSyndicate.Tests.EditMode
                 Assert.AreEqual(99f, ClashRules.FistMiddle(0.01f, d), 1e-5f, "over");
             }
             Assert.Greater(ClashRules.FistWindow(DifficultyLevel.Story), ClashRules.FistWindow(DifficultyLevel.Veteran));
+        }
+
+        [Test]
+        public void TheCoreIsBigGrowsAndTheShockRingsGrow()
+        {
+            Assert.GreaterOrEqual(ClashCoreRules.Size(0, false, 0f, false), 0.45f, "three times the old knot");
+            Assert.Greater(ClashCoreRules.Size(2, false, 0f, false), ClashCoreRules.Size(1, false, 0f, false));
+            Assert.Greater(ClashCoreRules.Size(1, true, 0f, false), ClashCoreRules.Size(1, false, 0f, false), "the knot of two beams is far away, so it is bigger");
+            Assert.Greater(ClashCoreRules.Size(3, true, 0f, false), ClashCoreRules.Size(0, true, 0f, false) * 2f, "it grows with every beat");
+            Assert.Greater(ClashCoreRules.Size(0, false, 1f, false), ClashCoreRules.Size(0, false, 0f, false), "a beat makes it jump");
+            Assert.Less(ClashCoreRules.Size(0, false, 0f, true), ClashCoreRules.Size(0, false, 0f, false), "Reduced Effects");
+            Assert.Less(ClashCoreRules.Shock(1, false), ClashCoreRules.Shock(2, false));
+            Assert.Less(ClashCoreRules.Shock(2, false), ClashCoreRules.Shock(3, false));
+            Assert.Less(ClashCoreRules.Shock(3, true), ClashCoreRules.Shock(3, false));
+            Assert.AreEqual(0.5f, ClashCoreRules.SlowSeconds, 1e-5f);
+            Assert.GreaterOrEqual(ClashCoreRules.Burst, 3.4f, "as wide as two men");
+            Assert.Greater(ClashCoreRules.Close(0.8f, 2f), 0f, "fists apart: he steps in");
+            Assert.Less(ClashCoreRules.Close(-0.3f, 1.4f), 0f, "fists through each other: he gives way");
+            Assert.AreEqual(0f, ClashCoreRules.Close(0.1f, 1.4f), 1e-5f, "touching: he stands");
+            Assert.Less(ClashCoreRules.Close(1f, 0.5f), 0f, "never into the enemy's body");
+        }
+
+        [Test]
+        public void TheHeartAndItsNeedles()
+        {
+            Assert.AreEqual(0.11f, ClashCoreRules.Heart(0f), 1e-5f);
+            Assert.AreEqual(0.16f, ClashCoreRules.Heart(1f), 1e-5f);
+            Assert.AreEqual(2f, ClashCoreRules.Bigger(3, true), 1e-5f, "the beam knot is up to twice as big");
+            Assert.AreEqual(1f, ClashCoreRules.Bigger(3, false), 1e-5f);
+            Assert.IsTrue(ClashCoreRules.Needles >= 12 && ClashCoreRules.Needles <= 16);
+            Assert.IsTrue(ClashCoreRules.Flicker >= 8f && ClashCoreRules.Flicker <= 12f);
+            for (float dice = 0f; dice <= 1f; dice += 0.1f)
+            {
+                Assert.GreaterOrEqual(ClashCoreRules.Needle(dice, 0f, true), 0.2f - 1e-5f);
+                Assert.LessOrEqual(ClashCoreRules.Needle(dice, 0f, true), 0.55f + 1e-5f);
+                for (float up = 0.3f; up <= 1f; up += 0.1f)
+                    Assert.LessOrEqual(ClashCoreRules.Needle(dice, up, true) * up, ClashCoreRules.Chin + 1e-4f, "no needle rises past the chins");
+            }
+            Assert.Greater(ClashCoreRules.Strength(1f), 1.5f, "by day it is stronger than 1, for the bloom on bright sand");
+            Assert.Less(ClashCoreRules.Strength(3.5f), ClashCoreRules.Strength(1f) * 0.5f, "at night it does not burn out");
         }
 
         [Test]

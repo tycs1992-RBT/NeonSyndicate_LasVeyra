@@ -22,6 +22,7 @@ namespace NeonSyndicate
         private static void ResetClashRows()
         {
             for (int i = 0; i < _clashRows.Length; i++) _clashRows[i] = null;
+            ResetClashLight();
         }
 
         internal static Mesh ClashRowMesh(WarFamily f, int count)

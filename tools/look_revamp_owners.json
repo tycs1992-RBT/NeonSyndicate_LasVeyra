@@ -749,6 +749,21 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/MissionContext.Performance04L.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Fights that fight back, second looks: gauntlets, clash, catch, answers, missions; recorded sound first, made sound calm (owner orders of 2026-12-25, 19:06 and 20:17).",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/AudioManager.Frontier04OG.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/CombatSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/CreatureSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/GadgetSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/LootSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/TravelSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/Underheart04ESounds.Loops.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Audio/Underheart04ESounds.Runtime.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSounds.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/InhabitedCity/InhabitedResidents04C.cs"
+   ]
   }
  ],
  "new_in": [
@@ -781,7 +796,11 @@
   "Assets/NeonSyndicate/Tests/EditMode/*",
   "Assets/NeonSyndicate/Resources/Quests/*",
   "Assets/NeonSyndicate/Resources/Events/*",
-  "Docs/*"
+  "Docs/*",
+  "Assets/NeonSyndicate/Scripts/Editor/SoundImportDefaults.cs*",
+  "Assets/NeonSyndicate/Resources/Sound.meta",
+  "Assets/NeonSyndicate/Resources/Sound/*",
+  "tools/sound/*"
  ],
  "must_stay": [
   "Assets/NeonSyndicate/Scripts/Runtime/Core/Game.cs",

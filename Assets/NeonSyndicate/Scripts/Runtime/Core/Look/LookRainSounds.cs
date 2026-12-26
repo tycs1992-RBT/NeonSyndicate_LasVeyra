@@ -10,7 +10,7 @@ namespace NeonSyndicate
     /// </summary>
     public static class LookRainSounds
     {
-        private enum Clip { Storm, Roof, Trickle, ThunderNear, ThunderMid, ThunderFar, Count }
+        internal enum Clip { Storm, Roof, Trickle, ThunderNear, ThunderMid, ThunderFar, Count }
 
         private static Transform _parent;
         private static Task<float[][]> _work;
@@ -33,7 +33,7 @@ namespace NeonSyndicate
             _work = Task.Run(() =>
             {
                 float[][] all = new float[(int)Clip.Count][];
-                for (int i = 0; i < all.Length; i++) all[i] = Make((Clip)i);
+                for (int i = 0; i < all.Length; i++) if (!RecordedSounds.Has("Rain " + (Clip)i)) all[i] = Make((Clip)i);
                 return all;
             });
         }
@@ -48,8 +48,9 @@ namespace NeonSyndicate
             _clips = new AudioClip[data.Length];
             for (int i = 0; i < data.Length; i++)
             {
-                _clips[i] = AudioClip.Create("Rain " + (Clip)i, data[i].Length, 1, AudioSynth.Rate, false);
-                _clips[i].SetData(data[i], 0);
+                Clip id = (Clip)i;
+                float[] made = data[i];
+                _clips[i] = RecordedSounds.ClipOrMade("Rain " + id, () => made ?? Make(id));
             }
             _storm = Source("Storm", Clip.Storm, 0f, true);
             _roof = Source("Roof", Clip.Roof, 0f, true);
@@ -91,7 +92,7 @@ namespace NeonSyndicate
         private static void Ease(AudioSource s, float volume, float dt)
         {
             if (s == null) return;
-            s.volume = Mathf.MoveTowards(s.volume, Mathf.Clamp01(volume), dt * 0.7f);
+            s.volume = Mathf.MoveTowards(s.volume, Mathf.Clamp01(volume * RecordedSounds.LevelOf(s.clip)), dt * 0.7f);
             if (s.volume > 0.003f) { if (!s.isPlaying) s.Play(); }
             else if (s.isPlaying && volume <= 0f) s.Stop();
         }
@@ -106,12 +107,13 @@ namespace NeonSyndicate
             s.clip = _clips[(int)Clip.ThunderNear + LookRainRules.ThunderKind(distance)];
             s.volume = volume;
             s.pitch = Random.Range(0.86f, 1.08f);
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
         // ------------------------------------------------------------------ recipes (pure maths, on a worker thread)
 
-        private static float[] Make(Clip c)
+        internal static float[] Make(Clip c)
         {
             float[] b;
             GRand r = new GRand(4400 + (int)c * 97);

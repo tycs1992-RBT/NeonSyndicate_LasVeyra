@@ -41,6 +41,9 @@ namespace NeonSyndicate
                 Vector3 spot = KeeperSpot(i);
                 NpcController keeper = c.Enemy(spot, WeaponId.Fists, KeeperLook(kind), 180f);
                 keeper.DisplayName = StoryHandRules.KeeperName(kind);
+                // A giant of its stone: the whole body grows from the feet, and what is measured from its height grows with it.
+                keeper.transform.localScale = Vector3.one * StoryHandRules.KeeperScale;
+                keeper.BodyHeight *= StoryHandRules.KeeperScale;
                 keeper.FightAs(kind == KeeperKind.Stone ? CrewKind.Warder : kind == KeeperKind.Floating ? CrewKind.Caster : CrewKind.Striker, KeeperFamily(kind), 0);
                 keeper.GuardAt(keeper.transform.position);
                 seals.Add(SealKeeper.Put(keeper, kind, watch));
@@ -106,9 +109,9 @@ namespace NeonSyndicate
             a.Jacket = false; a.LongSleeves = true; a.Glasses = false; a.Female = false;
             a.Headwear = Headwear.None;
             a.Beard = false;
-            if (kind == KeeperKind.Stone) { a.Bulk = 1.6f; a.Height = 1.14f; }
-            else if (kind == KeeperKind.Floating) { a.Bulk = 0.85f; a.Height = 1.04f; }
-            else { a.Bulk = 0.8f; a.Height = 1.16f; }
+            if (kind == KeeperKind.Stone) { a.Bulk = 1.8f; a.Height = 1.16f; }
+            else if (kind == KeeperKind.Floating) { a.Bulk = 1.1f; a.Height = 1.16f; }
+            else { a.Bulk = 1.2f; a.Height = 1.18f; }
             return a;
         }
     }
@@ -125,6 +128,7 @@ namespace NeonSyndicate
         private readonly IDamageFilter _inner;
         private readonly WardLook _look;
         private readonly KeeperBody _body;
+        private readonly SealDisc _disc;
         private readonly List<GameObject> _signs = new List<GameObject>();
         private float _share = 1f, _crackAt = -9f;
         private bool _open;
@@ -142,22 +146,10 @@ namespace NeonSyndicate
             _look = BattleFx.Ward(owner, f);
             _look.Set(1f);
             _body = KeeperBody.Put(owner, kind);
-            HandMove shown = StoryHandRules.Shown(kind);
-            Color c = StoryHandRules.Tint(shown);
-            float top = Mathf.Max(1.7f, owner.BodyHeight) + 1.15f + (kind == KeeperKind.Floating ? KeeperBody.Float : 0f);
-            HandShape shape = StoryHandRules.Shape(shown);
-            if (kind == KeeperKind.Stone)
-            {
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.5f, top, 0f), Vector3.down, Vector3.forward, 0.96f, c));
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.5f, top, 0f), Vector3.down, Vector3.forward, 0.96f, c));
-            }
-            else if (kind == KeeperKind.Glass)
-            {
-                // Two palms that meet: the clap.
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.3f, top, 0f), Vector3.up, Vector3.left, 1f, c));
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.3f, top, 0f), Vector3.up, Vector3.right, 1f, c));
-            }
-            else _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0f, top, 0f), Vector3.up, Vector3.back, 1.2f, c));
+            // The seal disc behind the head carries the hand sign and the three rings.
+            float scale = Mathf.Max(0.01f, owner.transform.localScale.y);
+            float tall = Mathf.Max(1.7f, owner.BodyHeight / scale);
+            _disc = SealDisc.Put(owner.transform, new Vector3(0f, tall + 0.2f + (kind == KeeperKind.Floating ? KeeperBody.Float / scale : 0f), -0.42f), 0.9f, f, kind);
         }
 
         /// <summary>Seals a Keeper. Fire and every other filter of the body stay behind the seal.</summary>
@@ -256,6 +248,7 @@ namespace NeonSyndicate
                 _look.Set(Mathf.Clamp01(_share));
                 _look.Hit(at);
                 if (_body != null) _body.BreakTo(_share);
+                if (_disc != null) _disc.BreakRing();
                 BattleSounds.Play(BattleSounds.Clip.WardHit, _owner.CrewFamily, at, 0.8f, 1.3f);
                 return false;
             }
@@ -268,6 +261,7 @@ namespace NeonSyndicate
         private void Shatter()
         {
             _look.Break();
+            if (_disc != null) _disc.Burst();
             for (int i = 0; i < _signs.Count; i++) if (_signs[i] != null) Object.Destroy(_signs[i]);
             _signs.Clear();
             if (_owner != null) BattleSounds.Play(BattleSounds.Clip.WardBreak, _owner.CrewFamily, _owner.ChestPosition, 0.9f, 1f);

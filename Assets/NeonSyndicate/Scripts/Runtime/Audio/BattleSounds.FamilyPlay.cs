@@ -85,9 +85,7 @@ namespace NeonSyndicate
             int i = (Mathf.Clamp((int)what, 0, FamilyKinds - 1) * Families + ((int)f & 3)) * Variants + Mathf.Clamp(variant, 0, Variants - 1);
             if (_family[i] == null)
             {
-                float[] data = MakeFamily(what, f, variant);
-                _family[i] = AudioClip.Create("Battle " + what + " " + f + " " + variant, data.Length, 1, AudioSynth.Rate, false);
-                _family[i].SetData(data, 0);
+                _family[i] = RecordedSounds.ClipOrMade("Battle " + what + " " + f + " " + variant, () => MakeFamily(what, f, variant));
             }
             return _family[i];
         }

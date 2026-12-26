@@ -15,7 +15,13 @@ namespace NeonSyndicate
         private WarFamily _mine, _theirs;
         private ClashScore _score;
         private ClashKind _kind;
-        private float _for, _seen, _grindAt, _window, _lastClashAt = -99f;
+        private float _for, _seen, _grindAt, _window, _lastClashAt = -99f, _gap, _slowUntil = -1f;
+        private Vector3 _knotAt;
+        private float _shove;
+        private const string SlowKey = "clash";
+
+        /// <summary>How far the enemy's fist is in front of his own along the line between the two (metres): he steps until they touch.</summary>
+        public static float FistGap { get { return Instance != null ? Instance._gap : 0f; } }
         private bool _pressed;
         private int _begun, _won, _lost, _great;
         private readonly ClashBeat[] _beatWas = new ClashBeat[ClashRules.Beats];
@@ -125,6 +131,8 @@ namespace NeonSyndicate
         private void TickClash()
         {
             PlayerController p = Game.Player;
+            if (_slowUntil >= 0f && (Time.unscaledTime >= _slowUntil || GameTime.Paused)) EndSlow();
+            PaintBurst();
             if (_with == null)
             {
                 TickWays(p);
@@ -157,6 +165,27 @@ namespace NeonSyndicate
             Vector3 mine = _kind == ClashKind.Beam ? ArmWeapons.Palms(p)
                 : p.Rig != null && p.Rig.HandR != null ? p.Rig.HandR.position + p.transform.forward * 0.25f : p.ChestPosition;
             Vector3 theirs = _hand != null ? _hand() : _with.ChestPosition;
+            _shove = ClashCoreRules.ShoveAfter(_shove, dt);
+            NpcController crew = _with as NpcController;
+            if (_kind == ClashKind.Fist && crew != null && crew.FightsWithCrystal)
+            {
+                // Both right fists are driven to ONE point between the two chests; it wanders toward the loser.
+                Vector3 a = p.transform.position, b = _with.transform.position, line = MathUtil.Flat(b - a);
+                line = line.sqrMagnitude > 0.01f ? line.normalized : p.transform.forward;
+                Vector3 point = (a + b) * 0.5f + Vector3.up * ClashCoreRules.PointHigh + line * ClashCoreRules.PointAlong(_seen, _shove);
+                Goal(p, point, 1);
+                Goal(_with, point, 1);
+                mine = point - line * 0.04f;
+                theirs = point + line * 0.04f;
+            }
+            else if (_kind == ClashKind.Beam)
+            {
+                Goal(p, _with.ChestPosition, 2);
+                Goal(_with, p.ChestPosition, 2);
+            }
+            Vector3 flat = MathUtil.Flat(_with.transform.position - p.transform.position);
+            _gap = flat.sqrMagnitude > 0.01f ? Vector3.Dot(theirs - mine, flat.normalized) : 0f;
+            _knotAt = Vector3.Lerp(mine, theirs, Mathf.Clamp01(0.5f + 0.5f * _seen));
             if (_clash != null)
             {
                 _clash.Set(mine, theirs, _seen);
@@ -165,7 +194,7 @@ namespace NeonSyndicate
             // No real beam of his burns beside the painted one (he may still hold the palms open).
             if (ArmWeapons.Instance != null) ArmWeapons.Instance.ClashTookBeam();
             // The view slides to the side and close, and the crowd gives the two room.
-            if (Game.Cam != null) Game.Cam.ClashSide(_with.transform.position - p.transform.position, _kind == ClashKind.Beam ? 28f : 62f, _kind == ClashKind.Beam ? 0.4f : 0.9f, dt);
+            if (Game.Cam != null) Game.Cam.ClashSide(_with.transform.position - p.transform.position, _kind == ClashKind.Beam ? 34f : 74f, _kind == ClashKind.Beam ? 0.6f : 1.2f, dt);
             Vector3 knot = Vector3.Lerp(mine, theirs, 0.5f);
             for (int i = 0; i < NpcController.All.Count; i++)
             {
@@ -179,6 +208,7 @@ namespace NeonSyndicate
         private void OnBeat(PlayerController p, ClashBeat b)
         {
             if (b == ClashBeat.Open) return;
+            _shove = b == ClashBeat.Good ? ClashCoreRules.Shove : -ClashCoreRules.Shove;
             _beatWas[Mathf.Clamp(ClashRules.Judged(_score) - 1, 0, ClashRules.Beats - 1)] = b;
             if (_clash != null) _clash.Beat(b);
             Vector3 at = Middle(p, _with);
@@ -221,6 +251,7 @@ namespace NeonSyndicate
             Transform loser = won ? with.transform : p.transform, winner = won ? p.transform : with.transform;
             BattleFx.Trace(won ? _mine : theirs, loser.position, MathUtil.Flat(loser.position - winner.position), 1.2f);
             if (won) Burst(p, with, theirs, great);
+            EndBurst(p, with, theirs, won, great);
             p.Combat.ClashOver(won, great, with, theirs);
             try { if (over != null) over(won); }
             catch (Exception e) { Log.Exception("Clash", e); }
@@ -230,6 +261,66 @@ namespace NeonSyndicate
             if (hurt <= 0f) return;
             Vector3 way = (with.ChestPosition - p.ChestPosition).normalized;
             with.Health.TakeDamage(DamageInfo.Make(GauntletMoves.BaseDamage(Gauntlets.Main) * hurt, with.ChestPosition, way, p.gameObject, DamageType.Power));
+        }
+
+        /// <summary>
+        /// The picture that says who won, in place of a word: a burst as wide as two men where the knot stood, thrown at the
+        /// loser (at the enemy when he wins, at him when he loses), and half a second of slow time (not with Reduced Effects).
+        /// </summary>
+        private void EndBurst(PlayerController p, CharacterBase with, WarFamily theirs, bool won, bool great)
+        {
+            bool calm = BattleFx.Calm;
+            WarFamily strong = won ? _mine : theirs, weak = won ? theirs : _mine;
+            Vector3 at = _knotAt, loser = won ? with.ChestPosition : p.ChestPosition;
+            Vector3 push = (loser - at).sqrMagnitude > 0.01f ? (loser - at).normalized : p.transform.forward;
+            Vector3 eye = Game.Cam != null ? (Game.Cam.transform.position - at).normalized : -push;
+            float half = ClashCoreRules.Burst * 0.5f * (calm ? 0.6f : 1f) * (great ? 1.25f : 1f);
+            // The same language as the heart: needles of light, real splinters, a short soft flash, a shock ring on the ground.
+            _burstAt = at;
+            _burstWay = push;
+            _burstMine = strong;
+            _burstTheirs = weak;
+            _burstBig = (calm ? 1.4f : 2.2f) * (great ? 1.25f : 1f);
+            _burstFrom = Time.unscaledTime;
+            if (!won) BattleFx.Ring(theirs, p.transform.position + Vector3.up * 0.1f, Vector3.up, 0.3f, half, 0.12f, 0.4f, true);
+            BattleFx.Shards(weak, at, push + Vector3.up * 0.4f, 7f, 0.9f, 0.06f, 1.2f, calm ? 4 : 9);
+            BattleFx.Shards(strong, at, push + Vector3.up * 0.2f, 8f, 0.8f, 0.045f, 1.2f, calm ? 3 : 6);
+            if (calm) return;
+            GameTime.Request(SlowKey, ClashCoreRules.Slow);
+            _slowUntil = Time.unscaledTime + ClashCoreRules.SlowSeconds;
+            if (!great || with.IsDead) return;
+            // Three of three: the enemy is thrown off his feet.
+            with.Knockdown(push * 7f + Vector3.up * 2.5f, with.ChestPosition, 0.8f);
+        }
+
+        private BattleFx.MomentSheet _burst;
+        private Vector3 _burstAt, _burstWay;
+        private WarFamily _burstMine, _burstTheirs;
+        private float _burstBig, _burstFrom = -9f;
+        private const float BurstSeconds = 0.32f;
+
+        /// <summary>The short soft flash of the end: the heart once more, big, with long needles, gone in a third of a second.</summary>
+        private void PaintBurst()
+        {
+            float u = (Time.unscaledTime - _burstFrom) / BurstSeconds;
+            if (u >= 1f || u < 0f)
+            {
+                if (_burst != null && _burst.Render != null && _burst.Render.enabled) _burst.Hide();
+                return;
+            }
+            if (_burst == null || _burst.Render == null) _burst = BattleFx.LightSheet();
+            if (_burst == null) return;
+            _burst.Begin(_burstAt);
+            float grow = 0.5f + 0.5f * Mathf.Sqrt(u), fade = (1f - u) * (1f - u);
+            BattleFx.ClashLight(_burst, _burstAt, _burstWay, _burstMine, _burstTheirs, ClashCoreRules.Heart(1f) * _burstBig * grow, _burstBig * grow, Time.unscaledTime, fade, false);
+            _burst.End();
+        }
+
+        private void EndSlow()
+        {
+            if (_slowUntil < 0f) return;
+            _slowUntil = -1f;
+            GameTime.Release(SlowKey);
         }
 
         /// <summary>A won clash: a ring of both colours runs over the ground and knocks the crowd back. Three of three: wider and longer.</summary>
@@ -259,6 +350,9 @@ namespace NeonSyndicate
         private void CancelClash()
         {
             HideGlints();
+            EndSlow();
+            _burstFrom = -9f;
+            if (_burst != null && _burst.Render != null) _burst.Hide();
             if (_with == null && _clash == null) return;
             if (_clash != null) _clash.Cancel();
             NpcController n = _with as NpcController;
@@ -267,8 +361,19 @@ namespace NeonSyndicate
             if (Game.Player != null && Game.Player.Combat != null) Game.Player.Combat.LetGoOfClash();
         }
 
+        /// <summary>Tells a body where its fist (1) or both palms (2) have to be; 0 lets go (the pose blends it out by itself).</summary>
+        private static void Goal(CharacterBase who, Vector3 point, int kind)
+        {
+            if (who == null || who.Anim == null || who.Anim.Pose == null) return;
+            who.Anim.Pose.HandGoal = point;
+            who.Anim.Pose.HandGoalKind = kind;
+        }
+
         private void Forget()
         {
+            Goal(Game.Player, Vector3.zero, 0);
+            Goal(_with, Vector3.zero, 0);
+            _shove = 0f;
             _with = null;
             _clash = null;
             _over = null;

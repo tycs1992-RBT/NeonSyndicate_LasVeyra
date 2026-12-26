@@ -22,6 +22,15 @@ import hand_gloves as hg
 from hand_gloves import G, fore, back, A, U, L
 
 PI = math.pi
+
+
+def fore(x, ang, out=0.):
+    """the sleeve of the forearm the tighter cuffs of hand_forge.py are built on (the same numbers)"""
+    rt = np.interp(x, [0, .10, .20, L], [.047, .047, .049, .052]); rb = np.interp(x, [0, .10, .20, L], [.046, .046, .046, .046])
+    c, s = math.cos(ang), math.sin(ang); n = U(A(0, s / rb, c / rt)); return A(x, rb * s, rt * c) + n * out, n
+
+
+hg.fore = fore
 NAMES = ('Dawnsplitter', 'Thunderhead', 'Null Anvil', 'Pale Aegis', 'Cinder Kin', "Skein's Tongue", 'Harrow', 'Long Winter', 'Kiln Heart', 'Rod of Nine', 'Undertow', 'Mirage Wings')
 MAX_OUT, MAX_TRIS = .09, 4500
 

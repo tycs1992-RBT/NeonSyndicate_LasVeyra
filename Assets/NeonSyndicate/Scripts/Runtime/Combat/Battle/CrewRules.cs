@@ -56,7 +56,16 @@ namespace NeonSyndicate
         {
             if (rank >= 2) return 8.8f;
             if (rank == 1) return 3.1f;
-            return k == CrewKind.Striker ? 3.2f : k == CrewKind.Caster ? 2.2f : k == CrewKind.Warder ? 1.2f : 1.1f;
+            return k == CrewKind.Striker ? 4.1f : k == CrewKind.Caster ? 2.9f : k == CrewKind.Warder ? 2f : 1.9f;
+        }
+
+        /// <summary>
+        /// How much firmer an ordinary fighter in crystal stands than the same person with a gun. One heavy blow alone does not
+        /// make him sway; a counter, a won clash or a broken plate opens him all the same. Elites and captains have their own.
+        /// </summary>
+        public static float Firm(CrewKind k, int rank)
+        {
+            return rank > 0 ? 1f : k == CrewKind.Striker ? 2f : k == CrewKind.Warder ? 1.8f : 1.5f;
         }
 
         /// <summary>What a bullet is worth against a fighter in crystal, and against a ward that still stands.</summary>

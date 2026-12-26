@@ -34,6 +34,7 @@ namespace NeonSyndicate
             _pool = null;
             _next = 0;
             _warm = -1;
+            _humAgain = 0f;
             ResetFamily();
         }
 
@@ -94,18 +95,24 @@ namespace NeonSyndicate
                     _clips[i] = FamilyClip(what, f, 0);
                     return _clips[i];
                 }
-                float[] data = Make(c, f);
-                _clips[i] = AudioClip.Create("Battle " + c + " " + f, data.Length, 1, AudioSynth.Rate, false);
-                _clips[i].SetData(data, 0);
+                _clips[i] = RecordedSounds.ClipOrMade("Battle " + c + " " + f, () => Make(c, f));
             }
             return _clips[i];
         }
+
+        private static float _humAgain;
 
         /// <summary>Plays a clip in the voice of a family at a point in the world.</summary>
         public static void Play(Clip c, WarFamily f, Vector3 at, float volume, float pitch)
         {
             if (c == Clip.Count || (int)c < 0 || (int)c >= ClipSlots || !Ready()) return;
             if (_warm < 0 && _clips[0] == null) _warm = 0;
+            // The hum of a caught attack comes every second while he holds it: without a recording only now and then.
+            if (c == Clip.Loaded && volume < 0.5f && !RecordedSounds.IsRecorded(Get(c, f)))
+            {
+                if (Time.unscaledTime < _humAgain) return;
+                _humAgain = Time.unscaledTime + SoundCalmRules.HumGap;
+            }
             Emit(Get(c, f), at, volume, pitch);
         }
 
@@ -125,6 +132,7 @@ namespace NeonSyndicate
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch <= 0f ? 1f : pitch;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

@@ -62,10 +62,8 @@ namespace NeonSyndicate
 
         private static void Build(int i)
         {
-            float[] data = Make((Clip)i);
-            AudioClip c = AudioClip.Create("Home " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-            c.SetData(data, 0);
-            _clips[i] = c;
+            Clip id = (Clip)i;
+            _clips[i] = RecordedSounds.ClipOrMade("Home " + id, () => Make(id));
         }
 
         /// <summary>A one-shot at a point in the world.</summary>
@@ -86,6 +84,7 @@ namespace NeonSyndicate
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = pitch;
             s.maxDistance = reach;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

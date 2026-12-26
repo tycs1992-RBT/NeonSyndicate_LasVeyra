@@ -414,16 +414,17 @@ namespace NeonSyndicate
         }
 
         /// <summary>A looping low hum with a slow shimmer, so a chest can be found by ear.</summary>
-        private static AudioClip MakeHum()
+        private static AudioClip MakeHum() { return RecordedSounds.ClipOrMade("Loot Chest Hum", HumSamples); }
+
+        /// <summary>The samples of the hum.</summary>
+        public static float[] HumSamples()
         {
             float[] b = AudioSynth.Buf(2f);
             AudioSynth.Tone(b, 0f, 2f, 110f, 110f, 0.45f, 0.4f, 0.4f, AudioSynth.Wave.Sine, 0.5f, 0.01f);
             AudioSynth.Tone(b, 0f, 2f, 220f, 220f, 0.22f, 0.5f, 0.5f, AudioSynth.Wave.Triangle, 3f, 0.006f);
             AudioSynth.Tone(b, 0.5f, 1f, 880f, 880f, 0.06f, 0.3f, 0.6f, AudioSynth.Wave.Sine, 6f, 0.004f);
             AudioSynth.Normalize(b, 0.7f);
-            AudioClip c = AudioClip.Create("Loot Chest Hum", b.Length, 1, AudioSynth.Rate, false);
-            c.SetData(b, 0);
-            return c;
+            return b;
         }
     }
 }

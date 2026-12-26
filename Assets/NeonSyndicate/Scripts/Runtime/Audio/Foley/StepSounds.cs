@@ -58,20 +58,25 @@ namespace NeonSyndicate
             try
             {
                 float[][] all = new float[_steps.Length + _extras.Length][];
-                for (int i = 0; i < _steps.Length; i++)
-                    all[i] = LookStepRules.Make((StepGround)(i / (3 * LookStepRules.Variations)), (StepGait)(i / LookStepRules.Variations % 3), i % LookStepRules.Variations);
-                for (int i = 0; i < _extras.Length; i++)
-                    all[_steps.Length + i] = LookStepRules.MakeExtra((StepExtra)(i / LookStepRules.ExtraVariations), i % LookStepRules.ExtraVariations);
+                for (int i = 0; i < all.Length; i++) if (!RecordedSounds.Has("Step " + i)) all[i] = MakeOne(i);
                 _made = all;
             }
             catch (Exception e) { _error = e.GetType().Name + ": " + e.Message; }
             _madeAll = true;
         }
 
+        /// <summary>The samples of step number i: 9 grounds times 3 gaits times the variations, then the 6 extras.</summary>
+        internal static float[] MakeOne(int i)
+        {
+            int steps = 9 * 3 * LookStepRules.Variations;
+            if (i < steps) return LookStepRules.Make((StepGround)(i / (3 * LookStepRules.Variations)), (StepGait)(i / LookStepRules.Variations % 3), i % LookStepRules.Variations);
+            return LookStepRules.MakeExtra((StepExtra)((i - steps) / LookStepRules.ExtraVariations), (i - steps) % LookStepRules.ExtraVariations);
+        }
+
         private void OnDestroy()
         {
-            foreach (AudioClip c in _steps) if (c != null) Destroy(c);
-            foreach (AudioClip c in _extras) if (c != null) Destroy(c);
+            foreach (AudioClip c in _steps) RecordedSounds.Free(c);
+            foreach (AudioClip c in _extras) RecordedSounds.Free(c);
             if (_live == this) _live = null;
         }
 
@@ -86,8 +91,9 @@ namespace NeonSyndicate
             }
             for (int k = 0; k < 6 && _handed < _made.Length; k++, _handed++)
             {
-                AudioClip c = AudioClip.Create("Step " + _handed, _made[_handed].Length, 1, AudioSynth.Rate, false);
-                c.SetData(_made[_handed], 0);
+                int i = _handed;
+                float[] made = _made[i];
+                AudioClip c = RecordedSounds.ClipOrMade("Step " + i, () => made ?? MakeOne(i));
                 if (_handed < _steps.Length) _steps[_handed] = c;
                 else _extras[_handed - _steps.Length] = c;
                 _made[_handed] = null;

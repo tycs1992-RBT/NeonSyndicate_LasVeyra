@@ -348,10 +348,13 @@ traits of loot gauntlets and never set anything off by themselves.
   Balanced, 0.09 on Veteran. Won: he reels and is wide open. Lost: you slide back three metres and take 8, 12 or 15 damage. Every
   blow of a chain can be met. The others stand back meanwhile. One Clash in nine seconds with an ordinary enemy, captains always. Numbers: `Combat/Battle/ClashRules`.
 - **Catch and throw**: with open palms (hold right mouse | LT) a crystal bolt from the front stays in your hand. Attack, or let the
-  palms go, and it flies back with 1.7 times its damage. Two bolts at most, three seconds. Numbers: `CatchThrowRules`.
+  palms go, and it flies back with 1.7 times its damage. Two bolts at most, three seconds. The caught bolt burns as a ball in the
+  raised palm beside his head, thrown it wears the colour of his hands and bursts four metres wide. Numbers: `CatchThrowRules`.
 - **Enemies learn**: after the same hand move twice a crystal plate with the shape of that hand grows on their arms. The third time
   they block it or step aside. Any other move breaks the plates and leaves them open for 1.4 seconds. They forget after eight
-  seconds. On Story nobody strikes back after a block. Numbers: `ReadRules`, code `CrewBattle.Read`, picture `BattleFx.ReadSign`.
+  seconds. On Story nobody strikes back after a block. The sign: a fighter who knows your move holds both forearms before the chest,
+  each with its crystal plate; broken open, the plates burst and a light beats in the chest as long as he is open. Numbers:
+  `ReadRules`, code `CrewBattle.Read`, picture `BattleFx.ReadSign`.
 - **Links**: three pairs of moves flow into each other. The second one is open for a moment and hits harder; a link is never "the
   same move again".
 
@@ -365,7 +368,14 @@ traits of loot gauntlets and never set anything off by themselves.
   five or more 0.31) and pushes his balance less. Answers, broken plates and thrown bolts keep their worth. An ordinary fighter whose attack was broken
   off stands firm in the next one. From three on, one caster may throw while somebody else presses you close. Numbers:
   `CrewStandRules`, code `CrewBattle.Stand`, `CombatDirector.FarTurn`.
+- **They last long enough to answer**: an ordinary striker has 4.1 times the health of a plain fighter, a caster 2.9, a warder 2,
+  a handler 1.9; an elite 3.1, a captain 8.8. Ordinary fighters also keep their balance longer (striker 2 times, warder 1.8, the
+  others 1.5), so the first uppercut of a fight no longer throws everybody. Numbers: `CrewRules.Health`, `CrewRules.Firm`.
 - **The gauntlets**: forged in Blender (`tools/look/blender/hand_forge.py`, `hand_named.py`, `hand_named_big.py`). Ember broad with
   coals, Storm two tall prongs, Void a round crescent, Glass flat panes. Lit studs show the mastery (0 to 5), the heart stone on
   the back of the hand and the big stone on the cuff show the core. The twelve named pairs have their own metal and their own big
   sign. The light goes in five steps: rest, fight, half charge, full charge, flare on a hit (`GloveGlowRules`, `HandLight.Glow`).
+  The charge climbs the seams of the cuff like a gauge: dark at rest, half way up at half charge, to the elbow when it is full.
+- **The big hand hangs on his arm**: while one big hand of light is out, his own arm reaches for it (`HandLight.ReachOut`,
+  `HumanoidPose.HandGoal`) and an arm of crystal pieces grows out of his cuff into its wrist, close together at the cuff
+  (`HandLightRules.ArmPlace`). Two hands (the Twin Beam) keep their own pose, a Clash has the last word.

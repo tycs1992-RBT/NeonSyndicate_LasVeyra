@@ -26,15 +26,17 @@ namespace NeonSyndicate
         {
             public GameObject Body;
             public CharacterBase Aim;
-            public WarFamily Family;
+            /// <summary>Family is the one it came with (its touch and its mark), Mine the colour he throws it in.</summary>
+            public WarFamily Family, Mine;
+            public CaughtLook Ball;
             public Vector3 At, Way;
-            public float Damage, Left;
+            public float Damage, Left, Since;
         }
 
         private readonly PalmBolt[] _palmBolts = { new PalmBolt(), new PalmBolt() };
         private readonly List<BackBolt> _backs = new List<BackBolt>(6);
         private readonly Stack<BackBolt> _backSpare = new Stack<BackBolt>(6);
-        private float _palmsFrom, _askThrow = -9f, _debugPalmsUntil = -9f, _secondAt = -9f;
+        private float _palmsFrom, _askThrow = -9f, _debugPalmsUntil = -9f, _secondAt = -9f, _releaseAt = -9f;
         private bool _palmsOpen;
         private int _throws = -1;
 
@@ -174,7 +176,13 @@ namespace NeonSyndicate
                 b.Hum = Time.time + 1.1f;
                 BattleSounds.Play(BattleSounds.Clip.Loaded, b.Family, HandPoint(p, h == 1), 0.3f, 1f + 0.12f * h);
             }
-            if (letGo) LetGo(p);
+            // Everybody has to see the ball in his palm first: a quick hand waits for it.
+            if (letGo && _releaseAt < 0f) _releaseAt = CatchThrowRules.ThrowsAt(Time.time, HeldSince(CatchThrowRules.ThrowsFirst(_palmBolts[0].Full, _palmBolts[0].Since, _palmBolts[1].Full, _palmBolts[1].Since)));
+            if (_releaseAt > 0f && Time.time >= _releaseAt)
+            {
+                _releaseAt = -9f;
+                LetGo(p);
+            }
             if (_secondAt > 0f && Time.time >= _secondAt)
             {
                 _secondAt = -9f;
@@ -186,13 +194,16 @@ namespace NeonSyndicate
         /// <summary>He takes his palms down: everything in them flies, the second bolt a blink after the first.</summary>
         private void LetGo(PlayerController p)
         {
-            if (_throws >= 0) { _secondAt = Time.time + 0.12f; return; }
+            if (_throws >= 0) { _secondAt = CatchThrowRules.ThrowsAt(Time.time + 0.12f, HeldSince(1 - _throws)); return; }
             int first = CatchThrowRules.ThrowsFirst(_palmBolts[0].Full, _palmBolts[0].Since, _palmBolts[1].Full, _palmBolts[1].Since);
             if (first < 0) return;
             if (p.Combat.State == PlayerCombat.Phase.Free && _move == Move.None && p.Combat.CounterTarget == null) StartThrow(p, first);
             else Leave(p, first);
-            _secondAt = Time.time + 0.22f;
+            _secondAt = CatchThrowRules.ThrowsAt(Time.time + 0.22f, HeldSince(1 - first));
         }
+
+        /// <summary>Since when he holds the bolt in this hand, long ago when there is none.</summary>
+        private float HeldSince(int hand) { return hand >= 0 && hand < _palmBolts.Length && _palmBolts[hand].Full ? _palmBolts[hand].Since : -9f; }
 
         /// <summary>The remembered press of the attack button, once his hands are free for it. True when a throw began.</summary>
         private bool BeginsThrow(PlayerController p)
@@ -200,6 +211,12 @@ namespace NeonSyndicate
             if (Time.time - _askThrow > CombatResponse04G.DodgeBuffer) return false;
             int hand = CatchThrowRules.ThrowsFirst(_palmBolts[0].Full, _palmBolts[0].Since, _palmBolts[1].Full, _palmBolts[1].Since);
             if (hand < 0) return false;
+            if (Time.time < CatchThrowRules.ThrowsAt(_askThrow, HeldSince(hand)))
+            {
+                // The press is kept until the ball has been seen in his palm.
+                _askThrow = Time.time;
+                return false;
+            }
             StartThrow(p, hand);
             return true;
         }
@@ -244,19 +261,29 @@ namespace NeonSyndicate
             BackBolt s = _backSpare.Count > 0 ? _backSpare.Pop() : new BackBolt();
             s.Aim = aim;
             s.Family = b.Family;
+            s.Mine = GauntletRules.Family(Gauntlets.Main);
+            s.Since = Time.time;
             s.Damage = b.Damage;
             s.At = from;
             s.Way = way;
             s.Left = CatchThrowRules.Far;
-            s.Body = BattleFx.Bolt(b.Family, Calm ? 1.1f : 1.45f);
-            if (s.Body != null) s.Body.transform.SetPositionAndRotation(from, Quaternion.LookRotation(way));
+            // It goes back as his own: a thick bolt in the colour of his hands with the ball at its head and a long trail.
+            s.Body = BattleFx.Bolt(s.Mine, Calm ? 2.2f : 2.9f);
+            if (s.Body != null)
+            {
+                Vector3 thick = s.Body.transform.localScale;
+                s.Body.transform.localScale = new Vector3(thick.x, thick.y, thick.z * 0.6f);
+                s.Body.transform.SetPositionAndRotation(from, Quaternion.LookRotation(way));
+            }
+            s.Ball = BattleFx.Thrown(s.Mine, 1.2f, from);
+            if (s.Ball != null) s.Ball.Place(from, 1f, 0f);
             _backs.Add(s);
             Empty(b);
             ThrownCount++;
             HandLight.GlowHit();
             LookArms arms = LookArms.Of(p);
             if (arms != null) arms.Kick(1f, hand == 1);
-            BattleFx.CaughtLeaves(s.Family, from, way);
+            BattleFx.CaughtLeaves(s.Mine, from, way);
             BattleSounds.Play(BattleSounds.Clip.Bolt, s.Family, from, 0.9f, 1.2f);
             BattleHooks.RaiseSwung((ArmKind)(int)s.Family, GauntletHit.Far, from + way * 4f, 0.8f);
             MoveBook.Used("answer.palm");
@@ -295,6 +322,7 @@ namespace NeonSyndicate
             _throws = -1;
             _askThrow = -9f;
             _secondAt = -9f;
+            _releaseAt = -9f;
         }
 
         /// <summary>Nothing stays in his hands or in the air when the game leaves play for good.</summary>
@@ -309,6 +337,8 @@ namespace NeonSyndicate
             BackBolt s = _backs[i];
             _backs.RemoveAt(i);
             if (s.Body != null) BattleFx.Return(s.Body);
+            if (s.Ball != null) s.Ball.Off();
+            s.Ball = null;
             s.Body = null;
             s.Aim = null;
             _backSpare.Push(s);
@@ -341,13 +371,14 @@ namespace NeonSyndicate
             }
             if (wall)
             {
-                BattleFx.Impact(end, -s.Way, s.Family, 1.1f);
+                BattleFx.ThrownLands(s.Mine, end, s.Way);
                 BattleSounds.FamilyPlay(FamilySound.Light, s.Family, end, 0.7f);
                 return false;
             }
             s.At = to;
             s.Left -= step;
             if (s.Body != null) s.Body.transform.SetPositionAndRotation(s.At, Quaternion.LookRotation(s.Way));
+            if (s.Ball != null) s.Ball.Place(s.At, Time.time - s.Since + 1f, 0f);
             return s.Left > 0.01f;
         }
 
@@ -369,7 +400,7 @@ namespace NeonSyndicate
             Touch(p, c, kind, HandMove.Palm, worth, s.Way, true);
             SealKeeper seal = SealKeeper.Of(c);
             if (seal != null) seal.ThrownBolt(at);
-            BattleFx.Impact(at, -s.Way, s.Family, 1.5f);
+            BattleFx.ThrownLands(s.Mine, at, s.Way);
             BattleSounds.FamilyPlay(FamilySound.Heavy, s.Family, at, 0.9f);
             CombatDirector.HitStop(Calm ? 0.03f : 0.07f);
             Jolt(0.25f, 0.7f, 0.4f, 0.13f);

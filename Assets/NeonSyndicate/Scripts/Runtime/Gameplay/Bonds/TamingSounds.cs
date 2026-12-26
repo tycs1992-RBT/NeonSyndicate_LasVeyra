@@ -31,10 +31,8 @@ namespace NeonSyndicate
             AudioClip[] clips = new AudioClip[(int)Clip.Count];
             for (int i = 0; i < clips.Length; i++)
             {
-                float[] data = Make((Clip)i);
-                AudioClip c = AudioClip.Create("Taming " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                c.SetData(data, 0);
-                clips[i] = c;
+                Clip id = (Clip)i;
+                clips[i] = RecordedSounds.ClipOrMade("Taming " + id, () => Make(id));
             }
             AudioSource[] pool = new AudioSource[3];
             for (int i = 0; i < pool.Length; i++)
@@ -65,6 +63,7 @@ namespace NeonSyndicate
             s.clip = _clips[(int)c];
             s.volume = Mathf.Clamp01(volume) * Settings.SfxVolume;
             s.pitch = Mathf.Clamp(pitch, 0.5f, 2f);
+            RecordedSounds.Dress(s);
             s.Play();
         }
 

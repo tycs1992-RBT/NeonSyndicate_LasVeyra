@@ -15,8 +15,6 @@ namespace NeonSyndicate
     {
         /// <summary>How wide and how tall the band on the wrist is, in metres on a body of normal size: it lies round the lip of the cuff.</summary>
         public const float BandWide = 0.097f, BandTall = 0.006f;
-        /// <summary>How much brighter than the plate the worn lip of a plate is.</summary>
-        public const float LipBright = 1.8f;
         /// <summary>The breath of the light inside the plates: how deep, how fast (turns a second), and how much a full kick adds.</summary>
         public const float Breath = 0.22f, BreathSpeed = 0.27f, Flare = 1.6f;
 
@@ -27,7 +25,9 @@ namespace NeonSyndicate
         private static bool _warned;
         private static Mesh _tube, _stone;
         private static readonly string[] LitSlots = { "hot", "spark", "voidlit", "crack" };
-        private static readonly Color[] Metal = { new Color(0.42f, 0.19f, 0.10f), new Color(0.12f, 0.38f, 0.40f), new Color(0.20f, 0.14f, 0.33f), new Color(0.24f, 0.38f, 0.54f) };
+        // Dark forged steel with a breath of the family in it; the family's colour lives in the crystal, the seams and the worn edge.
+        private static readonly Color[] Metal = { new Color(0.34f, 0.265f, 0.225f), new Color(0.215f, 0.30f, 0.315f), new Color(0.265f, 0.235f, 0.345f), new Color(0.25f, 0.295f, 0.36f) };
+        private static readonly Color[] Edge = { new Color(0.62f, 0.36f, 0.20f), new Color(0.26f, 0.56f, 0.58f), new Color(0.42f, 0.32f, 0.62f), new Color(0.40f, 0.54f, 0.68f) };
         private static readonly string[] GlowNames = { "_HeartColor", "_HotColor", "_GlowColor", "_EmissionColor" };
 
         private readonly HumanoidRig _rig;
@@ -161,9 +161,9 @@ namespace NeonSyndicate
             int f = Mathf.Clamp((int)family, 0, 3);
             Color tint = GearSystem.RarityColor((Rarity)Mathf.Clamp(_rarity, 0, 5));
             Material steel = LookGear.Worn("forged", Metal[f]);
-            Material rim = LookGear.Worn("steel", _rarity >= HandLightRules.RimFrom ? new Color(tint.r * 0.55f, tint.g * 0.55f, tint.b * 0.55f) : Metal[f] * 1.5f);
+            Material rim = LookGear.Worn("steel", _rarity >= HandLightRules.RimFrom ? new Color(tint.r * 0.55f, tint.g * 0.55f, tint.b * 0.55f) : Edge[f]);
             // The lips of the plates are the family's own metal worn bright; dark leather pads the mouth and the gaps.
-            Material lip = LookGear.Worn("steel", new Color(Mathf.Min(1f, Metal[f].r * LipBright), Mathf.Min(1f, Metal[f].g * LipBright), Mathf.Min(1f, Metal[f].b * LipBright)));
+            Material lip = LookGear.Worn("steel", Edge[f]);
             Material pad = LookGear.Worn("rubber", new Color(0.055f, 0.045f, 0.04f));
             Material gem = Mats.Emissive(GemLight(family), 1.0f);
             for (int l = 0; l < go.transform.childCount; l++)
@@ -180,9 +180,10 @@ namespace NeonSyndicate
                     else if (slot == "pad" && pad != null) mats[s] = pad;
                     else if (slot == "steel" && steel != null) mats[s] = steel;
                     else if (slot == "gem") mats[s] = gem;
+                    else if (slot.Length == 4 && slot.StartsWith("gap") && _glow != null) mats[s] = CuffLight(slot[3] - '0');
                     else if ((slot == LitSlots[f] || slot == "gap") && _glow != null) mats[s] = LightOf(p, slot == "gap");
                     // Without its own light the gap between the plates stays dark metal, never a white lamp.
-                    else if (slot == "gap" && steel != null) mats[s] = steel;
+                    else if (slot.StartsWith("gap") && steel != null) mats[s] = steel;
                 }
                 r.sharedMaterials = mats;
             }

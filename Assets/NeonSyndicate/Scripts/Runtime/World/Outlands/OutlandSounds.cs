@@ -32,7 +32,7 @@ namespace NeonSyndicate
         public static void Compose()
         {
             float[][] data = new float[(int)Clip.Count][];
-            for (int i = 0; i < data.Length; i++) data[i] = Make((Clip)i);
+            for (int i = 0; i < data.Length; i++) if (!RecordedSounds.Has("Outland " + (Clip)i)) data[i] = Make((Clip)i);
             _data = data;
         }
 
@@ -43,9 +43,9 @@ namespace NeonSyndicate
             AudioClip[] clips = new AudioClip[(int)Clip.Count];
             for (int i = 0; i < clips.Length; i++)
             {
-                float[] data = _data[i];
-                clips[i] = AudioClip.Create("Outland " + (Clip)i, data.Length, 1, AudioSynth.Rate, false);
-                clips[i].SetData(data, 0);
+                Clip id = (Clip)i;
+                float[] made = _data[i];
+                clips[i] = RecordedSounds.ClipOrMade("Outland " + id, () => made ?? Make(id));
             }
             AudioSource[] pool = new AudioSource[7];
             for (int i = 0; i < pool.Length; i++) pool[i] = Source(parent, "Outland sound " + i);
@@ -87,6 +87,7 @@ namespace NeonSyndicate
             s.pitch = pitch;
             s.minDistance = 5f;
             s.maxDistance = far;
+            RecordedSounds.Dress(s);
             s.Play();
         }
 
@@ -98,10 +99,10 @@ namespace NeonSyndicate
             s.transform.localPosition = local;
             s.clip = _clips[(int)Clip.Fire];
             s.loop = true;
-            s.volume = 0.5f * Settings.SfxVolume;
+            s.volume = 0.5f * Settings.SfxVolume * RecordedSounds.LevelOf(s.clip);
             s.minDistance = 2.5f;
             s.maxDistance = 38f;
-            s.time = Random.value * 2f;
+            s.time = Random.value * Mathf.Min(2f, s.clip.length * 0.9f);
             s.Play();
             return s;
         }
