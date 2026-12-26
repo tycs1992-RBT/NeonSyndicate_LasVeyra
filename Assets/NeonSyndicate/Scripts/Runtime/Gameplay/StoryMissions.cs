@@ -19,8 +19,8 @@ namespace NeonSyndicate
             Add(m, "m00_broken_map", "The Night the Third Eye Opened", "The Broken Map", "Luma", "L", 2500,
                 "Malik wakes in the ruins of Crystal Manor with his daughter Luma. Something on the other side of the stones is calling her.",
                 () => PrologueLayout.PlayerStart(MissionManager.SitePos("CrystalManor", new Vector3(470f, 0f, 1470f))), M00);
-            Add(m, "m01_heat_mirrors", "A Car for Jax", "Heat Mirrors", "Jax Calder", "J", 6000,
-                "Hiding Luma costs money. Jax Calder wants a Vanta Arrow stolen from a Glass Jury lawyer in Glass Heights.",
+            Add(m, "m01_heat_mirrors", "The Caged Shard", "Heat Mirrors", "Jax Calder", "J", StoryHandRules.Coin("m01_heat_mirrors"),
+                "Jax Calder is a crystal smith whose forge has gone silent: the Glass Jury caged its heart shard on a skyride in Glass Heights, tithe for the Warden.",
                 () => MissionManager.PoiPos("Jax Calder", new Vector3(-500f, 0f, -500f)), M01);
             Add(m, "m02_ghost_lanes", "Ghost Lanes", "Ghost Lanes", "Nico Ash", "N", 4000,
                 "Nico Ash runs the best street race in Skyrail Orbit, where ghost lights flicker under the road. Win and he'll owe you.",
@@ -37,8 +37,8 @@ namespace NeonSyndicate
             Add(m, "m06_nocturne_market", "Nocturne Market", "Nocturne Market", "Iris Moon", "I", 9000,
                 "Iris Moon says the Red Moth Syndicate is selling a drive with a recording of Luma's signal on it.",
                 () => MissionManager.PoiPos("Iris Moon", new Vector3(0f, 0f, 500f)), M06);
-            Add(m, "m07_glass_saints", "Glass Saints", "Glass Saints", "Officer Valez", "V", 10000,
-                "Officer Valez offers a six-minute window to take down the three Glass Jury lawyers who protect the hunters.",
+            Add(m, "m07_glass_saints", "Glass Saints", "Glass Saints", "Officer Valez", "V", StoryHandRules.Coin("m07_glass_saints"),
+                "Officer Valez can hold the ward open for six minutes. Behind it stand three Seal Keepers, crystal thralls that sign the Warden's hunters free. Each falls to one hand move.",
                 () => MissionManager.PoiPos("Officer Valez", new Vector3(0f, 0f, 0f)), M07);
             Add(m, "m08_signal_war", "The Signal War", "The Signal War", "Ion Solane", "O", 10000,
                 "Pirate transmitters in Grave Frequency are hunting Luma's signal for the Warden. Ion wants them gone.",
@@ -464,59 +464,13 @@ namespace NeonSyndicate
             yield return c.Talk("Mara Solane", "Then we move careful. Las Veyra eats families that look lost.",
                 "Ion Solane", "Luma's signal is still climbing. And Malik, the stone is still learning you. Your legs read like springs.",
                 "Malik", "If the city wants a monster, I will disappoint it by staying human.",
-                "Mara Solane", "Start with rent money. Jax Calder in the Ash Underpass always needs a driver.");
+                "Mara Solane", "Start with a friend. Jax Calder in the Ash Underpass forges what goes on a fist, and his fire has gone out.");
             // The bike stays Malik's: an ordinary (breakable) bike from here on, parked right outside the clinic.
             bike.Invulnerable = false;
             yield return c.Wait(0.5f);
         }
 
-        // ================================================================== 2. Heat Mirrors
-
-        private static IEnumerator M01(MissionContext c)
-        {
-            yield return c.Talk("Jax Calder", "So you're the guy with the glowing eye. Name's Jax. I fix cars, I fix problems. I do not fix people.",
-                "Malik", "I need money to keep my daughter hidden. Whoever wants her has deep pockets.",
-                "Jax Calder", "Then bring me a Vanta Arrow. A Glass Jury lawyer parks one in Glass Heights like he owns the street.",
-                "Jax Calder", "And watch the storm drains. Things with too many legs started crawling out the night you showed up.");
-            Vector3 carPos = MissionManager.RoadNear(MissionManager.WalkPointIn(District.GlassHeights, 3));
-            float yaw = MissionManager.RoadYawNear(carPos);
-            Vehicle arrow = c.Car(VehicleDb.Find("Vanta Arrow"), carPos, yaw, new Color(0.85f, 0.1f, 0.08f));
-            c.Protected.Add(arrow);
-            c.FailIfDestroyed(arrow, "The Vanta Arrow was destroyed.");
-            GangDef jury = Gangs.Get(6);
-            System.Random r = new System.Random(5);
-            List<NpcController> guards = new List<NpcController>();
-            for (int i = 0; i < 2; i++)
-            {
-                Vector3 gp = PedManager.Ground(carPos + Quaternion.Euler(0f, yaw, 0f) * new Vector3(3.2f, 0f, i * 3f - 1.5f));
-                NpcController g = NpcController.Spawn(gp, yaw + 90f, NpcRole.Gang, Gangs.Look(jury, r), 6);
-                g.Arm(WeaponId.VectorSidearm);
-                g.GuardAt(gp);
-                g.Persistent = true;
-                g.transform.SetParent(c.M.transform, true);
-                c.Npcs.Add(g);
-                guards.Add(g);
-            }
-            yield return c.EnterVehicle(arrow, "Take the Vanta Arrow in Glass Heights.");
-            arrow.TriggerAlarm(10f);
-            foreach (NpcController g in guards) if (g != null && !g.IsDead) g.Attack(c.Player);
-            if (Game.Wanted != null) Game.Wanted.SetStars(2);
-            if (Game.Hud != null) Game.Hud.Notify("The ride's ward stone called the wardens. Lose them before you go to Jax.", 5f);
-            yield return c.LoseWanted("Lose the wardens.");
-            Vector3 garage = MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero));
-            yield return c.DriveTo(garage, 9f, "Deliver the Vanta Arrow to Jax Calder Customs.", arrow);
-            yield return ExitVehicleStep(c, "Get off the ride.");
-            c.KeepVehiclesOnPass = false;
-            float hp = arrow.Health / arrow.Def.Health;
-            c.Bonus = Mathf.RoundToInt(hp * 2000f);
-            yield return c.Talk("Jax Calder", hp > 0.8f ? "Not a scratch. Okay, a few scratches. Here's your cut, plus a bonus for the paint job." : "It looks like you drove it through a blender. Still sells. Here's your cut.",
-                "Jax Calder", "Need a colour glaze, a tune or armor? Ride into my workshop any time.",
-                "Luma (phone)", "Dad, I felt you on that drive. The stone sings louder every time you protect me. It wants you in the sky.");
-            // The bike was left where the Arrow was stolen: point the way back to it.
-            Vehicle own = Game.Traffic != null ? Game.Traffic.PlayerBike : null;
-            if (Game.Hud != null && (own == null || MathUtil.FlatDistance(own.transform.position, Game.PlayerPosition) > 150f))
-                Game.Hud.Notify("Your hover bike is where you left it. Slate (P), Bring my bike sends it to you.", 6f);
-        }
+        // ================================================================== 2. Heat Mirrors: StoryMissions.CagedShard.cs
 
         // ================================================================== 3. Ghost Lanes
 
@@ -950,45 +904,7 @@ namespace NeonSyndicate
                 "Iris Moon", "Your enemies have enemies, Malik. Let's make friends with all of them.");
         }
 
-        // ================================================================== 8. Glass Saints
-
-        private static IEnumerator M07(MissionContext c)
-        {
-            yield return c.Talk("Officer Valez", "I'm an investigator. I investigate. And what I found is that the Glass Jury owns half the judges in this city.",
-                "Officer Valez", "Three of their lawyers, the Glass Saints, keep the Warden's hunters out of every cell. Make them disappear and the Ward house looks away for six minutes.",
-                "Malik", "And if I'm late?",
-                "Officer Valez", "Then I'm the one who brings you in.");
-            c.M.CrimesIgnored = true;
-            if (Game.Wanted != null) Game.Wanted.ClearAll();
-            List<NpcController> saints = new List<NpcController>();
-            GangDef jury = Gangs.Get(6);
-            for (int i = 0; i < 3; i++)
-            {
-                Vector3 spot = MissionManager.WalkPointIn(District.GlassHeights, 21 + i * 5);
-                Appearance suit = Appearance.Random(new System.Random(90 + i));
-                suit.ShirtRow = 3; suit.Shirt = 10; suit.Jacket = true; suit.JacketRow = 3; suit.JacketColor = 0; suit.Glasses = true;
-                NpcController saint = c.Civilian(spot, 0f, suit);
-                saint.DisplayName = "Glass Saint";
-                saint.IgnoreThreats = false;
-                saint.Courage = 0f;
-                saint.Health.MaxHealth = saint.Health.Health = 120f;
-                saints.Add(saint);
-                for (int g = 0; g < 2; g++)
-                {
-                    NpcController guard = c.Enemy(spot + new Vector3(g * 2f - 1f, 0f, 2f), WeaponId.CoilBurst, Gangs.Look(jury, new System.Random(100 + i * 3 + g)), 100f);
-                    guard.GuardAt(guard.transform.position);
-                    guard.SetState(NpcState.Idle);
-                    guard.Role = NpcRole.Gang;
-                    guard.GangId = 6;
-                }
-            }
-            c.Timer(360f, "VALEZ'S WINDOW", "Valez's window closed.");
-            yield return c.KillAll(saints, "Eliminate the three Glass Saints.", "Glass Saints");
-            c.ClearTimer();
-            c.M.CrimesIgnored = false;
-            yield return c.Talk("Officer Valez (phone)", "Three fewer lawyers. The hunters just lost their way out of jail. Don't tell anyone I said that.",
-                "Officer Valez (phone)", "If you ever need a warrant to disappear, call me. It won't be free.");
-        }
+        // ================================================================== 8. Glass Saints: StoryMissions.SealKeepers.cs
 
         // ================================================================== 9. The Signal War
 

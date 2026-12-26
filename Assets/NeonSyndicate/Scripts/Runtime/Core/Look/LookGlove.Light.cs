@@ -39,8 +39,21 @@ namespace NeonSyndicate
                 if (_lights[i] == null) continue;
                 Paint(_lights[i], GloveGlowRules.Seen(Mathf.Max(floor, GloveGlowRules.Shine(GloveGlowRules.Level(i / 2, (i & 1) == 1, g, time, calm))), eye));
             }
-            // The crystal in the palm goes with the back of the hand.
-            Paint(_glow, GloveGlowRules.Seen(Mathf.Max(floor, GloveGlowRules.Shine(GloveGlowRules.Level(GloveGlowRules.Hand, false, g, time, calm))), eye));
+            // The crystal in the palm, the lit studs and the heart crystal go with the back of the hand.
+            float hand = GloveGlowRules.Seen(Mathf.Max(floor, GloveGlowRules.Shine(GloveGlowRules.Level(GloveGlowRules.Hand, false, g, time, calm))), eye);
+            Paint(_glow, hand);
+            // The heart is the brightest thing at rest already, so it rises less than the plates.
+            for (int i = 0; i < _heartLights.Count; i++) if (_heartLights[i] != null) Paint(_heartLights[i], _heartGlow * Mathf.Sqrt(hand));
+            LookGloveNamed.Shine(_rig, _left, hand);
+        }
+
+        /// <summary>True for a light of this glove (its copy, or the copy of a zone).</summary>
+        private bool Mine(Material m)
+        {
+            if (m == null) return false;
+            if (m == _glow) return true;
+            for (int i = 0; i < _lights.Length; i++) if (_lights[i] == m) return true;
+            return false;
         }
 
         private void Paint(Material m, float shine)

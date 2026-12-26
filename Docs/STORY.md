@@ -64,12 +64,12 @@ and lately that is the Warden.
 | The Third Eye | The Manor's key. It speaks in capitals and feeds on Malik's will to protect Luma. |
 | Mara Solane | Runs the street clinic in Sunken Row and speaks for the Menders; the family's anchor. |
 | Ion Solane | The Solane family's young tech genius; tracks Luma's signal and every scanner hunting it. |
-| Jax Calder | Mechanic and fixer in the Ash Underpass; Malik's first paying job. |
+| Jax Calder | Crystal smith and ride mender in the Ash Underpass; the first one Malik helps. |
 | Nico Ash | Street racer in Skyrail Orbit, where ghost lights show the Veil under the road. |
 | Dante Rook | An old captain who speaks for the Forgewrights; first to warn that the Warden is real. |
 | June Pyre | Peace broker trying to stop a gang war while the tears spread. |
 | Iris Moon | Information dealer who speaks for the Frequency Order; she names the Warden and the four beasts. |
-| Officer Valez | An investigator who trades six minutes of blind eyes for honest work. |
+| Officer Valez | An investigator of the Ward house who holds the ward open for six minutes when the work is honest. |
 | Sable Knox | An oathbreaker of the Lotus court whose loyalty goes to the highest bidder, which is the Warden. |
 | The Shard Warden | The Manor's last steward, half crystal; wants Luma's voice to rule both worlds. |
 
@@ -80,10 +80,11 @@ and lately that is the Warden.
    for her, and Luma's signal blooms. Glass Row Hunters, sent for "the girl who hears the stones", attack. Malik fights,
    rides the hover bike through a hunters' blockade and brings Luma to Mara's clinic. Ion warns the signal is still
    climbing and that the stone is still learning Malik. Super Leap and Glide unlock.
-2. **Heat Mirrors** (`m01_heat_mirrors`, Jax Calder). Hiding Luma costs money. Jax wants a Vanta Arrow stolen from a
-   Glass Jury lawyer, and warns that things with too many legs started crawling out of the drains the night Malik
-   arrived. Malik steals the car and loses the police. Afterwards Luma calls: she felt him on that drive, and the
-   stone wants him in the sky. Flight unlocks.
+2. **Heat Mirrors** (`m01_heat_mirrors`, Jax Calder, shown as "The Caged Shard"). Jax is a crystal smith whose forge
+   has gone silent: the Glass Jury cut out its heart shard as tithe for the Warden and caged it on a skyride in Glass
+   Heights. Jax warns that things with too many legs started crawling out of the drains the night Malik arrived. Malik
+   breaks the Jury's guard, the Giant Hand breaks the cage, and the shard rides home at his shoulder to the forge.
+   Nothing is stolen. Afterwards Luma calls: she felt him carry it, and the stone wants him in the sky. Flight unlocks.
 3. **Ghost Lanes** (`m02_ghost_lanes`, Nico Ash). Nico's street race is named for the red lights that show a second
    city under the road. Malik wins, and Nico tells him the ghost lights chased him all the way: the Veil knows him.
 4. **False Kings** (`m03_false_kings`, Dante Rook). The Brass Tower Union's new king is a hunter in disguise, asking
@@ -99,8 +100,10 @@ and lately that is the Warden.
 7. **Nocturne Market** (`m06_nocturne_market`, Iris Moon). The Red Moth Syndicate is selling a drive holding a
    recording of Luma's signal. Malik chases down the courier. Iris reads the drive: a map of the Manor, a buyer called
    the Shard Warden, and four great beasts sleeping on pieces of the old Heart (ice, glass, sand and a queen of mirrors).
-8. **Glass Saints** (`m07_glass_saints`, Officer Valez). Three Glass Jury lawyers keep the Warden's hunters out of every
-   cell. Valez gives Malik six minutes of police blindness to remove them.
+8. **Glass Saints** (`m07_glass_saints`, Officer Valez). Three Seal Keepers, crystal thralls of the Glass Jury, sign the
+   Warden's hunters free of every cell. Valez holds the ward open for six minutes. Each Keeper lets nothing through but
+   one hand move that its body shows: the stone one the ground pound, the drifting one the shard volley (or its own
+   bolt thrown back), the glass one the clap or the twin beam. Three right hand moves shatter a Keeper.
 9. **The Signal War** (`m08_signal_war`, Ion Solane). Static Saints transmitters in Grave Frequency scan for Luma's
    signal and sell it to the Warden, and every scan rips the Veil wider. Malik blows up all three; Luma goes quiet and
    the tears over Grave Frequency start to close.

@@ -80,6 +80,7 @@ namespace NeonSyndicate
             LookArmShape.ResetStatics();
             LookArmFx.ResetStatics();
             LookGlove.ResetStatics();
+            LookGloveNamed.ResetStatics();
         }
 
         /// <summary>The arms of this player, made again when his body was rebuilt. Null without a body.</summary>
@@ -219,6 +220,7 @@ namespace NeonSyndicate
             if (s.Glove == null) s.Glove = new LookGlove(_rig, s.Left);
             LootGauntletSave shell = LootGauntlets.WornOf(first);
             s.Glove.Show(GauntletRules.Family(first), shell != null ? shell.Rarity : 0, shell != null && shell.Named >= 0, GauntletRules.Family(second), second != first, Charge + s.Kick);
+            LookGloveNamed.Wear(_rig, s.Left, shell != null ? shell.Named : -1, Charge + s.Kick);
             LookArmShape stand = s.Glove.Ready ? null : Shape(s, first);
             if (s.Bracer != null && s.Bracer != stand) s.Bracer.Pose(0f, 0f, 0f, 0f);
             s.Bracer = stand;

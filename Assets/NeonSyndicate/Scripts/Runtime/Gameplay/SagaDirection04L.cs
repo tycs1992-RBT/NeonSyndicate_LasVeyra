@@ -93,7 +93,7 @@ namespace NeonSyndicate
             if (speaker == "Mara Solane") return progress >= 11 ? "Luma is safe. Let that matter before the next fight."
                 : progress >= 5 ? "Those couriers are breathing because you went back." : progress >= 1 ? "You both made it. This clinic keeps its door open." : null;
             if (speaker == "Ion Solane" && progress >= 9) return "Three transmitters silent. Nobody here misses that signal.";
-            if (speaker == "Jax Calder" && progress >= 2) return "Still got the Arrow's paint in the drain. You earned that cut.";
+            if (speaker == "Jax Calder" && progress >= 2) return "Hear the forge? That is the shard you carried home. It still hums your name.";
             if (speaker == "June Pyre" && progress >= 6) return "The treaty failed. Remember the people, not the ashes.";
             if (speaker == "Iris Moon" && progress >= 7) return "A signal is a trail. Your family is more than a signal.";
             return null;

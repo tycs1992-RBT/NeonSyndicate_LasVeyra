@@ -52,7 +52,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>Forgets that the missing parts were named once.</summary>
-        public static void ResetStatics() { _warned = false; _tube = null; _stone = null; }
+        public static void ResetStatics() { _warned = false; _tube = null; _stone = null; DebugMastery = -1; DebugCore = -1; }
 
         /// <summary>The light of the family for the small stones: saturated, never the white of a lamp.</summary>
         public static Color GemLight(WarFamily f) { return LookPower.Light(LookArmRules.FamilyName(f)); }
@@ -69,6 +69,7 @@ namespace NeonSyndicate
             if (_rig == null || _hand == null || _rig.Bones == null) return;
             int steps = LookGloveRules.GemStep(rarity);
             if ((int)first != _family || steps != _rarity) Build(first, steps);
+            Forged();
             int band = two ? (int)second : -1;
             if (band != _second)
             {
@@ -123,6 +124,7 @@ namespace NeonSyndicate
                 _parts[LookGloveRules.PiecesPerHand] = Hang(list[0], LookGloveRules.GemsCuff(steps), side, first);
                 _parts[LookGloveRules.PiecesPerHand + 1] = Hang(list[1], LookGloveRules.GemsHand(steps), side, first);
             }
+            if (_ready) Forge(side, first);
             if (_ready || _warned) return;
             _warned = true;
             Log.Warn("Look gloves: " + list[0].Part + " and " + list[1].Part + " are missing, the old bracer stays on his arm.");
@@ -131,8 +133,10 @@ namespace NeonSyndicate
         /// <summary>Takes the glove off the body.</summary>
         public void Remove()
         {
+            LookGloveNamed.Remove(_rig, _left);
             for (int i = 0; i < _parts.Length; i++) Drop(ref _parts[i]);
             Drop(ref _band); Drop(ref _mark); Drop(ref _palm);
+            Unforge();
             DropLights();
             if (_glow != null) Object.Destroy(_glow);
             _glow = null; _ready = false;
@@ -170,6 +174,8 @@ namespace NeonSyndicate
                     else if (slot == "steel" && steel != null) mats[s] = steel;
                     else if (slot == "gem") mats[s] = gem;
                     else if ((slot == LitSlots[f] || slot == "gap") && _glow != null) mats[s] = LightOf(p, slot == "gap");
+                    // Without its own light the gap between the plates stays dark metal, never a white lamp.
+                    else if (slot == "gap" && steel != null) mats[s] = steel;
                 }
                 r.sharedMaterials = mats;
             }

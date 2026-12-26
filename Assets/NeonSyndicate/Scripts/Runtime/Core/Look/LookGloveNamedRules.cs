@@ -1,0 +1,171 @@
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>How the one small living thing of a named pair of gauntlets moves.</summary>
+    public enum NamedGloveLife
+    {
+        /// <summary>Swings a few degrees to both sides round an axis.</summary>
+        Sway,
+        /// <summary>Turns round an axis all the time.</summary>
+        Spin,
+        /// <summary>Travels along a short way, small at both ends, and starts again.</summary>
+        Rise,
+        /// <summary>Swells and shrinks.</summary>
+        Pulse,
+        /// <summary>Shows only for a blink now and then.</summary>
+        Blink
+    }
+
+    /// <summary>The look of one named pair: its parts, its own metal, its two crystals and its living thing.</summary>
+    public sealed class NamedGloveRow
+    {
+        /// <summary>What it shows, in a few words (for the report and the tests).</summary>
+        public string Crest;
+        /// <summary>The worn surface its metal is made of (a slot of LookGear.Worn: its roughness and pattern) and its tint.</summary>
+        public string MetalKind;
+        public Color Metal;
+        /// <summary>The first crystal: body, depth and inner light, and how cloudy it is.</summary>
+        public Color Body, Deep, Glow;
+        public float Cloudy;
+        /// <summary>The second crystal: the light of the crest.</summary>
+        public Color Light;
+        /// <summary>The dark body beside the light.</summary>
+        public Color Dark;
+        /// <summary>The living thing: how it moves, where it turns (forearm bone of the RIGHT arm, metres on a body the parts were made for).</summary>
+        public NamedGloveLife Life;
+        public Vector3 Pivot;
+        /// <summary>The axis it turns round, or the way it travels (Rise), in the bone's axes of the right arm.</summary>
+        public Vector3 Axis;
+        /// <summary>Degrees (Sway), share of its size (Pulse) or share of the time it shows (Blink).</summary>
+        public float Amount;
+        /// <summary>Seconds for one swing, turn, journey or pulse; for Blink the length of one blink.</summary>
+        public float Period;
+        /// <summary>How far its crests stand off the skin, in metres (the REACH lines of tools/look/blender/hand_named.py).</summary>
+        public float Reach;
+        /// <summary>Triangles of the cuff crest, the hand crest and the living thing together (the TRIS lines).</summary>
+        public int Triangles;
+    }
+
+    /// <summary>
+    /// Look Revamp, run 5: the looks of the twelve named pairs of gauntlets at rest. Each sits on the gauntlet of its
+    /// family (named 0, 4, 8 Ember, 1, 5, 9 Storm, 2, 6, 10 Void, 3, 7, 11 Glass) and adds a crest on the cuff that shows
+    /// its outline to a camera behind him, a crest round the heart stone on the back of the hand, its own metal, two
+    /// crystal colours inside the family's range, and one small living thing. Plain numbers, no engine calls. The parts
+    /// are made by tools/look/blender/hand_named.py; the arm points along -y, +x is the back of the right hand, +z the thumb.
+    /// </summary>
+    public static class LookGloveNamedRules
+    {
+        /// <summary>How many named pairs there are: one for each form.</summary>
+        public const int Count = 12;
+        /// <summary>Nothing of a crest may stand further off the arm than this, and one gauntlet may not add more triangles.</summary>
+        public const float MaxOut = 0.09f;
+        public const int MaxTriangles = 3000;
+        /// <summary>Two named pairs of one family must differ at least this much in metal or first crystal (colour distance, 0 to 1.7).</summary>
+        public const float Apart = 0.18f;
+
+        private static readonly NamedGloveRow[] Rows =
+        {
+            Row("a sun rising over the cuff, split by one white hot edge", "gild", C(0.86f, 0.60f, 0.24f), C(1f, 0.50f, 0.10f), C(0.55f, 0.12f, 0.02f), C(1.9f, 0.75f, 0.12f), 0.05f, C(1f, 0.80f, 0.36f), C(0.20f, 0.07f, 0.03f),
+                NamedGloveLife.Sway, V(0.0720f, -0.2144f), Vector3.forward, 13f, 5f, 0.074f, 1882),
+            Row("a tower of dark cloud glass with the bolt across its face", "dark", C(0.09f, 0.12f, 0.16f), C(0.07f, 0.20f, 0.26f), C(0.008f, 0.03f, 0.045f), C(0.05f, 0.36f, 0.46f), 0.45f, C(0.30f, 0.90f, 1f), C(0.03f, 0.05f, 0.07f),
+                NamedGloveLife.Blink, V(0.0655f, -0.2198f), Vector3.forward, 0.30f, 0.22f, 0.069f, 944),
+            Row("a black anvil with one violet seam", "rubber", C(0.035f, 0.03f, 0.04f), C(0.034f, 0.022f, 0.058f), C(0.006f, 0.004f, 0.012f), C(0.14f, 0.045f, 0.28f), 0f, C(0.62f, 0.20f, 1f), C(0.012f, 0.01f, 0.016f),
+                NamedGloveLife.Rise, V(0.1195f, -0.2198f), new Vector3(0.022f, 0f, 0f), 1f, 3.2f, 0.068f, 292),
+            Row("a milk white kite shield and one tall pane that folds", "steel", C(0.33f, 0.37f, 0.43f), C(0.72f, 0.84f, 0.92f), C(0.16f, 0.34f, 0.50f), C(0.10f, 0.25f, 0.35f), 0.85f, C(0.55f, 0.86f, 1f), C(0.20f, 0.30f, 0.42f),
+                NamedGloveLife.Sway, V(0.0775f, -0.2198f), Vector3.down, 32f, 6f, 0.069f, 959),
+            Row("the head of the coal beast, ears up, and its paw print", "canvas", C(0.16f, 0.15f, 0.14f), C(0.50f, 0.05f, 0.02f), C(0.09f, 0.006f, 0.005f), C(0.80f, 0.10f, 0.02f), 0.04f, C(1f, 0.32f, 0.04f), C(0.035f, 0.03f, 0.03f),
+                NamedGloveLife.Pulse, V(0.0895f, -0.2198f), Vector3.forward, 0.28f, 2.6f, 0.082f, 1044),
+            Row("three wires braided along the ridge, bright knots, a forked tongue", "steel", C(0.10f, 0.42f, 0.28f), C(0.08f, 0.66f, 0.46f), C(0.01f, 0.20f, 0.14f), C(0.06f, 0.55f, 0.36f), 0.30f, C(0.50f, 1f, 0.72f), C(0.03f, 0.10f, 0.08f),
+                NamedGloveLife.Rise, V(0.0896f, -0.1554f), new Vector3(-0.015f, -0.104f, 0f), 1f, 2.8f, 0.083f, 1578),
+            Row("a thin violet moon whose outer edge is black", "steel", C(0.30f, 0.08f, 0.30f), C(0.40f, 0.16f, 0.78f), C(0.08f, 0.02f, 0.20f), C(0.72f, 0.22f, 1.65f), 0.05f, C(0.98f, 0.36f, 0.88f), C(0.006f, 0.004f, 0.012f),
+                NamedGloveLife.Spin, V(0.1033f, -0.2089f), Vector3.forward, 1f, 7f, 0.084f, 1443),
+            Row("a wall of tall clear ice with a string of light across its tips", "dark", C(0.11f, 0.19f, 0.33f), C(0.22f, 0.62f, 1f), C(0.02f, 0.14f, 0.42f), C(0.10f, 0.40f, 0.85f), 0.10f, C(0.72f, 0.93f, 1f), C(0.05f, 0.09f, 0.18f),
+                NamedGloveLife.Spin, V(0.0895f, -0.2198f), Vector3.forward, 1f, 9f, 0.078f, 2880),
+            Row("a small kiln of fired clay with a furnace in its mouth, a stone heart", "brass", C(0.46f, 0.22f, 0.12f), C(0.85f, 0.16f, 0.03f), C(0.20f, 0.018f, 0.006f), C(1.25f, 0.30f, 0.045f), 0.05f, C(1f, 0.70f, 0.15f), C(0.07f, 0.04f, 0.03f),
+                NamedGloveLife.Pulse, V(0.0775f, -0.2236f), Vector3.forward, 0.22f, 1.7f, 0.074f, 874),
+            Row("three copper rods with ball heads and nine dark rings", "brass", C(0.66f, 0.42f, 0.16f), C(0.10f, 0.78f, 0.62f), C(0.02f, 0.26f, 0.22f), C(0.08f, 0.60f, 0.50f), 0.20f, C(0.50f, 0.92f, 1f), C(0.05f, 0.05f, 0.06f),
+                NamedGloveLife.Blink, V(0.0655f, -0.2198f), Vector3.forward, 0.35f, 0.18f, 0.085f, 986),
+            Row("a chain of sea worn links, and an anchor round the heart stone", "brass", C(0.12f, 0.24f, 0.20f), C(0.20f, 0.12f, 0.62f), C(0.03f, 0.015f, 0.16f), C(0.30f, 0.10f, 0.95f), 0.05f, C(0.46f, 0.34f, 1f), C(0.02f, 0.02f, 0.05f),
+                NamedGloveLife.Sway, V(0.0755f, -0.1647f), Vector3.forward, 16f, 3.4f, 0.069f, 1415),
+            Row("a wing of feather panes with an eye in every pane", "chrome", C(0.74f, 0.62f, 0.82f), C(0.38f, 0.42f, 1f), C(0.05f, 0.08f, 0.40f), C(0.20f, 0.30f, 1.2f), 0.10f, C(0.55f, 0.95f, 1f), C(0.05f, 0.08f, 0.40f),
+                NamedGloveLife.Sway, V(0.0735f, -0.2445f), Vector3.forward, 7f, 4.5f, 0.070f, 2110)
+        };
+
+        private static Color C(float r, float g, float b) { return new Color(r, g, b, 1f); }
+        private static Vector3 V(float x, float y) { return new Vector3(x, y, 0f); }
+
+        private static NamedGloveRow Row(string crest, string kind, Color metal, Color body, Color deep, Color glow, float cloudy, Color light, Color dark,
+            NamedGloveLife life, Vector3 pivot, Vector3 axis, float amount, float period, float reach, int triangles)
+        {
+            return new NamedGloveRow { Crest = crest, MetalKind = kind, Metal = metal, Body = body, Deep = deep, Glow = glow, Cloudy = cloudy, Light = light, Dark = dark,
+                Life = life, Pivot = pivot, Axis = axis, Amount = amount, Period = period, Reach = reach, Triangles = triangles };
+        }
+
+        /// <summary>True for the number of a named pair (0 to 11).</summary>
+        public static bool Valid(int named) { return named >= 0 && named < Count; }
+
+        /// <summary>The row of a named pair, or null.</summary>
+        public static NamedGloveRow Of(int named) { return Valid(named) ? Rows[named] : null; }
+
+        /// <summary>The family of a named pair: 0 Ember, 1 Storm, 2 Void, 3 Glass.</summary>
+        public static int Family(int named) { return ((named % 4) + 4) % 4; }
+
+        /// <summary>File of the crest on the cuff (forearm bone, origin at the elbow).</summary>
+        public static string Cuff(int named) { return "glove_named_" + named + "_cuff"; }
+        /// <summary>File of the crest on the back of the hand (hand bone, origin at the wrist).</summary>
+        public static string Hand(int named) { return "glove_named_" + named + "_hand"; }
+        /// <summary>File of the living thing (forearm bone, built round its pivot).</summary>
+        public static string Live(int named) { return "glove_named_" + named + "_live"; }
+
+        /// <summary>The slots of the part files: own metal, first crystal, second crystal (light), dark body.</summary>
+        public const string SlotMetal = "nm", SlotCrystal = "na", SlotLight = "nb", SlotDark = "nk";
+
+        /// <summary>
+        /// Where the living thing is at a time: a step from its pivot (metres), a turn round the row's axis (degrees), its
+        /// size and whether it shows. Calm (reduced effects) halves the amount: half the swing, half the swell, half as
+        /// many blinks, and turns and journeys take twice as long.
+        /// </summary>
+        public static void LivePose(int named, float time, bool calm, out Vector3 step, out float turn, out float size, out bool shown)
+        {
+            step = Vector3.zero; turn = 0f; size = 1f; shown = true;
+            NamedGloveRow r = Of(named);
+            if (r == null || r.Period <= 0f) { shown = false; return; }
+            float amount = calm ? r.Amount * 0.5f : r.Amount, period = r.Period;
+            float t = Mathf.Max(0f, time) / period;
+            switch (r.Life)
+            {
+                case NamedGloveLife.Sway: turn = amount * Mathf.Sin(t * 6.2832f); break;
+                case NamedGloveLife.Spin: turn = Mathf.Repeat(t * (calm ? 0.5f : 1f), 1f) * 360f; break;
+                case NamedGloveLife.Rise:
+                    float f = Mathf.Repeat(t * (calm ? 0.5f : 1f), 1f);
+                    step = r.Axis * f;
+                    size = Mathf.Sqrt(Mathf.Clamp01(Mathf.Sin(f * Mathf.PI)));
+                    shown = size > 0.05f;
+                    break;
+                case NamedGloveLife.Pulse: size = 1f + amount * Mathf.Sin(t * 6.2832f); break;
+                case NamedGloveLife.Blink:
+                    int beat = Mathf.FloorToInt(t);
+                    uint h;
+                    unchecked { h = (uint)beat * 747796405u + (uint)named * 2891336453u + 12345u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; }
+                    shown = (h & 1023u) < amount * 1024f;
+                    break;
+            }
+        }
+
+        /// <summary>How far the pair can stand off the skin with its living thing on its way.</summary>
+        public static float Out(int named)
+        {
+            NamedGloveRow r = Of(named);
+            if (r == null) return 0f;
+            return r.Reach + (r.Life == NamedGloveLife.Rise ? Mathf.Max(0f, r.Axis.x) : 0f);
+        }
+
+        /// <summary>How different two colours are (0 the same).</summary>
+        public static float Distance(Color a, Color b)
+        {
+            float r = a.r - b.r, g = a.g - b.g, bl = a.b - b.b;
+            return Mathf.Sqrt(r * r + g * g + bl * bl);
+        }
+    }
+}

@@ -32,7 +32,7 @@ namespace NeonSyndicate
             f.BeastLeft = true;
             if (at == 0)
             {
-                f.Story = NextThing.There("A Car for Jax", new Vector3(240f, 0f, 90f), "Jax Calder", "2,500 vey");
+                f.Story = NextThing.There("The Caged Shard", new Vector3(240f, 0f, 90f), "Jax Calder", "5 shard chunks");
                 for (int i = 0; i < NextAreas.Count; i++) f.Allowed[i] = NextAreas.Gate((NextArea)i).Length == 0;
                 return f;
             }

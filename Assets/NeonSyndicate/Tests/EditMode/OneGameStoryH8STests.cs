@@ -114,9 +114,9 @@ namespace NeonSyndicate.Tests
             list.Add(At("M00 clinic", clinic));
             list.Add(At("M00 Mara and Ion", MissionManager.PoiPos("Mara Solane", clinic + new Vector3(3f, 0f, 0f))));
             list.Add(At("M01 start (Jax Calder)", MissionManager.PoiPos("Jax Calder", new Vector3(-500f, 0f, -500f))));
-            Place arrowStreet = Walk("M01 Vanta Arrow street", District.GlassHeights, 3);
+            Place arrowStreet = Walk("M01 skyride street", District.GlassHeights, 3);
             list.Add(arrowStreet);
-            list.Add(Car("M01 Vanta Arrow", MissionManager.RoadNear(arrowStreet.Point)));
+            list.Add(Car("M01 Glass Jury skyride", StoryMissions.SkyridePlace()));
             list.Add(At("M01 garage", MissionManager.PoiPos("Jax Calder Customs", MissionManager.PoiPos("Jax Calder", Vector3.zero))));
             Vector3 nico = MissionManager.PoiPos("Nico Ash", new Vector3(650f, 0f, 400f));
             list.Add(At("M02 start (Nico Ash)", nico));
@@ -136,7 +136,7 @@ namespace NeonSyndicate.Tests
             list.Add(At("M06 market", market));
             list.Add(Car("M06 getaway car", MissionManager.RoadNear(market + new Vector3(30f, 0f, -20f))));
             list.Add(At("M07 start (Officer Valez)", MissionManager.PoiPos("Officer Valez", Vector3.zero)));
-            for (int i = 0; i < 3; i++) list.Add(Walk("M07 Glass Saint " + (i + 1), District.GlassHeights, 21 + i * 5));
+            for (int i = 0; i < 3; i++) list.Add(At("M07 Seal Keeper " + (i + 1), StoryMissions.KeeperSpot(i)));
             Poi lofts = Game.Layout.FindPoi("Veyra Lofts");
             Vector3 home = lofts.Position + lofts.Facing.normalized * 6f;
             list.Add(At("M08 and M10 start (Veyra Lofts)", home));
@@ -187,7 +187,7 @@ namespace NeonSyndicate.Tests
             Vector3 canal = new Vector3(Mathf.Clamp(clinic.x + 220f, -780f, 780f), -CityLayout.CanalDepth, CityLayout.CanalZ + 3f);
             KeyValuePair<string, Vector3[]>[] legs =
             {
-                new KeyValuePair<string, Vector3[]>("M01 Vanta Arrow to the garage", new[] { MissionManager.RoadNear(MissionManager.WalkPointIn(District.GlassHeights, 3)), garage }),
+                new KeyValuePair<string, Vector3[]>("M01 skyride street to the forge", new[] { StoryMissions.SkyridePlace(), garage }),
                 new KeyValuePair<string, Vector3[]>("M03 king's car to the meet", new[] { MissionManager.RoadNear(dante + new Vector3(60f, 0f, 30f)), MissionManager.RoadNear(meet) }),
                 new KeyValuePair<string, Vector3[]>("M04 ambulance to the canal", new[] { MissionManager.RoadNear(clinic + new Vector3(0f, 0f, 8f)), canal }),
                 new KeyValuePair<string, Vector3[]>("M04 ambulance back to the clinic", new[] { canal, clinic }),
@@ -203,16 +203,16 @@ namespace NeonSyndicate.Tests
             // The ambulance's bleeding-out timer is 210 s from the canal to the clinic: even at 10 m/s that leaves time.
             List<Vector3> back = _civic.FindRoute(canal, clinic);
             Assert.That(Length(back), Is.LessThan(1800f), "canal to clinic " + Length(back).ToString("0") + " m");
-            // Valez's window is 360 s for three Glass Saints: the tour from her door stays well inside a 12 m/s average.
+            // Valez holds the ward open 360 s for three Seal Keepers: the tour from her door stays well inside a 12 m/s average.
             Vector3 previous = MissionManager.PoiPos("Officer Valez", Vector3.zero);
             float tour = 0f;
             for (int i = 0; i < 3; i++)
             {
-                Vector3 saint = MissionManager.WalkPointIn(District.GlassHeights, 21 + i * 5);
+                Vector3 saint = StoryMissions.KeeperSpot(i);
                 tour += MathUtil.FlatDistance(previous, saint);
                 previous = saint;
             }
-            Assert.That(tour, Is.LessThan(2400f), "Glass Saints tour " + tour.ToString("0") + " m");
+            Assert.That(tour, Is.LessThan(2400f), "Seal Keepers tour " + tour.ToString("0") + " m");
         }
 
         [Test]
@@ -221,7 +221,7 @@ namespace NeonSyndicate.Tests
             // Two story deliveries end inside the central court of the unified world, which has no streets of its own.
             CourtReachH8S court = new CourtReachH8S(_civic, _civicVenues, -200f, -170f, 200f, 280f);
             Vector3 garage = _civic.FindPoi("Jax Calder Customs").Position, clinic = _civic.FindPoi("Mara Solane Street Clinic").Position;
-            Check(court, "M01 Vanta Arrow", "Vanta Arrow", garage, 9f);
+            Check(court, "M01 a ride to the forge", "Vanta Arrow", garage, 9f);
             Check(court, "M04 ambulance", "Harbor Lifeline Ambulance", clinic, 10f);
         }
 

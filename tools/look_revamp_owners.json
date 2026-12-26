@@ -731,6 +731,12 @@
     "Assets/NeonSyndicate/Tests/EditMode/OneGameStoryH8STests.cs",
     "Docs/STORY.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 5: forged gauntlets, named pairs, missions m07 and m01 as fantasy (owner order of 2026-12-25)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/SagaDirection04L.cs"
+   ]
   }
  ],
  "new_in": [

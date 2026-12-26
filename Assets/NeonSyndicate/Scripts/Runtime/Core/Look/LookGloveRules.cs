@@ -34,18 +34,20 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// Look Revamp, hand moves: which Blender parts (tools/look/blender/hand_gloves.py) make the pair of crystal gauntlets
+    /// Look Revamp, hand moves: which Blender parts (tools/look/blender/hand_forge.py) make the pair of crystal gauntlets
     /// Malik wears at rest, and where each one hangs. Everything is given for the RIGHT hand in the axes of the game's
     /// bones: the arm points along -y, +x is the back of the hand and +z the thumb. The left hand is the mirror picture:
     /// use <see cref="Mirror"/> on At and Along and a negative x scale. To hang a piece: parent it to the bone, local
     /// position At, local rotation the short turn from (0, -1, 0) to Along, local scale Scale.
     /// </summary>
-    public static class LookGloveRules
+    public static partial class LookGloveRules
     {
         /// <summary>Body scale the cuff and the back plate were made for, and the finger segment the plates were made for.</summary>
         public const float MadeFor = 1.03f, SegLength = 0.035f, SegThick = 0.018f;
-        /// <summary>Nothing of the rest gauntlet may stand further off the skin than this.</summary>
-        public const float MaxOut = 0.025f;
+        /// <summary>Nothing of the rest gauntlet may stand further off the arm than this (the crests of the forged cuffs come close to it).</summary>
+        public const float MaxOut = 0.08f;
+        /// <summary>How far a cuff may reach up past the elbow (the prongs of Storm and the fan of Glass do).</summary>
+        public const float PastElbow = 0.05f;
         /// <summary>Four families, seventeen pieces a hand (cuff, back plate, five fingers of three joints), five gem steps.</summary>
         public const int Families = 4, PiecesPerHand = 17, GemSteps = 5;
 
@@ -155,14 +157,16 @@ namespace NeonSyndicate
         /// <summary>A point or direction of the right hand as the given hand needs it: the left hand (side 0) is its mirror picture in x.</summary>
         public static Vector3 Mirror(Vector3 v, int side) { return side == 0 ? new Vector3(-v.x, v.y, v.z) : v; }
 
-        /// <summary>How far a part file stands off the skin at its own size, in metres (measured by hand_gloves.py, REACH lines).</summary>
+        /// <summary>How far a part file stands off the skin at its own size, in metres (measured by hand_forge.py, REACH lines).</summary>
         public static float Reach(string part)
         {
             if (string.IsNullOrEmpty(part)) return 0f;
-            if (part.StartsWith("glove_gems_")) return part.EndsWith("_hand") ? 0.0097f : 0.0135f;
-            if (part.EndsWith("_cuff")) return 0.020f;
-            if (part.EndsWith("_back")) return 0.0175f;
-            if (part.EndsWith("_seg") || part.EndsWith("_tip")) return 0.005f;
+            if (part.StartsWith("glove_gems_")) return part.EndsWith("_hand") ? 0.0125f : 0.0138f;
+            if (part == Stud) return 0.0096f;
+            if (part.EndsWith("_cuff")) return 0.0785f;
+            if (part.EndsWith("_back")) return 0.0236f;
+            if (part.EndsWith("_heart")) return 0.0265f;
+            if (part.EndsWith("_seg") || part.EndsWith("_tip")) return 0.006f;
             return float.MaxValue;
         }
 
@@ -173,7 +177,8 @@ namespace NeonSyndicate
         public static List<string> AllParts()
         {
             List<string> all = new List<string>();
-            for (int f = 0; f < Families; f++) { all.Add(Cuff(f)); all.Add(Back(f)); all.Add(Segment(f)); all.Add(Tip(f)); }
+            for (int f = 0; f < Families; f++) { all.Add(Cuff(f)); all.Add(Back(f)); all.Add(Segment(f)); all.Add(Tip(f)); all.Add(Heart(f)); }
+            all.Add(Stud);
             for (int step = 1; step <= GemSteps; step++) { all.Add(GemsCuff(step)); all.Add(GemsHand(step)); }
             return all;
         }

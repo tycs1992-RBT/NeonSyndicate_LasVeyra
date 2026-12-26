@@ -58,18 +58,25 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void NothingStandsMoreThanTwoAndAHalfCentimetresOffTheSkin()
+        public void NothingStandsMoreThanEightCentimetresOffTheArm()
         {
             float[] scales = { 0.9f, 1f, 1.03f, 1.15f };
             foreach (float scale in scales)
             {
                 for (int family = 0; family < LookGloveRules.Families; family++)
                 {
+                    // The limit is 8 cm on the body the parts were made for; a taller body wears a cuff that much bigger.
+                    float limit = LookGloveRules.MaxOut * Mathf.Max(1f, scale / LookGloveRules.MadeFor);
                     foreach (GlovePiece p in LookGloveRules.Pieces(family, scale, scale))
-                        Assert.LessOrEqual(LookGloveRules.Out(p), LookGloveRules.MaxOut, p.Part + " at " + scale);
+                        Assert.LessOrEqual(LookGloveRules.Out(p), limit, p.Part + " at " + scale);
+                    for (int stud = 0; stud < LookGloveRules.MasterySteps; stud++)
+                        Assert.LessOrEqual(LookGloveRules.Out(LookGloveRules.StudPiece(family, stud, scale)), limit, "stud at " + scale);
+                    Assert.LessOrEqual(LookGloveRules.Out(LookGloveRules.HeartPiece(family, LookGloveRules.CoreSteps, scale)) + 0.01f, limit, "heart at " + scale);
                 }
             }
             foreach (string part in LookGloveRules.AllParts()) Assert.LessOrEqual(LookGloveRules.Reach(part), LookGloveRules.MaxOut, part);
+            Assert.AreEqual(0.08f, LookGloveRules.MaxOut, 0.0001f, "the design page: nothing further than 8 cm from the arm");
+            Assert.AreEqual(4 * 5 + 1 + 10, LookGloveRules.AllParts().Count, "cuff, back, segment, tip and heart of four families, one stud, ten sets of stones");
             Assert.IsNull(LookGloveRules.GemsCuff(0));
             Assert.AreEqual("glove_gems_5_hand", LookGloveRules.GemsHand(9));
         }
@@ -109,14 +116,21 @@ namespace NeonSyndicate.Tests
             {
                 Vector3 lo, hi;
                 int points = Box(Path.Combine(kit, part + ".bytes"), out lo, out hi);
-                Assert.Less(points, 6000, part);
+                Assert.Less(points, 9000, part);
+                if (part == LookGloveRules.Stud || part.EndsWith("_heart"))
+                {
+                    // These two sit with their seat at the origin and look along +x; the rules put them on the arm.
+                    Assert.LessOrEqual((hi - lo).magnitude, 0.07f, part + " is a small stone");
+                    Assert.Greater(hi.x, -lo.x, part + " looks along +x");
+                    continue;
+                }
                 bool finger = part.EndsWith("_seg") || part.EndsWith("_tip");
                 bool hand = part.EndsWith("_back") || part.EndsWith("_hand");
                 // The skin: a finger is 9 mm thick around its bone, the back of the hand lies 17 mm above it, the sleeve 68 mm around it.
                 float skin = finger ? LookGloveRules.SegThick * 0.5f : hand ? 0.017f : 0.068f;
                 Assert.LessOrEqual(Mathf.Max(hi.x, -lo.x), skin + LookGloveRules.MaxOut, part + " out of the back");
                 Assert.LessOrEqual(Mathf.Max(hi.z, -lo.z), (finger ? skin : hand ? 0.046f : 0.068f) + LookGloveRules.MaxOut, part + " to the sides");
-                Assert.LessOrEqual(hi.y, 0.001f, part + " lies down the arm from its bone");
+                Assert.LessOrEqual(hi.y, part.EndsWith("_cuff") ? LookGloveRules.PastElbow : 0.001f, part + " lies down the arm from its bone");
                 if (finger) Assert.GreaterOrEqual(lo.y, -LookGloveRules.SegLength - 0.008f, part + " ends at most 8 mm past the finger");
             }
         }
@@ -138,6 +152,69 @@ namespace NeonSyndicate.Tests
             Vector3 a, b;
             Box(Path.Combine(kit, "hand_palm.bytes"), out a, out b);
             Assert.AreEqual(1f, b.z, 0.02f, "the open hand reaches exactly one unit");
+        }
+
+        [Test]
+        public void TheMasteryRowIsFiveStudsOnTheOutsideOfTheCuff()
+        {
+            for (int family = 0; family < LookGloveRules.Families; family++)
+            {
+                float last = 0f;
+                for (int stud = 0; stud < LookGloveRules.MasterySteps; stud++)
+                {
+                    GlovePiece p = LookGloveRules.StudPiece(family, stud, 1.03f);
+                    Assert.AreEqual(LookGloveRules.Stud, p.Part);
+                    Assert.AreEqual(RigLayout.ForearmR, LookGloveRules.Bone(p, 1));
+                    Assert.AreEqual(RigLayout.ForearmL, LookGloveRules.Bone(p, 0));
+                    Assert.Less(p.At.y, last - 0.015f, "each stud sits further down the arm than the one before");
+                    last = p.At.y;
+                    Assert.Greater(-p.At.y, LookGloveRules.ForeLength * 0.5f, "on the lower half of the forearm, where the cuff is");
+                    Assert.Less(-p.At.y, LookGloveRules.ForeLength, "and above the wrist");
+                    Assert.Greater(p.At.x, 0.02f, "on the outside (the back of the hand)");
+                    Assert.Less(p.At.z, -0.02f, "and on the side a camera behind him sees");
+                    Vector3 way;
+                    Vector3 skin = LookGloveRules.OnSleeve(-p.At.y, LookGloveRules.StudAngle, 0f, out way);
+                    float off = Vector3.Dot(p.At - skin, way);
+                    Assert.Greater(off, 0.006f, "the seat lies on the metal, not in the sleeve");
+                    Assert.Less(off, 0.03f, "and not in the air");
+                    // The stone looks along +x; the roll must turn it out of the sleeve.
+                    float roll = p.Roll * Mathf.Deg2Rad;
+                    Vector3 looks = new Vector3(Mathf.Cos(roll), 0f, -Mathf.Sin(roll));
+                    Assert.Greater(Vector3.Dot(looks, way), 0.999f, "the stud looks out of the sleeve");
+                }
+            }
+            Assert.AreEqual(0, LookGloveRules.StudsLit(-3));
+            Assert.AreEqual(1, LookGloveRules.StudsLit(1), "a new form shows one lit stud");
+            Assert.AreEqual(GauntletRules.MasteryLevels, LookGloveRules.StudsLit(99), "one stud for each mastery level");
+            Assert.AreEqual(GauntletRules.MasteryLevels, LookGloveRules.MasterySteps);
+        }
+
+        [Test]
+        public void TheHeartCrystalGrowsAndBrightensWithTheCore()
+        {
+            Assert.AreEqual(1, LookGloveRules.CoreStep(0));
+            Assert.AreEqual(3, LookGloveRules.CoreStep(3));
+            Assert.AreEqual(LookGloveRules.CoreSteps, LookGloveRules.CoreStep(12));
+            for (int step = 2; step <= LookGloveRules.CoreSteps; step++)
+            {
+                Assert.Greater(LookGloveRules.HeartSize(step), LookGloveRules.HeartSize(step - 1) * 1.1f, "each step is plainly bigger");
+                Assert.Greater(LookGloveRules.HeartGlow(step), LookGloveRules.HeartGlow(step - 1) + 0.1f, "and brighter");
+            }
+            Assert.AreEqual(1f, LookGloveRules.HeartSize(LookGloveRules.CoreSteps), 0.0001f);
+            for (int family = 0; family < LookGloveRules.Families; family++)
+            {
+                GlovePiece back = LookGloveRules.Pieces(family, 1.03f, 1.03f)[1];
+                GlovePiece small = LookGloveRules.HeartPiece(family, 1, 1.03f), big = LookGloveRules.HeartPiece(family, 5, 1.03f);
+                Assert.AreEqual(RigLayout.HandR, LookGloveRules.Bone(big, 1));
+                Assert.AreEqual((small.At - big.At).magnitude, 0f, 0.0001f, "it grows out of the same socket");
+                Assert.AreEqual(back.Roll, big.Roll, 0.001f, "and is turned like the back plate");
+                Assert.Greater(big.At.x, back.At.x + 0.02f, "the socket lies on the plate over the back of the hand");
+                Assert.Less(big.At.y, -0.03f);
+                Assert.Greater(big.At.y, -0.06f, "between the wrist and the knuckles");
+                Assert.AreEqual(LookGloveRules.Heart(family), big.Part);
+                // At its full size it stays inside the ring of rarity stones (24.5 mm from the socket).
+                Assert.Less(0.0185f * big.Scale.x, 0.0245f);
+            }
         }
 
         /// <summary>Checks the head of an LKM1 file and gives back the points and the box of its near level.</summary>
