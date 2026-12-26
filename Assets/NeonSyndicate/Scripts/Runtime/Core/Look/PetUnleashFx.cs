@@ -181,7 +181,7 @@ namespace NeonSyndicate
             }
         }
 
-        private static Material Edge(string name, Color light, float inside, float sharp)
+        internal static Material Edge(string name, Color light, float inside, float sharp)
         {
             Shader s = null;
             try { s = Resources.Load<Shader>("Look/Shaders/LookGhost"); } catch (System.Exception) { s = null; }

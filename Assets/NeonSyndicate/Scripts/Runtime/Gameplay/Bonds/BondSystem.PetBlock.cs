@@ -64,7 +64,7 @@ namespace NeonSyndicate
                 UIKit.Rect(chip, new Color(mc.r, mc.g, mc.b, 0.16f + 0.5f * pulse));
                 UIKit.Rect(new Rect(chip.x, chip.y, 3f, chip.height), pulse > 0f ? glow : mc);
                 UIKit.Text(new Rect(chip.x + 7f, chip.y - 1f, chip.width - 9f, 18f), _folded ? "FOLDED" : CompanionCardRulesH8S.Label(_cardModeH8S), 12, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-                UIKit.Text(new Rect(chip.xMax + 7f, y + 57f, w - chip.width - 7f, 18f), _folded ? "a light at your shoulder, hold N to call" : CardLine(w - chip.width - 7f), 12,
+                UIKit.Text(new Rect(chip.xMax + 7f, y + 57f, w - chip.width - 7f, 18f), _folded ? "at your shoulder, hold N to call" : CardLine(w - chip.width - 7f), 12,
                     _cardDetailWarnH8S ? new Color(1f, 0.75f, 0.45f) : pale, TextAnchor.MiddleLeft, FontStyle.Normal, true, false);
             }
 

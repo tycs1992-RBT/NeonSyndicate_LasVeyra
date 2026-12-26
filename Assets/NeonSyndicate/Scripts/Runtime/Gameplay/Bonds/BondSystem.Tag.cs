@@ -78,6 +78,8 @@ namespace NeonSyndicate
             bool chain = r.Archetype == BondIds.StormSkimmer;
             if (chain || !LeapAt(OnTagHit, r.Archetype, 1.1f))
                 _body.PlayAction(chain ? CreatureAction.Spit : CreatureAction.Breath, 0.5f, 0.22f, 0.45f, OnTagHit);
+            if (r.Archetype == BondIds.NeonJackal)
+                PetPack.Begin(_body.Rig != null ? _body.Rig.Renderer : null, _body.transform, f, StageOf(r), PetStageRules.BodyHeight(r.Archetype, StageOf(r)), target.transform.position);
             BattleSounds.Play(BattleSounds.Clip.WardUp, f, _body.ChestPosition, 0.6f, 1.25f);
             TagDone(r, target);
         }
@@ -114,7 +116,11 @@ namespace NeonSyndicate
                     _body.ClearAction();
                     _target = next;
                     _at = 0f;
-                    if (LeapAt(OnTagHit, r.Archetype, 1.2f)) return;
+                    if (LeapAt(OnTagHit, r.Archetype, 1.2f))
+                    {
+                        PetPack.Next(_body.transform.position, next.transform.position);
+                        return;
+                    }
                 }
                 _packLeft = 0;
             }
@@ -391,6 +397,11 @@ namespace NeonSyndicate
                 CharacterBase c = _target;
                 float dmg = OwnWorth(r) * 1.1f;
                 Vector3 at = c.ChestPosition;
+                if (_tagList.Count == 0)
+                {
+                    Vector3 dir = MathUtil.Flat(at - _tagFrom);
+                    PetFx.Tag(3, f, StageOf(r), _tagFrom, at, dir.sqrMagnitude > 0.01f ? dir.normalized : _body.transform.forward, ReachOf(r), 1.1f);
+                }
                 PetFx.TagLink(3, f, _tagFrom, at, ReachOf(r), 0.7f);
                 PetBlow(r, c, dmg, 2f, _body.MouthPosition, 20f, true, BattleSource.Pet);
                 Wide(r, c, at, PetStageRules.Wide(StageOf(r)), dmg * 0.6f);

@@ -23,7 +23,10 @@ namespace NeonSyndicate
                     {
                         // Clear glass of the family: one sees through it. The hot rims and cracks shimmer slowly over it.
                         float up = Mathf.Min(0.3f, 0.35f / life), down = Mathf.Min(0.3f, 0.3f / life);
-                        Piece glass = Take(DomeGlass(f), BackMat, ground, turn, Vector3.one * (4f * s), 0f, life);
+                        // With the lens inside, its glass would lay one colour over the whole picture: then only the rims stand.
+                        Camera lens = Game.Cam != null ? Game.Cam.Cam : Camera.main;
+                        bool inside = lens != null && (lens.transform.position - ground).magnitude < 4f * s + 0.8f;
+                        Piece glass = inside ? null : Take(DomeGlass(f), BackMat, ground, turn, Vector3.one * (4f * s), 0f, life);
                         if (glass != null) { glass.Env = Rise; glass.In = up; glass.Out = down; glass.Spin = 10f; }
                         p = Light(DomeRim(f), f, true, 1.5f, ground, turn, Vector3.one * (4f * s), 0f, life);
                         if (p != null) { p.Env = Rise; p.In = up; p.Out = down; p.Spin = 10f; p.Pulse = 0.4f; p.Break = 2.2f * s; }
@@ -171,7 +174,8 @@ namespace NeonSyndicate
             Vector3 mid = start + right * Vector3.Dot(ground - start, right) * 0.5f;
             mid.y = Mathf.Lerp(start.y, ground.y, 0.5f);
             float each = Mathf.Clamp(life * 0.4f, 0.45f, 0.9f), stagger = Mathf.Max(0f, Mathf.Min(life - each, life * 0.35f));
-            int beasts = BattleFx.Calm ? 3 : 6;
+            // The copies of its own body run instead wherever they can (PetPack).
+            int beasts = PetPack.Ready ? 0 : BattleFx.Calm ? 3 : 6;
             for (int i = 0; i < beasts; i++)
             {
                 int lane = BattleFx.Calm ? i * 2 + (i & 1) : i;

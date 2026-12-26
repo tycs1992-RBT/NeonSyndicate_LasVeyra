@@ -35,6 +35,8 @@ namespace NeonSyndicate
         private CharacterBase _blowWho;
         private readonly List<FieldHit> _fieldHits = new List<FieldHit>(48);
         private readonly List<CharacterBase> _fieldFoes = new List<CharacterBase>(48);
+        private CharacterBase _markOnly;
+        private float _bossRate = 1f;
 
         /// <summary>True while the ancient sire stands in the fight.</summary>
         public bool UnleashOn { get { return _unleashOn; } }
@@ -54,6 +56,17 @@ namespace NeonSyndicate
 
         /// <summary>1 while the camera should make room for the sire.</summary>
         internal float SireView { get { return _unleashOn && _unleashT < PetStageRules.UnleashSeconds - 0.4f ? 1f : 0f; } }
+
+        /// <summary>Where the sire stands, or the pet that is just growing into it. False when neither is out.</summary>
+        internal bool SireSpot(out Vector3 at)
+        {
+            at = Vector3.zero;
+            if (!_unleashOn) return false;
+            if (_sire != null) at = _sire.Feet;
+            else if (_body != null) at = _body.transform.position;
+            else return false;
+            return true;
+        }
 
         /// <summary>0 to 1: how much room the camera gives a grown pet that stands in the fight.</summary>
         internal float GrownView
@@ -134,6 +147,8 @@ namespace NeonSyndicate
             _unleashPet = PetBattleRules.Index(r.Archetype);
             _unleashHeart = f;
             _unleashT = _bossTook = _restLeft = 0f;
+            _bossRate = 1f;
+            _markOnly = NearestBoss(pl);
             _blowNext = _setOffs = 0;
             _blowWho = null;
             _sireWalks = _sireBlocked = false;
@@ -448,10 +463,14 @@ namespace NeonSyndicate
             float own = OwnWorth(r);
             if (ResonanceSystem.IsBossLike(c))
             {
-                float had = c.Health.Health, dmg = PetUnleashRules.BossDamage(own * bossTimes, c.Health.MaxHealth, _bossTook);
+                float had = c.Health.Health, dmg = PetUnleashRules.BossDamage(own * bossTimes, c.Health.MaxHealth, _bossTook, _bossRate);
                 if (dmg > 0f) LinkFusion.Hit(c, from, dmg, pl.gameObject, 0f, f);
-                if (!c.IsDead && _bossTook < c.Health.MaxHealth * PetUnleashRules.BossShare) MarkOrSetOff(c, f, own, pl);
-                _bossTook += Mathf.Max(0f, had - c.Health.Health);
+                float lost = Mathf.Max(0f, had - c.Health.Health);
+                _bossTook += lost;
+                if (dmg > 1f && lost > 0f) _bossRate = lost / dmg;
+                _markOnly = c;
+                // It leaves its mark on a boss and never sets one off: the burst and what burns on after it would come on top of its share, and that blow is his.
+                if (!c.IsDead && ResonanceSystem.StateOf(c) == ResonanceState.None) GauntletMarks.PetMark(c, f, 3f);
                 if (!c.IsDead) Pin(c, _unleashPet == 1 ? 2f : 1f);
                 return;
             }
@@ -480,7 +499,13 @@ namespace NeonSyndicate
         private void MarkOrSetOff(CharacterBase c, WarFamily f, float worth, PlayerController pl)
         {
             if (ResonanceSystem.StateOf(c) == ResonanceState.None) GauntletMarks.PetMark(c, f, 3f);
-            else if (_setOffs++ < PetUnleashRules.MostSetOff) ResonanceSystem.SetOff(c, f, worth, pl.gameObject, BattleSource.Pet);
+            else if (!NearBoss(c) && _setOffs++ < PetUnleashRules.MostSetOff) ResonanceSystem.SetOff(c, f, worth, pl.gameObject, BattleSource.Pet);
+        }
+
+        /// <summary>A mark that goes off beside a boss would hurt the boss as well: there it is left standing for him.</summary>
+        private bool NearBoss(CharacterBase c)
+        {
+            return _markOnly != null && !_markOnly.IsDead && MathUtil.FlatDistance(c.transform.position, _markOnly.transform.position) < PetUnleashRules.BossQuiet;
         }
 
         // ------------------------------------------------------------------ great blows
@@ -519,6 +544,14 @@ namespace NeonSyndicate
                 SireHits(r, pl, c, times, times, feet, false);
             }
             if (_blowWho == null) AssistBossSire(pl, _sire.Mouth, way, OwnWorth(r) * PetUnleashRules.BlowWorth);
+        }
+
+        /// <summary>The boss of this fight, if one stands near him.</summary>
+        private CharacterBase NearestBoss(PlayerController pl)
+        {
+            List<CharacterBase> all = LootCombat.FoesAround(pl.ChestPosition, 40f, pl.gameObject);
+            for (int i = 0; i < all.Count; i++) if (all[i] != null && !all[i].IsDead && ResonanceSystem.IsBossLike(all[i])) return all[i];
+            return null;
         }
 
         /// <summary>The next one for a great blow: a boss, else the nearest to the sire that stands before the hero's eyes.</summary>

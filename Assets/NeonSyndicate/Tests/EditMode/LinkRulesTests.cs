@@ -290,6 +290,13 @@ namespace NeonSyndicate.Tests
             Assert.GreaterOrEqual(LinkRules.PetSize(1f, false), 1.6f);
             Assert.LessOrEqual(LinkRules.PetSize(1f, false), 2f);
             Assert.Less(LinkRules.PetSize(1f, true), LinkRules.PetSize(1f, false), "Reduced Effects: it grows less");
+            Assert.AreEqual(LinkRules.PetSize(1f, false), LinkRules.PetSize(1f, false, 1.1f), 1e-4f, "a junior nearly doubles as before");
+            Assert.LessOrEqual(LinkRules.PetSize(1f, false, 2.5f), 1.1f, "a senior is seen without it");
+            Assert.AreEqual(1f, LinkRules.PetSize(0f, false, 5f), 1e-4f);
+            Assert.AreEqual(0f, LinkRules.PetGrown(PetStageRules.BodyHeight(BondIds.AshWarden, PetStageRules.Junior)), 1e-4f, "up to his hip it wears the light all over");
+            // The jackal is the lowest of the five: from half on the body keeps its own skin and only its edge takes the light.
+            Assert.Greater(LinkRules.PetGrown(PetStageRules.BodyHeight(BondIds.NeonJackal, PetStageRules.Senior)), 0.5f, "a grown one keeps its own skin");
+            Assert.AreEqual(1f, LinkRules.PetGrown(PetStageRules.BodyHeight(BondIds.NeonJackal, PetStageRules.Master)), 1e-4f);
         }
     }
 }

@@ -35,6 +35,16 @@ namespace NeonSyndicate
         public const float BreachBack = 1.2f, BreachWide = 8f, BreachEase = 0.65f;
         /// <summary>While the ancient sire of a pet stands in the fight: this far back, this much wider, tilted up this much (degrees), and how fast.</summary>
         public const float SireBack = 4.2f, SireWide = 8f, SireTilt = 6f, SireEase = 0.9f;
+        /// <summary>
+        /// The view turns to the sire once it stands this far off the middle of the picture (degrees), at this pace at most
+        /// (degrees per second), and only when the player has left the view alone for so long (seconds).
+        /// </summary>
+        public const float SireOff = 13f, SirePace = 130f, SireAfter = 0.35f;
+        /// <summary>
+        /// Degrees per second the view turns by itself to show an enemy his own back hides. In a crowd that enemy changes with every
+        /// blow and the view would never rest: there it hardly turns.
+        /// </summary>
+        public const float SidePace = 75f, SidePaceCrowd = 16f;
         /// <summary>A master beside him asks for this much more room (a senior for less than half of it).</summary>
         public const float GrownBack = 0.9f;
         /// <summary>Share of the half picture a locked target may use, sideways and up or down.</summary>
@@ -221,6 +231,20 @@ namespace NeonSyndicate
             }
             return best;
         }
+
+        /// <summary>
+        /// How far the view turns to the sire in this step (degrees). Off is where the sire stands seen from the middle of the
+        /// picture, plus to the right. It starts and stops softly and never goes past the edge of the free part.
+        /// </summary>
+        public static float SireTurn(float off, float dt)
+        {
+            float over = Mathf.Abs(off) - SireOff;
+            if (over <= 0f || dt <= 0f) return 0f;
+            return Mathf.Sign(off) * Mathf.Min(over, Mathf.Min(SirePace, over * 3.2f + 4f) * dt);
+        }
+
+        /// <summary>The pace of the turn that shows an enemy hidden behind his own back.</summary>
+        public static float SideTurn(bool breach) { return breach ? SidePaceCrowd : SidePace; }
 
         /// <summary>A body that hides Malik when it stands in the way.</summary>
         public static bool Hides(float height, float radius) { return height >= BodyTall || radius >= BodyWide; }

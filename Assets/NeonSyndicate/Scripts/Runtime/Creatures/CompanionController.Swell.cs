@@ -12,6 +12,7 @@ namespace NeonSyndicate
         private float _bigAt = -99f;
         private WarFamily _bigForm;
         private bool _bigOn, _bigWears;
+        private float _bigGrown;
         private Bounds _bigBounds;
 
         /// <summary>How much of its part in the link is left to be seen: 0 not at all, 1 in full.</summary>
@@ -30,6 +31,7 @@ namespace NeonSyndicate
             _bigOn = true;
             // Or the camera would leave it out at the edge of the picture, where only the larger body still shows.
             _bigBounds = Rig.Renderer.localBounds;
+            _bigGrown = LinkRules.PetGrown(PetStageRules.BodyHeight(Profile.Archetype, BuiltStage));
             Rig.Renderer.localBounds = new Bounds(_bigBounds.center * LinkRules.PetBig, _bigBounds.size * LinkRules.PetBig);
             Wear(true);
         }
@@ -38,7 +40,7 @@ namespace NeonSyndicate
         private void Wear(bool on)
         {
             Material[] now = Rig.Renderer.sharedMaterials;
-            Material light = on ? LinkSign.PetSkin(_bigForm, 0f) : null;
+            Material light = on ? Skin(0f) : null;
             int own = _bigWears ? now.Length - 1 : now.Length;
             Material[] next = new Material[light != null ? own + 1 : own];
             for (int i = 0; i < own; i++) next[i] = now[i];
@@ -56,7 +58,7 @@ namespace NeonSyndicate
             bool over = Time.time - _bigAt > LinkRules.PetGrows && light <= 0f;
             if (root >= 0)
             {
-                float size = LinkRules.PetSize(light, BattleFx.Calm);
+                float size = LinkRules.PetSize(light, BattleFx.Calm, PetStageRules.BodyHeight(Profile.Archetype, BuiltStage));
                 Rig.SetDissolve(_dissolve);
                 Rig.Bones[root].localScale *= size;
                 Rig.Bones[root].localPosition = Rig.Pose.LocalPositions[root] * size;
@@ -68,10 +70,13 @@ namespace NeonSyndicate
                 Wear(false);
                 return;
             }
-            LinkSign.PetSkin(_bigForm, light);
+            Skin(light);
             // The light a struck body gives back, in the colour of the family and held for as long as its part lasts.
             Rig.HitCrystal((int)_bigForm + 1);
-            Rig.HitFlash((BattleFx.Calm ? 0.6f : 1f) * light);
+            Rig.HitFlash((BattleFx.Calm ? 0.6f : 1f) * Mathf.Lerp(1f, 0.12f, _bigGrown) * light);
         }
+
+        /// <summary>A small one wears the light all over; on a great body that would be one flat colour, so there it runs along the edges.</summary>
+        private Material Skin(float light) { return _bigGrown > 0.5f ? LinkSign.PetEdge(_bigForm, light) : LinkSign.PetSkin(_bigForm, light); }
     }
 }

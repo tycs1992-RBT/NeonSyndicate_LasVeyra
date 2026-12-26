@@ -102,7 +102,7 @@ namespace NeonSyndicate
             return _drake;
         }
 
-        /// <summary>Two companions wear colours of their own: Glint is pearl white with clear crystal, Skein silver blue with pale wings.</summary>
+        /// <summary>Two companions wear colours of their own: Glint is pearl white with clear crystal, Skein silver blue with teal wings.</summary>
         public static Material Pet(string mesh, Material old)
         {
             if (!LookMats.On || mesh == null) return old;
@@ -120,7 +120,7 @@ namespace NeonSyndicate
             if (mesh.StartsWith("Look pet_storm_skimmer", StringComparison.Ordinal))
             {
                 LookPetGrow.Wake();
-                return _skein != null ? _skein : _skein = Own("Look skein", Mats.CharacterMaterial, new Color(0.62f, 0.71f, 0.78f, 0.80f), new Color(0.64f, 0.80f, 0.94f, 0f));
+                return _skein != null ? _skein : _skein = Own("Look skein", Mats.CharacterMaterial, new Color(0.33f, 0.46f, 0.56f, 0.86f), new Color(0.20f, 0.60f, 0.68f, 0f));
             }
             if (mesh.StartsWith("Look pet_", StringComparison.Ordinal)) LookPetGrow.Wake();
             return old;

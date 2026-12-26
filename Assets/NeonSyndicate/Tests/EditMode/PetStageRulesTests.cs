@@ -123,5 +123,26 @@ namespace NeonSyndicate.Tests
                 }
             }
         }
+
+        [Test]
+        public void ABabyPlaysBeforeHimWhereTheCameraSeesIt()
+        {
+            Vector3 feet = new Vector3(3f, 1f, -2f);
+            for (int a = 0; a < 360; a += 45)
+            {
+                Vector3 f = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad)), right = new Vector3(f.z, 0f, -f.x);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 d = PetStageRules.BabySpot(feet, f * 3f + Vector3.up, side) - feet;
+                    Assert.AreEqual(0f, d.y, 0.001f, "on his floor");
+                    Assert.AreEqual(PetStageRules.BabyAhead, Vector3.Dot(d, f), 0.001f, "before him");
+                    Assert.AreEqual(side * PetStageRules.BabyAside, Vector3.Dot(d, right), 0.001f, "on its side");
+                }
+            }
+            // The camera stands about three and a half metres behind him and sees the ground from two metres before him on.
+            Assert.GreaterOrEqual(PetStageRules.BabyAhead, 2f);
+            Assert.LessOrEqual(PetStageRules.BabyAhead, 3.5f, "near enough to belong to him");
+            Assert.Greater(PetStageRules.BabyAside, PetStageRules.HalfWidth(PetStageRules.Baby) + 0.45f, "never in his way");
+        }
     }
 }

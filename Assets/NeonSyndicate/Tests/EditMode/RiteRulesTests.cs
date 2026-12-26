@@ -104,5 +104,31 @@ namespace NeonSyndicate.Tests
                     Assert.IsNotEmpty(PetStageRules.Does(s));
                 }
         }
+
+        [Test]
+        public void TheCameraRisesOverARockLikeACrane()
+        {
+            float[] need = new float[RiteRules.CraneCount];
+            Assert.Greater((RiteRules.CraneCount - 1) * RiteRules.CraneStep, PetRiteSeconds, "the whole rite is looked at");
+            for (float t = 0f; t < PetRiteSeconds; t += 0.1f) Assert.AreEqual(0f, RiteRules.Crane(need, t), 1e-5f, "nothing in the way: it stays where it is");
+            need[28] = 2f;
+            need[29] = 3f;
+            float last = 0f;
+            for (float t = 0f; t < PetRiteSeconds; t += 1f / 60f)
+            {
+                float up = RiteRules.Crane(need, t);
+                if (t > RiteRules.Cut + 0.1f) Assert.Less(Mathf.Abs(up - last), 0.075f, "no jump at " + t);
+                last = up;
+            }
+            Assert.GreaterOrEqual(RiteRules.Crane(need, 28 * RiteRules.CraneStep), 2f - 1e-3f);
+            Assert.GreaterOrEqual(RiteRules.Crane(need, 29 * RiteRules.CraneStep), 3f - 1e-3f);
+            Assert.GreaterOrEqual(RiteRules.Crane(need, 28.5f * RiteRules.CraneStep), 3f - 1e-3f, "between two steps it is already up");
+            Assert.AreEqual(0f, RiteRules.Crane(need, 4f), 1e-4f, "long before, it is not");
+            need[20] = 50f;
+            Assert.LessOrEqual(RiteRules.Crane(need, 5f), RiteRules.CraneMost);
+            Assert.AreEqual(0f, RiteRules.Crane(null, 5f));
+        }
+
+        private const float PetRiteSeconds = 10f;
     }
 }

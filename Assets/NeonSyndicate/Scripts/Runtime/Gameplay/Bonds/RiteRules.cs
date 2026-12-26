@@ -93,6 +93,23 @@ namespace NeonSyndicate
             return Vector3.Lerp(middle, breast, Smooth((t - Break) / 1f));
         }
 
+        /// <summary>The camera looks this far ahead on its way round, in steps of this many seconds, and never rises higher than this.</summary>
+        public const float CraneStep = 0.25f, CraneReach = 1.3f, CraneMost = 4.2f;
+        public const int CraneCount = 45;
+
+        /// <summary>
+        /// How much higher the camera stands at a second of the rite. need holds, step by step along its way, how far it has to
+        /// rise to see over what stands there. It starts to rise well before and comes down again after, never in a jump.
+        /// </summary>
+        public static float Crane(float[] need, float t)
+        {
+            if (need == null || t < Cut) return 0f;
+            float up = 0f;
+            for (int i = 0; i < need.Length; i++)
+                if (need[i] > 0f) up = Mathf.Max(up, need[i] * Smooth(1f - (Mathf.Abs(i * CraneStep - t) - CraneStep) / CraneReach));
+            return Mathf.Min(up, CraneMost);
+        }
+
         /// <summary>The width of the lens: close on the hand at first.</summary>
         public static float CameraLens(float t) { return t < Cut ? 40f : 50f; }
 

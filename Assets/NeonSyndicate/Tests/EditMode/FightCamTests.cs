@@ -192,5 +192,28 @@ namespace NeonSyndicate.Tests
             Assert.IsFalse(FightCamRules.SegmentBox(new Vector3(0f, 3f, 0f), new Vector3(0f, 3f, -10f), new Vector3(-1f, 0f, -6f), new Vector3(1f, 2f, -4f), out at));
             Assert.IsFalse(FightCamRules.SegmentBox(new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, -3f), new Vector3(-1f, 0f, -6f), new Vector3(1f, 2f, -4f), out at), "it ends before the box");
         }
+
+        [Test]
+        public void TheViewTurnsToTheSireAndRestsBesideIt()
+        {
+            Assert.AreEqual(0f, FightCamRules.SireTurn(FightCamRules.SireOff - 1f, 0.02f), 0.001f, "beside the middle of the picture it is left alone");
+            Assert.AreEqual(0f, FightCamRules.SireTurn(-FightCamRules.SireOff + 1f, 0.02f), 0.001f);
+            foreach (float start in new[] { 170f, -90f, 40f })
+            {
+                float off = start, time = 0f, most = 0f;
+                while (Mathf.Abs(off) > FightCamRules.SireOff + 0.5f && time < 5f)
+                {
+                    float turn = FightCamRules.SireTurn(off, 0.02f);
+                    Assert.AreEqual(Mathf.Sign(off), Mathf.Sign(turn), "always towards it");
+                    most = Mathf.Max(most, Mathf.Abs(turn) / 0.02f);
+                    off -= turn;
+                    time += 0.02f;
+                }
+                Assert.Less(time, 2.6f, "from " + start + " degrees off");
+                Assert.LessOrEqual(most, FightCamRules.SirePace + 0.1f, "never a jerk");
+                Assert.AreEqual(Mathf.Sign(start), Mathf.Sign(off), "it does not swing past");
+            }
+            Assert.Less(FightCamRules.SideTurn(true), FightCamRules.SideTurn(false) * 0.3f, "in a crowd the view hardly turns by itself");
+        }
     }
 }

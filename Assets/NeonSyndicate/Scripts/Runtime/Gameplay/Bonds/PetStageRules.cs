@@ -172,6 +172,23 @@ namespace NeonSyndicate
             return Limit(stage) >= Master && sameCrystal && metres <= MasterReach ? MasterWorth : 1f;
         }
 
+        // ------------------------------------------------------------------ a baby on the ground
+
+        /// <summary>Where a baby plays while he stands: this far before him and this far aside, so that the camera behind him sees it.</summary>
+        public const float BabyAhead = 2.3f, BabyAside = 1.0f;
+        /// <summary>When he walks faster than this for this long it jumps on his shoulder, where it is always in the picture.</summary>
+        public const float BabyPace = 1.2f, BabyWalk = 0.3f;
+        /// <summary>On the ground it keeps its spot this loosely.</summary>
+        public const float BabyLoose = 0.9f;
+
+        /// <summary>The spot of a baby on the ground. side is the side it likes: right from 0 on, left below.</summary>
+        public static Vector3 BabySpot(Vector3 feet, Vector3 forward, int side)
+        {
+            Vector3 f = new Vector3(forward.x, 0f, forward.z);
+            f = f.sqrMagnitude > 1e-6f ? f.normalized : Vector3.forward;
+            return feet + f * BabyAhead + new Vector3(f.z, 0f, -f.x) * (side >= 0 ? BabyAside : -BabyAside);
+        }
+
         // ------------------------------------------------------------------ room
 
         /// <summary>How tall each pet stands in each stage, in metres (measured on the bodies of PetStageLooks).</summary>

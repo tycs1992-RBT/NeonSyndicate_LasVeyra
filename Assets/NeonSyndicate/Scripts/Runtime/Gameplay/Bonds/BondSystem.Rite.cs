@@ -33,6 +33,7 @@ namespace NeonSyndicate
         private CompanionRecord _riteFor;
         private int _riteTo, _riteBeat;
         private float _riteT, _riteTall, _riteLift;
+        private readonly float[] _riteCrane = new float[RiteRules.CraneCount];
         private PetSize _riteSize;
         private readonly BeamLook[] _riteBeams = new BeamLook[2];
         private float _riteGrownAt;
@@ -239,6 +240,7 @@ namespace NeonSyndicate
             PetRiteFx.Play(place, _riteHeart, PetStageRules.BodyHeight(r.Archetype, stage), _riteTall, PetStageRules.RiteSeconds, null, null, Quaternion.Euler(0f, s.Spot.Yaw, 0f) * RiteRules.Dir(RiteRules.CameraTurn(2.4f)));
             PetTitle.Bars(true);
             BattleSounds.Play(BattleSounds.Clip.WardUp, _riteHeart, s.World(new Vector3(0f, RiteRules.HollowHigh, RiteRules.HollowDeep)), 0.9f, 0.7f);
+            RiteLookAhead();
             RiteCamera(true);
             Log.Info("Bonds: the rite of " + NameOf(r) + " begins at the " + s.Spot.Family + " stone (" + PetStageRules.Word(stage) + " to " + PetStageRules.Word(_riteTo) + ").");
             return true;
@@ -392,6 +394,33 @@ namespace NeonSyndicate
         }
 
         /// <summary>
+        /// Once, at the start: how far the camera has to rise at every step of its way so that no rock or wall before it hides the
+        /// pet. Only the nearer half of the view counts, a standing stone beside the cocoon may stay in the picture.
+        /// </summary>
+        private void RiteLookAhead()
+        {
+            for (int i = 0; i < _riteCrane.Length; i++)
+            {
+                float t = i * RiteRules.CraneStep;
+                _riteCrane[i] = 0f;
+                if (t < RiteRules.Cut) continue;
+                Vector3 at = _riteAt.World(RiteRules.Camera(t, _riteTall, _riteSize, _riteLift)), look = _riteAt.World(RiteRules.CameraLook(t, _riteTall, _riteSize, _riteLift));
+                float up = 0f;
+                while (up < RiteRules.CraneMost && !RiteClear(at + Vector3.up * up, look)) up += 0.5f;
+                _riteCrane[i] = Mathf.Min(up, RiteRules.CraneMost);
+            }
+        }
+
+        private static bool RiteClear(Vector3 at, Vector3 look)
+        {
+            const float Room = 0.45f;
+            Vector3 way = look - at;
+            RaycastHit hit;
+            return !Physics.CheckSphere(at, Room, Layers.WorldMask, QueryTriggerInteraction.Ignore) &&
+                   !Physics.SphereCast(at, 0.35f, way.normalized, out hit, way.magnitude * 0.5f, Layers.WorldMask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>
         /// The camera stands exactly where RiteRules says in every frame. (The scene camera follows its target softly, which would
         /// cut the round short.)
         /// </summary>
@@ -401,6 +430,7 @@ namespace NeonSyndicate
             if (cam == null || _riteAt == null) return;
             Vector3 at = _riteAt.World(RiteRules.Camera(_riteT, _riteTall, _riteSize, _riteLift)), look = _riteAt.World(RiteRules.CameraLook(_riteT, _riteTall, _riteSize, _riteLift));
             RaycastHit hit;
+            at.y += RiteRules.Crane(_riteCrane, _riteT);
             if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 8f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) at.y = Mathf.Max(at.y, hit.point.y + 0.35f);
             float lens = RiteRules.CameraLens(_riteT);
             cam.SetCinematic(at, look, lens);

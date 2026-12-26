@@ -3,13 +3,13 @@ using UnityEngine;
 namespace NeonSyndicate
 {
     /// <summary>
-    /// What the age of a pet changes in how it moves. A baby jumps on Malik's shoulder in a fight, a sprint, a jump or a flight
-    /// and runs at his heel when he walks. From junior on it takes a place in a fight where the camera sees it (PetFightPlace),
+    /// What the age of a pet changes in how it moves. A baby sits on Malik's shoulder while he walks, runs, fights, jumps or flies
+    /// and plays on the ground before him when he stands, so it is always in the picture. From junior on it takes a place in a fight where the camera sees it (PetFightPlace),
     /// faces the enemy there and never stands between the camera and him.
     /// </summary>
     public sealed partial class CompanionController
     {
-        private const float PerchHop = 0.42f, PerchStay = 2.2f, LieOnShoulder = 0.42f;
+        private const float PerchHop = 0.42f, PerchStay = 2.8f, LieOnShoulder = 0.42f;
 
         /// <summary>Set by the bond system while a fight is on: the place it keeps and the point it faces.</summary>
         public bool FightSet;
@@ -20,7 +20,7 @@ namespace NeonSyndicate
         public Vector3 CarryAt;
 
         private bool _perched;
-        private float _perchT = -1f, _perchHold, _offGround;
+        private float _perchT = -1f, _perchHold, _offGround, _walks;
         private Vector3 _perchFrom;
         private static readonly System.Func<float, float, float> FlatFloor = (x, z) => 0f;
 
@@ -44,6 +44,8 @@ namespace NeonSyndicate
             _offGround = pl.IsGroundedPublic ? 0f : _offGround + dt;
             if (_offGround > 0.18f) return true;
             float speed = MathUtil.Flat(pl.Velocity).magnitude;
+            _walks = speed > PetStageRules.BabyPace ? _walks + dt : 0f;
+            if (_walks > PetStageRules.BabyWalk) return true;
             return (pl.Sprinting && speed > 4.2f) || speed > 6.4f || (pl.transform.position - pos).sqrMagnitude > 81f;
         }
 
@@ -119,9 +121,21 @@ namespace NeonSyndicate
             Rig.Pose.Reset(pos, _yaw);
             Vector3 to = pos + Vector3.down * 1.4f;
             string why;
-            if (pl != null) FindSafePoint(pl, Profile, out to, out why);
+            if (pl != null && !BabyPlace(pl, out to)) FindSafePoint(pl, Profile, out to, out why);
             if (to.sqrMagnitude < 0.01f) to = pl != null ? pl.transform.position : pos;
             StartHop(pos, to);
+        }
+
+        /// <summary>The open floor before him where a baby plays. False when there is none (a wall, a step, water).</summary>
+        private bool BabyPlace(PlayerController pl, out Vector3 spot)
+        {
+            Vector3 feet = pl.transform.position;
+            spot = PetStageRules.BabySpot(feet, pl.transform.forward, Profile.Side);
+            if (BuiltStage != PetStageRules.Baby || !pl.IsGroundedPublic) return false;
+            RaycastHit floor;
+            if (!YieldSpotOkH8S(feet, spot) || !Physics.Raycast(spot + Vector3.up, Vector3.down, out floor, 2.6f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) return false;
+            spot = floor.point;
+            return true;
         }
 
         /// <summary>After his body has its pose of this frame the small one is set on his shoulder once more, so it never trails behind.</summary>

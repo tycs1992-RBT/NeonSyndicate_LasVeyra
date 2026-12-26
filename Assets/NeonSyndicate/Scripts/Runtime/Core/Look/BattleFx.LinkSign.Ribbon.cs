@@ -17,7 +17,7 @@ namespace NeonSyndicate
         private static float _threadAt = -9f, _trailNext;
         private static readonly Vector3[] _trail = new Vector3[TrailMost + 1];
         private static int _trailCount;
-        private static readonly Material[] _petSkin = new Material[4];
+        private static readonly Material[] _petSkin = new Material[4], _petEdge = new Material[4];
         private static bool _petPlain;
 
         private static void ResetRibbon()
@@ -27,7 +27,7 @@ namespace NeonSyndicate
             _threadAt = -9f;
             _trailNext = 0f;
             _trailCount = 0;
-            for (int i = 0; i < _petSkin.Length; i++) _petSkin[i] = null;
+            for (int i = 0; i < _petSkin.Length; i++) _petSkin[i] = _petEdge[i] = null;
             _petPlain = false;
         }
 
@@ -129,6 +129,15 @@ namespace NeonSyndicate
             Color c = Color.Lerp(HandFistRules.Light(f), HandFistRules.Edge(f), 0.18f) * 1.4f;
             _petSkin[i].color = new Color(c.r, c.g, c.b, (Calm ? 0.4f : 0.62f) * Mathf.Clamp01(light));
             return _petSkin[i];
+        }
+
+        /// <summary>The same light along the edges of a great body, whose own skin stays to be seen. Null without its shader.</summary>
+        internal static Material PetEdge(WarFamily f, float light)
+        {
+            int i = (int)f & 3;
+            if (_petEdge[i] == null) _petEdge[i] = PetUnleashFx.Edge("Pet link edge " + f, HandFistRules.Light(f) * 1.1f, 0.12f, 2.2f);
+            if (_petEdge[i] != null) _petEdge[i].SetFloat("_Fade", (Calm ? 0.5f : 1f) * Mathf.Clamp01(light));
+            return _petEdge[i];
         }
 
         /// <summary>A thread from his hand to the pet; from here on the pet draws a trail behind it, that begins where it was.</summary>

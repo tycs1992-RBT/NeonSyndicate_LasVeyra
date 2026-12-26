@@ -164,6 +164,12 @@ namespace NeonSyndicate
         /// <summary>How large it is drawn with so much light (1 its own size). Reduced Effects: it grows less.</summary>
         public static float PetSize(float light, bool calm) { return 1f + (calm ? 0.5f : 1f) * (PetBig - 1f) * Mathf.SmoothStep(0f, 1f, light); }
 
+        /// <summary>The same for a pet of this height in metres: a small one nearly doubles, a senior or a master is seen without it and hardly grows.</summary>
+        public static float PetSize(float light, bool calm, float high) { return Mathf.Lerp(PetSize(light, calm), 1f + 0.06f * Mathf.Clamp01(light), PetGrown(high)); }
+
+        /// <summary>0 for a pet up to his hip, 1 for one as tall as he is: how far its own skin stays in a link and only its edge takes the light.</summary>
+        public static float PetGrown(float high) { return Mathf.Clamp01((high - 1.4f) / 0.6f); }
+
         /// <summary>The streak from the first blow into the second one: how long it is seen, how broad it is in the middle, and how long it is at least on the picture (m).</summary>
         public const float StreakSeconds = 0.34f, StreakWide = 0.38f, StreakLong = 2.4f;
 

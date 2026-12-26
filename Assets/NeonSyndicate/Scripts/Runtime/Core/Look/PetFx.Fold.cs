@@ -13,6 +13,7 @@ namespace NeonSyndicate
             public GameObject Go;
             public MeshFilter StoneF, CoreF;
             public MeshRenderer StoneR, CoreR, GlowR;
+            public WarFamily Family;
             public bool On;
             public float Shown, Age;
         }
@@ -133,6 +134,7 @@ namespace NeonSyndicate
             }
             h.Owner = shoulder;
             h.On = on;
+            if (on) h.Family = f;
             if (on)
             {
                 h.StoneF.sharedMesh = Stone(LGem, f);
@@ -141,6 +143,18 @@ namespace NeonSyndicate
                 h.CoreR.sharedMaterial = BattleFx.Lit(f);
                 h.GlowR.sharedMaterial = BattleFx.Glow(f);
                 h.Go.SetActive(true);
+            }
+        }
+
+        /// <summary>The glow of a lantern: deeper than the light of the effects, so that glass stays blue and does not turn white.</summary>
+        private static Color LanternLight(WarFamily f)
+        {
+            switch (f)
+            {
+                case WarFamily.Ember: return new Color(1.0f, 0.30f, 0.06f);
+                case WarFamily.Storm: return new Color(0.10f, 0.80f, 0.76f);
+                case WarFamily.Void: return new Color(0.48f, 0.16f, 1.0f);
+                default: return new Color(0.14f, 0.52f, 0.95f);
             }
         }
 
@@ -201,7 +215,15 @@ namespace NeonSyndicate
                 h.Body.localRotation = Quaternion.Euler(8f, h.Age * 70f, 0f);
                 if (!asked) { asked = true; cam = Camera.main; }
                 if (cam != null) h.GlowT.rotation = cam.transform.rotation;
-                h.GlowT.localScale = Vector3.one * (0.4f * h.Shown * (0.92f + 0.08f * Mathf.Sin(h.Age * 5f)));
+                h.GlowT.localScale = Vector3.one * (0.36f * h.Shown * (0.92f + 0.08f * Mathf.Sin(h.Age * 5f)));
+                // A small light that hangs before his picture all the time: at the full strength of an effect it was a white ball beside his head.
+                if (_block == null) _block = new MaterialPropertyBlock();
+                Color soft = LanternLight(h.Family);
+                soft.a = 1f;
+                _block.SetColor(IdBase, soft);
+                _block.SetColor(IdTint, soft);
+                _block.SetColor(IdColor, soft);
+                h.GlowR.SetPropertyBlock(_block);
             }
             for (int i = 0; i < Rings; i++)
             {

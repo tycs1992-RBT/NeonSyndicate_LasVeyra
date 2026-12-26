@@ -111,7 +111,7 @@ namespace NeonSyndicate
                 Say(NameOf(r) + " is on its way.", 2f, false);
                 return;
             }
-            if (_body.RecallCooldownLeft > 0f)
+            if (!_folded && _body.RecallCooldownLeft > 0f)
             {
                 Refuse(AssistRefusal.Cooldown, r, _body.RecallCooldownLeft);
                 return;

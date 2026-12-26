@@ -42,7 +42,7 @@ namespace NeonSyndicate
         public static readonly AreaCard[] Cards =
         {
             new AreaCard("companions", "A COMPANION", "Glint flies with you",
-                "The little quartz drakeling shows you hidden ways and leaves marks on enemies for you to set off.", "Pause, BONDS shows what Glint can do."),
+                "Still a baby: it finds hidden ways, its sparks mark enemies for you to set off, and with you it grows up.", "Pause, BONDS shows how Glint grows."),
             new AreaCard("quests", "PEOPLE WHO NEED YOU", "The guilds have work",
                 "Every quest is a story of its own, and pays with money, guns and skill points.", "A Q on the map marks who is waiting for you."),
             new AreaCard("wilds", "BEYOND THE STREETS", "Old places nobody opened",

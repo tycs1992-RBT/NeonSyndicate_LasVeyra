@@ -178,5 +178,23 @@ namespace NeonSyndicate.Tests
                     if (far >= 0f) Assert.IsTrue(pet == 3 || PetUnleashRules.Inside(pet, middle, look, foes), "and still on the enemies: " + pet + ", " + far);
                 }
         }
+
+        [Test]
+        public void ABossLosesItsShareAndNoMoreHoweverMuchItTakesPerHit()
+        {
+            foreach (float rate in new[] { 0.6f, 1f, 1.35f, 2f })
+            {
+                float whole = 4862f, took = 0f, known = 1f;
+                for (int i = 0; i < 40; i++)
+                {
+                    float sent = PetUnleashRules.BossDamage(180f, whole, took, known);
+                    Assert.GreaterOrEqual(sent, 0f);
+                    float lost = sent * rate;
+                    took += lost;
+                    if (sent > 1f) known = lost / sent;
+                }
+                Assert.AreEqual(whole * PetUnleashRules.BossShare, took, 3f, "a boss that loses " + rate + " for every point");
+            }
+        }
     }
 }

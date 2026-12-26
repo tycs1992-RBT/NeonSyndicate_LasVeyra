@@ -48,6 +48,7 @@ namespace NeonSyndicate
         /// <summary>Destroys and forgets everything. Call it from BattleFx.ResetStatics.</summary>
         public static void ResetStatics()
         {
+            PetPack.ResetStatics();
             if (_root != null) Kill(_root.gameObject);
             _root = null;
             for (int i = 0; i < Cap; i++) _pieces[i] = null;
@@ -255,6 +256,7 @@ namespace NeonSyndicate
         /// <summary>One frame of everything the pet shows. The builder calls it once per frame from BattleFx.Step.</summary>
         public static void Step(float dt)
         {
+            PetPack.Step(dt);
             if (_root != null && _live > 0)
             {
                 Camera cam = null;

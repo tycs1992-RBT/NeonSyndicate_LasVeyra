@@ -38,6 +38,7 @@ namespace NeonSyndicate
             if (_light) TestKeys.Hold(KeyCode.Mouse0);
             if (_clap) TestKeys.Hold(Keys.Reload);
             if (_grab) TestKeys.Hold(Keys.Interact);
+            if (_bond) TestKeys.Hold(Keys.Shoulder);
             if (_jump) TestKeys.Hold(Keys.Jump);
             if (_run) TestKeys.Hold(Keys.Sprint);
             if (_move.y > 0.5f) TestKeys.Hold(Keys.Forward);
@@ -51,13 +52,20 @@ namespace NeonSyndicate
             _stepAt = 0f;
             _again = 0;
             System.Array.Clear(_tried, 0, _tried.Length);
+            int family = leg.Do == Kind.Unleash ? OwnHeart[leg.Family] : leg.Family;
             for (int i = 0; i < 2; i++)
             {
-                LootGauntlets.DebugGive(leg.Family + i * 4, 4, false);
-                ArmWeapons.DebugForm(leg.Family + i * 4, i == 1);
+                LootGauntlets.DebugGive(family + i * 4, 4, false);
+                ArmWeapons.DebugForm(family + i * 4, i == 1);
             }
             for (int i = 0; i < _doneBefore.Length; i++) _doneBefore[i] = ArmWeapons.DoneCount((HandMove)i);
-            _doneAtStart = ArmWeapons.DoneCount(leg.Do == Kind.Breach ? InBreach[0] : HandMove.Fists);
+            _doneAtStart = ArmWeapons.DoneCount(leg.Do >= Kind.Breach ? InBreach[0] : HandMove.Fists);
+            if (leg.Do == Kind.Unleash)
+            {
+                _breachAt = -1f;
+                _unleashed = 0f;
+                return;
+            }
             if (leg.Do == Kind.Breach)
             {
                 HordeSystem.DebugCap(60);
@@ -82,7 +90,7 @@ namespace NeonSyndicate
         private void Hands(Leg leg, float t)
         {
             LetGo();
-            bool breach = leg.Do == Kind.Breach;
+            bool breach = leg.Do >= Kind.Breach;
             NpcController near = null;
             if (breach)
             {

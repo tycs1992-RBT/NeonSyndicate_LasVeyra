@@ -19,7 +19,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class LookAutopilot : MonoBehaviour
     {
-        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde, Hands, Breach }
+        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde, Hands, Breach, Unleash }
 
         private struct Leg
         {
@@ -198,6 +198,7 @@ namespace NeonSyndicate
             // "-lookOnly fight,fight_ten" plays just those places, at the same hours each time. The places of the hands play only so.
             List<Leg> round = new List<Leg>(Round);
             if (!string.IsNullOrEmpty(_only)) round.AddRange(HandLegs);
+            if (!string.IsNullOrEmpty(_only)) round.AddRange(UnleashLegs);
             for (int leg = 0, played = 0; Time.realtimeSinceStartup < end && leg < 400; leg++)
             {
                 Leg next = round[leg % round.Count];
@@ -261,6 +262,9 @@ namespace NeonSyndicate
                     case Kind.Breach:
                         Hands(leg, t);
                         break;
+                    case Kind.Unleash:
+                        Unleash(leg, t);
+                        break;
                     default:
                         _run = t % 12f > 5f;
                         _jump = t % 7f < 0.12f;
@@ -268,7 +272,7 @@ namespace NeonSyndicate
                         _turn = new Vector2(turning ? Mathf.Sign(turnTo) : Mathf.Sin(t * 0.35f) * 0.22f, 0f);
                         break;
                 }
-                if (!shot && t > (leg.Do == Kind.Drive ? 6f : 3.5f))
+                if (!shot && (leg.Do == Kind.Unleash ? _unleashed > 2.6f : t > (leg.Do == Kind.Drive ? 6f : 3.5f)))
                 {
                     shot = true;
                     // Saving a picture stalls the game for a moment: those frames are left out of the speed numbers.
@@ -288,6 +292,7 @@ namespace NeonSyndicate
             // The name of a horde row says how many swarmers were alive on average while it was measured.
             Row(number, _aliveFrames > 0 ? leg.Name + "_" + _alive / _aliveFrames : leg.Name, hour, rain, Time.realtimeSinceStartup - start);
             if (leg.Do >= Kind.Hands) NoteHands(leg.Name);
+            if (leg.Do == Kind.Unleash) _rows.Append("# " + leg.Name + " unleashed for " + _unleashed.ToString("0.0", CultureInfo.InvariantCulture) + " s\n");
             try { Clear(); }
             catch (Exception e) { Log.Exception("Look autopilot clean-up", e); }
             yield return null;
@@ -386,7 +391,7 @@ namespace NeonSyndicate
         private void LetGo()
         {
             _move = _turn = Vector2.zero;
-            _aim = _run = _jump = _light = _clap = _grab = false;
+            _aim = _run = _jump = _light = _clap = _grab = _bond = false;
             _fire = 0f;
         }
 

@@ -31,6 +31,9 @@ namespace NeonSyndicate
         /// <summary>The most one Unleash takes from a boss, as a share of its whole health.</summary>
         public const float BossShare = 0.12f;
 
+        /// <summary>So near to a boss the sire sets off no marks: the bursts would hurt the boss on top of its share.</summary>
+        public const float BossQuiet = 10f;
+
         /// <summary>Half the width of the howl of the jackal's sire, in degrees.</summary>
         public const float HowlHalf = 35f;
 
@@ -86,10 +89,13 @@ namespace NeonSyndicate
             return at * FieldSeconds;
         }
 
-        /// <summary>What a boss takes from one hit: never more than what is left of its share.</summary>
-        public static float BossDamage(float worth, float whole, float taken)
+        /// <summary>
+        /// What a hit on a boss is sent with: never more than what is left of its share. rate is what the boss loses for every point
+        /// that is sent, as the hits before have shown (its own armour, the difficulty and the crystal of the pet change it).
+        /// </summary>
+        public static float BossDamage(float worth, float whole, float taken, float rate = 1f)
         {
-            return Mathf.Clamp(worth, 0f, Mathf.Max(0f, whole * BossShare - Mathf.Max(0f, taken)));
+            return Mathf.Clamp(worth, 0f, Mathf.Max(0f, whole * BossShare - Mathf.Max(0f, taken)) / Mathf.Clamp(rate, 0.2f, 5f));
         }
 
         /// <summary>How long the pet rests after it.</summary>

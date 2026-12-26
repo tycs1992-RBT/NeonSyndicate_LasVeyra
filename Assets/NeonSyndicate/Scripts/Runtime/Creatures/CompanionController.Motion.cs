@@ -183,6 +183,8 @@ namespace NeonSyndicate
             bool los = _direct || (close && !Physics.Linecast(pos + Vector3.up * 0.4f, pp + Vector3.up * 0.9f, Layers.WorldMask, QueryTriggerInteraction.Ignore));
             bool idle = CompanionFollowRules.ShouldIdle(dist, Profile.FollowDistance + (_direct ? 0f : -0.2f), los, sameLayer);
             if (FightOn && _direct) idle = MathUtil.FlatDistance(pos, target) < 0.8f;
+            bool plays = BuiltStage == PetStageRules.Baby && !Combat && _direct && !_narrowSlot04I;
+            if (plays) idle = MathUtil.FlatDistance(pos, target) < PetStageRules.BabyLoose;
             // Recover a comfortable formation when the player backs into the companion.
             if (_direct && dist < Profile.BodyRadius + 0.9f) idle = false;
             // H8S: a hurt companion settles only on its sheltered slot, and an idle one steps out of the player's lane.
@@ -205,10 +207,10 @@ namespace NeonSyndicate
             if (idle)
             {
                 _stuck.Reset();
-                Vector3 face = FightOn ? FightFace - pos : pl.transform.forward;
+                Vector3 face = FightOn ? FightFace - pos : plays ? pp - pos : pl.transform.forward;
                 float want = MathUtil.YawOf(new Vector3(face.x, 0f, face.z));
                 _yaw = Mathf.MoveTowardsAngle(_yaw, want, Profile.TurnRate * (FightOn ? 0.7f : 0.35f) * dt);
-                SetLook(FightOn ? FightFace : pl.ChestPosition + pl.transform.forward * 4f);
+                SetLook(FightOn ? FightFace : plays ? pl.ChestPosition + Vector3.up * 0.35f : pl.ChestPosition + pl.transform.forward * 4f);
                 return;
             }
             ClearLook();

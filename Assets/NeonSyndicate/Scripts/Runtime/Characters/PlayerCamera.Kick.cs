@@ -26,11 +26,11 @@ namespace NeonSyndicate
             shoulder = Mathf.Lerp(shoulder, Mathf.Max(shoulder, 0.7f), k);
             dist = Mathf.Lerp(dist, Mathf.Min(dist, 4.4f), k);
             // Straight behind his back the enemy cannot be seen: turn slowly to the side, unless the player looks around.
-            if (!near || _noLookTime < 0.3f) return;
+            if (!near || _noLookTime < 0.3f || SireHolds) return;
             Vector3 to = MathUtil.Flat(t.transform.position - p.transform.position);
             if (to.sqrMagnitude < 0.09f) return;
             float line = MathUtil.YawOf(to), off = Mathf.DeltaAngle(line, Yaw), side = ShoulderLeft ? 1f : -1f, want = side * 27f;
-            if (off * side < 26f && off * side > -48f) Yaw = Mathf.MoveTowardsAngle(Yaw, line + want, 75f * dt * k);
+            if (off * side < 26f && off * side > -48f) Yaw = Mathf.MoveTowardsAngle(Yaw, line + want, FightCamRules.SideTurn(HordeSystem.InBreach) * dt * k);
         }
 
         /// <summary>Pushes the view by about this many degrees (x down, y right, z roll) and metres (forward).</summary>

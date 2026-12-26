@@ -58,7 +58,8 @@ namespace NeonSyndicate
             if (locked == null)
             {
                 _fightExtra = Mathf.Lerp(_fightExtra, 0f, MathUtil.Damp(3f, dt));
-                if (_fight > 0.5f && _noLookTime > FightCamRules.SwingAfter) SwingRoundBodies(p, dt);
+                if (SireHolds) SireTurn(dt);
+                else if (_fight > 0.5f && _noLookTime > FightCamRules.SwingAfter) SwingRoundBodies(p, dt);
             }
         }
 
@@ -114,6 +115,21 @@ namespace NeonSyndicate
         }
 
         private static float Smooth(float k) { return k * k * (3f - 2f * k); }
+
+        /// <summary>True while the ancient sire of a pet is out: then nothing but the player and SireTurn turns the view.</summary>
+        private bool SireHolds { get { return _sire > 0.02f && Game.Bonds != null && Game.Bonds.SireView > 0f; } }
+
+        /// <summary>
+        /// The greatest thing in the fight must never stand outside the picture: left alone, the view turns softly to the sire until
+        /// it stands beside Malik, and rests there.
+        /// </summary>
+        private void SireTurn(float dt)
+        {
+            Vector3 at;
+            if (_noLookTime < FightCamRules.SireAfter || !Game.Bonds.SireSpot(out at)) return;
+            Vector3 to = MathUtil.Flat(at - transform.position);
+            if (to.sqrMagnitude > 4f) Yaw += FightCamRules.SireTurn(Mathf.DeltaAngle(Yaw, MathUtil.YawOf(to)), dt);
+        }
 
         /// <summary>Degrees the view tilts up while the ancient sire of a pet towers over the fight.</summary>
         private float SireLook() { return FightCamRules.SireTilt * Smooth(_sire); }
