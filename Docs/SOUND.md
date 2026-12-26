@@ -37,6 +37,10 @@ voice and the words (`SpokenLines.Key`), so a changed line looks for a new recor
 - `speech_collect.py` finds every spoken line in the quests, events and the code. `speech_make.py` speaks them with a free voice
   program on this PC, `speech_ogg.py` turns them into game files. `speech_voices.json` holds the cast and how names are said.
 - `music_make.py` cuts, levels and writes the chosen pieces.
+- `sound_sources.py` holds the kinds of recordings the effects need (107) and says which wish is made from which. `sound_pick.py`
+  chooses free recordings by title and tags, `sound_mix.py` cuts single hits out of them and layers them into all 1129 effects as
+  loud as the made ones, `sound_ogg.py` packs them, `sound_credits.py` writes who made what. Tried with stand-in files only:
+  no recording is on this PC yet.
 
 ## Checking it in the game
 
