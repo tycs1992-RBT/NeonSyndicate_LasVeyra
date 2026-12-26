@@ -170,7 +170,11 @@ namespace NeonSyndicate
         /// <summary>A crystal bolt he caught and threw back struck this Keeper: it cracks the drifting one like a volley.</summary>
         public void ThrownBolt(Vector3 at)
         {
-            if (_kind == KeeperKind.Floating) Crack(at);
+            if (_kind != KeeperKind.Floating || _open || _owner == null || _owner.IsDead || Game.Player == null || !Crack(at)) return;
+            // The last third went to his own bolt: he falls as he would to a volley.
+            DamageInfo end = DamageInfo.Make(_owner.Health.Health + _owner.Health.Armor + 1000f, at, Vector3.up, Game.Player.gameObject, DamageType.Power);
+            end.Flags |= DamageFlags.Unblockable;
+            _owner.Health.TakeDamage(end);
         }
 
         public void WalkBreak()

@@ -357,11 +357,15 @@ namespace NeonSyndicate
             _weak = 1f;
             // For a crew that learns it is something new: it breaks a plate.
             CrewBattle.Say(ReadRules.Other, 0);
+            CrewBattle.FullWorth(true);
             Hit(p, c, kind, worth, s.Way, DamageType.Power, CatchThrowRules.Poise, GauntletHit.Far);
+            CrewBattle.FullWorth(false);
             CrewBattle.Hush();
             _weak = was;
             GauntletMarks.PetMark(c, s.Family, MarkRules.Need);
             Touch(p, c, kind, HandMove.Palm, worth, s.Way, true);
+            SealKeeper seal = SealKeeper.Of(c);
+            if (seal != null) seal.ThrownBolt(at);
             BattleFx.Impact(at, -s.Way, s.Family, 1.5f);
             BattleSounds.FamilyPlay(FamilySound.Heavy, s.Family, at, 0.9f);
             CombatDirector.HitStop(Calm ? 0.03f : 0.07f);

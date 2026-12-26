@@ -98,6 +98,7 @@ namespace NeonSyndicate
                 b._clash.Fighters(p, with);
             }
             p.Combat.HoldClash(with);
+            CrowdLetsGo(p, with);
             BattleSounds.Play(BattleSounds.Clip.ClashStart, theirs, Middle(p, with), 1f, 1f);
             AnswerFeelRow r = AnswerFeel.Of(BattleAnswer.Clash, BattleFx.Calm);
             CombatDirector.HitStop(r.Pause);
@@ -106,6 +107,17 @@ namespace NeonSyndicate
             b._grindAt = Time.unscaledTime + 0.15f;
             MoveBook.Teach("answer.clash");
             return true;
+        }
+
+        /// <summary>Everybody within nine metres breaks off what he was about to do to the player: a clash belongs to two.</summary>
+        private static void CrowdLetsGo(PlayerController p, CharacterBase with)
+        {
+            Vector3 mid = Middle(p, with);
+            for (int i = 0; i < NpcController.All.Count; i++)
+            {
+                NpcController n = NpcController.All[i];
+                if (n != null && n != with && n.FightsWithCrystal && (n.transform.position - mid).sqrMagnitude < 81f) n.ClashLetsGo();
+            }
         }
 
         private static Vector3 Middle(PlayerController p, CharacterBase c) { return (p.ChestPosition + c.ChestPosition) * 0.5f; }

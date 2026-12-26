@@ -31,7 +31,7 @@ namespace NeonSyndicate
         public int Flying { get { return _bolts.Count; } }
 
         /// <summary>Clears everything static (called with the gauntlets).</summary>
-        public static void ResetStatics() { Instance = null; ResetRead(); }
+        public static void ResetStatics() { Instance = null; ResetRead(); ResetStand(); }
 
         private void Awake() { Instance = this; }
 

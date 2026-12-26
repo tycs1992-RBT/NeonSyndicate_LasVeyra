@@ -122,7 +122,7 @@ namespace NeonSyndicate
         /// </summary>
         private bool CrewSteady { get { return _crewOn && (_crewRank > 0 ? Time.time < _crewSteady : CrewOpens); } }
 
-        /// <summary>True while an ordinary fighter winds up the first attack of the fight.</summary>
+        /// <summary>True while an ordinary fighter winds up the first attack of the fight, or the next one after an attack that was broken off.</summary>
         private bool CrewOpens
         {
             get
@@ -863,6 +863,8 @@ namespace NeonSyndicate
         private void CancelCrew()
         {
             if (!_crewOn) return;
+            // Broken off before it landed: his next attack stands firm, so that he gets his turn too and it has to be answered.
+            if (_crewRank == 0 && (_crewNow >= 0 ? !_crewLanded : _crewBlowOf >= 0 && _attack != null && _attackT < _attack.Windup)) _crewStood = false;
             if (_crewNow >= 0) EndMove(false);
             if (_crewBlowOf >= 0)
             {

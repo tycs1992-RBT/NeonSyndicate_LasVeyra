@@ -175,7 +175,9 @@ namespace NeonSyndicate
             NpcController n = t as NpcController;
             Creature c = t as Creature;
             bool boss = ResonanceSystem.IsBossLike(t), elite = (n != null && (n.Elite || n.IsChampion)) || (c != null && c.Elite);
-            DamageInfo info = DamageInfo.Make(t.Health.MaxHealth * MeleeComboRules.FinishShare(boss, elite) + (boss || elite ? 0f : t.Health.Armor), t.ChestPosition, way, P.gameObject, DamageType.Melee);
+            // Linked out of the uppercut it takes an enemy who does not sway yet: a great part of an ordinary one, not all of him.
+            float share = _linkGiant && !boss && !elite ? CrewStandRules.LinkedHand : MeleeComboRules.FinishShare(boss, elite);
+            DamageInfo info = DamageInfo.Make(t.Health.MaxHealth * share + (boss || elite ? 0f : t.Health.Armor), t.ChestPosition, way, P.gameObject, DamageType.Melee);
             info.WeaponId = (int)WeaponId.Fists;
             info.Poise = 200f;
             info.Flags = DamageFlags.Unblockable | DamageFlags.Riposte | DamageFlags.Heavy;

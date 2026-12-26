@@ -253,7 +253,7 @@ namespace NeonSyndicate
         /// <summary>The shortest and the longest time a fight should take (seconds). A crowd has no time, it has to run smoothly.</summary>
         public static void Target(FightClass c, out float low, out float high)
         {
-            low = c == FightClass.Ordinary ? 4f : c == FightClass.Elite || c == FightClass.Crew ? 15f : c == FightClass.Captain ? 45f : 0f;
+            low = c == FightClass.Ordinary ? 4f : c == FightClass.Elite ? 15f : c == FightClass.Crew ? 25f : c == FightClass.Captain ? 45f : 0f;
             high = c == FightClass.Ordinary ? 8f : c == FightClass.Elite ? 25f : c == FightClass.Captain ? 75f : c == FightClass.Crew ? 100f : LongestFight;
         }
 

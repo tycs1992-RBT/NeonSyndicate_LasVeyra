@@ -205,6 +205,28 @@ namespace NeonSyndicate
             return side * ((clear - d) * Mathf.Clamp01(far - radius - along));
         }
 
+        /// <summary>
+        /// How dense the glint round a fist is at a place (u and v from -1 to 1): a small hard heart, four long thin rays
+        /// and four short ones between them, nothing at the rim and little between the rays.
+        /// </summary>
+        public static float Glint(float u, float v)
+        {
+            float d = Mathf.Sqrt(u * u + v * v);
+            if (d >= 1f) return 0f;
+            float heart = Mathf.Clamp01(1f - d / 0.16f);
+            float long4 = Ray(u, v, d, 1f), a = 0.70710678f;
+            float short4 = Ray((u + v) * a, (v - u) * a, d, 0.55f);
+            float haze = 0.16f * (1f - d) * (1f - d);
+            return Mathf.Clamp01(heart * heart + Mathf.Max(long4, short4 * 0.8f) + haze);
+        }
+
+        private static float Ray(float u, float v, float d, float length)
+        {
+            float across = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)), thin = 0.012f + 0.05f * Mathf.Max(0f, 1f - d / length);
+            float along = Mathf.Clamp01(1f - d / length);
+            return Mathf.Clamp01(1f - across / thin) * along;
+        }
+
         /// <summary>How many pieces a shape of so many triangles breaks into.</summary>
         public static int PieceCount(int triangles) { return Mathf.Clamp(triangles / 40, Mathf.Min(FewPieces, Mathf.Max(1, triangles)), MostPieces); }
 

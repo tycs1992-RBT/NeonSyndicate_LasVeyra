@@ -115,6 +115,8 @@ namespace NeonSyndicate
         /// <summary>Everybody a close blow touched for the first time: what the family of the hands adds, and the door to the slam.</summary>
         private void HandsLanded(MeleeMove m, GauntletHit hit, int from)
         {
+            // A blow that landed flares the gloves (a light on the hand, not a flash of the screen).
+            if (_hits.Count > from) HandLight.GlowHit();
             if (hit == GauntletHit.Launcher)
             {
                 _slamUntil = Time.time + HandMoveRules.SlamWindow;

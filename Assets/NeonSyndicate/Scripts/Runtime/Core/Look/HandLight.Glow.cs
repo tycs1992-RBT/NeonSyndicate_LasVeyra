@@ -13,9 +13,49 @@ namespace NeonSyndicate
         private static EchoHand _armDebug;
         private static float _armDebugFrom, _armDebugUntil, _armDebugFar, _armDebugSize;
 
+        private static Texture2D _glintMap;
+        private static Mesh _glintMesh;
+
+        /// <summary>
+        /// The picture of the glint round a fist: a small hard heart and thin rays (four long, four short), clear between
+        /// them, so it reads as light that leaves a crystal and never as a ball. White; the skin gives it the family's colour.
+        /// </summary>
+        public static Texture2D GlintMap()
+        {
+            if (_glintMap != null) return _glintMap;
+            const int N = 128;
+            Color32[] px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+            {
+                for (int x = 0; x < N; x++)
+                {
+                    float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f;
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)(255f * HandLightRules.Glint(u, v)));
+                }
+            }
+            _glintMap = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "Look glove glint", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            _glintMap.SetPixels32(px);
+            _glintMap.Apply(true, true);
+            return _glintMap;
+        }
+
+        /// <summary>A flat piece one unit wide that looks along -z, seen from both sides.</summary>
+        public static Mesh GlintMesh()
+        {
+            if (_glintMesh != null) return _glintMesh;
+            _glintMesh = new Mesh { name = "Look glove glint", hideFlags = HideFlags.DontSave };
+            _glintMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(0.5f, -0.5f, 0f) });
+            _glintMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
+            _glintMesh.SetColors(new[] { Color.white, Color.white, Color.white, Color.white });
+            _glintMesh.SetNormals(new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back });
+            _glintMesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2 }, 0);
+            _glintMesh.RecalculateBounds();
+            return _glintMesh;
+        }
+
         private static void ResetGlow()
         {
-            _glowCharge = 0f; _glowChargeAt = -99f; _glowHitAt = -99f; _glowMoveAt = -99f; _glowDebug = -1; _glowDebugAmount = 0f; _armDebug = null;
+            _glowCharge = 0f; _glowChargeAt = -99f; _glowHitAt = -99f; _glowMoveAt = -99f; _glowDebug = -1; _glowDebugAmount = 0f; _armDebug = null; _glintMap = null; _glintMesh = null;
         }
 
         /// <summary>Every frame while a blow is charged (share 0 to 1): the light climbs up his arm.</summary>
@@ -41,7 +81,7 @@ namespace NeonSyndicate
                 case 0: return GloveGlow.AtRest;
                 case 1: return new GloveGlow(true, 0f, 99f, 0f);
                 case 2: return new GloveGlow(true, left ? _glowDebugAmount * 0.4f : _glowDebugAmount, 99f, 0f);
-                case 3: return new GloveGlow(true, 0f, _glowDebugAmount * (GloveGlowRules.FlareSeconds + GloveGlowRules.RunSeconds), 0f);
+                case 3: return new GloveGlow(true, 0f, _glowDebugAmount * (GloveGlowRules.FlareSeconds + GloveGlowRules.BackSeconds), 0f);
                 case 4: return new GloveGlow(false, 0f, 99f, _glowDebugAmount * GloveGlowRules.FadeSeconds);
             }
             float now = Time.time;
@@ -54,7 +94,7 @@ namespace NeonSyndicate
 
         /// <summary>
         /// For a look at the light of his gloves, held until the next call: state 0 rest, 1 in a fight, 2 charging (amount 0
-        /// to 1, the light climbs to the elbow), 3 a blow (amount 0 the flare, 0.4 to 1 the wave on its way up the arm), 4
+        /// to 1, 0.5 is half), 3 a blow (amount 0 the flare at its peak, held; up to 1 on its way back), 4
         /// after the fight (amount 0 to 1 of the two seconds of the fade), 5 one live blow now, -1 the live game again.
         /// </summary>
         public static void DebugGlow(int state, float amount)

@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>What the light of his gloves is told: whether he fights, how far a blow is charged, and how long ago a blow went out and he last moved a hand.</summary>
+    /// <summary>What the light of his gloves is told: whether he fights, how far a blow is charged, and how long ago a blow went out or landed and he last moved a hand.</summary>
     public struct GloveGlow
     {
         public bool InFight;
         /// <summary>0 to 1, the share of a charged blow.</summary>
         public float Charge;
-        /// <summary>Seconds since the last blow of his hands went out; a large number when there was none.</summary>
+        /// <summary>Seconds since the last blow of his hands went out or landed; a large number when there was none.</summary>
         public float SinceHit;
         /// <summary>Seconds since he last fought or moved a hand; the light fades with it after a fight.</summary>
         public float SinceMove;
@@ -23,30 +23,29 @@ namespace NeonSyndicate
     }
 
     /// <summary>
-    /// How bright the light of his gloves is. At rest a faint breath. In a fight the fingers (knuckles and fingertips) and the
-    /// gaps between the plates glow at about half, with a quick pulse that runs up the arm. A charge climbs from the knuckles
-    /// to the elbow and brightens to full. A blow flares for 0.15 s and then runs back up the arm in 0.25 s. The hand is never
-    /// dark between two moves of a fight, and the light fades over 2 s after it. Free of the engine.
+    /// How strong the light of his gloves is, as a number that every glowing part is multiplied with: 0.3 at rest (a deep
+    /// ember that breathes), 1 in a fight, 2 at half a charge, 4 at a full charge, 8 for the 0.15 s of a blow and back
+    /// within 0.3 s. From the same number come the colour (deep family colour to nearly white), the reach of the light
+    /// round the fist (0, 1.5 m, 3 m, 5 m) and the size of its halo. The light fades over 2 s after a fight. Free of the engine.
     /// </summary>
     public static class GloveGlowRules
     {
         /// <summary>The three places of the light on the arm: the finger plates, the back of the hand, the cuff up to the elbow.</summary>
         public const int Fingers = 0, Hand = 1, Cuff = 2, Zones = 3;
-        /// <summary>The level at rest, how deep it breathes and how fast (turns a second).</summary>
-        public const float Rest = 0.12f, RestBreath = 0.04f, BreathTurns = 0.27f;
-        /// <summary>The level in a fight, the depth of its pulse and how fast it beats (turns a second).</summary>
-        public const float Fight = 0.5f, Pulse = 0.09f, PulseTurns = 2.2f;
-        /// <summary>A blow: seconds of the flare, seconds of the run up the arm, the level of the flare and of the running wave.</summary>
-        public const float FlareSeconds = 0.15f, RunSeconds = 0.25f, Flare = 1.25f, Run = 0.45f;
+        /// <summary>The strength at rest, how deep it breathes and how fast (turns a second).</summary>
+        public const float Rest = 0.3f, RestBreath = 0.04f, BreathTurns = 0.27f;
+        /// <summary>The strength in a fight, the depth of its pulse and how fast it beats (turns a second).</summary>
+        public const float Fight = 1f, Pulse = 0.08f, PulseTurns = 2.2f;
+        /// <summary>The strength at a full charge, and the power of the curve that puts half a charge at 2.</summary>
+        public const float Full = 4f, ChargeCurve = 1.585f;
+        /// <summary>A blow: its strength, the seconds it holds, and the seconds it needs to fall back (RunSeconds is the old name).</summary>
+        public const float Flare = 8f, FlareSeconds = 0.15f, BackSeconds = 0.3f, RunSeconds = BackSeconds;
         /// <summary>Seconds the light needs to fade after a fight.</summary>
         public const float FadeSeconds = 2f;
-        /// <summary>The brightness of the light is Dark plus Bright times the level: about 1 at rest, 2.2 in a fight, 3.7 at full charge.</summary>
-        public const float Dark = 0.7f, Bright = 3.0f;
-        /// <summary>How much of the open eye of the night is taken back out of the light (as a power of the eye).</summary>
-        public const float EyeShare = 0.35f;
+        /// <summary>How much of the open eye of the night is taken back out of the glow, and out of the light round the fist (as a power of the eye).</summary>
+        public const float EyeShare = 0.35f, EyeLamp = 0.7f;
 
         private static readonly float[] Place = { 0f, 0.3f, 0.75f };
-        private static readonly float[] InFight = { 1f, 0.8f, 0.45f };
 
         /// <summary>Where a zone lies on the arm: 0 the knuckles, 1 the elbow.</summary>
         public static float PlaceOf(int zone) { return Place[Mathf.Clamp(zone, 0, Zones - 1)]; }
@@ -59,56 +58,67 @@ namespace NeonSyndicate
             return 1f - t * t * (3f - 2f * t);
         }
 
-        /// <summary>How far the charge has climbed over a zone, 0 to 1: the knuckles at once, the elbow at a full charge.</summary>
+        /// <summary>The share of the charge that has reached a zone, 0 to 1: the knuckles at once, the cuff a little later, all at a full charge.</summary>
         public static float Climbed(int zone, float charge)
         {
-            float place = PlaceOf(zone), c = Mathf.Clamp01(charge);
-            if (c <= 0f) return 0f;
-            float t = Mathf.Clamp01((c - place + 0.3f) / 0.3f);
-            return t * t * (3f - 2f * t);
+            float late = PlaceOf(zone) * 0.3f;
+            return Mathf.Clamp01((Mathf.Clamp01(charge) - late) / (1f - late));
         }
 
         /// <summary>
-        /// The level of the light of a zone (gap: the light between the plates there) at a time, 0 dark, 1 full, above 1 for
-        /// the flare of a blow. Calm (reduced effects) has no pulse and half the flare.
+        /// The strength of the light of a zone at a time (gap: the light between the plates there; all parts go together).
+        /// Calm (reduced effects) has no pulse and half the flare.
         /// </summary>
         public static float Level(int zone, bool gap, GloveGlow g, float time, bool calm)
         {
             zone = Mathf.Clamp(zone, 0, Zones - 1);
-            float place = Place[zone], share = gap ? Mathf.Max(InFight[zone], 0.9f) : InFight[zone];
             float rest = Rest + (calm ? 0f : RestBreath * Mathf.Sin(time * BreathTurns * 6.2832f));
-            // In a fight: never under the fight level of the zone, the pulse only adds.
-            float beat = calm ? 0f : Pulse * (0.5f + 0.5f * Mathf.Sin(time * PulseTurns * 6.2832f - place * 2.5f));
-            float level = (Fight + beat) * share;
-            // The charge climbs over the zone and brightens it to full.
-            float c = Mathf.Clamp01(g.Charge);
-            level = Mathf.Max(level, Climbed(zone, c) * Mathf.Lerp(Fight, 1f, c));
-            // A blow: the flare on the hand, then a wave that runs from the knuckles to the elbow.
-            if (g.SinceHit >= 0f && g.SinceHit < FlareSeconds + RunSeconds)
+            // In a fight never under 1; the pulse only adds and runs up the arm.
+            float level = Fight + (calm ? 0f : Pulse * (0.5f + 0.5f * Mathf.Sin(time * PulseTurns * 6.2832f - Place[zone] * 2.5f)));
+            float c = Climbed(zone, g.Charge);
+            if (c > 0f) level = Mathf.Max(level, Fight + (Full - Fight) * Mathf.Pow(c, ChargeCurve));
+            if (g.SinceHit >= 0f && g.SinceHit < FlareSeconds + BackSeconds)
             {
-                float much = calm ? 0.5f : 1f;
-                if (g.SinceHit < FlareSeconds)
-                {
-                    float flare = Mathf.Lerp(Flare, 1f, g.SinceHit / FlareSeconds) * (zone == Cuff ? 0.6f : 1f);
-                    level = Mathf.Max(level, Mathf.Lerp(level, flare, much));
-                }
-                else
-                {
-                    float at = (g.SinceHit - FlareSeconds) / RunSeconds;
-                    level += Run * much * Mathf.Max(0f, 1f - Mathf.Abs(place - at) / 0.4f);
-                }
+                float flare = Mathf.Max(level, calm ? level + (Flare - level) * 0.5f : Flare);
+                float back = Mathf.Clamp01((g.SinceHit - FlareSeconds) / BackSeconds);
+                level = Mathf.Lerp(flare, level, back * back * (3f - 2f * back));
             }
             return Mathf.Lerp(rest, level, Awake(g));
         }
 
-        /// <summary>How many times the light of the material shines at a level.</summary>
-        public static float Shine(float level) { return Dark + Bright * Mathf.Max(0f, level); }
+        /// <summary>Kept for older callers: the strength is the number the light is multiplied with.</summary>
+        public static float Shine(float level) { return Mathf.Max(0f, level); }
 
-        /// <summary>The same seen with the eye of the picture (1 by day, up to 3.5 at night): what lies above 1 is turned down, so it keeps its colour.</summary>
+        /// <summary>The strength seen with the eye of the picture (1 by day, up to 3.5 at night): what lies above 1 is turned down, so it does not blind.</summary>
         public static float Seen(float shine, float eye)
         {
             if (shine <= 1f || eye <= 1f) return shine;
             return 1f + (shine - 1f) * Mathf.Pow(eye, -EyeShare);
         }
+
+        /// <summary>How far the colour has gone from the deep family colour (0, up to a fight) to nearly white (0.8 at a full charge, 0.95 in a flare).</summary>
+        public static float White(float level)
+        {
+            if (level <= Fight) return 0f;
+            if (level <= Full) return 0.8f * (level - Fight) / (Full - Fight);
+            return Mathf.Lerp(0.8f, 0.95f, Mathf.Clamp01((level - Full) / (Flare - Full)));
+        }
+
+        private static float Steps(float level, float fight, float full, float flare)
+        {
+            if (level <= 0.45f) return 0f;
+            if (level <= Fight) return fight * (level - 0.45f) / (Fight - 0.45f);
+            if (level <= Full) return Mathf.Lerp(fight, full, (level - Fight) / (Full - Fight));
+            return Mathf.Lerp(full, flare, Mathf.Clamp01((level - Full) / (Flare - Full)));
+        }
+
+        /// <summary>The reach in metres of the light round the fist: off at rest, 1.5 in a fight, 3 at a full charge, 5 in a flare.</summary>
+        public static float Reach(float level) { return Steps(level, 1.5f, 3f, 5f); }
+
+        /// <summary>The strength of that light: off at rest, 0.9 in a fight, 2.6 at a full charge, 6 in a flare; at night it goes down with the open eye.</summary>
+        public static float Lamp(float level, float eye) { return Steps(level, 0.9f, 2.6f, 6f) * Mathf.Pow(Mathf.Max(1f, eye), -EyeLamp); }
+
+        /// <summary>The width in metres of the halo round the fist: none at rest, small in a fight (0.22), 0.5 at a full charge, 1.1 in a flare.</summary>
+        public static float Halo(float level) { return Steps(level, 0.22f, 0.5f, 1.1f); }
     }
 }

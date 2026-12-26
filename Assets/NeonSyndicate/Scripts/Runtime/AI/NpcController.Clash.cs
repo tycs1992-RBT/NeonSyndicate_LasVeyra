@@ -90,6 +90,22 @@ namespace NeonSyndicate
         /// <summary>The clash takes him out of whatever blow or beam he was in: nothing of it lands any more.</summary>
         internal void ClashGrab()
         {
+            LetGoOfBlow();
+            _crewClash = true;
+            _hasGoal = false;
+        }
+
+        /// <summary>Somebody else's clash begins near him: a blow or a crystal move he was in is let go, so that nothing strikes into the two.</summary>
+        internal void ClashLetsGo()
+        {
+            if (!_crewOn || IsDead || _crewClash) return;
+            LetGoOfBlow();
+            _nextAttackAt = Mathf.Max(_nextAttackAt, Time.time + 0.6f);
+        }
+
+        /// <summary>Whatever blow or crystal move he is in stops here, and its warnings go out.</summary>
+        private void LetGoOfBlow()
+        {
             if (_crewNow >= 0) EndMove(true);
             if (_attack != null)
             {
@@ -104,8 +120,6 @@ namespace NeonSyndicate
                 CancelCrew();
             }
             CombatDirector.ReleaseMeleeToken(this);
-            _crewClash = true;
-            _hasGoal = false;
         }
 
         /// <summary>Somebody else's clash runs beside him: he holds his next attack back and gives the two room.</summary>

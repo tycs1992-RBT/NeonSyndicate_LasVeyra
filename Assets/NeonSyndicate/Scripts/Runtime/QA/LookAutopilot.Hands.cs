@@ -21,9 +21,12 @@ namespace NeonSyndicate
         /// <summary>What the hands do in a breach: the clap, the pound and the beam.</summary>
         private static readonly HandMove[] InBreach = { HandMove.Clap, HandMove.Pound, HandMove.Beam };
 
-        private readonly int[] _doneBefore = new int[HandMoveRules.Moves];
+        /// <summary>How often a move that did not count is tried again at once.</summary>
+        private const int Again = 2;
+
+        private readonly int[] _doneBefore = new int[HandMoveRules.Moves], _tried = new int[HandMoveRules.Moves];
         private bool _onKeys, _light, _clap, _grab;
-        private int _step;
+        private int _step, _again, _doneAtStart;
         private float _stepAt;
 
         /// <summary>The pretend mouse and keyboard hold what the pretend gamepad would hold.</summary>
@@ -46,12 +49,15 @@ namespace NeonSyndicate
             _onKeys = leg.OnKeys;
             _step = 0;
             _stepAt = 0f;
+            _again = 0;
+            System.Array.Clear(_tried, 0, _tried.Length);
             for (int i = 0; i < 2; i++)
             {
                 LootGauntlets.DebugGive(leg.Family + i * 4, 4, false);
                 ArmWeapons.DebugForm(leg.Family + i * 4, i == 1);
             }
             for (int i = 0; i < _doneBefore.Length; i++) _doneBefore[i] = ArmWeapons.DoneCount((HandMove)i);
+            _doneAtStart = ArmWeapons.DoneCount(leg.Do == Kind.Breach ? InBreach[0] : HandMove.Fists);
             if (leg.Do == Kind.Breach)
             {
                 HordeSystem.DebugCap(60);
@@ -94,7 +100,12 @@ namespace NeonSyndicate
             float at = t - _stepAt;
             if (at > HandPresses.Length(presses) + HandPresses.Rests[move])
             {
-                _step++;
+                _tried[move]++;
+                // A blow of the crowd can break a move off, as it does for a person, who would simply press again.
+                if (ArmWeapons.DoneCount((HandMove)move) == _doneAtStart && _again < Again) _again++;
+                else { _step++; _again = 0; }
+                move = breach ? (int)InBreach[_step % InBreach.Length] : _step % HandMoveRules.Moves;
+                _doneAtStart = ArmWeapons.DoneCount((HandMove)move);
                 _stepAt = t;
                 // Every move starts with a full bar, rested and free, as after a pause in the fight.
                 if (Game.Abilities != null) Game.Abilities.Refill();
@@ -145,6 +156,8 @@ namespace NeonSyndicate
             _onKeys = false;
             _rows.Append("# " + place + " did");
             for (int i = 0; i < _doneBefore.Length; i++) _rows.Append((i > 0 ? ", " : " ") + HandMoveWords.Names[i] + " " + (ArmWeapons.DoneCount((HandMove)i) - _doneBefore[i]));
+            _rows.Append("\n# " + place + " tried");
+            for (int i = 0; i < _tried.Length; i++) _rows.Append((i > 0 ? ", " : " ") + HandMoveWords.Names[i] + " " + _tried[i]);
             _rows.Append("\n");
         }
     }
