@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import wave
+import zlib
 
 import numpy as np
 
@@ -31,7 +32,9 @@ SINGLE = {'claws', 'punch', 'slap', 'thump', 'wet', 'crunch', 'whoosh', 'glass_c
 # kinds that are a blow: they begin with the blow itself
 HIT = {'punch', 'slap', 'thump', 'wet', 'crunch', 'glass_clink', 'metal_ring', 'metal_tick', 'metal_heavy', 'sword', 'anvil', 'wood_knock', 'wood_break', 'switch', 'drop', 'drum', 'rock', 'gun', 'gun_auto', 'lock', 'bow', 'claws'}
 # in a loop these come now and then, never in an even beat; and these are a beat by nature
-RARE, BEAT = re.compile(r'\brare\b|water drops|far hammer|far stone groan|stones scraping|straw rustle'), re.compile(r'clock|tick|crackl|bubbl|pen on|siren|horn|bell|winch|bellows|breath|crickets|engine|idle')
+RARE, BEAT = re.compile(r'\brare\b|water drops|far hammer|far stone groan|stones scraping|straw rustle'), re.compile(r'clock|tick|crackl|bubbl|pen on|siren|horn|bell|winch|bellows|breath|crickets')
+# a loop he stays in for minutes is so long that he never hears it come round (seconds at most); a beam, a horn, a fuse or sliding tires are over before that
+BRIEF, LONG, RIDE = re.compile(r'beam|charge|horn|screech|siren|alarm|phonering|horizonpull|fuse|liftmotor'), 24.0, 12.0
 SWELL = re.compile(r'rising|growing|swell|reversed|suck|implodes|inward|gather|charge|up$|power up|breath|away|wind|loop')
 
 
@@ -111,6 +114,25 @@ def steady(x, n):
     return y
 
 
+def lasting(x, short, most):
+    """The longest calm stretch of a recording, from short to most seconds: a knock in it would come round like a clock."""
+    n = 1 << int(np.ceil(np.log2(len(x) + 4096))); f = np.maximum(np.fft.rfftfreq(n, 1.0 / RATE), 1.0) ** 2; hop = int(0.06 * RATE)
+    e = loud(np.fft.irfft(np.fft.rfft(x, n) * (f / (f + 300.0 ** 2)), n)[:len(x)], hop) + 1e-7  # deep sounds count less to an ear
+    usual = float(np.median(e[e > e.max() * 0.05]))
+    def calm(seconds):
+        w = min(len(e), int(seconds * RATE / hop)); best = (1e9, 0)
+        for k in range(0, len(e) - w + 1, 2):
+            m = float(np.median(e[k:k + w])); r = float(e[k:k + w].max()) / m * (1.0 + 4.0 * max(0.0, 0.7 - m / usual))  # silence is no calm stretch
+            if r < best[0]: best = (r, k * hop)
+        return best
+    first = calm(short)[0]
+    for seconds in np.linspace(most, short, 16):
+        if seconds * RATE > len(x) and seconds > short: continue
+        rough, a = calm(seconds)
+        if rough <= max(1.45, 1.12 * first): return x[a:a + int(seconds * RATE)]
+    a = calm(short)[1]; return x[a:a + int(short * RATE)]
+
+
 def uneven(x, n):
     """How much a recording goes up and down where it is most even; a short one that has to be repeated counts as worse."""
     e = loud(x, 4410); w = max(2, min(len(e), n // 4410))
@@ -127,7 +149,7 @@ def even(y):
 
 def strew(clip, n, words, seed):
     """Single sounds, strewn unevenly over a loop: no two gaps, tones or strengths alike."""
-    r = np.random.default_rng(seed); ev = events(clip)[:6]; y = np.zeros(n, np.float32); gap = 5.5 if 'rare' in words or 'far' in words else 2.2; at = r.uniform(0.2, 0.6) * gap * RATE
+    r = np.random.default_rng(seed); ev = events(clip)[:6]; y = np.zeros(n, np.float32); gap = 8.0 if 'rare' in words or 'far' in words else 2.2; at = r.uniform(0.2, 0.6) * gap * RATE
     while ev and at < n - 0.3 * gap * RATE:
         a, b = ev[int(r.integers(len(ev)))]; h = shape(speed(clip[a:max(a + 2000, min(b, a + 2 * RATE))], r.uniform(0.85, 1.15)), 2.0, 0.002, 0.4)[:n] * r.uniform(0.45, 1.0)
         np.add.at(y, (int(at) + np.arange(len(h))) % n, h); at += r.uniform(0.6, 1.5) * gap * RATE
@@ -221,7 +243,7 @@ def level(x):
     return float(np.sqrt(np.mean(e[e > top * 0.1] ** 2))) if top > 1e-6 else 0.0
 
 
-def layer(words, clip, take, seconds, loop, kind=''):
+def layer(words, clip, take, seconds, loop, kind='', own=1.0):
     """One layer: cut, sped, filtered by what its words say."""
     has = lambda p: re.search(p, words) is not None
     if loop: x = clip
@@ -255,7 +277,7 @@ def layer(words, clip, take, seconds, loop, kind=''):
     elif has(r'\bsmall|\bthin|\bshort|\bquick|\bfast'): f = 1.15
     note = re.search(r'\bnote ([+-]?\d+)', words)  # so many half tones above or below the recording: sounds that make a tune together
     f = 2.0 ** (int(note.group(1)) / 12.0) if note else f * (0.97, 1.0, 1.03, 0.985, 1.015)[take % 5]
-    if loop: x = speed(x, f)
+    if loop: x = speed(x, f * own)
     elif has(r'rising|growing|\bup\b'): x = speed(x, f * 0.75, f * 1.35)
     elif has(r'dying|down\b|falling into'): x = speed(x, f * 1.15, f * 0.75)
     else: x = speed(x, f)
@@ -281,8 +303,11 @@ def mix(row, take, clips, old=None):
     """The whole sound: its layers one over the other, as loud as the made one."""
     slug, seconds, rms, loop = row['slug'], float(row['seconds']), float(row['rms_db']), row['loop'] == 'yes'
     want = max(2.0, min(14.0, seconds * 1.5)) if loop else min(6.0, max(0.12, seconds * 1.15))
+    stays, ride, own = loop and not BRIEF.search(slug), slug.startswith('engine'), 1.0
+    # two loops of one recording that sound together would sound hollow: each has a speed of its own (an engine itself keeps its pitch)
+    if stays: own = 0.94 + 0.12 * (zlib.crc32(slug.encode()) % 9973) / 9972.0
     if loop and 'seconds of silence' in row['wish']: want = 9.0
-    parts, used = [], []
+    parts, used, whole = [], [], want
     for i, (words, share) in enumerate(layers_of(row['wish'])):
         kind = source_of(words); have = clips.get(kind)
         if not have: continue
@@ -293,7 +318,13 @@ def mix(row, take, clips, old=None):
         if 'tail only' in words: have = sorted(have, key=lambda h: -hang(h['x']))[:2]
         note = re.search(r'\bnote [+-]?\d', words)  # the notes of one tune are the same stroke of the same recording
         r = have[0 if note else (sum(map(ord, words)) + (take + i if turn else 0)) % len(have)]
-        x = layer(words, r['x'], 0 if note else take + i, want * (1.0 if loop or i < 2 else 0.8), loop, kind)
+        long, y = want * (1.0 if loop or i < 2 else 0.8), r['x']
+        if stays and 'seconds of silence' not in row['wish']:
+            if not RARE.search(words) and 'tinkling' not in words: y = lasting(y, want, RIDE if ride else LONG)
+            # as long as the calm part of the first recording allows: an engine is never repeated, wind and rain may come twice, a little changed
+            if i == 0: whole = max(want, min(RIDE, 0.75 * len(y) / RATE) if ride else min(LONG, 2.2 * len(y) / RATE))
+            long = whole
+        x = layer(words, y, 0 if note else take + i, long, loop, kind, 1.0 if ride and i == 0 else own)
         v = level(x) if x is not None and len(x) else 0.0
         if v < 1e-6: continue
         late = 0.0 if loop or i == 0 else want * (0.18 if re.search(r'settle|scatter|tail|fall|crackle|sizzle|crumble|after|pieces|dust|rumble', words) else 0.02 * i)

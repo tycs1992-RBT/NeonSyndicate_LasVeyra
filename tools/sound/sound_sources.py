@@ -176,7 +176,8 @@ LAYERS = [
     (r'wood creak', 'wood_creak'), (r'wood crack|wooden board breaks|planks|thick wood|wood breaks|gate breaks', 'wood_break'), (r'wood|stick', 'wood_knock'),
     (r'cloth tear', 'cloth_tear'), (r'cloth flap|flapping|flag', 'cloth_flap'), (r'cloth', 'cloth'), (r'paper|book|page|card|library|office', 'paper'), (r'leaves|straw', 'step_grass'),
     (r'whip crack', 'slap'), (r'grenade|rocket|cannon', 'explosion'), (r'boom|impact|burst|blast', 'boom'), (r'rumble', 'rumble'),
-    (r'whoosh|swing|sweep|flick|throw|suck|implodes|puff|\bair (flow|burst)', 'whoosh'), (r'air loop|cave|hall|room|town square|echo', 'room'),
+    (r'\bair flow', 'machine'),  # it goes on: a single stroke of air would come round like a sword swung every two seconds
+    (r'whoosh|swing|sweep|flick|throw|suck|implodes|puff|\bair burst', 'whoosh'), (r'air loop|cave|hall|room|town square|echo', 'room'),
     (r'wind|gust|tunnel|canyon|air', 'wind'), (r'switch|click|tick|clack', 'switch'), (r'thump|thud|slam|body|hit|knock|animal lies|landing|crack|small thing', 'thump'), (r'energy|power', 'whoosh'), (r'bell|tone', 'bell_small'),
 ]
 LAYERS = [(re.compile(p), s) for p, s in LAYERS]

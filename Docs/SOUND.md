@@ -77,11 +77,14 @@ voice and the words (`SpokenLines.Key`), so a changed line looks for a new recor
 - `speech_collect.py` finds every spoken line in the quests, events and the code. `speech_make.py` speaks them with a free voice
   program on this PC, `speech_ogg.py` turns them into game files. `speech_voices.json` holds the cast and how names are said.
 - `music_make.py` cuts, levels and writes the chosen pieces.
-- `sound_sources.py` holds the kinds of recordings the effects need (107) and says which wish is made from which. `sound_pick.py`
-  chooses free recordings by title and tags; `sound_hand.txt` names the ones chosen by hand, and those win. `sound_mix.py` takes
-  the background noise away, cuts single hits out of them and layers them into the effects, as loud to the ear as the made ones and
-  not later than those (`--made` is the folder of the made sounds). Rare sounds in a loop are strewn unevenly, a loop is taken from
-  the most even recording. `sound_ogg.py` packs them, `sound_credits.py` writes who made what.
+- `sound_sources.py` holds the kinds of recordings the effects need (107) and says which wish is made from which.
+  `sound_pick.py` chooses free recordings by title and tags; `sound_hand.txt` names the ones chosen by hand, and those win.
+  `sound_mix.py` takes the background noise away, cuts single hits out of them and layers them into the effects, as loud to
+  the ear as the made ones and not later than those (`--made` is the folder of the made sounds). Rare sounds in a loop are
+  strewn unevenly, a loop is taken from the most even stretch of a recording. A loop the player stays in takes the longest
+  calm stretch of its recording (a room 24 seconds, wind 15, an engine 9), because a short one comes round like a clock; every
+  loop has a speed of its own, so that two of one recording never sound hollow together. A beam, a horn, a fuse or sliding
+  tires stay short. `sound_ogg.py` packs them, `sound_credits.py` writes who made what.
 - `sound_words.py` writes `words.txt`. `sound_even.py` measures the loudest fifth of a second of every effect and turns down in
   `levels.txt` what stands out: the four crystal families of one kind are about equally loud, and nothing but an explosion or a
   boss is louder than the rest. It only turns down, and a factor set by hand stays.
