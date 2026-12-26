@@ -135,6 +135,8 @@ The pet fights the whole fight beside Malik with the crystal of its heart (`PetB
 - **Falling:** a pet that falls gets up after 20 seconds, or after 2 when you stand beside it. It never ends a fight.
 - **On the screen:** one block shows its face, its stage as four pips, its health, the Bond bar and what the pet button does now.
   The name of a tag move stands over the pet, and a small sign says when it took a blow, set a mark off or ended an enemy.
+  A ring of light on the ground in the colour of its heart stands under it as long as the fight lasts (`PetFx.Foot`): friend, not
+  foe, at one look.
 
 ### It grows up: baby, junior, senior, master
 
@@ -163,7 +165,8 @@ Hold the right mouse button and tap C (hold LT, tap Y) with a master and a full 
 - Ten seconds: it bursts up to three times its size behind the enemies, roars (everyone within 20 m reels for a second), fills the
   field at 2.5 and at 6.5 seconds, strikes six great blows in between and bursts. Nothing can hurt it, and your own blows of its
   crystal hit 40 percent harder.
-- Then it lies down and rests 45 seconds (10 in Free Roam): no attacks, no tag move, no Bond Form.
+- While it stands there the light of the world sinks back (`PostGrade.Hush`, most by day), so that the crystal shines before it.
+- Then it lies down a few steps from him and rests 45 seconds (10 in Free Roam): no attacks, no tag move, no Bond Form.
 - A boss loses at most 12 percent of its whole health to one Unleash.
 
 | Pet | Its sire | The attack that fills the field |

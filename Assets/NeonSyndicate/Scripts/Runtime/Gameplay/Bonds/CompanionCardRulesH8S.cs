@@ -14,7 +14,9 @@ namespace NeonSyndicate
         Riding = 6,
         Arriving = 7,
         Sheltering = 8,
-        Separated = 9
+        Separated = 9,
+        /// <summary>A fight is on and it fights on its own.</summary>
+        Fighting = 10
     }
 
     /// <summary>
@@ -44,6 +46,12 @@ namespace NeonSyndicate
             return sheltering ? CompanionModeH8S.Sheltering : CompanionModeH8S.Following;
         }
 
+        /// <summary>In a fight a partner does not follow, it fights, also between two of its blows.</summary>
+        public static CompanionModeH8S InFight(CompanionModeH8S m, bool fight, bool partner, bool ownBlow)
+        {
+            return fight && partner && (m == CompanionModeH8S.Following || (m == CompanionModeH8S.Assisting && ownBlow)) ? CompanionModeH8S.Fighting : m;
+        }
+
         /// <summary>The chip's word.</summary>
         public static string Label(CompanionModeH8S m)
         {
@@ -51,6 +59,7 @@ namespace NeonSyndicate
             {
                 case CompanionModeH8S.Waiting: return "WAITING";
                 case CompanionModeH8S.Assisting: return "ASSISTING";
+                case CompanionModeH8S.Fighting: return "FIGHTING";
                 case CompanionModeH8S.Downed: return "DOWN";
                 case CompanionModeH8S.Resting: return "RESTING";
                 case CompanionModeH8S.Fused: return "FUSED";
@@ -68,7 +77,8 @@ namespace NeonSyndicate
             switch (m)
             {
                 case CompanionModeH8S.Waiting: return new Color(0.95f, 0.78f, 0.35f);
-                case CompanionModeH8S.Assisting: return new Color(0.45f, 0.9f, 1f);
+                case CompanionModeH8S.Assisting:
+                case CompanionModeH8S.Fighting: return new Color(0.45f, 0.9f, 1f);
                 case CompanionModeH8S.Downed: return new Color(1f, 0.42f, 0.36f);
                 case CompanionModeH8S.Resting: return new Color(0.62f, 0.64f, 0.7f);
                 case CompanionModeH8S.Fused: return new Color(0.8f, 0.6f, 1f);

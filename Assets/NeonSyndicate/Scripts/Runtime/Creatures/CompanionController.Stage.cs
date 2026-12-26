@@ -35,7 +35,7 @@ namespace NeonSyndicate
         private static Vector3 PerchPoint(PlayerController pl)
         {
             Transform arm = pl.Rig.UpperArmL, t = pl.transform;
-            return arm.position + Vector3.up * 0.115f - t.right * 0.03f - t.forward * 0.03f;
+            return arm.position + Vector3.up * 0.115f - t.right * 0.06f - t.forward * 0.02f;
         }
 
         private bool WantsPerch(PlayerController pl, Vector3 pos, float dt)

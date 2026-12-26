@@ -33,6 +33,13 @@ namespace NeonSyndicate
         public static float Slip;
         /// <summary>The share of its colour the world keeps at Slip 1.</summary>
         public const float SlipSaturation = 0.675f;
+        /// <summary>
+        /// 0 as always, 1 while a pet stands in the field as its ancient sire: the light of the world sinks back, most by day, so
+        /// that the crystal shines before it (set by BondSystem, eased in and out there).
+        /// </summary>
+        public static float Hush;
+        /// <summary>The share of its light the picture keeps at Hush 1, by day and by night.</summary>
+        public const float HushDay = 0.56f, HushNight = 0.88f;
 
         /// <summary>
         /// Linear scene colour is multiplied by this before the ACES curve. The fitted ACES curve (RRT and ODT) puts
@@ -50,6 +57,7 @@ namespace NeonSyndicate
             Underground = 0f;
             Indoors = 0f;
             Slip = 0f;
+            Hush = 0f;
         }
 
         public struct Values
@@ -152,6 +160,13 @@ namespace NeonSyndicate
             // A Slip takes the colour out of the world last of all, whatever mood it is in.
             float slip = Mathf.Clamp01(Slip);
             if (slip > 0f) v.Saturation = Mathf.Lerp(v.Saturation, v.Saturation * SlipSaturation, slip);
+            // Dusk falls round an ancient sire: less light, darker corners.
+            float hush = Mathf.Clamp01(Hush);
+            if (hush > 0f)
+            {
+                v.Exposure *= Mathf.Lerp(1f, Mathf.Lerp(HushDay, HushNight, night), hush);
+                v.Vignette = Mathf.Lerp(v.Vignette, Mathf.Max(v.Vignette, 0.32f), hush);
+            }
             return v;
         }
 

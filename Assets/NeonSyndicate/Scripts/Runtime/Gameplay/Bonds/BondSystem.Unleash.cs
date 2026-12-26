@@ -169,7 +169,10 @@ namespace NeonSyndicate
             CombatDirector.MarkCombat();
             if (Game.Cam != null) Game.Cam.Shake(0.4f);
             Pad.Rumble(0.9f, 0.9f, 0.6f);
-            PetTitle.Show(PetStageRules.SireName(r.Archetype), NameOf(r) + " is unleashed", PetHeartRules.Ink(f), 2.6f, false);
+            // "Maelis, the First Gale": the name in great letters, the rest under it.
+            string sire = PetStageRules.SireName(r.Archetype);
+            int cut = sire.IndexOf(", the ", System.StringComparison.Ordinal);
+            PetTitle.Show(cut > 0 ? sire.Substring(0, cut) : sire, (cut > 0 ? "The " + sire.Substring(cut + 6) + ". " : "") + NameOf(r) + " is unleashed.", PetHeartRules.Ink(f), 3f, false);
             PetXpAdd(r, PetBattleRules.XpForm);
             MoveBook.Used("pet.unleash");
             _cardRefreshH8S = 0f;
@@ -347,6 +350,7 @@ namespace NeonSyndicate
         private void TickUnleash(CompanionRecord r, PlayerController pl, float dt)
         {
             OrderSire(r, false);
+            PostGrade.Hush = Mathf.MoveTowards(PostGrade.Hush, _unleashOn ? 1f : 0f, dt * (_unleashOn ? 1.3f : 0.8f));
             TickRest(r, pl, dt);
             if (!_unleashOn)
             {
@@ -586,6 +590,7 @@ namespace NeonSyndicate
             if (!show)
             {
                 _unleashOn = false;
+                PostGrade.Hush = 0f;
                 _restLeft = 0f;
                 if (_body != null) _body.Resting = false;
                 DropSire();
@@ -612,7 +617,9 @@ namespace NeonSyndicate
             _restLeft = _restWhole = PetUnleashRules.Rest(Game.Root != null && Game.Root.FreeRoam);
             _cardRefreshH8S = 0f;
             if (_body == null || pl == null || pl.InVehicle || pl.IsDead) return;
-            if (!RoomAt(feet, PetStageRules.Master) && !FindRoom(pl, PetStageRules.Master, true, out feet)) return;
+            Vector3 lie;
+            if (RestPlace(pl, feet, out lie, ref yaw)) feet = lie;
+            else if (!RoomAt(feet, PetStageRules.Master) && !FindRoom(pl, PetStageRules.Master, true, out feet)) return;
             float tall = PetStageRules.BodyHeight(r.Archetype, PetStageRules.Master);
             _body.Teleport(feet, yaw);
             _body.WaitPoint = feet;
@@ -625,7 +632,26 @@ namespace NeonSyndicate
             Say(NameOf(r) + " rests for " + Mathf.CeilToInt(_restLeft) + " seconds.", 4f, false);
         }
 
-        /// <summary>It lies where it burst, dim and safe; when he goes far away it comes along as a light.</summary>
+        /// <summary>
+        /// Where the tired master lies down: some steps from him toward the place where the sire stood and a little to the side,
+        /// across his view, so that he sees it. False when there is no room there.
+        /// </summary>
+        private bool RestPlace(PlayerController pl, Vector3 sire, out Vector3 spot, ref float yaw)
+        {
+            spot = sire;
+            Vector3 way = FlatOr(sire - pl.transform.position, pl.transform.forward);
+            float off = PetStageRules.Beside(PetStageRules.Master) + 1f;
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i % 2 == 0 ? 1f : -1f) * (32f + 24f * (i / 2));
+                if (!Fits(pl, pl.transform.position + Quaternion.Euler(0f, a, 0f) * way * off, PetStageRules.Master, out spot)) continue;
+                yaw = MathUtil.YawOf(Quaternion.Euler(0f, a > 0f ? -70f : 70f, 0f) * way);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>It lies there dim and safe; when he goes far away it comes along as a light.</summary>
         private void TickRest(CompanionRecord r, PlayerController pl, float dt)
         {
             if (_restLeft <= 0f) return;

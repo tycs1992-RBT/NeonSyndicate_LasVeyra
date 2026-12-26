@@ -75,7 +75,7 @@ namespace NeonSyndicate
             _cardUidH8S = r.Uid;
             bool riding = _riding || (pl.InVehicle && _body == null);
             bool sheltering = _body != null && _body.ShelterH8S;
-            _cardModeH8S = CompanionCardRulesH8S.ModeOf(r.State, riding, _separationGrace > 0f, _body != null, sheltering);
+            _cardModeH8S = CompanionCardRulesH8S.InFight(CompanionCardRulesH8S.ModeOf(r.State, riding, _separationGrace > 0f, _body != null, sheltering), CombatDirector.InCombat, Partner(r), _ak == AssistKind.Own);
             float max = MaxHealthOf(r);
             _cardHpH8S = CompanionCardRulesH8S.HealthPoints(r.Health01, max) + "/" + Mathf.CeilToInt(max);
             _cardRankH8S = BondRules.RankName(r.Rank) + "  LEVEL " + PetLevelOf(r);
@@ -87,6 +87,7 @@ namespace NeonSyndicate
                 case CompanionModeH8S.Fused: _cardDetailH8S = FusionIds.Title(FusionIds.FormFor(r.Archetype)); break;
                 case CompanionModeH8S.Waiting: _cardDetailH8S = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + "+Down calls it on" : "tap N to call it on"; break;
                 case CompanionModeH8S.Assisting: _cardDetailH8S = AssistTitleH8S(prof); break;
+                case CompanionModeH8S.Fighting: _cardDetailH8S = _folded ? "from your shoulder" : "beside you"; break;
                 case CompanionModeH8S.Sheltering: _cardDetailH8S = "hurt: it keeps you between it and the fight"; _cardDetailWarnH8S = true; break;
                 case CompanionModeH8S.Riding: _cardDetailH8S = "riding along with you"; break;
                 case CompanionModeH8S.Arriving: _cardDetailH8S = "it appears beside you on safe ground"; break;

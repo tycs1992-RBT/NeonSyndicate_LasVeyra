@@ -26,7 +26,7 @@ namespace NeonSyndicate
             p.Lie = Mathf.Max(p.Lie, k);
             p.Alert *= 1f - k;
             if (Resting) p.HasLookTarget = false;
-            return Mathf.Lerp(1f, 0.3f, k);
+            return Mathf.Lerp(1f, 0.5f, k);
         }
 
         /// <summary>The last word on the pose of a body at the den; nothing for every other one.</summary>

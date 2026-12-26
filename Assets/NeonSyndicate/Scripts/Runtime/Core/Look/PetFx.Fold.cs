@@ -24,17 +24,20 @@ namespace NeonSyndicate
             public GameObject Go;
             public MeshRenderer Rend;
             public WarFamily Family;
-            public bool On;
+            public bool On, Foot;
             public float Radius, Shown, Inside, Floor, NextFloor, Age;
         }
 
         private static readonly Hung[] _hung = new Hung[Hangers];
         private static readonly Zone[] _zones = new Zone[Rings];
+        private static Zone _foot;
 
         private static void ResetFold()
         {
             for (int i = 0; i < Hangers; i++) { if (_hung[i] != null) Kill(_hung[i].Go); _hung[i] = null; }
             for (int i = 0; i < Rings; i++) { if (_zones[i] != null) Kill(_zones[i].Go); _zones[i] = null; }
+            if (_foot != null) Kill(_foot.Go);
+            _foot = null;
         }
 
         /// <summary>
@@ -192,6 +195,33 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>
+        /// The ring of light on the ground under a pet that fights, in the colour of its heart: friend, not foe, at one look, also
+        /// for one that flies over the fight. With on false it fades.
+        /// </summary>
+        public static void Foot(Transform pet, WarFamily f, float radius, bool on)
+        {
+            if (!on)
+            {
+                if (_foot != null) _foot.On = false;
+                return;
+            }
+            Transform root = Root;
+            if (pet == null || root == null) return;
+            if (_foot == null || _foot.Go == null)
+            {
+                _foot = new Zone { Go = new GameObject("Pet foot ring"), Foot = true };
+                _foot.Go.transform.SetParent(root, false);
+                _foot.Rend = BattleFx.Part("Ring", _foot.Go.transform, FootRing(), LightMat);
+            }
+            if (_foot.Owner != pet) _foot.NextFloor = 0f;
+            _foot.Owner = pet;
+            _foot.Family = f;
+            _foot.Radius = Mathf.Max(0.3f, radius);
+            _foot.On = true;
+            if (!_foot.Go.activeSelf) _foot.Go.SetActive(true);
+        }
+
         private static void StepFold(float dt)
         {
             Camera cam = null;
@@ -208,14 +238,15 @@ namespace NeonSyndicate
                 {
                     Vector3 fwd = Game.Player != null ? Game.Player.transform.forward : h.Owner.forward;
                     fwd = Flat(fwd);
-                    h.Go.transform.position = h.Owner.position + Vector3.up * (0.25f + 0.05f * Mathf.Sin(h.Age * 2.4f)) - fwd * 0.18f;
+                    // Beside his head, not behind his hair: the camera behind him has to see it.
+                    h.Go.transform.position = h.Owner.position + Vector3.up * (0.37f + 0.04f * Mathf.Sin(h.Age * 2.4f)) - fwd * 0.10f + new Vector3(fwd.z, 0f, -fwd.x) * 0.13f;
                 }
                 float pop = h.On && h.Shown < 1f ? 1f + 0.5f * Mathf.Sin(h.Shown * Mathf.PI) : 1f;
-                h.Body.localScale = Vector3.one * (0.18f * h.Shown * pop);
+                h.Body.localScale = Vector3.one * (0.22f * h.Shown * pop);
                 h.Body.localRotation = Quaternion.Euler(8f, h.Age * 70f, 0f);
                 if (!asked) { asked = true; cam = Camera.main; }
                 if (cam != null) h.GlowT.rotation = cam.transform.rotation;
-                h.GlowT.localScale = Vector3.one * (0.36f * h.Shown * (0.92f + 0.08f * Mathf.Sin(h.Age * 5f)));
+                h.GlowT.localScale = Vector3.one * (0.42f * h.Shown * (0.92f + 0.08f * Mathf.Sin(h.Age * 5f)));
                 // A small light that hangs before his picture all the time: at the full strength of an effect it was a white ball beside his head.
                 if (_block == null) _block = new MaterialPropertyBlock();
                 Color soft = LanternLight(h.Family);
@@ -225,47 +256,49 @@ namespace NeonSyndicate
                 _block.SetColor(IdColor, soft);
                 h.GlowR.SetPropertyBlock(_block);
             }
-            for (int i = 0; i < Rings; i++)
+            for (int i = 0; i < Rings; i++) StepZone(_zones[i], dt);
+            StepZone(_foot, dt);
+        }
+
+        private static void StepZone(Zone z, float dt)
+        {
+            if (z == null || z.Go == null || !z.Go.activeSelf) return;
+            if (z.Owner == null) z.On = false;
+            z.Shown = Mathf.MoveTowards(z.Shown, z.On ? 1f : 0f, dt * 2.5f);
+            if (!z.On && z.Shown <= 0f) { z.Go.SetActive(false); z.Owner = null; return; }
+            z.Age += dt;
+            bool inside = false;
+            if (z.Owner != null)
             {
-                Zone z = _zones[i];
-                if (z == null || z.Go == null || !z.Go.activeSelf) continue;
-                if (z.Owner == null) z.On = false;
-                z.Shown = Mathf.MoveTowards(z.Shown, z.On ? 1f : 0f, dt * 2.5f);
-                if (!z.On && z.Shown <= 0f) { z.Go.SetActive(false); z.Owner = null; continue; }
-                z.Age += dt;
-                bool inside = false;
-                if (z.Owner != null)
+                Vector3 at = z.Owner.position;
+                z.NextFloor -= dt;
+                if (z.NextFloor <= 0f)
                 {
-                    Vector3 at = z.Owner.position;
-                    z.NextFloor -= dt;
-                    if (z.NextFloor <= 0f)
-                    {
-                        // A Master that flies hovers metres up: the ring stays on the floor under it.
-                        z.NextFloor = 0.25f;
-                        RaycastHit hit;
-                        if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out hit, 12f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) z.Floor = hit.point.y;
-                        else z.Floor = at.y;
-                    }
-                    at.y = z.Floor + 0.08f;
-                    z.Go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, z.Age * 5f, 0f));
-                    if (Game.Player != null)
-                    {
-                        Vector3 off = Game.Player.transform.position - at;
-                        off.y = 0f;
-                        inside = off.sqrMagnitude < z.Radius * z.Radius;
-                    }
+                    // A Master that flies hovers metres up: the ring stays on the floor under it.
+                    z.NextFloor = z.Foot ? 0.1f : 0.25f;
+                    RaycastHit hit;
+                    if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out hit, 12f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) z.Floor = hit.point.y;
+                    else z.Floor = at.y;
                 }
-                z.Inside = Mathf.MoveTowards(z.Inside, inside ? 1f : 0f, dt * 3f);
-                z.Go.transform.localScale = new Vector3(z.Radius * (0.6f + 0.4f * z.Shown), 1f, z.Radius * (0.6f + 0.4f * z.Shown));
-                if (_block == null) _block = new MaterialPropertyBlock();
-                Color c = Color.Lerp(BattleFx.Tint(z.Family), BattleFx.Hot(z.Family), z.Inside * 0.5f);
-                float k = z.Shown * (0.45f + 0.75f * z.Inside + 0.08f * Mathf.Sin(z.Age * 2f));
-                Color paint = new Color(c.r * k, c.g * k, c.b * k, Mathf.Clamp01(k));
-                _block.SetColor(IdBase, paint);
-                _block.SetColor(IdTint, paint);
-                _block.SetColor(IdColor, paint);
-                z.Rend.SetPropertyBlock(_block);
+                at.y = z.Floor + 0.08f;
+                z.Go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, z.Age * (z.Foot ? 24f : 5f), 0f));
+                if (Game.Player != null && !z.Foot)
+                {
+                    Vector3 off = Game.Player.transform.position - at;
+                    off.y = 0f;
+                    inside = off.sqrMagnitude < z.Radius * z.Radius;
+                }
             }
+            z.Inside = Mathf.MoveTowards(z.Inside, inside ? 1f : 0f, dt * 3f);
+            z.Go.transform.localScale = new Vector3(z.Radius * (0.6f + 0.4f * z.Shown), 1f, z.Radius * (0.6f + 0.4f * z.Shown));
+            if (_block == null) _block = new MaterialPropertyBlock();
+            Color c = Color.Lerp(BattleFx.Tint(z.Family), BattleFx.Hot(z.Family), z.Inside * 0.5f);
+            float k = z.Shown * ((z.Foot ? 0.85f : 0.45f) + 0.75f * z.Inside + 0.08f * Mathf.Sin(z.Age * 2f));
+            Color paint = new Color(c.r * k, c.g * k, c.b * k, Mathf.Clamp01(k));
+            _block.SetColor(IdBase, paint);
+            _block.SetColor(IdTint, paint);
+            _block.SetColor(IdColor, paint);
+            z.Rend.SetPropertyBlock(_block);
         }
     }
 }

@@ -725,6 +725,7 @@ namespace NeonSyndicate
 
         private void OnDestroy()
         {
+            PostGrade.Hush = 0f;
             CancelSynergy04N();
             HudOverlays.Unregister("synergy_04n");
             if (_questsHooked && Game.Quests != null) Game.Quests.QuestCompleted -= OnQuestCompleted;

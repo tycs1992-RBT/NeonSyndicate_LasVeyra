@@ -169,14 +169,14 @@ namespace NeonSyndicate
                 if (sp.z > 0.2f) at = new Vector2(sp.x / k, (Screen.height - sp.y) / k);
             }
             at.x = Mathf.Clamp(at.x, 380f, W - 380f);
-            at.y = Mathf.Clamp(at.y, 170f, H * 0.52f);
+            at.y = Mathf.Clamp(at.y, 190f, H * 0.5f);
             float come = Mathf.Clamp01(t / 0.13f), go = Mathf.Clamp01((NameSeconds - t) / 0.25f), a = come * go;
-            int size = Mathf.RoundToInt(Mathf.Lerp(54f, 40f, come));
+            int size = Mathf.RoundToInt(Mathf.Lerp(84f, 62f, come));
             Color ink = PetHeartRules.Ink(_tagNameHeart);
-            UIKit.Text(new Rect(at.x - 300f, at.y - 58f, 600f, 24f), _tagNameBy, 17, new Color(1f, 1f, 1f, 0.85f * a), TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(at.x - 400f, at.y - 40f, 800f, 60f), _tagNameOf, size, new Color(ink.r, ink.g, ink.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
-            float half = 150f * come;
-            UIKit.Rect(new Rect(at.x - half, at.y + 21f, half * 2f, 3f), new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.9f * a));
+            UIKit.Text(new Rect(at.x - 300f, at.y - 80f, 600f, 26f), _tagNameBy, 20, new Color(1f, 1f, 1f, 0.85f * a), TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(at.x - 450f, at.y - 60f, 900f, 84f), _tagNameOf, size, new Color(ink.r, ink.g, ink.b, a), TextAnchor.MiddleCenter, FontStyle.Bold);
+            float half = 210f * come;
+            UIKit.Rect(new Rect(at.x - half, at.y + 25f, half * 2f, 4f), new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.9f * a));
         }
 
         private void DrawSignChip(float W, float H)

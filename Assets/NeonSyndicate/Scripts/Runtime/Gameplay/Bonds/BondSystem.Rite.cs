@@ -432,7 +432,7 @@ namespace NeonSyndicate
             RaycastHit hit;
             at.y += RiteRules.Crane(_riteCrane, _riteT);
             if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 8f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) at.y = Mathf.Max(at.y, hit.point.y + 0.35f);
-            float lens = RiteRules.CameraLens(_riteT);
+            float lens = RiteRules.CameraLens(_riteT, _riteSize);
             cam.SetCinematic(at, look, lens);
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation((look - at).normalized, Vector3.up));
             if (cam.Cam != null && (cut || Mathf.Abs(cam.Cam.fieldOfView - lens) > 4f)) cam.Cam.fieldOfView = lens;

@@ -174,8 +174,13 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ a baby on the ground
 
+        /// <summary>The radius of the ring of light on the ground under a pet that fights.</summary>
+        public static float Ring(int stage) { return Pick(stage, 0.5f, 1.1f, 1.8f, 2.7f); }
+
         /// <summary>Where a baby plays while he stands: this far before him and this far aside, so that the camera behind him sees it.</summary>
-        public const float BabyAhead = 2.3f, BabyAside = 1.0f;
+        public const float BabyAhead = 2.0f, BabyAside = 1.2f;
+        /// <summary>On the ground it is drawn this much larger than on his shoulder, or it is a dot beside his boots.</summary>
+        public const float BabyOnGround = 1.35f;
         /// <summary>When he walks faster than this for this long it jumps on his shoulder, where it is always in the picture.</summary>
         public const float BabyPace = 1.2f, BabyWalk = 0.3f;
         /// <summary>On the ground it keeps its spot this loosely.</summary>

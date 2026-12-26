@@ -110,8 +110,11 @@ namespace NeonSyndicate
             return Mathf.Min(up, CraneMost);
         }
 
-        /// <summary>The width of the lens: close on the hand at first.</summary>
-        public static float CameraLens(float t) { return t < Cut ? 40f : 50f; }
+        /// <summary>The width of the lens: close on the hand at first; it opens for a great body, whose wings and crown need more room than the ground gives.</summary>
+        public static float CameraLens(float t, PetSize size)
+        {
+            return t < Cut ? 40f : 50f + 11f * Smooth((t - Break + 0.4f) / 1.2f) * Mathf.Clamp01((size.High - 2.6f) / 1.6f);
+        }
 
         /// <summary>How much of the old shape has gone into the light, and how much of the new one is still in it (0 whole, 1 gone).</summary>
         public static float InLight(float t)

@@ -143,6 +143,9 @@ namespace NeonSyndicate.Tests
             Assert.GreaterOrEqual(PetStageRules.BabyAhead, 2f);
             Assert.LessOrEqual(PetStageRules.BabyAhead, 3.5f, "near enough to belong to him");
             Assert.Greater(PetStageRules.BabyAside, PetStageRules.HalfWidth(PetStageRules.Baby) + 0.45f, "never in his way");
+            foreach (string pet in new[] { BondIds.QuartzGuide, BondIds.AshWarden, BondIds.StormSkimmer, BondIds.NeonJackal, BondIds.VioletWyvern })
+                Assert.Less(PetStageRules.BodyHeight(pet, PetStageRules.Baby) * PetStageRules.BabyOnGround, PetStageRules.BodyHeight(pet, PetStageRules.Junior) * 0.6f, pet + ": still clearly a baby");
+            for (int s = PetStageRules.Junior; s <= PetStageRules.Master; s++) Assert.Greater(PetStageRules.Ring(s), PetStageRules.Ring(s - 1), "the ring grows with it");
         }
     }
 }

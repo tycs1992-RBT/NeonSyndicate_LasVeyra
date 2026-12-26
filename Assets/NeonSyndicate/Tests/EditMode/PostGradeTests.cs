@@ -9,6 +9,26 @@ namespace NeonSyndicate.Tests
     /// </summary>
     public sealed class PostGradeTests
     {
+        [Test]
+        public void WhileASireStandsInTheFieldTheWorldGrowsDarkerMostByDay()
+        {
+            float was = PostGrade.Hush;
+            try
+            {
+                PostGrade.Hush = 0f;
+                float day = PostGrade.Compute(0f, GraphicsPreset.High).Exposure, night = PostGrade.Compute(1f, GraphicsPreset.High).Exposure;
+                PostGrade.Hush = 1f;
+                Assert.AreEqual(day * PostGrade.HushDay, PostGrade.Compute(0f, GraphicsPreset.High).Exposure, 0.0001f);
+                Assert.AreEqual(night * PostGrade.HushNight, PostGrade.Compute(1f, GraphicsPreset.High).Exposure, 0.0001f);
+                Assert.Less(PostGrade.HushDay, PostGrade.HushNight, "the night is dark enough");
+                Assert.Greater(PostGrade.HushDay, 0.4f, "he still sees the ground and his enemies");
+                PostGrade.Hush = 0.5f;
+                float half = PostGrade.Compute(0f, GraphicsPreset.High).Exposure;
+                Assert.IsTrue(half < day && half > day * PostGrade.HushDay, "it comes and goes softly");
+            }
+            finally { PostGrade.Hush = was; }
+        }
+
         private float _brightness;
         private bool _grain;
         private bool _chromatic;

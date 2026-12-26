@@ -18,11 +18,11 @@ namespace NeonSyndicate
         /// <summary>True while a big pet is a light at his shoulder.</summary>
         public bool Folded { get { return _folded; } }
 
-        /// <summary>The point of the lantern: above and behind his right shoulder.</summary>
+        /// <summary>The point of the lantern: above his right shoulder and a little outward (where PetFx.Lantern hangs it).</summary>
         private static Vector3 LanternPoint(PlayerController pl)
         {
             Vector3 at = pl.Rig != null && pl.Rig.UpperArmR != null ? pl.Rig.UpperArmR.position : pl.ChestPosition + pl.transform.right * 0.22f;
-            return at + Vector3.up * 0.28f - pl.transform.forward * 0.18f + pl.transform.right * 0.08f;
+            return at + Vector3.up * 0.37f - pl.transform.forward * 0.10f + pl.transform.right * 0.13f;
         }
 
         /// <summary>
@@ -102,15 +102,22 @@ namespace NeonSyndicate
                 {
                     // Right behind, left behind, right, left, before him to both sides.
                     float a = i == 0 ? 125f : i == 1 ? -125f : i == 2 ? 80f : i == 3 ? -80f : i == 4 ? 45f : -45f;
-                    Vector3 c = feet + Quaternion.Euler(0f, a, 0f) * f * (off * (1f + 0.45f * ring));
-                    RaycastHit hit;
-                    if (!Physics.Raycast(c + Vector3.up * 1.6f, Vector3.down, out hit, 3.4f, Layers.WorldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) continue;
-                    if (Mathf.Abs(hit.point.y - feet.y) > 1.3f || !RoomAt(hit.point, stage)) continue;
-                    if (Physics.Linecast(feet + Vector3.up * 1.1f, hit.point + Vector3.up * 1.1f, KingdomCombatRules04N.CompanionObstacleMask, QueryTriggerInteraction.Ignore)) continue;
-                    spot = hit.point;
-                    return true;
+                    if (Fits(pl, feet + Quaternion.Euler(0f, a, 0f) * f * (off * (1f + 0.45f * ring)), stage, out spot)) return true;
                 }
             return false;
+        }
+
+        /// <summary>True when a body of this size has room on the ground at this place and nothing stands between it and him.</summary>
+        private bool Fits(PlayerController pl, Vector3 c, int stage, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            Vector3 feet = pl.transform.position;
+            RaycastHit hit;
+            if (!Physics.Raycast(c + Vector3.up * 1.6f, Vector3.down, out hit, 3.4f, Layers.WorldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return false;
+            if (Mathf.Abs(hit.point.y - feet.y) > 1.3f || !RoomAt(hit.point, stage)) return false;
+            if (Physics.Linecast(feet + Vector3.up * 1.1f, hit.point + Vector3.up * 1.1f, KingdomCombatRules04N.CompanionObstacleMask, QueryTriggerInteraction.Ignore)) return false;
+            spot = hit.point;
+            return true;
         }
 
         private void Fold(CompanionRecord r, PlayerController pl)

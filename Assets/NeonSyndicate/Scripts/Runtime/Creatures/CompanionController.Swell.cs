@@ -12,7 +12,7 @@ namespace NeonSyndicate
         private float _bigAt = -99f;
         private WarFamily _bigForm;
         private bool _bigOn, _bigWears;
-        private float _bigGrown;
+        private float _bigGrown, _onGround = 1f;
         private Bounds _bigBounds;
 
         /// <summary>How much of its part in the link is left to be seen: 0 not at all, 1 in full.</summary>
@@ -52,8 +52,17 @@ namespace NeonSyndicate
         /// <summary>After the pose: the size and the light of this moment. It grows out of the place where it stands, so its feet stay on the ground.</summary>
         private void SwellLook()
         {
-            if (!_bigOn) return;
             int root = Rig.Body != null ? Rig.Body.Skeleton.Root : -1;
+            // A baby is drawn larger while it runs on the ground, seen from the camera behind him (a baby has no part in a link).
+            _onGround = Mathf.MoveTowards(_onGround, BuiltStage == PetStageRules.Baby && !Perched ? PetStageRules.BabyOnGround : 1f, Time.deltaTime * 1.6f);
+            if (BuiltStage == PetStageRules.Baby && _onGround > 1.001f && root >= 0)
+            {
+                Rig.SetDissolve(_dissolve);
+                Rig.Bones[root].localScale *= _onGround;
+                Rig.Bones[root].localPosition = Rig.Pose.LocalPositions[root] * _onGround;
+                return;
+            }
+            if (!_bigOn) return;
             float light = LinkRules.PetLight(Time.time - _bigAt);
             bool over = Time.time - _bigAt > LinkRules.PetGrows && light <= 0f;
             if (root >= 0)

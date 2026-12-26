@@ -4,8 +4,9 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// The great words when a pet has grown up and when it is unleashed: a title in large letters, a line of light in the
-    /// colour of its heart and a smaller line under it. In the rite it stands low on the left between two dark bars, as in the
-    /// entrance of a boss; in a fight it stands high in the middle and covers nobody. The object sleeps while nothing is shown.
+    /// colour of its heart and a smaller line under it. It always stands on the left: in the rite low between two dark bars, as
+    /// in the entrance of a boss, in a fight beside him, so it covers neither him nor the head of the great beast. The object
+    /// sleeps while nothing is shown.
     /// </summary>
     public sealed class PetTitle : MonoBehaviour
     {
@@ -20,7 +21,7 @@ namespace NeonSyndicate
 
         public static void ResetStatics() { _me = null; }
 
-        /// <summary>Shows the title for some seconds. In a scene it stands low on the left, else high in the middle.</summary>
+        /// <summary>Shows the title for some seconds, on the left: low in a scene, half way up in a fight.</summary>
         public static void Show(string title, string line, Color ink, float seconds, bool scene)
         {
             PetTitle m = Me;
@@ -94,22 +95,21 @@ namespace NeonSyndicate
             }
             float age = Time.time - _from, a = BossShowRules.Fade(age, _for, 0.16f, 0.35f);
             if (a <= 0f || _title.Length == 0) return;
-            float wide = Mathf.Min(1180f, w * 0.8f), slide = 1f - Mathf.Clamp01(age / 0.3f);
+            float wide = _scene ? Mathf.Min(1180f, w * 0.8f) : w * 0.36f, slide = 1f - Mathf.Clamp01(age / 0.3f);
             slide *= slide;
-            int size = _scene ? 76 : 58;
+            int size = _scene ? 76 : 84;
             float need = UIKit.Measure(_title, size, FontStyle.Bold).x;
             if (need > wide)
             {
                 size = Mathf.Max(34, Mathf.FloorToInt(size * wide / need));
                 need = wide;
             }
-            float x = _scene ? w * 0.06f - 46f * slide : (w - wide) * 0.5f, y = _scene ? h * 0.63f : 150f - 18f * slide;
+            float x = w * 0.06f - 46f * slide, y = _scene ? h * 0.742f : h * 0.45f;
             float grow = Mathf.SmoothStep(0f, 1f, (age - 0.08f) / 0.45f), line = need * grow;
-            TextAnchor title = _scene ? TextAnchor.LowerLeft : TextAnchor.LowerCenter, under = _scene ? TextAnchor.UpperLeft : TextAnchor.UpperCenter;
             Color pale = Color.Lerp(_ink, Color.white, 0.62f);
-            UIKit.Text(new Rect(x, y, wide, 92f), _title, size, new Color(1f, 0.97f, 0.90f, a), title, FontStyle.Bold);
-            UIKit.Rect(new Rect(_scene ? x + 3f : x + (wide - line) * 0.5f, y + 98f, line, 4f), new Color(_ink.r, _ink.g, _ink.b, a));
-            UIKit.Text(new Rect(x + 3f, y + 108f, wide, 40f), _line, 28, new Color(pale.r, pale.g, pale.b, a * Mathf.Clamp01((age - 0.25f) / 0.25f)), under, FontStyle.Bold);
+            UIKit.Text(new Rect(x, y, wide, 92f), _title, size, new Color(1f, 0.97f, 0.90f, a), TextAnchor.LowerLeft, FontStyle.Bold);
+            UIKit.Rect(new Rect(x + 3f, y + 98f, _scene ? line : Mathf.Max(line, 380f * grow), 4f), new Color(_ink.r, _ink.g, _ink.b, a));
+            UIKit.Text(new Rect(x + 3f, y + 108f, wide, 40f), _line, 28, new Color(pale.r, pale.g, pale.b, a * Mathf.Clamp01((age - 0.25f) / 0.25f)), TextAnchor.UpperLeft, FontStyle.Bold);
         }
     }
 }

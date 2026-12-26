@@ -271,6 +271,12 @@ namespace NeonSyndicate.Tests
             Assert.That(CompanionCardRulesH8S.ModeOf((int)CompanionState.Following, false, false, false, false), Is.EqualTo(CompanionModeH8S.Arriving));
             Assert.That(CompanionCardRulesH8S.ModeOf((int)CompanionState.Following, false, false, true, true), Is.EqualTo(CompanionModeH8S.Sheltering));
             Assert.That(CompanionCardRulesH8S.ModeOf((int)CompanionState.Following, false, false, true, false), Is.EqualTo(CompanionModeH8S.Following));
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Following, true, true, false), Is.EqualTo(CompanionModeH8S.Fighting), "a partner fights, it does not follow");
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Assisting, true, true, true), Is.EqualTo(CompanionModeH8S.Fighting), "one word during a blow of its own and after it");
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Assisting, true, true, false), Is.EqualTo(CompanionModeH8S.Assisting), "an order keeps its own word");
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Following, true, false, false), Is.EqualTo(CompanionModeH8S.Following), "a baby does not fight");
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Following, false, true, false), Is.EqualTo(CompanionModeH8S.Following));
+            Assert.That(CompanionCardRulesH8S.InFight(CompanionModeH8S.Downed, true, true, false), Is.EqualTo(CompanionModeH8S.Downed));
             HashSet<string> labels = new HashSet<string>();
             for (int m = 0; m <= (int)CompanionModeH8S.Separated; m++)
             {

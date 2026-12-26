@@ -9,7 +9,7 @@ namespace NeonSyndicate
     /// </summary>
     public static partial class PetFx
     {
-        private const int MStreak = 0, MPillar = 1, MCracks = 2, MStar = 3, MCrescent = 4, MClaw3 = 5, MClaw2 = 6, MAura = 7, MSign = 8, MBack = 12, MDomeRim = 13, MDomeGlass = 17, MBeast = 21, MBeastB = 22, MPack = 23, MGreatClaw = 24, MLandRing = 25, LightMeshes = 26;
+        private const int MStreak = 0, MPillar = 1, MCracks = 2, MStar = 3, MCrescent = 4, MClaw3 = 5, MClaw2 = 6, MAura = 7, MSign = 8, MBack = 12, MDomeRim = 13, MDomeGlass = 17, MBeast = 21, MBeastB = 22, MPack = 23, MGreatClaw = 24, MLandRing = 25, MFoot = 26, LightMeshes = 27;
         private static readonly Mesh[] _lightMeshes = new Mesh[LightMeshes];
         private static List<Vector3> _lp;
         private static List<Color> _lc;
@@ -30,6 +30,7 @@ namespace NeonSyndicate
         private static Mesh PackMarks() { return LightMesh(MPack); }
         private static Mesh GreatClaw() { return LightMesh(MGreatClaw); }
         private static Mesh LandRing() { return LightMesh(MLandRing); }
+        private static Mesh FootRing() { return LightMesh(MFoot); }
 
         private static Mesh LightMesh(int which)
         {
@@ -54,6 +55,7 @@ namespace NeonSyndicate
                 case MPack: DrawPack(); break;
                 case MGreatClaw: DrawGreatClaw(); break;
                 case MLandRing: DrawLandRing(); break;
+                case MFoot: DrawFoot(); break;
                 default:
                     if (which >= MDomeGlass) DrawDome((WarFamily)(which - MDomeGlass), true);
                     else if (which >= MDomeRim) DrawDome((WarFamily)(which - MDomeRim), false);
@@ -208,6 +210,18 @@ namespace NeonSyndicate
                 FQuad(Polar(a, 0.994f, 0f), Polar(b, 0.994f, 0f), Polar(b, 1f, 0f), Polar(a, 1f, 0f), 0.8f, 0.8f, 1f, 1f);
                 if (k % 3 == 0) FTri(Polar(a - 0.5f, 1f, 0f), Polar(a + 0.9f, 1f, 0f), Polar(a + 1.6f, (k % 12 == 0) ? 1.06f : 1.03f, 0f), 1f, 1f, 0.2f);
             }
+        }
+
+        /// <summary>The ring under a pet that fights, one in radius: a clear line with a soft inner side and four points.</summary>
+        private static void DrawFoot()
+        {
+            for (int k = 0; k < 64; k++)
+            {
+                float a = k * 5.625f, b = a + 5.625f;
+                FQuad(Polar(a, 0.66f, 0f), Polar(b, 0.66f, 0f), Polar(b, 0.93f, 0f), Polar(a, 0.93f, 0f), 0f, 0f, 0.32f, 0.32f);
+                FQuad(Polar(a, 0.93f, 0f), Polar(b, 0.93f, 0f), Polar(b, 1f, 0f), Polar(a, 1f, 0f), 1f, 1f, 0.7f, 0.7f);
+            }
+            for (int k = 0; k < 4; k++) FTri(Polar(k * 90f - 8f, 1f, 0f), Polar(k * 90f + 8f, 1f, 0f), Polar(k * 90f, 1.26f, 0f), 0.9f, 0.9f, 0.3f);
         }
 
         /// <summary>A soft dark plate behind a sign.</summary>

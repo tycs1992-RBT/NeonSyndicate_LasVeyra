@@ -84,13 +84,16 @@ namespace NeonSyndicate
             return mark + ahead * Deep(stage) + right * Aside(stage);
         }
 
+        /// <summary>How far from the middle of the picture it may stand (the edge is at about 1): the longer the body, the less.</summary>
+        public static float Edge(int stage) { return stage >= PetStageRules.Master ? 0.56f : stage == PetStageRules.Senior ? 0.64f : 0.78f; }
+
         /// <summary>True while a big one that stands here is in the picture and covers nobody: well behind the hero, not too far out.</summary>
         public static bool Seen(Vector3 camera, Vector3 look, Vector3 hero, Vector3 at, int stage)
         {
             Vector3 ahead = FlatWay(look), to = new Vector3(at.x - camera.x, 0f, at.z - camera.z);
             float deep = to.x * ahead.x + to.z * ahead.z, aside = Mathf.Abs(to.x * ahead.z - to.z * ahead.x);
             float his = (hero.x - camera.x) * ahead.x + (hero.z - camera.z) * ahead.z;
-            return deep > his + PetStageRules.BodyRadius(stage) + 0.9f && aside < deep * 0.78f;
+            return deep > his + PetStageRules.BodyRadius(stage) + 0.9f && aside < deep * Edge(stage);
         }
 
         /// <summary>A place that is still good is kept: seen, and near enough to the enemy to strike.</summary>

@@ -788,6 +788,13 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.Life04G.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 6 pets that grow: points of the judging look",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Bonds/CompanionCardRulesH8S.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/CastCompanionsH8STests.cs"
+   ]
   }
  ],
  "new_in": [

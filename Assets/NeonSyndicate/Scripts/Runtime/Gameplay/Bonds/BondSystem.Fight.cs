@@ -61,6 +61,7 @@ namespace NeonSyndicate
             TickBaby(r, pl);
             TickFoldedFight(r, pl);
             TickUnleash(r, pl, dt);
+            TickFoot(r, pl);
             if (!FightsNow(r, pl))
             {
                 _ownAt = Mathf.Max(_ownAt, Time.time + 0.6f);
@@ -74,6 +75,18 @@ namespace NeonSyndicate
                 return;
             }
             StartOwn(r, pl, target);
+        }
+
+        private bool _footOn;
+
+        /// <summary>The ring on the ground under the pet, as long as a fight is on and it stands there in its own body.</summary>
+        private void TickFoot(CompanionRecord r, PlayerController pl)
+        {
+            bool on = r != null && pl != null && _body != null && !_body.Hidden && !_folded && !_formOn && !Spent && Partner(r) && CombatDirector.InCombat && !pl.InVehicle
+                && r.State != (int)CompanionState.Downed && r.State != (int)CompanionState.Fused;
+            if (on) PetFx.Foot(_body.transform, HeartOf(r), PetStageRules.Ring(StageOf(r)), true);
+            else if (_footOn) PetFx.Foot(null, WarFamily.Ember, 0f, false);
+            _footOn = on;
         }
 
         /// <summary>A fight is on, nobody told the pet to do something else, and Malik is not sneaking up on anybody.</summary>

@@ -153,13 +153,14 @@ namespace NeonSyndicate
                     if (t > 2f * u) K.At(t + 0.1f * u, K.CueShards, f, rim, (mid - rim).normalized * 3.5f + up * 4f, h * 0.04f, 2);
                 }
 
-                // 6.0 to 6.4: the white flash; the body is exchanged at 6.2; a ring of light runs out 8 m; a column 30 m high stands 1.5 s.
+                // 6.0 to 6.4: the white flash; the body is exchanged at 6.2; a ring of light runs out 8 m; a column 30 m high stands
+                // for a moment and is gone before the title comes: nothing covers the new shape.
                 K.Call(6f * u, _flash);
                 K.Add(S.Ball(), light, 6f * u, K.Stay, mid, mid, 0.2f * u, 0f, 0.2f * u + 0.1f, K.Swell, new Vector3(rad * 1.1f, h * 0.6f, rad * 1.1f), Quaternion.identity, new Color(1f, 1f, 1f, 0.8f));
                 K.From(new Vector3(rad * 0.6f, h * 0.35f, rad * 0.6f));
                 K.Call(0.62f * sec, swap);
-                PetUnleashFx.Column(f, feet, rad * 0.6f, 30f, burst, 1.5f * u, 0.5f, false);
-                PetUnleashFx.Column(f, feet, rad * 0.2f, 30f, burst, 1.5f * u, 0.5f, true);
+                PetUnleashFx.Column(f, feet, rad * 0.6f, 30f, burst, 0.7f * u, 0.35f, false);
+                PetUnleashFx.Column(f, feet, rad * 0.2f, 30f, burst, 0.85f * u, 0.4f, true);
                 PetUnleashFx.Wave(f, feet, 1f, 8f, burst, 0.5f, true);
                 PetUnleashFx.Wave(f, feet, 0.6f, 5f, burst + 0.12f, 0.5f, false);
                 K.At(burst, K.CueGlint, f, mid, Vector3.zero, 14f, 7);
