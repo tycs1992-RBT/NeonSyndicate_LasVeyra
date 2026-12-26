@@ -155,7 +155,8 @@ namespace NeonSyndicate
                 else ResetEyeGesture();
                 if (!car && Act.NextPower) CycleSpell(1);
                 if (Act.PrevPower) CycleSpell(-1);
-                if (car ? Act.VehiclePower : Act.CastPower) Cast(Selected);
+                // Both hands push in a clash.
+                if ((car ? Act.VehiclePower : Act.CastPower) && !CrewBattle.InClash) Cast(Selected);
             }
             else ResetEyeGesture();
             UpdateEffects(Time.deltaTime, dt);

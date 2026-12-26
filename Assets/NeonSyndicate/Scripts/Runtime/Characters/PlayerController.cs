@@ -217,22 +217,28 @@ namespace NeonSyndicate
             if (InVehicle) UpdateInVehicle(dt, canControl);
             else if (_enter != EnterPhase.None) UpdateEntering(dt, canControl);
             else if (_climbing) UpdateClimb(dt);
-            else if (!UpdateCover(dt, canControl)) UpdateOnFoot(dt, canControl);
+            else if (!UpdateCover(dt, canControl && !Pushing)) UpdateOnFoot(dt, canControl);
             UpdateTravelPresentation(dt);
             UpdateAim(canControl);
-            UpdateWeapons(dt, canControl && !_climbing && _enter == EnterPhase.None);
-            UpdateInteraction(canControl);
+            UpdateWeapons(dt, canControl && !Pushing && !_climbing && _enter == EnterPhase.None);
+            UpdateInteraction(canControl && !Pushing);
             UpdateRegen(dt);
             UpdateExitDoor(dt);
         }
 
         // ================================================================== on foot
 
+        /// <summary>
+        /// He is in a clash: both hands push. Nothing else is started for those two seconds: no grab, no climb, no jump, no
+        /// crouch, no car and no gun. A stray press used to break the clash off.
+        /// </summary>
+        private bool Pushing { get { return Combat != null && Combat.Clashing; } }
+
         private void UpdateOnFoot(float dt, bool canControl)
         {
             if (!Controller.enabled) Controller.enabled = true;
             // Surge, the air powers and flight move Malik themselves (PlayerController.Travel.cs).
-            if (UpdateTravelModes(dt, canControl)) return;
+            if (UpdateTravelModes(dt, canControl && !Pushing)) return;
             Vector2 input = canControl ? GInput.Move : Vector2.zero;
             Vector3 camFwd = Game.Cam != null ? Game.Cam.FlatForward : transform.forward;
             Vector3 camRight = MathUtil.RightOf(camFwd);
@@ -240,6 +246,7 @@ namespace NeonSyndicate
             if (wish.sqrMagnitude > 1f) wish.Normalize();
 
             Combat.Tick(dt, canControl, wish);
+            if (Pushing) canControl = false;
             bool busy = Combat.OverridesMovement;
             bool free = Combat.State == PlayerCombat.Phase.Free;
 
