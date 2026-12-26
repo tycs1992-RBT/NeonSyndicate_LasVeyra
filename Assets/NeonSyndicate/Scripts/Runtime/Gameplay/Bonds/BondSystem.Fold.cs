@@ -40,6 +40,8 @@ namespace NeonSyndicate
             // Hidden by a ride, a scene or the Bond Form: it comes back out of its light.
             if (!_folded && _body.Hidden) Fold(r, pl);
             bool carried = pl.InVehicle || pl.TravelState != TravelMode.None || pl.Climbing;
+            // Told to wait, it stands where it was told to, however far he goes.
+            bool waits = r.State == (int)CompanionState.Waiting;
             _foldCheck -= dt;
             if (_foldCheck <= 0f)
             {
@@ -47,7 +49,8 @@ namespace NeonSyndicate
                 int stage = StageOf(r);
                 if (_folded)
                 {
-                    bool room = !carried && FindRoom(pl, stage, _foldCalled > 0f, out _unfoldAt);
+                    // The lane that folded it does not let it out again; a fight and his call do.
+                    bool room = !carried && (_foldCalled > 0f || CombatDirector.InCombat || !NarrowFor(pl, stage)) && FindRoom(pl, stage, _foldCalled > 0f, out _unfoldAt);
                     _roomFor = room ? _roomFor + 0.12f : 0f;
                 }
                 else
@@ -55,10 +58,10 @@ namespace NeonSyndicate
                     // Its own place decides, and the way he goes: a lane too narrow for it is no place either, and it does not wait
                     // outside until he is far away.
                     float far = (pl.transform.position - _body.transform.position).magnitude;
-                    bool room = !carried && (_body.Leaping || _body.ActionPlaying || AssistBusy || _body.Resting || RoomAt(_body.transform.position + Vector3.up * (_body.Flying ? 0.2f : 0f), stage))
+                    bool room = waits || !carried && (_body.Leaping || _body.ActionPlaying || AssistBusy || _body.Resting || RoomAt(_body.transform.position + Vector3.up * (_body.Flying ? 0.2f : 0f), stage) && HeadRoom(_body.transform.position, CrownHeight(stage) * 0.85f))
                         && far < 24f;
-                    if (room && !CombatDirector.InCombat && !_body.Resting && r.State != (int)CompanionState.Waiting && pl.IsGroundedPublic)
-                        room = !Lane(pl.transform.position + Vector3.up * 1.1f, PetStageRules.HalfWidth(stage) * 2f + 0.3f)
+                    if (room && !CombatDirector.InCombat && !_body.Resting && !waits && pl.IsGroundedPublic)
+                        room = !NarrowFor(pl, stage)
                             && (far <= PetStageRules.Beside(stage) + 1.5f || FindRoom(pl, stage, false, out _unfoldWas));
                     _noRoomFor = room ? 0f : _noRoomFor + 0.12f;
                 }
@@ -66,7 +69,7 @@ namespace NeonSyndicate
             if (_foldCalled > 0f) _foldCalled -= dt;
             if (!_folded)
             {
-                if (_noRoomFor >= (carried ? 0f : PetStageRules.FoldAfter) && _noRoomFor > 0f && Time.time > _unfoldLock) Fold(r, pl);
+                if (!waits && _noRoomFor >= (carried ? 0f : PetStageRules.FoldAfter) && _noRoomFor > 0f && Time.time > _unfoldLock) Fold(r, pl);
                 return _folded;
             }
             Lantern(r, pl);
@@ -74,6 +77,12 @@ namespace NeonSyndicate
             // A tired one stays a light until it is rested.
             if (!UnleashRests && _roomFor >= (now ? 0.1f : PetStageRules.UnfoldAfter)) Unfold(r, pl, _unfoldAt);
             return _folded;
+        }
+
+        /// <summary>True where he stands in a lane, a gate or a doorway that is too narrow for a body of this size.</summary>
+        private static bool NarrowFor(PlayerController pl, int stage)
+        {
+            return Lane(pl.transform.position + Vector3.up * 1.1f, PetStageRules.HalfWidth(stage) * 2f + 0.3f);
         }
 
         /// <summary>True between two walls that stand closer together than this, whichever way the lane runs.</summary>
@@ -98,10 +107,10 @@ namespace NeonSyndicate
             if (f.sqrMagnitude < 0.5f) f = Vector3.forward;
             float off = PetStageRules.Beside(stage);
             for (int ring = 0; ring < (wide ? 3 : 1); ring++)
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < (wide ? 8 : 6); i++)
                 {
-                    // Right behind, left behind, right, left, before him to both sides.
-                    float a = i == 0 ? 125f : i == 1 ? -125f : i == 2 ? 80f : i == 3 ? -80f : i == 4 ? 45f : -45f;
+                    // Right behind, left behind, right, left, before him to both sides; called in a gate also straight behind and before him.
+                    float a = i == 0 ? 125f : i == 1 ? -125f : i == 2 ? 80f : i == 3 ? -80f : i == 4 ? 45f : i == 5 ? -45f : i == 6 ? 180f : 0f;
                     if (Fits(pl, feet + Quaternion.Euler(0f, a, 0f) * f * (off * (1f + 0.45f * ring)), stage, out spot)) return true;
                 }
             return false;
@@ -114,10 +123,23 @@ namespace NeonSyndicate
             Vector3 feet = pl.transform.position;
             RaycastHit hit;
             if (!Physics.Raycast(c + Vector3.up * 1.6f, Vector3.down, out hit, 3.4f, Layers.WorldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return false;
-            if (Mathf.Abs(hit.point.y - feet.y) > 1.3f || !RoomAt(hit.point, stage)) return false;
+            if (Mathf.Abs(hit.point.y - feet.y) > 1.3f || !RoomAt(hit.point, stage) || !HeadRoom(hit.point, CrownHeight(stage) + (_body != null && _body.Flying ? PetStageRules.Hover(stage) : 0f))) return false;
             if (Physics.Linecast(feet + Vector3.up * 1.1f, hit.point + Vector3.up * 1.1f, KingdomCombatRules04N.CompanionObstacleMask, QueryTriggerInteraction.Ignore)) return false;
             spot = hit.point;
             return true;
+        }
+
+        /// <summary>How high the pet at his side really is in this stage, with its crown.</summary>
+        private float CrownHeight(int stage)
+        {
+            CompanionRecord r = Active;
+            return r == null ? PetStageRules.Height(stage) : PetStageRules.Size(r.Archetype, stage).High;
+        }
+
+        /// <summary>True when the place is this high: no ceiling, no roof and no bridge for its crown to stand in.</summary>
+        private static bool HeadRoom(Vector3 feet, float high)
+        {
+            return !Physics.Raycast(feet + Vector3.up * 0.6f, Vector3.up, Mathf.Max(0.1f, high - 0.5f), Layers.WorldMask, QueryTriggerInteraction.Ignore);
         }
 
         private void Fold(CompanionRecord r, PlayerController pl)
@@ -149,9 +171,9 @@ namespace NeonSyndicate
             _body.SetDissolve(0.7f);
             PetFx.Unfold(LanternPoint(pl), spot, HeartOf(r), PetStageRules.BodyHeight(r.Archetype, StageOf(r)), 0.6f);
             BattleSounds.Play(BattleSounds.Clip.WardUp, HeartOf(r), spot + Vector3.up, 0.6f, 0.8f);
+            // It stays out for a moment at least, whatever the lane says, and longer when he called it by name.
+            _unfoldLock = Time.time + (_foldCalled > 0f ? 6f : 1.6f);
             Unfolded();
-            // It stays out for a moment at least, whatever the lane says.
-            _unfoldLock = Time.time + 1.6f;
             _ownAt = Mathf.Max(_ownAt, Time.time + 0.5f);
         }
 
@@ -171,6 +193,14 @@ namespace NeonSyndicate
             if (_body != null) _body.Carried = false;
             _roomFor = _noRoomFor = _foldCalled = 0f;
             if (_lanternOn) PetFx.Lantern(null, _lanternHeart, false);
+            _lanternOn = false;
+        }
+
+        /// <summary>Puts the light out for a scene; the next frame of play lights it again.</summary>
+        private void LanternOut()
+        {
+            if (!_lanternOn) return;
+            PetFx.Lantern(null, _lanternHeart, false);
             _lanternOn = false;
         }
 

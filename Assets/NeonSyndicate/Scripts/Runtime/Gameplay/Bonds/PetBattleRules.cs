@@ -57,6 +57,10 @@ namespace NeonSyndicate
         /// <summary>The level (1 to 5) of a crystal heart with this much experience.</summary>
         public static int HeartLevel(int xp) { return LevelOf(HeartSteps, xp); }
 
+        /// <summary>The experience at which a pet or a heart reaches this level.</summary>
+        public static int PetXpAt(int level) { return PetSteps[Limit(level) - 1]; }
+        public static int HeartXpAt(int level) { return HeartSteps[Limit(level) - 1]; }
+
         /// <summary>How far it is on its way to the next level, 0 to 1 (1 at the top).</summary>
         public static float PetProgress(int xp) { return Progress(PetSteps, xp); }
         public static float HeartProgress(int xp) { return Progress(HeartSteps, xp); }

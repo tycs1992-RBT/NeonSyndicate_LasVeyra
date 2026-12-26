@@ -40,7 +40,9 @@ namespace NeonSyndicate
                 Rect cell = new Rect(x + s * (cw + gap), y, cw, tall);
                 DrawStage(cell, c, s, stage, heart);
                 if (!free) continue;
-                if (UIKit.Button(new Rect(cell.x, cell.yMax + 6f, cw, 34f), s == stage ? "IT IS A " + PetStageRules.Word(s).ToUpperInvariant() + " NOW" : "SET: " + PetStageRules.Word(s).ToUpperInvariant(), s == stage, 17) && s != stage) b.SetStage(c.Uid, s, out _message);
+                Rect set = new Rect(cell.x, cell.yMax + 6f, cw, 34f);
+                if (s == stage) FocusChosen(c, set);
+                if (UIKit.Button(set, s == stage ? "IT IS A " + PetStageRules.Word(s).ToUpperInvariant() + " NOW" : "SET: " + PetStageRules.Word(s).ToUpperInvariant(), s == stage, 17) && s != stage) SetIt(b, c, s, active);
             }
             y += tall + foot + 12f;
 
@@ -49,6 +51,7 @@ namespace NeonSyndicate
 
             float bw = 250f, bx = x;
             string main = !active ? "Make active" : c.State == (int)CompanionState.Resting ? "Summon" : "Send home to rest";
+            FocusChosen(c, new Rect(bx, y, bw, 42f));
             if (UIKit.Button(new Rect(bx, y, bw, 42f), main, false, 19))
             {
                 if (!active) b.SetActive(c.Uid, out _message);
@@ -67,6 +70,24 @@ namespace NeonSyndicate
                 }
             }
             if (!string.IsNullOrEmpty(_message)) UIKit.Text(new Rect(bx + 6f, y, r.xMax - bx - 18f, 44f), _message, 16, UIKit.Cyan, TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
+        }
+
+        /// <summary>With the controller: a pet chosen in the list hands the focus on to its stage (in the story to its first button).</summary>
+        private static void FocusChosen(CompanionRecord c, Rect button)
+        {
+            if (_toStage == 0 || _toStage != c.Uid) return;
+            _toStage = 0;
+            PadNav.FocusOn(button);
+        }
+
+        /// <summary>Free Roam: this pet in this stage at once, and it comes to him when it was not with him.</summary>
+        private static void SetIt(BondSystem b, CompanionRecord c, int stage, bool active)
+        {
+            string why = "";
+            bool here = active || b.SetActive(c.Uid, out why);
+            if (here && c.State == (int)CompanionState.Resting) here = b.Summon(c.Uid, out why);
+            b.SetStage(c.Uid, stage, out _message);
+            if (!here) _message += " " + why;
         }
 
         /// <summary>Free Roam: the menu closes and he stands before the nearest stone with this pet.</summary>

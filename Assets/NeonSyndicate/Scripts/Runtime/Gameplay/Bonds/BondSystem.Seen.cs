@@ -72,11 +72,15 @@ namespace NeonSyndicate
         private void TickBaby(CompanionRecord r, PlayerController pl)
         {
             if (r == null || StageOf(r) != PetStageRules.Baby || _body == null || _body.Hidden || pl == null || pl.IsDead || pl.InVehicle || !CombatDirector.InCombat || Time.time < _sparkAt) return;
+            if (FarBaby(pl)) return;
             CharacterBase foe = EngagedTargetH8S(pl);
             if (foe == null || foe.IsDead || !IsHostileTarget(foe)) foe = NearestFoe(pl, 12f);
             _sparkAt = Time.time + (foe == null ? 0.6f : PetStageRules.SparkPause * Random.Range(0.85f, 1.15f));
             if (foe != null) ThrowSpark(r, foe, false);
         }
+
+        /// <summary>True when it was told to wait and he fights somewhere else.</summary>
+        private bool FarBaby(PlayerController pl) { return (_body.transform.position - pl.transform.position).sqrMagnitude > 20f * 20f; }
 
         /// <summary>The pet button with a baby in a fight: one big spark that leaves its mark. True when the button was for that.</summary>
         private bool BabyButton()
@@ -84,7 +88,7 @@ namespace NeonSyndicate
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
             if (r == null || pl == null || StageOf(r) != PetStageRules.Baby || _body == null || _body.Hidden || pl.InVehicle) return false;
-            if (r.State == (int)CompanionState.Fused || r.State == (int)CompanionState.Resting) return false;
+            if (r.State == (int)CompanionState.Fused || r.State == (int)CompanionState.Resting || FarBaby(pl)) return false;
             CharacterBase foe = TogetherTarget(pl);
             if (foe == null || !IsHostileTarget(foe)) foe = CombatDirector.InCombat ? NearestFoe(pl, 14f) : null;
             if (foe == null) return false;

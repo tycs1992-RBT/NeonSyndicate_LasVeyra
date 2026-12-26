@@ -10,6 +10,14 @@ namespace NeonSyndicate.Tests
         private static readonly string[] Kinds = { BondIds.QuartzGuide, BondIds.AshWarden, BondIds.StormSkimmer, BondIds.NeonJackal, BondIds.VioletWyvern };
 
         [Test]
+        public void TheLevelsOfAStageAreEnoughToGrowIntoIt()
+        {
+            for (int s = PetStageRules.Junior; s <= PetStageRules.Master; s++)
+                Assert.IsTrue(PetStageRules.Ready(s - 1, PetStageRules.PetLevelOf(s), PetStageRules.HeartLevelOf(s), PetStageRules.RankOf(s, BondIds.RankBonded)), PetStageRules.Word(s));
+            Assert.AreEqual(BondIds.RankBonded, PetStageRules.RankOf(PetStageRules.Senior, BondIds.RankBonded), "only a master is awakened by its stage");
+        }
+
+        [Test]
         public void AStageNeedsWhatTheOwnerSaid()
         {
             Assert.IsFalse(PetStageRules.Ready(PetStageRules.Baby, 1, 5, BondIds.RankAwakened));

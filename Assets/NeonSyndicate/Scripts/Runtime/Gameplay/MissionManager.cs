@@ -419,6 +419,13 @@ namespace NeonSyndicate
         /// <summary>A camera shot with dialogue (or a timed pause). Enter or A: next line; Backspace or B skips the whole scene.</summary>
         public IEnumerator Cinematic(Vector3 camPos, Vector3 lookAt, float seconds, params string[] dialogue)
         {
+            // The rite of a pet holds the controls and the camera for ten seconds. The scene waits until both are his again (two frames later).
+            if (Game.Bonds != null && Game.Bonds.RiteOn)
+            {
+                while (Game.Bonds != null && Game.Bonds.RiteOn) yield return null;
+                yield return null;
+                yield return null;
+            }
             PlayerController player = Player;
             PlayerCamera camera = Game.Cam;
             bool controlsBefore = player != null && player.ControlsEnabled;

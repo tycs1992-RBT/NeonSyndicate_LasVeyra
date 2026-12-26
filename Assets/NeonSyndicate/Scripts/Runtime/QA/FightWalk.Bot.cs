@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -338,6 +339,7 @@ namespace NeonSyndicate
 
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
         private Gamepad _pad;
+        private readonly List<InputDevice> _real = new List<InputDevice>();
         private InputSettings.BackgroundBehavior _wasBehind;
 #if UNITY_EDITOR
         private InputSettings.EditorInputBehaviorInPlayMode _wasView;
@@ -354,6 +356,7 @@ namespace NeonSyndicate
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
 #endif
             _pad = InputSystem.AddDevice<Gamepad>("Fight walk");
+            QaPads.Hold(_real);
             return _pad != null;
         }
 
@@ -362,6 +365,7 @@ namespace NeonSyndicate
             if (_pad == null) return;
             InputSystem.RemoveDevice(_pad);
             _pad = null;
+            QaPads.Free(_real);
             InputSystem.settings.backgroundBehavior = _wasBehind;
 #if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = _wasView;

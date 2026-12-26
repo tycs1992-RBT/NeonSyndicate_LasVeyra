@@ -95,6 +95,7 @@ namespace NeonSyndicate
                 }
                 r.State = (int)CompanionState.Fused;
                 _separationGrace = 0f;
+                if (_folded && Active == r) Unfolded();
                 if (_body != null && Active == r) _body.SetHidden(true);
                 Log.Info("Bonds: " + NameOf(r) + " fused.");
             }

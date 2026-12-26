@@ -82,6 +82,13 @@ namespace NeonSyndicate
             }
             else
             {
+                // A light cannot be left behind: it takes its body first, where there is room.
+                if (_folded && SaySpent()) return;
+                if (_folded && (Game.Player == null || !UnfoldNow(r, Game.Player)))
+                {
+                    Say(NameOf(r) + " has no room to wait here. It stays the light at your shoulder.", 3f, false);
+                    return;
+                }
                 r.State = (int)CompanionState.Waiting;
                 _body.WaitPoint = _body.transform.position;
                 _body.Mode = CompanionMode.Wait;

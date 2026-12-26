@@ -57,7 +57,8 @@ namespace NeonSyndicate
             EndAssist();
             EndBrace(false);
             _body.StopLeap();
-            Vector3 from = _body.ChestPosition, chest = pl.ChestPosition;
+            Vector3 from = _folded ? LanternPoint(pl) : _body.ChestPosition, chest = pl.ChestPosition;
+            if (_folded) Unfolded();
             Color light = PetHeartRules.Crystal(f);
             Streak(from, chest, light);
             LookArmFx.Strike(from, chest, 0.16f, 0.35f);

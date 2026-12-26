@@ -44,7 +44,8 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
   shoulder and unfolds where there is room, in a fight and when he calls it. It never blocks a door or the camera.
 - **Saves:** fields are only added (`CompanionRecord.Stage`). A pet from an old save wakes as a Junior, or as a Senior if it was
   Awakened at level 5. No pet starts as a Master. A stage never goes back.
-- **Free Roam:** Pause > BONDS sets any pet to any stage at once. The story keeps the real growth.
+- **Free Roam:** Pause > BONDS lists all five pets, calls one that is not his yet with one click (`BondSystem.CallPet`) and sets any
+  of them to any stage at once. The story keeps the real growth.
 
 ### As built in Run 6 (read this before Run 7)
 
@@ -59,8 +60,10 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
   `Creatures/PetStageLooks` are frozen, because the bodies are built on them. The dark babies wear a lighter young coat (`PetCoat`).
 - **For riding:** `tools/look/blender/stages/<pet>/anchors.json` holds the seat, two holds and two foot places of the Senior and the
   Master, each as bone name and position in the rest pose (x to the side, y up, z forward, in metres).
-- **Folding:** `BondSystem.Fold`. `Fits` asks whether a body of that stage has room, `PetFx.Lantern` is the light at his shoulder.
+- **Folding:** `BondSystem.Fold`. `Fits` asks whether a body of that stage has room, `HeadRoom` whether its crown fits under the roof, `PetFx.Lantern` is the light at his shoulder.
+  Whatever takes the body away (home, a fusion, the Bond Form, another pet) goes through `Unfolded`, so that no light stays behind.
 - **Place in a fight:** `PetFightPlace` keeps it where the camera sees it, `PetFx.Foot` is the ring of light under it.
 - **Unleash:** `BondSystem.Unleash`, numbers in the pure `PetUnleashRules`, the body in `PetSire`, light in `PetUnleashFx`. Ten seconds,
-  then 45 seconds of rest (10 in Free Roam). A boss loses at most 12 percent of its whole health to one Unleash.
+  then 45 seconds of rest (10 in Free Roam). A boss loses at most 12 percent of its whole health to one Unleash. Not in rooms and not
+  in the Underheart, because it needs open sky.
 - **Not measured:** the pace of growing on a new save. The steps above are the first guess of the order.

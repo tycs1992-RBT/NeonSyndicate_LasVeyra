@@ -100,6 +100,29 @@ namespace NeonSyndicate
             ReportStatus();
         }
 
+        /// <summary>The source of a pet that he called to himself on the page in Free Roam.</summary>
+        private const string FreeCall = "free roam";
+
+        /// <summary>Free Roam only: a pet that is not his yet comes to him at once, so that he can see all five of them today.</summary>
+        public CompanionRecord CallPet(string archetype, out string message)
+        {
+            if (Game.Root == null || !Game.Root.FreeRoam || !BondIds.Has(archetype))
+            {
+                message = "Only in Free Roam.";
+                return null;
+            }
+            CompanionRecord r = Grant(archetype, BondIds.DefaultName(archetype), FreeCall);
+            if (r == null)
+            {
+                message = "It could not come.";
+                return null;
+            }
+            string why;
+            // In a fight or in a car it only joins the list; Make active brings it later.
+            message = SetActive(r.Uid, out why) ? NameOf(r) + " is with you now. Choose its stage under the pictures." : NameOf(r) + " is yours now. " + why;
+            return r;
+        }
+
         /// <summary>Free Roam only: any pet in any stage at once, without a rite.</summary>
         public bool SetStage(int uid, int stage, out string message)
         {
@@ -110,7 +133,13 @@ namespace NeonSyndicate
                 return false;
             }
             r.Stage = PetStageRules.Limit(stage);
+            LiftLevels(r);
             r.Health01 = 1f;
+            if (r.State == (int)CompanionState.Downed)
+            {
+                r.State = (int)CompanionState.Following;
+                r.RecoverIn = 0f;
+            }
             _cardRefreshH8S = 0f;
             EndUnleash(false);
             message = NameOf(r) + " is a " + PetStageRules.Word(r.Stage).ToLowerInvariant() + " now: " + StageTitle(r) + ".";
@@ -121,6 +150,15 @@ namespace NeonSyndicate
                 message += " Its bond is full: in a fight hold the right mouse button and tap C (hold LT, tap Y) to unleash it.";
             }
             return true;
+        }
+
+        /// <summary>A pet that is set to a stage has the levels of one that grew there: a master hits like a master.</summary>
+        private static void LiftLevels(CompanionRecord r)
+        {
+            int i = PetBattleRules.Index(r.Archetype), h = (int)HeartOf(r);
+            int[] pets = Gauntlets.Save.PetXp, hearts = Gauntlets.Save.HeartXp;
+            if (pets != null && i >= 0 && i < pets.Length) pets[i] = Mathf.Max(pets[i], PetBattleRules.PetXpAt(PetStageRules.PetLevelOf(r.Stage)));
+            if (hearts != null && h >= 0 && h < hearts.Length) hearts[h] = Mathf.Max(hearts[h], PetBattleRules.HeartXpAt(PetStageRules.HeartLevelOf(r.Stage)));
         }
 
         // ------------------------------------------------------------------ the place in a fight

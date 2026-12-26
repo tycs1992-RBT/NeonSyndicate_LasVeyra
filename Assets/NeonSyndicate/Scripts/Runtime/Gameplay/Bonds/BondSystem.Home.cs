@@ -13,7 +13,7 @@ namespace NeonSyndicate
     {
         private sealed class HomeBody
         {
-            public int Uid;
+            public int Uid, Stage;
             public string Anchor;
             public Vector3 Position;
             public float Yaw;
@@ -44,7 +44,7 @@ namespace NeonSyndicate
             for (int i = _home.Count - 1; i >= 0; i--)
             {
                 CompanionRecord r = Find(_home[i].Uid);
-                if (r != null && r != Active && r.State == (int)CompanionState.Resting) continue;
+                if (r != null && r != Active && r.State == (int)CompanionState.Resting && _home[i].Stage == StageOf(r)) continue;
                 DropHome(i);
             }
             CompanionRecord active = Active;
@@ -56,7 +56,7 @@ namespace NeonSyndicate
                 if (anchor == null) break;
                 Vector3 p = v.View.WorldPoint(anchor);
                 if ((p - v.View.transform.position).sqrMagnitude < 0.04f) continue;
-                HomeBody h = new HomeBody { Uid = r.Uid, Anchor = anchor, Position = p, Yaw = v.View.AnchorYaw(anchor) };
+                HomeBody h = new HomeBody { Uid = r.Uid, Stage = StageOf(r), Anchor = anchor, Position = p, Yaw = v.View.AnchorYaw(anchor) };
                 h.Job = CompanionBodyFactory.RequestStage(r.Archetype, r.Seed, StageOf(r), r.Specialization ?? "", CompanionLooks.DetailFor(r.Archetype, GraphicsPreset.Low));
                 _home.Add(h);
             }

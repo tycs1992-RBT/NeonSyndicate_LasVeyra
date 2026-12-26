@@ -98,6 +98,15 @@ namespace NeonSyndicate
             return Mathf.Clamp(worth, 0f, Mathf.Max(0f, whole * BossShare - Mathf.Max(0f, taken)) / Mathf.Clamp(rate, 0.2f, 5f));
         }
 
+        /// <summary>What has to go back to a boss that lost more than its share.</summary>
+        public static float BossOver(float whole, float taken) { return Mathf.Max(0f, taken - Mathf.Max(0f, whole) * BossShare); }
+
+        /// <summary>So far round him an enemy keeps the sire in the fight. Its first field attack is always shown, and it waits a moment for more.</summary>
+        public const float DoneReach = 40f, DoneFrom = 4.2f, DoneAfter = 2.4f;
+
+        /// <summary>True when the sire may go before its ten seconds are over: nobody has stood against him for a while.</summary>
+        public static bool Done(float time, float empty) { return time >= DoneFrom && empty >= DoneAfter; }
+
         /// <summary>How long the pet rests after it.</summary>
         public static float Rest(bool freeRoam) { return freeRoam ? PetStageRules.UnleashRestFree : PetStageRules.UnleashRest; }
 

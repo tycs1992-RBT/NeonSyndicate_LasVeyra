@@ -43,7 +43,7 @@ namespace NeonSyndicate
                 DenPet d = _den[i];
                 CompanionRecord r = Find(d.Uid);
                 // Never two bodies of one companion: the moment it is called along, its place is empty.
-                if (r == null || r.State != (int)CompanionState.Resting || HasHome(d.Uid)) DropDen(i);
+                if (r == null || r.State != (int)CompanionState.Resting || HasHome(d.Uid) || d.Stage != StageOf(r)) DropDen(i);
                 else if (d.Body == null) RaiseDen(d, r);
             }
             if (_den.Count > 0) CompanionBudget.Homes = CountHomeBodies() + DenCount;

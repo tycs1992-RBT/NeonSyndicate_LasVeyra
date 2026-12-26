@@ -504,6 +504,8 @@ namespace NeonSyndicate
                         if (along < 4f) continue;
                         float side = Mathf.Abs(want.x != 0f ? d.y : d.x);
                         float sc = along + side * 2.2f;
+                        // What lies nearly straight above or below is not "to the left": it only counts when nothing else is there.
+                        if (along < side * 0.6f) sc += 10000f;
                         if (sc < ps) { ps = sc; pick = i; }
                     }
                     if (pick >= 0)

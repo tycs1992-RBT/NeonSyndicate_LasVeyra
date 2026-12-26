@@ -87,7 +87,7 @@ namespace NeonSyndicate
             if (!created) return r;
             r.Stage = NewStage(source);
             Log.Info("Bonds: " + r.Name + " (" + BondIds.Title(r.Archetype) + ") joined the roster from " + (string.IsNullOrEmpty(source) ? "a grant" : source) + ".");
-            if (Active != r && source != "rescue" && source != "tamed") Say(NameOf(r) + " the " + BondIds.Title(r.Archetype).ToLowerInvariant() + " joined your bonds. Bring it along at a care station or from the BONDS page.", 5f, false);
+            if (Active != r && source != "rescue" && source != "tamed" && source != FreeCall) Say(NameOf(r) + " the " + BondIds.Title(r.Archetype).ToLowerInvariant() + " joined your bonds. Bring it along at a care station or from the BONDS page.", 5f, false);
             RaiseBonded(r);
             ReportStatus();
             return r;
@@ -150,6 +150,7 @@ namespace NeonSyndicate
             if (r == null) { message = "That companion is not in your roster."; return false; }
             if (r.State == (int)CompanionState.Fused) { message = r.Name + " is fused. Separate first."; return false; }
             if (r.State == (int)CompanionState.Downed) { message = r.Name + " is already resting off its injuries."; return false; }
+            if (Active == r && _unleashOn) { message = r.Name + " is unleashed. Let it finish first."; return false; }
             if (Active == r)
             {
                 EndAssist();
@@ -287,7 +288,7 @@ namespace NeonSyndicate
             CompanionRecord r = Active;
             if (r == null || amount <= 0f || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return;
             // Nobody can hurt a baby, and nothing can hurt the ancient shape of an unleashed master.
-            if (!PetStageRules.CanBeHurt(StageOf(r)) || Spent || _folded) return;
+            if (!PetStageRules.CanBeHurt(StageOf(r)) || Spent || _folded || RiteOn) return;
             _lastHurt = Time.time;
             float before01 = r.Health01;
             bool downed = BondRules.Hurt(r, amount, MaxHealthOf(r));
@@ -358,6 +359,7 @@ namespace NeonSyndicate
             if (QaTools.Busy || Game.State == GameState.Cutscene)
             {
                 if (_body != null && !_body.Hidden) _body.SetHidden(true);
+                LanternOut();
                 return;
             }
             if (_formOn)
@@ -393,7 +395,7 @@ namespace NeonSyndicate
             if (pl.InVehicle && r.State != (int)CompanionState.Waiting && Folds(r) && _body != null)
             {
                 // A big one rides along as the light at his shoulder.
-                if (!_folded) Fold(r, pl);
+                if (!_folded || !_body.Hidden) Fold(r, pl);
                 Lantern(r, pl);
                 _riding = false;
                 return;
@@ -527,7 +529,9 @@ namespace NeonSyndicate
                 if (_placeRetry > 0f) return false;
                 _placeRetry = 0.5f;
                 string why;
-                if (pl == null || pl.InVehicle || !CompanionController.FindSafePoint(pl, prof, out pos, out why))
+                pos = pl != null ? pl.transform.position : Vector3.zero;
+                // A big one begins as the light at his shoulder: that has room everywhere.
+                if (pl == null || pl.InVehicle || (!Folds(r) && !CompanionController.FindSafePoint(pl, prof, out pos, out why)))
                 {
                     _summonFailures++;
                     if (_summonFailures == 1 || _summonFailures % 20 == 0)
@@ -606,6 +610,7 @@ namespace NeonSyndicate
 
         private void DespawnBody()
         {
+            if (_folded) Unfolded();
             if (_bodyJob != null)
             {
                 _bodyJob.Cancelled = true;

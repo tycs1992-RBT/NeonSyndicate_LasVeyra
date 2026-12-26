@@ -37,7 +37,7 @@ namespace NeonSyndicate
         private PetSize _riteSize;
         private readonly BeamLook[] _riteBeams = new BeamLook[2];
         private float _riteGrownAt;
-        private bool _riteGrown, _riteTitled, _riteControls, _riteOwed, _riteSafe, _riteHidden;
+        private bool _riteGrown, _riteTitled, _riteControls, _riteOwed, _riteHidden;
         private WarFamily _riteHeart;
 
         /// <summary>True while a pet grows at a stone.</summary>
@@ -223,7 +223,6 @@ namespace NeonSyndicate
             if (!_riteOwed) _riteControls = pl.ControlsEnabled;
             _riteOwed = false;
             pl.ControlsEnabled = false;
-            _riteSafe = pl.Health.Invulnerable;
             pl.Health.Invulnerable = true;
             pl.Teleport(s.World(new Vector3(0f, 0.05f, RiteRules.HandStand)), s.Spot.Yaw + 180f);
             // It stands on its place and looks at him.
@@ -450,7 +449,8 @@ namespace NeonSyndicate
             if (pl != null)
             {
                 _riteOwed = true;
-                pl.Health.Invulnerable = _riteSafe;
+                // Not what it was before: a ward that ran out during the rite would never end.
+                pl.Health.Invulnerable = Game.Root != null && Game.Root.GodMode;
                 if (pl.Anim != null) SetHands(pl.Anim.Pose, pl.transform.position, 0, HandShape.Count);
             }
             RiteBeams(false, s.Spot.At, 0f);

@@ -78,6 +78,23 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void WhatABossLostOverItsShareGoesBack()
+        {
+            Assert.AreEqual(0f, PetUnleashRules.BossOver(10000f, 1100f), 0.001f);
+            Assert.AreEqual(600f, PetUnleashRules.BossOver(10000f, 1800f), 0.01f, "a glowing core took half more than was sent");
+            Assert.AreEqual(0f, PetUnleashRules.BossDamage(500f, 10000f, 1800f - 600f), 0.001f, "after that nothing more is taken");
+        }
+
+        [Test]
+        public void ItGoesEarlyOnlyWhenNobodyIsLeft()
+        {
+            Assert.IsFalse(PetUnleashRules.Done(2f, 2f), "its first field attack is always seen");
+            Assert.IsFalse(PetUnleashRules.Done(6f, 0.5f), "it waits a moment for the next enemy");
+            Assert.IsTrue(PetUnleashRules.Done(6f, PetUnleashRules.DoneAfter + 0.1f));
+            Assert.Greater(PetUnleashRules.DoneFrom, PetUnleashRules.FieldOne + PetUnleashRules.FieldSeconds * 0.8f);
+        }
+
+        [Test]
         public void HisBlowsAreStrongerNearAMasterOfTheSameCrystal()
         {
             Assert.AreEqual(1.2f, PetUnleashRules.NearWorth(PetStageRules.Master, true, false, false, 6f), 0.001f);

@@ -12,6 +12,8 @@ namespace NeonSyndicate
     public static partial class BondsPage
     {
         private static int _selected;
+        private static int _toStage;     // a pet just chosen with the controller: the focus goes on to its stage
+        private static int _drawnAt = -10;   // the frame this page was drawn last
         private static string _message = "";
         private static string _rename = "";
         private static int _renameUid;
@@ -20,6 +22,8 @@ namespace NeonSyndicate
         public static void ResetStatics()
         {
             _selected = 0;
+            _toStage = 0;
+            _drawnAt = -10;
             _message = "";
             _rename = "";
             _renameUid = 0;
@@ -57,16 +61,29 @@ namespace NeonSyndicate
             CompanionRecord sel = b.Find(_selected);
             if (sel == null) sel = active ?? b.Roster[0];
             _selected = sel.Uid;
+            // The page has just opened: the controller starts on the pet that is chosen.
+            bool opened = Time.frameCount > _drawnAt + 1;
+            _drawnAt = Time.frameCount;
             float rowH = 72f;
             for (int i = 0; i < b.Roster.Count; i++)
             {
                 CompanionRecord c = b.Roster[i];
                 if (c == null || !BondIds.Has(c.Archetype)) continue;
-                DrawRow(new Rect(list.x, list.y + i * (rowH + 6f), list.width, rowH), c, c == sel, c == active);
+                Rect row = new Rect(list.x, list.y + i * (rowH + 6f), list.width, rowH);
+                if (opened && c == sel) PadNav.FocusOn(row);
+                DrawRow(row, c, c == sel, c == active);
             }
-            float ly = list.y + b.Roster.Count * (rowH + 6f) + 10f;
+            int rows = b.Roster.Count;
+            if (Game.Root != null && Game.Root.FreeRoam)
+                for (int i = 0; i < CompanionArchetypes.Every.Length; i++)
+                {
+                    CompanionProfile p = CompanionArchetypes.Every[i];
+                    if (!b.Owns(p.Archetype)) DrawCall(new Rect(list.x, list.y + rows++ * (rowH + 6f), list.width, rowH), b, p);
+                }
+            float ly = list.y + rows * (rowH + 6f) + 10f;
             UIKit.Text(new Rect(list.x, ly, list.width, 80f), ControlsText(), 15, new Color(0.75f, 0.8f, 0.86f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             UIKit.Text(new Rect(list.x, ly + 72f, list.width, 130f), b.TameHint(), 15, new Color(0.62f, 0.95f, 0.98f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            if (_details) _toStage = 0;
             if (_details) DrawDetail(detail, b, sel, sel == active);
             else DrawGrowing(detail, b, sel, sel == active);
             DrawSwitch(new Rect(detail.xMax - 330f, r.y + 18f, 330f, 38f));
@@ -122,7 +139,7 @@ namespace NeonSyndicate
         private static void DrawRow(Rect r, CompanionRecord c, bool selected, bool active)
         {
             bool hot, focused;
-            if (ProgressionUI.Hotspot(r, out hot, out focused)) _selected = c.Uid;
+            if (ProgressionUI.Hotspot(r, out hot, out focused)) _selected = _toStage = c.Uid;
             CompanionProfile p = BondSystem.ProfileOf(c);
             UIKit.Rect(r, selected ? new Color(1f, 1f, 1f, 0.14f) : (hot ? new Color(1f, 1f, 1f, 0.09f) : new Color(0f, 0f, 0f, 0.45f)));
             UIKit.Rect(new Rect(r.x, r.y, 6f, r.height), p.Accent);
@@ -131,6 +148,24 @@ namespace NeonSyndicate
             UIKit.Text(new Rect(r.x + 16f, r.y + 50f, r.width - 20f, 20f), BondSystem.StateWord(c), 14, new Color(0.75f, 0.78f, 0.82f), TextAnchor.UpperLeft);
             UIKit.Bar(new Rect(r.xMax - 108f, r.y + 14f, 96f, 6f), c.Health01, c.State == (int)CompanionState.Downed ? new Color(0.5f, 0.5f, 0.55f) : UIKit.Health, new Color(1f, 1f, 1f, 0.12f));
             if (selected) UIKit.Frame(r, UIKit.Gold, 2f);
+            if (focused) UIKit.Frame(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), UIKit.Cyan, 3f);
+        }
+
+        /// <summary>Free Roam: a pet that is not his yet. One click and it comes to him.</summary>
+        private static void DrawCall(Rect r, BondSystem b, CompanionProfile p)
+        {
+            bool hot, focused;
+            if (ProgressionUI.Hotspot(r, out hot, out focused))
+            {
+                CompanionRecord c = b.CallPet(p.Archetype, out _message);
+                if (c != null) _selected = _toStage = c.Uid;
+            }
+            Color dim = new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.6f);
+            UIKit.Rect(r, hot ? new Color(1f, 1f, 1f, 0.09f) : new Color(0f, 0f, 0f, 0.3f));
+            UIKit.Rect(new Rect(r.x, r.y, 6f, r.height), dim);
+            UIKit.Text(new Rect(r.x + 16f, r.y + 6f, r.width - 20f, 26f), BondIds.DefaultName(p.Archetype), 20, new Color(1f, 1f, 1f, 0.72f), TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 16f, r.y + 32f, r.width - 20f, 20f), p.Title, 15, dim, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 16f, r.y + 50f, r.width - 20f, 20f), "CALL IT TO YOU (Free Roam)", 14, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
             if (focused) UIKit.Frame(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), UIKit.Cyan, 3f);
         }
 

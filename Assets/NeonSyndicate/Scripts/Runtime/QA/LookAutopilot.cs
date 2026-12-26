@@ -62,6 +62,7 @@ namespace NeonSyndicate
         private int _aliveFrames;
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
         private Gamepad _pad;
+        private readonly List<InputDevice> _real = new List<InputDevice>();
 #endif
 
         /// <summary>True while the autopilot plays: no save is written.</summary>
@@ -117,6 +118,7 @@ namespace NeonSyndicate
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
             if (_pad != null) InputSystem.RemoveDevice(_pad);
             _pad = null;
+            QaPads.Free(_real);
 #endif
         }
 
@@ -171,6 +173,7 @@ namespace NeonSyndicate
 #if ENABLE_INPUT_SYSTEM && NS_INPUT_SYSTEM
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             _pad = InputSystem.AddDevice<Gamepad>("Look autopilot");
+            QaPads.Hold(_real);
 #endif
             float limit = Time.realtimeSinceStartup + 300f, nextTry = 0f;
             while (Time.realtimeSinceStartup < limit)

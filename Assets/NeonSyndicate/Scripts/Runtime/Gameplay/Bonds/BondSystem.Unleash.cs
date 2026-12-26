@@ -24,7 +24,7 @@ namespace NeonSyndicate
 
         private bool _unleashOn;
         private int _unleashUid, _unleashPet, _restUid, _blowNext, _setOffs;
-        private float _unleashT, _restLeft, _restWhole = 1f, _bossTook, _unleashAsked = -9f, _sireFront, _sireHigh, _sireTall, _sireKeep, _sireLookAt, _sireGround;
+        private float _unleashT, _restLeft, _restWhole = 1f, _unleashAsked = -9f, _sireFront, _sireHigh, _sireTall, _sireKeep, _sireLookAt, _sireGround;
         private int _sireSide = 1, _sirePlace;
         private bool _sireWalks, _sireBlocked, _sireFlies;
         private WarFamily _unleashHeart;
@@ -36,7 +36,18 @@ namespace NeonSyndicate
         private readonly List<FieldHit> _fieldHits = new List<FieldHit>(48);
         private readonly List<CharacterBase> _fieldFoes = new List<CharacterBase>(48);
         private CharacterBase _markOnly;
-        private float _bossRate = 1f;
+        private readonly List<BossTaken> _bosses = new List<BossTaken>(4);
+        private float _sireDropAt = NeverDrops, _emptyT, _emptyLook;
+        private bool _emptyNow;
+        private string _sireBad = "";
+        private const float NeverDrops = 999f;
+
+        /// <summary>What this Unleash took from one boss so far, and how much of a hit reaches it.</summary>
+        private sealed class BossTaken
+        {
+            public CharacterBase Who;
+            public float Took, Rate = 1f;
+        }
 
         /// <summary>True while the ancient sire stands in the fight.</summary>
         public bool UnleashOn { get { return _unleashOn; } }
@@ -116,7 +127,11 @@ namespace NeonSyndicate
                 // The great body is nearly always made before the bar is full; if not, it begins the moment it is there.
                 _unleashAsked = Time.unscaledTime;
                 OrderSire(r, true);
-                if (_sire == null) return true;
+                if (_sire == null)
+                {
+                    Say(NameOf(r) + (_sireBad == r.Archetype ? " cannot take its ancient shape now." : " gathers its light. A moment."), 2f, _sireBad == r.Archetype);
+                    return true;
+                }
             }
             _unleashAsked = -9f;
             PlayerController pl = Game.Player;
@@ -146,8 +161,10 @@ namespace NeonSyndicate
             _unleashUid = r.Uid;
             _unleashPet = PetBattleRules.Index(r.Archetype);
             _unleashHeart = f;
-            _unleashT = _bossTook = _restLeft = 0f;
-            _bossRate = 1f;
+            _unleashT = _restLeft = _emptyT = _emptyLook = 0f;
+            _emptyNow = false;
+            _bosses.Clear();
+            _sireDropAt = NeverDrops;
             _markOnly = NearestBoss(pl);
             _blowNext = _setOffs = 0;
             _blowWho = null;
@@ -220,7 +237,7 @@ namespace NeonSyndicate
         private bool SirePlace(CompanionRecord r, PlayerController pl, out Vector3 spot)
         {
             spot = Vector3.zero;
-            if (WorldContext.Current == WorldRegion.Interior) return false;
+            if (WorldContext.Current == WorldRegion.Interior || WorldContext.Current == WorldRegion.Underworld) return false;
             Vector3 cam, look, hero = pl.transform.position;
             if (!View(out cam, out look)) look = pl.transform.forward;
             PetSize size = PetStageRules.Size(r.Archetype, PetStageRules.Master);
@@ -260,6 +277,8 @@ namespace NeonSyndicate
             if (!Physics.Raycast(new Vector3(at.x, heroY + 7f, at.z), Vector3.down, out hit, 14f, Layers.WorldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.75f) return false;
             if (Mathf.Abs(hit.point.y - heroY) > 5f) return false;
             feet = hit.point;
+            // Its crown and its wings go higher than the body: nothing may hang over the place (a bridge, a roof, a cave).
+            if (Physics.Raycast(feet + Vector3.up * 1.2f, Vector3.up, _sireTall, Layers.WorldMask, QueryTriggerInteraction.Ignore)) return false;
             return !Physics.CheckCapsule(feet + Vector3.up * (wide + 1.2f), feet + Vector3.up * Mathf.Max(wide + 1.3f, _sireHigh - wide), wide, Layers.WorldMask, QueryTriggerInteraction.Ignore);
         }
 
@@ -323,17 +342,19 @@ namespace NeonSyndicate
             if (_sireFor != want && !_unleashOn) DropSire();
             if (want.Length == 0 || _unleashOn) return;
             _sireFor = want;
-            if (_sire == null && _sireJob == null && (now || _linkMeter > 0.35f))
+            if (_sire == null && _sireJob == null && (now || (_linkMeter > 0.35f && _sireBad != want)))
                 _sireJob = CompanionBodyFactory.RequestSire(want, r.Seed, CompanionLooks.DetailFor(want, Settings.Graphics));
             if (_sireJob == null || !_sireJob.Finished) return;
             CompanionBodyFactory.Job job = _sireJob;
             _sireJob = null;
             if (job.Failed || job.Body == null)
             {
+                _sireBad = want;
                 Log.Warn("Bonds: the body of the sire of " + NameOf(r) + " could not be built: " + job.Error);
                 return;
             }
             _sire = PetSire.Make(job.Body, want, transform);
+            _sireBad = "";
         }
 
         private void DropSire()
@@ -343,6 +364,7 @@ namespace NeonSyndicate
             if (_sire != null) Destroy(_sire.gameObject);
             _sire = null;
             _sireFor = "";
+            _bosses.Clear();
         }
 
         // ------------------------------------------------------------------ the ten seconds
@@ -373,12 +395,35 @@ namespace NeonSyndicate
             CombatDirector.MarkCombat();
             if (Passed(was, PetUnleashRules.RoarAt)) SireRoars(pl);
             if (Passed(was, PetUnleashRules.FieldOne)) SireField(r, pl, false);
-            if (Passed(was, PetUnleashRules.FieldTwo)) SireField(r, pl, true);
+            if (Passed(was, PetUnleashRules.FieldTwo) && !_emptyNow) SireField(r, pl, true);
             if (Passed(was, PetUnleashRules.LiftAt)) _sire.Do(CreatureAction.Roar, 1.4f, 0.4f, 0.8f, null);
             TickSireWalk(pl, dt);
             TickFieldHits(r, pl);
             TickBlows(r, pl, was);
+            // Its work is done: it goes on to its last roar and bursts as always.
+            if (NobodyLeft(pl, dt)) _unleashT = Mathf.Max(_unleashT, PetUnleashRules.LiftAt - 0.001f);
             if (_unleashT >= PetStageRules.UnleashSeconds) EndUnleash(true);
+        }
+
+        /// <summary>True when its work is done: for a while now nobody has stood against him, and no breach is open that sends more.</summary>
+        private bool NobodyLeft(PlayerController pl, float dt)
+        {
+            _emptyLook -= dt;
+            if (_emptyLook <= 0f)
+            {
+                _emptyLook = 0.25f;
+                _emptyNow = !HordeSystem.InBreach && !FoeNear(pl.transform.position, PetUnleashRules.DoneReach);
+            }
+            float was = _emptyT;
+            _emptyT = _emptyNow ? _emptyT + dt : 0f;
+            if (was < 0.5f && _emptyT >= 0.5f && _unleashT > PetUnleashRules.DoneFrom - 1f && _unleashT < PetUnleashRules.LiftAt)
+            {
+                // The last one fell: it roars over the empty field.
+                _sire.Do(CreatureAction.Roar, 1.7f, 0.3f, 0.86f, null);
+                SireCry(CreatureCry.Roar, 9f);
+                if (Game.Cam != null) Game.Cam.Shake(0.3f);
+            }
+            return PetUnleashRules.Done(_unleashT, _emptyT);
         }
 
         private bool Passed(float was, float at) { return was < at && _unleashT >= at; }
@@ -411,7 +456,11 @@ namespace NeonSyndicate
             _fieldAt = new Vector3(at.x, foes.y, at.z);
             _sire.LookAt(foes + Vector3.up);
             _sire.Do(FieldPose[pet], 1.5f, 0.2f, pet == 4 ? 0.38f : 0.4f, null);
-            if (pet == 4) _sire.Lift(9f, 30f);
+            if (pet == 4)
+            {
+                _sire.Lift(9f, 30f);
+                _sireDropAt = _unleashT + PetUnleashRules.HitAt(4, 0f, 0f) - 0.18f;
+            }
             PetUnleashFx.Attack(pet, _unleashHeart, _fieldAt, _fieldWay, reach, PetUnleashRules.FieldSeconds);
             SireCry(CreatureCry.Attack, 8f);
             BattleSounds.Play(BattleSounds.Clip.ClashWin, _unleashHeart, _fieldAt + Vector3.up * 2f, 1f, 0.6f);
@@ -429,21 +478,15 @@ namespace NeonSyndicate
             }
             // The fall draws everybody together before it lands.
             if (pet == 4 && HordeSwarm.Instance != null) HordeSwarm.Instance.PullIn(_fieldAt, reach, 10f, 0.45f);
-            AssistBossSire(pl, _sire.Mouth, FlatOr(foes - _sire.Feet, _fieldWay), OwnWorth(r) * PetUnleashRules.FieldWorth);
-        }
-
-        /// <summary>A boss of the Underheart is no character: it takes the blow through its own door.</summary>
-        private static void AssistBossSire(PlayerController pl, Vector3 from, Vector3 aim, float damage)
-        {
-            if (Game.UnderBosses == null) return;
-            Vector3 at;
-            IDamageable target;
-            if (Game.UnderBosses.TryAssistTarget(pl.ChestPosition, FlatOr(from - pl.ChestPosition, aim), 30f, out at, out target)) DealDamage(target, at, damage, from, 40f);
         }
 
         private void TickFieldHits(CompanionRecord r, PlayerController pl)
         {
-            if (_unleashPet == 4 && _fieldHits.Count > 0 && _unleashT >= _fieldHits[0].At - 0.18f) _sire.Lift(0f, 60f);
+            if (_unleashT >= _sireDropAt)
+            {
+                _sireDropAt = NeverDrops;
+                _sire.Lift(0f, 60f);
+            }
             bool struck = false;
             for (int i = _fieldHits.Count - 1; i >= 0; i--)
             {
@@ -467,11 +510,19 @@ namespace NeonSyndicate
             float own = OwnWorth(r);
             if (ResonanceSystem.IsBossLike(c))
             {
-                float had = c.Health.Health, dmg = PetUnleashRules.BossDamage(own * bossTimes, c.Health.MaxHealth, _bossTook, _bossRate);
+                BossTaken share = ShareOf(c);
+                float had = c.Health.Health, dmg = PetUnleashRules.BossDamage(own * bossTimes, c.Health.MaxHealth, share.Took, share.Rate);
                 if (dmg > 0f) LinkFusion.Hit(c, from, dmg, pl.gameObject, 0f, f);
                 float lost = Mathf.Max(0f, had - c.Health.Health);
-                _bossTook += lost;
-                if (dmg > 1f && lost > 0f) _bossRate = lost / dmg;
+                if (dmg > 1f && lost > 0f) share.Rate = lost / dmg;
+                share.Took += lost;
+                // The first hit may reach more of it than was sent (a glowing core): what went over its share goes back.
+                float over = c.IsDead ? 0f : PetUnleashRules.BossOver(c.Health.MaxHealth, share.Took);
+                if (over > 0f)
+                {
+                    c.Health.Health = Mathf.Min(had, c.Health.Health + over);
+                    share.Took -= over;
+                }
                 _markOnly = c;
                 // It leaves its mark on a boss and never sets one off: the burst and what burns on after it would come on top of its share, and that blow is his.
                 if (!c.IsDead && ResonanceSystem.StateOf(c) == ResonanceState.None) GauntletMarks.PetMark(c, f, 3f);
@@ -500,6 +551,14 @@ namespace NeonSyndicate
             }
         }
 
+        private BossTaken ShareOf(CharacterBase boss)
+        {
+            for (int i = 0; i < _bosses.Count; i++) if (_bosses[i].Who == boss) return _bosses[i];
+            BossTaken made = new BossTaken { Who = boss };
+            _bosses.Add(made);
+            return made;
+        }
+
         private void MarkOrSetOff(CharacterBase c, WarFamily f, float worth, PlayerController pl)
         {
             if (ResonanceSystem.StateOf(c) == ResonanceState.None) GauntletMarks.PetMark(c, f, 3f);
@@ -516,6 +575,8 @@ namespace NeonSyndicate
 
         private void TickBlows(CompanionRecord r, PlayerController pl, float was)
         {
+            // It does not strike at empty ground: a blow with nobody near is left out.
+            while (_emptyNow && _blowNext < PetUnleashRules.BlowCount && _unleashT >= PetUnleashRules.BlowAt(_blowNext) - PetUnleashRules.BlowLead) _blowNext++;
             if (_blowNext >= PetUnleashRules.BlowCount) return;
             float lands = PetUnleashRules.BlowAt(_blowNext);
             if (Passed(was, lands - PetUnleashRules.BlowLead))
@@ -547,7 +608,6 @@ namespace NeonSyndicate
                 float times = c == _blowWho ? PetUnleashRules.BlowWorth : PetUnleashRules.BlowSide;
                 SireHits(r, pl, c, times, times, feet, false);
             }
-            if (_blowWho == null) AssistBossSire(pl, _sire.Mouth, way, OwnWorth(r) * PetUnleashRules.BlowWorth);
         }
 
         /// <summary>The boss of this fight, if one stands near him.</summary>
@@ -697,7 +757,7 @@ namespace NeonSyndicate
         /// <summary>What the Unleash is doing, for captures.</summary>
         internal string UnleashState()
         {
-            return "on " + _unleashOn + " t " + _unleashT.ToString("0.0") + " rest " + _restLeft.ToString("0.0") + " ready " + UnleashReady + " sire " + (_sire != null) + " bar " + _linkMeter.ToString("0.00") + " boss " + _bossTook.ToString("0");
+            return "on " + _unleashOn + " t " + _unleashT.ToString("0.0") + " rest " + _restLeft.ToString("0.0") + " ready " + UnleashReady + " sire " + (_sire != null) + " bar " + _linkMeter.ToString("0.00") + " boss " + (_bosses.Count > 0 ? _bosses[0].Took : 0f).ToString("0");
         }
     }
 }

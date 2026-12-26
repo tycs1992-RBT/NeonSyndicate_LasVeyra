@@ -29,6 +29,11 @@ namespace NeonSyndicate.Tests
                 heart = PetBattleRules.HeartLevel(xp);
             }
             Assert.That(PetBattleRules.PetLevel(0), Is.EqualTo(1));
+            for (int level = 1; level <= PetBattleRules.MostLevel; level++)
+            {
+                Assert.That(PetBattleRules.PetLevel(PetBattleRules.PetXpAt(level)), Is.EqualTo(level));
+                Assert.That(PetBattleRules.HeartLevel(PetBattleRules.HeartXpAt(level)), Is.EqualTo(level));
+            }
             Assert.That(pet, Is.EqualTo(5));
             Assert.That(heart, Is.EqualTo(5));
             Assert.That(PetBattleRules.PetProgress(2000), Is.EqualTo(1f));

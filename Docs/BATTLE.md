@@ -154,8 +154,10 @@ The numbers stand in `PetStageRules`, the bodies come from Blender (`Resources/L
   nearest one. Lay your hand on it (E, on a controller Y): a cocoon of crystal closes, the camera goes round once, and after ten
   seconds the new shape stands there.
 - **Folding:** a senior or a master becomes a light at your right shoulder in rooms, narrow lanes and vehicles, fights on from there
-  with bolts and comes out where there is room, in a fight at once, or when you call it (hold N).
-- **Free Roam:** Pause > BONDS sets any pet to any stage at once. SET: MASTER fills the Bond bar as well.
+  with bolts and comes out where there is room, in a fight at once, or when you call it (hold N). Told to wait (tap N) it stands
+  where it was told to and does not fold, however far he goes. As a light it cannot be told to wait, and it does no piece of work.
+- **Free Roam:** Pause > BONDS lists all five pets. One that is not his yet comes with one click (CALL IT TO YOU), and SET puts any
+  of them in any stage at once, with the levels that stage asks for. SET: MASTER fills the Bond bar as well.
 
 ### Unleash
 
@@ -167,7 +169,9 @@ Hold the right mouse button and tap C (hold LT, tap Y) with a master and a full 
   crystal hit 40 percent harder.
 - While it stands there the light of the world sinks back (`PostGrade.Hush`, most by day), so that the crystal shines before it.
 - Then it lies down a few steps from him and rests 45 seconds (10 in Free Roam): no attacks, no tag move, no Bond Form.
-- A boss loses at most 12 percent of its whole health to one Unleash.
+- A boss loses at most 12 percent of its whole health to one Unleash; two bosses have a share each.
+- It needs open ground and open sky: not in rooms, not in the Underheart, not under a bridge. When nobody is left and no
+  breach is open, the sire roars over the empty field and goes some seconds later, before its ten seconds are over.
 
 | Pet | Its sire | The attack that fills the field |
 |---|---|---|

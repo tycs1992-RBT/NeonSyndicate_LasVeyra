@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-25, 22:15, during Run 5 (fights that fight back). One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-26, at the end of Run 6 (pets that grow). One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game before Run 2: 42 percent. Now: 97 percent.**
+**The whole game before Run 2: 41 percent. Now: 97 percent.**
 
-Rows: 95. Start: 7 finished, 19 code complete, 35 half, 34 missing. Now: 85 finished, 6 code complete, 4 half, 0 missing. The three sound rows went down on purpose: what was there is out.
+Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 87 finished, 7 code complete, 4 half, 0 missing. The three sound rows went down on purpose: what was there is out.
 
 
 ## Story and tasks
@@ -82,7 +82,7 @@ Rows: 95. Start: 7 finished, 19 code complete, 35 half, 34 missing. Now: 85 fini
 | Strains and Resonator | Half | Finished | Eight Strains seen at work, eight newer ones pass their tests. Two to four sockets. |
 | Skill trees | Half (code complete, not seen working) | Finished | Every power has upgrades. |
 | Arm weapons | Missing | Finished | Blade, cannon, fist and shield grow out of the bracer. |
-| Pets | Half | Finished | Three follow, fight, help and rest. |
+| Pets | Half | Finished | Five follow, fight, help and rest, each in four stages. |
 | Crystal hearts and Link Strikes | Missing | Finished | Four hearts recolour the pet and change its attack; pet and Malik strike together. |
 | Taming | Missing | Half (code complete, not seen working) | A Neon Jackal kneels, the heart shows, it joins and gets a name: seen in Unity. The ring itself was won by code, not by hand. |
 | Pet and bike fusion | Half (code complete, not seen working) | Finished | Three forms with Blender parts and their own abilities, fused and ridden in Unity. |
@@ -144,6 +144,9 @@ These came with Run 3 and the sprints after it, so all of them were missing at t
 | Marks, Fusions and the wheel of four | Missing | Finished | Two families make a Fusion, one makes an Overtone, all without a gun. The stronger family breaks wards faster. |
 | Crews that fight with crystal | Missing | Finished | Striker, caster, warder and handler in every crew, captains who mix them. |
 | Pet as a partner, Bond Form | Missing | Finished | It marks, sets off marks, takes a blow for you and can melt into the gauntlets. |
+| Pets in four stages, the rite, folding | Missing | Finished | Baby, Junior, Senior and Master for all five, twenty bodies made in Blender, a rite at four Veyari stones, a light at his shoulder where there is no room. All seen in Unity, set and grown in Free Roam. |
+| Unleash | Missing | Finished | A Master becomes its ancient sire for ten seconds, with an attack of its own for each of the five. All five seen in Unity in a full breach. |
+| Growing up through the story at the right pace | Missing | Half (code complete, not seen working) | The steps and what is still missing are tested and shown in Pause > BONDS. Nobody has played the hours it takes. |
 | Proving Ring and its trials | Missing | Finished | The ring stands in the court where Free Roam starts, with its own list of enemies. The test player won all twelve trials in Unity; the endless breach counts waves and keeps the best. |
 | Facets, Strains and the core | Missing | Half (code complete, not seen working) | Two facets for each power, sixteen Strains, core levels to ten. The pages were seen, not every effect was tried. |
 | Breaches and hordes | Missing | Finished | Five tiers, each one won in Unity by the test player, up to 60 enemies up at once. |

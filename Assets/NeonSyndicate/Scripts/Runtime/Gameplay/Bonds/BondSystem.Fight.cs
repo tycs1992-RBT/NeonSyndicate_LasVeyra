@@ -92,7 +92,7 @@ namespace NeonSyndicate
         /// <summary>A fight is on, nobody told the pet to do something else, and Malik is not sneaking up on anybody.</summary>
         private bool FightsNow(CompanionRecord r, PlayerController pl)
         {
-            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent) return false;
+            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent || RiteOn) return false;
             if (_body == null || _body.Hidden || _riding || _formOn || _revealT >= 0f || AssistBusy || _bracing || _body.Leaping || _body.ActionPlaying) return false;
             return r.State == (int)CompanionState.Following || r.State == (int)CompanionState.Waiting;
         }
@@ -175,7 +175,7 @@ namespace NeonSyndicate
         /// <summary>What one hit of this pet is worth now: its kind, its rank and tuning, its level and the level of its heart.</summary>
         private float OwnWorth(CompanionRecord r)
         {
-            return PetStageRules.Power(StageOf(r)) * PetBattleRules.OwnDamage(r.Archetype) * BondRules.RankPower(r.Rank) * BondRules.TuningPower(r.Tuning)
+            return PetStageRules.Power(StageOf(r)) * PetBattleRules.OwnDamage(r.Archetype) * BondRules.RankPower(PetStageRules.RankOf(StageOf(r), r.Rank)) * BondRules.TuningPower(r.Tuning)
                 * PetBattleRules.PetPower(PetBattleRules.PetLevel(PetXp(r))) * PetBattleRules.HeartPower(HeartLevelOf(HeartOf(r)));
         }
 
@@ -328,7 +328,8 @@ namespace NeonSyndicate
 
         private void TickStandIn(CompanionRecord r)
         {
-            bool out_ = r != null && _body != null && !_body.Hidden && !_riding && !_formOn && r.State != (int)CompanionState.Downed && Game.State == GameState.Playing;
+            bool out_ = r != null && _body != null && !_body.Hidden && !_riding && !_formOn && !RiteOn && PetStageRules.CanBeHurt(StageOf(r))
+                && r.State != (int)CompanionState.Downed && Game.State == GameState.Playing;
             if (out_ && _standIn == null) _standIn = PetStandIn.Make(_body);
             else if (!out_ && _standIn != null)
             {

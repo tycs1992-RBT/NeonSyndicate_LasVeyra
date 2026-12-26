@@ -217,6 +217,12 @@ namespace NeonSyndicate
                 Refuse(c, r, cd);
                 return;
             }
+            // A light has no claws and no voice: it takes its body first, where there is room.
+            if (_folded && !UnfoldNow(r, pl))
+            {
+                Say(NameOf(r) + " has no room here. It stays the light at your shoulder.", 3f, false);
+                return;
+            }
             if (combat)
             {
                 Vector3 pp = pl.transform.position;

@@ -77,6 +77,11 @@ namespace NeonSyndicate
         /// <summary>A stage never goes back.</summary>
         public static int Grown(int now, int to) { return Mathf.Max(Limit(now), Limit(to)); }
 
+        /// <summary>The least levels and the least rank of a pet that grew into this stage.</summary>
+        public static int PetLevelOf(int stage) { int s = Limit(stage); return s >= Master ? MasterPetLevel : s == Senior ? SeniorPetLevel : s == Junior ? JuniorPetLevel : 1; }
+        public static int HeartLevelOf(int stage) { return Limit(stage) >= Senior ? SeniorHeartLevel : 1; }
+        public static int RankOf(int stage, int rank) { return Limit(stage) >= Master ? Mathf.Max(rank, BondIds.RankAwakened) : rank; }
+
         /// <summary>True when the pet has done enough for its next stage (the rite is still to come).</summary>
         public static bool Ready(int stage, int petLevel, int heartLevel, int rank, int trust = 0)
         {
