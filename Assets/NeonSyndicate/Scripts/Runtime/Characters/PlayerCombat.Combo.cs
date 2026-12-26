@@ -54,6 +54,7 @@ namespace NeonSyndicate
             _streak = 0;
             _counterBeast = null;
             _guardPress = -9f;
+            ResetLinks();
             ResetFinisher();
         }
 
@@ -61,6 +62,7 @@ namespace NeonSyndicate
         private void TickCombo(WeaponDef d, bool melee, Vector3 wish)
         {
             _wish = wish;
+            LinkCutsDodge(d, melee);
             if (State == Phase.Attacking) _comboUntil = Time.time + MeleeComboRules.LinkSeconds;
             if (_softAt > Time.time) return;
             _softAt = Time.time + 0.09f;
@@ -108,7 +110,7 @@ namespace NeonSyndicate
 
         private CharacterBase PickTarget(MeleeMove move)
         {
-            CharacterBase t = null;
+            CharacterBase t = _linkDash ? _linkPrey : null;
             if (move.Kind == MoveKind.Riposte)
             {
                 if (_riposteTarget != null) t = _riposteTarget;
@@ -119,7 +121,7 @@ namespace NeonSyndicate
             float gap = 0f;
             if (t != null)
                 gap = MathUtil.FlatDistance(t.transform.position, P.transform.position) - t.BodyRadius - (GauntletsOn ? GauntletMoves.NearOf(Gauntlets.Main, move.Range) : move.Range * 0.72f);
-            _reach = t != null ? MeleeComboRules.Reach(move, gap) : move.Lunge;
+            _reach = _linkDash ? Mathf.Max(move.Lunge, gap) : t != null ? MeleeComboRules.Reach(move, gap) : move.Lunge;
             return t;
         }
 

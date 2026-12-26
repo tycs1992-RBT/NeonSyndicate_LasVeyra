@@ -25,7 +25,7 @@ namespace NeonSyndicate
         private static bool _warned;
         private static Mesh _tube, _stone;
         private static readonly string[] LitSlots = { "hot", "spark", "voidlit", "crack" };
-        private static readonly Color[] Metal = { new Color(0.17f, 0.065f, 0.045f), new Color(0.06f, 0.20f, 0.21f), new Color(0.075f, 0.05f, 0.13f), new Color(0.09f, 0.17f, 0.27f) };
+        private static readonly Color[] Metal = { new Color(0.42f, 0.19f, 0.10f), new Color(0.12f, 0.38f, 0.40f), new Color(0.20f, 0.14f, 0.33f), new Color(0.24f, 0.38f, 0.54f) };
         private static readonly string[] GlowNames = { "_HeartColor", "_HotColor", "_GlowColor", "_EmissionColor" };
 
         private readonly HumanoidRig _rig;
@@ -158,7 +158,7 @@ namespace NeonSyndicate
             // the stones the family's light, and the light inside the plates is the copy that breathes.
             int f = Mathf.Clamp((int)family, 0, 3);
             Color tint = GearSystem.RarityColor((Rarity)Mathf.Clamp(_rarity, 0, 5));
-            Material steel = LookGear.Worn("dark", Metal[f]);
+            Material steel = LookGear.Worn("forged", Metal[f]);
             Material rim = LookGear.Worn("steel", _rarity >= HandLightRules.RimFrom ? new Color(tint.r * 0.55f, tint.g * 0.55f, tint.b * 0.55f) : Metal[f] * 1.5f);
             Material gem = Mats.Emissive(GemLight(family), 1.0f);
             for (int l = 0; l < go.transform.childCount; l++)

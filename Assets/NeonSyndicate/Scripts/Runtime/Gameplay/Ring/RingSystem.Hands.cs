@@ -22,19 +22,31 @@ namespace NeonSyndicate
         private int _hand, _handBase, _handsDone;
         private float _handMetAt = -1f, _handFrom, _swayAt;
 
+        /// <summary>How many things the practice asks for: the ten moves, then the three links between them.</summary>
+        internal const int HandsAll = HandMoveRules.Moves + LinkRules.Count;
+
+        /// <summary>The link the practice asks for right now, or -1.</summary>
+        public static int LinkAsked
+        {
+            get { return Instance != null && Instance._fighting && Instance._mode == RingMode.Hands && Instance._handMetAt < 0f && Instance._hand >= HandMoveRules.Moves ? Instance._hand - HandMoveRules.Moves : LinkRules.None; }
+        }
+
+        /// <summary>How often he has done this part of the practice.</summary>
+        private static int HandCount(int i) { return i < HandMoveRules.Moves ? ArmWeapons.DoneCount((HandMove)i) : ArmWeapons.LinkCount(i - HandMoveRules.Moves); }
+
         /// <summary>True once all ten hand moves were asked and done at the ring.</summary>
         public static bool HandsDone { get { return (Save.Ring & HandsBit) != 0; } }
 
         /// <summary>The hand move the practice asks for right now, or Count when none.</summary>
         public static HandMove HandAsked
         {
-            get { return Instance != null && Instance._fighting && Instance._mode == RingMode.Hands && Instance._handMetAt < 0f ? (HandMove)Instance._hand : HandMove.Count; }
+            get { return Instance != null && Instance._fighting && Instance._mode == RingMode.Hands && Instance._handMetAt < 0f && Instance._hand < HandMoveRules.Moves ? (HandMove)Instance._hand : HandMove.Count; }
         }
 
         private void AskHand(int i)
         {
             _hand = i;
-            _handBase = ArmWeapons.DoneCount((HandMove)i);
+            _handBase = HandCount(i);
             _handFrom = Time.time;
             _handMetAt = -1f;
             _swayAt = 0f;
@@ -51,8 +63,7 @@ namespace NeonSyndicate
                 NextHand();
                 return;
             }
-            HandMove m = (HandMove)_hand;
-            if (ArmWeapons.DoneCount(m) > _handBase)
+            if (HandCount(_hand) > _handBase)
             {
                 _handsDone++;
                 _handMetAt = _lessonMetAt = Time.time;
@@ -65,12 +76,12 @@ namespace NeonSyndicate
                 NextHand();
                 return;
             }
-            if (m == HandMove.GiantHand) Sway(p);
+            if (_hand == (int)HandMove.GiantHand) Sway(p);
         }
 
         private void NextHand()
         {
-            if (_hand + 1 < HandMoveRules.Moves) AskHand(_hand + 1);
+            if (_hand + 1 < HandsAll) AskHand(_hand + 1);
             else Finish(RingEnd.Won, null);
         }
 
@@ -117,10 +128,17 @@ namespace NeonSyndicate
 
         private void DrawHands(float W, float y, Color tint)
         {
-            if (_hand >= HandMoveRules.Moves) return;
+            if (_hand >= HandsAll) return;
             HandMove m = (HandMove)_hand;
             WarFamily f = GauntletRules.Family(Gauntlets.Main);
             Color c = CrystalUi.Family(f);
+            if (_hand >= HandMoveRules.Moves)
+            {
+                int k = _hand - HandMoveRules.Moves;
+                string pet = LinkWords.Pet(k, f);
+                Lesson(W, y, LinkWords.Names[k].ToUpperInvariant(), LinkWords.Says[k] + (pet.Length > 0 ? "\n" + pet : ""), PadInUse ? MoveBook.PadNames(LinkWords.Pads[k]) : LinkWords.Keys[k], _handMetAt >= 0f, c);
+                return;
+            }
             string hint = HandMoveWords.Says[_hand] + "\n" + RingRules.FamilyNames[(int)f] + ": " + HandMoveWords.Family(m, f);
             Lesson(W, y, HandMoveWords.Names[_hand].ToUpperInvariant(), hint, PadInUse ? MoveBook.PadNames(HandMoveWords.Pads[_hand]) : HandMoveWords.Keys[_hand], _handMetAt >= 0f, c);
         }

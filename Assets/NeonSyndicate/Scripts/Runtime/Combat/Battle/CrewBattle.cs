@@ -31,7 +31,7 @@ namespace NeonSyndicate
         public int Flying { get { return _bolts.Count; } }
 
         /// <summary>Clears everything static (called with the gauntlets).</summary>
-        public static void ResetStatics() { Instance = null; }
+        public static void ResetStatics() { Instance = null; ResetRead(); }
 
         private void Awake() { Instance = this; }
 
@@ -83,9 +83,11 @@ namespace NeonSyndicate
             if (!Game.IsPlaying)
             {
                 if (_bolts.Count > 0 || _with != null) Clear();
+                if (Game.State == GameState.Loading || Game.State == GameState.Title) ClearRead();
                 return;
             }
             TickClash();
+            TickRead(dt);
             if (dt <= 0f) return;
             for (int i = _bolts.Count - 1; i >= 0; i--) if (!Move(_bolts[i], dt)) Drop(i);
         }
@@ -95,6 +97,8 @@ namespace NeonSyndicate
         {
             if (s.Owner == null) return false;
             float step = Mathf.Min(s.Speed * dt, s.Left);
+            // An open palm takes it out of the air (ArmWeapons.CatchThrow).
+            if (ArmWeapons.Catches(s.Owner, s.Family, s.At, s.Way, step, s.Radius, s.Damage)) return false;
             int n = Physics.SphereCastNonAlloc(s.At, s.Radius, s.Way, _hits, step, Layers.ShootMask, QueryTriggerInteraction.Ignore);
             CharacterBase who = null;
             IDamageable thing = null;

@@ -20,6 +20,9 @@ namespace NeonSyndicate
             public ArmKind Kind;
             public float Until;
             public Vector3 At, Way;
+            /// <summary>How much harder a linked throw hits, and the family of the pet that rides along (or -1).</summary>
+            public float Power;
+            public int Pet;
             public readonly List<CharacterBase> Hit = new List<CharacterBase>(24);
         }
 
@@ -75,13 +78,20 @@ namespace NeonSyndicate
                     break;
                 case HandMove.Pound:
                     front = PedManager.Ground(feet + ahead * 0.35f + Vector3.up * 0.6f);
+                    if (p.Combat.LinkPound)
+                    {
+                        SeedPound(p, form, front, m.Range, tone);
+                        Did(HandMove.Pound, form);
+                        break;
+                    }
                     HandFx.Pound(front, HandMoveRules.PoundRadius * CrowdWide, tone, HordeSystem.InBreach ? 1f : 0.75f);
                     RingOut(p, form, front, m.Range, HandMoveRules.PoundRadius * CrowdWide, HandMoveRules.PoundBlows, move);
                     Jolt(HordeSystem.InBreach ? 0.7f : 0.5f, 1f, 0.5f, 0.22f);
                     Did(HandMove.Pound, form);
                     break;
                 case HandMove.Dash:
-                    HandFx.Punch(fist, ahead, m.Range, false, tone, 0.9f);
+                    if (p.Combat.LinkDash) DashArrives(p, form, m);
+                    HandFx.Punch(fist, ahead, m.Range, false, tone, p.Combat.LinkDash ? 1f : 0.9f);
                     Did(HandMove.Dash, form);
                     break;
                 default:
@@ -103,7 +113,7 @@ namespace NeonSyndicate
         /// <summary>A blow of the bare hands touched somebody for the first time: his family adds its own.</summary>
         internal void HandLanded(PlayerController p, CharacterBase c, ArmKind form, HandMove move, float worth, bool first)
         {
-            if (c == null) return;
+            if (c == null || CrewBattle.KnewIt(c)) return;
             Vector3 way = Flat(c.transform.position - p.transform.position);
             Touch(p, c, form, move, worth, way.sqrMagnitude > 0.001f ? way : p.transform.forward, first);
         }
@@ -199,6 +209,7 @@ namespace NeonSyndicate
                 first = false;
             }
             Jolt(great ? (crowd ? 0.65f : 0.45f) : 0.15f, great ? 1f : 0.4f, 0.6f, great ? 0.22f : 0.1f);
+            SowSeeds(p, form, ahead, half);
             Did(HandMove.Clap, form);
         }
 
@@ -279,6 +290,9 @@ namespace NeonSyndicate
                 f.At = thrown.ChestPosition;
                 f.Way = velocity;
                 f.Hit.Clear();
+                f.Power = 1f;
+                f.Pet = -1;
+                if (p.Combat.LinkGiant) LinkThrow(p, f);
                 return;
             }
             Vector3 at = target.ChestPosition;
@@ -304,6 +318,7 @@ namespace NeonSyndicate
                 Vector3 at = f.Who.ChestPosition;
                 if (Time.time > f.Until)
                 {
+                    if (f.Pet >= 0) ThrowLands(p, f, at);
                     f.Who = null;
                     continue;
                 }
@@ -316,12 +331,13 @@ namespace NeonSyndicate
                     CharacterBase c = _ring[k];
                     if (c == f.Who || f.Hit.Contains(c) || (c.ChestPosition - at).magnitude - Girth(c) > radius) continue;
                     f.Hit.Add(c);
-                    HandHit h = new HandHit { Kind = f.Kind, Blows = HandMoveRules.FlightBlows, Move = HandMove.GiantHand, How = GauntletHit.Charged, Weak = 1f, Throw = Flat(f.Way).normalized * 7f + Vector3.up * 3.5f };
+                    HandHit h = new HandHit { Kind = f.Kind, Blows = HandMoveRules.FlightBlows * f.Power, Move = HandMove.GiantHand, How = GauntletHit.Charged, Weak = 1f, Throw = Flat(f.Way).normalized * 7f + Vector3.up * 3.5f };
                     Blow(p, c, ref h, f.Way);
                     any = true;
                 }
                 f.At = at;
                 if (!any) continue;
+                if (f.Pet >= 0) ThrowMeets(p, f, at);
                 BattleFx.Impact(at, -f.Way.normalized, GauntletRules.Family(f.Kind), 0.9f);
                 CombatDirector.HitStop(Calm ? 0.02f : 0.05f);
                 Jolt(0.25f, 0.7f, 0.4f, 0.12f);

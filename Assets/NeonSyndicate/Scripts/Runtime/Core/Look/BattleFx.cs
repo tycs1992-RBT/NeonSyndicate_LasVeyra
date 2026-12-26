@@ -55,6 +55,8 @@ namespace NeonSyndicate
             ResetShatter();
             ResetDebug();
             ResetFamily();
+            ResetReads();
+            ResetCaught();
             BattleSounds.ResetStatics();
         }
 
@@ -341,6 +343,7 @@ namespace NeonSyndicate
                 StepClashes(dt);
                 StepShatter(dt);
                 StepFar(dt);
+                StepReads(dt);
             }
             catch (System.Exception e)
             {

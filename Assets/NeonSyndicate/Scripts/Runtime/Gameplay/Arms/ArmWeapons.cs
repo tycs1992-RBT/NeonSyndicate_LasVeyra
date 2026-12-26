@@ -49,8 +49,10 @@ namespace NeonSyndicate
         {
             Instance = null;
             System.Array.Clear(_done, 0, _done.Length);
+            ResetCatch();
             ArmSounds.ResetStatics();
             HandFx.ResetStatics();
+            LinkSign.ResetStatics();
             LookArms.ResetStatics();
             LookArmNamed.ResetStatics();
             BattleHooks.ResetStatics();
@@ -81,6 +83,8 @@ namespace NeonSyndicate
             HudOverlays.Register("gauntlet marks", Hud.DrawFills);
             HudOverlays.Register("battle answers", Hud.DrawExchange);
             gameObject.AddComponent<CrewBattle>();
+            gameObject.AddComponent<CaughtArmRunner>();
+            gameObject.AddComponent<CaughtBoltRunner>();
             BattleFx.Warm();
         }
 
@@ -103,7 +107,7 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             TickLearning();
             // Every playthrough begins with the gauntlets in hand, not with the gun of the last save.
-            if (Game.State == GameState.Loading || Game.State == GameState.Title) _dressed = false;
+            if (Game.State == GameState.Loading || Game.State == GameState.Title) { _dressed = false; EndCatch(); }
             // Nothing of a named gauntlet stands around in a scene, on the title or while a game loads.
             if ((_iceShown || _mirageShown) && !Game.IsPlaying && Game.State != GameState.Paused) EndNamed();
             if (Game.IsPlaying && p != null)
@@ -120,6 +124,8 @@ namespace NeonSyndicate
                 TickLater(p);
                 TickFlyers(p);
                 TickPane();
+                TickCatch(p, dt);
+                TickLinks(p, dt);
                 LootGauntlets.Tick(p);
                 TickNamed(p, dt);
                 TickLessons(p, dt);
@@ -145,7 +151,7 @@ namespace NeonSyndicate
                 return;
             }
             ReadWheelButton(p);
-            if (_move != Move.None && ((p.Combat != null && p.Combat.State != PlayerCombat.Phase.Free) || !p.Combat.GauntletsOn)) StopMove(p);
+            if (_move != Move.None && (p.Combat.State != PlayerCombat.Phase.Free || !p.Combat.GauntletsOn)) CutOff(p);
             if (p.Combat.GauntletsOn)
             {
                 ReadHands(p);
@@ -520,8 +526,11 @@ namespace NeonSyndicate
             info.Poise = boss ? 0f : poise * _weak;
             info.HasFamily = true;
             info.Family = GauntletRules.Family(kind);
+            bool other = !_unmarked && CrewBattle.SayOther();
             c.Health.TakeDamage(info);
+            if (other) CrewBattle.Hush();
             CombatDirector.MarkCombat();
+            if (CrewBattle.KnewIt(c)) return;
             if (!_unmarked && GauntletMarks.Landed(c, kind, how, special && _setOffs < MarkRules.SpecialMost, special ? BattleSource.OffHand : BattleSource.MainHand, worth)) _setOffs++;
             if (Game.Hud != null) Game.Hud.HitMarker(c.IsDead);
         }

@@ -24,6 +24,9 @@ namespace NeonSyndicate
         public bool Led;
     }
 
+    /// <summary>The back and forth of the hands that is counted for every fight.</summary>
+    public enum FightTally { ClashWon, ClashLost, Caught, ThrownHits, Links, PetLinks, Blocked, Dodged, Broken, Count }
+
     /// <summary>What was measured in one fight.</summary>
     public sealed class FightResult
     {
@@ -45,6 +48,8 @@ namespace NeonSyndicate
         public int Hits, Presses, Swaps, Specials, Powers, Tags, Clashes, Giants;
         /// <summary>How often he began each of the ten hand moves (by HandMove).</summary>
         public readonly int[] Moves = new int[HandMoveRules.Moves];
+        /// <summary>What the game counted in this fight, by FightTally: the back and forth of the hands.</summary>
+        public readonly int[] Tally = new int[(int)FightTally.Count];
         /// <summary>The time of every frame in milliseconds.</summary>
         public readonly List<float> Frames = new List<float>(4096);
         /// <summary>Errors in the log while it ran.</summary>
@@ -284,7 +289,7 @@ namespace NeonSyndicate
         private static string N(float v, int digits) { return v.ToString("F" + digits, CultureInfo.InvariantCulture); }
 
         public const string CsvHead = "name,class,kind,family,enemies,pet,how,seconds,real_seconds,signs,exchanges,guard,parry,catch,slip,clash,damage_taken,health_end_percent,falls,"
-            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,different_moves,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
+            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,different_moves,clash_won,clash_lost,caught,thrown_hits,links,pet_links,blocked,dodged,broken,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
 
         public static string CsvRow(FightResult r)
         {
@@ -315,6 +320,7 @@ namespace NeonSyndicate
             Put(b, N(r.Clashes, 0));
             Put(b, N(r.Giants, 0));
             Put(b, N(Different(r.Moves), 0));
+            for (int i = 0; i < r.Tally.Length; i++) Put(b, N(r.Tally[i], 0));
             Put(b, N(r.Frames.Count, 0));
             Put(b, N(r.Fps, 0));
             Put(b, N(r.FpsAt(95f), 0));
@@ -350,12 +356,15 @@ namespace NeonSyndicate
             b.Append(", answers ").Append(AnswersText(r.Answers));
             b.Append(", ").Append(Different(r.Moves)).Append(" kinds of moves");
             if (r.Clashes > 0) b.Append(", clashes ").Append(r.Clashes);
+            for (int i = 0; i < r.Tally.Length; i++) if (r.Tally[i] > 0) b.Append(", ").Append(TallyWords[i]).Append(' ').Append(r.Tally[i]);
             b.Append(", took ").Append(N(r.Taken, 0)).Append(", health ").Append(N(r.Health * 100f, 0)).Append(" percent");
             if (r.Falls > 0) b.Append(", FELL ").Append(r.Falls).Append(r.Falls == 1 ? " time" : " times");
             b.Append(", fps ").Append(N(r.Fps, 0)).Append(" / ").Append(N(r.FpsAt(95f), 0)).Append(" / ").Append(N(r.FpsAt(99f), 0));
             if (r.Errors > 0) b.Append(", ERRORS ").Append(r.Errors);
             return b.Append(" -> ").Append(Verdict(r)).ToString();
         }
+
+        private static readonly string[] TallyWords = { "clashes won", "clashes lost", "bolts caught", "thrown back on somebody", "links", "links with the pet", "moves blocked", "moves dodged", "broken open" };
 
         private static string AnswersText(int[] answers)
         {

@@ -274,6 +274,7 @@ namespace NeonSyndicate
                 Vector3 at = _shards[i].At, way = _shards[i].Way;
                 RaycastHit hit;
                 bool over = false;
+                if (ArmWeapons.Catches(_body[_shards[i].From], WarFamily.Glass, at, way, step, 0.15f, _bite * 1.3f)) { EndShard(i); continue; }
                 if (Physics.Raycast(at, way, out hit, step, Layers.WorldMask, QueryTriggerInteraction.Ignore)) over = true;
                 else if (p != null && !p.IsDead && p.Health != null)
                 {

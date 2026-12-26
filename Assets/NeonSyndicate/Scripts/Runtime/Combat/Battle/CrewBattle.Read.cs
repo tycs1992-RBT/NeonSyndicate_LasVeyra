@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonSyndicate
+{
+    /// <summary>
+    /// Enemies that learn. The crew remembers which hand move it was hit with; after the second same one in a row a plate with the
+    /// picture of that move grows on the forearm of everybody near him. The third one is blocked or dodged, any other move breaks
+    /// the plate and its owner stands open. The numbers and the memory are ReadRules and ReadMemory, the plate is BattleFx.Read.
+    /// </summary>
+    public sealed partial class CrewBattle
+    {
+        private sealed class ReadPlate
+        {
+            public NpcController Who;
+            public int Move;
+            /// <summary>When it falls because it does not count any more; endless while it counts.</summary>
+            public float Until;
+            public ReadSign Look;
+        }
+
+        private static readonly ReadMemory _memory = new ReadMemory();
+        private static readonly List<ReadPlate> _plates = new List<ReadPlate>(ReadRules.MostPlates);
+        private static readonly List<NpcController> _sliding = new List<NpcController>(8);
+        private static bool _said;
+        private static int _saidMove, _saidSerial;
+        private static float _readAt;
+
+        /// <summary>The hand move they know now (the number of the HandMove, 0 to 9), or -1. Another move breaks them open.</summary>
+        public static int ReadMove { get { return _memory.Knows(Time.time); } }
+
+        /// <summary>The move that counted last and how often in a row it came (1 = once).</summary>
+        public static int ReadLast { get { return _memory.Move; } }
+        public static int ReadRow { get { return _memory.Count; } }
+
+        /// <summary>Since the game started: moves blocked, moves dodged, plates broken open.</summary>
+        public static int BlockedCount { get; private set; }
+        public static int DodgedCount { get; private set; }
+        public static int BrokenCount { get; private set; }
+
+        /// <summary>How many plates stand now.</summary>
+        public static int Plates { get { return _plates.Count; } }
+
+        /// <summary>True when this one blocked or dodged a hit of the player in this frame: nothing of that hit goes on.</summary>
+        internal static bool KnewIt(CharacterBase c)
+        {
+            NpcController n = c as NpcController;
+            return n != null && n.RefusedFrame == Time.frameCount;
+        }
+
+        private static void ResetRead()
+        {
+            _memory.Clear();
+            _plates.Clear();
+            _sliding.Clear();
+            _said = false;
+            _readAt = 0f;
+            BlockedCount = 0;
+            DodgedCount = 0;
+            BrokenCount = 0;
+        }
+
+        /// <summary>The next hit belongs to this hand move (ReadRules.Counted) with this number. Hush ends it.</summary>
+        internal static void Say(int move, int serial)
+        {
+            _said = true;
+            _saidMove = move;
+            _saidSerial = serial;
+        }
+
+        /// <summary>As Say, but a move that was already named stays. For far moves and specials of a style: they are always something else.</summary>
+        internal static bool SayOther()
+        {
+            if (_said) return false;
+            Say(ReadRules.Other, 0);
+            return true;
+        }
+
+        internal static void Hush() { _said = false; }
+
+        /// <summary>
+        /// A hit of the player reaches a crystal fighter. The move is remembered; True when he knew it, so nothing of it lands. A
+        /// fighter who stands open after a broken plate takes more.
+        /// </summary>
+        internal static bool Learn(NpcController n, bool warded, bool finisher, ref DamageInfo info)
+        {
+            int move = _saidMove, serial = _saidSerial;
+            PlayerController p = Game.Player;
+            bool hand = _said || (info.Type == DamageType.Melee && p != null && p.Combat != null && p.Combat.BlowOf(out move, out serial));
+            if (hand && !finisher && n.Learns)
+            {
+                float now = Time.time;
+                // From him to the enemy: a hook pushes sideways, but it still comes from the front.
+                Vector3 way = p != null ? MathUtil.Flat(n.transform.position - p.transform.position).normalized : info.Direction;
+                ReadPlate plate = PlateOf(n);
+                _memory.Note(move, serial, now);
+                ReadVerdict v = _memory.On(plate != null ? plate.Move : ReadRules.Other, move, !warded && n.CanRefuse(way), now, ReadRules.Holds((int)Settings.Difficulty));
+                if (v == ReadVerdict.Refused)
+                {
+                    Refuse(p, n, plate, way);
+                    return true;
+                }
+                if (v == ReadVerdict.Breaks) BreakPlate(n, plate, way);
+            }
+            if (n.ReadOpen) info.Amount *= ReadRules.OpenWorth;
+            return false;
+        }
+
+        /// <summary>True when everybody a blow reached from this place in the list on knew it: then nothing of it feels like a hit.</summary>
+        internal static bool AllKnewIt(List<CharacterBase> hits, int from)
+        {
+            for (int i = from; i < hits.Count; i++) if (!KnewIt(hits[i])) return false;
+            return hits.Count > from;
+        }
+
+        private static ReadPlate PlateOf(NpcController n)
+        {
+            for (int i = 0; i < _plates.Count; i++) if (_plates[i].Who == n) return _plates[i];
+            return null;
+        }
+
+        private static void Refuse(PlayerController p, NpcController n, ReadPlate plate, Vector3 way)
+        {
+            n.RefusedFrame = Time.frameCount;
+            bool first = _memory.WasRefused(Time.time), blocks = ReadRules.Blocks(n.CrewKind, n.CrewRank);
+            int hard = (int)Settings.Difficulty;
+            if (blocks)
+            {
+                if (first) BlockedCount++;
+                n.ReadBlocks(p, first && ReadRules.StrikesBack(hard));
+                if (plate.Look != null) plate.Look.Block(-way);
+                BattleSounds.Play(BattleSounds.Clip.WardHit, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, first ? 1f : 0.6f, first ? 1.3f : 1.45f);
+                if (first) BattleSounds.Play(BattleSounds.Clip.Parry, n.CrewFamily, n.ChestPosition, 0.6f, 1.15f);
+            }
+            else
+            {
+                if (first) DodgedCount++;
+                if (n.ReadSlides(p) && !_sliding.Contains(n)) _sliding.Add(n);
+                if (plate.Look != null) plate.Look.Flash();
+            }
+            if (!first) return;
+            // On Story it cost him nothing.
+            if (p != null && p.Combat != null && hard <= 0)
+            {
+                p.Combat.GiveBack();
+                if (Game.Abilities != null) Game.Abilities.AddEnergy(ReadRules.GivesBack(plate.Move));
+            }
+            CombatDirector.HitStop(BattleFx.Calm ? 0.02f : 0.05f);
+            Pad.Rumble(0.2f, 0.6f, 0.09f);
+            MoveBook.Teach("answer.lazy");
+        }
+
+        private static void BreakPlate(NpcController n, ReadPlate plate, Vector3 way)
+        {
+            _plates.Remove(plate);
+            if (plate.Look != null) plate.Look.Break(way);
+            BrokenCount++;
+            n.ReadOpens(ReadRules.OpenSeconds);
+            BattleSounds.Play(BattleSounds.Clip.WardBreak, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, 0.95f, 1.2f);
+            CombatDirector.HitStop(BattleFx.Calm ? 0.03f : 0.08f);
+            if (Game.Cam != null) Game.Cam.Shake(BattleFx.Calm ? 0.08f : 0.2f);
+            Pad.Rumble(0.5f, 0.8f, 0.14f);
+            MoveBook.Used("answer.lazy");
+        }
+
+        /// <summary>Plates grow on everybody near him while the crew knows a move, and fall when it does not count any more.</summary>
+        private void TickRead(float dt)
+        {
+            for (int i = _sliding.Count - 1; i >= 0; i--) if (_sliding[i] == null || !_sliding[i].TickSlide(dt)) _sliding.RemoveAt(i);
+            float now = Time.time;
+            int known = _memory.Knows(now);
+            PlayerController p = Game.Player;
+            for (int i = _plates.Count - 1; i >= 0; i--)
+            {
+                ReadPlate s = _plates[i];
+                bool gone = s.Who == null || !s.Who.Learns || p == null;
+                if (s.Move == known) s.Until = float.MaxValue;
+                else if (s.Until > now + ReadRules.Lingers) s.Until = now + ReadRules.Lingers;
+                if (!gone && now < s.Until && (s.Who.transform.position - p.transform.position).sqrMagnitude < 4f * ReadRules.Near * ReadRules.Near) continue;
+                if (s.Look != null) s.Look.Drop();
+                _plates.RemoveAt(i);
+            }
+            if (known < 0 || p == null || now < _readAt) return;
+            _readAt = now + 0.1f;
+            WarFamily mine = GauntletRules.Family(Gauntlets.Main);
+            for (int i = 0; i < NpcController.All.Count && _plates.Count < ReadRules.MostPlates; i++)
+            {
+                NpcController n = NpcController.All[i];
+                if (n == null || !n.Learns || !n.FightsHim || (n.transform.position - p.transform.position).sqrMagnitude > ReadRules.Near * ReadRules.Near || PlateOf(n) != null) continue;
+                _plates.Add(new ReadPlate { Who = n, Move = known, Until = float.MaxValue, Look = BattleFx.Read(n, ReadRules.Shape(known), mine) });
+                BattleSounds.Play(BattleSounds.Clip.WardUp, mine, n.ChestPosition, 0.55f, 1.5f);
+                MoveBook.Teach("answer.lazy");
+            }
+        }
+
+        private static void ClearRead()
+        {
+            for (int i = 0; i < _plates.Count; i++) if (_plates[i].Look != null) _plates[i].Look.Drop();
+            _plates.Clear();
+            _sliding.Clear();
+            _memory.Clear();
+        }
+
+        // ------------------------------------------------------------------ for a look at it
+
+        /// <summary>
+        /// Makes the crews near him know a hand move at once (0 to 9, the order of HandMove), as if they had been hit twice with it:
+        /// the plates grow. -1 lets them forget it.
+        /// </summary>
+        public static void DebugKnow(int move)
+        {
+            _memory.Clear();
+            int counted = move < 0 ? ReadRules.Other : ReadRules.Counted((HandMove)move);
+            if (counted < 0) return;
+            for (int k = 0; k < ReadRules.Known; k++) _memory.Note(counted, -1 - k, Time.time);
+        }
+
+        /// <summary>For a picture: the nearest fighter with a plate blocks or dodges now (0), or his plate breaks (1). False when nobody wears one.</summary>
+        public static bool DebugRead(int what)
+        {
+            PlayerController p = Game.Player;
+            ReadPlate best = null;
+            float least = float.MaxValue;
+            for (int i = 0; i < _plates.Count && p != null; i++)
+            {
+                if (_plates[i].Who == null) continue;
+                float far = (_plates[i].Who.transform.position - p.transform.position).sqrMagnitude;
+                if (far >= least) continue;
+                least = far;
+                best = _plates[i];
+            }
+            if (best == null) return false;
+            Vector3 way = MathUtil.Flat(best.Who.transform.position - p.transform.position).normalized;
+            if (what > 0) BreakPlate(best.Who, best, way);
+            else Refuse(p, best.Who, best, way);
+            return true;
+        }
+    }
+}

@@ -304,6 +304,7 @@ namespace NeonSyndicate
                 return;
             }
             float step = _speed * dt;
+            if (PalmTakes(p, step)) return;
             RaycastHit wall;
             bool stands = Physics.Raycast(_shotAt, _shotWay, out wall, step, Layers.WorldMask, QueryTriggerInteraction.Ignore);
             if (stands) step = wall.distance;
@@ -319,6 +320,21 @@ namespace NeonSyndicate
             if (hit) Hurt(p, 1f, _shotAt, _shotWay, DamageFlags.Parryable | DamageFlags.Heavy, 6f);
             if (_given == BattleAnswer.None) BattleFx.Impact(_shotAt, stands ? wall.normal : -_shotWay, _family, 1.8f);
             if (!hit) SlipCheck(p);
+        }
+
+        /// <summary>One of his open palms took the bolt out of the air (ArmWeapons.CatchThrow): that counts as the answer.</summary>
+        private bool PalmTakes(PlayerController p, float step)
+        {
+            if (p.Health == null) return false;
+            bool taken;
+            _listening = true;
+            try { taken = ArmWeapons.Catches(_body, _family, _shotAt, _shotWay, step, _m.Size * 0.5f, BossCrystalRules.Hit(_m, _strike, p.Health.MaxHealth, (int)Settings.Difficulty, CombatDirector.PlayerDamageTaken)); }
+            finally { _listening = false; }
+            if (!taken) return false;
+            _passed = true;
+            if (_bolt != null) BattleFx.Return(_bolt);
+            _bolt = null;
+            return true;
         }
 
         private void Run(PlayerController p)

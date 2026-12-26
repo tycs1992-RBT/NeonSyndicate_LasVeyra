@@ -94,6 +94,8 @@ namespace NeonSyndicate
             Vector3 from = transform.position;
             float distance = Mathf.Min(_velocity.magnitude * Time.deltaTime, _range - _travelled);
             Vector3 direction = _velocity.normalized;
+            // An open palm takes it out of the air (ArmWeapons.CatchThrow). Its crystal is Storm, as its damage is.
+            if (NpcCrystal04F.CanDamage(_owner, Game.Player) && ArmWeapons.Catches(_owner, WarFamily.Storm, from, direction, distance, 0.09f, _damage)) { Retire(); return; }
             int count = Physics.SphereCastNonAlloc(from, 0.09f, direction, _hits, distance, Layers.ShootMask, QueryTriggerInteraction.Ignore);
             // A saturated unsorted buffer cannot prove the nearest wall. Quench rather than risk a through-wall hit.
             if (count >= _hits.Length) { Retire(); return; }

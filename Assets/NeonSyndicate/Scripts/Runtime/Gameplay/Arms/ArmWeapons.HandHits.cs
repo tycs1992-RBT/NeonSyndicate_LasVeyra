@@ -25,14 +25,29 @@ namespace NeonSyndicate
             public ArmKind Kind;
             /// <summary>Touch: the family adds its own. Quiet: it does not count for the marks.</summary>
             public bool Touch, Quiet;
+            /// <summary>The number of the blow it belongs to, for enemies that learn.</summary>
+            public int Serial;
         }
 
         private readonly List<HandHit> _later = new List<HandHit>(LaterCap);
         private readonly List<CharacterBase> _ray = new List<CharacterBase>(80), _around = new List<CharacterBase>(80);
         private bool _unmarked;
-        private int _sparks, _sparkFrame = -1;
+        private int _sparks, _sparkFrame = -1, _openSerial;
 
-        private void Later(HandHit h) { if (_later.Count < LaterCap) _later.Add(h); }
+        private void Later(HandHit h)
+        {
+            if (_later.Count >= LaterCap) return;
+            h.Serial = SerialOf(h.Move);
+            _later.Add(h);
+        }
+
+        /// <summary>The number of the hand move that is running: his open hands count their own, a blow has the number PlayerCombat gave it.</summary>
+        private int SerialOf(HandMove m)
+        {
+            int move, serial;
+            if (m == HandMove.Palm || m == HandMove.Volley || m == HandMove.Beam) return _openSerial;
+            return Game.Player != null && Game.Player.Combat != null && Game.Player.Combat.BlowOf(out move, out serial) ? serial : _openSerial;
+        }
 
         private void TickLater(PlayerController p)
         {
@@ -67,9 +82,13 @@ namespace NeonSyndicate
             bool quiet = _unmarked;
             _weak = h.Weak;
             _unmarked = h.Quiet;
+            CrewBattle.Say(ReadRules.Counted(h.Move), h.Serial);
             Hit(p, c, h.Kind, damage, way.sqrMagnitude > 0.0001f ? way : Vector3.down, DamageType.Power, 14f + 26f * h.Blows, h.How);
+            CrewBattle.Hush();
             _unmarked = quiet;
             _weak = was;
+            // Blocked or dodged: nothing of it goes on.
+            if (CrewBattle.KnewIt(c)) return;
             if (h.Touch) Touch(p, c, h.Kind, h.Move, damage * h.Weak, way, true);
             if (h.Throw.sqrMagnitude > 0.01f) Fling(p, c, h.Throw);
             else if (h.Push > 0f && !c.IsDead && LightOne(c) && !Creature.InSwarm(c)) Drag(c, Flat(way).normalized * h.Push);
@@ -253,7 +272,9 @@ namespace NeonSyndicate
             // The marks count the beam twice a second, not with every bite.
             bool quiet = _unmarked;
             _unmarked = _bites % 4 != 1;
+            CrewBattle.Say(ReadRules.Counted(HandMove.Beam), _openSerial);
             Hit(p, c, _kind, GauntletMoves.BaseDamage(_kind) * blows, way, DamageType.Power, 7f, GauntletHit.Far);
+            CrewBattle.Hush();
             _unmarked = quiet;
         }
 
@@ -285,7 +306,7 @@ namespace NeonSyndicate
                 if (f != WarFamily.Glass) { if (f != WarFamily.Ember) _ray.RemoveAt(i); }
                 if (!bite || (f == WarFamily.Storm && !crowd)) continue;
                 Bite(p, c, blows, _beamWay);
-                if (f == WarFamily.Ember && c.Health != null && !c.IsDead) c.Health.Burning = Mathf.Max(c.Health.Burning, 1.6f);
+                if (f == WarFamily.Ember && c.Health != null && !c.IsDead && !CrewBattle.KnewIt(c)) c.Health.Burning = Mathf.Max(c.Health.Burning, 1.6f);
             }
             if (first == null) return false;
             if (f == WarFamily.Ember) return true;

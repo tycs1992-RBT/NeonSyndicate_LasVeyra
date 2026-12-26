@@ -14,6 +14,8 @@ namespace NeonSyndicate
         private HandMove _hand;
         private float _askPalm = -9f, _askVolley = -9f, _palmFrom, _palmReady, _palmLast = -9f, _volleyReady, _debugBeamUntil = -9f;
         private bool _palmHeld, _palmLeft;
+        /// <summary>A blow or a dodge cut his palm or his beam off (or came before it) and he still holds both buttons: it comes again as soon as his hands are free.</summary>
+        private bool _palmWaits;
 
         private HandBeam _beam;
         private float _beamT, _beamBite, _beamOver = -1f;
@@ -68,17 +70,21 @@ namespace NeonSyndicate
         /// <summary>Palm, beam and volley. A press a moment too early is remembered.</summary>
         private void ReadHands(PlayerController p)
         {
-            if (Act.PalmDown)
+            if (Act.PalmDown && !AsksThrow())
             {
                 _askPalm = _palmFrom = Time.time;
                 _palmHeld = true;
+                _palmWaits = p.Combat.State == PlayerCombat.Phase.Staggered || p.Combat.State == PlayerCombat.Phase.Dodging;
             }
             if (!Act.PalmHeld) _palmHeld = false;
+            if (!_palmHeld || CrewBattle.InClash) _palmWaits = false;
             if (Act.VolleyDown) _askVolley = Time.time;
             if (p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
             // His own press comes before a far move that goes by itself. A palm that is out makes room for what comes next.
             bool free = _move == Move.None || _gift > 0f, next = _move == Move.Hand && _hand == HandMove.Palm && _struck;
             if (!free && !next) return;
+            if (BeginsThrow(p)) return;
+            if (_palmWaits) _askPalm = _palmFrom = Time.time;
             if (Time.time - _askVolley <= CombatResponse04G.DodgeBuffer && (_free || Time.time >= _volleyReady)) StartVolley(p);
             else if (Time.time - _askPalm <= CombatResponse04G.DodgeBuffer && (_free || Time.time >= _palmReady)) StartPalm(p);
         }
@@ -101,6 +107,7 @@ namespace NeonSyndicate
             Begin(Move.Hand, p, target != null ? YawTo(p, target) : CameraYaw(p));
             _hand = m;
             _aimed = target;
+            _openSerial = (int)ResonanceSystem.NextAction04N();
         }
 
         /// <summary>One frame of the running hand move.</summary>
@@ -122,6 +129,7 @@ namespace NeonSyndicate
             _beam = null;
             _beamOver = -1f;
             _hand = HandMove.Fists;
+            _throws = -1;
         }
 
         /// <summary>His body plays a row of the hands (FormPoseBook.Hands).</summary>
@@ -139,11 +147,21 @@ namespace NeonSyndicate
             a.AttackT = Mathf.Clamp01(t);
         }
 
+        /// <summary>His hands are not free any more. A palm or a beam he still holds the buttons for waits until they are.</summary>
+        private void CutOff(PlayerController p)
+        {
+            bool palms = _move == Move.Hand && (_hand == HandMove.Palm || _hand == HandMove.Beam) && _throws < 0 && _palmHeld;
+            PlayerCombat.Phase now = p.Combat.State;
+            StopMove(p);
+            if (palms && (now == PlayerCombat.Phase.Staggered || now == PlayerCombat.Phase.Dodging)) _palmWaits = true;
+        }
+
         // ================================================================== the palm blast
 
         private void StartPalm(PlayerController p)
         {
             _askPalm = -9f;
+            _palmWaits = false;
             // Right first, then in turn while he keeps going.
             _palmLeft = Time.time - _palmLast < 1.2f && !_palmLeft;
             _palmLast = Time.time;
@@ -161,7 +179,7 @@ namespace NeonSyndicate
             if (!_struck && _t >= HandMoveRules.PalmLeaves)
             {
                 _struck = true;
-                ReleasePalm(p);
+                if (!ThrowsNow(p)) ReleasePalm(p);
             }
             if (HoldsPalm && _struck && Time.time - _palmFrom >= HandMoveRules.BeamAfter && BeamPays)
             {
@@ -205,6 +223,7 @@ namespace NeonSyndicate
                 });
             }
             if (f == WarFamily.Glass) StandPane(end - way * 0.4f, way, seconds);
+            if (at) OpenDash(p, _aimed, seconds);
             Jolt(0.12f, 0.35f, 0.25f, 0.08f);
         }
 
@@ -214,6 +233,7 @@ namespace NeonSyndicate
         {
             _askVolley = -9f;
             _askPalm = -9f;
+            _palmWaits = false;
             BeginHand(p, HandMove.Volley, HandTarget(p, HandMoveRules.VolleyReach, HandMoveRules.VolleyHalf));
             _weak = HandStrength(HandMoveRules.VolleyCost);
             _volleyReady = Time.time + HandMoveRules.VolleyWait;

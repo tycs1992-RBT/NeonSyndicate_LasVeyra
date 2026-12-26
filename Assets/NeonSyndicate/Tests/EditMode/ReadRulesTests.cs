@@ -1,0 +1,186 @@
+using NUnit.Framework;
+
+namespace NeonSyndicate.Tests
+{
+    /// <summary>Enemies that learn: what counts as the same move, when the plate stands, when a move is refused and when it breaks them open.</summary>
+    public sealed class ReadRulesTests
+    {
+        private const int Fists = (int)HandMove.Fists, Palm = (int)HandMove.Palm, Clap = (int)HandMove.Clap;
+        private static readonly float Story = ReadRules.Holds(0);
+
+        /// <summary>One blow on somebody with the plate that stands before it, as CrewBattle.Learn does it. The plate grows afterwards.</summary>
+        private static ReadVerdict Blow(ReadMemory m, int move, int serial, float now, ref int plate)
+        {
+            m.Note(move, serial, now);
+            ReadVerdict v = m.On(plate, move, true, now, Story);
+            if (v == ReadVerdict.Refused) m.WasRefused(now);
+            plate = v == ReadVerdict.Breaks ? ReadRules.Other : m.Knows(now);
+            return v;
+        }
+
+        [Test]
+        public void TheSecondSameMoveIsKnownTheThirdIsRefused()
+        {
+            ReadMemory m = new ReadMemory();
+            int plate = ReadRules.Other;
+            Assert.AreEqual(ReadVerdict.Lands, Blow(m, Palm, 1, 0f, ref plate));
+            Assert.AreEqual(ReadRules.Other, plate);
+            Assert.AreEqual(ReadVerdict.Lands, Blow(m, Palm, 2, 1f, ref plate));
+            Assert.AreEqual(Palm, plate);
+            Assert.AreEqual(ReadVerdict.Refused, Blow(m, Palm, 3, 2f, ref plate));
+        }
+
+        [Test]
+        public void AfterARefusedMoveTheNextOneAlwaysLands()
+        {
+            ReadMemory m = new ReadMemory();
+            int plate = ReadRules.Other, refused = 0;
+            bool last = false;
+            for (int i = 1; i <= 12; i++)
+            {
+                bool now = Blow(m, Palm, i, i, ref plate) == ReadVerdict.Refused;
+                Assert.IsFalse(now && last, "two refused in a row at " + i);
+                last = now;
+                if (now) refused++;
+            }
+            Assert.AreEqual(5, refused);
+        }
+
+        [Test]
+        public void AWholePunchChainCountsOnce()
+        {
+            ReadMemory m = new ReadMemory();
+            for (int punch = 0; punch < 5; punch++) m.Note(Fists, 7, punch * 0.3f);
+            Assert.AreEqual(1, m.Count);
+            Assert.AreEqual(ReadRules.Other, m.Knows(1.3f));
+            m.Note(Fists, 8, 2f);
+            Assert.AreEqual(Fists, m.Knows(2f));
+        }
+
+        [Test]
+        public void OneMoveThatReachesFourOfThemCountsOnceAndAllRefuseIt()
+        {
+            ReadMemory m = new ReadMemory();
+            m.Note(Clap, 1, 0f);
+            m.Note(Clap, 2, 1f);
+            for (int who = 0; who < 4; who++)
+            {
+                m.Note(Clap, 3, 2f);
+                Assert.AreEqual(ReadVerdict.Refused, m.On(Clap, Clap, true, 2f, Story));
+                Assert.AreEqual(who == 0, m.WasRefused(2f));
+            }
+            Assert.AreEqual(3, m.Count);
+        }
+
+        [Test]
+        public void ARefusedChainIsNotADeadEnd()
+        {
+            // The first punches of the third chain are blocked, the rest of it lands.
+            ReadMemory m = new ReadMemory();
+            m.Note(Fists, 1, 0f);
+            m.Note(Fists, 2, 2f);
+            m.Note(Fists, 3, 4f);
+            Assert.AreEqual(ReadVerdict.Refused, m.On(Fists, Fists, true, 4f, Story));
+            m.WasRefused(4f);
+            m.Note(Fists, 3, 4.5f);
+            Assert.AreEqual(ReadVerdict.Refused, m.On(Fists, Fists, true, 4.5f, Story));
+            m.Note(Fists, 3, 5.2f);
+            Assert.AreEqual(ReadVerdict.Lands, m.On(Fists, Fists, true, 5.2f, Story));
+        }
+
+        [Test]
+        public void AnotherMoveBreaksThePlateAndStartsAnew()
+        {
+            ReadMemory m = new ReadMemory();
+            int plate = ReadRules.Other;
+            Blow(m, Fists, 1, 0f, ref plate);
+            Blow(m, Fists, 2, 1f, ref plate);
+            Assert.AreEqual(ReadVerdict.Breaks, Blow(m, Palm, 3, 2f, ref plate));
+            Assert.AreEqual(ReadRules.Other, plate);
+            Assert.AreEqual(1, m.Count);
+            Assert.AreEqual(ReadVerdict.Lands, Blow(m, Palm, 4, 3f, ref plate));
+        }
+
+        [Test]
+        public void TheGiantHandNeverCountsAsTheSameButBreaksAPlate()
+        {
+            Assert.AreEqual(ReadRules.Other, ReadRules.Counted(HandMove.GiantHand));
+            ReadMemory m = new ReadMemory();
+            int plate = ReadRules.Other;
+            for (int i = 1; i < 6; i++) Assert.AreEqual(ReadVerdict.Lands, Blow(m, ReadRules.Counted(HandMove.GiantHand), i, i, ref plate));
+            Blow(m, Palm, 11, 7f, ref plate);
+            Blow(m, Palm, 12, 8f, ref plate);
+            Assert.AreEqual(ReadVerdict.Breaks, Blow(m, ReadRules.Other, 0, 9f, ref plate));
+            Assert.AreEqual(ReadRules.Other, m.Knows(9f));
+        }
+
+        [Test]
+        public void TheyForgetAfterEightSeconds()
+        {
+            ReadMemory m = new ReadMemory();
+            m.Note(Palm, 1, 0f);
+            m.Note(Palm, 2, 1f);
+            Assert.AreEqual(Palm, m.Knows(8.9f));
+            Assert.AreEqual(ReadRules.Other, m.Knows(9.1f));
+            m.Note(Palm, 3, 9.2f);
+            Assert.AreEqual(1, m.Count);
+        }
+
+        [Test]
+        public void WhoeverCannotDefendHimselfIsHit()
+        {
+            ReadMemory m = new ReadMemory();
+            for (int i = 1; i <= 3; i++) m.Note(Palm, i, i);
+            Assert.AreEqual(ReadVerdict.Lands, m.On(Palm, Palm, false, 3f, Story));
+            Assert.AreEqual(ReadVerdict.Lands, m.On(ReadRules.Other, Palm, true, 3f, Story));
+            Assert.AreEqual(ReadVerdict.Refused, m.On(Palm, Palm, true, 3f, Story));
+        }
+
+        [Test]
+        public void WardersAndStrikersBlockCastersAndHandlersStepAside()
+        {
+            Assert.IsTrue(ReadRules.Blocks(CrewKind.Striker, 0));
+            Assert.IsTrue(ReadRules.Blocks(CrewKind.Warder, 1));
+            Assert.IsFalse(ReadRules.Blocks(CrewKind.Caster, 1));
+            Assert.IsFalse(ReadRules.Blocks(CrewKind.Handler, 0));
+            Assert.IsTrue(ReadRules.Blocks(CrewKind.Caster, 2), "a captain blocks");
+        }
+
+        [Test]
+        public void NobodyStrikesBackOnStory()
+        {
+            Assert.IsFalse(ReadRules.StrikesBack(0));
+            Assert.IsTrue(ReadRules.StrikesBack(1));
+            Assert.IsTrue(ReadRules.StrikesBack(2));
+        }
+
+        [Test]
+        public void EveryMoveHasItsOwnPictureWithFacesToTheViewer()
+        {
+            bool[] used = new bool[(int)ReadShape.Count];
+            for (int i = 0; i < HandMoveRules.Moves; i++)
+            {
+                if (ReadRules.Counted((HandMove)i) < 0) continue;
+                ReadShape s = ReadRules.Shape(i);
+                Assert.IsFalse(used[(int)s], ((HandMove)i) + " shares its picture");
+                used[(int)s] = true;
+                LooksAtHim(ReadSignShapes.Sign(s), 3, 160, s.ToString());
+            }
+            LooksAtHim(ReadSignShapes.Rim(), 16, 16, "rim");
+            Assert.AreEqual(32, ReadSignShapes.Slab().Tris.Count / 3);
+        }
+
+        private static void LooksAtHim(ReadSignShapes.Faces f, int least, int most, string what)
+        {
+            int count = f.Tris.Count / 3;
+            Assert.That(count, Is.InRange(least, most), what);
+            for (int i = 0; i < f.Tris.Count; i += 3)
+            {
+                UnityEngine.Vector3 a = f.Points[f.Tris[i]], b = f.Points[f.Tris[i + 1]], c = f.Points[f.Tris[i + 2]];
+                UnityEngine.Vector3 n = UnityEngine.Vector3.Cross(b - a, c - a);
+                Assert.Less(n.z, 0f, what + " triangle " + i / 3 + " looks away");
+                Assert.Less(UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs(a.x), UnityEngine.Mathf.Abs(a.y)), 0.62f, what);
+            }
+        }
+    }
+}

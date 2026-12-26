@@ -65,6 +65,8 @@ namespace NeonSyndicate
         private float _yaw;
         private FightResult _now;
         private ExchangeCount _exchange;
+        /// <summary>The counters of the game when this fight began.</summary>
+        private int[] _tally;
         private FightPace _pace;
 
         // ================================================================== starting and stopping
@@ -298,6 +300,7 @@ namespace NeonSyndicate
             if (now < _until || !pet && now < _petBy) return;
             if (!pet) Say("(the pet did not " + (r.Pet ? "come" : "go") + " before " + r.Name + ")");
             _now = new FightResult { Round = r };
+            _tally = FightSenses.Tally();
             _exchange = new ExchangeCount();
             _pace = new FightPace();
             _rnd = new System.Random(100 + _index + Take * 37);
@@ -435,6 +438,8 @@ namespace NeonSyndicate
             PlayerController p = Game.Player;
             r.How = how;
             r.Won = how == "won";
+            int[] tally = FightSenses.Tally();
+            for (int i = 0; _tally != null && i < tally.Length && i < _tally.Length; i++) r.Tally[i] = Mathf.Max(0, tally[i] - _tally[i]);
             r.Seconds = _firstHit > 0f ? Mathf.Max(0f, (r.Won ? _lastFall : Time.time) - _firstHit) : 0f;
             r.Real = _began > 0f ? Time.unscaledTime - _began : 0f;
             r.Signs = _exchange != null ? _exchange.Signs : 0;

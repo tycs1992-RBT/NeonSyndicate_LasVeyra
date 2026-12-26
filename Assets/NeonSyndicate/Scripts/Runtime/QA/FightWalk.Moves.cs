@@ -12,14 +12,30 @@ namespace NeonSyndicate
         /// <summary>Seconds until the ring touches the knot (minus when it is past), 99 when there is none.</summary>
         public static float BeatIn { get { return CrewBattle.BeatIn; } }
         /// <summary>How many bolts he holds.</summary>
-        public static int Caught { get { return 0; } }
+        public static int Caught { get { return ArmWeapons.CaughtBolts; } }
         /// <summary>The hand move the enemies near him know now, or minus 1.</summary>
-        public static int Known { get { return -1; } }
+        public static int Known { get { return CrewBattle.ReadMove; } }
         /// <summary>The hand move an open link waits for, or minus 1.</summary>
-        public static int LinkTo { get { return -1; } }
+        public static int LinkTo { get { int link = ArmWeapons.OpenLink; return link >= 0 ? (int)LinkRules.Second(link) : -1; } }
 
         /// <summary>Seconds until the best moment to meet an enemy's blow with his own, 99 when there is none.</summary>
         public static float FistClashIn(out NpcController who) { return CrewBattle.FistClashIn(out who); }
+
+        /// <summary>What the game has counted so far, in the order of FightTally.</summary>
+        public static int[] Tally()
+        {
+            int links = 0, pet = 0;
+            for (int i = 0; i < LinkRules.Count; i++)
+            {
+                links += ArmWeapons.LinkCount(i);
+                pet += ArmWeapons.PetLinkCount(i);
+            }
+            return new[]
+            {
+                CrewBattle.ClashWon, CrewBattle.ClashLost, ArmWeapons.CaughtCount, ArmWeapons.ThrownHits, links, pet,
+                CrewBattle.BlockedCount, CrewBattle.DodgedCount, CrewBattle.BrokenCount
+            };
+        }
     }
 
     /// <summary>

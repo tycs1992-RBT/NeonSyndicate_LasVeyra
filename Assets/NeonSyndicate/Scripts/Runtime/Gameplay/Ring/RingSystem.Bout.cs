@@ -525,7 +525,7 @@ namespace NeonSyndicate
             switch (end)
             {
                 case RingEnd.Won:
-                    if (Game.Hud != null) Game.Hud.Banner(_mode == RingMode.First ? "PROVEN" : _mode == RingMode.Hands ? _handsDone + " OF " + HandMoveRules.Moves : "WON",
+                    if (Game.Hud != null) Game.Hud.Banner(_mode == RingMode.First ? "PROVEN" : _mode == RingMode.Hands ? _handsDone + " OF " + HandsAll : "WON",
                         _mode == RingMode.First ? "The ring knows your hands now." : _mode == RingMode.Hands ? "Your hands know the moves." : r.Title + "  " + RingRules.Clock(_clock), UIKit.Gold, 3.2f);
                     if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 0.8f, 1.15f);
                     if (Game.Cam != null) Game.Cam.Shake(0.2f);

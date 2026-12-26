@@ -58,7 +58,7 @@ namespace NeonSyndicate
             a.Form1 = FormPoseBook.Hands + 1;
             a.FormSlot = (int)_handRow;
             a.FormTime = move.Total;
-            if (_handRow == FormSlot.Dash || _handRow == FormSlot.Roll) HandFx.Dash(P, MathUtil.DirFromYaw(Facing), move.Windup + move.Active, tone);
+            if (_handRow == FormSlot.Dash || _handRow == FormSlot.Roll) HandFx.Dash(P, MathUtil.DirFromYaw(Facing), move.Windup + move.Active + LinkFlight, tone);
         }
 
         /// <summary>Set while a move of his open hands leads him: a press of an attack button then waits for its end instead of being lost.</summary>
@@ -99,11 +99,13 @@ namespace NeonSyndicate
         private bool StartsSlam(MoveKind kind, MeleeClass c)
         {
             _slam = false;
+            if (StartsLinkPound(kind, c)) return true;
             if (kind != MoveKind.Heavy || !SlamReady || !GauntletMoves.Is(c) || P.InVehicle || Stamina < GauntletMoves.InAir(c, true).Stamina) return false;
             _slamUntil = -9f;
             _slam = true;
             P.HopUp(P.IsGroundedPublic ? HandMoveRules.SlamHop : HandMoveRules.SlamHop * 0.6f);
             ArmWeapons.Did(HandMove.UpperSlam, Gauntlets.Main);
+            if (Links != null) Links.SlamTakes(SlamRise);
             return true;
         }
 
@@ -117,7 +119,9 @@ namespace NeonSyndicate
             {
                 _slamUntil = Time.time + HandMoveRules.SlamWindow;
                 MoveBook.Teach("hands.slam");
+                if (Links != null) Links.Uppercut(P, _hits, from);
             }
+            LinkDashLanded(from);
             if (_styleBlow || ArmWeapons.Instance == null) return;
             float worth = GauntletMoves.BaseDamage(_moveForm) * m.Damage * (_slam ? HandMoveRules.SlamPower : 1f);
             for (int i = from; i < _hits.Count; i++) ArmWeapons.Instance.HandLanded(P, _hits[i], _moveForm, HandMoveRules.MoveOf(_handRow), worth, i == from);

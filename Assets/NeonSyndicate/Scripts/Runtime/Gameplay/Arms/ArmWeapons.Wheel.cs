@@ -207,6 +207,7 @@ namespace NeonSyndicate
                 MoveBook.Add(HandMoveWords.Ids[i], HandMoveWords.Group, HandMoveWords.Names[i], HandMoveWords.Keys[i], HandMoveWords.Pads[i], HandMoveWords.Says[i]);
             for (int i = 0; i < 4; i++)
                 MoveBook.Add(HandMoveWords.FamilyIds[i], HandMoveWords.FamilyGroup, HandMoveWords.FamilyNames[i], "Any " + RingRules.FamilyNames[i] + " style", "Any " + RingRules.FamilyNames[i] + " style", HandMoveWords.FamilySays[i]);
+            for (int i = 0; i < LinkRules.Count; i++) MoveBook.Add(LinkWords.Ids[i], LinkWords.Group, LinkWords.Names[i], LinkWords.Keys[i], LinkWords.Pads[i], LinkWords.Whole(i));
             const string group = "Crystal gauntlets";
             MoveBook.Add("battle.far", group, "Far move of your style", "Hold right mouse, tap X", "Hold LT, tap RT", "The weapon of your style flashes out of your hand and strikes from afar. Each of the twelve styles does it in its own way.");
             MoveBook.Add("battle.special", group, "Special of your second pair", "X", "LB + RT", "The second pair of gauntlets has one strong move. It sets off the marks on your enemies.");
@@ -225,7 +226,8 @@ namespace NeonSyndicate
             MoveBook.Add("answer.slip", five, "Slip", "Shift as it lands", "B as it lands", "Blue S: dodge at the last moment. Time slows, and your next light hit is a counter.");
             MoveBook.Add("answer.clash", five, "Clash", "Hit into the glint, then left mouse on each beat", "Hit into the glint, then RB on each beat", "Strike as an enemy's fist glints, or turn your Twin Beam on a caster. Press ONCE each time the ring touches the knot. Two good beats of three win.");
             MoveBook.Add("answer.ward", five, "Wards", "Hit", "Hit", "A ward takes every blow until it breaks. The family that beats his breaks it fast: Ember beats Glass, Glass beats Storm, Storm beats Void, Void beats Ember.");
-            MoveBook.Add("answer.lazy", five, "Do not repeat yourself", "Mix your hits", "Mix your hits", "A striker turns the same light hit aside when it comes too often. Mix in heavy hits, a palm blast or a clap.");
+            MoveBook.Add("answer.lazy", five, "They learn", "Change your move", "Change your move", "A plate on their arm shows the hand move they know by now: they block or dodge it. Any other hand move breaks the plate, and they stand open.");
+            AddCatchLesson();
             for (int i = 0; i < ArmRules.Count; i++)
                 MoveBook.Add(Lesson((ArmKind)i), group, GauntletRules.Names[i], "Y (hold)", "LB + D-pad right (hold)", GauntletRules.Blurbs[i]);
         }

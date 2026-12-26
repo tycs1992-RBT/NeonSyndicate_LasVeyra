@@ -4,7 +4,7 @@ namespace NeonSyndicate
 {
     /// <summary>
     /// Stands between a crystal fighter and every hit: a ward that has to break first, the wheel of the four families, how
-    /// little bullets are worth against crystal, and the striker who parries when the same light hit comes again and again.
+    /// little bullets are worth against crystal, and the crew that knows a hand move it was hit with (CrewBattle.Read).
     /// It wraps the filter that was there before.
     /// </summary>
     public sealed class CrewWard : IDamageFilter
@@ -13,8 +13,6 @@ namespace NeonSyndicate
         public readonly IDamageFilter Inner;
         private WardLook _look;
         private float _pool, _full;
-        private int _row;
-        private float _rowAt;
 
         /// <summary>True while the ward stands.</summary>
         public bool Up { get { return _pool > 0f; } }
@@ -67,6 +65,7 @@ namespace NeonSyndicate
             bool finisher = (info.Flags & DamageFlags.Riposte) != 0;
             if (Owner.InClash) return false;
             if (info.FromPlayer && info.Type == DamageType.Melee && Owner.ClashWaits && Game.Player.Combat != null && Game.Player.Combat.MeetsClash && CrewBattle.TryClash(Owner, Game.Player.Combat.Charged)) return false;
+            if (info.FromPlayer && CrewBattle.Learn(Owner, Up, finisher || bullet, ref info)) return false;
             if (Up)
             {
                 float off = CrewRules.OnWard(info.Amount, bullet, has, mine, Owner.CrewFamily) * (finisher ? 3f : 1f);
@@ -85,7 +84,6 @@ namespace NeonSyndicate
                 Break(info);
                 return false;
             }
-            if (info.FromPlayer && Parries(info)) return false;
             info.Amount *= CrewRules.OnCrystal(bullet, has, mine, Owner.CrewFamily);
             info.Poise *= CrewRules.OnBalance(has, mine, Owner.CrewFamily);
             return true;
@@ -107,21 +105,6 @@ namespace NeonSyndicate
         }
 
         private static string LookPowerName(WarFamily f) { return f == WarFamily.Ember ? "ember" : f == WarFamily.Storm ? "storm" : f == WarFamily.Void ? "void" : "glass"; }
-
-        /// <summary>The same light hit too often in a row: a striker who has his hands free and sees it coming turns it aside.</summary>
-        private bool Parries(DamageInfo info)
-        {
-            PlayerCombat c = Game.Player.Combat;
-            bool light = info.Type == DamageType.Melee && c != null && c.GauntletMove && c.PlainLight;
-            if (!light || Time.time - _rowAt > CrewRules.LazyGap) _row = 0;
-            _rowAt = Time.time;
-            if (!light) return false;
-            _row++;
-            if (_row < CrewRules.LazyAfter(Owner.CrewRank) || !Owner.CanTurnAside(info.Direction)) return false;
-            _row = 0;
-            Owner.TurnAside(Game.Player);
-            return true;
-        }
     }
 
     /// <summary>The crystal family of a hit, read from what dealt it.</summary>

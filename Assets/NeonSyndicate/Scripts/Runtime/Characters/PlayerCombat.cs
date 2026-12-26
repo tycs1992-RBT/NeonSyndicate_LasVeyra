@@ -532,7 +532,7 @@ namespace NeonSyndicate
                 _propsResolved04H=true;
                 if (_hits.Count > before) ReportHits(m, before);
                 if (_skillCrit && _hits.Count > before) ProgressionHooks.ShowMeleeCrit();
-                if (n > 0 && _hits.Count > before && !_hitAny)
+                if (n > 0 && _hits.Count > before && !_hitAny && !CrewBattle.AllKnewIt(_hits, before))
                 {
                     _hitAny = true;
                     OnLandedHit(m, killed);

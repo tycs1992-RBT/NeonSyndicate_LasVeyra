@@ -24,7 +24,7 @@ namespace NeonSyndicate
                 RingTrials.Progress(_trial, _tally, _total, out have, out need);
                 line = _trial.Name.ToUpperInvariant() + "    " + have + " of " + need + "    " + RingRules.Clock(Mathf.Max(0.05f, _clock));
             }
-            else if (_mode == RingMode.Hands) line = "HAND MOVES    " + _handsDone + " of " + HandMoveRules.Moves;
+            else if (_mode == RingMode.Hands) line = "HAND MOVES    " + _handsDone + " of " + HandsAll;
             else if (_mode == RingMode.First) line = "FIRST BOUT    lesson " + (_wave + 1) + " of " + RingRules.FirstBout.Length + "    " + RingRules.Clock(Mathf.Max(0.05f, _clock));
             else line = "PROVING RING    " + RingRules.TopLine(_tally.Fallen, _total, _clock, _tally.AnswersGiven);
             float tw = Mathf.Max(520f, UIKit.Measure(line, 22, FontStyle.Bold).x + 60f);

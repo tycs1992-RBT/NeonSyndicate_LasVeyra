@@ -62,7 +62,7 @@ namespace NeonSyndicate
             if (to.sqrMagnitude > 0.01f) Facing = MathUtil.YawOf(to);
             _giantWay = to.sqrMagnitude > 0.01f ? to.normalized : P.transform.forward;
             _giantHand = HandFx.Grab(ArmWeapons.Tone(_giantForm));
-            _giantHand.Reach(ArmWeapons.HandPoint(P, false), t.transform, t.BodyHeight, HandMoveRules.GrabCloses);
+            _giantHand.Reach(ArmWeapons.HandPoint(P, false), GiantAim(t), TallOf(t), HandMoveRules.GrabCloses / GiantRate);
             CombatDirector.MarkCombat();
             MoveBook.Used("fight.finish");
             ArmWeapons.Did(HandMove.GiantHand, _giantForm);
@@ -75,7 +75,7 @@ namespace NeonSyndicate
         private void UpdateGiant(float dt)
         {
             Motion = Vector3.zero;
-            _giantT += dt;
+            _giantT += dt * GiantRate;
             bool gone = _giant == null || (_giantStep < 2 && _giant.IsDead);
             if (gone || P.Weapons.Current.Id != _moveWeapon || _giantT >= HandMoveRules.GrabSeconds)
             {
@@ -83,9 +83,10 @@ namespace NeonSyndicate
                 return;
             }
             PoseGiant();
-            Vector3 to = MathUtil.Flat(_giant.transform.position - P.transform.position);
+            Vector3 to = MathUtil.Flat(_giant.ChestPosition - P.transform.position);
             if (_giantStep == 0)
             {
+                FollowGrip(_giant);
                 if (to.sqrMagnitude > 0.04f) Facing = Mathf.MoveTowardsAngle(Facing, MathUtil.YawOf(to), 900f * dt);
                 if (_giantT >= HandMoveRules.GrabCloses) CloseGiant();
                 return;
@@ -102,7 +103,7 @@ namespace NeonSyndicate
                 // Up, and with the swing of his arm a little back and higher: then it flings.
                 Vector3 at = _giantFrom + Vector3.up * (_giantRoom * (up + 0.25f * back)) - _giantWay * (0.7f * back);
                 _lifted.CarryToH8S(at, _giantYaw);
-                _giantHand.Hold(at + Vector3.up * (_giant.BodyHeight * 0.55f), Quaternion.LookRotation(_giantWay));
+                _giantHand.Hold(at + Vector3.up * (TallOf(_giant) * 0.55f), Quaternion.LookRotation(_giantWay));
             }
             else _giantHand.Hold(_giant.ChestPosition, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : P.transform.forward));
             if (_giantT >= HandMoveRules.GrabThrows) LetGiantGo();
@@ -123,13 +124,14 @@ namespace NeonSyndicate
             _giantStep = 1;
             if (_lifted != null)
             {
-                if (_lifted.IsRagdolled) _lifted.GetUp();
-                _giantFrom = _lifted.transform.position;
+                if (_lifted.IsRagdolled) _giantFrom = TakeFromAir(_lifted);
+                else _giantFrom = _lifted.transform.position;
                 _giantYaw = _lifted.transform.eulerAngles.y;
                 RaycastHit hit;
                 float room = Physics.Raycast(_giantFrom + Vector3.up, Vector3.up, out hit, 3.6f, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.distance + 1f : 4.6f;
-                _giantRoom = Mathf.Clamp(room - _giant.BodyHeight - 0.5f, 0f, HandMoveRules.GrabLift);
+                _giantRoom = Mathf.Clamp(room - TallOf(_giant) - 0.5f, 0f, _linkGiant ? LinkRules.GiantLift : HandMoveRules.GrabLift);
                 _lifted.BeginCarryH8S();
+                _lifted.CarryToH8S(_giantFrom, _giantYaw);
             }
             CombatDirector.HitStop(0.05f);
             if (Game.Cam != null) Game.Cam.Shake(0.22f);
@@ -142,7 +144,7 @@ namespace NeonSyndicate
             _giantStep = 2;
             CharacterBase t = _giant;
             NpcController thrown = _lifted;
-            Vector3 velocity = _giantWay * HandMoveRules.ThrowSpeed + Vector3.up * HandMoveRules.ThrowUp;
+            Vector3 velocity = _giantWay * (HandMoveRules.ThrowSpeed * (_linkGiant ? LinkRules.GiantPower : 1f)) + Vector3.up * HandMoveRules.ThrowUp;
             if (thrown != null)
             {
                 _lifted = null;
@@ -206,7 +208,7 @@ namespace NeonSyndicate
         private void DropGiant()
         {
             if (!_giantOn) return;
-            _giantOn = false;
+            _giantOn = _linkGiant = false;
             if (_lifted != null) _lifted.EndCarryH8S(Vector3.zero, 0.8f);
             NpcController held = _giant as NpcController;
             if (held != null && !held.IsDead && held.Anim != null) held.Anim.StaggerT = -1f;

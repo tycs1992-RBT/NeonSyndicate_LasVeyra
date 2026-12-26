@@ -88,6 +88,7 @@ namespace NeonSyndicate
             if (_burst) _slam = false;
             if (_gaunt) _moveBaseDamage = _burst ? SwapDamage : GauntletWorth(_moveForm) * (_slam ? HandMoveRules.SlamPower : 1f);
             if (_gaunt && move.Kind == MoveKind.Air && LootGauntlets.Has(_moveForm, LootGauntletRules.Skyhook)) _moveBaseDamage *= SkyhookPower;
+            NoteLink(move);
             // The attack he caught goes into his next heavy hit: stronger, and it costs nothing.
             if (!_gaunt || _burst || move.Kind != MoveKind.Heavy || !SpendCaught()) return;
             _moveBaseDamage *= CaughtPower;
@@ -158,6 +159,7 @@ namespace NeonSyndicate
         /// <summary>Holds an air plunge until he meets the ground, and lets a light air hit hang for a moment. Returns the time step to use.</summary>
         private float AirStep(MeleeMove m, float dt)
         {
+            if (_linkDash || _linkPound) return LinkStep(m, dt);
             if (m.Kind != MoveKind.Air || !_gaunt) return dt;
             if (m.Area)
             {
@@ -177,6 +179,7 @@ namespace NeonSyndicate
         private void OnGauntletSwing(MeleeMove m)
         {
             if (!_gaunt || ArmWeapons.Instance == null) return;
+            NoteBlow();
             ArmWeapons.Instance.Strikes(P, _moveForm, m, GauntletMoves.HitOf(_moveClass, m, Charged), _burst, _ender);
             BattleHooks.RaiseSwung(_moveForm, _burst ? GauntletHit.Swap : GauntletMoves.HitOf(_moveClass, m, Charged), P.ChestPosition + P.transform.forward * (m.Range * 0.5f), m.Range * 0.5f + 0.5f);
         }
@@ -189,6 +192,8 @@ namespace NeonSyndicate
             float worth = _moveBaseDamage * m.Damage;
             for (int i = from; i < _hits.Count; i++)
             {
+                // Whoever knew this blow took nothing of it.
+                if (CrewBattle.KnewIt(_hits[i])) continue;
                 bool fresh = Time.time < _swapUntil;
                 if (GauntletMarks.Landed(_hits[i], _moveForm, hit, fresh, fresh ? BattleSource.Swap : BattleSource.MainHand, worth)) _swapUntil = 0f;
             }
