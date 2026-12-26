@@ -91,7 +91,7 @@ namespace NeonSyndicate
                 a.Heart = Shapes.MeshObject("Heart of the nest", heart.Levels[0], AerieSkins(heart.Slots[0], "", family), a.Go.transform, false).transform;
                 a.Heart.localPosition = NestHeart;
             }
-            Interactable use = Interactable.Create("Aerie " + AerieRules.Name(i), a.World(NestMiddle + Vector3.up * 0.4f), 5.8f, AerieRules.Name(i), delegate { UseNest(a); }, a.Go.transform);
+            Interactable use = Interactable.Create("Aerie " + AerieRules.Name(i), a.World(NestMiddle + Vector3.up * 0.4f), 8f, AerieRules.Name(i), delegate { UseNest(a); }, a.Go.transform);
             use.HeightTolerance = 3f;
             use.Condition = delegate { return !GiftOn && !RiteOn && !CombatDirector.InCombat && !UnleashOn && !AerieRules.Has(Aeries, a.Index) && Game.Player != null && !Game.Player.Mounted; };
             use.DynamicPrompt = delegate { return NestPrompt(); };

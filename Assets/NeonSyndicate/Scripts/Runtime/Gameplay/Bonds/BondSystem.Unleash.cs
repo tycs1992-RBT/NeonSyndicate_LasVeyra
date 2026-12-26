@@ -600,6 +600,7 @@ namespace NeonSyndicate
             if (Game.Fx != null) Game.Fx.GroundDust(feet, 2.4f, 14);
             if (Game.Cam != null) Game.Cam.Shake(0.4f);
             Pad.Rumble(0.7f, 0.9f, 0.16f);
+            StrikeThings(r, at, PetUnleashRules.BlowWide, OwnWorth(r) * PetUnleashRules.BlowSide, true);
             _fieldFoes.Clear();
             _fieldFoes.AddRange(LootCombat.FoesAround(at, PetUnleashRules.BlowWide, pl.gameObject));
             for (int i = 0; i < _fieldFoes.Count; i++)

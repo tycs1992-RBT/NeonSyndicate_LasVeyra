@@ -26,7 +26,13 @@ namespace NeonSyndicate
 
         private void MountFraming(PlayerController p, ref float dist, ref float shoulder, ref float fov)
         {
-            if (_oneBlend > 0f) dist += (p.Aiming ? 0.35f : 1f) * Mathf.SmoothStep(0f, 1f, _oneBlend);
+            if (_oneBlend > 0f)
+            {
+                // One with a master he is broader and may carry wings: with a gun at his eye the camera stands further off and aside.
+                float one = Mathf.SmoothStep(0f, 1f, _oneBlend);
+                dist += (p.AimingDownSights ? 1.15f : p.Aiming ? 0.6f : 1f) * one;
+                if (p.AimingDownSights) shoulder += 0.42f * one;
+            }
             if (_mountBlend <= 0f) return;
             float k = Mathf.SmoothStep(0f, 1f, _mountBlend), v = p.MountSpeed, fast = Mathf.InverseLerp(8f, 45f, v);
             float zoom = p.Aiming ? 0.72f : 1f;

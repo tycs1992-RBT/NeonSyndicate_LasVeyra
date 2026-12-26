@@ -15,7 +15,10 @@ namespace NeonSyndicate
             DebugPages.Register(new MenuPage { Title = "Travel", Order = 46, Draw = DrawDebug });
         }
 
-        /// <summary>Bottom centre, below the objective line: name, speed and a bar (speed, or the leap charge).</summary>
+        /// <summary>
+        /// Bottom centre, below the objective line: name, speed and a bar (speed, or the leap charge). While the row of his hands
+        /// and quick powers stands there, it is a slimmer line above that row.
+        /// </summary>
         private void DrawHud(float w, float h)
         {
             PlayerController p = Game.Player;
@@ -53,12 +56,14 @@ namespace NeonSyndicate
                 ? Mathf.RoundToInt(TravelMath.LeapHeight(fill)) + " m leap"
                 : Mathf.RoundToInt(speed * 2.23694f) + " speed";
             if (m == TravelMode.Flight && !charging) right += "   ALT " + Mathf.RoundToInt(Mathf.Max(0f, p.transform.position.y)) + " m";
-            float bw = 330f, bh = 46f;
-            Rect r = new Rect(w * 0.5f - bw * 0.5f, h - 86f, bw, bh);
+            bool row = CalmHud.GauntletPanel;
+            int size = row ? 16 : 20;
+            float bw = 330f, bh = row ? 34f : 46f, top = row ? 3f : 4f;
+            Rect r = new Rect(w * 0.5f - bw * 0.5f, row ? h - 140f : h - 86f, bw, bh);
             CrystalUi.Plate(r, new Color(0f, 0f, 0f, 0.55f), col);
-            UIKit.Text(new Rect(r.x + 14f, r.y + 4f, 150f, 26f), name, 20, col, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(r.x + 110f, r.y + 4f, bw - 124f, 26f), right, 20, Color.white, TextAnchor.UpperRight, FontStyle.Bold);
-            UIKit.Bar(new Rect(r.x + 14f, r.y + 32f, bw - 28f, 6f), Mathf.Clamp01(fill), col, new Color(1f, 1f, 1f, 0.15f));
+            UIKit.Text(new Rect(r.x + 14f, r.y + top, 150f, 26f), name, size, col, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIKit.Text(new Rect(r.x + 110f, r.y + top, bw - 124f, 26f), right, size, Color.white, TextAnchor.UpperRight, FontStyle.Bold);
+            UIKit.Bar(new Rect(r.x + 14f, r.y + (row ? 25f : 32f), bw - 28f, row ? 4f : 6f), Mathf.Clamp01(fill), col, new Color(1f, 1f, 1f, 0.15f));
         }
 
         private void DrawDebug(Rect r)

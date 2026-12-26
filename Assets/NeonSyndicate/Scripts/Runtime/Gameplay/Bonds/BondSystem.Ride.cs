@@ -17,6 +17,8 @@ namespace NeonSyndicate
         private int _saddlePack;
         private readonly Dictionary<CharacterBase, float> _rammed = new Dictionary<CharacterBase, float>();
         private readonly List<CharacterBase> _saddleFoes = new List<CharacterBase>(16);
+        private readonly HashSet<IDamageable> _saddleThings = new HashSet<IDamageable>();
+        private readonly Collider[] _saddleNear = new Collider[48];
 
         /// <summary>True while he is on the pet's back.</summary>
         public bool Mounted { get { PlayerController pl = Game.Player; return pl != null && pl.Mounted; } }
@@ -209,9 +211,11 @@ namespace NeonSyndicate
             if (pl == null || !pl.InSaddle || _body == null) return;
             float dmg = StrongWorth(r);
             WarFamily f = HeartOf(r);
+            float reach = PetRideRules.BiteReach(r.Archetype, StageOf(r));
+            if (!pl.MountAir) StrikeThings(r, _body.transform.position + way * (reach - 0.6f) + Vector3.up * 1.1f, StageOf(r) >= PetStageRules.Master ? 2f : 1.5f, dmg * 1.15f, true);
             if (close)
             {
-                List<CharacterBase> foes = Before(pl, way, PetRideRules.BiteReach(r.Archetype, StageOf(r)) + 1f, 0.35f);
+                List<CharacterBase> foes = Before(pl, way, reach + 1f, 0.35f);
                 for (int i = 0; i < foes.Count && i < 4; i++)
                 {
                     PetBlow(r, foes[i], i == 0 ? dmg * 1.15f : dmg * 0.7f, 1.5f, _body.MouthPosition, 26f, i == 0, BattleSource.Pet);
@@ -277,6 +281,7 @@ namespace NeonSyndicate
             {
                 Vector3 at = PedManager.Ground(feet + way * (front * 0.6f + (reach - front * 0.6f) * i / 3f) + Vector3.up * 1.5f);
                 LookPower.Burst(at, at + Vector3.up * 0.8f, PetHeartRules.MarkOf(f), (ReducedEffectsH8S ? 0.5f : 0.75f) + 0.18f * i);
+                StrikeThings(r, at + Vector3.up, 1.5f + 0.25f * i, dmg * 0.8f, i == 1);
             }
             BattleFx.Cable(f, mouth, mouth + way * reach, 0.35f);
             BattleSounds.Play(BattleSounds.Clip.Beam, f, mouth, 1f, 0.75f);
@@ -304,6 +309,7 @@ namespace NeonSyndicate
             if (r == null || pl == null || _body == null) return;
             int stage = StageOf(r);
             float worth = StrongWorth(r) * PetRideRules.Ram(r.Archetype, speed, PetRideRules.Run(r.Archetype, stage, true));
+            ScatterProps(way, speed, PetStageRules.Size(r.Archetype, stage).Front * 0.8f + 0.5f);
             List<CharacterBase> foes = Before(pl, way, PetStageRules.Size(r.Archetype, stage).Front * 0.8f + 0.8f, 0.45f);
             for (int i = 0; i < foes.Count && i < 6; i++)
             {
@@ -344,6 +350,32 @@ namespace NeonSyndicate
                 else if (!c.IsDead) Pin(c, 0.8f);
             }
             if (_saddleFoes.Count > 0) CombatDirector.MarkCombat();
+            StrikeThings(r, at + Vector3.up * 0.8f, reach, dmg, true);
+        }
+
+        /// <summary>What is no living being takes the blows of the pet like his own: wards, turrets, targets, braziers, crates, hostile cars.</summary>
+        private void StrikeThings(CompanionRecord r, Vector3 at, float reach, float worth, bool first)
+        {
+            if (first) _saddleThings.Clear();
+            if (Game.Abilities == null || Game.Abilities.HurtThings(at, reach, worth, _saddleThings, (int)HeartOf(r)) == 0) return;
+            BattleFx.Impact(at, Vector3.up, HeartOf(r), 0.9f);
+            if (Game.Cam != null) Game.Cam.Shake(0.12f);
+        }
+
+        /// <summary>At a gallop what stands in the street flies out of its way. A barrel that would burst under him is left standing.</summary>
+        private void ScatterProps(Vector3 way, float speed, float ahead)
+        {
+            Vector3 at = _body.transform.position + way * ahead + Vector3.up * 0.9f;
+            int n = Physics.OverlapSphereNonAlloc(at, 1.5f, _saddleNear, Layers.ShootMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                BreakableProp prop = _saddleNear[i] != null ? _saddleNear[i].GetComponentInParent<BreakableProp>() : null;
+                _saddleNear[i] = null;
+                if (prop == null || prop.Broken || prop.Explosive) continue;
+                prop.Knock(way * Mathf.Min(18f, speed) + Vector3.up * Mathf.Min(6f, speed * 0.35f), at);
+                if (Game.Audio != null) Game.Audio.PlayAt(prop.Kind == PropKind.Hydrant || prop.Kind == PropKind.ParkingMeter ? SfxId.MetalHit : SfxId.Crash, prop.transform.position, 0.7f, 1f, 45f);
+                Pad.Rumble(0.3f, 0.2f, 0.08f);
+            }
         }
 
         /// <summary>The pet button in the saddle: its tag move, done from where it runs or flies. True when it was asked in the saddle.</summary>

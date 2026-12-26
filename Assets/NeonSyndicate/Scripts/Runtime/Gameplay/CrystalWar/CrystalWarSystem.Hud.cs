@@ -94,7 +94,7 @@ namespace NeonSyndicate
             {
                 CrystalUi.Gem(new Rect(row.x + 310f + i * 30f, row.y + 2f, 18f, 26f), glow, s.PylonDown(i) ? 0f : 1f);
             }
-            UIKit.Text(new Rect(row.x + 310f + s.Pylons * 30f + 10f, row.y, row.width - 330f - s.Pylons * 30f, row.height), "aim for the weak points", 16,
+            UIKit.Text(new Rect(row.x + 310f + s.Pylons * 30f + 10f, row.y, row.width - 330f - s.Pylons * 30f, row.height), "aim for the glow", 16,
                        new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleLeft);
         }
 

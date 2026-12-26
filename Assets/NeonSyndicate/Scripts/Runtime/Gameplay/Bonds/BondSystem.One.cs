@@ -319,6 +319,7 @@ namespace NeonSyndicate
             if (Game.Fx != null) Game.Fx.GroundDust(at, 2f, 16);
             if (Game.Cam != null) Game.Cam.Shake(0.4f);
             Pad.Rumble(0.9f, 0.5f, 0.25f);
+            StrikeThings(r, at + Vector3.up * 0.8f, reach, dmg, true);
             _oneFoes.Clear();
             _oneFoes.AddRange(LootCombat.FoesAround(at + Vector3.up, reach, pl.gameObject));
             int struck = 0;

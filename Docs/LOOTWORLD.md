@@ -133,7 +133,7 @@ the placement must not change once shipped (or the saved chests land on differen
 
 ## Files
 
-`Gameplay/LootWorldLayout.cs` (pure: chest and satchel spots), `LootWorldRules.cs` (pure: loot tables, respawn, guards,
+`Gameplay/LootWorldLayout.cs` (pure: chest and satchel spots, worked out once per city and handed out as copies), `LootWorldRules.cs` (pure: loot tables, respawn, guards,
 bounties, keys, the Collector, the save block), `LootWorld.cs` (the system, streaming, saves), `LootWorld.Chests.cs`
 (models, opening, loot), `LootWorld.Guards.cs` (crews, bounties, vault packs, key drops), `LootWorld.Caches.cs`
 (satchels, the Collector), `LootWorld.Ui.cs` (Third Eye sense, ARSENAL tally, gun shop key row, F2 page),

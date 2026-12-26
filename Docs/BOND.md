@@ -74,7 +74,9 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
 - **Riding** (`PetRideRules` numbers, `PlayerController.Mount`, `PlayerCamera.Mount`, `CompanionController.Ride`, `BondSystem.Ride`): from
   Senior on, E | Y beside the pet. The seat, holds and foot places come from `anchors.json` of each body. Glint, Skein and the wyvern
   fly, Hob and the jackal leap. From the saddle: bite, breath, a dive onto the ground, the ram of a gallop, the tag move, and his own
-  palms with aim held. Nothing throws him out of the saddle, the pet's body takes a part of every hit. A car, a bike or a mission takes
+  palms with aim held. Bite, breath and landings strike things too (`Abilities.HurtThings`: wards, turrets, targets, hostile cars, a
+  brazier of its family), and a gallop scatters what stands in the street, except barrels that would burst.
+  Nothing throws him out of the saddle, the pet's body takes a part of every hit. A car, a bike or a mission takes
   him down first, and out of the one body too (`PlayerController.EnterVehicleImmediate`). On a controller Y in a fight belongs to
   becoming one as soon as a Master is ready, so the pet offers its back only outside a fight (`RideOffered`). The door for tests is
   `BondSystem.RideNow`.

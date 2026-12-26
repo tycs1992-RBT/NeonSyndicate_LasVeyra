@@ -805,6 +805,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/LootWorldLayout.cs",
     "Assets/NeonSyndicate/Tests/EditMode/LootWorldTests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 7: from its back and as one the pet breaks things too; wings down while aiming; the flight line above the power row",
+   "files": [
+    "Docs/LOOTWORLD.md"
+   ]
   }
  ],
  "new_in": [

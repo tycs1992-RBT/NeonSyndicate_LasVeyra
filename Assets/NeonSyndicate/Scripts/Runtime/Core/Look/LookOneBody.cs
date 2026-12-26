@@ -226,7 +226,10 @@ namespace NeonSyndicate
             if (fly) open = along > 34f ? 0.84f : 1f;
             if (glide || _roar > 0f || _age < 1.1f) open = 1f;
             if (!air && along > 7f && _roar <= 0f && _age >= 1.1f) open = Mathf.Min(open, 0.22f);
-            _move.Open = dt <= 0f ? open : Mathf.MoveTowards(_move.Open, open, dt * (open > _move.Open ? 5.5f : 2.2f));
+            // With a gun at his eye the camera stands close behind him: the wings lie down for it, in the air they beat low.
+            bool aims = _p.AimingDownSights;
+            if (aims) open = air ? Mathf.Min(open, 0.4f) : 0f;
+            _move.Open = dt <= 0f ? open : Mathf.MoveTowards(_move.Open, open, dt * (open > _move.Open || aims ? 5.5f : 2.2f));
             float beat = 2.2f, size = 0.05f;
             if (fly)
             {
@@ -236,6 +239,7 @@ namespace NeonSyndicate
             }
             else if (glide) { beat = 2.4f; size = 0.10f; }
             else if (air && up > 1f) { beat = 9f; size = 1f; }
+            if (aims) size = Mathf.Min(size, 0.3f);
             _move.Beat = Mathf.Repeat(_move.Beat + dt * beat, Mathf.PI * 2f);
             _move.BeatSize = dt <= 0f ? size : Mathf.MoveTowards(_move.BeatSize, size, dt * 3f);
             float prone = (fly || glide) && a != null ? Mathf.Clamp01(a.TravelLean.x / 78f) * Mathf.Clamp01(a.TravelBlend) : 0f;

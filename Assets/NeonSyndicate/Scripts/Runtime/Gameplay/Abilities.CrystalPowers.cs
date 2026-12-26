@@ -199,12 +199,14 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Hits the things around a point that are not people: pylons, turrets, targets, props and hostile cars. Whatever is
-        /// already in the set is left alone, so a line of blades does not cut the same turret three times.
+        /// already in the set is left alone, so a line of blades does not cut the same turret three times. The pet he rides uses
+        /// it too and brings its family along (a brazier of Ember takes fire from its breath). Returns how many it struck.
         /// </summary>
-        private void HurtThings(Vector3 centre, float radius, float amount, HashSet<IDamageable> once)
+        internal int HurtThings(Vector3 centre, float radius, float amount, HashSet<IDamageable> once, int family = -1)
         {
             PlayerController p = Game.Player;
-            if (p == null) return;
+            if (p == null) return 0;
+            int struck = 0;
             int n = Physics.OverlapSphereNonAlloc(centre, radius, _around, Layers.ShootMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
@@ -216,12 +218,24 @@ namespace NeonSyndicate
                 Vehicle v = d as Vehicle;
                 if (v != null)
                 {
-                    if (v != p.CurrentVehicle && CanHurt(v.Driver)) v.ApplyDamage(amount, p.gameObject);
+                    if (v != p.CurrentVehicle && CanHurt(v.Driver))
+                    {
+                        v.ApplyDamage(amount, p.gameObject);
+                        struck++;
+                    }
                     continue;
                 }
                 Vector3 at = c.bounds.center;
-                d.TakeDamage(DamageInfo.Make(amount, at, at - centre, p.gameObject, DamageType.Power));
+                DamageInfo info = DamageInfo.Make(amount, at, at - centre, p.gameObject, DamageType.Power);
+                if (family >= 0)
+                {
+                    info.HasFamily = true;
+                    info.Family = (WarFamily)family;
+                }
+                d.TakeDamage(info);
+                struck++;
             }
+            return struck;
         }
 
         // ================================================================== the two fast ones

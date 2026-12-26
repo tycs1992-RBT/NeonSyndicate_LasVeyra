@@ -150,6 +150,8 @@ namespace NeonSyndicate
         /// <summary>Puts the player back on their feet at full health (respawn, mission restart, debug teleport).</summary>
         public void Respawn(Vector3 pos, float yaw)
         {
+            // The bones get their own lengths back below: he and his pet are two again before that.
+            if (Game.Bonds != null) Game.Bonds.DropOneBody();
             if (InVehicle) ExitVehicleImmediate(false);
             if (IsRagdolled) Ragdoll.Deactivate();
             Anim.Frozen = false;
