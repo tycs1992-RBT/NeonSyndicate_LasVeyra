@@ -11,8 +11,8 @@ from kitlib import fbm, bake
 from beasts import HIDE, BELLY, CRYSTAL, GLOW, CLAW, ACCENT, MEMBRANE, MOUTH, SCALES, FUR, CHITIN, STONE, IRON, SKIN, WING, HORN, GLASS, EYE
 CRACKED, GROWN, WETBLACK, IRIS, MOLTEN, ARC, LIGHT, SMOKE = range(11, 19)
 unit = W.unit
-TINT = dict(none=0, frost=1, tan=2, cream=3, sand=4, granite=5, lava=6, dust=7, slate=8, yellow=9, umber=10, flesh=11, ivory=12, ice=13, lilac=14, coal=15, amber=16, snow=17)      # the same list lives in NeonCharacterURP.shader
-TONES = np.array([(0, 0, 0), (.40, .46, .53), (.36, .25, .14), (.60, .52, .40), (.46, .34, .20), (.25, .255, .27), (.17, .085, .055), (.27, .235, .19), (.10, .11, .13), (.62, .40, .05), (.10, .068, .045), (.36, .10, .09), (.62, .55, .43), (.42, .52, .60), (.52, .49, .66), (.030, .030, .034), (.75, .38, .08), (.62, .65, .68)])
+TINT = dict(none=0, frost=1, tan=2, cream=3, sand=4, granite=5, lava=6, dust=7, slate=8, yellow=9, umber=10, flesh=11, ivory=12, ice=13, lilac=14, coal=15, amber=16, snow=17, violet=18, storm=19)      # the same list lives in NeonCharacterURP.shader
+TONES = np.array([(0, 0, 0), (.40, .46, .53), (.36, .25, .14), (.60, .52, .40), (.46, .34, .20), (.25, .255, .27), (.17, .085, .055), (.27, .235, .19), (.10, .11, .13), (.62, .40, .05), (.10, .068, .045), (.36, .10, .09), (.62, .55, .43), (.42, .52, .60), (.52, .49, .66), (.030, .030, .034), (.75, .38, .08), (.62, .65, .68), (.20, .125, .37), (.115, .135, .165)])
 A = lambda *x: np.array(x, float)
 
 

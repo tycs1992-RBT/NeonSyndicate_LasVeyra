@@ -32,10 +32,10 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
 
 | Stage | Size | What it does |
 |---|---|---|
-| Baby | 0.3 m high, on his shoulder or at his heel | Finds things, lights a trail, throws a small spark of its crystal in a fight. It cannot be hurt. |
-| Junior | about 1 m, up to his hip | The full partner: own attacks, tag move, stepping in, striking together, the Bond Form. |
-| Senior | back at 1.0 to 1.4 m, head at 1.5 to 2.2 m | Big enough to carry him (seat, holds and foot places are built, riding comes in Run 7). Stronger, wider moves. |
-| Master | back at 1.6 to 2.2 m, head at 2.4 to 3.8 m | A great beast with a crown of grown crystal. Near it his blows of its crystal are stronger. Unleash. |
+| Baby | 0.3 to 0.4 m high, on his left shoulder or before his feet | Finds things, lights a trail, throws a small spark of its crystal in a fight. It cannot be hurt. |
+| Junior | 1.1 to 1.3 m at the top of its head, back at his hip | The full partner: own attacks, tag move, stepping in, striking together, the Bond Form. |
+| Senior | back at 1.0 to 1.4 m, 2.1 to 2.6 m at the highest point | Big enough to carry him (seat, holds and foot places are built, riding comes in Run 7). Stronger, wider moves. |
+| Master | back at 1.6 to 2.2 m, 3.8 to 5.1 m at the tip of its crown or wing | A great beast with a crown of grown crystal. Near it his blows of its crystal are stronger. Unleash. |
 
 - **Growing:** by what the pet has done and by a rite. Junior at pet level 2. Senior at pet level 4 and heart level 3. Master at
   rank Awakened. The numbers live in one place: `Gameplay/Bonds/PetStageRules` (tests: `PetStageRulesTests`).
@@ -45,3 +45,22 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
 - **Saves:** fields are only added (`CompanionRecord.Stage`). A pet from an old save wakes as a Junior, or as a Senior if it was
   Awakened at level 5. No pet starts as a Master. A stage never goes back.
 - **Free Roam:** Pause > BONDS sets any pet to any stage at once. The story keeps the real growth.
+
+### As built in Run 6 (read this before Run 7)
+
+- **Who starts where:** the story starts with a Baby Glint. Hob and Skein join as Babies. A tamed Neon Jackal or Violet Wyvern comes
+  grown and joins as a Junior. Free Roam starts every pet as a Junior, so that it is seen at once.
+- **Master in the story:** the rank Awakened, or 800 trust and pet level 5: then the rite itself awakens the pet.
+- **The four stones** (`WorldObjectPlanner.Stones`, any pet may use any stone): Ember in the Steppe, the nearest one, 829 m from Veyra
+  Lofts; Storm in the Dune Sea beside a road; Void in Redspire below the fire tower; Glass in the Glasslight beside a crossroad.
+  Pause > BONDS > GROWING marks the nearest one, and in Free Roam TAKE ME THERE brings him to it.
+- **The rite:** `BondSystem.Rite`, clock and camera in the pure `RiteRules`, light in `PetRiteFx`, the stone in `RiteStoneLook`.
+- **Bodies:** 25 files (four stages and the sire for each pet), made by `tools/look/blender/stages`. The skeleton numbers in
+  `Creatures/PetStageLooks` are frozen, because the bodies are built on them. The dark babies wear a lighter young coat (`PetCoat`).
+- **For riding:** `tools/look/blender/stages/<pet>/anchors.json` holds the seat, two holds and two foot places of the Senior and the
+  Master, each as bone name and position in the rest pose (x to the side, y up, z forward, in metres).
+- **Folding:** `BondSystem.Fold`. `Fits` asks whether a body of that stage has room, `PetFx.Lantern` is the light at his shoulder.
+- **Place in a fight:** `PetFightPlace` keeps it where the camera sees it, `PetFx.Foot` is the ring of light under it.
+- **Unleash:** `BondSystem.Unleash`, numbers in the pure `PetUnleashRules`, the body in `PetSire`, light in `PetUnleashFx`. Ten seconds,
+  then 45 seconds of rest (10 in Free Roam). A boss loses at most 12 percent of its whole health to one Unleash.
+- **Not measured:** the pace of growing on a new save. The steps above are the first guess of the order.

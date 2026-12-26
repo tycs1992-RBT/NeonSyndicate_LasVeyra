@@ -175,7 +175,7 @@ Shader "NeonSyndicate/Character URP"
             };
 
             // Look Revamp: natural hide colours, picked by the vertex colour byte (0: the palette's own).
-            static const float3 LookTint[18] = { float3(0, 0, 0), float3(.40, .46, .53), float3(.36, .25, .14), float3(.60, .52, .40), float3(.46, .34, .20), float3(.25, .255, .27), float3(.17, .085, .055), float3(.27, .235, .19), float3(.10, .11, .13), float3(.62, .40, .05), float3(.10, .068, .045), float3(.36, .10, .09), float3(.62, .55, .43), float3(.42, .52, .60), float3(.52, .49, .66), float3(.030, .030, .034), float3(.75, .38, .08), float3(.62, .65, .68) };
+            static const float3 LookTint[20] = { float3(0, 0, 0), float3(.40, .46, .53), float3(.36, .25, .14), float3(.60, .52, .40), float3(.46, .34, .20), float3(.25, .255, .27), float3(.17, .085, .055), float3(.27, .235, .19), float3(.10, .11, .13), float3(.62, .40, .05), float3(.10, .068, .045), float3(.36, .10, .09), float3(.62, .55, .43), float3(.42, .52, .60), float3(.52, .49, .66), float3(.030, .030, .034), float3(.75, .38, .08), float3(.62, .65, .68), float3(.20, .125, .37), float3(.115, .135, .165) };
 
             Varyings CharacterVertex(Attributes input)
             {
@@ -215,7 +215,7 @@ Shader "NeonSyndicate/Character URP"
                 output.shade = float4(input.shade.xy, lookMg.r, lookMg.a);
                 output.glow = SAMPLE_TEXTURE2D_LOD(_EmTex, sampler_EmTex, output.uv.xy, 0).rgb;
                 int lookTint = (int)(input.shade.z * 255.0 + 0.5);
-                if (input.restPose.w > 0.5 && lookTint > 0 && lookTint < 18) { output.tone = LookTint[lookTint]; output.shade.zw = float2(0.0, 0.34); }
+                if (input.restPose.w > 0.5 && lookTint > 0 && lookTint < 20) { output.tone = LookTint[lookTint]; output.shade.zw = float2(0.0, 0.34); }
                 return output;
             }
 

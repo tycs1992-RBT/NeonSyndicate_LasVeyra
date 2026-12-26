@@ -317,7 +317,7 @@ namespace NeonSyndicate
                     b.Uv[i] = new Vector2(r.ReadUInt16() / 65535f, r.ReadUInt16() / 65535f);
                     b.Slot[i] = r.ReadByte();
                     b.Kind[i] = r.ReadByte();
-                    b.Shade[i] = new Color32(r.ReadByte(), r.ReadByte(), tint, 255);
+                    b.Shade[i] = new Color32(r.ReadByte(), r.ReadByte(), (byte)PetCoat.Tint(key, b.Slot[i], b.Kind[i], tint), 255);
                     BoneWeight w = new BoneWeight { boneIndex0 = r.ReadByte(), boneIndex1 = r.ReadByte(), boneIndex2 = r.ReadByte(), boneIndex3 = r.ReadByte() };
                     w.weight0 = r.ReadByte() / 255f;
                     w.weight1 = r.ReadByte() / 255f;

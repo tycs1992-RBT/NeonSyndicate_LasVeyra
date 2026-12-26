@@ -147,5 +147,25 @@ namespace NeonSyndicate.Tests
                 Assert.Less(PetStageRules.BodyHeight(pet, PetStageRules.Baby) * PetStageRules.BabyOnGround, PetStageRules.BodyHeight(pet, PetStageRules.Junior) * 0.6f, pet + ": still clearly a baby");
             for (int s = PetStageRules.Junior; s <= PetStageRules.Master; s++) Assert.Greater(PetStageRules.Ring(s), PetStageRules.Ring(s - 1), "the ring grows with it");
         }
+
+        [Test]
+        public void OnlyTheDarkBabiesWearAYoungCoat()
+        {
+            // Hide and belly of the three dark babies change, their crystals, eyes, wings and claws do not.
+            foreach (string pet in new[] { BondIds.AshWarden, BondIds.NeonJackal, BondIds.VioletWyvern })
+            {
+                for (int part = 0; part < 8; part++)
+                    for (int surface = 0; surface < 19; surface++)
+                    {
+                        int tint = PetCoat.Tint("pet_" + pet + "_s0", part, surface, 0);
+                        bool coat = part < 2 && surface >= 1 && surface <= 6;
+                        Assert.AreEqual(coat, tint != 0, pet + " part " + part + " surface " + surface);
+                        Assert.Less(tint, PetCoat.Count, "the shader knows no more hide colours");
+                    }
+                Assert.AreEqual(15, PetCoat.Tint("pet_" + pet + "_s0", 0, 2, 15), "a colour set in Blender stays");
+                foreach (string grown in new[] { "_s1", "_s2", "_s3", "_sire" }) Assert.AreEqual(0, PetCoat.Tint("pet_" + pet + grown, 0, 2, 0), pet + grown);
+            }
+            foreach (string pet in new[] { BondIds.QuartzGuide, BondIds.StormSkimmer }) Assert.AreEqual(0, PetCoat.Tint("pet_" + pet + "_s0", 0, 1, 0), pet);
+        }
     }
 }
