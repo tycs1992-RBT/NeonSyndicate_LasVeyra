@@ -220,7 +220,7 @@ namespace NeonSyndicate
             }
             if (_rig.Body != _body) Retarget();
             if (_complete && !review && !KeepSkinWeights()) return;
-            ApplyPresentation(LiveCastRules.Present(review || LiveCastNotice.CompareLegacy, _body != null && _body.enabled, OwnerShadows()));
+            ApplyPresentation(LiveCastRules.Present(review || LiveCastNotice.CompareLegacy, _body != null && _body.enabled && !_owner.Morphed, OwnerShadows()));
             if (!_appliedShow || (GameTime.Paused && !_needPose)) return;
             // The bones rest this frame: this body hangs on the same person and moves along by itself.
             if (!_needPose && _owner.Anim != null && _owner.Anim.RestFrame == Time.frameCount) return;

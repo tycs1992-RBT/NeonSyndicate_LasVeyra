@@ -44,6 +44,14 @@ namespace NeonSyndicate
                 _call.Reset();
                 return;
             }
+            if (pl.Mounted)
+            {
+                // On its back there is nothing to call or to send: only its tag move.
+                _hold.Reset();
+                _call.Reset();
+                ReadAssistButton();
+                return;
+            }
             HoldGesture.Result g = _hold.Update(Act.CompanionDown, Act.CompanionHeld, Time.unscaledDeltaTime);
             CompanionCallGestureH8S.Command command = _call.Update(g, Act.CompanionDown, Settings.CompanionDoubleTapCallH8S, Time.unscaledDeltaTime);
             if (command == CompanionCallGestureH8S.Command.Toggle) ToggleFollowWait();

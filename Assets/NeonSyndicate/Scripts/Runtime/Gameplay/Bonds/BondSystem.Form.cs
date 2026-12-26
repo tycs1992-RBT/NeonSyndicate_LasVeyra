@@ -26,13 +26,13 @@ namespace NeonSyndicate
         public int FormKind { get { return _formOn ? _formKind : -1; } }
 
         /// <summary>1 to 0: what is left of the Bond Form.</summary>
-        public float FormLeft01 { get { return _formOn ? Mathf.Clamp01(_formLeft / _formWhole) : 0f; } }
+        public float FormLeft01 { get { return !_formOn ? 0f : _whole ? Mathf.Clamp01(_linkMeter) : Mathf.Clamp01(_formLeft / _formWhole); } }
 
         /// <summary>What the Bond Form makes of his gauntlets (1 without it).</summary>
-        public static float FormWorth { get { return Game.Bonds != null && Game.Bonds._formOn ? PetBattleRules.FormPower : 1f; } }
+        public static float FormWorth { get { return Game.Bonds != null && Game.Bonds._formOn ? OneRules.Power(StageOf(Game.Bonds.Active)) : 1f; } }
 
-        /// <summary>True while the moment of an air dash protects him.</summary>
-        public bool AirSafe { get { return _dashLeft > 0f; } }
+        /// <summary>True while the moment of an air dash protects him, or the light that threw him and his master apart.</summary>
+        public bool AirSafe { get { return _dashLeft > 0f || PartedSafe; } }
 
         /// <summary>True when holding the pet button starts the Bond Form now (else it opens the wheel of hearts).</summary>
         public bool FormReady
@@ -48,14 +48,19 @@ namespace NeonSyndicate
             }
         }
 
-        private bool TryForm()
+        private bool TryForm() { return FormReady && StartForm(OneMaster); }
+
+        /// <summary>The two become one: the Bond Form of a junior or a senior, or the whole body with a master (then also outside a fight).</summary>
+        private bool StartForm(bool whole)
         {
-            if (!FormReady) return false;
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
             WarFamily f = HeartOf(r);
+            bool fight = !whole || CombatDirector.InCombat, onWings = pl.MountAir;
+            Vector3 speed = pl.Velocity;
             EndAssist();
             EndBrace(false);
+            pl.DropMount();
             _body.StopLeap();
             Vector3 from = _folded ? LanternPoint(pl) : _body.ChestPosition, chest = pl.ChestPosition;
             if (_folded) Unfolded();
@@ -73,18 +78,28 @@ namespace NeonSyndicate
             _volleyAt = Time.time + 0.7f;
             _eruptAt = _blinkAt = _dashAt = 0f;
             _dashLeft = 0f;
-            _formLook = LookBondForm.Show(pl, _formKind);
+            _whole = whole;
+            _wholeKind = whole ? r.Archetype : "";
+            _oneHeart = f;
+            _oneFought = CombatDirector.InCombat;
+            _onePullAt = 0f;
+            _saddlePack = 0;
+            // A grown pet gives him a body made for the two of them; without that file the pieces of the Bond Form stand in for it.
+            _oneLook = LookOneBody.Show(pl, _body, OneRules.Depth(StageOf(r)), f);
+            if (_oneLook != null) _oneLook.Roar(whole ? 0.9f : 0f);
+            _formLook = _oneLook == null ? LookBondForm.Show(pl, _formKind) : null;
+            if (onWings) pl.OneFliesOn(speed);
             // No ring on the ground here: rings and lines belong to the signs of an enemy's attack.
-            LookPower.Burst(pl.transform.position, chest, PetHeartRules.MarkOf(f), ReducedEffectsH8S ? 0.6f : 0.85f);
-            PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.8f, 0.8f);
-            BattleSounds.Play(BattleSounds.Clip.ClashWin, f, chest, 1f, 0.9f);
-            CombatDirector.Slow(0.4f, 0.3f);
-            CombatDirector.MarkCombat();
+            LookPower.Burst(pl.transform.position, chest, PetHeartRules.MarkOf(f), (ReducedEffectsH8S ? 0.6f : 0.85f) * (whole ? 1.6f : 1f));
+            PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.8f, whole ? 0.65f : 0.8f);
+            BattleSounds.Play(BattleSounds.Clip.ClashWin, f, chest, 1f, whole ? 0.72f : 0.9f);
+            CombatDirector.Slow(whole ? 0.5f : 0.4f, 0.3f);
+            if (fight) CombatDirector.MarkCombat();
             if (Game.Cam != null) Game.Cam.Shake(0.35f);
             Pad.Rumble(0.8f, 0.9f, 0.35f);
             // Whoever stood close is thrown back by the light.
             _formFoes.Clear();
-            _formFoes.AddRange(LootCombat.FoesAround(chest, 4.5f, pl.gameObject));
+            if (fight) _formFoes.AddRange(LootCombat.FoesAround(chest, whole ? 6f : 4.5f, pl.gameObject));
             for (int i = 0; i < _formFoes.Count; i++)
             {
                 CharacterBase c = _formFoes[i];
@@ -94,10 +109,17 @@ namespace NeonSyndicate
                 else if (!c.IsDead) Pin(c, 0.7f);
             }
             _formFoes.Clear();
-            if (Game.Hud != null) Game.Hud.CombatText(PetBattleRules.FormNames[_formKind], PetHeartRules.Ink(f));
-            Say(PetBattleRules.FormTexts[_formKind], 5f, false);
-            PetXpAdd(r, PetBattleRules.XpForm);
-            MoveBook.Used("pet.form");
+            if (Game.Hud != null) Game.Hud.CombatText(whole ? OneRules.Name(r.Archetype) : PetBattleRules.FormNames[_formKind], PetHeartRules.Ink(f));
+            if (!whole) Say(PetBattleRules.FormTexts[_formKind], 5f, false);
+            else if (Time.unscaledTime - _oneTold > 420f)
+            {
+                _oneTold = Time.unscaledTime;
+                Say(OneRules.Text(r.Archetype) + " " + OneKeys(), 7f, false);
+            }
+            // He may change whenever he likes: only a change in a fight teaches the pet something, and not every few seconds.
+            if (!whole || (fight && Time.time > _oneXpAt)) PetXpAdd(r, PetBattleRules.XpForm);
+            if (whole && fight) _oneXpAt = Time.time + 60f;
+            MoveBook.Used(whole ? "pet.one" : "pet.form");
             _cardRefreshH8S = 0f;
             BattleHooks.RaiseBondForm(true);
             return true;
@@ -105,10 +127,23 @@ namespace NeonSyndicate
 
         private void TickForm(CompanionRecord r, PlayerController pl, float dt)
         {
+            TickBroken(pl);
+            WarmOne(r, pl);
             if (!_formOn) return;
-            bool over = r == null || pl == null || pl.IsDead || pl.InVehicle || r.Uid != _formUid || _formLook == null
+            bool over = r == null || pl == null || pl.IsDead || pl.InVehicle || r.Uid != _formUid || (_formLook == null && _oneLook == null)
+                || r.State == (int)CompanionState.Resting || r.State == (int)CompanionState.Fused
                 || Game.State == GameState.Cutscene || Game.State == GameState.Loading || Game.State == GameState.Title;
-            if (!over && dt > 0f)
+            if (_whole)
+            {
+                if (over || pl.Entering || QaTools.Busy || !OneRules.AtWill(StageOf(r)))
+                {
+                    PartNow();
+                    return;
+                }
+                if (dt > 0f) TickOne(r, pl, dt);
+                if (!_formOn) return;
+            }
+            else if (!over && dt > 0f)
             {
                 _formLeft -= dt;
                 _linkMeter = Mathf.Clamp01(_formLeft / _formWhole) * 0.99f;
@@ -144,7 +179,12 @@ namespace NeonSyndicate
         private void ClearForm()
         {
             if (_formLook != null) _formLook.End();
+            if (_oneLook != null) _oneLook.End();
             _formLook = null;
+            _oneLook = null;
+            _whole = false;
+            _wholeKind = "";
+            _onePullAt = 0f;
             _formOn = false;
             _formLeft = 0f;
             _dashLeft = 0f;
@@ -160,7 +200,8 @@ namespace NeonSyndicate
             if (r == null || pl == null) return;
             bool heavy = hit == GauntletHit.Heavy || hit == GauntletHit.Charged || hit == GauntletHit.Launcher || hit == GauntletHit.Special || hit == GauntletHit.Riposte;
             _formHits++;
-            if (_formKind == 0)
+            if (_whole) OnOneHit(r, pl, c, heavy, hit == GauntletHit.Air, killed);
+            else if (_formKind == 0)
             {
                 if (Time.time >= _volleyAt || (heavy && Time.time >= _volleyAt - PetBattleRules.VolleyGap * 0.6f)) Volley(r, pl, c, heavy ? 6 : 4);
             }
@@ -181,9 +222,11 @@ namespace NeonSyndicate
                 pl.HangAt(0f);
                 pl.Controller.Move(_dashWay * (PetBattleRules.DashSpeed * dt));
             }
-            else if (air && move == null) pl.HangAt(-3.4f);
+            else if (air && move == null && !_whole) pl.HangAt(-3.4f);
             float want = _dashLeft > 0f ? 1f : air ? 0.9f : move != null ? 0.75f : 0.35f;
-            _formLook.Spread = Mathf.MoveTowards(_formLook.Spread, want, dt * 5f);
+            if (_oneLook != null) _oneLook.Spread = Mathf.MoveTowards(_oneLook.Spread, want, dt * 5f);
+            else if (_formLook != null) _formLook.Spread = Mathf.MoveTowards(_formLook.Spread, want, dt * 5f);
+            if (_whole && _wholeKind != BondIds.QuartzGuide) return;
             // Without a blow the wings still find somebody in front of him now and then.
             if (Time.time < _volleyAt + 1.1f || !CombatDirector.InCombat) return;
             CharacterBase c = TogetherTarget(pl);
@@ -210,6 +253,7 @@ namespace NeonSyndicate
             }
             BattleSounds.Play(BattleSounds.Clip.Bolt, f, pl.ChestPosition, 0.7f, 1.15f);
             if (_formLook != null) _formLook.Spread = 1f;
+            if (_oneLook != null) _oneLook.Spread = 1f;
             _formFoes.Clear();
         }
 
@@ -235,6 +279,17 @@ namespace NeonSyndicate
         private bool FormShell(ref DamageInfo info)
         {
             if (_dashLeft > 0f && info.Type != DamageType.Fall) return false;
+            if (_whole)
+            {
+                // The body of a master: no fall hurts it, no blow throws it down, and it takes a part of every hit.
+                if (info.Type == DamageType.Fall) return false;
+                if (info.Type == DamageType.Vehicle) return true;
+                info.Amount *= OneRules.Takes(_wholeKind);
+                info.Flags &= ~DamageFlags.Knockdown;
+                info.Force = 0f;
+                if (_oneLook != null && info.Amount > 1f) _oneLook.Burn(0.25f);
+                return true;
+            }
             if (_formKind != 1 || info.Type == DamageType.Fall || info.Type == DamageType.Vehicle) return true;
             info.Amount *= PetBattleRules.KilnTakes;
             info.Flags &= ~DamageFlags.Knockdown;

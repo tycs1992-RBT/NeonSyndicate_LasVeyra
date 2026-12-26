@@ -751,8 +751,8 @@ namespace NeonSyndicate
         {
             if (State == Phase.Dodging) return;
             if (Time.time < _poiseUntil) return;
-            // In Hob's kiln armour nothing shakes him.
-            if (Game.Bonds != null && Game.Bonds.FormKind == 1) return;
+            // In Hob's kiln armour nothing shakes him, and nothing does while he is one with a master.
+            if (Game.Bonds != null && (Game.Bonds.FormKind == 1 || Game.Bonds.Whole)) return;
             // Anti-stunlock: the third stagger in a row grants a moment of poise.
             if (Time.time - _lastStagger < 1.6f) _staggerChain++;
             else _staggerChain = 1;
@@ -1149,6 +1149,8 @@ namespace NeonSyndicate
         /// <summary>Last stand: a killing blow taken from healthy leaves Malik on 1 HP, once in a while.</summary>
         public bool OnLethal(DamageInfo info)
         {
+            // One with a master: the blow tears the two apart instead (BondSystem.One).
+            if (Game.Bonds != null && Game.Bonds.BreaksInstead(info)) return true;
             float cd = CombatDirector.LastStandCooldown;
             if (cd <= 0f) return false;
             if (Time.time - _lastStand < cd) return false;

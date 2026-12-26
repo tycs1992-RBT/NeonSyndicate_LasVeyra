@@ -17,13 +17,15 @@ namespace NeonSyndicate
         /// <summary>A kill feeds the Bond bar (Pack Bond), only while a pet is out and not one with him.</summary>
         public void KillFill(float share)
         {
-            if (!_formOn && Active != null && share > 0f) FillLink(share);
+            if (_whole) _linkMeter = Mathf.Min(1f, _linkMeter + Mathf.Max(0f, share) * 0.5f);
+            else if (!_formOn && Active != null && share > 0f) FillLink(share);
         }
 
         /// <summary>The running Bond Form lasts a little longer (Molten Form), never more than six seconds beyond its usual length.</summary>
         public void FormMore(float seconds)
         {
-            if (_formOn && seconds > 0f) _formLeft = Mathf.Max(_formLeft, Mathf.Min(_formLeft + seconds, PetBattleRules.FormSeconds + FormMost));
+            if (_whole) _linkMeter = Mathf.Min(1f, _linkMeter + Mathf.Max(0f, seconds) / OneRules.FightSeconds);
+            else if (_formOn && seconds > 0f) _formLeft = Mathf.Max(_formLeft, Mathf.Min(_formLeft + seconds, PetBattleRules.FormSeconds + FormMost));
         }
     }
 }

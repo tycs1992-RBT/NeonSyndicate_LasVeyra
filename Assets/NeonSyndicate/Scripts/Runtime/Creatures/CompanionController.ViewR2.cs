@@ -47,7 +47,7 @@ namespace NeonSyndicate
         /// <summary>Whatever of it comes between the camera and Malik (or his enemy) vanishes there. Not in a scene with its own camera, not on his shoulder.</summary>
         private bool OpensWindow()
         {
-            if (!LookMats.On || Game.Player == null || Game.Cam == null || Game.Cam.InCinematic || Mode == CompanionMode.Rescue || Perched) return false;
+            if (!LookMats.On || Game.Player == null || Game.Cam == null || Game.Cam.InCinematic || Mode == CompanionMode.Rescue || Perched || Ridden) return false;
             return Game.State == GameState.Playing && (Game.Bonds == null || !Game.Bonds.HeartWheelOpen);
         }
     }

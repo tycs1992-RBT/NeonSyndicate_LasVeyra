@@ -82,6 +82,8 @@ namespace NeonSyndicate
         /// RideAnchors bits: 1 Seat, 2 HandleL, 4 HandleR, 8 FootL, 16 FootR (missing anchors fall back to a typical layout).</summary>
         public RidePose Ride;
         public float RideLean;
+        /// <summary>Riding a pet: how far its nose is down in degrees.</summary>
+        public float RidePitch;
         public int RideAnchors;
         public Vector3 SeatPos, HandleL, HandleR, PegL, PegR;
         /// <summary>Travel power pose, its blend 0..1 and the body lean in degrees (x pitch forward, z bank right).</summary>
@@ -563,6 +565,7 @@ namespace NeonSyndicate
             WeightBalance04L(ref p, ref b);
             Travel(ref p, ref b);
             Seat(ref p, ref b);
+            if (_beast && _seatW > 0.5f) _ready = _guard = 0f;
             CoverWeights(ref p, dt);
             CoverBody(ref p, ref b);
             Carry(ref p, ref b);
@@ -604,6 +607,7 @@ namespace NeonSyndicate
             // An action that ends with the feet planted hands them back planted, instead of to a gait that still
             // thinks the body is moving from the dodge or lunge a moment ago.
             if (p.AttackT >= 0f || p.DodgeT >= 0f || p.StaggerT >= 0f || p.SwingT >= 0f) _plantG = Mathf.Max(_plantG, b.Plant);
+            SaddleKeeps(ref p, ref b);
             Feet(ref p, ref b, dt, rootRot, invRoot);
             // Planted feet can sit where the gait's own feet are not (stopping mid-stride, stepping into the fighting
             // stance): the pelvis must stay low enough for them too, or they would be dragged.

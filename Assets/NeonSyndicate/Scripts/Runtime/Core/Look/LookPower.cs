@@ -10,7 +10,7 @@ namespace NeonSyndicate
     /// </summary>
     public static class LookPower
     {
-        private const string GearTag = "Gear crystals ";
+        internal const string GearTag = "Gear crystals ";
         private static readonly Dictionary<string, Mesh> Crests = new Dictionary<string, Mesh>(StringComparer.Ordinal);
 
         /// <summary>How many bursts are on screen now (at most four, so a big fight stays fast).</summary>

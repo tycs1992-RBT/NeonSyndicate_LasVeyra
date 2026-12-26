@@ -48,7 +48,9 @@ namespace NeonSyndicate
     {
         None = 0,
         /// <summary>Astride a hover bike: knees gripping the tank, hands on the handlebars, leaning into turns.</summary>
-        Bike = 1
+        Bike = 1,
+        /// <summary>Astride a grown pet: legs around its trunk, hands on its crystal, and free to throw his powers.</summary>
+        Beast = 2
     }
 
     /// <summary>

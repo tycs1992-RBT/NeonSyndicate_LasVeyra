@@ -25,6 +25,10 @@ namespace NeonSyndicate
         private int _goalShown;
         private Vector3 _goalKept;
 
+        /// <summary>His real place and the share the solver's world is shrunk by while he is drawn larger (HumanoidAnimator.Grow); 1 is the plain world.</summary>
+        public Vector3 GoalRoot;
+        public float GoalShrink = 1f;
+
         /// <summary>How much of the goal shows right now, 0 to 1.</summary>
         public float HandGoalWeight { get { return _goalW; } }
 
@@ -37,7 +41,7 @@ namespace NeonSyndicate
             }
             _goalW = Mathf.MoveTowards(_goalW, HandGoalKind > 0 ? 1f : 0f, dt / (HandGoalKind > 0 ? GoalIn : GoalOut));
             if (_goalW <= 0.001f || _goalShown <= 0) return;
-            Vector3 point = QMath.AY(-p.RootYaw) * (_goalKept - p.RootPosition);
+            Vector3 point = QMath.AY(-p.RootYaw) * (GoalShrink != 1f ? (_goalKept - GoalRoot) * GoalShrink : _goalKept - p.RootPosition);
             Body a = b;
             if (HandGoalShape != HandShape.Count && HandGoalKind > 0 && _goalW > 0.3f)
             {
@@ -81,7 +85,7 @@ namespace NeonSyndicate
             Vector3 last = hand - sh;
             if (last.magnitude > most) hand = sh + last * (most / last.magnitude);
             Arm arm = IkArm(ref b, side, hand, pole);
-            arm.Wrist = Quaternion.identity;
+            arm.Wrist = QMath.Identity;
             return arm;
         }
     }

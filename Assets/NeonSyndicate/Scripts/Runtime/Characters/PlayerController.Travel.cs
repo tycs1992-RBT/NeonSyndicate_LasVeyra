@@ -59,7 +59,7 @@ namespace NeonSyndicate
 
         // ================================================================== availability
 
-        private bool TravelAllowed { get { return !InVehicle && !IsRagdolled && !IsDead && (Game.Cam == null || !Game.Cam.InCinematic); } }
+        private bool TravelAllowed { get { return !InVehicle && !Mounted && !IsRagdolled && !IsDead && (Game.Cam == null || !Game.Cam.InCinematic); } }
         private bool SurgeOpen { get { return TravelAllowed && (Game.Travel == null || Game.Travel.SurgeUnlocked); } }
         private bool LeapOpen { get { return TravelAllowed && Game.Travel != null && Game.Travel.LeapUnlocked; } }
         private bool FlightOpen { get { return TravelAllowed && Game.Travel != null && Game.Travel.FlightUnlocked && !PlaceStorm.NoFlight(transform.position); } }
@@ -201,8 +201,10 @@ namespace NeonSyndicate
             if (!held) _jumpHeldFromAir = false;
             if (jump)
             {
-                if (_jumpTaps.Press(Time.time) && FlightOpen)
+                bool twice = _jumpTaps.Press(Time.time);
+                if ((twice && FlightOpen) || OneWings)
                 {
+                    _jumpTaps.Clear();
                     StartFlight();
                     return;
                 }
@@ -219,6 +221,7 @@ namespace NeonSyndicate
         /// <summary>Stops every travel power at once (teleports, ragdolls, vehicles, climbing) and clears the travel pose.</summary>
         private void TravelReset()
         {
+            DropMount();
             FreeRunReset();
             _travel = TravelMode.None;
             _gliding = false;
@@ -324,7 +327,7 @@ namespace NeonSyndicate
                     speed = Mathf.MoveTowards(speed, 0f, TravelMath.SurgeBrake * dt);
                 }
                 yaw = Mathf.MoveTowardsAngle(yaw, wishYaw, rate * dt);
-                if (!braking) speed = TravelMath.SurgeStep(speed, TravelMath.SurgeTargetSpeed(stick), dt);
+                if (!braking) speed = TravelMath.SurgeStep(speed, TravelMath.SurgeTargetSpeed(stick) * OneRules.Surge(OneKind), dt);
             }
             else
             {
@@ -571,8 +574,10 @@ namespace NeonSyndicate
             if (!held) _jumpHeldFromAir = false;
             if (jumpDown)
             {
-                if (_jumpTaps.Press(Time.time) && FlightOpen)
+                bool twice = _jumpTaps.Press(Time.time);
+                if ((twice && FlightOpen) || OneWings)
                 {
+                    _jumpTaps.Clear();
                     StartFlight();
                     TravelCoastAir(dt);
                     return;
@@ -714,7 +719,7 @@ namespace NeonSyndicate
             Crouched = false;
             bool jumpDown = canControl && Act.Jump;
             bool storm = PlaceStorm.NoFlight(transform.position);
-            bool locked = storm || (Game.Travel != null && !Game.Travel.FlightUnlocked);
+            bool locked = storm || (Game.Travel != null && !Game.Travel.FlightUnlocked && !OneWings);
             if (locked || (jumpDown && _jumpTaps.Press(Time.time) && _travelTime > 0.2f))
             {
                 StopFlying();
@@ -743,7 +748,8 @@ namespace NeonSyndicate
             // Aiming drift, acceleration, energy use, collision sweeps and ceiling limits stay unchanged.
             float fortSpeed = !Aiming && Game.Strongholds != null ? Game.Strongholds.FlightMultiplier : 1f;
             float fortClimb = !Aiming && Game.Strongholds != null ? Game.Strongholds.ClimbMultiplier : 1f;
-            Vector3 target = move * TravelMath.FlightSpeed(fast, Aiming) * fortSpeed + Vector3.up * vert * TravelMath.FlightClimbSpeed(fast, Aiming) * fortClimb;
+            float wings = !Aiming ? OneRules.FlySpeed(OneKind) : 1f; // the wings of a master (PlayerController.One.cs)
+            Vector3 target = (move * TravelMath.FlightSpeed(fast, Aiming) * fortSpeed + Vector3.up * vert * TravelMath.FlightClimbSpeed(fast, Aiming) * fortClimb) * wings;
             Vector3 vel = _vel + Vector3.up * _vy;
             float accel = target.sqrMagnitude > vel.sqrMagnitude ? (fast ? TravelMath.FlyFastAccel : TravelMath.FlyAccel) : TravelMath.FlyDecel;
             vel = Vector3.MoveTowards(vel, target, accel * dt);
@@ -851,6 +857,7 @@ namespace NeonSyndicate
         /// </summary>
         private void TravelTouchdown(float fallSpeed, float groundSpeed)
         {
+            OneComesDown(fallSpeed);
             bool heavy = TravelMath.IsHeavyLanding(fallSpeed, groundSpeed);
             bool stick = ControlsEnabled && Game.IsPlaying && !GInput.GameplayBlocked && GInput.Move.sqrMagnitude > 0.09f;
             if (_travel == TravelMode.Air && _resumeSurge && stick && SurgeOpen && groundSpeed > TravelMath.SurgeEndSpeed)

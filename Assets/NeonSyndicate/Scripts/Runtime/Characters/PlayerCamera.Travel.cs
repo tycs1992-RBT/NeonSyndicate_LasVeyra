@@ -17,6 +17,7 @@ namespace NeonSyndicate
         private void TravelFollow(PlayerController p, float dt)
         {
             // Free-running moves steer the idle camera their own way (PlayerCamera.FreeRun.cs).
+            if (MountFollow(p, dt)) return;
             if (FreeRunFollow(p, dt)) return;
             TravelMode m = p.TravelState;
             if ((m != TravelMode.Surge && m != TravelMode.Air) || p.AimingDownSights || _noLookTime < 1f) return;

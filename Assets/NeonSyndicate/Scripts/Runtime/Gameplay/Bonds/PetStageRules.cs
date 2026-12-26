@@ -82,9 +82,22 @@ namespace NeonSyndicate
         public static int HeartLevelOf(int stage) { return Limit(stage) >= Senior ? SeniorHeartLevel : 1; }
         public static int RankOf(int stage, int rank) { return Limit(stage) >= Master ? Mathf.Max(rank, BondIds.RankAwakened) : rank; }
 
+        /// <summary>
+        /// The story grows it too: after this many finished missions a pet is ready for its next stage at the latest, whatever its levels
+        /// say. So he rides early, and becomes one with it before the middle of the twelve missions. The rite stays.
+        /// </summary>
+        public const int JuniorStory = 1, SeniorStory = 3, MasterStory = 5;
+
+        /// <summary>The finished missions that make a pet ready to leave this stage.</summary>
+        public static int StoryFrom(int stage) { int s = Limit(stage); return s == Baby ? JuniorStory : s == Junior ? SeniorStory : MasterStory; }
+
+        /// <summary>True when the story alone has made it ready.</summary>
+        public static bool ReadyByStory(int stage, int missions) { return Limit(stage) < Master && missions >= StoryFrom(stage); }
+
         /// <summary>True when the pet has done enough for its next stage (the rite is still to come).</summary>
-        public static bool Ready(int stage, int petLevel, int heartLevel, int rank, int trust = 0)
+        public static bool Ready(int stage, int petLevel, int heartLevel, int rank, int trust = 0, int missions = 0)
         {
+            if (ReadyByStory(stage, missions)) return true;
             switch (Limit(stage))
             {
                 case Baby: return petLevel >= JuniorPetLevel;
@@ -95,8 +108,9 @@ namespace NeonSyndicate
         }
 
         /// <summary>What is still missing for the next stage, in plain words ("" when only the rite is left, or when it is a master).</summary>
-        public static string Missing(int stage, int petLevel, int heartLevel, int rank, int trust = 0)
+        public static string Missing(int stage, int petLevel, int heartLevel, int rank, int trust = 0, int missions = 0)
         {
+            if (ReadyByStory(stage, missions)) return "";
             StringBuilder b = new StringBuilder(64);
             switch (Limit(stage))
             {
@@ -113,6 +127,8 @@ namespace NeonSyndicate
                     if (trust < MasterTrust) b.Append(b.Length > 0 ? ", " : "").Append("trust ").Append(MasterTrust).Append(" (now ").Append(trust).Append(')');
                     break;
             }
+            // Below zero there is no story to wait for (Free Roam).
+            if (b.Length > 0 && missions >= 0) b.Append(", or ").Append(StoryFrom(stage)).Append(StoryFrom(stage) == 1 ? " story mission (now " : " story missions (now ").Append(missions).Append(')');
             return b.ToString();
         }
 
@@ -134,8 +150,8 @@ namespace NeonSyndicate
         {
             "Sits on your shoulder, finds things and throws sparks. Nothing can hurt it.",
             "Fights beside you: its own attacks, the tag move, stepping in, the Bond Form.",
-            "Big enough to carry you one day. Stronger and wider moves. Folds into a light indoors.",
-            "A crowned great beast. Near it your blows of its crystal hit harder. Can be unleashed."
+            "Carries you: stand by it and get on. Its Bond Form gives you its arms and its back. Folds into a light indoors.",
+            "Becomes one with you, whenever you like: your whole body changes. A crowned great beast that can be unleashed."
         };
 
         /// <summary>What a pet can do in this stage, in one or two short sentences.</summary>

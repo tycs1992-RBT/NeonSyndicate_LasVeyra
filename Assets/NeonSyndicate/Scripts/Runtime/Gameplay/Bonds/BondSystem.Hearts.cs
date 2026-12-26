@@ -39,18 +39,23 @@ namespace NeonSyndicate
             ResonanceSystem.BurstFired += OnBurstForLink;
             BattleHooks.SetOff += OnSetOffForLink;
             BattleHooks.Hit += OnFormHit;
+            PlayerDamageHooks.Register("pet_ride", 18, SaddleShield);
             PlayerDamageHooks.Register("pet_step_in", 20, StepIn);
             HudOverlays.Register("pet_hearts", DrawHeartWheel);
             DebugPages.Register(new MenuPage { Title = "Pets", Order = 57, Draw = PetDebug.Draw });
             MoveBook.Add("pet.spark", "Pets", "Big spark (baby)", "C (or U)", "Y in a fight", "A baby sits on your shoulder and throws small sparks. Your button makes it throw a big one that leaves its mark. Nothing can hurt a baby.");
             MoveBook.Add("pet.grow", "Pets", "It grows up", "E at a Veyari stone", "Y at a Veyari stone", "Baby, junior, senior, master. When your pet has done enough, bring it to one of the four stones and lay your hand on it. Pause > BONDS says what is missing and marks the nearest stone.");
             MoveBook.Add("pet.fold", "Pets", "It folds into a light", "Hold N calls it out", "Hold LB + D-pad down", "A senior or a master is too big for doors and rooms. It waits as a light at your shoulder, fights on from there and comes out where there is room.");
+            MoveBook.Add("pet.ride", "Pets", "Ride it (senior)", "E beside it, F gets off", "Y beside it, Y gets off", "A senior or a master carries you. Shift (B) gallops and rams whoever stands in the way. Left mouse (RB) bites, held left mouse (RT) is its breath, C (LB + D-pad up) its tag move. Your palms, volleys and beams work from its back.");
+            MoveBook.Add("pet.fly", "Pets", "Fly on it", "Space in the saddle", "A in the saddle", "Glint, Skein and the wyvern take off. Space (A) climbs, Ctrl (L3) sinks, Shift (B) races. A heavy attack in the air dives onto the ground. Hob and the jackal leap instead.");
             MoveBook.Add("pet.unleash", "Pets", "Unleash (master)", "Hold right mouse, tap C", "Hold LT, tap Y", "With a full bond your master takes the shape of its ancient sire for ten seconds, three times its size. Then it rests.");
             MoveBook.Add("pet.assist", "Pets", "Tag move", "C (or U)", "Y in a fight", "One press in the middle of your combo and the pet does its big move: lances hold an enemy in the air, a taunt draws them all, or lightning runs through them.");
             MoveBook.Add("pet.heart", "Pets", "Crystal hearts", "Hold C (or U)", "Hold LB + D-pad up", "Pick another heart. It changes the pet's colours, the mark it leaves and what its bite does.");
             MoveBook.Add("pet.link", "Pets", "Link Strike", "Hit with any power", "Hit with any power", "Mark an enemy with a power. If your pet carries another crystal, it dives at him and both burst.");
             MoveBook.Add("pet.together", "Pets", "Strike together", "C when the bond is full", "Y when the bond is full", "Good answers, marks and pet attacks fill the bond. When it is full, a tap lets you and your pet strike at the same moment.");
             MoveBook.Add("pet.form", "Pets", "Bond Form", "Hold C when the bond is full", "Hold Y when the bond is full", "Your pet melts into your gauntlets for 15 seconds: Glint gives you wings and lances, Hob kiln armour and eruptions, Skein a storm coil that carries you from enemy to enemy.");
+            MoveBook.Add("pet.one", "Pets", "Become one (master)", "Hold C, again to part", "Hold LB + D-pad up, in a fight hold Y", "You and your master melt into one being whenever you like: your whole body changes, you run and leap like the pet, and wings carry you (Space, A in the air). A tap lets the pet strike out of you. A fight burns the bond bar.");
+            MoveBook.Add("pet.aerie", "Pets", "Three aeries", "E in the nest", "Y in the nest", "Three islands hang in the sky (N on the map). Fly up on your pet, as one with it, or by yourself. Each nest holds one gift for all your pets: a faster ride, a stronger breath, a longer time as one.");
             MoveBook.Add("pet.guard", "Pets", "It steps in", "By itself", "By itself", "Once in a while your pet throws itself in front of a blow that would knock you down. A stronger bond lets it do that more often.");
             MoveBook.Add("pet.up", "Pets", "Help it up", "Stand by it", "Stand by it", "A fallen pet gets up by itself after a while. Stand close to it for a moment and it is up at once.");
         }

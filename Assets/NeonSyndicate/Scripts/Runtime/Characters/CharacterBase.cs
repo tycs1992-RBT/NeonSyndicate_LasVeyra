@@ -27,6 +27,8 @@ namespace NeonSyndicate
         public float BodyRadius;
         /// <summary>Height of a big body (0 for people): lets melee reach a tall creature's flanks from below.</summary>
         public float BodyHeight;
+        /// <summary>True while another body stands in place of his own (LookOneBody): his imported and his made body are not drawn.</summary>
+        [System.NonSerialized] public bool Morphed;
 
         protected float RagdollTimer;
         protected float RagdollMinTime;

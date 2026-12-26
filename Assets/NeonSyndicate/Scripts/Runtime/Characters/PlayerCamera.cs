@@ -304,6 +304,7 @@ namespace NeonSyndicate
             float height = p.Crouched ? _pivotHeight - 0.47f : _pivotHeight;
             if (p.Climbing) height = 1.4f;
             height += TravelPivotLift(p, dt);
+            height += MountLift(p, dt);
             height += CoverPivotLift(p, dt);
             Vector3 targetPivot = p.transform.position + Vector3.up * height * p.Rig.Scale;
             _pivot = Vector3.Lerp(_pivot == Vector3.zero ? targetPivot : _pivot, targetPivot, MathUtil.Damp(TravelPivotSharpness(p, 25f), dt));
@@ -347,6 +348,7 @@ namespace NeonSyndicate
             CoverFraming(p, aim, ref wantDist, ref wantShoulder, ref wantFov);
             DuelFraming(p, aim, dt, ref wantDist, ref wantShoulder);
             FightFraming(ref wantDist, ref wantFov);
+            MountFraming(p, ref wantDist, ref wantShoulder, ref wantFov);
             // Local framing preserves the selected view, first-person option and all outdoor travel camera settings.
             if (Game.Inhabited != null && Game.Inhabited.isActiveAndEnabled && Game.Inhabited.IsOperational && Game.Inhabited.Inside)
             {

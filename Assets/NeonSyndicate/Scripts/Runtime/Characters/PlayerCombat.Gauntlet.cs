@@ -100,8 +100,8 @@ namespace NeonSyndicate
         /// <summary>Juggernaut: metres the dash hit wants to go on, whoever stands in its way.</summary>
         private const float ThroughWay = 4.5f;
 
-        /// <summary>How much farther his running gauntlet hit reaches (Wide Arc). CombatDirector.Strike asks for it.</summary>
-        internal float ReachNow { get { return GauntletMove && !_burst && _move != null ? LootGauntlets.Reach(_moveForm, _move.Kind) : 1f; } }
+        /// <summary>How much farther his running gauntlet hit reaches (Wide Arc, the long arms of a grown pet). CombatDirector.Strike asks for it.</summary>
+        internal float ReachNow { get { return (GauntletMove && !_burst && _move != null ? LootGauntlets.Reach(_moveForm, _move.Kind) : 1f) * OneRules.Reach(P.MorphDepth); } }
 
         /// <summary>True for a dash hit that does not stop at the first body (Juggernaut).</summary>
         private bool GoesThrough(MeleeMove m)

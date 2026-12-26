@@ -37,13 +37,27 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | Enemies learn: after the same hand move twice a crystal shield with its picture grows on their arms and the next one is blocked or dodged. Any other move breaks it and they stand open | No button, change the move | No button, change the move |
 | Special of your second pair | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
-| Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |
+| Bond Form, when the Bond bar is full (a Junior or a Senior) | Hold C | Hold Y (Triangle) in a fight |
+| **Become one with your pet** (a Master), whenever you like. The same again and you part | Hold C (U with a gun in your hand) | Hold LB (L1) and D-pad up, in a fight hold Y (Triangle) |
+| As one: the pet strikes out of you, every six seconds | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
+| As one: wings (Glint, Skein, the wyvern) | Space in the air | A (Cross) in the air |
 | **Unleash**: a master with a full Bond bar becomes its ancient sire for ten seconds, three times its size | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |
 | Big spark of a baby pet, it leaves its mark | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | The rite: at one of the four Veyari stones your pet grows up one stage | E at the stone | Y (Triangle) at the stone |
+| **Ride your pet** (a Senior or a Master): get on | E beside it | Y (Triangle) beside it. In a fight with a Master ready, Y makes you one instead: get on before it |
+| In the saddle: run, and gallop. A gallop rams whoever stands in the way | WASD, hold Left Shift | Left stick, hold B (Circle) |
+| In the saddle: take off (Glint, Skein, the wyvern) or leap (Hob, the jackal; hold it to leap further) | Space | A (Cross) |
+| In the air: climb, sink, race | Hold Space, hold Ctrl, hold Left Shift | Hold A, hold L3, hold B |
+| In the saddle: the pet bites, or throws a bolt at somebody far away | Left mouse | RB (R1) |
+| In the saddle: its breath. In the air: a dive onto the ground | Hold left mouse | RT (R2) |
+| In the saddle: its tag move | C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
+| In the saddle: palm blast, volley and beam work as on foot | Hold right mouse | Hold LT (L2) |
+| Get off. In the air he leaps off and glides | F or E | Y (Triangle), hold it in a fight |
 | Call a folded pet (the light at your shoulder) out | Hold N | Hold LB (L1), hold D-pad down |
 | Air dash in Glint's Bond Form | Dodge while in the air | The same |
-| Wheel of crystal hearts, when the Bond bar is not full | Hold C | Hold LB + D-pad up |
+| Wheel of crystal hearts, when the Bond bar is not full (a Junior or a Senior) | Hold C | Hold LB + D-pad up |
+| Wheel of crystal hearts with a Master | Hold U, or Pause > BONDS | Hold LB + D-pad up in a fight, or Pause > BONDS |
+| An aerie, one of the three islands in the sky: lay your pet into the nest | E in the nest | Y (Triangle) in the nest |
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
 | Second part of a power (the facets Night Door and Shellbreak) | Press the same power again | The same |
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |

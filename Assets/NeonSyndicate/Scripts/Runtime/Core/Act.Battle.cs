@@ -155,8 +155,24 @@ namespace NeonSyndicate
             }
         }
 
-        /// <summary>Y held on a controller in a fight: with a full bond the pet and he become one.</summary>
-        public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.FormReady && PadFree && BareFight && !UnleashPad && Pad.HoldStarted(PadButton.North); } }
+        /// <summary>He sits on his pet: there a held Y gets him off, and LB with D-pad up makes them one.</summary>
+        private static bool OnPet { get { PlayerController p = Game.Player; return p != null && p.Mounted; } }
+
+        /// <summary>Y held on a controller in a fight: the pet and he become one (with a full bond, a master already before), or two again.</summary>
+        public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.HoldMakesOne && !OnPet && PadFree && BareFight && !UnleashPad && Pad.HoldStarted(PadButton.North); } }
+
+        /// <summary>
+        /// The held button that makes a master and him one: C, or LB with D-pad up while no fight runs or he rides (in a fight on foot Y
+        /// does it, and LB with D-pad up opens the hearts, as U always does).
+        /// </summary>
+        public static bool PetOneHeld
+        {
+            get
+            {
+                if (PetKeyHeld) return true;
+                return Pad.Connected && (!BareFight || OnPet) && Pad.Held(PadButton.LB) && Pad.Held(PadButton.DUp);
+            }
+        }
 
         /// <summary>Y on a controller in a fight ends a dazed enemy at once.</summary>
         public static bool PadFinish { get { return PadFree && BareFight && !UnleashPad && Pad.Down(PadButton.North); } }

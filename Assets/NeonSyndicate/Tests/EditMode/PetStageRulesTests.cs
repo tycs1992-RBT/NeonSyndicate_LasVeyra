@@ -31,6 +31,24 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheStoryMakesItReadyAtTheLatestAndAMasterComesBeforeTheMiddle()
+        {
+            Assert.Less(PetStageRules.StoryFrom(PetStageRules.Baby), PetStageRules.StoryFrom(PetStageRules.Junior));
+            Assert.Less(PetStageRules.StoryFrom(PetStageRules.Junior), PetStageRules.StoryFrom(PetStageRules.Senior));
+            Assert.LessOrEqual(PetStageRules.StoryFrom(PetStageRules.Senior), 6, "twelve missions: a master by the middle");
+            for (int stage = 0; stage < PetStageRules.Master; stage++)
+            {
+                int from = PetStageRules.StoryFrom(stage);
+                Assert.IsTrue(PetStageRules.Ready(stage, 1, 1, BondIds.RankBonded, 0, from));
+                Assert.AreEqual("", PetStageRules.Missing(stage, 1, 1, BondIds.RankBonded, 0, from));
+                Assert.IsFalse(PetStageRules.Ready(stage, 1, 1, BondIds.RankBonded, 0, from - 1));
+                StringAssert.Contains("story mission", PetStageRules.Missing(stage, 1, 1, BondIds.RankBonded, 0, from - 1));
+                StringAssert.DoesNotContain("story mission", PetStageRules.Missing(stage, 1, 1, BondIds.RankBonded, 0, -1));
+            }
+            Assert.IsFalse(PetStageRules.Ready(PetStageRules.Master, 5, 5, BondIds.RankAwakened, 999, 12));
+        }
+
+        [Test]
         public void WhatIsMissingIsEmptyExactlyWhenItIsReady()
         {
             for (int stage = 0; stage < PetStageRules.Master; stage++)

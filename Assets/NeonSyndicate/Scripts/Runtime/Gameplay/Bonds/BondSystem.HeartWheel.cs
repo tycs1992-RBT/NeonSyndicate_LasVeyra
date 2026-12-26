@@ -69,7 +69,7 @@ namespace NeonSyndicate
                 return;
             }
             // On a controller the context button calls the pet on release, so holding it is read apart.
-            if (Act.PadFormHold && FormReady && TryForm())
+            if (Act.PadFormHold && HoldOne(true))
             {
                 _petPress.Reset();
                 return;
@@ -77,11 +77,11 @@ namespace NeonSyndicate
             switch (_petPress.Update(pressed || show, Act.CompanionAssistHeldRaw || show, Time.unscaledDeltaTime))
             {
                 case PetPress.Result.Tap:
-                    if (!SaySpent() && !BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
+                    if (!SaddleTag() && !OneStrike() && !SaySpent() && !BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
                     break;
                 case PetPress.Result.Open:
-                    // In a fight with a full bond the held button makes them one; else it opens the hearts.
-                    if (!show && TryForm()) _petPress.Reset();
+                    // In a fight with a full bond the held button makes them one, with a master at any time; else it opens the hearts.
+                    if (!show && HoldOne(false)) _petPress.Reset();
                     else OpenWheel();
                     break;
                 case PetPress.Result.Close:

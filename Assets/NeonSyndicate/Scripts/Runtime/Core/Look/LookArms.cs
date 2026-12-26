@@ -219,6 +219,13 @@ namespace NeonSyndicate
         /// <summary>The glove of an arm; while its parts are missing the old bracer of the first style stays, close to the arm.</summary>
         private void Gloves(Side s, ArmKind first, ArmKind second, float dt)
         {
+            if (_player.MorphDepth >= 2)
+            {
+                // One with a grown pet his arms are its arms: they have grown gauntlets of their own.
+                if (s.Glove != null && s.Glove.Ready) s.Glove.Remove();
+                if (s.Bracer != null) s.Bracer.Pose(0f, 0f, 0f, 0f);
+                return;
+            }
             if (s.Glove == null) s.Glove = new LookGlove(_rig, s.Left);
             LootGauntletSave shell = LootGauntlets.WornOf(first);
             s.Glove.Show(GauntletRules.Family(first), shell != null ? shell.Rarity : 0, shell != null && shell.Named >= 0, GauntletRules.Family(second), second != first, Charge + s.Kick);

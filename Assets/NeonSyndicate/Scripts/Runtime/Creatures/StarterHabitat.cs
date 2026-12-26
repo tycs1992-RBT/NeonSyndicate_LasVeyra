@@ -160,7 +160,7 @@ namespace NeonSyndicate
             _loadAttempts = 0;
             if (_welcomed || !NewPlayerGate.Welcome("companions")) return;
             _welcomed = true;
-            Notify(GInput.Prompt("C marks the nearby sanctuary. Approach a calm creature and press E to observe. Sparring is optional."), 5f);
+            Notify(GInput.Prompt("Calm creatures live near here, you do not have to fight them. Press E beside one to look at it."), 5f);
         }
 
         private void ConfigureSites()

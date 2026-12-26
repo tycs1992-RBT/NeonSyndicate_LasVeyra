@@ -131,6 +131,7 @@ namespace NeonSyndicate
 
         protected override void OnBeforeRagdoll()
         {
+            if (Game.Bonds != null) Game.Bonds.DropOneBody();
             CancelEnter();
             TravelReset();
             _climbing = false;
@@ -216,6 +217,7 @@ namespace NeonSyndicate
             if (InVehicle && Combat != null && Combat.LockTarget != null) Combat.ReleaseLock();
             if (InVehicle) UpdateInVehicle(dt, canControl);
             else if (_enter != EnterPhase.None) UpdateEntering(dt, canControl);
+            else if (Mounted) UpdateMount(dt, canControl);
             else if (_climbing) UpdateClimb(dt);
             else if (!UpdateCover(dt, canControl && !Pushing)) UpdateOnFoot(dt, canControl);
             UpdateTravelPresentation(dt);
@@ -277,6 +279,7 @@ namespace NeonSyndicate
             speed *= Combat.SpeedScale * TravelGroundSpeedScale() * GunTraitSystem.MoveFactor;
             if (Game.Gear != null) speed *= Game.Gear.MoveSpeedMultiplier; // 04E: MoveSpeed affixes and the Void Screen window (BuildStatRules04E)
             if (d.Hold == HoldType.Heavy) speed *= 0.82f;
+            speed *= OneSpeed; // one with a master (PlayerController.One.cs)
             Vector3 targetVel = wish * speed;
             if (busy)
             {
@@ -330,7 +333,7 @@ namespace NeonSyndicate
                 if (!TravelGroundJump(jump, canControl, wish, dt) && jump && !Crouched)
                 {
                     if (TryClimb()) return;
-                    _vy = MoonJump ? 12f : 5.3f;
+                    _vy = MoonJump ? 12f : OneJump(wish);
                     _grounded = false;
                     if (Game.Audio != null) Game.Audio.PlayVar(SfxId.Jump, transform.position, 0.35f, 0.1f, 15f);
                 }
@@ -386,6 +389,7 @@ namespace NeonSyndicate
 
         private void OnLanded(float fallSpeed)
         {
+            if (OneComesDown(fallSpeed)) return;
             if (fallSpeed > 19f)
             {
                 DamageInfo info = DamageInfo.Make((fallSpeed - 12f) * 9f, transform.position, Vector3.down, null, DamageType.Fall);
@@ -694,6 +698,12 @@ namespace NeonSyndicate
 
         private void UpdateInteraction(bool canControl)
         {
+            // In the saddle its own buttons are read (PlayerController.Mount.cs). The press that got him off is used up: it would put him back on.
+            if (Mounted || Time.frameCount == _offFrame)
+            {
+                EnterCandidate = null;
+                return;
+            }
             Focus = Interactable.Nearest(transform.position, InVehicle);
             EnterCandidate = null;
             if (!InVehicle && _enter == EnterPhase.None)

@@ -19,8 +19,8 @@ There is never a second pet system.
 | Run | What it brings |
 |---|---|
 | 6 | The pet is seen in every fight. Four stages (Baby, Junior, Senior, Master), the rite at four Veyari stones, Unleash. |
-| 7 | Riding the pet from Senior on, flying on it, fighting from its back, three aeries in the sky. |
-| 8 | The Link: a held line of crystal light between his hand and the pet's heart on the ground. Synkrasis in three depths: Junior is today's Bond Form, Senior adds arms, back and a crest, Master the whole body. |
+| 7 | Riding the pet from Senior on, flying on it, fighting from its back. Synkrasis, becoming ONE with a Master (moved here from Run 8 by the owner's order of 26 December 2026, and reached before the middle of the story). Three aeries in the sky. |
+| 8 | The Link: a held line of crystal light between his hand and the pet's heart on the ground. |
 | 9 | Twelve Aspect Orbs won in quests at vaults of the Veyari, sockets in the pet's crest by stage, Concords (an Artifact and an orb that answer each other), steles and visions that tell the history, crews that race for the orbs. |
 | 10 | Eight Engines restored, each changing its district in sight, and the five missions that still read like a crime game told as fantasy. |
 | 11 | The Rite of the Crown for each pet, pace and balance from a new save, lessons, sounds, closing proof. |
@@ -34,12 +34,13 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
 |---|---|---|
 | Baby | 0.3 to 0.4 m high, on his left shoulder or before his feet | Finds things, lights a trail, throws a small spark of its crystal in a fight. It cannot be hurt. |
 | Junior | 1.1 to 1.3 m at the top of its head, back at his hip | The full partner: own attacks, tag move, stepping in, striking together, the Bond Form. |
-| Senior | back at 1.0 to 1.4 m, 2.1 to 2.6 m at the highest point | Big enough to carry him (seat, holds and foot places are built, riding comes in Run 7). Stronger, wider moves. |
-| Master | back at 1.6 to 2.2 m, 3.8 to 5.1 m at the tip of its crown or wing | A great beast with a crown of grown crystal. Near it his blows of its crystal are stronger. Unleash. |
+| Senior | back at 1.0 to 1.4 m, 2.1 to 2.6 m at the highest point | **Carries him:** at a gallop, in the air (Glint, Skein, the wyvern) or in long leaps (Hob, the jackal). Stronger, wider moves. In the Bond Form his arms, shoulders and head already turn into the pet's. |
+| Master | back at 1.6 to 2.2 m, 3.8 to 5.1 m at the tip of its crown or wing | A great beast with a crown of grown crystal. Near it his blows of its crystal are stronger. **The two become one** whenever he likes: his whole body changes. Unleash. |
 
 - **Growing:** by what the pet has done and by a rite. Junior at pet level 2. Senior at pet level 4 and heart level 3. Master at
-  rank Awakened. The numbers live in one place: `Gameplay/Bonds/PetStageRules` (tests: `PetStageRulesTests`).
-- **Pace, first guess:** Junior in the first hour of a new save, Senior after about five hours, Master after about twelve.
+  rank Awakened, or at trust 800 and pet level 5. In the story each stage is ready at the latest after 1, 3 and 5 of the twelve
+  missions, so that becoming one comes before the middle. The numbers live in one place: `Gameplay/Bonds/PetStageRules` (tests:
+  `PetStageRulesTests`).
 - **Folding:** a Senior or a Master is too big for doors and narrow lanes. It folds into a light the size of a lantern at his
   shoulder and unfolds where there is room, in a fight and when he calls it. It never blocks a door or the camera.
 - **Saves:** fields are only added (`CompanionRecord.Stage`). A pet from an old save wakes as a Junior, or as a Senior if it was
@@ -67,3 +68,27 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
   then 45 seconds of rest (10 in Free Roam). A boss loses at most 12 percent of its whole health to one Unleash. Not in rooms and not
   in the Underheart, because it needs open sky.
 - **Not measured:** the pace of growing on a new save. The steps above are the first guess of the order.
+
+### As built in Run 7 (read this before Run 8)
+
+- **Riding** (`PetRideRules` numbers, `PlayerController.Mount`, `PlayerCamera.Mount`, `CompanionController.Ride`, `BondSystem.Ride`): from
+  Senior on, E | Y beside the pet. The seat, holds and foot places come from `anchors.json` of each body. Glint, Skein and the wyvern
+  fly, Hob and the jackal leap. From the saddle: bite, breath, a dive onto the ground, the ram of a gallop, the tag move, and his own
+  palms with aim held. Nothing throws him out of the saddle, the pet's body takes a part of every hit. A car, a bike or a mission takes
+  him down first, and out of the one body too (`PlayerController.EnterVehicleImmediate`). On a controller Y in a fight belongs to
+  becoming one as soon as a Master is ready, so the pet offers its back only outside a fight (`RideOffered`). The door for tests is
+  `BondSystem.RideNow`.
+- **Becoming one** (`OneRules` numbers and words, `OneBodyRig` the pure skeleton of 62 bones, `LookOneBody` the body on him,
+  `BondSystem.One`, `PlayerController.One`): five bodies made in Blender (`tools/look/blender/stages/one`,
+  `Resources/Look/Beasts/one_<archetype>.bytes`) on his own skeleton plus jaw, wings and tail: PRISM LORD, KILN COLOSSUS, TEMPEST
+  HERALD, STORMFANG, DUSK REAVER. His skeleton numbers are frozen now too, because the bodies are built on them. A Master does it
+  whenever he likes; outside a fight it lasts, in a fight a full Bond bar lasts 24 seconds. A blow that would kill him parts them
+  instead. A Senior gives him arms, shoulders and head of the same body in the Bond Form. The door for tests is `BondSystem.OneNow`.
+- **The three aeries** (`AerieRules`, `BondSystem.Aeries`, shapes in `tools/look/blender/kit_aerie.py`): Windrest (Storm, two crystal
+  wings), Cinderperch (Ember, five claws) and Crown of Dusk (Void). They hang 132 m high, so that the search for the ground 120 m over
+  a point on the land passes under them. In each nest E | Y gives one gift to all his pets, saved as a bit in `BondSave.Aeries`: LONG
+  WING (carried a sixth faster), DEEP BREATH (a third harder from the saddle and as one), ONE HEART (one half longer as one in a fight).
+  The crystals of the Crown wear the glowing crust of the ember stone in violet (`DuskSkin`), or it would be a black shape against the
+  night.
+- **Measured** (five crew fighters, pet level 1, health they lose a second): his fists 33 to 55, bite and breath of a ridden Senior 58,
+  of a ridden Master 100 to 200 (200 with the gift of Cinderperch), as one with a Master 140, with the strikes of the pet 210 to 240.

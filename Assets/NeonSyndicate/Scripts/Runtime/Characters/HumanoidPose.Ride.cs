@@ -12,17 +12,28 @@ namespace NeonSyndicate
     public sealed partial class HumanoidPose
     {
         private float _seatW, _rootSpeed;
-        private bool _bike;
+        private bool _bike, _beast;
+        private float _holdL = 1f, _holdR = 1f;
+        private Body _saddled;
+        private Vector3 _seatWorld;
         private Vector3 _speedRoot;
         private bool _speedInit;
 
         /// <summary>Seat weight (eased) and the root's own speed (a seated rider gets no velocity from the animator).</summary>
         private void SeatWeights(ref PoseInput p, float dt)
         {
-            bool bike = p.Ride == RidePose.Bike;
+            bool beast = p.Ride == RidePose.Beast, bike = p.Ride == RidePose.Bike || beast;
             float target = bike ? 1f : Mathf.Clamp01(p.Sit);
-            if (target > 0.001f) _bike = bike;
-            _seatW = Mathf.MoveTowards(_seatW, target, dt * 3.5f);
+            if (target > 0.001f) { _bike = bike; _beast = beast; }
+            _seatW = Mathf.MoveTowards(_seatW, target, dt * (_beast ? 4.2f : 3.5f));
+            // On a pet a hand leaves its hold while it throws a power, aims or strikes.
+            bool busy = p.AttackT >= 0f || p.Aiming || p.ThrowT >= 0f || p.DrinkT >= 0f;
+            _holdL = Mathf.MoveTowards(_holdL, _beast && busy && p.FormSlot != (int)FormSlot.Palm ? 0f : 1f, dt * 7f);
+            _holdR = Mathf.MoveTowards(_holdR, _beast && busy && p.FormSlot != (int)FormSlot.PalmLeft ? 0f : 1f, dt * 7f);
+            // The place of the seat is kept, so that he slides down from there when he gets off.
+            Quaternion turned = QMath.AY(p.RootYaw);
+            if (beast && Has(ref p, 1)) _seatWorld = p.RootPosition + turned * p.SeatPos;
+            else if (_beast && _seatW > 0.001f) { p.SeatPos = QMath.Inverse(turned) * (_seatWorld - p.RootPosition); p.RideAnchors |= 1; }
             Vector3 r = p.RootPosition;
             if (_speedInit)
             {
@@ -65,9 +76,11 @@ namespace NeonSyndicate
                 float fast = SS(4f, 30f, _rootSpeed);
                 float steer = Mathf.Clamp(p.Steer, -1f, 1f);
                 t.Pelvis = SeatPoint(ref p) + S(0f, 0.13f, -0.02f);
-                t.Hips = QMath.AZ(-lean) * QMath.AX(12f);
-                t.Spine = QMath.AX(14f + 12f * fast) * QMath.AZ(-lean * 0.15f);
-                t.Chest = QMath.AX(8f + 10f * fast);
+                // On a pet he sits upright at a walk, bends over its neck at a gallop, and goes with its nose in a dive.
+                float nose = _beast ? Mathf.Clamp(p.RidePitch, -30f, 45f) : 0f;
+                t.Hips = QMath.AZ(-lean) * QMath.AX((_beast ? 4f : 12f) + nose * 0.7f);
+                t.Spine = QMath.AX((_beast ? 5f : 14f) + 12f * fast + nose * 0.15f) * QMath.AZ(-lean * 0.15f);
+                t.Chest = QMath.AX((_beast ? 4f : 8f) + 10f * fast);
                 t.Neck = QMath.AX(-10f - 8f * fast) * QMath.AY(steer * 10f);
                 t.Head = QMath.AX(-14f - 10f * fast) * QMath.AY(steer * 18f) * QMath.AZ(lean * 0.45f);
                 for (int side = -1; side <= 1; side += 2)
@@ -75,7 +88,7 @@ namespace NeonSyndicate
                     Leg l;
                     Quaternion foot = QMath.AZ(-lean) * QMath.AY(side * 6f) * QMath.AX(12f);
                     l.Ankle = Peg(ref p, side) - foot * new Vector3(0f, -_ankleH, _ball * 0.75f);
-                    l.KneeDir = Nrm(new Vector3(-0.3f * side, 0.2f, 1f));
+                    l.KneeDir = Nrm(new Vector3((_beast ? 0.45f : -0.3f) * side, 0.2f, 1f));
                     l.Foot = foot;
                     l.Lift = 0f;
                     if (side < 0) t.LL = l;
@@ -99,7 +112,23 @@ namespace NeonSyndicate
             }
             t.Plant = 0f;
             t.Urgency = 0f;
+            if (_beast) _saddled = t;
             Blend(ref b, ref t, QMath.Smooth01(_seatW));
+            if (_seatW > 0.5f) b.Plant = 0f;
+        }
+
+        /// <summary>
+        /// Whatever his arms do on a pet's back, his seat and his legs stay in the saddle: the lower body of the seat comes back
+        /// after every other layer.
+        /// </summary>
+        private void SaddleKeeps(ref PoseInput p, ref Body b)
+        {
+            if (!_beast || _seatW <= 0.001f) return;
+            float w = QMath.Smooth01(_seatW);
+            b.Pelvis = Vector3.Lerp(b.Pelvis, _saddled.Pelvis, w);
+            b.Hips = QMath.Slerp(b.Hips, _saddled.Hips, w);
+            b.LL = Lerp(b.LL, _saddled.LL, w);
+            b.LR = Lerp(b.LR, _saddled.LR, w);
             if (_seatW > 0.5f) b.Plant = 0f;
         }
 
@@ -151,9 +180,9 @@ namespace NeonSyndicate
             r.Blade = rotR * Vector3.down;
             r.Edge = rotR * Vector3.forward;
             r.HandW = 1f;
-            b.AL = Lerp(b.AL, l, w);
-            b.AR = Lerp(b.AR, r, w);
-            if (w > 0.5f)
+            b.AL = Lerp(b.AL, l, _beast ? w * QMath.Smooth01(_holdL) : w);
+            b.AR = Lerp(b.AR, r, _beast ? w * QMath.Smooth01(_holdR) : w);
+            if (w > 0.5f && (!_beast || (_holdL > 0.5f && _holdR > 0.5f)))
             {
                 GripL = HandHold.Handlebar;
                 GripR = HandHold.Handlebar;

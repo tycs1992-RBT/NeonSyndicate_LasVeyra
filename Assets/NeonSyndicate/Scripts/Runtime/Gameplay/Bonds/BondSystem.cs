@@ -54,6 +54,7 @@ namespace NeonSyndicate
             BondsPage.Register();
             DebugPages.Register(new MenuPage { Title = "Bonds", Order = 56, Draw = DrawDebug });
             InitHearts();
+            BuildAeries();
             ReportStatus();
         }
 
@@ -209,6 +210,7 @@ namespace NeonSyndicate
             }
             RecordTrail();
             TickStones();
+            TickAeries(dt);
             TickRite(dt);
             ManageBody(dt);
             if (playing && !RiteOn) ReadInput();
@@ -358,6 +360,7 @@ namespace NeonSyndicate
             if (_body != null && _body.Uid != r.Uid) DespawnBody();
             if (QaTools.Busy || Game.State == GameState.Cutscene)
             {
+                pl.DropMount();
                 if (_body != null && !_body.Hidden) _body.SetHidden(true);
                 LanternOut();
                 return;
@@ -377,6 +380,12 @@ namespace NeonSyndicate
             if (RiteOn && _body != null)
             {
                 RiteBody();
+                return;
+            }
+            TickRidePrompt(r);
+            if (pl.Mounted)
+            {
+                RideBody(r, pl);
                 return;
             }
             switch ((CompanionState)r.State)
@@ -610,6 +619,7 @@ namespace NeonSyndicate
 
         private void DespawnBody()
         {
+            if (_body != null && _body.Ridden && Game.Player != null) Game.Player.DropMount();
             if (_folded) Unfolded();
             if (_bodyJob != null)
             {
@@ -691,6 +701,7 @@ namespace NeonSyndicate
             ClearFold();
             ClearSeen();
             EndUnleash(false);
+            EndGift();
             _loan = null;
             _loanIndex = -1;
             ClearFight();

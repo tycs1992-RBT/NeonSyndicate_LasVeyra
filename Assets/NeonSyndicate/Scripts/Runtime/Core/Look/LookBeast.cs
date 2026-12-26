@@ -45,6 +45,7 @@ namespace NeonSyndicate
             _glint = null;
             _skein = null;
             _maps = false;
+            LookOneBody.ResetStatics();
         }
 
         /// <summary>The sculpted mesh for a creature body, or null when there is none for it (the old body is used then).</summary>
@@ -61,6 +62,37 @@ namespace NeonSyndicate
             Matrix4x4[] bind = new Matrix4x4[at.Length];
             for (int i = 0; i < bind.Length; i++) bind[i] = Matrix4x4.Translate(-at[i]);
             mesh.bindposes = bind;
+            return mesh;
+        }
+
+        /// <summary>
+        /// The body of him and a grown pet as one (LookOneBody), in the colours of that pet: the whole of it, or only what a Senior gives
+        /// him. Null when there is no such file on this PC.
+        /// </summary>
+        public static Mesh One(string archetype, CreatureLook k, Vector3[] at, bool whole)
+        {
+            string key = "one_" + archetype;
+            // The big crystals of Glint and Hob wear the shining colour, the small ones the pale one. As one he has only big ones.
+            bool shines = archetype == BondIds.QuartzGuide || archetype == BondIds.AshWarden;
+            Vector2Int[] cells = { k.Hide, k.Belly, shines ? k.Glow : k.Crystal, k.Glow, k.Claw, k.Accent, k.Membrane, k.Mouth };
+            Mesh mesh = Build(key, OneBodyRig.Names, at, cells, false);
+            if (mesh == null) return null;
+            Matrix4x4[] bind = new Matrix4x4[at.Length];
+            for (int i = 0; i < bind.Length; i++) bind[i] = Matrix4x4.Translate(-at[i]);
+            mesh.bindposes = bind;
+            if (whole) return mesh;
+            Beast b = All[key];
+            List<int> part = new List<int>(b.Calm.Length);
+            for (int i = 0; i < b.Calm.Length; i += 3)
+            {
+                int c = b.Calm[i];
+                if (!OneBodyRig.Given(b.W[c].boneIndex0, b.Slot[c])) continue;
+                part.Add(c);
+                part.Add(b.Calm[i + 1]);
+                part.Add(b.Calm[i + 2]);
+            }
+            mesh.name += " part";
+            mesh.SetTriangles(part, 0);
             return mesh;
         }
 

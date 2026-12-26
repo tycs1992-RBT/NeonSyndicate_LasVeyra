@@ -87,7 +87,7 @@ namespace NeonSyndicate
                 case CompanionModeH8S.Fused: _cardDetailH8S = FusionIds.Title(FusionIds.FormFor(r.Archetype)); break;
                 case CompanionModeH8S.Waiting: _cardDetailH8S = Pad.Connected && Pad.LastUsed ? Pad.Tag(PadButton.LB) + "+Down calls it on" : "tap N to call it on"; break;
                 case CompanionModeH8S.Assisting: _cardDetailH8S = AssistTitleH8S(prof); break;
-                case CompanionModeH8S.Fighting: _cardDetailH8S = _folded ? "from your shoulder" : "beside you"; break;
+                case CompanionModeH8S.Fighting: _cardDetailH8S = _folded ? "from your shoulder" : pl.Mounted ? "you ride it" : "beside you"; break;
                 case CompanionModeH8S.Sheltering: _cardDetailH8S = "hurt: it keeps you between it and the fight"; _cardDetailWarnH8S = true; break;
                 case CompanionModeH8S.Riding: _cardDetailH8S = "riding along with you"; break;
                 case CompanionModeH8S.Arriving: _cardDetailH8S = "it appears beside you on safe ground"; break;
@@ -103,7 +103,7 @@ namespace NeonSyndicate
             }
             if (_formOn)
             {
-                _cardDetailH8S = "one with you: " + Mathf.CeilToInt(_formLeft) + " s";
+                _cardDetailH8S = _whole && !CombatDirector.InCombat ? "one with you" : "one with you: " + Mathf.CeilToInt(_whole ? _linkMeter * OneRules.FightSeconds : _formLeft) + " s";
                 _cardDetailWarnH8S = false;
             }
             float e = ExploreCooldownLeft(r.Uid);

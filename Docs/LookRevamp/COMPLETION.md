@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-26, after Run 6 (pets that grow) and the recorded sound. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-26, after Run 7 (riding the pet and becoming one with it). One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game before Run 2: 41 percent. Now: 98 percent.**
+**The whole game before Run 2: 39 percent. Now: 98 percent.** (The start went down from 41, because three rows are new that nobody had thought of then.)
 
-Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 90 finished, 7 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Tyler's verdict on 26 December: "Sounds good".
+Rows: 101. Start: 7 finished, 19 code complete, 35 half, 40 missing. Now: 94 finished, 6 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Tyler's verdict on 26 December: "Sounds good".
 
 
 ## Story and tasks
@@ -146,7 +146,10 @@ These came with Run 3 and the sprints after it, so all of them were missing at t
 | Pet as a partner, Bond Form | Missing | Finished | It marks, sets off marks, takes a blow for you and can melt into the gauntlets. |
 | Pets in four stages, the rite, folding | Missing | Finished | Baby, Junior, Senior and Master for all five, twenty bodies made in Blender, a rite at four Veyari stones, a light at his shoulder where there is no room. All seen in Unity, set and grown in Free Roam. |
 | Unleash | Missing | Finished | A Master becomes its ancient sire for ten seconds, with an attack of its own for each of the five. All five seen in Unity in a full breach. |
-| Growing up through the story at the right pace | Missing | Half (code complete, not seen working) | The steps and what is still missing are tested and shown in Pause > BONDS. Nobody has played the hours it takes. |
+| Growing up through the story at the right pace | Missing | Finished | At the latest after one, three and five of the twelve missions. Checked in Unity in a new story: the pet became ready each time and the rite worked. How it feels over the hours, only a person can say. |
+| Ride your pet, fly and fight from its back | Missing | Finished | From Senior on. All five ridden through fights in Unity as Senior and as Master: gallop, flight or leap, bite, breath, dive, its big move and your own palms. |
+| Become one with your pet | Missing | Finished | From Master on your whole body changes into one of five new beings, made in Blender. All five fought in Unity, with wings where the pet has wings, and a last blow only parts you. |
+| Three aeries in the sky | Missing | Finished | Windrest, Cinderperch and the Crown of Dusk. You land in the nest on your pet and get a gift for good. All three visited in Unity, two gifts taken. |
 | Proving Ring and its trials | Missing | Finished | The ring stands in the court where Free Roam starts, with its own list of enemies. The test player won all twelve trials in Unity; the endless breach counts waves and keeps the best. |
 | Facets, Strains and the core | Missing | Half (code complete, not seen working) | Two facets for each power, sixteen Strains, core levels to ten. The pages were seen, not every effect was tried. |
 | Breaches and hordes | Missing | Finished | Five tiers, each one won in Unity by the test player, up to 60 enemies up at once. |

@@ -103,11 +103,13 @@ namespace NeonSyndicate
         {
             if (UnleashOn) return "UNLEASHED";
             if (UnleashRests) return "RESTS: it gave everything";
+            if (_whole) return OneHint();
             if (_formOn) return "ONE WITH YOU";
             if (!CombatDirector.InCombat || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Resting) return "";
             bool pad = Pad.Connected && Pad.LastUsed;
             string key = pad ? Pad.Tag(PadButton.North) : Act.Bare ? AssistKeyName() : "U";
             if (stage == PetStageRules.Baby) return Time.time >= _sparkAskedAt ? key + ": spark that leaves its mark" : "";
+            if (!full && OneReady) return "hold " + key + ": ONE";
             if (!full) return NearWorth(Gauntlets.Main) > 1f ? "NEAR YOU: your " + PetHeartRules.Title(HeartOf(r)) + " blows hit 20% harder" : "";
             string both = key + ": together   hold " + key + ": one";
             return stage >= PetStageRules.Master && Act.Bare ? both + "   " + (pad ? Pad.Tag(PadButton.LT) + "+" + key : "RMB+" + key) + ": UNLEASH" : both;

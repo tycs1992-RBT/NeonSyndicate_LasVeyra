@@ -246,7 +246,7 @@ namespace NeonSyndicate
             WarFamily heart = BondSystem.HeartOf(c);
             string fights = "In battle: level " + b.PetLevelOf(c) + " of " + PetBattleRules.MostLevel + ", " + PetHeartRules.Title(heart) + " heart level " + BondSystem.HeartLevelOf(heart);
             UIKit.Text(new Rect(col2, y, cw, 24f), fights, 17, PetHeartRules.Ink(heart), TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(col2, y + 24f, cw, 44f), PetBattleRules.TagName(c.Archetype) + ": " + PetBattleRules.TagText(c.Archetype) + " Bond Form: " + PetBattleRules.FormNames[PetBattleRules.FormOf(c.Archetype)] + ".", 15, new Color(0.85f, 0.87f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+            UIKit.Text(new Rect(col2, y + 24f, cw, 44f), PetBattleRules.TagName(c.Archetype) + ": " + PetBattleRules.TagText(c.Archetype) + (OneRules.AtWill(BondSystem.StageOf(c)) ? " One with you: " + OneRules.Name(c.Archetype) : " Bond Form: " + PetBattleRules.FormNames[PetBattleRules.FormOf(c.Archetype)]) + ".", 15, new Color(0.85f, 0.87f, 0.9f), TextAnchor.UpperLeft, FontStyle.Normal, true, true);
             y += 70f;
             y = DrawSpecialization(new Rect(x, y, w, 100f), b, c, p);
             y = PetHeartsPanel.Draw(new Rect(x, y, w, PetHeartsPanel.Height), b, c, ref _message);

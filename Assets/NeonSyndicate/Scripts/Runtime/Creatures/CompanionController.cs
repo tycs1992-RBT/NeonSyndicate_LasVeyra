@@ -206,7 +206,7 @@ namespace NeonSyndicate
 
         private void Update()
         {
-            if (Rig == null || Hidden) return;
+            if (Rig == null || Hidden || Ridden) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             _clock += dt;
@@ -248,6 +248,7 @@ namespace NeonSyndicate
             if (!Rig.Renderer.enabled) return;
             int every = camD < 30f ? 1 : (camD < 60f ? 2 : 4);
             if (!Rig.Renderer.isVisible) every = Mathf.Max(every, 6);
+            if (Ridden) every = 1;
             _animFrame++;
             if (every > 1 && (_animFrame % every) != 0) return;
             float adt = Mathf.Min(_animDt, 0.1f);
@@ -255,7 +256,8 @@ namespace NeonSyndicate
             CreaturePoseInput p = CreaturePoseInput.Idle(transform.position, _yaw);
             p.YawRate = _yawRate;
             p.Velocity = _vel;
-            p.Grounded = !Flying;
+            // In a leap under him its legs do not reach for the ground.
+            p.Grounded = !Flying && !(Ridden && _rideAir);
             p.Flying = Flying;
             p.Altitude = Flying ? Mathf.Max(0f, transform.position.y - _groundY) : 0f;
             if (_action != CreatureAction.None && _actionT >= 0f)

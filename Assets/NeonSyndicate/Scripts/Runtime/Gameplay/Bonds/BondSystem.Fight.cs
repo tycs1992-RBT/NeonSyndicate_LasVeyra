@@ -57,6 +57,7 @@ namespace NeonSyndicate
             TickGetUp(r, pl, dt);
             TickGrowth(r, pl, dt);
             TickStages(r);
+            TickSaddle(r, pl);
             TickPlace(r, pl);
             TickBaby(r, pl);
             TickFoldedFight(r, pl);
@@ -82,7 +83,7 @@ namespace NeonSyndicate
         /// <summary>The ring on the ground under the pet, as long as a fight is on and it stands there in its own body.</summary>
         private void TickFoot(CompanionRecord r, PlayerController pl)
         {
-            bool on = r != null && pl != null && _body != null && !_body.Hidden && !_folded && !_formOn && !Spent && Partner(r) && CombatDirector.InCombat && !pl.InVehicle
+            bool on = r != null && pl != null && _body != null && !_body.Hidden && !_folded && !_formOn && !Spent && Partner(r) && CombatDirector.InCombat && !pl.Mounted && !pl.InVehicle
                 && r.State != (int)CompanionState.Downed && r.State != (int)CompanionState.Fused;
             if (on) PetFx.Foot(_body.transform, HeartOf(r), PetStageRules.Ring(StageOf(r)), true);
             else if (_footOn) PetFx.Foot(null, WarFamily.Ember, 0f, false);
@@ -92,7 +93,7 @@ namespace NeonSyndicate
         /// <summary>A fight is on, nobody told the pet to do something else, and Malik is not sneaking up on anybody.</summary>
         private bool FightsNow(CompanionRecord r, PlayerController pl)
         {
-            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent || RiteOn) return false;
+            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Mounted || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent || RiteOn) return false;
             if (_body == null || _body.Hidden || _riding || _formOn || _revealT >= 0f || AssistBusy || _bracing || _body.Leaping || _body.ActionPlaying) return false;
             return r.State == (int)CompanionState.Following || r.State == (int)CompanionState.Waiting;
         }

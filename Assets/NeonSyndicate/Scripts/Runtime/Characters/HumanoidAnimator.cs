@@ -85,6 +85,8 @@ namespace NeonSyndicate
         public RidePose Ride;
         /// <summary>Riding: the vehicle's lean in degrees (negative leans left), so the rider leans with the bike.</summary>
         public float RideLean;
+        /// <summary>Riding a pet: how far its nose is down in degrees (negative when it climbs), so he bends with it.</summary>
+        public float RidePitch;
         /// <summary>Riding: the vehicle model root carrying the RideAnchors children (Seat, HandleL, HandleR, FootL, FootR).</summary>
         public Transform RideRoot;
         /// <summary>Riding: the whole rider is turned with the bike (a trick), so the anchors follow the full rotation.</summary>
@@ -106,6 +108,14 @@ namespace NeonSyndicate
         /// limits; a target behind the person is ignored rather than snapping the head around.</summary>
         public bool HeadLook;
         public Vector3 LookTarget;
+
+        /// <summary>
+        /// How much larger than his own skeleton he is drawn (1 is himself; LookOneBody sets it). The solver keeps his own size and works
+        /// in a world shrunk by the same share, so his steps get longer and his planted feet stay where they stand.
+        /// </summary>
+        [System.NonSerialized] public float Grow = 1f;
+        private float _grown = 1f;
+        private Vector3 _worldRoot, _solverRoot;
 
         public HumanoidPose Pose;
         private WeaponController _weapons;
@@ -179,10 +189,11 @@ namespace NeonSyndicate
             if (!_probeOn) return false;
             RaycastHit hit;
             float baseY = transform.position.y;
+            if (_grown != 1f) world = _worldRoot + (world - _solverRoot) * _grown;
             Vector3 o = new Vector3(world.x, baseY + 0.55f * Rig.Scale, world.z);
             if (Physics.Raycast(o, Vector3.down, out hit, 1.1f * Rig.Scale, Layers.WorldMask, QueryTriggerInteraction.Ignore))
             {
-                groundY = hit.point.y;
+                groundY = _grown != 1f ? _solverRoot.y + (hit.point.y - _worldRoot.y) / _grown : hit.point.y;
                 return true;
             }
             return false;
@@ -226,14 +237,16 @@ namespace NeonSyndicate
             _probeOn = Grounded && !seated && camDist < 30f * 30f;
 
             PoseInput p = PoseInput.Idle();
-            p.RootPosition = transform.position;
+            p.RootPosition = Shrunk(transform.position);
+            float small = 1f / _grown;
             Vector3 fwd = transform.forward;
             // Upside down in a trick the flat heading would jump: keep the last one.
             if (!RideTurned) _rideYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
             p.RootYaw = _rideYaw;
-            p.Velocity = seated ? Vector3.zero : Velocity;
-            p.Grounded = Grounded || seated;
-            p.VerticalVelocity = VerticalVelocity != 0f ? VerticalVelocity : Velocity.y;
+            p.Velocity = seated ? Vector3.zero : Velocity * small;
+            // On a pet he sits higher than his legs are long: the feet of a standing man may not pull his hips down there.
+            p.Grounded = Ride != RidePose.Beast && (Grounded || seated);
+            p.VerticalVelocity = (VerticalVelocity != 0f ? VerticalVelocity : Velocity.y) * small;
             p.Crouch = Mathf.Max(CrouchWeight, Cower ? 0.8f : 0f) * (1f - SitWeight);
             p.Panic = Panic;
             p.Hold = Hold;
@@ -293,6 +306,7 @@ namespace NeonSyndicate
             p.Steer = Steer;
             p.Ride = Ride;
             p.RideLean = RideLean;
+            p.RidePitch = RidePitch;
             RideAnchorsToRoot(ref p, RideTurned ? Quaternion.Inverse(transform.rotation) : invRoot);
             p.Travel = Travel;
             p.TravelBlend = TravelBlend;
@@ -309,6 +323,7 @@ namespace NeonSyndicate
 
             // ---- apply the solved pose (blending up from the ground after a ragdoll)
             Transform[] bones = Rig.Bones;
+            if (_grown != 1f || Rig.Hips.localScale.x != 1f) Rig.Hips.localScale = new Vector3(_grown, _grown, _grown);
             if (_getUp > 0f)
             {
                 _getUp = Mathf.MoveTowards(_getUp, 0f, dt / 0.9f);
@@ -319,7 +334,7 @@ namespace NeonSyndicate
             else
             {
                 for (int i = 0; i < bones.Length; i++) bones[i].localRotation = Pose.Local[i];
-                Rig.Hips.localPosition = Pose.HipsPosition;
+                Rig.Hips.localPosition = _grown != 1f ? Pose.HipsPosition * _grown : Pose.HipsPosition;
             }
 
             // ---- arm overrides that are not part of the solver
@@ -355,6 +370,29 @@ namespace NeonSyndicate
             float glow = 1f + Telegraph * 2.6f + EliteGlow * (0.5f + 0.35f * Mathf.Sin(Time.time * 5f));
             _glowShown = glow >= _glowShown ? glow : Mathf.MoveTowards(_glowShown, glow, dt * GlowFallPerSecond);
             Rig.SetGlow(_glowShown);
+        }
+
+        /// <summary>
+        /// The solver's place for his root. Himself: the real one. Drawn larger: a place that moves by the shrunk share of every step he
+        /// makes, so nothing jumps while he grows and a foot on the ground stays there.
+        /// </summary>
+        private Vector3 Shrunk(Vector3 at)
+        {
+            float g = Mathf.Clamp(Grow, 0.5f, 3f);
+            if (g == 1f)
+            {
+                if (_grown != 1f) Pose.ResetFeet();
+                _grown = 1f;
+                Pose.GoalShrink = 1f;
+                return at;
+            }
+            if (_grown == 1f) _solverRoot = at;
+            else _solverRoot += (at - _worldRoot) / g;
+            _worldRoot = at;
+            _grown = g;
+            Pose.GoalRoot = at;
+            Pose.GoalShrink = 1f / g;
+            return _solverRoot;
         }
 
         private void Blend(int bone, Quaternion target, float w)

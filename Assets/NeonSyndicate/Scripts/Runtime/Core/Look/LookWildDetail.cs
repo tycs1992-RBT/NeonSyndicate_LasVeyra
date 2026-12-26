@@ -93,15 +93,30 @@ namespace NeonSyndicate
             while (Time.realtimeSinceStartup < until && ((Game.Wilds != null && !Game.Wilds.LandmarksReady) || !LookLandmarks.Ready)) yield return null;
             WildsPlan wilds = Game.Wilds != null ? Game.Wilds.Plan : null;
             WildsLayout.Grid taken = null, places = null;
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            System.Threading.Tasks.Task work = null;
             try
             {
                 Reserve();
-                taken = LookRoadPlan.Taken(_layout, wilds, _keep);
-                places = LandmarkRules.Places(_layout, wilds, _keep);
-                // Roads are stamped once, so a small thing asks the grid instead of walking every road.
-                foreach (RoadEdge e in _layout.Edges) taken.StampSegment(_layout.Nodes[e.A].Pos, _layout.Nodes[e.B].Pos, e.Width * 0.5f + 3f);
+                CityLayout layout = _layout;
+                List<WildsLayout.Reserved> keep = _keep;
+                int seed = Game.Seed;
+                // Stamping the whole map takes a third of a second, so a worker does it (it only reads the finished plans).
+                work = System.Threading.Tasks.Task.Run(() =>
+                {
+                    foreach (LootChestSite s in LootWorldLayout.Chests(layout, seed)) keep.Add(new WildsLayout.Reserved(s.Pos, 5f));
+                    WildsLayout.Grid ground = LookRoadPlan.Taken(layout, wilds, keep), spots = LandmarkRules.Places(layout, wilds, keep);
+                    // Roads are stamped once, so a small thing asks the grid instead of walking every road.
+                    foreach (RoadEdge e in layout.Edges) ground.StampSegment(layout.Nodes[e.A].Pos, layout.Nodes[e.B].Pos, e.Width * 0.5f + 3f);
+                    taken = ground;
+                    places = spots;
+                });
             }
             catch (Exception e) { Log.Exception("Wild detail: reserved places", e); }
+            long held = watch.ElapsedMilliseconds;
+            while (work != null && !work.IsCompleted) yield return null;
+            if (work != null && work.IsFaulted) Log.Exception("Wild detail: free ground", work.Exception.GetBaseException());
+            Log.Info("Wild detail: the free ground was read in " + watch.ElapsedMilliseconds + " ms on a worker, the game itself stood for " + held + " ms");
             if (taken == null || places == null) { Ready = true; yield break; }
 
             _solids = new GameObject("Solids").transform;
@@ -142,7 +157,6 @@ namespace NeonSyndicate
                 foreach (string id in new[] { "hearthspire", "galehook", "sunscar" })
                     if (Game.Strongholds.TryGetVisualAnchor(id, out p)) _keep.Add(new WildsLayout.Reserved(p, 110f));
             if (Game.Territories != null) foreach (Vector3 at in Game.Territories.PlacedOrigins()) _keep.Add(new WildsLayout.Reserved(at, 75f));
-            foreach (LootChestSite s in LootWorldLayout.Chests(_layout, Game.Seed)) _keep.Add(new WildsLayout.Reserved(s.Pos, 5f));
             // Doors, quest givers and everything else a player can use.
             foreach (Interactable it in Interactable.All) if (it != null) _keep.Add(new WildsLayout.Reserved(it.transform.position, 8f));
         }

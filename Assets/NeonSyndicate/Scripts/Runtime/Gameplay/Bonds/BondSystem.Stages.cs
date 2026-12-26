@@ -46,13 +46,16 @@ namespace NeonSyndicate
         /// <summary>True when it has done enough for its next stage and only the rite is left.</summary>
         public static bool ReadyToGrow(CompanionRecord r)
         {
-            return r != null && PetStageRules.Ready(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust);
+            return r != null && PetStageRules.Ready(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust, StoryMissions);
         }
+
+        /// <summary>Finished story missions, -1 in Free Roam.</summary>
+        internal static int StoryMissions { get { return (Game.Root != null && Game.Root.FreeRoam) || Game.Missions == null ? -1 : Game.Missions.StoryProgress; } }
 
         /// <summary>What is still missing for the next stage, in plain words.</summary>
         public static string MissingToGrow(CompanionRecord r)
         {
-            return r == null ? "" : PetStageRules.Missing(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust);
+            return r == null ? "" : PetStageRules.Missing(StageOf(r), PetLevelOfKind(r.Archetype), HeartLevelOf(HeartOf(r)), r.Rank, r.Trust, StoryMissions);
         }
 
         /// <summary>Once per second or so: pets from an old save get their stage, and he hears when one is ready for the rite.</summary>
@@ -70,11 +73,17 @@ namespace NeonSyndicate
             if (ready && !_readyTold && !CombatDirector.InCombat)
             {
                 _readyTold = true;
-                if (Game.Hud != null) Game.Hud.Notify(NameOf(r) + " is ready to grow. Bring it to a Veyari stone (Pause > BONDS marks the nearest one).", 7f);
+                if (Game.Hud != null) Game.Hud.Notify(NameOf(r) + " is ready to grow" + Promise(StageOf(r)) + ". Bring it to a Veyari stone (Pause > BONDS marks the nearest one).", 8f);
                 if (_body != null) _body.Glow(2f);
                 MoveBook.Teach("pet.grow");
             }
             else if (!ready) _readyTold = false;
+        }
+
+        /// <summary>What the next stage will bring him, in a few words.</summary>
+        private static string Promise(int stage)
+        {
+            return stage >= PetStageRules.Senior ? ": then you two can become one" : stage == PetStageRules.Junior ? ": then it can carry you" : ": then it fights beside you";
         }
 
         private static int PetLevelOfKind(string archetype)
@@ -147,7 +156,7 @@ namespace NeonSyndicate
             {
                 // So that he can see the greatest thing at once.
                 FillBond(1f);
-                message += " Its bond is full: in a fight hold the right mouse button and tap C (hold LT, tap Y) to unleash it.";
+                message += " Hold C (LB + D-pad up) and you become one. Its bond is full: in a fight hold the right mouse button and tap C (hold LT, tap Y) to unleash it.";
             }
             return true;
         }

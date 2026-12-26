@@ -34,7 +34,7 @@ namespace NeonSyndicate
             y += 46f;
 
             // The four stages. The pictures keep the sizes apart: a baby is small, a master fills its frame.
-            float foot = free ? 40f : 0f, room = r.yMax - y - 196f - foot, tall = Mathf.Clamp(room, 250f, 430f), gap = 14f, cw = (w - gap * 3f) / 4f;
+            float foot = free ? 40f : 0f, room = r.yMax - y - 224f - foot, tall = Mathf.Clamp(room, 250f, 430f), gap = 14f, cw = (w - gap * 3f) / 4f;
             for (int s = 0; s < PetStageRules.Count; s++)
             {
                 Rect cell = new Rect(x + s * (cw + gap), y, cw, tall);
@@ -69,6 +69,12 @@ namespace NeonSyndicate
                     bx += 202f;
                 }
             }
+            if (AerieRules.Number(b.Aeries) < AerieRules.Count)
+            {
+                if (UIKit.Button(new Rect(bx, y, 300f, 42f), "MARK THE NEAREST AERIE", false, 18)) b.MarkAerie(out _message);
+                bx += 312f;
+            }
+            UIKit.Text(new Rect(x, y + 50f, w, 24f), AerieRules.Line(b.Aeries), 17, Soft, TextAnchor.UpperLeft, FontStyle.Normal, true, false);
             if (!string.IsNullOrEmpty(_message)) UIKit.Text(new Rect(bx + 6f, y, r.xMax - bx - 18f, 44f), _message, 16, UIKit.Cyan, TextAnchor.MiddleLeft, FontStyle.Normal, true, true);
         }
 
@@ -153,9 +159,12 @@ namespace NeonSyndicate
             bool pad = Pad.Connected && Pad.LastUsed;
             if (stage >= PetStageRules.Master)
             {
-                UIKit.Text(new Rect(x, y, w, 28f), "UNLEASH: " + PetStageRules.SireName(c.Archetype), 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+                float half = (w - 24f) * 0.5f, x2 = x + half + 24f;
+                UIKit.Text(new Rect(x, y, half, 28f), "BECOME ONE: " + OneRules.Name(c.Archetype), 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold, true, false);
+                UIKit.Text(new Rect(x, y + 30f, half, 48f), (pad ? "Hold " + Pad.Tag(PadButton.LB) + " + D-pad up (in a fight hold " + Pad.Tag(PadButton.North) + ")" : "Hold C") + ", whenever you like. " + OneRules.Text(c.Archetype), 17, Soft, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(x2, y, half, 28f), "UNLEASH: " + PetStageRules.SireName(c.Archetype), 22, UIKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold, true, false);
                 string keys = pad ? "hold " + Pad.Tag(PadButton.LT) + " and tap " + Pad.Tag(PadButton.North) : "hold the right mouse button and tap C";
-                UIKit.Text(new Rect(x, y + 30f, w, 48f), "In a fight, when the Bond bar is full, " + keys + ". For ten seconds it stands there three times as big, in the shape of its ancient sire, made of light. Then it rests.", 17, Soft, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
+                UIKit.Text(new Rect(x2, y + 30f, half, 48f), "In a fight with a full Bond bar " + keys + ": ten seconds as its ancient sire, three times as big. Then it rests.", 17, Soft, TextAnchor.UpperLeft, FontStyle.Normal, true, true);
                 return r.yMax;
             }
             string next = PetStageRules.Word(stage + 1).ToUpperInvariant();
@@ -174,6 +183,8 @@ namespace NeonSyndicate
             Need(new Rect(x, by, bw, 48f), "Pet level", level, need, PetBattleRules.PetProgress(b.PetXp(c)), ink);
             if (stage == PetStageRules.Junior) Need(new Rect(x + bw + 14f, by, bw, 48f), PetHeartRules.Title(heart) + " heart level", BondSystem.HeartLevelOf(heart), PetStageRules.SeniorHeartLevel, PetBattleRules.HeartProgress(BondSystem.HeartXp(heart)), ink);
             else if (stage == PetStageRules.Senior) Need(new Rect(x + bw + 14f, by, bw, 48f), "Trust", c.Trust, PetStageRules.MasterTrust, -1f, ink);
+            int story = BondSystem.StoryMissions;
+            if (story >= 0) Need(new Rect(x + (bw + 14f) * (stage == PetStageRules.Baby ? 1f : 2f), by, bw, 48f), "or story missions", story, PetStageRules.StoryFrom(stage), -1f, ink);
             return r.yMax;
         }
 

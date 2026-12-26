@@ -333,7 +333,7 @@ namespace NeonSyndicate
             _tagList.Clear();
             BattleSounds.Play(BattleSounds.Clip.Beam, f, main.ChestPosition, 0.8f, 1.3f);
             PetXpAdd(r, PetBattleRules.XpTagHit);
-            PullTo(pl, main);
+            if (!pl.Mounted) PullTo(pl, main);
         }
 
         private CharacterBase NextInChain(Vector3 from, PlayerController pl)

@@ -52,7 +52,7 @@ namespace NeonSyndicate
             _stepAt = 0f;
             _again = 0;
             System.Array.Clear(_tried, 0, _tried.Length);
-            int family = leg.Do == Kind.Unleash ? OwnHeart[leg.Family] : leg.Family;
+            int family = leg.Do >= Kind.Unleash ? OwnHeart[leg.Family] : leg.Family;
             for (int i = 0; i < 2; i++)
             {
                 LootGauntlets.DebugGive(family + i * 4, 4, false);
@@ -60,7 +60,7 @@ namespace NeonSyndicate
             }
             for (int i = 0; i < _doneBefore.Length; i++) _doneBefore[i] = ArmWeapons.DoneCount((HandMove)i);
             _doneAtStart = ArmWeapons.DoneCount(leg.Do >= Kind.Breach ? InBreach[0] : HandMove.Fists);
-            if (leg.Do == Kind.Unleash)
+            if (leg.Do >= Kind.Unleash)
             {
                 _breachAt = -1f;
                 _unleashed = 0f;

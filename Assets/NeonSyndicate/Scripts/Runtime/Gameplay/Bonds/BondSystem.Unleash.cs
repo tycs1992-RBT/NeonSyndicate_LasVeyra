@@ -149,6 +149,7 @@ namespace NeonSyndicate
         {
             WarFamily f = HeartOf(r);
             float tall = PetStageRules.BodyHeight(r.Archetype, PetStageRules.Master);
+            pl.DropMount();
             EndAssist();
             EndBrace(false);
             _body.StopLeap();

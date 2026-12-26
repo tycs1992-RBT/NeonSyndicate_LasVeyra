@@ -19,7 +19,8 @@ namespace NeonSyndicate.Tests
         /// <summary>Every BondSave field that has shipped, with its type. Append new fields; never edit or remove a line.</summary>
         private static readonly string[] BondSaveFields =
         {
-            "Version:Int32", "NextUid:Int32", "ActiveUid:Int32", "Companions:List<CompanionRecord>", "HintsShown:Int32"
+            "Version:Int32", "NextUid:Int32", "ActiveUid:Int32", "Companions:List<CompanionRecord>", "HintsShown:Int32",
+            "Aeries:Int32"
         };
 
         /// <summary>Every CompanionRecord field that has shipped, with its type. Append new fields; never edit or remove a line.</summary>

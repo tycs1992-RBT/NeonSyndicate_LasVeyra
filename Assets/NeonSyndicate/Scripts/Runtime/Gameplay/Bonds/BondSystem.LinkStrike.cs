@@ -81,10 +81,10 @@ namespace NeonSyndicate
             PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.6f, 1f);
             if (_body != null) _body.Glow(1.8f);
             if (_heartLook != null) _heartLook.Flare(1f);
-            if (StageOf(r) >= PetStageRules.Master)
+            if (OneMaster)
             {
                 bool pad = Pad.Connected && Pad.LastUsed;
-                Say("The bond is full: " + (pad ? "hold " + Pad.Tag(PadButton.LT) + " and tap " + Pad.Tag(PadButton.North) : "hold the right mouse button and tap " + (Act.Bare ? AssistKeyName() : "C with bare hands")) + " to UNLEASH " + NameOf(r) + ".", 6f, false);
+                Say("The bond is full: " + (pad ? "hold " + Pad.Tag(PadButton.LT) + " and tap " + Pad.Tag(PadButton.North) : "hold the right mouse button and tap " + (Act.Bare ? AssistKeyName() : "C with bare hands")) + " to UNLEASH " + NameOf(r) + ", or hold " + AssistKeyName() + " and become one.", 6f, false);
                 MoveBook.Teach("pet.unleash");
                 return;
             }

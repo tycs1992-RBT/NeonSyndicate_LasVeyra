@@ -89,5 +89,7 @@ namespace NeonSyndicate
         public List<CompanionRecord> Companions = new List<CompanionRecord>();
         /// <summary>How many first-time control hints the HUD has shown (it stops after a few).</summary>
         public int HintsShown;
+        /// <summary>The gifts of the three aeries, one bit for each (AerieRules). 0 in every older save.</summary>
+        public int Aeries;
     }
 }

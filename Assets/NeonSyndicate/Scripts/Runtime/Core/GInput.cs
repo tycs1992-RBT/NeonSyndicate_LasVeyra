@@ -646,7 +646,7 @@ namespace NeonSyndicate
         public static bool InteractKey { get { return Free && GInput.Down(Keys.Interact); } }
         public static bool VehicleKey { get { return Free && GInput.Down(Keys.Vehicle); } }
         /// <summary>The pad's one context button: talk, use, open, or get into the nearest car.</summary>
-        public static bool PadUse { get { return PadFree && (BareFight ? (Game.Bonds == null || !Game.Bonds.FormReady) && Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
+        public static bool PadUse { get { return PadFree && (BareFight ? (Game.Bonds == null || OnPet || !Game.Bonds.HoldMakesOne) && Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
 
         // ------------------------------------------------------------------ on foot: combat
 

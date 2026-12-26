@@ -19,7 +19,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class LookAutopilot : MonoBehaviour
     {
-        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde, Hands, Breach, Unleash }
+        private enum Kind { Walk, Fight, Drive, Beasts, Ten, Horde, Hands, Breach, Unleash, Ride, One }
 
         private struct Leg
         {
@@ -68,7 +68,11 @@ namespace NeonSyndicate
         /// <summary>True while the autopilot plays: no save is written.</summary>
         public static bool Running { get; private set; }
 
-        public static void ResetStatics() { Running = false; }
+        public static void ResetStatics()
+        {
+            Running = false;
+            FrameParts.ResetStatics();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void FromCommandLine()
@@ -107,6 +111,7 @@ namespace NeonSyndicate
             else p._slot = -1;
             p._folder = string.IsNullOrEmpty(folder) ? Path.Combine(Application.temporaryCachePath, "LookAutopilot") : folder;
             Directory.CreateDirectory(p._folder);
+            FrameParts.Begin();
             p.StartCoroutine(p.Run());
         }
 
@@ -132,6 +137,32 @@ namespace NeonSyndicate
             _errors[key] = n + 1;
         }
 
+        /// <summary>A frame longer than this (seconds) gets a row of its own that says where the time went.</summary>
+        private const float LongFrame = 0.12f;
+
+        private float _playedFrom = -1f;
+        private int _collected, _longTold;
+        private string _place = "start";
+
+        /// <summary>Notes a long frame of the game itself: when, where, how much memory was cleaned up and which part of the frame was long.</summary>
+        private void NoteLong()
+        {
+            int collected = GC.CollectionCount(0);
+            float dt = Time.unscaledDeltaTime, now = Time.realtimeSinceStartup;
+            if (_playedFrom < 0f)
+            {
+                if (Game.State == GameState.Playing) _playedFrom = now;
+            }
+            else if (dt >= LongFrame && _longTold < 80)
+            {
+                _longTold++;
+                _rows.Append("# long frame " + (dt * 1000f).ToString("0", CultureInfo.InvariantCulture) + " ms in " + _place + (_measure ? "" : " (not measured)") + ", "
+                    + (now - _playedFrom).ToString("0.0", CultureInfo.InvariantCulture) + " s after play began, collections +" + (collected - _collected)
+                    + ", heap " + (UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() >> 20) + " of " + (UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() >> 20) + " MB: " + FrameParts.Report(4.0) + ". Log in it: " + FrameParts.Said(Time.frameCount - 1) + "\n");
+            }
+            _collected = collected;
+        }
+
         private readonly FrameTiming[] _timing = new FrameTiming[1];
         private double _main, _render, _gpu;
         private int _timed;
@@ -139,6 +170,7 @@ namespace NeonSyndicate
         private void Update()
         {
             LookShots.HoldAutosave(true);
+            NoteLong();
             if (_measure) _frames.Add(Time.unscaledDeltaTime * 1000f);
             if (_measure)
             {
@@ -202,6 +234,7 @@ namespace NeonSyndicate
             List<Leg> round = new List<Leg>(Round);
             if (!string.IsNullOrEmpty(_only)) round.AddRange(HandLegs);
             if (!string.IsNullOrEmpty(_only)) round.AddRange(UnleashLegs);
+            if (!string.IsNullOrEmpty(_only)) round.AddRange(PetLegs);
             for (int leg = 0, played = 0; Time.realtimeSinceStartup < end && leg < 400; leg++)
             {
                 Leg next = round[leg % round.Count];
@@ -217,6 +250,7 @@ namespace NeonSyndicate
         private IEnumerator Play(Leg leg, int number)
         {
             LetGo();
+            _place = leg.Name;
             bool rain = number % 7 == 4;
             float hour = Hours[number % Hours.Length];
             Game.Atmo.SetWeather(rain ? Weather.Rain : Weather.Clear, true);
@@ -268,6 +302,12 @@ namespace NeonSyndicate
                     case Kind.Unleash:
                         Unleash(leg, t);
                         break;
+                    case Kind.Ride:
+                        Ride(leg, t);
+                        break;
+                    case Kind.One:
+                        AsOne(leg, t);
+                        break;
                     default:
                         _run = t % 12f > 5f;
                         _jump = t % 7f < 0.12f;
@@ -275,7 +315,7 @@ namespace NeonSyndicate
                         _turn = new Vector2(turning ? Mathf.Sign(turnTo) : Mathf.Sin(t * 0.35f) * 0.22f, 0f);
                         break;
                 }
-                if (!shot && (leg.Do == Kind.Unleash ? _unleashed > 2.6f : t > (leg.Do == Kind.Drive ? 6f : 3.5f)))
+                if (!shot && (leg.Do >= Kind.Unleash ? _unleashed > 2.6f : t > (leg.Do == Kind.Drive ? 6f : 3.5f)))
                 {
                     shot = true;
                     // Saving a picture stalls the game for a moment: those frames are left out of the speed numbers.
@@ -295,7 +335,7 @@ namespace NeonSyndicate
             // The name of a horde row says how many swarmers were alive on average while it was measured.
             Row(number, _aliveFrames > 0 ? leg.Name + "_" + _alive / _aliveFrames : leg.Name, hour, rain, Time.realtimeSinceStartup - start);
             if (leg.Do >= Kind.Hands) NoteHands(leg.Name);
-            if (leg.Do == Kind.Unleash) _rows.Append("# " + leg.Name + " unleashed for " + _unleashed.ToString("0.0", CultureInfo.InvariantCulture) + " s\n");
+            if (leg.Do >= Kind.Unleash) _rows.Append("# " + leg.Name + (leg.Do == Kind.Unleash ? " unleashed for " : leg.Do == Kind.Ride ? " in the saddle for " : " as one for ") + _unleashed.ToString("0.0", CultureInfo.InvariantCulture) + " s\n");
             try { Clear(); }
             catch (Exception e) { Log.Exception("Look autopilot clean-up", e); }
             yield return null;
@@ -400,6 +440,7 @@ namespace NeonSyndicate
 
         private void Clear()
         {
+            ApartAgain();
             if (Game.Player != null && Game.Player.InVehicle) Game.Player.ExitVehicleImmediate(false);
             if (_car != null) Destroy(_car.gameObject);
             _car = null;
@@ -450,6 +491,7 @@ namespace NeonSyndicate
         {
             LetGo();
             LookShots.HoldAutosave(false);
+            FrameParts.End();
             Write(how);
             if (Application.isEditor) { Running = false; Destroy(gameObject); }
             else Application.Quit(0);
