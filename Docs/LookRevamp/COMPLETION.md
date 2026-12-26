@@ -12,7 +12,7 @@ It says whether a thing is there and works. It does not say how good it looks, s
 
 **The whole game before Run 2: 41 percent. Now: 98 percent.**
 
-Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 90 finished, 7 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Nobody has listened to them yet, so they say that it plays, not that it sounds good.
+Rows: 98. Start: 7 finished, 19 code complete, 35 half, 37 missing. Now: 90 finished, 7 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Tyler's verdict on 26 December: "Sounds good".
 
 
 ## Story and tasks
