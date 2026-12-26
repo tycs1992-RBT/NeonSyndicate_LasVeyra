@@ -443,9 +443,35 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TwentyNewPeopleComeOverManyFramesAndNobodyIsForgotten()
+        {
+            const double each = 0.011;
+            int waiting = 20, frames = 0;
+            while (waiting > 0 && frames < 100)
+            {
+                int dressed = 0;
+                double spent = 0.0;
+                for (int i = waiting; i > 0; i--)
+                {
+                    if (!LiveCrowdRules.MayDress(dressed, spent)) break;
+                    dressed++;
+                    waiting--;
+                    spent += each;
+                }
+                Assert.GreaterOrEqual(dressed, 1, "every frame gets on with at least one");
+                Assert.Less(spent, LiveCrowdRules.DressTime + each);
+                frames++;
+            }
+            Assert.AreEqual(0, waiting);
+            Assert.AreEqual(20, frames, "one in each frame when a body takes eleven milliseconds");
+            Assert.IsTrue(LiveCrowdRules.MayDress(3, 0.004), "bodies from the pool are quick, so several come at once");
+            Assert.IsFalse(LiveCrowdRules.MayDress(3, 0.007));
+        }
+
+        [Test]
         public void PerFrameCrowdCodeAllocatesNothing()
         {
-            foreach (string name in new[] { "TickIfDue", "Eye" })
+            foreach (string name in new[] { "TickIfDue", "Eye", "MayDress", "NoteDressed" })
                 NoAllocation(typeof(LiveCrowd).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic), name);
             NoAllocation(typeof(LiveCrowdRules).GetMethod("Select", BindingFlags.Static | BindingFlags.Public), "Select");
             foreach (string name in new[] { "CrowdDistance", "CrowdGrant", "get_CrowdBound" })

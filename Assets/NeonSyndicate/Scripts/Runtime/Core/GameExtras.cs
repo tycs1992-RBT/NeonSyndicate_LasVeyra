@@ -13,6 +13,7 @@ namespace NeonSyndicate
         /// <summary>Called by CrystalWarSystem.Init, the last gameplay step of the boot.</summary>
         public static void Boot(Transform systems, CityLayout layout)
         {
+            Step("Hair strands", LiveHairMaterials.Begin);
             Step("Solid stone", () => LookSolid.Build(true));
             Step("Move book", MoveBook.Init);
             Step("First steps", () => Add<FirstSteps>(systems, "First steps").Init());
@@ -59,6 +60,7 @@ namespace NeonSyndicate
             Step("Foe rim", () => LookFoes.Begin());
             Step("Far details", () => Add<LookThrift>(systems, "Far details").Init());
             Step("Edge ward", () => Add<LookEdgeWard>(systems, "Edge ward").Init());
+            Step("Hair", () => LiveHairMaterials.HairSet());
         }
 
         /// <summary>Called by CombatDirector.ResetStatics (Enter Play Mode without a domain reload starts clean).</summary>

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -22,6 +23,8 @@ namespace NeonSyndicate
         private static Material _base, _strands, _crop, _stubble;
         private static bool _failed;
         private static string _failure = "";
+        // The six pictures while other cores paint them (Begin).
+        private static Task<Color32[]>[] _paint;
 
         /// <summary>Forgets the textures and materials (Enter Play Mode without a domain reload starts clean).</summary>
         public static void ResetStatics()
@@ -30,6 +33,33 @@ namespace NeonSyndicate
             _base = _strands = _crop = _stubble = null;
             _failed = false;
             _failure = "";
+            _paint = null;
+        }
+
+        /// <summary>How many pictures the strands need: the colour and the relief of long hair, of the crop and of stubble.</summary>
+        public const int Pictures = 6;
+
+        /// <summary>One of those pictures, always the same for the same number. Plain numbers only, so any core may paint it.</summary>
+        public static Color32[] Picture(int number)
+        {
+            LiveHairTextureKind kind = number < 2 ? LiveHairTextureKind.Long : number < 4 ? LiveHairTextureKind.Crop : LiveHairTextureKind.Stubble;
+            int size = kind == LiveHairTextureKind.Stubble ? LiveHairTexture.Size / 2 : LiveHairTexture.Size;
+            return number % 2 == 0 ? LiveHairTexture.Albedo(size, kind, Seed) : LiveHairTexture.Normal(size, kind, Seed);
+        }
+
+        /// <summary>
+        /// Lets other cores paint the pictures while the game loads. Painted one after the other in the first frame of play they
+        /// were a stop of a third of a second.
+        /// </summary>
+        public static void Begin()
+        {
+            if (_base != null || _failed || _paint != null) return;
+            _paint = new Task<Color32[]>[Pictures];
+            for (int i = 0; i < Pictures; i++)
+            {
+                int number = i;
+                _paint[i] = Task.Run(() => Picture(number));
+            }
         }
 
         /// <summary>True when the materials could not be made this session (Why says why); the people then keep bare heads.</summary>
@@ -64,12 +94,14 @@ namespace NeonSyndicate
             if (_base != null || _failed) return;
             try
             {
-                _longAlbedo = Wrap(LiveHairTexture.Albedo(LiveHairTexture.Size, LiveHairTextureKind.Long, Seed), "Live hair strands", false);
-                _longNormal = Wrap(LiveHairTexture.Normal(LiveHairTexture.Size, LiveHairTextureKind.Long, Seed), "Live hair strands normal", true);
-                _cropAlbedo = Wrap(LiveHairTexture.Albedo(LiveHairTexture.Size, LiveHairTextureKind.Crop, Seed), "Live hair crop", false);
-                _cropNormal = Wrap(LiveHairTexture.Normal(LiveHairTexture.Size, LiveHairTextureKind.Crop, Seed), "Live hair crop normal", true);
-                _stubbleAlbedo = Wrap(LiveHairTexture.Albedo(LiveHairTexture.Size / 2, LiveHairTextureKind.Stubble, Seed), "Live hair stubble", false);
-                _stubbleNormal = Wrap(LiveHairTexture.Normal(LiveHairTexture.Size / 2, LiveHairTextureKind.Stubble, Seed), "Live hair stubble normal", true);
+                Begin();
+                _longAlbedo = Wrap(_paint[0].Result, "Live hair strands", false);
+                _longNormal = Wrap(_paint[1].Result, "Live hair strands normal", true);
+                _cropAlbedo = Wrap(_paint[2].Result, "Live hair crop", false);
+                _cropNormal = Wrap(_paint[3].Result, "Live hair crop normal", true);
+                _stubbleAlbedo = Wrap(_paint[4].Result, "Live hair stubble", false);
+                _stubbleNormal = Wrap(_paint[5].Result, "Live hair stubble normal", true);
+                _paint = null;
                 _base = Mats.Textured("Live hair base", _longAlbedo, Color.white, 0.4f, 0f, _longNormal, 0.7f);
                 Mats.SetEmission(_base, Color.black, null);
                 _strands = Cutout("Live hair strands", _longAlbedo, _longNormal, 0.46f);
@@ -79,9 +111,10 @@ namespace NeonSyndicate
             catch (System.Exception e)
             {
                 _failed = true;
-                _failure = e.Message;
+                _paint = null;
+                _failure = e.InnerException != null ? e.InnerException.Message : e.Message;
                 _base = _strands = _crop = _stubble = null;
-                Log.Warn("Live hair: the strand materials could not be made (" + e.Message + "). The live crowd keeps bare heads this session.");
+                Log.Warn("Live hair: the strand materials could not be made (" + _failure + "). The live crowd keeps bare heads this session.");
             }
         }
 

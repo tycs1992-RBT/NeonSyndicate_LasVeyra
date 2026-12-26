@@ -207,8 +207,12 @@ namespace NeonSyndicate
             {
                 // Wait while an Editor review owns this actor; nothing of the live visual exists meanwhile.
                 if (review) return;
+                if (!_owner.IsPlayer && !LiveCrowd.MayDress()) return;
                 _reinit = false;
-                if (!Initialize()) return;
+                double from = Time.realtimeSinceStartupAsDouble;
+                bool dressed = Initialize();
+                LiveCrowd.NoteDressed(Time.realtimeSinceStartupAsDouble - from);
+                if (!dressed) return;
             }
             if (!_ready) return;
             if (_owner.Rig != _rig || _rig == null || _rig.Bones != _source)

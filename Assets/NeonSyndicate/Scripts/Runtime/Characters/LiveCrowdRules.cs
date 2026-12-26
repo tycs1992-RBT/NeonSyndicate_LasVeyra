@@ -68,6 +68,13 @@ namespace NeonSyndicate
         public const string OwnerDirectionRecord = "owner direction in chat 2026-10-23: swap NPCs and enemies for realistic bodies";
         /// <summary>Crowd visuals drawn at once by default, and the hard cap of the F2 page.</summary>
         public const int DefaultBudget = 32, MaxBudget = 40;
+        /// <summary>New bodies are made until a frame has spent this long on them (seconds); the others wait for the next frame.</summary>
+        public const double DressTime = 0.006;
+        /// <summary>True when this frame may make one more body: always the first one, more only while there is time left.</summary>
+        public static bool MayDress(int dressed, double spent)
+        {
+            return dressed <= 0 || spent < DressTime;
+        }
         /// <summary>How far from the camera a person may receive a body, and the F2 limits.</summary>
         public const float DefaultRadius = 80f, MinRadius = 15f, MaxRadius = 120f;
         /// <summary>A person who has a body keeps it this much beyond the radius (hysteresis).</summary>

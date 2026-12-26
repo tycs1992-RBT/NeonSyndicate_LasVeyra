@@ -13,6 +13,28 @@ namespace NeonSyndicate.Tests
         private const int Size = 128;
 
         [Test]
+        public void PaintedOnOtherCoresEveryPictureIsTheSame()
+        {
+            System.Threading.Tasks.Task<Color32[]>[] paint = new System.Threading.Tasks.Task<Color32[]>[LiveHairMaterials.Pictures];
+            for (int i = 0; i < paint.Length; i++)
+            {
+                int number = i;
+                paint[i] = System.Threading.Tasks.Task.Run(() => LiveHairMaterials.Picture(number));
+            }
+            LiveHairTextureKind[] kinds = { LiveHairTextureKind.Long, LiveHairTextureKind.Crop, LiveHairTextureKind.Stubble };
+            for (int i = 0; i < paint.Length; i++)
+            {
+                int size = i < 4 ? LiveHairTexture.Size : LiveHairTexture.Size / 2;
+                Color32[] alone = i % 2 == 0 ? LiveHairTexture.Albedo(size, kinds[i / 2], LiveHairMaterials.Seed) : LiveHairTexture.Normal(size, kinds[i / 2], LiveHairMaterials.Seed);
+                Color32[] other = paint[i].Result;
+                Assert.AreEqual(alone.Length, other.Length, "picture " + i);
+                int wrong = 0;
+                for (int k = 0; k < alone.Length; k++) if (alone[k].r != other[k].r || alone[k].g != other[k].g || alone[k].b != other[k].b || alone[k].a != other[k].a) wrong++;
+                Assert.AreEqual(0, wrong, "picture " + i);
+            }
+        }
+
+        [Test]
         public void LongStrandsCoverTheRootsAndThinAtTheTips()
         {
             Color32[] px = LiveHairTexture.Albedo(Size, LiveHairTextureKind.Long, 3);

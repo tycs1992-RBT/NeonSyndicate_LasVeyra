@@ -75,6 +75,10 @@ namespace NeonSyndicate
         private float _fade;
         private float _fadeTarget;
         private float _fadeSpeed = 1f;
+        // The first seconds of a session: how long play runs, and how long ago the last stop was (FadeRules).
+        private float _sincePlay, _calm, _word;
+        // True while the black after a loading waits: nothing that is to be read runs out behind it.
+        private bool _dark;
         private int _wheelSlot = -1;
         private Vector2 _wheelMouse;
         private float _fpsTimer;
@@ -229,6 +233,19 @@ namespace NeonSyndicate
 
         public float FadeAlpha { get { return _fade; } }
 
+        /// <summary>One frame of the fade. After the loading the black stays until the world is set out, then the picture comes evenly.</summary>
+        private void StepFade(float dt)
+        {
+            bool loading = Game.State == GameState.Loading || Game.State == GameState.Title;
+            _sincePlay = loading ? 0f : _sincePlay + dt;
+            _calm = loading ? 0f : FadeRules.CalmAfter(_calm, dt);
+            bool scene = loading || (Game.Cam != null && Game.Cam.InCinematic);
+            _word = Mathf.MoveTowards(_word, FadeRules.Speaks(_fade, _fadeTarget, _sincePlay, scene) ? 1f : 0f, Mathf.Min(dt, FadeRules.LargestStep) * 3f);
+            _dark = FadeRules.Waits(_fade, _fadeTarget, _sincePlay, _calm, scene);
+            if (_dark) return;
+            _fade = Mathf.MoveTowards(_fade, _fadeTarget, FadeRules.Step(_fade, _fadeTarget, _sincePlay, dt, scene) * _fadeSpeed);
+        }
+
         // ------------------------------------------------------------------ update
 
         /// <summary>Nothing in this game uses the automatic page layout, so the extra layout round of every page is skipped.</summary>
@@ -242,29 +259,30 @@ namespace NeonSyndicate
         {
             float dt = Time.unscaledDeltaTime;
             // Two notes at a time are shown; the others keep their full time until it is their turn.
+            float seen = _dark ? 0f : dt;
             for (int i = 0, read = 0; i < _notes.Count && read < 2; i++)
             {
                 if (Waits(_notes[i])) continue;
                 read++;
-                _notes[i].Time -= dt;
+                _notes[i].Time -= seen;
                 if (_notes[i].Time <= 0f) _notes.RemoveAt(i--);
             }
             for (int i = _money.Count - 1; i >= 0; i--)
             {
-                _money[i].Time -= dt;
+                _money[i].Time -= seen;
                 if (_money[i].Time <= 0f) _money.RemoveAt(i);
             }
             // The words wait through a pause, with the voice in the middle of its line or without one.
             if (!VoicePlayer.Waits && !GameTime.Paused) _subTime -= dt;
             TickWaitingLines(dt);
-            if (CalmHud.BannerRuns) _bannerTime -= dt;
+            if (CalmHud.BannerRuns) _bannerTime -= seen;
             _bigTime -= dt;
             _damageDirTime -= dt;
             _vehicleTime -= dt;
-            _districtTime -= dt;
+            _districtTime -= seen;
             _objectiveFlash = Mathf.MoveTowards(_objectiveFlash, 0f, dt);
             _damageAlpha = Mathf.MoveTowards(_damageAlpha, 0f, dt * 0.8f);
-            _fade = Mathf.MoveTowards(_fade, _fadeTarget, dt * _fadeSpeed);
+            StepFade(dt);
             if (_timer > 0f && Game.IsPlaying) _timer = Mathf.Max(0f, _timer - Time.deltaTime);
             _fpsFrames++;
             _fpsTimer += dt;
@@ -401,6 +419,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(W * 0.5f - 500f, 50f, 1000f, 90f), GInput.Problem, 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true, true);
             }
             DrawFade();
+            if (_word > 0.01f && _fade > 0.01f && !Hidden) UIKit.Text(new Rect(0f, H * 0.5f - 24f, W, 48f), "The world wakes ...", 30, new Color(0.74f, 0.84f, 1f, 0.8f * _word * _fade), TextAnchor.MiddleCenter);
         }
 
         private void DrawFade()

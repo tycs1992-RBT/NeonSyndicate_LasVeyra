@@ -143,6 +143,7 @@ namespace NeonSyndicate
         private float _playedFrom = -1f;
         private int _collected, _longTold;
         private string _place = "start";
+        private bool _clearTold;
 
         /// <summary>Notes a long frame of the game itself: when, where, how much memory was cleaned up and which part of the frame was long.</summary>
         private void NoteLong()
@@ -153,10 +154,15 @@ namespace NeonSyndicate
             {
                 if (Game.State == GameState.Playing) _playedFrom = now;
             }
-            else if (dt >= LongFrame && _longTold < 80)
+            else if (!_clearTold && Game.Hud != null && Game.Hud.FadeAlpha < 0.02f)
+            {
+                _clearTold = true;
+                _rows.Append("# the picture was clear " + (now - _playedFrom).ToString("0.0", CultureInfo.InvariantCulture) + " s after play began\n");
+            }
+            if (_playedFrom >= 0f && _playedFrom < now && dt >= LongFrame && _longTold < 80)
             {
                 _longTold++;
-                _rows.Append("# long frame " + (dt * 1000f).ToString("0", CultureInfo.InvariantCulture) + " ms in " + _place + (_measure ? "" : " (not measured)") + ", "
+                _rows.Append("# long frame " + (dt * 1000f).ToString("0", CultureInfo.InvariantCulture) + " ms in " + _place + (_measure ? "" : " (not measured)") + (Game.Hud != null && Game.Hud.FadeAlpha > 0.98f ? " (behind the black)" : "") + ", "
                     + (now - _playedFrom).ToString("0.0", CultureInfo.InvariantCulture) + " s after play began, collections +" + (collected - _collected)
                     + ", heap " + (UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() >> 20) + " of " + (UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() >> 20) + " MB: " + FrameParts.Report(4.0) + ". Log in it: " + FrameParts.Said(Time.frameCount - 1) + "\n");
             }

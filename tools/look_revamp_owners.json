@@ -811,6 +811,14 @@
    "files": [
     "Docs/LOOTWORLD.md"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 7: the first seconds after the loading (hair painted while loading, a few new people in each frame, the black waits until the world is set out)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Characters/LiveHairMaterials.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/LiveCrowdRulesTests.cs",
+    "Assets/NeonSyndicate/Tests/EditMode/LiveHairTextureTests.cs"
+   ]
   }
  ],
  "new_in": [

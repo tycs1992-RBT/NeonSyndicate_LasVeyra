@@ -132,11 +132,38 @@ namespace NeonSyndicate
         /// <summary>How many frames in a row bodies are handed out after somebody new has come.</summary>
         private const int QuickTicks = 8;
         private static int _tickFrame = -1;
+        // New bodies of this frame and the time they took (LiveCrowdRules.MayDress).
+        private static int _dressFrame = -1, _dressed;
+        private static double _dressTime;
         private static int _fallbackLogs;
         private static bool _noticed;
 
         /// <summary>True when crowd bodies are wanted at all (the session switch and the saved setting).</summary>
         public static bool Active { get { return Enabled && Settings.RealisticPeople; } }
+
+        /// <summary>
+        /// True when one more person may get the live body in this frame. Twenty at once, when play begins or a full street comes
+        /// near, were one stop of a third of a second; now they come a few in each frame and keep the simple body until then.
+        /// Behind the loading picture nobody waits.
+        /// </summary>
+        internal static bool MayDress()
+        {
+            if (Game.State == GameState.Loading) return true;
+            if (_dressFrame != Time.frameCount)
+            {
+                _dressFrame = Time.frameCount;
+                _dressed = 0;
+                _dressTime = 0.0;
+            }
+            return LiveCrowdRules.MayDress(_dressed, _dressTime);
+        }
+
+        /// <summary>Counts one body made in this frame.</summary>
+        internal static void NoteDressed(double seconds)
+        {
+            _dressed++;
+            _dressTime += seconds;
+        }
 
         /// <summary>Forgets everything (Enter Play Mode without a domain reload starts clean; the switches go back to their defaults).</summary>
         public static void ResetStatics()
@@ -157,6 +184,9 @@ namespace NeonSyndicate
             _nextTick = 0f;
             _quick = 0;
             _tickFrame = -1;
+            _dressFrame = -1;
+            _dressed = 0;
+            _dressTime = 0.0;
             _fallbackLogs = 0;
             _noticed = false;
         }
