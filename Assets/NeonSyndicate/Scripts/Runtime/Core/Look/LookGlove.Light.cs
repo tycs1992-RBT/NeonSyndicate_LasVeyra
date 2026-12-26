@@ -99,12 +99,14 @@ namespace NeonSyndicate
         private void Take()
         {
             int sum = _heart != null ? _heart.GetInstanceID() : 1;
+            if (_coreStone != null) sum = sum * 31 + _coreStone.GetInstanceID();
             for (int i = 0; i < _parts.Length; i++) if (_parts[i] != null) sum = sum * 31 + _parts[i].GetInstanceID();
             for (int i = 0; i < _studs.Length; i++) if (_studs[i] != null) sum = sum * 31 + _studs[i].GetInstanceID();
             if (sum == _takenFor) return;
             _takenFor = sum;
             for (int i = 0; i < _parts.Length; i++) TakeFrom(_parts[i]);
             TakeFrom(_heart);
+            TakeFrom(_coreStone);
         }
 
         private void TakeFrom(GameObject part)
@@ -165,10 +167,10 @@ namespace NeonSyndicate
             }
             Color tone = GemLight((WarFamily)Mathf.Clamp(_family, 0, 3));
             float white = GloveGlowRules.White(level);
-            // A little way out of the fist, away from his body: inside it the light would only paint the leather.
+            // Well out of the fist and away from his body: close to it the light would burn white patches into the coat.
             Vector3 fist = _hand.position, off = fist - p.transform.position;
             off.y = 0f;
-            Vector3 at = fist + (off.sqrMagnitude > 1e-4f ? off.normalized : p.transform.right) * (0.10f * _scale);
+            Vector3 at = fist + (off.sqrMagnitude > 1e-4f ? off.normalized : p.transform.right) * (GloveGlowRules.LampOut * _scale) + Vector3.down * (GloveGlowRules.LampDown * _scale);
             if (_lamp == null)
             {
                 GameObject go = new GameObject("Look glove light");

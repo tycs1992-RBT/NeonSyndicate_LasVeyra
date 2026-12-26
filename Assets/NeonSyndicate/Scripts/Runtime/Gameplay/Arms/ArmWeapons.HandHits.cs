@@ -25,8 +25,9 @@ namespace NeonSyndicate
             public ArmKind Kind;
             /// <summary>Touch: the family adds its own. Quiet: it does not count for the marks.</summary>
             public bool Touch, Quiet;
-            /// <summary>The number of the blow it belongs to, for enemies that learn.</summary>
-            public int Serial;
+            /// <summary>For enemies that learn: the move it counts as and the number of its blow, once Named is set.</summary>
+            public int Read, Serial;
+            public bool Named;
         }
 
         private readonly List<HandHit> _later = new List<HandHit>(LaterCap);
@@ -37,16 +38,22 @@ namespace NeonSyndicate
         private void Later(HandHit h)
         {
             if (_later.Count >= LaterCap) return;
-            h.Serial = SerialOf(h.Move);
+            Name(ref h);
             _later.Add(h);
         }
 
-        /// <summary>The number of the hand move that is running: his open hands count their own, a blow has the number PlayerCombat gave it.</summary>
-        private int SerialOf(HandMove m)
+        /// <summary>What a hit counts as for enemies that learn: his open hands count their own moves, everything else is the blow that runs now (PlayerCombat.BlowOf).</summary>
+        private void Name(ref HandHit h)
         {
+            if (h.Named) return;
+            h.Named = true;
+            h.Read = ReadRules.Counted(h.Move);
+            h.Serial = _openSerial;
+            if (h.Move == HandMove.Palm || h.Move == HandMove.Volley || h.Move == HandMove.Beam || h.Read < 0) return;
             int move, serial;
-            if (m == HandMove.Palm || m == HandMove.Volley || m == HandMove.Beam) return _openSerial;
-            return Game.Player != null && Game.Player.Combat != null && Game.Player.Combat.BlowOf(out move, out serial) ? serial : _openSerial;
+            if (Game.Player == null || Game.Player.Combat == null || !Game.Player.Combat.BlowOf(out move, out serial)) return;
+            h.Read = move;
+            h.Serial = serial;
         }
 
         private void TickLater(PlayerController p)
@@ -82,7 +89,9 @@ namespace NeonSyndicate
             bool quiet = _unmarked;
             _weak = h.Weak;
             _unmarked = h.Quiet;
-            CrewBattle.Say(ReadRules.Counted(h.Move), h.Serial);
+            Name(ref h);
+            // While he holds the button on, his palm blast may be the beginning of the beam.
+            CrewBattle.Say(h.Read, h.Serial, h.Move == HandMove.Palm && h.Serial == _openSerial && HoldsPalm && BeamPays);
             Hit(p, c, h.Kind, damage, way.sqrMagnitude > 0.0001f ? way : Vector3.down, DamageType.Power, 14f + 26f * h.Blows, h.How);
             CrewBattle.Hush();
             _unmarked = quiet;

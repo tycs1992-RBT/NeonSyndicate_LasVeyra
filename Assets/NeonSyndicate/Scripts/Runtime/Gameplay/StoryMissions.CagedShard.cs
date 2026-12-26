@@ -25,6 +25,7 @@ namespace NeonSyndicate
             float yaw = MissionManager.RoadYawNear(ridePos);
             Vehicle ride = c.Car(VehicleDb.Find("Vanta Arrow"), ridePos, yaw, new Color(0.06f, 0.16f, 0.24f));
             ride.Locked = true;
+            ride.NoEntry = true;
             ride.Invulnerable = true;
             c.Protected.Add(ride);
             c.KeepVehiclesOnPass = false;
@@ -56,6 +57,8 @@ namespace NeonSyndicate
                 shard.transform.SetParent(c.M.transform, true);
                 c.Objects.Add(shard);
                 follow = shard.AddComponent<ShardCompanion>();
+                ShardLight glow = ShardLight.Put(shard, 0.45f, 901);
+                if (glow != null) glow.Ribbon(0.45f);
             }
             Line("Malik", "Easy. I have you. Let us get you home.", 3.5f);
             // The Jury sends two more after its tithe. They can be outrun or broken; they are no gate.
@@ -72,7 +75,7 @@ namespace NeonSyndicate
             if (shard != null)
             {
                 if (follow != null) Object.Destroy(follow);
-                StoryHands.Free(shard, forge + Vector3.up * 2.2f, 0.4f, c);
+                StoryHands.Free(shard, forge + Vector3.up * 2.2f, 0.4f, c, false);
             }
             StoryHands.Pay(c.Def.Id, 901);
             yield return c.Talk("Jax Calder", "Listen to that. My fire has its voice back. I thought I would be hammering cold iron for the rest of my days.",
@@ -120,7 +123,7 @@ namespace NeonSyndicate
                 else
                 {
                     c.Target(cage.transform.position);
-                    c.Objective("Break the cage with the Giant Hand: stand at the skyride and press " + (PadWords.Active ? "Y" : "E") + ".");
+                    c.Objective("Break the cage: Giant Hand (" + (PadWords.Active ? "Y" : "E") + " at the skyride)");
                 }
                 yield return null;
             }
@@ -159,17 +162,8 @@ namespace NeonSyndicate
         {
             if (_broken) return;
             _broken = true;
-            int n = 0;
-            foreach (Transform child in transform)
-            {
-                if (child.name != "Bar" && child.name != "Cage roof") continue;
-                FlyOff f = child.gameObject.AddComponent<FlyOff>();
-                Vector3 away = child.localPosition;
-                away.y = 0f;
-                f.Speed = (away.sqrMagnitude > 0.001f ? transform.TransformDirection(away.normalized) : Vector3.up) * (5f + (n++ % 3)) + Vector3.up * 4.5f;
-            }
+            StoryHands.BurstCage(transform);
             bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
-            BattleFx.Impact(transform.position, Vector3.up, StoryHands.Mine(), 1.1f);
             BattleSounds.Play(BattleSounds.Clip.WardBreak, StoryHands.Mine(), transform.position, 0.9f, 0.9f);
             CombatDirector.HitStop(calm ? 0.03f : 0.09f);
             if (Game.Cam != null) Game.Cam.Shake(calm ? 0.15f : 0.4f);
@@ -181,22 +175,6 @@ namespace NeonSyndicate
         {
             foreach (Transform child in transform) if (child.name == "Heart shard") return child.gameObject;
             return null;
-        }
-    }
-
-    /// <summary>A piece of a broken cage: it flies off, falls and is gone.</summary>
-    public sealed class FlyOff : MonoBehaviour
-    {
-        public Vector3 Speed;
-        private float _t;
-
-        private void Update()
-        {
-            _t += Time.deltaTime;
-            Speed += Vector3.down * (14f * Time.deltaTime);
-            transform.position += Speed * Time.deltaTime;
-            transform.Rotate(400f * Time.deltaTime, 90f * Time.deltaTime, 0f, Space.Self);
-            if (_t > 1.8f) Destroy(gameObject);
         }
     }
 

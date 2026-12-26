@@ -68,6 +68,7 @@ namespace NeonSyndicate
                     if (n == null || n.IsDead)
                     {
                         if (blips[i] != null) { c.RemoveBlip(blips[i]); blips[i] = null; }
+                    if (n != null && seals[i] != null) seals[i].Gone();
                         continue;
                     }
                     alive++;
@@ -77,11 +78,12 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.SetCounter("Seal Keepers", keepers.Count - alive, keepers.Count);
                 if (alive == 0) break;
                 c.Target(keepers[nearest].transform.position);
-                c.Objective("Shatter the three Seal Keepers before the ward closes. The " + keepers[nearest].DisplayName + " falls only to: " + StoryHands.How(StoryHandRules.Shown((KeeperKind)nearest)) + ".");
+                c.Objective(StoryHandRules.KeeperName((KeeperKind)nearest) + ": " + StoryHands.How(StoryHandRules.Shown((KeeperKind)nearest)));
                 yield return null;
             }
             if (Game.Hud != null) Game.Hud.ClearCounter();
             c.ClearTarget();
+            c.Objective("");
             c.ClearTimer();
             c.M.CrimesIgnored = false;
             StoryHands.Pay(c.Def.Id, 907);
@@ -97,12 +99,15 @@ namespace NeonSyndicate
         private static Appearance KeeperLook(KeeperKind kind)
         {
             Appearance a = Appearance.Random(new System.Random(90 + (int)kind));
-            a.ShirtRow = 3; a.Shirt = 10; a.Jacket = true; a.JacketRow = 3; a.JacketColor = 0; a.LongSleeves = true;
+            // A thrall of dark stone: the darkest skin, everything it wears near black, no jacket.
+            a.Skin = 5;
+            a.ShirtRow = 1; a.Shirt = 0; a.PantsRow = 1; a.Pants = 0; a.ShoesRow = 1; a.Shoes = 0;
+            a.Jacket = false; a.LongSleeves = true; a.Glasses = false; a.Female = false;
             a.Headwear = Headwear.None;
             a.Beard = false;
-            if (kind == KeeperKind.Stone) { a.Bulk = 1.4f; a.Height = 1.12f; }
+            if (kind == KeeperKind.Stone) { a.Bulk = 1.6f; a.Height = 1.14f; }
             else if (kind == KeeperKind.Floating) { a.Bulk = 0.85f; a.Height = 1.04f; }
-            else { a.Bulk = 0.95f; a.Height = 1.08f; }
+            else { a.Bulk = 0.8f; a.Height = 1.16f; }
             return a;
         }
     }
@@ -118,6 +123,7 @@ namespace NeonSyndicate
         private readonly HandWatch _watch;
         private readonly IDamageFilter _inner;
         private readonly WardLook _look;
+        private readonly KeeperBody _body;
         private readonly List<GameObject> _signs = new List<GameObject>();
         private float _share = 1f, _crackAt = -9f;
         private bool _open;
@@ -134,22 +140,23 @@ namespace NeonSyndicate
             WarFamily f = owner.CrewFamily;
             _look = BattleFx.Ward(owner, f);
             _look.Set(1f);
+            _body = KeeperBody.Put(owner, kind);
             HandMove shown = StoryHandRules.Shown(kind);
             Color c = StoryHandRules.Tint(shown);
-            float top = Mathf.Max(1.7f, owner.BodyHeight) + 0.75f;
+            float top = Mathf.Max(1.7f, owner.BodyHeight) + 1.15f + (kind == KeeperKind.Floating ? KeeperBody.Float : 0f);
             HandShape shape = StoryHandRules.Shape(shown);
             if (kind == KeeperKind.Stone)
             {
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.3f, top, 0f), Vector3.down, Vector3.forward, 0.6f, c));
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.3f, top, 0f), Vector3.down, Vector3.forward, 0.6f, c));
+                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.5f, top, 0f), Vector3.down, Vector3.forward, 0.96f, c));
+                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.5f, top, 0f), Vector3.down, Vector3.forward, 0.96f, c));
             }
             else if (kind == KeeperKind.Glass)
             {
                 // Two palms that meet: the clap.
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.2f, top, 0f), Vector3.up, Vector3.left, 0.62f, c));
-                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.2f, top, 0f), Vector3.up, Vector3.right, 0.62f, c));
+                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(-0.3f, top, 0f), Vector3.up, Vector3.left, 1f, c));
+                _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0.3f, top, 0f), Vector3.up, Vector3.right, 1f, c));
             }
-            else _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0f, top, 0f), Vector3.up, Vector3.back, 0.75f, c));
+            else _signs.Add(StoryHands.Sign(owner.transform, shape, new Vector3(0f, top, 0f), Vector3.up, Vector3.back, 1.2f, c));
         }
 
         /// <summary>Seals a Keeper. Fire and every other filter of the body stay behind the seal.</summary>
@@ -175,6 +182,12 @@ namespace NeonSyndicate
             DamageInfo end = DamageInfo.Make(_owner.Health.Health + _owner.Health.Armor + 1000f, at, Vector3.up, Game.Player.gameObject, DamageType.Power);
             end.Flags |= DamageFlags.Unblockable;
             _owner.Health.TakeDamage(end);
+        }
+
+        /// <summary>The Keeper is dead: its body goes and big pieces of crystal burst out (asked once by the mission).</summary>
+        public void Gone()
+        {
+            if (_body != null) _body.Burst();
         }
 
         public void WalkBreak()
@@ -222,6 +235,7 @@ namespace NeonSyndicate
             {
                 _look.Set(Mathf.Clamp01(_share));
                 _look.Hit(at);
+                if (_body != null) _body.BreakTo(_share);
                 BattleSounds.Play(BattleSounds.Clip.WardHit, _owner.CrewFamily, at, 0.8f, 1.3f);
                 return false;
             }

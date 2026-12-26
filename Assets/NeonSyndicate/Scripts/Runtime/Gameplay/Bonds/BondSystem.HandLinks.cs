@@ -12,8 +12,6 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class BondSystem
     {
-        private const float HandLinkShare = 1.1f, HandLinkSide = 0.6f, HandLinkPin = 1.1f;
-
         private float _handLinkAt = -99f;
         private WarFamily _handLinkForm;
 
@@ -25,6 +23,9 @@ namespace NeonSyndicate
             if (r.State != (int)CompanionState.Following && r.State != (int)CompanionState.Waiting && r.State != (int)CompanionState.Assisting) return false;
             return !AssistBusy || _ak == AssistKind.Own;
         }
+
+        /// <summary>It is rested again at once (captures and checks).</summary>
+        internal void RestHandLink() { _handLinkAt = -99f; }
 
         /// <summary>
         /// He did a link with hands of this family: does the pet join it? At is the place it is about, who the enemy it is about
@@ -80,12 +81,12 @@ namespace NeonSyndicate
                 _body.PlayAction(CreatureAction.Slam, 0.7f, 0.05f, 0.08f, null);
                 LinkSign.Press(ground, hands, 2.2f);
                 PetSounds.Play(PetSounds.Clip.Slam, ground, 0.95f, 0.85f);
-                Around(r, ground, 2.6f, HandLinkShare, HandLinkPin, hands);
+                Around(r, ground, LinkRules.HoldWide, LinkRules.PetShare, LinkRules.PetPin, hands);
                 return;
             }
             LinkSign.Splinter(at, way, hands);
             PetSounds.Play(PetSounds.Clip.StrikeGlass, at, 0.7f, 1.1f);
-            Around(r, at, 2.4f, HandLinkSide, 0f, hands);
+            Around(r, at, LinkRules.ShardsWide, LinkRules.PetSide, 0f, hands);
         }
 
         /// <summary>Its fire runs from seed to seed, and everybody who stands among them burns.</summary>
@@ -94,18 +95,18 @@ namespace NeonSyndicate
             if (ArmWeapons.Instance == null) yield break;
             Vector3[] seeds = ArmWeapons.Instance.LinkSeeds;
             int n = ArmWeapons.Instance.LinkSeedCount;
-            yield return new WaitForSeconds(0.12f);
+            yield return new WaitForSeconds(0.05f);
             if (_body == null || _body.Hidden) yield break;
             Vector3 from = _body.MouthPosition, middle = Vector3.zero;
             for (int i = 0; i < n; i++)
             {
-                LinkSign.Fire(from, seeds[i], WarFamily.Ember, 0.05f * i);
+                LinkSign.Fire(from, seeds[i], WarFamily.Ember, 0.03f * i);
                 middle += seeds[i];
             }
             if (n == 0) yield break;
             PetSounds.Play(PetSounds.Clip.StrikeEmber, from, 0.9f, 1f);
-            yield return new WaitForSeconds(0.2f);
-            Around(r, middle / n, LinkRules.SeedFar, HandLinkSide, 0f, WarFamily.Ember);
+            yield return new WaitForSeconds(0.24f);
+            Around(r, middle / n, LinkRules.SeedFar, LinkRules.PetSide, 0f, WarFamily.Ember);
         }
 
         /// <summary>It waits until he comes down; then its bolt strikes that spot and jumps on.</summary>
@@ -126,7 +127,7 @@ namespace NeonSyndicate
             _body.SetLook(ground);
             LinkSign.Bolt(_body.MouthPosition, ground, WarFamily.Storm);
             PetSounds.Play(PetSounds.Clip.StrikeStorm, ground, 1f, 1f);
-            Around(r, ground, 3.2f, HandLinkShare, 0f, WarFamily.Storm);
+            Around(r, ground, LinkRules.BoltWide, LinkRules.PetShare, 0f, WarFamily.Storm);
         }
 
         /// <summary>The pet's part hurts everybody around a point: a share of what one of its hits is worth, and it leaves the mark of its heart.</summary>

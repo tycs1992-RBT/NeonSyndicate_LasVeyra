@@ -13,8 +13,8 @@ namespace NeonSyndicate
         /// <summary>The frame in which he last blocked or dodged a hand move he knew.</summary>
         internal int RefusedFrame { get; set; } = -1;
 
-        /// <summary>A crystal fighter who remembers hand moves: every man of a crew and every captain, never the dummies of the ring and nobody in the duel of the prologue.</summary>
-        internal bool Learns { get { return _crewOn && !IsDead && !IsCreature && !_ringStands && !RingRetired && !PrologueDuel.Running; } }
+        /// <summary>A crystal fighter who remembers hand moves: every man of a crew and every captain, never a boss (he only shows a plate), a dummy of the ring or somebody in the duel of the prologue.</summary>
+        internal bool Learns { get { return _crewOn && !IsDead && !IsCreature && !_ringStands && !RingRetired && !PrologueDuel.Running && !BossShow.IsBoss(this); } }
 
         /// <summary>He fights the player now.</summary>
         internal bool FightsHim { get { return Target != null ? Target.IsPlayer : State == NpcState.Fight || State == NpcState.Chase; } }
@@ -64,6 +64,14 @@ namespace NeonSyndicate
             if (Game.Fx != null && Rig != null && Rig.Body != null) Game.Fx.TravelAfterimage(Rig.Body, 0.45f, CrewFamily);
             if (Game.Audio != null) Game.Audio.PlayVar(SfxId.Whoosh, transform.position, 0.5f, 0.1f, 25f);
             return true;
+        }
+
+        /// <summary>After a step aside he does not wait for his next turn: his own attack follows as soon as he stands (never on Story).</summary>
+        internal void ReadAnswers()
+        {
+            if (_crewNow >= 0 || _attack != null) return;
+            _nextAttackAt = Time.time + ReadRules.SlideSeconds;
+            _cadenceRetryAtH8S = 0f;
         }
 
         /// <summary>One frame of his step aside. False when it is over.</summary>

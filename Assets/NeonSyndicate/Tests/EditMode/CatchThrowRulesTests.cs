@@ -105,6 +105,39 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(1f, CatchThrowRules.Trembles(3f), 0.001f);
         }
 
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void TheArmThatHoldsABoltStandsOutBesideHimWithThePalmUp(int side)
+        {
+            const float upper = 0.29f, lower = 0.26f;
+            Vector3 shoulder = new Vector3(0.19f * side, 1.42f, 0f), wrist = shoulder + CatchArm.Wrist(side), reached;
+            Vector3 elbow = CatchArm.Elbow(shoulder, wrist, CatchArm.Pole(side), upper, lower, out reached);
+            Assert.AreEqual(upper, (elbow - shoulder).magnitude, 0.001f);
+            Assert.AreEqual(lower, (reached - elbow).magnitude, 0.001f);
+            Assert.Less((reached - wrist).magnitude, 0.001f, "the arm is long enough");
+            Assert.Less(elbow.y, reached.y, "the forearm rises");
+            Assert.Greater(elbow.x * side, shoulder.x * side, "the elbow stands away from his ribs");
+            Assert.Greater(CatchArm.Palm(side).normalized.y, 0.9f);
+            Assert.Greater(CatchArm.Fingers(side).normalized.z, 0.8f);
+            Assert.Greater(reached.x * side, 0.4f);
+        }
+
+        [Test]
+        public void AnArmTooShortForThePointIsStretchedTowardsIt()
+        {
+            Vector3 reached, elbow = CatchArm.Elbow(Vector3.zero, new Vector3(0f, 0f, 3f), Vector3.down, 0.3f, 0.3f, out reached);
+            Assert.AreEqual(0.6f, reached.z, 0.01f);
+            Assert.AreEqual(0.3f, elbow.magnitude, 0.001f);
+        }
+
+        [Test]
+        public void TheTwistOfTheForearmTurnsOneDirectionIntoTheOther()
+        {
+            Assert.AreEqual(90f, Mathf.Abs(CatchArm.Twist(Vector3.left, Vector3.up, Vector3.forward)), 0.01f);
+            Vector3 turned = QMath.AngleAxis(CatchArm.Twist(Vector3.left, Vector3.up, Vector3.forward), Vector3.forward) * Vector3.left;
+            Assert.Less((turned - Vector3.up).magnitude, 0.001f);
+        }
+
         [Test]
         public void ItComesBackHarderThanItWasSent()
         {

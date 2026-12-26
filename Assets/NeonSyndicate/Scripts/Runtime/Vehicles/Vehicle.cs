@@ -37,6 +37,8 @@ namespace NeonSyndicate
         public bool HornOn;
         public bool EngineRunning = true;
         public bool Locked;
+        /// <summary>A story mission needs his hands at this vehicle: he is not offered to get in and cannot.</summary>
+        public bool NoEntry;
         public bool Parked;
         public bool MissionCritical;
         public bool StolenByPlayer;

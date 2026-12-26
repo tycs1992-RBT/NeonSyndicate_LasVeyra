@@ -33,7 +33,7 @@ namespace NeonSyndicate
             return new[]
             {
                 CrewBattle.ClashWon, CrewBattle.ClashLost, ArmWeapons.CaughtCount, ArmWeapons.ThrownHits, links, pet,
-                CrewBattle.BlockedCount, CrewBattle.DodgedCount, CrewBattle.BrokenCount
+                CrewBattle.BlockedCount, CrewBattle.DodgedCount, CrewBattle.BrokenCount, CrewBattle.Landed, CrewBattle.BrokenOff
             };
         }
     }

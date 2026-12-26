@@ -23,6 +23,8 @@ namespace NeonSyndicate
         public const int ShardsOfPlate = 4;
         /// <summary>A freed shard rises this high (metres) in this many seconds, then it flies home.</summary>
         public const float ShardRise = 7f, ShardRiseSeconds = 1.3f, ShardSpeed = 34f, ShardLife = 6f;
+        /// <summary>The way home: seconds to shoot out, seconds of the one round about him, its radius, seconds of the stream that is seen, seconds of ribbon.</summary>
+        public const float ShardOut = 0.4f, ShardCircle = 1.2f, ShardRadius = 2.2f, ShardStream = 5f, ShardRibbon = 1.3f;
 
         /// <summary>Valez holds the ward open this long (seconds). The old window was the same.</summary>
         public const float WardWindow = 360f;
@@ -128,6 +130,12 @@ namespace NeonSyndicate
         {
             return id == "m09_crownless_mile" ? 400 : id == "m07_glass_saints" ? 300 : id == "m01_heat_mirrors" ? 120 : 0;
         }
+
+        /// <summary>Metres a spawn place may lie below or above the place its people belong to (a canal bed, a roof).</summary>
+        public const float GroundBelow = 1.5f, GroundAbove = 2f;
+
+        /// <summary>True when ground at this height still belongs to a place at that height.</summary>
+        public static bool SameGround(float y, float home) { return y >= home - GroundBelow && y <= home + GroundAbove; }
 
         /// <summary>Shard chunks he is given, and the rarity of the pair of gauntlets forged for him (-1: none).</summary>
         public static int Chunks(string id)

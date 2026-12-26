@@ -22,8 +22,18 @@ namespace NeonSyndicate.Tests
         public void AFullCrewIsHardButABlowStillCounts()
         {
             float five = CrewStandRules.Worth(5);
-            Assert.That(five, Is.InRange(0.45f, 0.65f));
+            Assert.That(five, Is.InRange(0.35f, 0.6f));
             Assert.AreEqual(five, CrewStandRules.Worth(40), 1e-5f, "a crowd is not harder than a crew of five");
+        }
+
+        [Test]
+        public void OnlyACrewGetsAFarTurnBesideTheNearOne()
+        {
+            Assert.IsFalse(CrewStandRules.FarTurn(1), "alone he takes his turn like everybody");
+            Assert.IsFalse(CrewStandRules.FarTurn(2), "a pair does not press him from two sides on Story");
+            Assert.IsTrue(CrewStandRules.FarTurn(3));
+            Assert.IsTrue(CrewStandRules.FarTurn(5));
+            Assert.That(CrewStandRules.FarSeconds, Is.InRange(3f, 6f), "a caster who cannot throw gives his turn back");
         }
 
         [Test]

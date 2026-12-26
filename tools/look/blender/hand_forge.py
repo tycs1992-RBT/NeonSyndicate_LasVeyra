@@ -3,17 +3,19 @@
 blender -b --factory-startup -t 4 -P hand_forge.py -- <folder for .bytes> <folder for proof pictures or -> [+lib=<folder of kitlib.py>] [ember storm void glass gems]
 
 glove_<f>_cuff   forearm bone, origin at the elbow: four or five overlapping lames (wide at the elbow, narrow at the wrist,
-                 a thin flat panel on the inside), worked lips, rivets, light at the foot of every lip, and the family's crest
-                 on the outside: EMBER a furnace mouth and three coals leaning back, STORM two prongs swept back past the
-                 elbow and zigzag lips, VOID a crescent that wraps the arm and smooth domes, GLASS a folded fan of panes
+                 a thin flat panel on the inside), worked lips, rivets, light at the foot of every lip, and on the outside the
+                 seats: the mastery row and the core stone on the back, a seam of light along the elbow edge, a padded mouth
+glove_<f>_crest  hung like the cuff, the family's one big part growing out of splits in the plates: EMBER three coals
+                 leaning back, STORM two thick forked prongs swept back past the elbow, VOID a crescent that wraps the
+                 arm, GLASS one broad flat pane with a squared top
 glove_<f>_back   hand bone, origin at the wrist: two lames, a knuckle guard with four knuckles, the socket of the heart
 glove_<f>_heart  the heart crystal, origin in its socket, full size (the code shrinks it for lower core levels)
 glove_<f>_seg, glove_<f>_tip   a finger plate for a segment 0.035 long and 0.018 thick (the code scales it), and the tip
 glove_stud       one stud of the mastery row, origin in its seat, looks along +b (the code hangs five and lights some)
 glove_gems_1 to _5 (wrist band of the cuff) and glove_gems_1_hand to _5_hand (round the heart): the stones of a rarity
 Axes as in hand_gloves.py: a along the arm to the fingertips, b out of the back of the hand, t to the thumb; in the
-game's bones x = b, y = -a, z = t. Slots: steel, rim, gem, the family's crystal and light, and "gap": the light between
-the plates. REACH lines print how far a part stands off the skin, STUDS lines the seats of the mastery row for the rules.
+game's bones x = b, y = -a, z = t. Slots: steel, rim (elbow mouth, wrist band, heart socket), lip (the worn bright edge of every other plate), pad (dark
+leather), gem, the family's crystal and light, and "gap": the light between the plates. REACH lines print how far a part stands off the skin, STUDS lines the seats of the mastery row for the rules.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -28,18 +30,20 @@ from hand_gloves import L, A, U, FAM, KNUCKLE, SEG, THICK, fore, back, fing, G
 
 PI = math.pi
 V0, V1 = -.48, PI + .48                  # the lames cover the arm from here to here, the rest is the flat inside
-SA = math.radians(140.)                  # the mastery row: outside and back, where the camera behind him sees it
-STUD_X = (.56, .65, .74, .83, .92)       # along the forearm, shares of its length
+SA = math.radians(168.)                  # the mastery row: on the back of the cuff, where the camera behind him sees it
+STUD_X = (.40, .47, .54, .61, .68)       # along the forearm from the elbow, shares of its length
+CORE_X = .86                             # the core stone on the back of the cuff, near the wrist
 HEART_A = .042                           # the heart crystal on the back of the hand
 ea, eb, et = A(1, 0, 0), A(0, 1, 0), A(0, 0, 1)
 CUFF = {
-    'ember': dict(top=.30, n=4, fat0=.012, fat1=.004, th=.0065, lean=(.008, .010, .013, .014), rough=.0016, zig=.024, teeth=-1, nv=16, smooth=False, riv=6, bulge=0., mouth=.030),
-    'storm': dict(top=.36, n=5, fat0=.003, fat1=.002, th=.0038, lean=(.006, .006, .006, .006, .008), rough=0., zig=.014, teeth=5, nv=20, smooth=False, riv=4, bulge=0.),
-    'void': dict(top=.34, n=4, fat0=.006, fat1=.003, th=.0050, lean=(.005, .005, .006, .008), rough=0., zig=.016, teeth=-2, nv=16, smooth=True, riv=3, bulge=.005),
-    'glass': dict(top=.34, n=5, fat0=.003, fat1=.002, th=.0035, lean=(.007, .007, .007, .007, .009), rough=0., zig=.020, teeth=-3, nv=8, smooth=False, riv=4, bulge=0.),
+    'ember': dict(top=.30, n=4, fat0=.007, fat1=.004, th=.0065, lean=(.006, .007, .008, .008), rough=.0016, zig=.024, teeth=-1, nv=16, smooth=False, riv=6, bulge=0., mouth=.009),
+    'storm': dict(top=.36, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.006, .006, .006, .006, .008), rough=0., zig=.014, teeth=5, nv=20, smooth=False, riv=4, bulge=0.),
+    'void': dict(top=.34, n=4, fat0=.012, fat1=.002, th=.0050, lean=(.004, .004, .005, .006), rough=0., zig=.012, teeth=-2, nv=16, smooth=True, riv=3, bulge=.0075),
+    'glass': dict(top=.34, n=5, fat0=.003, fat1=.002, th=.0046, lean=(.007, .007, .007, .007, .009), rough=0., zig=.020, teeth=-3, nv=8, smooth=False, riv=4, bulge=0.),
 }
 REACH = {}
 SEATS = {}
+CORE = {}
 
 
 class F(G):
@@ -99,6 +103,21 @@ class F(G):
         for x, y in edge: Fc.append((x, y, y + q, x + q)); W.append((V[x] + V[y]) / 2 - c)
         s.put(slot, V, Fc, W, smooth)
 
+    def torn(s, p, d, r, n=7, h=.005):
+        """the torn lip of a split in the plate round p: teeth of bright metal bent up along d"""
+        if s.lod > 1: return
+        d = U(d); ref = et if abs(d @ et) < .9 else ea; u = U(ref - d * (ref @ d)); v = np.cross(d, u)
+        for j in range(n if s.lod == 0 else (n + 1) // 2):
+            an = (j + s.g.uniform(-.25, .25)) * 2 * PI / (n if s.lod == 0 else (n + 1) // 2); o = math.cos(an) * u + math.sin(an) * v
+            s.shard('lip', p + o * r - d * .003, U(d + o * s.g.uniform(.5, 1.)), h * s.g.uniform(.8, 1.4) + .003, r * .42, 3, mid=.35, fat=.8, keep=1)
+
+    def sprinkle(s, slot, fam, x, n=6, spread=.05, v0=PI / 2):
+        """small shards in the seams near a crystal"""
+        if s.lod > 0: return
+        for j in range(n):
+            xx = L * x + s.g.uniform(-spread, spread); vv = v0 + s.g.uniform(-.55, .55); p, nn = fore(xx, vv, top(fam, xx, vv) - .0015)
+            s.shard(slot, p, U(nn + A(*s.g.uniform(-.4, .4, 3))), s.g.uniform(.007, .013), .0030, 4, keep=0)
+
     def pane(s, slot, p, d, ln, w, nrm, th=.003, keep=2):
         """a thin clear kite that leaves p along d, flat across nrm"""
         if s.lod > keep: return
@@ -148,47 +167,72 @@ def cuff(fam):
         s = F(k, 'forge' + fam); cry, lit = FAM[fam]; P, f, prof, x0, x1, ls = lames(fam); th = P['th']; rad = lambda p_: A(0, p_[1], p_[2])
         s.patch('steel', f, x0 + .004, x1 - .004, V0 + .03, V1 - .03, 2, 10, .0003, .0009, smooth=True)                 # the dark sleeve under the lames
         s.patch('steel', f, x0 + .012, x1 - .004, V1, V0 + 2 * PI, 2, 4, .0003, .0022, smooth=True)                   # the thin flat inside
-        for x in (x0 + (x1 - x0) * .3, x0 + (x1 - x0) * .78): s.bar('rim', [f(x, v, .0032)[0] for v in np.linspace(V1 - .05, V0 + 2 * PI + .05, 5)], .007, .0022, rad, keep=1)   # two straps
+        for x in (x0 + (x1 - x0) * .3, x0 + (x1 - x0) * .78): s.bar('pad', [f(x, v, .0032)[0] for v in np.linspace(V1 - .05, V0 + 2 * PI + .05, 5)], .007, .0022, rad, keep=1)   # two straps
         for i, (uw, ue, lean, g) in enumerate(ls):
             s.shell('steel', g, uw, ue, V0, V1, 3, P['nv'], .001, th, lean, P['rough'], P['smooth'])
             m = 2 * P['teeth'] + 1 if P['teeth'] > 0 else P['nv'] + 1
-            s.bar('rim', [g(ue, v, .001 + th + lean + .0008)[0] for v in np.linspace(V0 + .02, V1 - .02, m)], .0042, .0032, rad, keep=1)    # the worked lip
+            s.bar('rim' if i == len(ls) - 1 else 'lip', [g(ue, v, .001 + th * .55 + lean)[0] for v in np.linspace(V0 + .02, V1 - .02, m)], .0056, th * .5 + .0016, rad, keep=1)    # the worked lip
             if i < len(ls) - 1: nx = ls[i + 1]; s.patch('gap', nx[3], nx[0] + .004, nx[0] - .016, V0 + .10, V1 - .10, 1, P['nv'], .001 + th + .0004, .0008, lean=nx[2] * .4, keep=1)   # light on the next lame, under the lip
             for v in np.linspace(.35, PI - .35, P['riv']):
-                p, n = g(uw + (ue - uw) * .30, v + .11 * (i % 2), .001 + th + lean * .30); s.gem('rim', p, n, .0030, .0024, 5, keep=0)
+                p, n = g(uw + (ue - uw) * .30, v + .11 * (i % 2), .001 + th + lean * .30); s.gem('lip', p, n, .0030, .0024, 5, keep=0)
         s.patch('rim', lambda u, v, o: fore(u, v, o), x1 - .005, x1 + .005, V0, V1, 1, 14, .004, .0055, smooth=True)   # the band at the wrist, where the stones sit
+        uw, ue, lean, g = ls[-1]; Pp = []; R = []                                                                       # the dark padded lip that closes the mouth against the sleeve
+        for v in np.linspace(V0, V1, 15):
+            po = g(ue, v, .001 + lean)[0]; pi_ = f(ue - P['zig'] * tri(v, P['teeth']), v, .0004)[0]; Pp.append((po + pi_) / 2 + ea * .004); R.append(np.linalg.norm(po - pi_) / 2 + .0014)
+        s.horn('pad', Pp, R, 5, keep=1)
+        s.patch('gap', g, ue + .0090, ue + .0035, 1.75, V1 - .05, 1, max(4, P['nv'] // 2), .001 + th + lean * (1 - .009 / (uw - ue)) + .0004, .0011, lean=lean * .0055 / (uw - ue))   # the seam of light along the elbow edge, on the back
         seat = []
         for x in STUD_X:                                                                                               # the seats of the mastery row
-            h = top(fam, L * x, SA) + .0006; p, n = fore(L * x, SA, h); seat.append(h); s.gem('rim', p - n * .001, n, .0105, .0028, 8, flat=.9, keep=1)
+            h = top(fam, L * x, SA) + .0006; p, n = fore(L * x, SA, h); seat.append(h); s.gem('lip', p - n * .001, n, .0105, .0028, 8, flat=.9, keep=1)
         SEATS[fam] = seat
+        h = top(fam, L * CORE_X, SA) + .0006; p, n = fore(L * CORE_X, SA, h); CORE[fam] = h; s.gem('lip', p - n * .001, n, .0200, .0034, 8, flat=.88, keep=1); s.torn(p, n, .0175, 8, .004)   # the split the core stone grows out of
+    return fn
+
+
+def crest(fam):
+    """the family's one big part, on its own so that a named pair can hang another in its place"""
+    def fn(k):
+        s = F(k, 'crest' + fam); cry, lit = FAM[fam]; P, f, prof, x0, x1, ls = lames(fam)
         base = lambda x, o=0.: fore(L * x, PI / 2, top(fam, L * x) + o)
-        if fam == 'ember':      # three thick coals lean back out of torn collars, the top lame is the furnace mouth
-            for i, (x, ln, r) in enumerate(((.47, .060, .024), (.63, .054, .021), (.79, .044, .018))):
+        if fam == 'ember':      # three thick coals lean back out of splits in the plates, the top lame is the furnace mouth
+            for i, (x, ln, r) in enumerate(((.47, .074, .025), (.63, .066, .022), (.79, .054, .019))):
                 p, n = base(x); d = U(eb * .78 - ea * .62)
-                s.gem('steel', p, d, r * 1.55, .009, 7, 1.1, flat=.75); s.shard(cry, p + d * .003, d, ln, r, 6, mid=.70, fat=1.02, jag=.2)
+                s.torn(p, d, r * 1.12, 8, .005); s.shard(cry, p - d * .010, d, ln + .010, r, 6, mid=.70, fat=1.02, jag=.2)
                 for q in (-1, 1): s.shard('hot', p + et * q * r * .95 + d * .002, U(d + et * q * .45), ln * .46, r * .42, 4, keep=1)
+                s.sprinkle('hot', fam, x, 2, .03)
             s.patch('gap', f, x0 + .030, x0 + .008, V0 + .05, V1 - .05, 1, 12, .0016, .0012, keep=1)
-            for v in np.linspace(.15, PI - .15, 6): p, n = fore(x0 + .022, v, .014); s.shard('hot', p, U(n - ea * .8), .014, .006, 4, keep=0)   # embers in the mouth
-        elif fam == 'storm':    # two prongs swept back past the elbow, small fins behind them
-            for x, dd, ln, r in ((.56, (-.97, .24), .190, .017), (.39, (-.84, .54), .126, .015)):
-                p, n = base(x, -.002); d = U(ea * dd[0] + eb * dd[1]); side = np.cross(et, d)
-                s.gem('steel', p, U(eb * .8 + d * .5), .016, .008, 6, 1.5, (1, 0, 0), flat=.8); s.shard(cry, p, d, ln, r, 4, mid=.30, fat=.92, squash=.38, wide=side, jag=.05)
-                for q in (-1, 1): s.bar(lit, [p + d * ln * .10 + et * q * (r * .40), p + d * ln * .78 + et * q * .0022], .0020, .0016, et * q, keep=0, sides=3)
-            for x in (.72, .83, .93): p, n = base(x); s.shard(cry, p, U(eb * .75 - ea * .66), .030, .0065, 4, mid=.3, squash=.4, wide=ea, jag=.05, keep=1)
-        elif fam == 'void':     # a crescent wraps the arm like a horn, smooth dark domes
+        elif fam == 'storm':    # two thick prongs, each forked into tines that point back past the elbow
+            for x, dd, ln, r, tines in ((.56, (-.92, .39), .090, .0125, (((-.995, .10), .105), ((-.80, .60), .046))), (.39, (-.88, .47), .050, .0110, (((-.97, .24), .066), ((-.80, .60), .044)))):
+                p, n = base(x, -.002); d = U(ea * dd[0] + eb * dd[1]); e = p + d * ln
+                s.torn(p, U(eb * .8 + d * .5), r * 1.15, 6, .004); s.horn(cry, [p - d * .010, p + d * ln * .5, e], [r, r, r * .9], 5, smooth=False)
+                for td, tl in tines:
+                    t_ = U(ea * td[0] + eb * td[1]); s.shard(cry, e - t_ * .008, t_, tl + .008, r * .82, 4, mid=.5, fat=.85, jag=.05)
+                    s.bar(lit, [e - et * r * .45, e + t_ * tl * .8 - et * .002], .0022, .0018, -et, keep=1, sides=3)
+                s.bar(lit, [p + d * .006 - et * (r + .0004), e - et * (r * .9 + .0004)], .0030, .0016, -et, keep=1, sides=3)
+            for x in (.72, .83, .93): p, n = base(x); s.shard(cry, p - n * .004, U(eb * .75 - ea * .66), .032, .0065, 4, mid=.3, squash=.4, wide=ea, jag=.05, keep=1)
+            s.sprinkle(cry, fam, .50, 5, .05)
+        elif fam == 'void':     # a crescent wraps the arm like a horn; the plates under it are the round ones of the cuff
             Pp = []; R = []
             for j in range(19):
                 ph = math.radians(-50 + j * 280 / 18); w = math.cos((ph - PI / 2) / math.radians(140) * PI / 2); x = L * (.37 + .24 * w)
-                Pp.append(fore(x, ph, top(fam, x, ph) + .001 + .024 * w)[0]); R.append(.003 + .023 * w ** 1.3)
+                Pp.append(fore(x, ph, top(fam, x, ph) - .004 + .026 * w)[0]); R.append(.003 + .023 * w ** 1.3)
             s.horn(cry, Pp, R, 7); s.horn(lit, [p_ + U(A(0, p_[1], p_[2])) * r * .86 - ea * r * .5 for p_, r in zip(Pp[4:15], R[4:15])], [r * .16 for r in R[4:15]], 3, keep=1, smooth=False)
-            for x, an, r, h in ((.86, PI / 2, .024, .019), (.40, PI / 2, .040, .030), (.50, PI / 2 + 1.15, .022, .015), (.50, PI / 2 - 1.15, .022, .015), (.74, PI / 2 + 1.0, .017, .012), (.90, PI / 2 + 1.1, .012, .008)):
-                p, n = fore(L * x, an, top(fam, L * x, an) - .001); s.dome('steel', p, n, r, h, 9, 3); s.dome(lit, p + n * h * .93, n, r * .22, r * .12, 5, 1, keep=1)
-        else:                   # a folded fan of clear panes on the outside, tall and flat
-            p0, n0 = base(.83, .002); s.gem('steel', p0 - n0 * .002, n0, .017, .008, 6, 1.5, flat=.8); s.gem('ice', p0 + n0 * .004, n0, .0105, .011, 6, 1.5)
-            for i, deg in enumerate((8, 22, 38, 54, 72)):
-                th_ = math.radians(deg); d = U(-ea * math.cos(th_) + eb * math.sin(th_)); ln = min(.250, .058 / math.sin(th_)); q = 1 if i % 2 else -1
-                pp = p0 + et * q * .0035 + d * .004; s.pane('glass', pp, d, ln, min(.034, ln * .185), et + np.cross(et, d) * q * .30, .0032)
-                for z in (-1, 1): s.bar(lit, [pp + d * .012 + et * z * .0026, pp + d * ln * .93 + et * z * .0012], .0020, .0014, et * z, keep=1 if z < 0 else 0, sides=3)
+            for j in (3, 9, 15): s.torn(Pp[j] - U(A(0, Pp[j][1], Pp[j][2])) * R[j] * .8, U(A(0, Pp[j][1], Pp[j][2])), R[j] * 1.05 + .004, 6, .004)
+            s.sprinkle(cry, fam, .52, 7, .05)
+        else:                   # one broad flat pane with a squared top stands out of a split along the cuff
+            ln, th_, xa, xb = .077, .0055, .80, .80 - .070 / L; d = U(-ea * .50 + eb * .866)
+            pA = base(xa, -.010)[0]; pB = base(xb, -.010)[0]; V = []
+            for z in (th_ / 2, -th_ / 2): V += [pA + et * z, pB + et * z, pB + d * (ln + .010) + et * z * .6, pA + d * (ln + .010) + et * z * .6]
+            Fc = [(0, 1, 2, 3), (4, 5, 6, 7)] + [(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j) for j in range(4)]; c = np.mean(V, 0)
+            s.put('glass', V, Fc, [et, -et] + [np.mean([V[i] for i in g_], 0) - c for g_ in Fc[2:]])
+            tA, tB = pA + d * (ln + .010), pB + d * (ln + .010)
+            s.bar(lit, [tB, tA], .0062, .0022, d, keep=1)
+            for z in (-1, 1): s.bar(lit, [pA + d * .020 + et * z * th_ / 2, pA * .55 + pB * .45 + d * ln * .55 + et * z * th_ * .45, tB - d * .006 + et * z * th_ * .32], .0024, .0012, et * z, keep=1 if z < 0 else 0, sides=3)
+            for j in range(6):
+                xx = xa + (xb - xa) * j / 5
+                for q in (-1, 1): pq, nq = base(xx); s.shard('lip', pq + et * q * .0058 - nq * .002, U(nq + et * q * .7), .0068, .0034, 3, mid=.35, fat=.8, keep=1)
+            for xx, q in ((xa + .03, 1), (xb - .02, -1)): pq, nq = base(xx, -.004); s.pane('glass', pq, U(eb * .85 - ea * .3 * q), .034, .010, et + ea * .3 * q, .003, keep=1)
+            s.sprinkle('ice', fam, .68, 6, .05)
     return fn
 
 
@@ -200,27 +244,25 @@ def hand_top(a):
 def backplate(fam):
     def fn(k):
         s = F(k, 'forgeback' + fam); cry, lit = FAM[fam]; wide = lambda a: .034 + .009 * min(1, a / .08)
-        f = lambda u, v, o: back(u, v * wide(u), o); rough = .0009 if fam == 'ember' else 0.
-        s.patch('steel', f, .008, .092, -.98, .98, 2, 4, .0003, .0009)
-        s.patch('steel', f, .072, .010, -.96, .96, 3, 5, .001, .0040, rough=rough, lean=.0040, smooth=fam == 'void')                 # the long lame over the hand
-        s.patch('steel', f, .094, .066, -.99, .99, 2, 5, .001, .0040, rough=rough, lean=.0045, smooth=fam == 'void')                 # the short one behind the knuckles
-        for u, h in ((.010, .0098), (.066, .0103)): s.bar('rim', [f(u, v, h)[0] for v in np.linspace(-.97, .97, 5)], .0034, .0026, eb, keep=1)
+        f = lambda u, v, o: back(u, v * wide(u), o * (1. - .6 * min(1., abs(v)) ** 3)); rough = .0009 if fam == 'ember' else 0.
+        s.patch('pad', f, .004, .094, -1.06, 1.06, 2, 6, .0003, .0011, smooth=True, cut=lambda a, b: 1. - .2 * abs(2 * a - 1) ** 3)                                                  # dark leather under the plates
+        s.patch('steel', f, .072, .010, -.96, .96, 3, 7, .001, .0040, rough=rough, lean=.0040, smooth=True, cut=lambda a, b: 1. - .2 * a ** 3)                 # the long lame over the hand, round at the wrist                 # the long lame over the hand
+        s.patch('steel', f, .094, .066, -.99, .99, 2, 7, .001, .0040, rough=rough, lean=.0045, smooth=True, cut=lambda a, b: 1. - .16 * (1 - a) ** 2)                 # the short one behind the knuckles
+        for u, h, w in ((.010, .0098, .77), (.066, .0103, .97)): s.bar('lip', [f(u, v, h)[0] for v in np.linspace(-w, w, 7)], .0040, .0030, eb, keep=1)
         s.patch('gap', f, .064, .057, -.85, .85, 1, 4, .001 + .0040 + .0012, .0008, keep=1)
-        for v in (-1, 1): s.patch('rim', f, .012, .092, v - .07, v + .04, 3, 1, .002, .0040)
-        for v in (-.62, .62): p, n = f(.058, v, hand_top(.058)); s.gem('rim', p, n, .0026, .0020, 5, keep=0)
+        for v in (-.62, .62): p, n = f(.058, v, hand_top(.058)); s.gem('lip', p, n, .0026, .0020, 5, keep=0)
         for i, t in enumerate(KNUCKLE):                                                                                             # four real knuckles
-            p, n = back(.093, t, .0062); n = U(n + ea * .30)
-            if fam == 'ember': s.gem('steel', p, n, .0100, .0070, 5, 1.1, (0, 0, 1), flat=.7); s.shard('hot', p + n * .004, n, .0125, .0056, 5, mid=.6, fat=.95, jag=.2)
-            elif fam == 'storm': s.gem('steel', p, n, .0092, .0060, 4, 1.25, (1, 0, 0), flat=.6); s.shard(cry, p + n * .003, U(n * .75 - ea * .65), .017, .0042, 4, mid=.3, squash=.5, wide=ea, jag=.05)
-            elif fam == 'void': s.dome('steel', p, n, .0102, .0088, 8, 3); s.dome(lit, p + n * .0082, n, .0034, .0022, 5, 1, keep=1)
-            else: s.gem('steel', p, n, .0092, .0055, 6, 1.1, (0, 0, 1), flat=.7); s.gem('ice', p + n * .0035, n, .0054, .0105, 6, 1.5, (1, 0, 0), flat=.75)
-        p, n = back(HEART_A, 0, hand_top(HEART_A) - .0006); s.gem('rim', p, n, .0205, .0040, 8, 1.12, flat=.88)                      # the socket of the heart
+            p, n = back(.093, t, .0062); n = U(n - ea * .40 - et * .45)                                                           # domed stones of light, seen from behind and above when the arm hangs
+            s.gem('steel', p, n, .0100, .0042, 6, flat=.8)
+            if fam in ('ember', 'glass'): s.gem('gap', p + n * .0022, n, .0082, .0105, 6, flat=.45)
+            else: s.dome('gap', p + n * .0022, n, .0082, .0105, 7, 3)
+        p, n = back(HEART_A, 0, hand_top(HEART_A) - .0006); s.gem('rim', p, n, .0205, .0040, 8, 1.12, flat=.88); s.torn(p + n * .002, n, .0172, 8, .0035)   # the socket of the heart, torn open
     return fn
 
 
 def heart(fam):
     def fn(k):
-        s = F(k, 'heart' + fam); cry, lit = FAM[fam]; p = A(0, 0, 0); n = eb; main = 'hot' if fam == 'ember' else 'ice' if fam == 'glass' else lit if fam == 'void' else cry
+        s = F(k, 'heart' + fam); cry, lit = FAM[fam]; p = A(0, -.004, 0); n = eb; main = 'hot' if fam == 'ember' else 'ice' if fam == 'glass' else lit if fam == 'void' else cry
         r = {'ember': (.0165, .0230, 7, 1.12, .55), 'storm': (.0130, .0235, 6, 1.5, .5), 'void': (.0165, .0190, 4, 1.15, .8), 'glass': (.0140, .0245, 6, 1.4, .6)}[fam]
         s.gem(main, p, n, r[0], r[1], r[2], r[3], flat=r[4])
         for q, an in ((1, .6), (-1, 2.4), (1, 4.3)):
@@ -229,7 +271,7 @@ def heart(fam):
 
 
 def stud(k):
-    s = F(k, 'stud'); s.gem('rim', A(0, -.0006, 0), eb, .0088, .0034, 6, flat=.85, keep=1); s.gem('gap', A(0, .0014, 0), eb, .0064, .0068, 6, flat=.6)
+    s = F(k, 'stud'); s.gem('lip', A(0, -.0006, 0), eb, .0088, .0034, 6, flat=.85, keep=1); s.gem('gap', A(0, .0014, 0), eb, .0064, .0068, 6, flat=.6)
 
 
 def segment(fam, tip):
@@ -238,8 +280,8 @@ def segment(fam, tip):
         shrink = (lambda a: 1 - .55 * max(0, (a - SEG * .45) / (end - SEG * .45)) ** 1.6) if tip else (lambda a: 1.)
         f = lambda u, v, o: (lambda p, n: (A(p[0], p[1] * shrink(u), p[2] * shrink(u)), n))(*fing(u, v, o))
         s.patch('steel', f, end, .0040, -1.28, 1.28, 2, 5, .0006, .0024, lean=.0020, rough=.0005 if fam == 'ember' else 0., smooth=fam == 'void')
-        s.bar('rim', [f(.0040, v, .0050)[0] for v in (-1.2, -.6, 0, .6, 1.2)], .0022, .0018, lambda p_: A(0, p_[1], p_[2]), keep=1)
-        s.patch('gap', f, .0034, .0004, -1.05, 1.05, 1, 3, .0008, .0010, keep=1)
+        s.bar('lip', [f(.0040, v, .0050)[0] for v in (-1.2, -.6, 0, .6, 1.2)], .0022, .0018, lambda p_: A(0, p_[1], p_[2]), keep=1)
+        s.patch('gap', f, .0034, .0004, -.85, .85, 1, 3, .0008, .0010, keep=1)
         if tip:    # a blunt crystal cap over the fingertip, 4 mm past it
             q = [f(end - .004, v, .0018)[0] for v in (-.9, 0, .9)]; pt = A(SEG + .004, .0015, 0); V = q + [f(end - .004, -.9, -.004)[0], f(end - .004, .9, -.004)[0], pt]
             Fc = [(0, 1, 5), (1, 2, 5), (2, 4, 5), (4, 3, 5), (3, 0, 5), (0, 3, 4, 2, 1)]; c = np.mean(V, 0); s.put(cry, V, Fc, [np.mean([V[i] for i in g], 0) - c for g in Fc])
@@ -280,16 +322,16 @@ if __name__ == '__main__':
         if bad: print('TURNED', name, bad, flush=True)
     for fam in FAM:
         if fam not in want: continue
-        mk('glove_%s_cuff' % fam, cuff(fam), hg.SKIN_FORE); mk('glove_%s_back' % fam, backplate(fam), hg.SKIN_BACK); mk('glove_%s_heart' % fam, heart(fam), SKIN_FREE)
+        mk('glove_%s_cuff' % fam, cuff(fam), hg.SKIN_FORE); mk('glove_%s_crest' % fam, crest(fam), hg.SKIN_FORE); mk('glove_%s_back' % fam, backplate(fam), hg.SKIN_BACK); mk('glove_%s_heart' % fam, heart(fam), SKIN_FREE)
         mk('glove_%s_seg' % fam, segment(fam, False), hg.SKIN_FING); mk('glove_%s_tip' % fam, segment(fam, True), hg.SKIN_FING)
-        print('STUDS', fam, ', '.join('%.4ff' % h for h in SEATS[fam]), flush=True)
+        print('STUDS', fam, ', '.join('%.4ff' % h for h in SEATS[fam]), 'CORE %.4ff' % CORE[fam], flush=True)
     mk('glove_stud', stud, SKIN_FREE)
     if 'gems' in want:
         for step in range(1, 6): mk('glove_gems_%d' % step, gems(step, False), hg.SKIN_FORE); mk('glove_gems_%d_hand' % step, gems(step, True), hg.SKIN_BACK)
     for fam in FAM:
         if fam not in want: continue
-        full = [len(ALL['glove_%s_%s' % (fam, q)][l][1]) * m for l in range(3) for q, m in (('cuff', 1), ('back', 1), ('heart', 1), ('seg', 10), ('tip', 5))]
-        tot = [sum(full[l * 5:l * 5 + 5]) + 5 * len(ALL['glove_stud'][l][1]) + (len(ALL['glove_gems_5'][l][1]) + len(ALL['glove_gems_5_hand'][l][1]) if 'gems' in want else 0) for l in range(3)]
+        full = [len(ALL['glove_%s_%s' % (fam, q)][l][1]) * m for l in range(3) for q, m in (('cuff', 1), ('crest', 1), ('back', 1), ('heart', 1), ('seg', 10), ('tip', 5))]
+        tot = [sum(full[l * 6:l * 6 + 6]) + 5 * len(ALL['glove_stud'][l][1]) + (len(ALL['glove_gems_5'][l][1]) + len(ALL['glove_gems_5_hand'][l][1]) if 'gems' in want else 0) for l in range(3)]
         print('FULL', fam, 'triangles of one gauntlet at mythic, three levels:', tot, flush=True)
     if pics:
         import hand_forge_proof

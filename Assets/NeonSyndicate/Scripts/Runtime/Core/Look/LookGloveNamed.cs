@@ -20,7 +20,7 @@ namespace NeonSyndicate
             public int Named = -1;
             public float Scale = 1f, Next;
             public GameObject Cuff, Hand, Live;
-            public Transform Witness;
+            public Transform Witness, Crest;
             public readonly List<Renderer> Changed = new List<Renderer>();
             public readonly List<Material[]> Before = new List<Material[]>();
         }
@@ -49,9 +49,11 @@ namespace NeonSyndicate
 
         /// <summary>
         /// Shows the named pair (0 to 11, anything else none) on one arm of a body. Kick 0 to 1 (a charge or a hit) lets
-        /// the living thing swell a little. Call it every frame after LookGlove.Show.
+        /// the living thing swell a little. Call it every frame after LookGlove.Show. The family's own crest is hidden while
+        /// the pair is worn (the big crest of the pair stands in its place): pass LookGlove.CrestRoot, or nothing and the
+        /// crest is looked up by its name on the forearm.
         /// </summary>
-        public static void Wear(HumanoidRig rig, bool left, int named, float kick)
+        public static void Wear(HumanoidRig rig, bool left, int named, float kick, Transform crest = null)
         {
             if (rig == null || rig.Bones == null) return;
             if (LookGloveNamedRules.Valid(Force)) named = Force;
@@ -77,7 +79,10 @@ namespace NeonSyndicate
                 // The family gauntlet is built again when its family or rarity changes: its new plates get the metal too.
                 w.Next = Time.time + 0.5f;
                 if (w.Witness == null) Reskin(w);
+                if (crest == null) crest = FamilyCrest(w);
             }
+            if (crest != null) w.Crest = crest;
+            if (w.Crest != null && w.Crest.gameObject.activeSelf && (w.Cuff != null || w.Hand != null)) w.Crest.gameObject.SetActive(false);
             if (w.Live == null) return;
             Vector3 step;
             float turn, size;
@@ -175,7 +180,7 @@ namespace NeonSyndicate
             if (stone != null) stone.SetFloat("_Scale", 0.075f);
             m[1] = stone ?? Mats.Emissive(r.Body, 0.8f);
             m[2] = LookMats.GearGlow(r.Light, 1.5f) ?? Mats.Emissive(r.Light, 1.4f);
-            m[3] = LookGear.Worn("dark", r.Dark) ?? Mats.Solid(r.Dark, 0.35f);
+            m[3] = LookGear.Worn("forged", r.Dark) ?? LookGear.Worn("dark", r.Dark) ?? Mats.Solid(r.Dark, 0.35f);
             Skins[named] = m;
             return m;
         }
@@ -301,9 +306,19 @@ namespace NeonSyndicate
             w.Witness = null;
         }
 
+        /// <summary>The hung crest of the family gauntlet on this arm (coals, prongs, crescent, fan), null when there is none.</summary>
+        private static Transform FamilyCrest(Worn w)
+        {
+            Transform forearm = w.Left ? w.Rig.ForearmL : w.Rig.ForearmR;
+            return forearm != null ? forearm.Find("Look glove_" + FamilyCrystal[LookGloveNamedRules.Family(w.Named)] + "_crest") : null;
+        }
+
         private static void Strip(Worn w)
         {
             Restore(w);
+            // The family's crest comes back with the family's look.
+            if (w.Crest != null) w.Crest.gameObject.SetActive(true);
+            w.Crest = null;
             if (w.Cuff != null) Object.Destroy(w.Cuff);
             if (w.Hand != null) Object.Destroy(w.Hand);
             if (w.Live != null) Object.Destroy(w.Live);

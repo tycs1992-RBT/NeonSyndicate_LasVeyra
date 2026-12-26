@@ -27,6 +27,8 @@ namespace NeonSyndicate
         private readonly Vector3[] _seeds = new Vector3[LinkRules.SeedMost];
         private int _seedCount, _seedSown;
         private Vector3 _seedMiddle;
+        /// <summary>The pair that clapped them into the ground.</summary>
+        private ArmKind _seedForm;
 
         // ================================================================== for others (the fight tester reads these)
 
@@ -88,11 +90,32 @@ namespace NeonSyndicate
         /// <summary>True when a link that is not about one enemy is open here (the seeds of a clap).</summary>
         internal bool LinkReady(PlayerController p, int link)
         {
-            return link == LinkRules.Pound && LinkLives(link) && Flat(_seedMiddle - p.transform.position).magnitude <= LinkRules.SeedLeash + LinkRules.SeedFar * 0.5f;
+            if (link != LinkRules.Pound || !LinkLives(link)) return false;
+            float reach = LinkRules.PoundReach(HandMoveRules.PoundRadius);
+            for (int i = 0; i < _seedCount; i++) if (Flat(_seeds[i] - p.transform.position).magnitude < reach) return true;
+            return false;
         }
 
         /// <summary>The second move of a link has begun: the door is closed, the sign goes over into the blow.</summary>
         internal void LinkStarts(int link) { CloseIt(link, true); }
+
+        /// <summary>The palm that opened the link is out: it makes room for the dash punch. False while it still gathers.</summary>
+        internal bool PalmYields(PlayerController p)
+        {
+            if (_move != Move.Hand || _hand != HandMove.Palm || !_struck) return false;
+            StopMove(p);
+            return true;
+        }
+
+        /// <summary>He hops up for the pound: the seeds wait for him, and the pet lights them meanwhile.</summary>
+        internal void PoundStarts(PlayerController p)
+        {
+            ArmKind form = Gauntlets.Main;
+            LinkStarts(LinkRules.Pound);
+            LinkSign.HoldSeeds(LinkRules.SeedWait);
+            WarFamily ended = GauntletRules.Family(form);
+            PetJoins(p, LinkRules.Pound, LinkRules.PetHands(LinkRules.Pound, ended, GauntletRules.Family(_seedForm)) == ended ? form : _seedForm, _seedMiddle, null);
+        }
 
         /// <summary>He did a link: it counts, its card is learned, and the pet joins when this is the one it joins.</summary>
         internal void TookLink(PlayerController p, int link, ArmKind form, CharacterBase who)
@@ -102,13 +125,13 @@ namespace NeonSyndicate
             MoveBook.Used(LinkWords.Ids[link]);
             WarFamily f = GauntletRules.Family(form);
             BattleSounds.FamilyPlay(FamilySound.Charge, f, p.ChestPosition, 0.7f);
-            if (link == LinkRules.Giant) TakeOut(who);
+            if (link == LinkRules.Giant) HangOn(who);
             if (link != LinkRules.Dash) return;
             // The dash punch throws him on, and the pet's bolt comes down where he lands.
             Vector3 way = Flat(who.transform.position - p.transform.position);
             way = way.sqrMagnitude > 0.01f ? way.normalized : p.transform.forward;
             LinkSign.Burst(who.ChestPosition, way, f, 1.2f);
-            Fling(p, who, way * 8.5f + Vector3.up * 3.6f);
+            Fling(p, who, way * LinkRules.DashThrow + Vector3.up * LinkRules.DashLift);
             CombatDirector.HitStop(Calm ? 0.03f : 0.08f);
             Jolt(0.4f, 1f, 0.6f, 0.2f);
             PetJoins(p, link, form, who.ChestPosition, who);
@@ -196,7 +219,7 @@ namespace NeonSyndicate
                 if (a.DropAt > 0f && Time.time >= a.DropAt)
                 {
                     // The slam comes down: so does he.
-                    Push(a, Vector3.down * 11f);
+                    Push(a, Vector3.down * LinkRules.SlamDrop);
                     LetFall(a);
                     continue;
                 }
@@ -238,10 +261,10 @@ namespace NeonSyndicate
             a.Parts.Clear();
         }
 
-        /// <summary>The giant hand has him: he no longer hangs by himself.</summary>
-        private void TakeOut(CharacterBase who)
+        /// <summary>The giant hand reaches for him: he hangs on until its fingers are around him (from then on it carries him, see TickAir).</summary>
+        private void HangOn(CharacterBase who)
         {
-            for (int i = 0; i < _air.Length; i++) if (_air[i].Who == who) LetFall(_air[i]);
+            for (int i = 0; i < _air.Length; i++) if (_air[i].Who == who) _air[i].From = Mathf.Max(_air[i].From, Time.time - LinkRules.HangSeconds + LinkRules.GiantHold);
         }
 
         /// <summary>He jumps after them for the slam: when he comes down, they come down.</summary>
@@ -274,10 +297,11 @@ namespace NeonSyndicate
         // ================================================================== clap: seeds in the ground
 
         /// <summary>Where the wave of the clap ran, crystal seeds stay in the ground.</summary>
-        private void SowSeeds(PlayerController p, ArmKind form, Vector3 ahead, float half)
+        private void SowSeeds(PlayerController p, ArmKind form, Vector3 ahead, float half, float seconds = LinkRules.SeedSeconds)
         {
             Vector3 feet = p.transform.position;
             WarFamily f = GauntletRules.Family(form);
+            _seedForm = form;
             int n = LinkRules.Seeds(Calm);
             _seedCount = 0;
             Vector3 middle = Vector3.zero;
@@ -295,7 +319,7 @@ namespace NeonSyndicate
                 if (Mathf.Abs(at.y - feet.y) > 1.6f) continue;
                 _seeds[_seedCount++] = at;
                 middle += at;
-                LinkSign.Sow(at, normal, f, metres / HandMoveRules.ClapSpeed, LinkRules.SeedSeconds);
+                LinkSign.Sow(at, normal, f, metres / HandMoveRules.ClapSpeed, seconds);
             }
             _seedSown = _seedCount;
             if (_seedCount == 0) return;
@@ -309,12 +333,11 @@ namespace NeonSyndicate
             float plain = HandMoveRules.PoundRadius * CrowdWide, radius = LinkRules.PoundReach(plain);
             HandFx.Pound(front, radius, tone, 1f);
             RingOut(p, form, front, from, radius, HandMoveRules.PoundBlows * LinkRules.PoundPower, HandMove.Pound);
-            LinkSign.BurstSeeds(front, RingSpeed);
+            LinkSign.BurstSeeds(front, RingSpeed, radius);
             Jolt(HordeSystem.InBreach ? 0.8f : 0.65f, 1f, 0.7f, 0.3f);
             CombatDirector.HitStop(Calm ? 0.02f : 0.05f);
             _seedCount = 0;
             TookLink(p, LinkRules.Pound, form, null);
-            PetJoins(p, LinkRules.Pound, form, _seedMiddle, null);
         }
 
         /// <summary>The places of the last clap's seeds and how many there were (the pet lights them).</summary>
@@ -363,25 +386,69 @@ namespace NeonSyndicate
             return best;
         }
 
+        /// <summary>
+        /// Shows only the sign of an open link and keeps it for some seconds, so that it can be looked at from all sides: the hand
+        /// goes on flashing, the nearest enemy wears the ring, the seeds of a clap glow. He does nothing.
+        /// </summary>
+        public static bool DebugLinkSign(int link, float seconds)
+        {
+            PlayerController p = Game.Player;
+            if (Instance == null || p == null || link < 0 || link >= LinkRules.Count) return false;
+            CharacterBase foe = Instance.NearestFoe(p, 40f);
+            if (foe == null && link != LinkRules.Pound) return false;
+            if (link == LinkRules.Pound) Instance.SowSeeds(p, Gauntlets.Main, p.transform.forward, 55f, seconds);
+            else Instance.OpenIt(p, link, foe, Gauntlets.Main, 0f);
+            Instance._linkUntil[link] = Time.time + seconds;
+            LinkSign.Hold(link, seconds);
+            return true;
+        }
+
+        /// <summary>
+        /// Lets the pet do its part of the link of one family at once (0 Ember, 1 Storm, 2 Void, 3 Glass), without his move and
+        /// without its rest. For Ember the seeds of a clap are sown first, so that it has something to light.
+        /// </summary>
+        public static bool DebugPetPart(int family)
+        {
+            PlayerController p = Game.Player;
+            if (Instance == null || p == null || Game.Bonds == null || family < 0 || family > 3) return false;
+            CharacterBase foe = Instance.NearestFoe(p, 40f);
+            if (foe == null) return false;
+            WarFamily f = (WarFamily)family;
+            Game.Bonds.RestHandLink();
+            if (f == WarFamily.Ember) Instance.SowSeeds(p, Gauntlets.Main, p.transform.forward, 55f);
+            if (!Game.Bonds.JoinHandLink(LinkRules.PetLink(f), f, foe.ChestPosition, foe)) return false;
+            if (f == WarFamily.Void) Game.Bonds.HandLinkHit(LinkRules.Giant, f, foe.ChestPosition, p.transform.forward);
+            return true;
+        }
+
+        /// <summary>Puts him in front of the enemy with the camera behind him: a step away for the uppercut and the clap, further for the palm.</summary>
+        private static void SetBefore(PlayerController p, CharacterBase foe, int link)
+        {
+            Vector3 back = Flat(p.transform.position - foe.transform.position);
+            back = back.sqrMagnitude > 0.01f ? back.normalized : -foe.transform.forward;
+            float away = Girth(foe) + (link == LinkRules.Dash ? 5.5f : link == LinkRules.Pound ? 2.2f : 1.3f);
+            p.Teleport(PedManager.Ground(foe.transform.position + back * away + Vector3.up * 1f), MathUtil.YawOf(-back));
+            if (Game.Cam != null) Game.Cam.SnapBehindPlayer();
+        }
+
         private IEnumerator PlayLink(int link, CharacterBase foe)
         {
             _playsLink = _free = true;
             PlayerController p = Game.Player;
             p.PutGunAway();
-            // In front of him, a step away for the uppercut and the clap, further for the palm.
-            Vector3 back = Flat(p.transform.position - foe.transform.position);
-            back = back.sqrMagnitude > 0.01f ? back.normalized : -foe.transform.forward;
-            float away = Girth(foe) + (link == LinkRules.Dash ? 5.5f : link == LinkRules.Pound ? 2.2f : 1.3f);
-            Vector3 spot = PedManager.Ground(foe.transform.position + back * away + Vector3.up * 1f);
-            p.Teleport(spot, MathUtil.YawOf(-back));
-            if (Game.Cam != null) Game.Cam.SnapBehindPlayer();
-            yield return new WaitForSeconds(0.25f);
             int was = _linkDone[link];
-            float until = Time.time + 1.2f;
-            HandMove first = LinkRules.First(link);
-            while (Time.time < until && !DebugHand((int)first, 0f)) yield return null;
-            until = Time.time + 1.6f;
-            while (Time.time < until && !LinkLives(link)) yield return null;
+            float until;
+            // Twice at most: an ordinary fighter stands firm through the first attack of a fight, so no uppercut lifts him just then.
+            for (int go = 0; go < 2 && !LinkLives(link) && Fair(foe); go++)
+            {
+                SetBefore(p, foe, link);
+                yield return new WaitForSeconds(0.25f);
+                until = Time.time + 1.2f;
+                HandMove first = LinkRules.First(link);
+                while (Time.time < until && !DebugHand((int)first, 0f)) yield return null;
+                until = Time.time + 1.6f;
+                while (Time.time < until && !LinkLives(link)) yield return null;
+            }
             // Long enough to see the sign, short enough to flow.
             yield return new WaitForSeconds(link == LinkRules.Giant ? 0.3f : 0.34f);
             until = Time.time + 1f;

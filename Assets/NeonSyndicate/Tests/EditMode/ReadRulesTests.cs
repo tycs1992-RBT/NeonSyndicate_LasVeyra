@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace NeonSyndicate.Tests
 {
@@ -44,6 +46,21 @@ namespace NeonSyndicate.Tests
                 if (now) refused++;
             }
             Assert.AreEqual(5, refused);
+        }
+
+        [Test]
+        public void ThePlateIsDullExactlyWhileTheNextOneWouldLand()
+        {
+            ReadMemory m = new ReadMemory();
+            int plate = ReadRules.Other;
+            Blow(m, Palm, 1, 0f, ref plate);
+            Assert.IsFalse(m.Ready(0f), "nobody knows it yet");
+            for (int i = 2; i <= 9; i++)
+            {
+                bool bright = m.Ready(i - 0.5f);
+                ReadVerdict v = Blow(m, Palm, i, i, ref plate);
+                if (i > 2) Assert.AreEqual(bright, v == ReadVerdict.Refused, "blow " + i);
+            }
         }
 
         [Test]
@@ -99,6 +116,39 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(ReadRules.Other, plate);
             Assert.AreEqual(1, m.Count);
             Assert.AreEqual(ReadVerdict.Lands, Blow(m, Palm, 4, 3f, ref plate));
+        }
+
+        [Test]
+        public void ABeamIsRememberedThoughAPalmBlastBeginsIt()
+        {
+            const int beam = (int)HandMove.Beam;
+            ReadMemory m = new ReadMemory();
+            for (int press = 1; press <= 2; press++)
+            {
+                m.Note(Palm, press, press * 3f, true);
+                m.Note(beam, press, press * 3f + 0.3f);
+                // A blast that arrives late at somebody farther away changes nothing.
+                Assert.IsFalse(m.Note(Palm, press, press * 3f + 0.4f));
+                m.Note(beam, press, press * 3f + 0.5f);
+                Assert.AreEqual(press, m.Count);
+            }
+            Assert.AreEqual(beam, m.Knows(7f));
+            Assert.IsFalse(m.Note(Palm, 3, 9f, true), "the blast that begins the third beam says nothing");
+            Assert.AreEqual(beam, m.Knows(9f), "so the plate stands on");
+            Assert.IsTrue(m.Note(beam, 3, 9.3f));
+            Assert.AreEqual(ReadVerdict.Refused, m.On(beam, beam, true, 9.3f, Story));
+        }
+
+        [Test]
+        public void ATappedPalmBreaksThePlateOfTheBeam()
+        {
+            const int beam = (int)HandMove.Beam;
+            ReadMemory m = new ReadMemory();
+            m.Note(beam, 1, 0f);
+            m.Note(beam, 2, 2f);
+            Assert.AreEqual(beam, m.Knows(2f));
+            Assert.IsTrue(m.Note(Palm, 3, 4f));
+            Assert.AreEqual(ReadVerdict.Breaks, m.On(beam, Palm, true, 4f, Story));
         }
 
         [Test]
@@ -170,16 +220,48 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(32, ReadSignShapes.Slab().Tris.Count / 3);
         }
 
+        [TestCase(WarFamily.Ember)]
+        [TestCase(WarFamily.Storm)]
+        [TestCase(WarFamily.Void)]
+        [TestCase(WarFamily.Glass)]
+        public void ThePlateKeepsTheColourOfItsFamilyByDay(WarFamily f)
+        {
+            Color light = BattleFxFamilyRules.SignLight(f), hot = BattleFxFamilyRules.SignHot(f);
+            Color dull = ReadSignShapes.Paint(light, hot, f, 0), rim = ReadSignShapes.Paint(light, hot, f, 1), sign = ReadSignShapes.Paint(light, hot, f, 2);
+            float low = Mathf.Min(rim.r, Mathf.Min(rim.g, rim.b)), high = Mathf.Max(rim.r, Mathf.Max(rim.g, rim.b));
+            Assert.Less(low, high * 0.2f, "a deep colour, not a pale one");
+            Assert.LessOrEqual(high * 1.9f, 1.3f, "it does not burn out to white");
+            Assert.Greater(sign.r + sign.g + sign.b, rim.r + rim.g + rim.b, "the picture stands out from the rim");
+            Assert.Less(dull.r + dull.g + dull.b, (rim.r + rim.g + rim.b) * 0.25f, "used up it is dark");
+        }
+
+        [Test]
+        public void ABrokenPlateFliesApartInEightPieces()
+        {
+            List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
+            ReadSignShapes.Faces slab = ReadSignShapes.Slab(), rim = ReadSignShapes.Rim();
+            Assert.AreEqual(8 * ReadSignShapes.SlabPiece, slab.Points.Count);
+            Assert.AreEqual(8 * ReadSignShapes.RimPiece, rim.Points.Count);
+            ReadSignShapes.Fly(slab, ReadSignShapes.SlabPiece, 0f, 0.6f, points, normals);
+            for (int i = 0; i < points.Count; i++) Assert.Less((points[i] - slab.Points[i]).magnitude, 0.001f);
+            ReadSignShapes.Fly(rim, ReadSignShapes.RimPiece, 0.3f, 0.6f, points, normals);
+            Assert.AreEqual(rim.Points.Count, points.Count);
+            // Neighbours that touched are apart by now.
+            Assert.Greater((points[1] - points[ReadSignShapes.RimPiece]).magnitude, 0.2f);
+            ReadSignShapes.Fly(rim, ReadSignShapes.RimPiece, 0.6f, 0.6f, points, normals);
+            Assert.Less((points[1] - points[0]).magnitude, 0.001f, "gone at the end");
+        }
+
         private static void LooksAtHim(ReadSignShapes.Faces f, int least, int most, string what)
         {
             int count = f.Tris.Count / 3;
             Assert.That(count, Is.InRange(least, most), what);
             for (int i = 0; i < f.Tris.Count; i += 3)
             {
-                UnityEngine.Vector3 a = f.Points[f.Tris[i]], b = f.Points[f.Tris[i + 1]], c = f.Points[f.Tris[i + 2]];
-                UnityEngine.Vector3 n = UnityEngine.Vector3.Cross(b - a, c - a);
+                Vector3 a = f.Points[f.Tris[i]], b = f.Points[f.Tris[i + 1]], c = f.Points[f.Tris[i + 2]];
+                Vector3 n = Vector3.Cross(b - a, c - a);
                 Assert.Less(n.z, 0f, what + " triangle " + i / 3 + " looks away");
-                Assert.Less(UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs(a.x), UnityEngine.Mathf.Abs(a.y)), 0.62f, what);
+                Assert.Less(Mathf.Max(Mathf.Abs(a.x), Mathf.Abs(a.y)), 0.62f, what);
             }
         }
     }

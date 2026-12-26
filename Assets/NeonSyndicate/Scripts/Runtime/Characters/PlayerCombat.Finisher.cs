@@ -22,18 +22,8 @@ namespace NeonSyndicate
         /// <summary>True while a finisher plays.</summary>
         public bool Finishing { get { return _giantOn || _finish != null || _beats != null; } }
 
-        /// <summary>The enemy the use button takes right now: one that sways, or one that hangs in the air after his uppercut. Null when there is none.</summary>
+        /// <summary>The enemy that can be finished right now (in reach and in view), or null.</summary>
         public CharacterBase FinishTarget
-        {
-            get
-            {
-                CharacterBase t = Swaying;
-                return t != null ? t : LinkInAir;
-            }
-        }
-
-        /// <summary>The enemy whose balance broke and who can be finished right now (in reach and in view), or null.</summary>
-        private CharacterBase Swaying
         {
             get
             {
@@ -76,7 +66,7 @@ namespace NeonSyndicate
         {
             if (!canControl || Finishing || P.InVehicle || (State != Phase.Free && State != Phase.Attacking)) return;
             if (StartsLinkGiant()) return;
-            CharacterBase t = Swaying;
+            CharacterBase t = FinishTarget;
             if (t == null) return;
             bool use = Act.Hands || Act.PadFinish;
             bool heavy = P.Weapons.Current.Fire == FireKind.Melee && _hasQueue && _queued == MoveKind.Heavy && State == Phase.Attacking && _move != null && _t >= _move.Windup + _move.Active;
@@ -89,7 +79,7 @@ namespace NeonSyndicate
         private bool HeavyFinishes(MoveKind kind)
         {
             if (kind != MoveKind.Heavy) return false;
-            CharacterBase t = Swaying;
+            CharacterBase t = FinishTarget;
             if (t == null) return false;
             BeginFinisher(t);
             return true;

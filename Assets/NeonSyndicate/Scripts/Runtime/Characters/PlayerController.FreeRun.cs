@@ -160,7 +160,7 @@ namespace NeonSyndicate
         {
             // The use button on a person who has not noticed Malik: the silent takedown (PlayerController.Stealth.cs);
             // on one who has, or crouched beside a light empty vehicle: the super-strength grab (PlayerController.Grab.cs).
-            if (Act.Hands && Combat.FinishTarget == null && (TryStartTakedown() || TryStartGrab())) return true;
+            if (Act.Hands && Combat.FinishTarget == null && Combat.LinkInAir == null && (TryStartTakedown() || TryStartGrab())) return true;
             bool jump = Act.Jump;
             Vector3 flat = _vel;
             float speed = flat.magnitude;

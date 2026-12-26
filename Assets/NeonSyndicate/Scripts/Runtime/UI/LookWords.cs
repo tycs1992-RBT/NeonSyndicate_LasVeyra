@@ -17,7 +17,7 @@ namespace NeonSyndicate
             { "LVPD Old Silver Precinct", "Old Silver Ward House" },
             { "LVPD Strip Division", "Strip Ward House" },
             { "Police Scanner", "Warden Horn" },
-            { "Officer Valez", "Warden Valez" },
+            { "Officer Valez", "Captain Valez" },
             { "Brass Projects Hospital", "Brass Projects Healers' House" },
         };
 
@@ -27,7 +27,7 @@ namespace NeonSyndicate
             "LVPD Old Silver Precinct", "Old Silver Ward House",
             "LVPD Strip Division", "Strip Ward House",
             "LVPD", "The Ward house",
-            "Officer Valez", "Warden Valez",
+            "Officer Valez", "Captain Valez",
             "Signal Hill Radio Shack", "Signal Hill Crystal Hut",
             " (radio)", " (far crystal)",
             " (phone)", " (slate)",

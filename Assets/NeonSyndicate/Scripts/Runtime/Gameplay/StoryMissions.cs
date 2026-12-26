@@ -19,7 +19,7 @@ namespace NeonSyndicate
             Add(m, "m00_broken_map", "The Night the Third Eye Opened", "The Broken Map", "Luma", "L", 2500,
                 "Malik wakes in the ruins of Crystal Manor with his daughter Luma. Something on the other side of the stones is calling her.",
                 () => PrologueLayout.PlayerStart(MissionManager.SitePos("CrystalManor", new Vector3(470f, 0f, 1470f))), M00);
-            Add(m, "m01_heat_mirrors", "The Caged Shard", "Heat Mirrors", "Jax Calder", "J", StoryHandRules.Coin("m01_heat_mirrors"),
+            Add(m, "m01_heat_mirrors", "The Caged Shard", "The Caged Shard", "Jax Calder", "J", StoryHandRules.Coin("m01_heat_mirrors"),
                 "Jax Calder is a crystal smith whose forge has gone silent: the Glass Jury caged its heart shard on a skyride in Glass Heights, tithe for the Warden.",
                 () => MissionManager.PoiPos("Jax Calder", new Vector3(-500f, 0f, -500f)), M01);
             Add(m, "m02_ghost_lanes", "Ghost Lanes", "Ghost Lanes", "Nico Ash", "N", 4000,
@@ -235,17 +235,21 @@ namespace NeonSyndicate
         }
 
         /// <summary>Moves a spawn point out of walls and buildings (toward a reference point, then to the nearest sidewalk).</summary>
-        public static Vector3 OpenGround(MissionContext c, Vector3 p, Vector3 toward)
+public static Vector3 OpenGround(MissionContext c, Vector3 p, Vector3 toward)
         {
+            // Nobody is put into a canal bed or onto a roof: the ground must lie near the height of the place they belong to.
+            float home = PedManager.Ground(toward).y;
             for (int k = 0; k < 7; k++)
             {
                 Vector3 g = PedManager.Ground(p);
-                if (!Physics.CheckCapsule(g + Vector3.up * 0.5f, g + Vector3.up * 1.6f, 0.35f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) return g;
+                bool level = StoryHandRules.SameGround(g.y, home);
+                if (level && !Physics.CheckCapsule(g + Vector3.up * 0.5f, g + Vector3.up * 1.6f, 0.35f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) return g;
                 p = Vector3.Lerp(p, toward, 0.35f);
             }
             CityLayout L = c.L;
             int node = L != null ? L.NearestWalkNode(p, 60f) : -1;
-            return node >= 0 ? L.WalkNodes[node].Pos : PedManager.Ground(toward);
+            if (node >= 0 && StoryHandRules.SameGround(PedManager.Ground(L.WalkNodes[node].Pos).y, home)) return L.WalkNodes[node].Pos;
+            return PedManager.Ground(toward);
         }
 
         private static void Line(string speaker, string text, float seconds)

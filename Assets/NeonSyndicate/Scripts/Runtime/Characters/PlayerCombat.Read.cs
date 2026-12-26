@@ -26,7 +26,7 @@ namespace NeonSyndicate
         {
             move = ReadRules.Other;
             serial = (int)ActionSerial04N;
-            if (_giantOn) return true;
+            if (_giantOn || LinkPound || LinkDash) return true;
             if (State != Phase.Attacking || !_gaunt || _move == null || Finishing || _move.Kind == MoveKind.Riposte) return false;
             HandMove m = _burst ? HandMove.Clap : _slam ? HandMove.UpperSlam
                 : _styleBlow ? (_move.Kind == MoveKind.Light ? HandMove.Fists : HandMove.Charged) : HandMoveRules.MoveOf(_handRow);

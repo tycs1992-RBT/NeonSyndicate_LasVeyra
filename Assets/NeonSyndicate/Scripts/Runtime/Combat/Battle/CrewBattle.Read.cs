@@ -12,19 +12,25 @@ namespace NeonSyndicate
     {
         private sealed class ReadPlate
         {
-            public NpcController Who;
+            public CharacterBase Who;
+            /// <summary>The same one as a crystal fighter, or null for a boss.</summary>
+            public NpcController Man;
             public int Move;
             /// <summary>When it falls because it does not count any more; endless while it counts.</summary>
             public float Until;
+            /// <summary>When it rang last: a beam bites ten times a second.</summary>
+            public float Rang;
             public ReadSign Look;
         }
 
         private static readonly ReadMemory _memory = new ReadMemory();
         private static readonly List<ReadPlate> _plates = new List<ReadPlate>(ReadRules.MostPlates);
         private static readonly List<NpcController> _sliding = new List<NpcController>(8);
-        private static bool _said;
-        private static int _saidMove, _saidSerial;
-        private static float _readAt;
+        private static CharacterBase _boss;
+        private static float _bossUntil;
+        private static bool _said, _saidOpens;
+        private static int _saidMove, _saidSerial, _gaveFrame = -1;
+        private static float _readAt, _grewAt, _brokeAt;
 
         /// <summary>The hand move they know now (the number of the HandMove, 0 to 9), or -1. Another move breaks them open.</summary>
         public static int ReadMove { get { return _memory.Knows(Time.time); } }
@@ -53,17 +59,21 @@ namespace NeonSyndicate
             _memory.Clear();
             _plates.Clear();
             _sliding.Clear();
-            _said = false;
-            _readAt = 0f;
+            _boss = null;
+            _bossUntil = 0f;
+            _said = _saidOpens = false;
+            _gaveFrame = -1;
+            _readAt = _grewAt = _brokeAt = 0f;
             BlockedCount = 0;
             DodgedCount = 0;
             BrokenCount = 0;
         }
 
-        /// <summary>The next hit belongs to this hand move (ReadRules.Counted) with this number. Hush ends it.</summary>
-        internal static void Say(int move, int serial)
+        /// <summary>The next hit belongs to this hand move (ReadRules.Counted) with this number; opens: a palm blast that may still become a beam. Hush ends it.</summary>
+        internal static void Say(int move, int serial, bool opens = false)
         {
             _said = true;
+            _saidOpens = opens;
             _saidMove = move;
             _saidSerial = serial;
         }
@@ -93,8 +103,8 @@ namespace NeonSyndicate
                 // From him to the enemy: a hook pushes sideways, but it still comes from the front.
                 Vector3 way = p != null ? MathUtil.Flat(n.transform.position - p.transform.position).normalized : info.Direction;
                 ReadPlate plate = PlateOf(n);
-                _memory.Note(move, serial, now);
-                ReadVerdict v = _memory.On(plate != null ? plate.Move : ReadRules.Other, move, !warded && n.CanRefuse(way), now, ReadRules.Holds((int)Settings.Difficulty));
+                bool counts = _memory.Note(move, serial, now, _said && _saidOpens);
+                ReadVerdict v = !counts ? ReadVerdict.Lands : _memory.On(plate != null ? plate.Move : ReadRules.Other, move, !warded && n.CanRefuse(way), now, ReadRules.Holds((int)Settings.Difficulty));
                 if (v == ReadVerdict.Refused)
                 {
                     Refuse(p, n, plate, way);
@@ -106,6 +116,17 @@ namespace NeonSyndicate
             return false;
         }
 
+        /// <summary>A hand move landed on a boss: he learns it like the others, but he only shows the plate, he neither blocks nor breaks.</summary>
+        internal static void Told(CharacterBase boss)
+        {
+            int move = _saidMove, serial = _saidSerial;
+            PlayerController p = Game.Player;
+            if (!_said && (p == null || p.Combat == null || !p.Combat.BlowOf(out move, out serial))) return;
+            _memory.Note(move, serial, Time.time, _said && _saidOpens);
+            _boss = boss;
+            _bossUntil = Time.time + ReadRules.Forget;
+        }
+
         /// <summary>True when everybody a blow reached from this place in the list on knew it: then nothing of it feels like a hit.</summary>
         internal static bool AllKnewIt(List<CharacterBase> hits, int from)
         {
@@ -113,7 +134,7 @@ namespace NeonSyndicate
             return hits.Count > from;
         }
 
-        private static ReadPlate PlateOf(NpcController n)
+        private static ReadPlate PlateOf(CharacterBase n)
         {
             for (int i = 0; i < _plates.Count; i++) if (_plates[i].Who == n) return _plates[i];
             return null;
@@ -124,27 +145,35 @@ namespace NeonSyndicate
             n.RefusedFrame = Time.frameCount;
             bool first = _memory.WasRefused(Time.time), blocks = ReadRules.Blocks(n.CrewKind, n.CrewRank);
             int hard = (int)Settings.Difficulty;
+            bool rings = first || Time.time - plate.Rang > 0.22f;
+            if (rings)
+            {
+                // The clear crystal sound of "we know this one": full on a block, thin and high when he is gone already.
+                plate.Rang = Time.time;
+                BattleSounds.Play(BattleSounds.Clip.WardHit, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, (first ? 1f : 0.6f) * (blocks ? 1f : 0.7f), blocks ? first ? 1.3f : 1.45f : 1.7f);
+            }
             if (blocks)
             {
                 if (first) BlockedCount++;
-                n.ReadBlocks(p, first && ReadRules.StrikesBack(hard));
-                if (plate.Look != null) plate.Look.Block(-way);
-                BattleSounds.Play(BattleSounds.Clip.WardHit, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, first ? 1f : 0.6f, first ? 1.3f : 1.45f);
+                if (rings) n.ReadBlocks(p, first && ReadRules.StrikesBack(hard));
+                if (rings && plate.Look != null) plate.Look.Block(-way);
                 if (first) BattleSounds.Play(BattleSounds.Clip.Parry, n.CrewFamily, n.ChestPosition, 0.6f, 1.15f);
             }
             else
             {
                 if (first) DodgedCount++;
                 if (n.ReadSlides(p) && !_sliding.Contains(n)) _sliding.Add(n);
-                if (plate.Look != null) plate.Look.Flash();
+                if (first && ReadRules.StrikesBack(hard)) n.ReadAnswers();
+                if (rings && plate.Look != null) plate.Look.Flash();
             }
-            if (!first) return;
-            // On Story it cost him nothing.
-            if (p != null && p.Combat != null && hard <= 0)
+            // On Story it cost him nothing. A beam is paid for bite by bite, however many of them refuse it.
+            if (hard <= 0 && p != null && p.Combat != null && (first || (plate.Move == (int)HandMove.Beam && _gaveFrame != Time.frameCount)))
             {
-                p.Combat.GiveBack();
+                _gaveFrame = Time.frameCount;
+                if (first) p.Combat.GiveBack();
                 if (Game.Abilities != null) Game.Abilities.AddEnergy(ReadRules.GivesBack(plate.Move));
             }
+            if (!first) return;
             CombatDirector.HitStop(BattleFx.Calm ? 0.02f : 0.05f);
             Pad.Rumble(0.2f, 0.6f, 0.09f);
             MoveBook.Teach("answer.lazy");
@@ -156,7 +185,11 @@ namespace NeonSyndicate
             if (plate.Look != null) plate.Look.Break(way);
             BrokenCount++;
             n.ReadOpens(ReadRules.OpenSeconds);
-            BattleSounds.Play(BattleSounds.Clip.WardBreak, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, 0.95f, 1.2f);
+            // One move can open a whole crew: the first one is loud, the others only add to it.
+            bool alone = Time.time > _brokeAt + 0.15f;
+            _brokeAt = Time.time;
+            BattleSounds.Play(BattleSounds.Clip.WardBreak, GauntletRules.Family(Gauntlets.Main), n.ChestPosition, alone ? 0.95f : 0.35f, alone ? 1.2f : 1.35f);
+            if (!alone) return;
             CombatDirector.HitStop(BattleFx.Calm ? 0.03f : 0.08f);
             if (Game.Cam != null) Game.Cam.Shake(BattleFx.Calm ? 0.08f : 0.2f);
             Pad.Rumble(0.5f, 0.8f, 0.14f);
@@ -173,9 +206,10 @@ namespace NeonSyndicate
             for (int i = _plates.Count - 1; i >= 0; i--)
             {
                 ReadPlate s = _plates[i];
-                bool gone = s.Who == null || !s.Who.Learns || p == null;
+                bool gone = p == null || s.Who == null || s.Who.IsDead || (s.Man != null ? !s.Man.Learns : s.Who != _boss || now > _bossUntil);
                 if (s.Move == known) s.Until = float.MaxValue;
                 else if (s.Until > now + ReadRules.Lingers) s.Until = now + ReadRules.Lingers;
+                if (s.Look != null) s.Look.Ready = s.Move != known || _memory.Ready(now);
                 if (!gone && now < s.Until && (s.Who.transform.position - p.transform.position).sqrMagnitude < 4f * ReadRules.Near * ReadRules.Near) continue;
                 if (s.Look != null) s.Look.Drop();
                 _plates.RemoveAt(i);
@@ -187,10 +221,20 @@ namespace NeonSyndicate
             {
                 NpcController n = NpcController.All[i];
                 if (n == null || !n.Learns || !n.FightsHim || (n.transform.position - p.transform.position).sqrMagnitude > ReadRules.Near * ReadRules.Near || PlateOf(n) != null) continue;
-                _plates.Add(new ReadPlate { Who = n, Move = known, Until = float.MaxValue, Look = BattleFx.Read(n, ReadRules.Shape(known), mine) });
-                BattleSounds.Play(BattleSounds.Clip.WardUp, mine, n.ChestPosition, 0.55f, 1.5f);
+                // The warder wears a pane on his left arm, the others hold theirs up in front.
+                Grow(n, n, n.CrewKind == CrewKind.Warder, known, mine);
                 MoveBook.Teach("answer.lazy");
             }
+            if (_boss != null && !_boss.IsDead && now < _bossUntil && _plates.Count < ReadRules.MostPlates && PlateOf(_boss) == null) Grow(_boss, null, false, known, mine);
+        }
+
+        private static void Grow(CharacterBase who, NpcController man, bool right, int move, WarFamily mine)
+        {
+            _plates.Add(new ReadPlate { Who = who, Man = man, Move = move, Until = float.MaxValue, Look = BattleFx.Read(who, right, ReadRules.Shape(move), mine) });
+            // They all grow at once: one sound for all of them.
+            if (Time.time < _grewAt + 0.2f) return;
+            _grewAt = Time.time;
+            BattleSounds.Play(BattleSounds.Clip.WardUp, mine, who.ChestPosition, 0.6f, 1.5f);
         }
 
         private static void ClearRead()
@@ -199,6 +243,7 @@ namespace NeonSyndicate
             _plates.Clear();
             _sliding.Clear();
             _memory.Clear();
+            _boss = null;
         }
 
         // ------------------------------------------------------------------ for a look at it
@@ -223,7 +268,7 @@ namespace NeonSyndicate
             float least = float.MaxValue;
             for (int i = 0; i < _plates.Count && p != null; i++)
             {
-                if (_plates[i].Who == null) continue;
+                if (_plates[i].Man == null) continue;
                 float far = (_plates[i].Who.transform.position - p.transform.position).sqrMagnitude;
                 if (far >= least) continue;
                 least = far;
@@ -231,8 +276,8 @@ namespace NeonSyndicate
             }
             if (best == null) return false;
             Vector3 way = MathUtil.Flat(best.Who.transform.position - p.transform.position).normalized;
-            if (what > 0) BreakPlate(best.Who, best, way);
-            else Refuse(p, best.Who, best, way);
+            if (what > 0) BreakPlate(best.Man, best, way);
+            else Refuse(p, best.Man, best, way);
             return true;
         }
     }

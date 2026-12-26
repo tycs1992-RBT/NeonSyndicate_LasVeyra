@@ -2,7 +2,7 @@
 
 blender -b --factory-startup -t 4 -P hand_named.py -- <folder for .bytes> [numbers 0 to 11]
 
-glove_named_<i>_cuff  forearm bone, origin at the elbow: the crest that stands on the outside of the cuff (seen from behind)
+glove_named_<i>_cuff  forearm bone, origin at the elbow: the small crest at the wrist and the ONE BIG crest (hand_named_big.py)
 glove_named_<i>_hand  hand bone, origin at the wrist: the crest that frames the heart stone on the back of the hand
 glove_named_<i>_live  the one small living thing, built round its own pivot (the code turns, sways, lifts or blinks it)
 Arm axes as in hand_gloves.py: a along the arm to the fingertips, b out of the back of the hand, t to the thumb (in the
@@ -23,7 +23,7 @@ from hand_gloves import G, fore, back, A, U, L
 
 PI = math.pi
 NAMES = ('Dawnsplitter', 'Thunderhead', 'Null Anvil', 'Pale Aegis', 'Cinder Kin', "Skein's Tongue", 'Harrow', 'Long Winter', 'Kiln Heart', 'Rod of Nine', 'Undertow', 'Mirage Wings')
-MAX_OUT, MAX_TRIS = .09, 3000
+MAX_OUT, MAX_TRIS = .09, 4500
 
 
 class Fr:
@@ -427,11 +427,13 @@ def checks(name, res, skin, shift):
 
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]; out = args[0]; want = [int(a) for a in args[1:] if a.isdigit()] or list(range(12))
+    import hand_named_big as big
+    PIVOT = tuple(big.PIV.get(i, p) for i, p in enumerate(PIVOT))
     for i in want:
         mk = lambda name, fn: kitlib.make(name, fn, out, seed=5 + i, ao=.03, samples=16, ground=False)
         fr, pv = PIVOT[i][0].pivot(*PIVOT[i][1]); hand_live = PIVOT[i][0] is HND
-        n = checks('glove_named_%d_cuff' % i, mk('glove_named_%d_cuff' % i, lambda k: CUFF[i](B(k, 'ncuff%d' % i))), hg.SKIN_FORE, 0)
-        n += checks('glove_named_%d_hand' % i, mk('glove_named_%d_hand' % i, lambda k: HAND[i](B(k, 'nhand%d' % i))), hg.SKIN_BACK, 0)
+        n = checks('glove_named_%d_cuff' % i, mk('glove_named_%d_cuff' % i, lambda k: (lambda s: (None if i in big.SKIP else CUFF[i](s), big.BIG[i](s)))(B(k, 'ncuff%d' % i))), hg.SKIN_FORE, 0)
+        n += checks('glove_named_%d_hand' % i, mk('glove_named_%d_hand' % i, lambda k: (lambda s: (HAND[i](s), big.HANDX.get(i, lambda q: None)(s)))(B(k, 'nhand%d' % i))), hg.SKIN_BACK, 0)
         n += checks('glove_named_%d_live' % i, mk('glove_named_%d_live' % i, lambda k: LIVES[i](B(k, 'nlive%d' % i), fr)), hg.SKIN_BACK if hand_live else hg.SKIN_FORE, pv)
         print('TRIS', i, NAMES[i], n, 'OK' if n <= MAX_TRIS else 'TOO MANY', flush=True)
         print('LIVE', i, 'hand' if hand_live else 'forearm', 'new Vector3(%.4ff, %.4ff, %.4ff)' % (pv[1], -pv[0], pv[2]), flush=True)

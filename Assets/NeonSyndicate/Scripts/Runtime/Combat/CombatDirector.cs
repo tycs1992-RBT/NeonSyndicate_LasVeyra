@@ -31,6 +31,7 @@ namespace NeonSyndicate
             _instance = null;
             EndParley();
             _melee.Clear();
+            ResetFar();
             _shooters.Clear();
             _shotSince.Clear();
             _creatureMelee.Clear();
@@ -105,7 +106,8 @@ namespace NeonSyndicate
             if (Parley) { _melee.Remove(n); return false; }
             Prune(_melee);
             if (_melee.Contains(n)) return true;
-            if (_melee.Count + CreatureMeleeCount >= MaxMeleeAttackers) return false;
+            if (_far == n && TryFarTurn(n)) return true;
+            if (_melee.Count + CreatureMeleeCount >= MaxMeleeAttackers) return TryFarTurn(n);
             _melee.Add(n);
             return true;
         }
@@ -113,11 +115,12 @@ namespace NeonSyndicate
         public static void ReleaseMeleeToken(NpcController n)
         {
             _melee.Remove(n);
+            if (_far == n) _far = null;
         }
 
         public static bool HasMeleeToken(NpcController n)
         {
-            return _melee.Contains(n);
+            return _melee.Contains(n) || (n != null && _far == n);
         }
 
         /// <summary>An enemy asks to fire aimed shots at the player. Tokens time out so everyone gets a turn.</summary>

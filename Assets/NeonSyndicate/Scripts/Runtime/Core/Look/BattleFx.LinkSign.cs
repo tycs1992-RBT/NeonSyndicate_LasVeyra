@@ -16,7 +16,7 @@ namespace NeonSyndicate
 
         private struct Mark
         {
-            public bool On, Used;
+            public bool On, Used, Repeats;
             public WarFamily F;
             public CharacterBase Who;
             public PlayerController P;
@@ -45,7 +45,11 @@ namespace NeonSyndicate
         private static LinkSignRunner _runner;
         private static PowerFx _crystal;
         private static Vector3 _cam, _right = Vector3.right, _up = Vector3.up;
-        private static float _hold;
+        private static float _now;
+        private static bool _offline;
+
+        /// <summary>The player asked for calmer effects: everything is halved.</summary>
+        private static bool Calm { get { return !_offline && BattleFx.Calm; } }
 
         /// <summary>How many triangles the signs of the links held in the last frame.</summary>
         public static int Triangles { get { return (_ln + _dn) / 2; } }
@@ -55,7 +59,7 @@ namespace NeonSyndicate
         {
             _lightMesh = null; _darkMesh = null; _lightRend = null; _darkRend = null; _runner = null; _crystal = null;
             _ln = _dn = _seedNext = 0;
-            _hold = 0f;
+            _offline = false;
             for (int i = 0; i < _marks.Length; i++) _marks[i] = new Mark();
             for (int i = 0; i < _seeds.Length; i++) _seeds[i] = new SeedLight();
             ResetParts();
@@ -97,26 +101,41 @@ namespace NeonSyndicate
             Wake();
         }
 
-        /// <summary>The pound is down: every seed bursts when its ring reaches it.</summary>
-        internal static void BurstSeeds(Vector3 from, float speed)
+        /// <summary>He has jumped: the seeds that lie there wait for him.</summary>
+        internal static void HoldSeeds(float seconds)
+        {
+            for (int i = 0; i < _seeds.Length; i++) if (_seeds[i].On && _seeds[i].Bursts < 0f) _seeds[i].Until = Mathf.Max(_seeds[i].Until, Time.time + seconds);
+        }
+
+        /// <summary>Keeps an open sign for longer, and the hand goes on flashing (captures).</summary>
+        internal static void Hold(int link, float seconds)
+        {
+            if (link < 0 || link >= _marks.Length || !_marks[link].On) return;
+            _marks[link].Window = seconds;
+            _marks[link].Until = Time.time + seconds;
+            _marks[link].Repeats = true;
+            if (link == LinkRules.Pound) HoldSeeds(seconds);
+        }
+
+        /// <summary>The pound is down: every seed within its reach bursts when its ring gets there, the others go out.</summary>
+        internal static void BurstSeeds(Vector3 from, float speed, float reach)
         {
             for (int i = 0; i < _seeds.Length; i++)
             {
                 if (!_seeds[i].On) continue;
                 Vector3 to = _seeds[i].At - from;
                 to.y = 0f;
-                _seeds[i].Bursts = Time.time + to.magnitude / Mathf.Max(1f, speed);
+                if (to.magnitude > reach + 0.5f) _seeds[i].Until = Mathf.Min(_seeds[i].Until, Time.time + 0.25f);
+                else _seeds[i].Bursts = Time.time + to.magnitude / Mathf.Max(1f, speed);
             }
         }
-
-        /// <summary>Keeps every sign that is on standing still in time, for photographs (seconds from now).</summary>
-        internal static void Hold(float seconds) { _hold = Time.time + seconds; }
 
         // ================================================================== once a frame
 
         internal static void Tick()
         {
             _ln = _dn = 0;
+            _now = Time.time;
             Camera cam = Game.Cam != null ? Game.Cam.Cam : Camera.main;
             bool lives = false;
             if (cam != null)
@@ -135,18 +154,18 @@ namespace NeonSyndicate
 
         private static void DrawMark(ref Mark m, int link)
         {
-            float age = Time.time - m.Begins;
+            float age = _now - m.Begins;
             if (m.Who != null) m.Last = m.Who.ChestPosition;
             if (m.Went >= 0f)
             {
-                float gone = (Time.time - m.Went) / 0.16f;
+                float gone = (_now - m.Went) / 0.16f;
                 if (gone >= 1f || link == LinkRules.Pound) { m.On = false; return; }
                 // Used: the ring shuts on him. Run out: it only fades.
                 DrawRing(m.F, m.Last, Wide(m.Who) * (m.Used ? 1f - 0.7f * gone : 1f + 0.15f * gone), 1f, 1f - gone, age, m.Used ? 2.2f : 1f);
                 return;
             }
             if (age < 0f) return;
-            if (m.P != null) DrawHand(m.F, ArmWeapons.HandPoint(m.P, false), LinkRules.HandFlash(age), age);
+            if (m.P != null) DrawHand(m.F, ArmWeapons.HandPoint(m.P, false), LinkRules.HandFlash(m.Repeats ? age % 0.9f : age), m.Repeats ? age % 0.9f : age);
             if (link == LinkRules.Pound || m.Who == null) return;
             float left = LinkRules.RingLeft(age, m.Window), snap = Mathf.Clamp01(age / 0.14f);
             DrawRing(m.F, m.Last, Wide(m.Who) * Mathf.Lerp(2.1f, 1f, 1f - (1f - snap) * (1f - snap)), left, snap, age, 1f);
@@ -161,17 +180,7 @@ namespace NeonSyndicate
             if (_lightRend != null && _darkRend != null && _runner != null) return true;
             Transform root = BattleFx.Root;
             if (root == null) return false;
-            if (_lv == null)
-            {
-                _lv = new Vector3[LightQuads * 4]; _lc = new Color[LightQuads * 4]; _lu = new Vector2[LightQuads * 4];
-                _dv = new Vector3[DarkQuads * 4]; _dc = new Color[DarkQuads * 4]; _du = new Vector2[DarkQuads * 4];
-                _index = new int[LightQuads * 6];
-                for (int q = 0, k = 0; q < LightQuads; q++)
-                {
-                    int v = q * 4;
-                    _index[k++] = v; _index[k++] = v + 1; _index[k++] = v + 2; _index[k++] = v; _index[k++] = v + 2; _index[k++] = v + 3;
-                }
-            }
+            Tables();
             _darkMesh = new Mesh { name = "Link sign dark" };
             _darkMesh.MarkDynamic();
             _lightMesh = new Mesh { name = "Link sign light" };
@@ -183,6 +192,28 @@ namespace NeonSyndicate
             _darkRend.enabled = _lightRend.enabled = false;
             _runner = _lightRend.gameObject.AddComponent<LinkSignRunner>();
             return true;
+        }
+
+        private static void Tables()
+        {
+            if (_lv != null) return;
+            _lv = new Vector3[LightQuads * 4]; _lc = new Color[LightQuads * 4]; _lu = new Vector2[LightQuads * 4];
+            _dv = new Vector3[DarkQuads * 4]; _dc = new Color[DarkQuads * 4]; _du = new Vector2[DarkQuads * 4];
+            _index = new int[LightQuads * 6];
+            for (int q = 0, k = 0; q < LightQuads; q++)
+            {
+                int v = q * 4;
+                _index[k++] = v; _index[k++] = v + 1; _index[k++] = v + 2; _index[k++] = v; _index[k++] = v + 2; _index[k++] = v + 3;
+            }
+        }
+
+        /// <summary>For pictures made without the engine: the table alone, with an eye given by hand.</summary>
+        internal static void Offline(Vector3 eye, Vector3 right, Vector3 up, float now)
+        {
+            _offline = true;
+            Tables();
+            _cam = eye; _right = right; _up = up; _now = now;
+            _ln = _dn = 0;
         }
 
         /// <summary>Light that is laid over the picture instead of added to it, so an orange stays an orange on bright stone.</summary>

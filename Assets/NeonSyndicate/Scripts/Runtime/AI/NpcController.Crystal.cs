@@ -417,6 +417,7 @@ namespace NeonSyndicate
             }
             _crewReady[_crewBlowOf] = Time.time + m.Wait;
             _crewStood = true;
+            CrewBattle.AttackOver(this, true);
             _crewBlowOf = -1;
             _crewSpoke = true;
             CombatDirector.ReleaseMeleeToken(this);
@@ -519,6 +520,7 @@ namespace NeonSyndicate
             if (!_crewLanded)
             {
                 _crewLanded = _crewStood = true;
+                if (m.Damage > 0f) CrewBattle.AttackOver(this, true);
                 _crewMark = null;
                 _crewFlare = null;
                 if (_crewWind) CrewSwing(Mathf.Max(0.12f, m.Live));
@@ -864,7 +866,9 @@ namespace NeonSyndicate
         {
             if (!_crewOn) return;
             // Broken off before it landed: his next attack stands firm, so that he gets his turn too and it has to be answered.
-            if (_crewRank == 0 && (_crewNow >= 0 ? !_crewLanded : _crewBlowOf >= 0 && _attack != null && _attackT < _attack.Windup)) _crewStood = false;
+            bool broken = _crewNow >= 0 ? !_crewLanded && _crewMoves[_crewNow].Damage > 0f : _crewBlowOf >= 0 && _attack != null && _attackT < _attack.Windup;
+            if (broken) CrewBattle.AttackOver(this, false);
+            if (_crewRank == 0 && (broken || (_crewNow >= 0 && !_crewLanded))) _crewStood = false;
             if (_crewNow >= 0) EndMove(false);
             if (_crewBlowOf >= 0)
             {
@@ -924,28 +928,6 @@ namespace NeonSyndicate
             if (_crewNow < 0 || _crewMoves[_crewNow].Act != CrewAct.Beam) return;
             EndMove(true);
             Open(1.1f, true);
-        }
-
-        /// <summary>True when he could turn a lazy hit aside: hands free, eyes on the player.</summary>
-        internal bool CanTurnAside(Vector3 way)
-        {
-            if (IsStaggered || IsRagdolled || _attack != null || _crewNow >= 0 || _crewClash) return false;
-            if (CrewKind != CrewKind.Striker && _crewRank < 1) return false;
-            way.y = 0f;
-            return way.sqrMagnitude < 0.01f || Vector3.Angle(transform.forward, -way) < 80f;
-        }
-
-        /// <summary>He parries the player's lazy hit and strikes back at once.</summary>
-        internal void TurnAside(PlayerController p)
-        {
-            Anim.ParryT = 0f;
-            Vector3 at = Vector3.Lerp(ChestPosition, p.ChestPosition, 0.4f);
-            BattleFx.Answer(BattleAnswer.Parry, at, p.ChestPosition, CrewFamily, 0.9f);
-            BattleSounds.Play(BattleSounds.Clip.Parry, CrewFamily, at, 0.8f, 0.85f);
-            if (p.Combat != null) p.Combat.WasParried(this);
-            _nextAttackAt = 0f;
-            _cadenceRetryAtH8S = 0f;
-            if (_crewMoves[0].Act == CrewAct.Chain && Target != null && (!Target.IsPlayer || CombatDirector.TryMeleeToken(this))) StartBlow(0, 0);
         }
 
         // ------------------------------------------------------------------ the clash

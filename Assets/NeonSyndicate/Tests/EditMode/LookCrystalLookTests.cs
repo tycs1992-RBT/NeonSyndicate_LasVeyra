@@ -95,7 +95,7 @@ namespace NeonSyndicate.Tests
         {
             Assert.That(LookWords.Shown("BUSTED"), Is.EqualTo("BOUND"));
             Assert.That(LookWords.Shown("Police Scanner"), Is.EqualTo("Warden Horn"));
-            Assert.That(LookWords.Shown("Officer Valez"), Is.EqualTo("Warden Valez"));
+            Assert.That(LookWords.Shown("Officer Valez"), Is.EqualTo("Captain Valez"));
             Assert.That(LookWords.Shown("Mara Solane (phone)"), Is.EqualTo("Mara Solane (slate)"));
             Assert.That(LookWords.Shown("Go to LVPD Central now"), Does.Not.Contain("LVPD"));
             Assert.That(LookWords.Shown("Luma"), Is.EqualTo("Luma"), "other words stay as they are");

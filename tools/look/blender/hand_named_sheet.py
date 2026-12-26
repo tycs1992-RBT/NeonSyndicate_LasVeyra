@@ -7,7 +7,7 @@ FAM = ('Ember', 'Storm', 'Void', 'Glass')
 d = sys.argv[1]
 try: font = ImageFont.truetype('arialbd.ttf', 22)
 except Exception: font = ImageFont.load_default()
-for kind in ('near', 'far'):
+for kind in ('near', 'far', 'black'):
     sheet = Image.new('RGB', (1920, 1080), (20, 20, 24)); dr = ImageDraw.Draw(sheet)
     for i in range(12):
         p = os.path.join(d, '%s_%d.png' % (kind, i))
@@ -17,4 +17,4 @@ for kind in ('near', 'far'):
         im = im.resize((480, 360), Image.LANCZOS) if kind == 'near' else im.crop((720, 395, 1200, 755))
         x, y = (i % 4) * 480, (i // 4) * 360; sheet.paste(im, (x, y)); dr.rectangle((x, y, x + 479, y + 359), outline=(20, 20, 24))
         dr.text((x + 9, y + 7), '%d %s (%s)' % (i, NAMES[i], FAM[i % 4]), font=font, fill=(255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0))
-    sheet.save(os.path.join(d, 'sheet_%s.png' % ('1m' if kind == 'near' else '4m_behind')))
+    sheet.save(os.path.join(d, 'sheet_%s.png' % dict(near='1m', far='4m_behind', black='4m_behind_black')[kind]))

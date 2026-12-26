@@ -68,12 +68,13 @@ def arm(s, ALL, fam, E, side, mastery=3, core=3, rarity=3, bend=0.):
             q = (i * 16 + j, i * 16 + (j + 1) % 16, (i + 1) * 16 + (j + 1) % 16, (i + 1) * 16 + j); q = q if side < 0 else q[::-1]; T += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
     s.add(world(R), T, np.tile(BODY, (len(T) * 3, 1)))
     brick((L, -.012, -.046), (L + .10, .0135, .046), (.10, .08, .07))
-    put('glove_%s_cuff' % fam); put('glove_%s_back' % fam, lambda P: P + A(L, 0, 0))
+    put('glove_%s_cuff' % fam); put('glove_%s_crest' % fam); put('glove_%s_back' % fam, lambda P: P + A(L, 0, 0))
     hp = back(hf.HEART_A, 0, hf.hand_top(hf.HEART_A) + .0024)[0] + A(L, 0, 0); k = (.56, .67, .78, .89, 1.)[core - 1]; put('glove_%s_heart' % fam, lambda P: hp + P * k)
     if rarity: put('glove_gems_%d' % rarity); put('glove_gems_%d_hand' % rarity, lambda P: P + A(L, 0, 0))
     for i, x in enumerate(hf.STUD_X):
         p, n = fore(L * x, hf.SA, hf.SEATS[fam][i]); t2 = np.cross(A(1, 0, 0), n)
         put('glove_stud', lambda P, p=p, n=n, t2=t2: p + P[:, :1] * A(1, 0, 0) + P[:, 1:2] * n + P[:, 2:3] * t2, i < mastery)
+    p, n = fore(L * hf.CORE_X, hf.SA, hf.CORE[fam]); t2 = np.cross(A(1, 0, 0), n); put('glove_%s_heart' % fam, lambda P, p=p, n=n, t2=t2: p + (P[:, :1] * A(1, 0, 0) + P[:, 1:2] * n + P[:, 2:3] * t2) * k * 1.3)
     FL = (.072, .08, .076, .06); TH = (.017, .018, .017, .015); TA = (1., .92, .85); SH = (.44, .32, .24)
     for fi in range(4):
         a0 = L + .096 * 1.03

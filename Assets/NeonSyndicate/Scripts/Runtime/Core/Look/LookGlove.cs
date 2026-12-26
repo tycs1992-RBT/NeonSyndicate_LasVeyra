@@ -14,7 +14,9 @@ namespace NeonSyndicate
     public sealed partial class LookGlove
     {
         /// <summary>How wide and how tall the band on the wrist is, in metres on a body of normal size: it lies round the lip of the cuff.</summary>
-        public const float BandWide = 0.121f, BandTall = 0.006f;
+        public const float BandWide = 0.097f, BandTall = 0.006f;
+        /// <summary>How much brighter than the plate the worn lip of a plate is.</summary>
+        public const float LipBright = 1.8f;
         /// <summary>The breath of the light inside the plates: how deep, how fast (turns a second), and how much a full kick adds.</summary>
         public const float Breath = 0.22f, BreathSpeed = 0.27f, Flare = 1.6f;
 
@@ -160,6 +162,9 @@ namespace NeonSyndicate
             Color tint = GearSystem.RarityColor((Rarity)Mathf.Clamp(_rarity, 0, 5));
             Material steel = LookGear.Worn("forged", Metal[f]);
             Material rim = LookGear.Worn("steel", _rarity >= HandLightRules.RimFrom ? new Color(tint.r * 0.55f, tint.g * 0.55f, tint.b * 0.55f) : Metal[f] * 1.5f);
+            // The lips of the plates are the family's own metal worn bright; dark leather pads the mouth and the gaps.
+            Material lip = LookGear.Worn("steel", new Color(Mathf.Min(1f, Metal[f].r * LipBright), Mathf.Min(1f, Metal[f].g * LipBright), Mathf.Min(1f, Metal[f].b * LipBright)));
+            Material pad = LookGear.Worn("rubber", new Color(0.055f, 0.045f, 0.04f));
             Material gem = Mats.Emissive(GemLight(family), 1.0f);
             for (int l = 0; l < go.transform.childCount; l++)
             {
@@ -171,6 +176,8 @@ namespace NeonSyndicate
                 {
                     string slot = g.Slots[s];
                     if (slot == "rim" && rim != null) mats[s] = rim;
+                    else if (slot == "lip" && lip != null) mats[s] = lip;
+                    else if (slot == "pad" && pad != null) mats[s] = pad;
                     else if (slot == "steel" && steel != null) mats[s] = steel;
                     else if (slot == "gem") mats[s] = gem;
                     else if ((slot == LitSlots[f] || slot == "gap") && _glow != null) mats[s] = LightOf(p, slot == "gap");

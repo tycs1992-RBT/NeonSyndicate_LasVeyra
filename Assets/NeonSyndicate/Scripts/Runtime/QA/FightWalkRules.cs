@@ -25,7 +25,7 @@ namespace NeonSyndicate
     }
 
     /// <summary>The back and forth of the hands that is counted for every fight.</summary>
-    public enum FightTally { ClashWon, ClashLost, Caught, ThrownHits, Links, PetLinks, Blocked, Dodged, Broken, Count }
+    public enum FightTally { ClashWon, ClashLost, Caught, ThrownHits, Links, PetLinks, Blocked, Dodged, Broken, Landed, BrokenOff, Count }
 
     /// <summary>What was measured in one fight.</summary>
     public sealed class FightResult
@@ -289,7 +289,7 @@ namespace NeonSyndicate
         private static string N(float v, int digits) { return v.ToString("F" + digits, CultureInfo.InvariantCulture); }
 
         public const string CsvHead = "name,class,kind,family,enemies,pet,how,seconds,real_seconds,signs,exchanges,guard,parry,catch,slip,clash,damage_taken,health_end_percent,falls,"
-            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,different_moves,clash_won,clash_lost,caught,thrown_hits,links,pet_links,blocked,dodged,broken,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
+            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,different_moves,clash_won,clash_lost,caught,thrown_hits,links,pet_links,blocked,dodged,broken,landed,broken_off,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
 
         public static string CsvRow(FightResult r)
         {
@@ -364,7 +364,7 @@ namespace NeonSyndicate
             return b.Append(" -> ").Append(Verdict(r)).ToString();
         }
 
-        private static readonly string[] TallyWords = { "clashes won", "clashes lost", "bolts caught", "thrown back on somebody", "links", "links with the pet", "moves blocked", "moves dodged", "broken open" };
+        private static readonly string[] TallyWords = { "clashes won", "clashes lost", "bolts caught", "thrown back on somebody", "links", "links with the pet", "moves blocked", "moves dodged", "broken open", "of their attacks came to an end", "broken off by him" };
 
         private static string AnswersText(int[] answers)
         {

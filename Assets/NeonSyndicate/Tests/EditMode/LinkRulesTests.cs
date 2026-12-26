@@ -9,6 +9,44 @@ namespace NeonSyndicate.Tests
     public class LinkRulesTests
     {
         [Test]
+        public void WhoeverHangs_FloatsAndNeverComesToRest()
+        {
+            // A body slower than 0.2 m/s for 0.8 s stands up on the ground (Ragdoll.IsSettled). Played with the longest hang there is:
+            // the use button in the very last moment before he sinks, which holds him up once more.
+            const float dt = 1f / 60f;
+            float last = LinkRules.HangSeconds - LinkRules.SinkSeconds, from = 0f, height = 0.95f, speed = 0f, still = 0f, longest = 0f, top = 0f;
+            for (float t = 0f; t < LinkRules.HangSeconds + LinkRules.GiantHold; t += dt)
+            {
+                if (t >= last && from <= 0f) from = Mathf.Max(from, t - LinkRules.HangSeconds + LinkRules.GiantHold);
+                float age = t - from;
+                if (age > LinkRules.HangSeconds) break;
+                speed += Mathf.Clamp(LinkRules.HangSpeed(height, LinkRules.HangHeight, age) - speed, -70f * dt, 70f * dt);
+                height += speed * dt;
+                still = Mathf.Abs(speed) < 0.2f ? still + dt : 0f;
+                longest = Mathf.Max(longest, still);
+                top = Mathf.Max(top, height);
+                if (t > 0.45f && age < LinkRules.HangSeconds - LinkRules.SinkSeconds) Assert.Greater(height, LinkRules.HangHeight - 0.25f, "he sank at " + t);
+            }
+            Assert.Less(longest, 0.4f, "he would count as lying still");
+            Assert.Less(top, LinkRules.HangHeight + 0.25f, "he flew too high");
+        }
+
+        [Test]
+        public void ThePetHelps_AndHisOwnBlowStaysTheBigOne()
+        {
+            // The bolt and the hold are worth about one of its hits, what meets many is worth less.
+            Assert.LessOrEqual(LinkRules.PetShare, 1.25f);
+            Assert.Less(LinkRules.PetSide, LinkRules.PetShare);
+            // It holds the thrown one just long enough for him to walk up, and its places are smaller than his own field of seeds.
+            Assert.LessOrEqual(LinkRules.PetPin, 1.5f);
+            Assert.Less(Mathf.Max(LinkRules.HoldWide, Mathf.Max(LinkRules.ShardsWide, LinkRules.BoltWide)), LinkRules.SeedFar);
+            // He still hangs, and does not sink yet, when the giant hand closes round him, however late the press came.
+            Assert.GreaterOrEqual(LinkRules.GiantHold - HandMoveRules.GrabCloses / LinkRules.GiantRate, LinkRules.SinkSeconds);
+            // Seeds that wait for his jump outlast the longest fall of a pound (1.1 s in the air at most).
+            Assert.GreaterOrEqual(LinkRules.SeedWait, 1.1f);
+        }
+
+        [Test]
         public void ThreeMovesOpenThreeOthers()
         {
             Assert.AreEqual(LinkRules.Giant, LinkRules.OpenedBy(HandMove.UpperSlam));
@@ -130,6 +168,14 @@ namespace NeonSyndicate.Tests
             }
             Assert.LessOrEqual(LinkRules.SeedFar, LinkRules.PoundReach(HandMoveRules.PoundRadius), "a linked pound reaches every seed from where he clapped");
             Assert.Less(LinkRules.Seeds(true), LinkRules.Seeds(false), "calm effects leave fewer");
+        }
+
+        [Test]
+        public void AClapUsesBothPairsSoEitherOneCallsThePet()
+        {
+            Assert.AreEqual(WarFamily.Ember, LinkRules.PetHands(LinkRules.Pound, WarFamily.Glass, WarFamily.Ember), "clapped with Ember, pounded with Glass");
+            Assert.AreEqual(WarFamily.Ember, LinkRules.PetHands(LinkRules.Pound, WarFamily.Ember, WarFamily.Glass), "clapped with Glass, pounded with Ember");
+            Assert.AreEqual(WarFamily.Glass, LinkRules.PetHands(LinkRules.Pound, WarFamily.Glass, WarFamily.Storm), "without Ember the pair that pounds stays the one that counts");
         }
 
         [Test]

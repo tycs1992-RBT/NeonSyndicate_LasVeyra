@@ -34,8 +34,6 @@ namespace NeonSyndicate
         public bool MeetsClash { get { return Charging && Charged >= ClashCharge; } }
         /// <summary>He holds his heavy hit back (or swings a charged one right now) when a great blow comes down on him. A fuller charge starts the clash better.</summary>
         public bool ReadyToClash { get { return Charging && (_charging ? _t >= _move.Windup * 0.5f : Charged >= ClashCharge && _t < _move.Windup + _move.Active + 0.1f); } }
-        /// <summary>A plain light hit of the chain: the kind a striker learns to turn aside.</summary>
-        public bool PlainLight { get { return GauntletMove && !_burst && !_ender && _move != null && _move.Kind == MoveKind.Light; } }
 
         /// <summary>The time an answer has, with everything that makes it longer.</summary>
         private static float AnswerTime(float seconds) { return seconds * ResonatorRules.AnswerWindow(HearthCore.Level()); }
@@ -214,20 +212,6 @@ namespace NeonSyndicate
         }
 
         // ------------------------------------------------------------------ what enemies do to him
-
-        /// <summary>A striker turned his lazy light hit aside: he stands open for a moment.</summary>
-        internal void WasParried(CharacterBase by)
-        {
-            if (State == Phase.Attacking) EndAttack04G();
-            Vector3 away = MathUtil.Flat(P.transform.position - by.transform.position);
-            _poiseUntil = 0f;
-            Stagger(0.5f, away.sqrMagnitude > 0.01f ? away.normalized * 1.4f : -P.transform.forward * 1.4f);
-            CombatDirector.HitStop(0.08f);
-            Pad.Rumble(0.7f, 0.5f, 0.18f);
-            if (Game.Cam != null) Game.Cam.Shake(0.2f);
-            if (Game.Hud != null) Game.Hud.CombatText("TURNED ASIDE", new Color(1f, 0.62f, 0.4f));
-            MoveBook.Teach("answer.lazy");
-        }
 
         /// <summary>An anchor or a chain drags him this far.</summary>
         internal void Dragged(Vector3 way)

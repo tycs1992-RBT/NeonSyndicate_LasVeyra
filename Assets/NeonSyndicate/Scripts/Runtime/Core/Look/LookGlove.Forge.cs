@@ -12,7 +12,7 @@ namespace NeonSyndicate
     {
         private readonly GameObject[] _studs = new GameObject[LookGloveRules.MasterySteps];
         private readonly List<Material> _own = new List<Material>(), _heartLights = new List<Material>();
-        private GameObject _heart;
+        private GameObject _heart, _crest, _coreStone;
         private Material _studOff;
         private int _mastery = -1, _core = -1;
         private float _heartGlow = 1f;
@@ -24,6 +24,8 @@ namespace NeonSyndicate
         /// <summary>The hung cuff and back plate of the family worn now (null while they are missing): a named pair may hang its crest on them.</summary>
         public Transform CuffRoot { get { return _parts[0] != null ? _parts[0].transform : null; } }
         public Transform BackRoot { get { return _parts[1] != null ? _parts[1].transform : null; } }
+        /// <summary>The hung crest of the family (coals, prongs, crescent, fan), null while it is missing. It hangs like the cuff; a named pair may switch it off (SetActive) and hang its own.</summary>
+        public Transform CrestRoot { get { return _crest != null ? _crest.transform : null; } }
         /// <summary>The family worn now (0 Ember, 1 Storm, 2 Void, 3 Glass), -1 before the glove is built.</summary>
         public int Family { get { return _family; } }
 
@@ -36,6 +38,7 @@ namespace NeonSyndicate
             _mastery = -1; _core = -1;
             _studOff = LookGear.Worn("dark", Metal[Mathf.Clamp(_family, 0, 3)] * 0.55f);
             if (_parts[0] == null) return;
+            _crest = Hang(LookGloveRules.Pieces(_family, _rig.Scale, _rig.Scale)[0], LookGloveRules.Crest(_family), side, first);
             for (int i = 0; i < _studs.Length; i++) _studs[i] = Hang(LookGloveRules.StudPiece(_family, i, _rig.Scale), LookGloveRules.Stud, side, first);
         }
 
@@ -54,15 +57,24 @@ namespace NeonSyndicate
             if (core == _core) return;
             _core = core;
             Drop(ref _heart);
+            Drop(ref _coreStone);
             Disown();
-            if (_parts[1] == null) return;
             float hand = _rig.Scale * (_rig.Layout != null && _rig.Layout.Female ? 0.9f : 1f);
             GlovePiece p = LookGloveRules.HeartPiece(_family, core, hand);
-            _heart = Hang(p, p.Part, _left ? 0 : 1, (WarFamily)_family);
-            if (_heart == null) return;
-            // The crystal's own copy of its light, so the core level can brighten it without the plates.
-            float glow = _heartGlow = LookGloveRules.HeartGlow(core);
-            foreach (MeshRenderer r in _heart.GetComponentsInChildren<MeshRenderer>(true))
+            _heartGlow = LookGloveRules.HeartGlow(core);
+            if (_parts[1] != null) _heart = Hang(p, p.Part, _left ? 0 : 1, (WarFamily)_family);
+            OwnStone(_heart, _heartGlow);
+            // The same crystal again, bigger, on the back of the cuff at the wrist: the core level shows from behind.
+            GlovePiece q = LookGloveRules.CorePiece(_family, core, _rig.Scale);
+            if (_parts[0] != null) _coreStone = Hang(q, q.Part, _left ? 0 : 1, (WarFamily)_family);
+            OwnStone(_coreStone, _heartGlow);
+        }
+
+        /// <summary>Gives a heart crystal its own copies of its lights, so the core level can brighten it without the plates.</summary>
+        private void OwnStone(GameObject stone, float glow)
+        {
+            if (stone == null) return;
+            foreach (MeshRenderer r in stone.GetComponentsInChildren<MeshRenderer>(true))
             {
                 Material[] mats = r.sharedMaterials;
                 for (int s = 0; s < mats.Length; s++)
@@ -86,6 +98,8 @@ namespace NeonSyndicate
         {
             for (int i = 0; i < _studs.Length; i++) Drop(ref _studs[i]);
             Drop(ref _heart);
+            Drop(ref _coreStone);
+            Drop(ref _crest);
             Disown();
             _mastery = -1; _core = -1;
         }

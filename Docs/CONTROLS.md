@@ -30,6 +30,11 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | Dodge, and slip past an attack at the last moment | Tap Left Shift | B (Circle) |
 | Clash, fist against fist: strike as an enemy's fist glints, or hold a charged hit into a great blow. Then press ONCE each time the ring of light touches the knot; two good beats of three win | Left mouse | RB (R1) |
 | Clash, beam against beam: turn the Twin Beam on a caster and wait for his beam. The same three beats | Left mouse on each beat | RB (R1) on each beat |
+| Catch and throw: open palms stop a crystal bolt from the front (one in each hand, for three seconds); strike or let the palms go and it flies back harder | Hold right mouse, then left mouse | Hold LT, then RB |
+| Link, uppercut into Giant Hand: while they hang in the air (GIANT HAND shows) | Left twice, hold it, then E | RB, RB, RT, then Y (Triangle) |
+| Link, clap into ground pound: while the seeds of the clap glow | R, then hold left mouse | X (Square), then RT |
+| Link, palm blast into dash punch: right after the palm lands, up to nine metres | Hold right mouse and tap left, then Left Shift, then left mouse | Hold LT and tap RB, then B (Circle), then RB |
+| Enemies learn: after the same hand move twice a crystal shield with its picture grows on their arms and the next one is blocked or dodged. Any other move breaks it and they stand open | No button, change the move | No button, change the move |
 | Special of your second pair | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |
@@ -392,7 +397,7 @@ The six crystal foci use the existing fire, aim and reload actions; no new butto
 - Break line of sight and leave the lit search ground on the small map until the lanterns go out.
 - A colour glaze ends the hunt if no warden is watching.
 - At one lantern, if you stand still with lowered gauntlets, the wardens bind you and take you to the Ward house.
-- Warden Valez (speaking slate, later in the story) makes the hunt go away for 1,000 vey a lantern.
+- Captain Valez (speaking slate, later in the story) makes the hunt go away for 1,000 vey a lantern.
 
 ## Crystal Discovery (02G)
 

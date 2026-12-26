@@ -67,6 +67,8 @@ namespace NeonSyndicate
             List<LockPlate> plates = DressWagon(c, wagon);
             List<NpcController> crew = new List<NpcController>();
             if (fresh) yield return StopWagon(c, wagon, wagonPos, yaw, lotus, crew);
+            // From here the wagon is a thing for his hands: the screen no longer offers to get in.
+            wagon.NoEntry = true;
             PutUpright(wagon);
             wagon.Invulnerable = true;
             TrafficDriver halt = wagon.GetComponent<TrafficDriver>();
@@ -86,6 +88,7 @@ namespace NeonSyndicate
             Line("Sable Knox (radio)", "Collectors, coming down the Mile. Hold them off the wagon, then open it.", 4f);
             yield return c.KillAll(crew, "Hold off the Warden's collectors.", "Collectors");
             yield return RipPlates(c, wagon, plates);
+            wagon.NoEntry = false;
         }
 
         /// <summary>The cage of heart shards on the back of the wagon and its three lock plates (left, right, back).</summary>
@@ -187,21 +190,24 @@ namespace NeonSyndicate
                 if (near != null)
                 {
                     c.Target(near.transform.position);
-                    c.Objective("Rip the three lock plates off the wagon. This one wants: " + StoryHands.How(near.Needs) + (near.Needs == HandMove.GiantHand ? ", or E at the plate" : "") + ".");
+                    c.Objective("Lock plate: " + (near.Needs == HandMove.GiantHand ? "Giant Hand (" + (PadWords.Active ? "Y" : "E") + " at the plate)" : StoryHands.How(near.Needs)));
                 }
                 yield return null;
             }
             if (hand != null) hand.Drop();
             if (grab != null) Object.Destroy(grab.gameObject);
+            // With the last plate the cage itself bursts open.
+            foreach (Transform child in wagon.transform) if (child.name == "Shard cage") StoryHands.BurstCage(child);
             if (Game.Hud != null) Game.Hud.ClearCounter();
             c.ClearTarget();
+            c.Objective("");
             Line("Malik", "Go home. All of you.", 3f);
-            yield return c.Wait(2.2f);
+            yield return c.Wait(4.5f);
         }
 
         private static void FreeShards(MissionContext c, LockPlate p, Vector3 home)
         {
-            for (int i = 0; i < p.Shards.Count; i++) StoryHands.Free(p.Shards[i], home, 0.15f + 0.18f * i, c);
+            for (int i = 0; i < p.Shards.Count; i++) StoryHands.Free(p.Shards[i], home, 0.1f + 0.22f * i, c);
             p.Shards.Clear();
             BattleSounds.Play(BattleSounds.Clip.WardBreak, StoryHands.Mine(), p.transform.position, 0.8f, 1.2f);
         }
@@ -234,7 +240,7 @@ namespace NeonSyndicate
             Blip db = c.BlipOn(driver.transform, FoeRed, "Wagon driver", BlipKind.Enemy);
             List<Blip> gb = new List<Blip>();
             foreach (NpcController g in guards) gb.Add(c.BlipOn(g.transform, FoeRed, "Escort", BlipKind.Enemy));
-            c.Objective("Stop the tribute wagon: break two of its runner stones, ram it until it stands, or pull its driver down (red).");
+            c.Objective("Stop the wagon: break two runner stones, or its driver.");
             c.Waits(StepKind.Stop, tai.Destination, 60f, false, wagon);
             ChaseWatch watch = new ChaseWatch { ArriveWithin = 0f, StillSpeed = 2f, WedgedFor = 30f };
             while (true)

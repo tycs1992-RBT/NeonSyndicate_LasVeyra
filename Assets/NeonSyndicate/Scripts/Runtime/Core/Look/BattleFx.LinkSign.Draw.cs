@@ -57,7 +57,7 @@ namespace NeonSyndicate
         internal static void Press(Vector3 at, WarFamily f, float size)
         {
             Add(KPress, f, at, at, null, 0f, 0.9f, size);
-            BattleFx.Inward(f, at + Vector3.up * 0.5f, size, BattleFx.Calm ? 6 : 12, 0.2f);
+            BattleFx.Inward(f, at + Vector3.up * 0.5f, size, Calm ? 6 : 12, 0.2f);
             BattleFx.Impact(at, Vector3.up, f, 1.3f);
         }
 
@@ -67,7 +67,7 @@ namespace NeonSyndicate
         /// <summary>The shards that rode along break where he hit.</summary>
         internal static void Splinter(Vector3 at, Vector3 way, WarFamily f)
         {
-            BattleFx.Shards(f, at, way.sqrMagnitude > 0.01f ? way.normalized : Vector3.up, 9f, 55f, 0.26f, 0.55f, BattleFx.Calm ? 5 : 11);
+            BattleFx.Shards(f, at, way.sqrMagnitude > 0.01f ? way.normalized : Vector3.up, 9f, 55f, 0.26f, 0.55f, Calm ? 5 : 11);
             BattleFx.Impact(at, -way, f, 0.9f);
         }
 
@@ -75,61 +75,68 @@ namespace NeonSyndicate
         internal static void Burst(Vector3 at, Vector3 way, WarFamily f, float size)
         {
             BattleFx.Impact(at, -way, f, size);
-            BattleFx.Shards(f, at, way, 10f, 40f, 0.24f, 0.5f, BattleFx.Calm ? 5 : 10);
+            BattleFx.Shards(f, at, way, 10f, 40f, 0.24f, 0.5f, Calm ? 5 : 10);
         }
 
         // ------------------------------------------------------------------ hand, ring, seed
 
-        /// <summary>The flash of the hand that does the next move: a star of the family's blades with a dark edge.</summary>
+        /// <summary>A crystal thorn of light: a dark one behind it, the full colour of the family, and a hot core along its lower half.</summary>
+        private static void Thorn(WarFamily f, Vector3 root, Vector3 tip, float width, float a)
+        {
+            bool hard = f == WarFamily.Glass || f == WarFamily.Void;
+            Color dark = Fade(HandFistRules.Body(f), a), full = Fade(HandFistRules.Light(f), a), hot = HandFistRules.Edge(f);
+            Vector3 way = (tip - root).normalized;
+            Spike(true, root - way * (width * 0.35f), tip + way * (width * 0.7f), width * 1.9f, dark, dark, hard);
+            Spike(false, root, tip, width, full, full, hard);
+            Spike(false, root, Vector3.Lerp(root, tip, 0.72f), width * 0.36f, Fade(hot, a), Fade(hot, a * 0.7f), true);
+        }
+
+        /// <summary>
+        /// The flash of the hand that does the next move: a star of the family's blades. It is drawn a little nearer to the camera
+        /// than the hand is, so his own body never hides it.
+        /// </summary>
         private static void DrawHand(WarFamily f, Vector3 at, float power, float age)
         {
             if (power <= 0.01f) return;
-            Color light = HandFistRules.Light(f), body = HandFistRules.Body(f), edge = HandFistRules.Edge(f);
-            int n = BattleFx.Calm ? 5 : 8;
-            bool hard = f == WarFamily.Glass || f == WarFamily.Void;
-            float grow = 0.35f + 0.65f * power, wide = f == WarFamily.Glass ? 0.05f : f == WarFamily.Storm ? 0.045f : 0.085f;
+            at += (_cam - at).normalized * 0.45f;
+            int n = Calm ? 5 : 8;
+            float grow = 0.35f + 0.65f * power, wide = f == WarFamily.Glass ? 0.06f : 0.1f, a = Mathf.Clamp01(power * 1.6f);
             for (int i = 0; i < n; i++)
             {
-                float a = (i + 0.5f * Rnd(i * 3.7f)) / n * 6.2832f + (age > LinkRules.FlashSeconds * 0.5f ? 0.35f : 0f);
-                Vector3 way = _right * Mathf.Cos(a) + _up * Mathf.Sin(a);
-                float len = (i % 2 == 0 ? 0.46f : 0.29f) * grow;
-                Vector3 root = at + way * 0.07f, tip = at + way * (0.07f + len);
-                if (f == WarFamily.Void) { Vector3 t = root; root = tip; tip = t; }
-                Spike(true, root, tip + (tip - root).normalized * 0.05f, wide * 2.1f, Fade(edge, power), Fade(edge, power * 0.85f), hard);
-                if (f == WarFamily.Storm)
-                {
-                    Vector3 knee = Vector3.Lerp(root, tip, 0.5f) + Vector3.Cross(way, (at - _cam).normalized) * (i % 2 == 0 ? 0.07f : -0.07f);
-                    Line(false, root, knee, wide, wide * 0.8f, Fade(light, power), Fade(light, power), true);
-                    Line(false, knee, tip, wide * 0.8f, 0.01f, Fade(light, power), Fade(body, power), true);
-                }
-                else Spike(false, root, tip, wide, Fade(light, power), Fade(body, power), hard);
+                float turn = (i + 0.5f * Rnd(i * 3.7f)) / n * 6.2832f + (age > LinkRules.FlashSeconds * 0.5f ? 0.35f : 0f);
+                Vector3 way = _right * Mathf.Cos(turn) + _up * Mathf.Sin(turn);
+                Vector3 root = at + way * 0.09f, tip = at + way * (0.09f + (i % 2 == 0 ? 0.43f : 0.27f) * grow);
+                if (f == WarFamily.Storm) Jag(root, tip + way * 0.08f, 0.045f, HandFistRules.Light(f), HandFistRules.Body(f), a, i + Mathf.Floor(age * 20f), 3);
+                else if (f == WarFamily.Void) Thorn(f, tip, root, wide, a);
+                else Thorn(f, root, tip, wide, a);
             }
         }
 
-        /// <summary>The thin ring he wears: worn round the body, open at places, and shorter as the time runs out.</summary>
+        /// <summary>The thin ring he wears: worn round the body, open at places, and shorter as the time runs out. The side towards the player goes last.</summary>
         private static void DrawRing(WarFamily f, Vector3 at, float radius, float left, float power, float age, float thick)
         {
             if (power <= 0.01f || left <= 0f) return;
-            Color light = HandFistRules.Light(f), body = HandFistRules.Body(f), edge = HandFistRules.Edge(f);
+            Color light = HandFistRules.Edge(f), full = HandFistRules.Light(f), dark = HandFistRules.Body(f);
             const int n = 36;
-            float turn = age * (f == WarFamily.Void ? -1.1f : 1.4f), far = (at - _cam).magnitude, w = Mathf.Clamp(far * 0.0085f, 0.045f, 0.12f) * thick;
-            Vector3 tilt = Quaternion.AngleAxis(16f, _right) * Vector3.up, x = Vector3.Cross(tilt, _right).normalized, z = Vector3.Cross(x, tilt);
-            // The time that is left is read from the front: the ring opens at the side of the camera last.
+            float turn = age * (f == WarFamily.Void ? -1.1f : 1.4f), far = (at - _cam).magnitude, w = Mathf.Clamp(far * 0.0095f, 0.05f, 0.14f) * thick;
+            // Somebody far away wears a slightly larger one, or it is lost beside the player himself.
+            radius *= 1f + 0.5f * Mathf.Clamp01((far - 6f) / 9f);
+            // It leans so that he sees into it: the far side up when he looks down on it, the near side up when it hangs above him.
+            float lean = Mathf.Clamp((at.y - _cam.y + 0.1f) / 0.35f, -1f, 1f) * 0.36f;
+            Vector3 tilt = (Vector3.up + Vector3.Cross(_right, Vector3.up) * lean).normalized, x = Vector3.Cross(tilt, _right).normalized, z = Vector3.Cross(x, tilt);
             for (int i = 0; i < n; i++)
             {
-                float mid = Mathf.Abs((i + 0.5f) / n * 2f - 1f);
-                if (mid > left) continue;
-                if (Gap(f, i + (int)(turn * 3f))) continue;
+                if (Mathf.Abs((i + 0.5f) / n * 2f - 1f) > left || Gap(f, i + (int)(turn * 3f))) continue;
                 float a0 = i / (float)n * 6.2832f - 3.1416f, a1 = (i + 1.03f) / n * 6.2832f - 3.1416f;
                 float wob = f == WarFamily.Storm ? (Rnd(i + Mathf.Floor(age * 16f)) - 0.5f) * 0.12f : 0f;
-                Vector3 p0 = at + (x * -Mathf.Cos(a0) + z * Mathf.Sin(a0)) * radius + tilt * wob, p1 = at + (x * -Mathf.Cos(a1) + z * Mathf.Sin(a1)) * radius - tilt * wob;
-                Line(true, p0, p1, w * 2.4f, w * 2.4f, Fade(edge, power * 0.9f), Fade(edge, power * 0.9f), true);
-                Line(false, p0, p1, w, w, Fade(light, power), Fade(light, power), true);
+                Vector3 p0 = at + (x * Mathf.Cos(a0) + z * Mathf.Sin(a0)) * radius + tilt * wob, p1 = at + (x * Mathf.Cos(a1) + z * Mathf.Sin(a1)) * radius - tilt * wob;
+                Line(true, p0, p1, w * 2.5f, w * 2.5f, Fade(dark, power), Fade(dark, power), true);
+                Line(false, p0, p1, w * 1.25f, w * 1.25f, Fade(full, power), Fade(full, power), true);
+                Line(false, p0, p1, w * 0.45f, w * 0.45f, Fade(light, power), Fade(light, power), true);
+                // Four teeth of the family point at him.
                 if (i % 9 != 4) continue;
-                // Four small teeth of the family point at him.
-                Vector3 mitte = (p0 + p1) * 0.5f, inward = (at - mitte).normalized;
-                Spike(true, mitte - inward * 0.2f, mitte + inward * 0.22f, 0.2f, Fade(edge, power), Fade(edge, power), true);
-                Spike(false, mitte - inward * 0.15f, mitte + inward * 0.17f, 0.11f, Fade(light, power), Fade(body, power), f != WarFamily.Ember);
+                Vector3 there = (p0 + p1) * 0.5f, inward = (at - there).normalized;
+                Thorn(f, there - inward * 0.2f, there + inward * 0.2f, 0.13f, power);
             }
         }
 
@@ -138,43 +145,50 @@ namespace NeonSyndicate
         /// <summary>A seed: light in the cracks round a small crystal; when the pound reaches it, it shoots up.</summary>
         private static void DrawSeed(ref SeedLight s)
         {
-            float age = Time.time - s.Begins;
+            float age = _now - s.Begins;
             if (age < 0f && s.Bursts < 0f) return;
-            Color light = HandFistRules.Light(s.F), body = HandFistRules.Body(s.F), edge = HandFistRules.Edge(s.F);
-            bool hard = s.F == WarFamily.Glass || s.F == WarFamily.Void;
-            if (s.Bursts >= 0f && Time.time >= s.Bursts)
+            if (s.Bursts >= 0f && _now >= s.Bursts)
             {
-                float b = (Time.time - s.Bursts) / 0.34f;
+                float b = (_now - s.Bursts) / BurstSeconds;
                 if (b >= 1f) { s.On = false; return; }
                 if (s.Until >= 0f)
                 {
                     // The moment it goes off: once.
                     s.Until = -1f;
-                    if (Crystal != null) Crystal.Grow(s.F, true, s.At, Quaternion.FromToRotation(Vector3.up, s.Up) * Quaternion.AngleAxis(s.Turn * 57f, Vector3.up), 1.5f, 0.08f, 0.55f, 0.22f);
-                    BattleFx.Shards(s.F, s.At + s.Up * 0.5f, s.Up, 7f, 38f, 0.2f, 0.55f, BattleFx.Calm ? 3 : 6);
+                    if (!_offline) SeedOff(ref s);
                 }
-                float up = 1f - (1f - b) * (1f - b), a = 1f - b * b;
-                for (int i = 0; i < 3; i++)
+                float up = 1f - (1f - b) * (1f - b), a = Mathf.Clamp01((1f - b) * 2.2f);
+                for (int i = 0; i < 4; i++)
                 {
-                    Vector3 lean = (s.Up + new Vector3(Mathf.Cos(s.Turn + i * 2.1f), 0f, Mathf.Sin(s.Turn + i * 2.1f)) * 0.42f).normalized;
-                    float h = (i == 0 ? 2.3f : 1.5f) * up;
-                    Spike(true, s.At, s.At + lean * (h + 0.12f), 0.5f, Fade(edge, a), Fade(edge, a * 0.8f), hard);
-                    Spike(false, s.At, s.At + lean * h, 0.26f, Fade(light, a), Fade(body, a), hard);
+                    float turn = s.Turn + i * 2.0944f;
+                    Vector3 lean = i == 0 ? s.Up : (s.Up + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.62f).normalized;
+                    float h = (i == 0 ? 2.5f : 1.55f + 0.3f * Rnd(s.Turn + i)) * up;
+                    // It burns out from its foot: the thorn leaves the ground as it goes.
+                    Thorn(s.F, s.At + lean * (h * b * 0.45f), s.At + lean * h, 0.3f * (1f - 0.5f * b), a);
                 }
                 return;
             }
-            if (Time.time >= s.Until && s.Bursts < 0f) { s.On = false; return; }
-            float rise = Mathf.Clamp01(age / 0.12f), left = Mathf.Clamp01((s.Until - Time.time) / 0.4f), beat = 0.72f + 0.28f * Mathf.Sin(age * 11f + s.Turn), pw = Mathf.Min(rise, Mathf.Max(left, s.Bursts >= 0f ? 1f : 0f)) * beat;
+            if (_now >= s.Until && s.Bursts < 0f) { s.On = false; return; }
+            float rise = Mathf.Clamp01(age / 0.12f), left = s.Bursts >= 0f ? 1f : Mathf.Clamp01((s.Until - _now) / 0.3f), beat = 0.5f + 0.5f * Mathf.Sin(age * 12f + s.Turn), pw = Mathf.Min(rise, left);
+            Color light = HandFistRules.Edge(s.F), full = Color.Lerp(HandFistRules.Light(s.F), light, 0.45f * beat), dark = HandFistRules.Body(s.F);
             Vector3 flat = s.At + s.Up * 0.03f;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
-                float a = s.Turn + i * 1.5708f + (Rnd(s.Turn + i) - 0.5f) * 0.7f, len = 0.5f + 0.32f * Rnd(s.Turn * 2f + i);
-                Vector3 way = Vector3.ProjectOnPlane(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), s.Up).normalized, side = Vector3.Cross(s.Up, way) * 0.075f, tip = flat + way * (len * rise);
-                Quad(true, flat - side * 2f, flat + side * 2f, tip + way * 0.08f, tip, Fade(edge, pw), Fade(edge, pw), Fade(edge, 0f), Fade(edge, 0f), Face);
-                Quad(false, flat - side, flat + side, tip, tip, Fade(light, pw), Fade(light, pw), Fade(body, pw * 0.6f), Fade(body, pw * 0.6f), Face);
+                float a = s.Turn + i * 1.2566f + (Rnd(s.Turn + i) - 0.5f) * 0.7f, len = 0.62f + 0.4f * Rnd(s.Turn * 2f + i);
+                Vector3 way = Vector3.ProjectOnPlane(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), s.Up).normalized, side = Vector3.Cross(s.Up, way) * (0.1f + 0.03f * beat), tip = flat + way * (len * rise);
+                Quad(true, flat - side * 2f, flat + side * 2f, tip + way * 0.1f, tip + way * 0.1f, Fade(dark, pw), Fade(dark, pw), Fade(dark, pw), Fade(dark, pw), Face);
+                Quad(false, flat - side, flat + side, tip, tip, Fade(full, pw), Fade(full, pw), Fade(full, pw), Fade(full, pw), Face);
             }
-            Spike(true, flat, flat + s.Up * (0.86f * rise), 0.22f, Fade(edge, pw * 0.8f), Fade(edge, pw * 0.6f), hard);
-            Spike(false, flat, flat + s.Up * (0.78f * rise), 0.1f, Fade(light, pw), Fade(body, pw * 0.8f), hard);
+            Thorn(s.F, flat, flat + s.Up * ((0.8f + 0.12f * beat) * rise), 0.15f, pw);
+        }
+
+        private const float BurstSeconds = 0.42f;
+
+        /// <summary>The solid part of a seed that goes off: crystals of the family out of the ground, and splinters.</summary>
+        private static void SeedOff(ref SeedLight s)
+        {
+            if (Crystal != null) Crystal.Grow(s.F, true, s.At, Quaternion.FromToRotation(Vector3.up, s.Up) * Quaternion.AngleAxis(s.Turn * 57f, Vector3.up), 1.6f, 0.08f, 0.55f, 0.22f);
+            BattleFx.Shards(s.F, s.At + s.Up * 0.5f, s.Up, 7f, 38f, 0.2f, 0.55f, Calm ? 3 : 6);
         }
 
         // ------------------------------------------------------------------ drawing the pet's part
@@ -186,7 +200,7 @@ namespace NeonSyndicate
             {
                 if (!_parts[i].On) continue;
                 lives = true;
-                float t = (Time.time - _parts[i].Begins) / _parts[i].Life;
+                float t = (_now - _parts[i].Begins) / _parts[i].Life;
                 if (t < 0f) continue;
                 if (t >= 1f) { _parts[i].On = false; continue; }
                 DrawPart(ref _parts[i], t, i);
@@ -196,7 +210,7 @@ namespace NeonSyndicate
 
         private static void DrawPart(ref Part p, float t, int seed)
         {
-            Color light = HandFistRules.Light(p.F), body = HandFistRules.Body(p.F), edge = HandFistRules.Edge(p.F);
+            Color hot = HandFistRules.Edge(p.F), full = HandFistRules.Light(p.F), dark = HandFistRules.Body(p.F);
             float a = 1f - t * t;
             switch (p.Kind)
             {
@@ -205,21 +219,20 @@ namespace NeonSyndicate
                     // A tongue of fire in an arc: it leaves the mouth, arrives, and burns on the seed.
                     const int n = 9;
                     float head = Mathf.Clamp01(t / 0.45f), tail = Mathf.Clamp01((t - 0.25f) / 0.5f), high = (p.B - p.A).magnitude * 0.16f;
-                    for (int i = 0; i < n; i++)
+                    for (int i = 0; i <= n; i++)
                     {
-                        float u0 = Mathf.Lerp(tail, head, i / (float)n), u1 = Mathf.Lerp(tail, head, (i + 1) / (float)n);
-                        Vector3 q0 = Vector3.Lerp(p.A, p.B, u0) + Vector3.up * (4f * u0 * (1f - u0) * high), q1 = Vector3.Lerp(p.A, p.B, u1) + Vector3.up * (4f * u1 * (1f - u1) * high);
-                        float w0 = 0.07f + 0.2f * (i / (float)n), w1 = 0.07f + 0.2f * ((i + 1) / (float)n);
-                        Line(true, q0, q1, w0 * 2f, w1 * 2f, Fade(edge, a), Fade(edge, a), false);
-                        Line(false, q0, q1, w0, w1, Fade(body, a), Fade(light, a), false);
+                        float u = Mathf.Lerp(tail, head, i / (float)n);
+                        _path[i] = Vector3.Lerp(p.A, p.B, u) + Vector3.up * (4f * u * (1f - u) * high);
                     }
+                    Ribbon(true, n, 0.1f, 0.5f, Fade(dark, a), Fade(dark, a));
+                    Ribbon(false, n, 0.05f, 0.28f, Fade(full, a), Fade(full, a));
+                    Ribbon(false, n, 0.01f, 0.1f, Fade(hot, a), Fade(hot, a));
                     if (head < 1f) break;
                     for (int i = 0; i < 4; i++)
                     {
-                        float turn = seed + i * 1.6f, h = (0.7f + 0.8f * Rnd(seed * 3f + i)) * a;
+                        float turn = seed + i * 1.6f, h = (0.8f + 0.9f * Rnd(seed * 3f + i)) * a;
                         Vector3 foot = p.B + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.22f;
-                        Spike(true, foot, foot + Vector3.up * (h + 0.15f), 0.42f, Fade(edge, a), Fade(edge, 0f), false);
-                        Spike(false, foot, foot + Vector3.up * h, 0.26f, Fade(light, a), Fade(body, a * 0.7f), false);
+                        Thorn(p.F, foot, foot + Vector3.up * h + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * (0.2f * h), 0.26f, a);
                     }
                     break;
                 }
@@ -228,25 +241,28 @@ namespace NeonSyndicate
                     // Up from the mouth, then straight down on to the spot, twice as wide.
                     Vector3 top = Vector3.Lerp(p.A, p.B, 0.7f) + Vector3.up * 5.5f;
                     float beat = Mathf.Floor(t * 7f), on = a * (Rnd(beat * 5.1f) > 0.2f ? 1f : 0.35f);
-                    Jag(p.A, top, 0.09f, light, edge, on, seed + beat);
-                    Jag(top, p.B, 0.2f, light, edge, on, seed + beat + 9f);
+                    Jag(p.A, top, 0.1f, full, dark, on, seed + beat, 7);
+                    Jag(top, p.B, 0.22f, full, dark, on, seed + beat + 9f, 7);
                     break;
                 }
                 case KPress:
                 {
-                    // Two dark slabs fold down over him and stay for a moment.
-                    float down = Mathf.Clamp01(t / 0.13f), s = p.Size * 0.5f;
+                    // Four black slabs fold in over him from all sides and stay for a moment.
+                    float down = Mathf.Clamp01(t / 0.13f), r = p.Size * 0.55f;
                     down *= down;
-                    a = 1f - Mathf.Clamp01((t - 0.7f) / 0.3f);
-                    for (int i = 0; i < 3; i++)
+                    a = 1f - Mathf.Clamp01((t - 0.72f) / 0.28f);
+                    for (int i = 0; i < 4; i++)
                     {
-                        float turn = i * 2.0944f + 0.4f;
+                        float turn = i * 1.5708f + 0.5f, half = r * 0.72f, thin = r * 0.3f;
                         Vector3 o = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)), side = new Vector3(-o.z, 0f, o.x);
-                        Vector3 foot = p.A + o * s, lip = p.A + o * Mathf.Lerp(s * 1.5f, s * 0.1f, down) + Vector3.up * Mathf.Lerp(2.6f, 0.55f, down);
-                        Quad(true, foot - side * (s * 0.8f), foot + side * (s * 0.8f), lip + side * (s * 0.42f), lip - side * (s * 0.42f), Fade(edge, a), Fade(edge, a), Fade(edge, a), Fade(edge, a), Face);
-                        Line(false, foot - side * (s * 0.8f), lip - side * (s * 0.42f), 0.07f, 0.05f, Fade(body, a), Fade(light, a), true);
-                        Line(false, foot + side * (s * 0.8f), lip + side * (s * 0.42f), 0.07f, 0.05f, Fade(body, a), Fade(light, a), true);
-                        Line(false, lip - side * (s * 0.42f), lip + side * (s * 0.42f), 0.06f, 0.06f, Fade(light, a), Fade(light, a), true);
+                        Vector3 foot = p.A + o * r, lip = p.A + o * Mathf.Lerp(r * 1.7f, r * 0.12f, down) + Vector3.up * Mathf.Lerp(3f, 1.25f, down);
+                        Color ink = Fade(dark, a);
+                        Quad(true, foot - side * half, foot + side * half, lip + side * thin, lip - side * thin, ink, ink, ink, ink, Face);
+                        Line(false, foot - side * half, lip - side * thin, 0.1f, 0.07f, Fade(full, a), Fade(full, a), true);
+                        Line(false, foot + side * half, lip + side * thin, 0.1f, 0.07f, Fade(full, a), Fade(full, a), true);
+                        Line(false, lip - side * thin, lip + side * thin, 0.09f, 0.09f, Fade(hot, a), Fade(hot, a), true);
+                        // A crack of light down the middle of every slab.
+                        Line(false, Vector3.Lerp(foot, lip, 0.12f) + o * 0.02f, Vector3.Lerp(foot, lip, 0.8f) + side * (thin * 0.4f) + o * 0.02f, 0.02f, 0.07f, Fade(full, a), Fade(hot, a), true);
                     }
                     break;
                 }
@@ -258,14 +274,13 @@ namespace NeonSyndicate
                     float reach = Mathf.Clamp01(t / 0.16f);
                     reach = reach * reach * (3f - 2f * reach);
                     a = 1f - Mathf.Clamp01((t - 0.85f) / 0.15f);
-                    int n = BattleFx.Calm ? 3 : 6;
+                    int n = Calm ? 3 : 6;
                     for (int i = 0; i < n; i++)
                     {
                         float turn = i * 6.2832f / n + t * 9f;
                         Vector3 o = new Vector3(Mathf.Cos(turn), 0.35f * Mathf.Sin(turn * 2f + i), Mathf.Sin(turn)), way = new Vector3(-o.z, 0.25f, o.x);
-                        Vector3 mid = Vector3.Lerp(p.A, at + o * 0.95f, reach);
-                        Spike(true, mid - way * 0.42f, mid + way * 0.5f, 0.24f, Fade(edge, a), Fade(edge, a), true);
-                        Spike(false, mid - way * 0.36f, mid + way * 0.42f, 0.13f, Fade(light, a), Fade(body, a), true);
+                        Vector3 mid = Vector3.Lerp(p.A, at + o * 1.05f, reach);
+                        Thorn(p.F, mid - way * 0.55f, mid + way * 0.7f, 0.2f, a);
                     }
                     break;
                 }
@@ -276,27 +291,46 @@ namespace NeonSyndicate
                     {
                         float turn = i * 1.0472f + 0.3f;
                         Vector3 way = _right * Mathf.Cos(turn) + _up * Mathf.Sin(turn);
-                        Spike(true, p.A + way * (near + 0.5f), p.A + way * (near - 0.05f), 0.15f, Fade(edge, a), Fade(edge, a), true);
-                        Spike(false, p.A + way * (near + 0.44f), p.A + way * near, 0.075f, Fade(body, a), Fade(light, a), true);
+                        Thorn(p.F, p.A + way * (near + 0.5f), p.A + way * near, 0.1f, a);
                     }
                     break;
                 }
             }
         }
 
-        /// <summary>A forked line of lightning with a dark edge.</summary>
-        private static void Jag(Vector3 from, Vector3 to, float width, Color light, Color edge, float a, float seed)
+        private static readonly Vector3[] _path = new Vector3[12];
+
+        /// <summary>A band along the path that turns its flat side to the camera, without a seam between its pieces, and closes to a point in front.</summary>
+        private static void Ribbon(bool dark, int n, float from, float to, Color ca, Color cb)
         {
-            const int n = 7;
+            Vector3 last = Vector3.zero;
+            for (int i = 0; i <= n; i++)
+            {
+                Vector3 along = _path[Mathf.Min(n, i + 1)] - _path[Mathf.Max(0, i - 1)], side = Vector3.Cross(along, _path[i] - _cam);
+                side = side.sqrMagnitude < 1e-8f ? last : side.normalized * 0.72f;
+                if (i > 0)
+                {
+                    float k0 = (i - 1) / (float)n, k1 = i / (float)n, w0 = Mathf.Lerp(from, to, k0) * Mathf.Sqrt(Mathf.Clamp01((1f - k0) * 3f)), w1 = Mathf.Lerp(from, to, k1) * Mathf.Sqrt(Mathf.Clamp01((1f - k1) * 3f));
+                    Quad(dark, _path[i - 1] - last * w0, _path[i - 1] + last * w0, _path[i] + side * w1, _path[i] - side * w1, Color.Lerp(ca, cb, k0), Color.Lerp(ca, cb, k0), Color.Lerp(ca, cb, k1), Color.Lerp(ca, cb, k1), Strip);
+                }
+                last = side;
+            }
+        }
+
+        /// <summary>A forked line of lightning: a dark edge, the full colour, and a thin hot thread inside.</summary>
+        private static void Jag(Vector3 from, Vector3 to, float width, Color full, Color dark, float a, float seed, int n)
+        {
             Vector3 last = from, side = Vector3.Cross(to - from, from - _cam).normalized;
+            Color hot = HandFistRules.Edge(WarFamily.Storm);
             float len = (to - from).magnitude;
             for (int i = 1; i <= n; i++)
             {
                 Vector3 p = Vector3.Lerp(from, to, i / (float)n);
-                if (i < n) p += side * ((Rnd(seed * 7.3f + i) - 0.5f) * len * 0.16f);
-                Line(true, last, p, width * 2.2f, width * 2.2f, Fade(edge, a * 0.9f), Fade(edge, a * 0.9f), true);
-                Line(false, last, p, width, width, Fade(light, a), Fade(light, a), true);
-                if (i == 3 || i == 5) Line(false, p, p + (to - from) * 0.13f + side * (len * (i == 3 ? 0.12f : -0.12f)), width * 0.6f, 0.01f, Fade(light, a), Fade(light, a), true);
+                if (i < n) p += side * ((Rnd(seed * 7.3f + i) - 0.5f) * len * (n < 5 ? 0.3f : 0.16f));
+                Line(true, last, p, width * 2.3f, width * 2.3f, Fade(dark, a), Fade(dark, a), true);
+                Line(false, last, p, width, width, Fade(full, a), Fade(full, a), true);
+                Line(false, last, p, width * 0.38f, width * 0.38f, Fade(hot, a), Fade(hot, a), true);
+                if (n > 5 && (i == 3 || i == 5)) Line(false, p, p + (to - from) * 0.13f + side * (len * (i == 3 ? 0.12f : -0.12f)), width * 0.6f, 0.01f, Fade(full, a), Fade(full, a), true);
                 last = p;
             }
         }

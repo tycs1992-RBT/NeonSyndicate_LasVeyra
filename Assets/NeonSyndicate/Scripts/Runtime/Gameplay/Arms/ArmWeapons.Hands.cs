@@ -104,10 +104,12 @@ namespace NeonSyndicate
         {
             if (_gift > 0f) StopMove(p);
             _kind = Gauntlets.Main;
+            // A palm blast that is held on into the beam is one move: the beam keeps its number.
+            bool goesOn = m == HandMove.Beam && _move == Move.Hand && _hand == HandMove.Palm;
             Begin(Move.Hand, p, target != null ? YawTo(p, target) : CameraYaw(p));
             _hand = m;
             _aimed = target;
-            _openSerial = (int)ResonanceSystem.NextAction04N();
+            if (!goesOn) _openSerial = (int)ResonanceSystem.NextAction04N();
         }
 
         /// <summary>One frame of the running hand move.</summary>

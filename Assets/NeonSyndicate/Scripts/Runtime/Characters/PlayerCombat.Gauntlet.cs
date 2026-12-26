@@ -194,6 +194,7 @@ namespace NeonSyndicate
             {
                 // Whoever knew this blow took nothing of it.
                 if (CrewBattle.KnewIt(_hits[i])) continue;
+                if (ResonanceSystem.IsBossLike(_hits[i])) CrewBattle.Told(_hits[i]);
                 bool fresh = Time.time < _swapUntil;
                 if (GauntletMarks.Landed(_hits[i], _moveForm, hit, fresh, fresh ? BattleSource.Swap : BattleSource.MainHand, worth)) _swapUntil = 0f;
             }

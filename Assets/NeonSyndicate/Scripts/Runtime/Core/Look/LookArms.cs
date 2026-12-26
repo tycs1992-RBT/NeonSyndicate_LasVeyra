@@ -16,7 +16,9 @@ namespace NeonSyndicate
         /// <summary>How far the old bracer is out while the glove parts are missing, and the most Worn tells of a growth.</summary>
         public const float Glove = 0.14f;
         /// <summary>How much of its light the lamp of a hand keeps while the hand hangs at his side.</summary>
-        private const float LampAtRest = 0.12f;
+        private const float LampAtRest = 0f;
+        /// <summary>The lamp of the arm stands so far before the fist (metres), or it burns a white spot into the back of the glove. Round the fist itself the glove has its own light.</summary>
+        private const float LampBefore = 0.26f;
         /// <summary>How far the knuckles lie from the wrist along the hand, in metres on a body of scale 1.</summary>
         public const float Knuckles = 0.086f;
 
@@ -220,7 +222,7 @@ namespace NeonSyndicate
             if (s.Glove == null) s.Glove = new LookGlove(_rig, s.Left);
             LootGauntletSave shell = LootGauntlets.WornOf(first);
             s.Glove.Show(GauntletRules.Family(first), shell != null ? shell.Rarity : 0, shell != null && shell.Named >= 0, GauntletRules.Family(second), second != first, Charge + s.Kick);
-            LookGloveNamed.Wear(_rig, s.Left, shell != null ? shell.Named : -1, Charge + s.Kick);
+            LookGloveNamed.Wear(_rig, s.Left, shell != null ? shell.Named : -1, Charge + s.Kick, s.Glove != null ? s.Glove.CrestRoot : null);
             LookArmShape stand = s.Glove.Ready ? null : Shape(s, first);
             if (s.Bracer != null && s.Bracer != stand) s.Bracer.Pose(0f, 0f, 0f, 0f);
             s.Bracer = stand;
@@ -425,7 +427,6 @@ namespace NeonSyndicate
             // With only the roots out (a gun in the hand, a vehicle) the glove stays dark: the lamp sits inside the fist and would
             // paint the leather like hot iron.
             float grown = Mathf.Clamp01((s.Growth - Roots - 0.03f) / (1f - Roots - 0.03f));
-            s.Lamp.enabled = grown > 0f;
             s.Lamp.color = LookPower.Light(ArmRules.Family(s.Kind));
             float push = s.Left ? 0f : Charge;
             // On a dark night the picture opens up to three times: the lamp goes down with it, or his face burns white.
@@ -437,8 +438,9 @@ namespace NeonSyndicate
             Vector3 at = Vector3.Lerp(Wrist(s.Left), Fist(s.Left), 0.6f), off = at - _player.transform.position;
             off.y = 0f;
             float away = Mathf.Max(Mathf.InverseLerp(0.42f, 0.70f, off.magnitude / Mathf.Max(0.3f, _rig.Scale)), Mathf.Max(push * 0.7f, s.Kick));
+            s.Lamp.enabled = grown > 0f && away > 0.02f;
             s.Lamp.intensity = eye * sun * Mathf.Lerp(LampAtRest, 1f, away) * BattleFx.OwnLight * grown * (f == WarFamily.Void ? 0.6f * BattleFx.VoidGlow : f == WarFamily.Glass ? 0.45f : 0.7f) * flick * (1f + push * 0.5f + s.Kick * 0.8f);
-            s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : at + off.normalized * (0.06f * (1f - away));
+            s.Lamp.transform.position = s.Pane > 0.3f ? s.Stand.position + _player.transform.forward * 0.25f : at + off.normalized * LampBefore;
         }
 
         private void OnDestroy()

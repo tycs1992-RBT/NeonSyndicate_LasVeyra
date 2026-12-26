@@ -72,11 +72,15 @@ namespace NeonSyndicate.Tests
                     for (int stud = 0; stud < LookGloveRules.MasterySteps; stud++)
                         Assert.LessOrEqual(LookGloveRules.Out(LookGloveRules.StudPiece(family, stud, scale)), limit, "stud at " + scale);
                     Assert.LessOrEqual(LookGloveRules.Out(LookGloveRules.HeartPiece(family, LookGloveRules.CoreSteps, scale)) + 0.01f, limit, "heart at " + scale);
+                    GlovePiece core = LookGloveRules.CorePiece(family, LookGloveRules.CoreSteps, scale);
+                    Assert.LessOrEqual(LookGloveRules.Out(core) + 0.03f, limit, "core stone at " + scale);
+                    Assert.Less(core.At.z, -0.03f * scale, "the core stone sits on the back of the cuff");
+                    Assert.Greater(core.Scale.x, LookGloveRules.CorePiece(family, 1, scale).Scale.x * 1.5f, "and grows with the core level");
                 }
             }
             foreach (string part in LookGloveRules.AllParts()) Assert.LessOrEqual(LookGloveRules.Reach(part), LookGloveRules.MaxOut, part);
             Assert.AreEqual(0.08f, LookGloveRules.MaxOut, 0.0001f, "the design page: nothing further than 8 cm from the arm");
-            Assert.AreEqual(4 * 5 + 1 + 10, LookGloveRules.AllParts().Count, "cuff, back, segment, tip and heart of four families, one stud, ten sets of stones");
+            Assert.AreEqual(4 * 6 + 1 + 10, LookGloveRules.AllParts().Count, "cuff, crest, back, segment, tip and heart of four families, one stud, ten sets of stones");
             Assert.IsNull(LookGloveRules.GemsCuff(0));
             Assert.AreEqual("glove_gems_5_hand", LookGloveRules.GemsHand(9));
         }
@@ -130,7 +134,7 @@ namespace NeonSyndicate.Tests
                 float skin = finger ? LookGloveRules.SegThick * 0.5f : hand ? 0.017f : 0.068f;
                 Assert.LessOrEqual(Mathf.Max(hi.x, -lo.x), skin + LookGloveRules.MaxOut, part + " out of the back");
                 Assert.LessOrEqual(Mathf.Max(hi.z, -lo.z), (finger ? skin : hand ? 0.046f : 0.068f) + LookGloveRules.MaxOut, part + " to the sides");
-                Assert.LessOrEqual(hi.y, part.EndsWith("_cuff") ? LookGloveRules.PastElbow : 0.001f, part + " lies down the arm from its bone");
+                Assert.LessOrEqual(hi.y, part.EndsWith("_cuff") || part.EndsWith("_crest") ? LookGloveRules.PastElbow : 0.001f, part + " lies down the arm from its bone");
                 if (finger) Assert.GreaterOrEqual(lo.y, -LookGloveRules.SegLength - 0.008f, part + " ends at most 8 mm past the finger");
             }
         }
@@ -155,7 +159,7 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
-        public void TheMasteryRowIsFiveStudsOnTheOutsideOfTheCuff()
+        public void TheMasteryRowIsFiveStudsOnTheBackOfTheCuff()
         {
             for (int family = 0; family < LookGloveRules.Families; family++)
             {
@@ -168,10 +172,10 @@ namespace NeonSyndicate.Tests
                     Assert.AreEqual(RigLayout.ForearmL, LookGloveRules.Bone(p, 0));
                     Assert.Less(p.At.y, last - 0.015f, "each stud sits further down the arm than the one before");
                     last = p.At.y;
-                    Assert.Greater(-p.At.y, LookGloveRules.ForeLength * 0.5f, "on the lower half of the forearm, where the cuff is");
-                    Assert.Less(-p.At.y, LookGloveRules.ForeLength, "and above the wrist");
-                    Assert.Greater(p.At.x, 0.02f, "on the outside (the back of the hand)");
-                    Assert.Less(p.At.z, -0.02f, "and on the side a camera behind him sees");
+                    Assert.Greater(-p.At.y, LookGloveRules.ForeLength * 0.36f, "on the cuff, near the elbow");
+                    Assert.Less(-p.At.y, LookGloveRules.ForeLength * 0.72f, "and well above the wrist, where the core stone sits");
+                    Assert.Greater(p.At.x, 0f, "a little to the outside");
+                    Assert.Less(p.At.z, -0.04f, "and on the back, the side a camera behind him sees");
                     Vector3 way;
                     Vector3 skin = LookGloveRules.OnSleeve(-p.At.y, LookGloveRules.StudAngle, 0f, out way);
                     float off = Vector3.Dot(p.At - skin, way);

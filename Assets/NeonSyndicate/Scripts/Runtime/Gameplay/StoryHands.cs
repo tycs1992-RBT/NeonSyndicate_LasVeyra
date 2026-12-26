@@ -127,7 +127,11 @@ namespace NeonSyndicate
         public static GameObject Shard(Transform parent, Vector3 localPos, int seed, float height)
         {
             GameObject go = Kit(parent, "solo_" + (1 + Mathf.Abs(seed) % 9), "violet", localPos, seed * 47f, height);
-            if (go != null) return go;
+            if (go != null)
+            {
+                ShardLight.Put(go, height * Mathf.Max(0.01f, parent != null ? parent.lossyScale.y : 1f), seed);
+                return go;
+            }
             MeshBuilder b = new MeshBuilder(1);
             b.FixedUV = new Vector2(0.5f, 0.5f);
             b.Sphere(0, new Vector3(0f, height * 0.5f, 0f), new Vector3(height * 0.2f, height * 0.5f, height * 0.2f), 2, 6, Quaternion.identity);
@@ -135,6 +139,7 @@ namespace NeonSyndicate
             holder.transform.SetParent(parent, false);
             holder.transform.localPosition = localPos;
             Shapes.MeshObject("Heart shard mesh", OwnedMeshes.Track(holder, b.ToMesh("Heart shard")), new[] { Glow(new Color(0.62f, 0.25f, 1f), 1.8f) }, holder.transform, false);
+            ShardLight.Put(holder, height * Mathf.Max(0.01f, parent != null ? parent.lossyScale.y : 1f), seed);
             return holder;
         }
 
@@ -174,8 +179,11 @@ namespace NeonSyndicate
             return root;
         }
 
-        /// <summary>Lets a shard go: it rises, then flies to the heart and is gone. It leaves its parent first.</summary>
-        public static void Free(GameObject shard, Vector3 home, float wait, MissionContext c)
+        /// <summary>Lets a shard go: it shoots out, circles him once, then streams to the heart and is gone. It leaves its parent first.</summary>
+        public static void Free(GameObject shard, Vector3 home, float wait, MissionContext c) { Free(shard, home, wait, c, true); }
+
+        /// <summary>Lets a shard go, with or without the round it flies about him first.</summary>
+        public static void Free(GameObject shard, Vector3 home, float wait, MissionContext c, bool circle)
         {
             if (shard == null) return;
             shard.transform.SetParent(c != null && c.M != null ? c.M.transform : null, true);
@@ -183,6 +191,22 @@ namespace NeonSyndicate
             FreedShard f = shard.AddComponent<FreedShard>();
             f.Home = home;
             f.Wait = wait;
+            f.Circle = circle;
+        }
+
+        /// <summary>Bursts the roof and the bars of a cage open: they tumble away from the camera and lie on the road.</summary>
+        public static void BurstCage(Transform cage)
+        {
+            if (cage == null) return;
+            int n = 0;
+            List<Transform> parts = new List<Transform>();
+            foreach (Transform child in cage) if (child.name == "Bar" || child.name == "Cage roof") parts.Add(child);
+            for (int i = 0; i < parts.Count; i++)
+            {
+                Vector3 side = cage.TransformDirection(new Vector3(parts[i].localPosition.x, 0f, parts[i].localPosition.z));
+                TornPiece.Throw(parts[i].gameObject, side, 5f + (n % 3), parts[i].name == "Cage roof" ? 0f : 90f, n++);
+            }
+            BattleFx.Impact(cage.position, Vector3.up, Mine(), 1.2f);
         }
 
         /// <summary>Where the heart of the kingdom stands: the Crystal Manor.</summary>
@@ -213,39 +237,6 @@ namespace NeonSyndicate
         }
     }
 
-    /// <summary>A freed heart shard on its way home. It destroys itself.</summary>
-    public sealed class FreedShard : MonoBehaviour
-    {
-        public Vector3 Home;
-        public float Wait;
-        private float _t;
-        private Vector3 _from;
-        private bool _started;
-
-        private void Update()
-        {
-            _t += Time.deltaTime;
-            if (_t < Wait) return;
-            if (!_started)
-            {
-                _started = true;
-                _from = transform.position;
-            }
-            float t = _t - Wait;
-            transform.Rotate(0f, 220f * Time.deltaTime, 0f, Space.World);
-            if (t < StoryHandRules.ShardRiseSeconds)
-            {
-                float k = QMath.Smooth01(t / StoryHandRules.ShardRiseSeconds);
-                transform.position = _from + Vector3.up * (StoryHandRules.ShardRise * k);
-                return;
-            }
-            Vector3 to = Home - transform.position;
-            float speed = StoryHandRules.ShardSpeed * Mathf.Clamp01((t - StoryHandRules.ShardRiseSeconds) * 1.5f + 0.15f);
-            transform.position += to.normalized * (speed * Time.deltaTime);
-            if (t > StoryHandRules.ShardLife || to.sqrMagnitude < 9f) Destroy(gameObject);
-        }
-    }
-
     /// <summary>
     /// A lock plate on the Warden's tribute wagon. Only one hand move rips it off, and it wears the shape of that hand.
     /// Bullets and blasts do nothing to it. It has no collider: the mission script asks it every frame.
@@ -258,8 +249,6 @@ namespace NeonSyndicate
         public readonly List<GameObject> Shards = new List<GameObject>();
 
         private bool _gone;
-        private Vector3 _fly;
-        private float _goneT;
 
         public bool IsAlive { get { return !_gone; } }
 
@@ -302,9 +291,13 @@ namespace NeonSyndicate
         {
             if (_gone) return;
             _gone = true;
-            _fly = (way.sqrMagnitude > 0.01f ? way.normalized : transform.forward) * 7f + Vector3.up * 5f;
+            Vector3 at = transform.position;
+            Vector3 side = way.sqrMagnitude > 0.01f ? way.normalized : transform.forward;
             transform.SetParent(transform.parent != null ? transform.parent.parent : null, true);
-            BattleFx.Impact(transform.position, transform.forward, StoryHands.Mine(), 0.9f);
+            TornPiece.Throw(gameObject, side + transform.right * 0.6f, 6f, 90f, (int)Needs);
+            // The burst of light at the plate: his colour, then the violet of the hearts behind it.
+            BattleFx.Impact(at, transform.forward, StoryHands.Mine(), 1.3f);
+            BattleFx.Impact(at - transform.forward * 0.2f, Vector3.up, WarFamily.Void, 0.8f);
             bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             CombatDirector.HitStop(calm ? 0.03f : 0.08f);
             if (Game.Cam != null) Game.Cam.Shake(calm ? 0.15f : 0.4f);
@@ -312,14 +305,5 @@ namespace NeonSyndicate
             if (Game.Audio != null) Game.Audio.Play2D(SfxId.Notify, 0.6f, 0.7f);
         }
 
-        private void Update()
-        {
-            if (!_gone) return;
-            _goneT += Time.deltaTime;
-            _fly += Vector3.down * (14f * Time.deltaTime);
-            transform.position += _fly * Time.deltaTime;
-            transform.Rotate(520f * Time.deltaTime, 130f * Time.deltaTime, 0f, Space.Self);
-            if (_goneT > 2.2f) Destroy(gameObject);
-        }
     }
 }

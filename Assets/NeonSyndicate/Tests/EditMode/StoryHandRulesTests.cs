@@ -104,5 +104,24 @@ namespace NeonSyndicate.Tests
             Assert.AreEqual(HandShape.Grip, StoryHandRules.Shape(HandMove.GiantHand));
             Assert.AreEqual(HandShape.Fist, StoryHandRules.Shape(HandMove.Charged));
         }
+
+        [Test]
+        public void NobodyIsPutIntoACanalBedOrOntoARoof()
+        {
+            Assert.IsTrue(StoryHandRules.SameGround(10f, 10f));
+            Assert.IsTrue(StoryHandRules.SameGround(9f, 10f));
+            Assert.IsTrue(StoryHandRules.SameGround(11.9f, 10f));
+            Assert.IsFalse(StoryHandRules.SameGround(7.9f, 10f), "a canal bed two metres down is not the street");
+            Assert.IsFalse(StoryHandRules.SameGround(12.5f, 10f), "a roof is not the street");
+        }
+
+        [Test]
+        public void TheWayHomeOfAShardIsSeenForAboutFiveSeconds()
+        {
+            Assert.That(StoryHandRules.ShardStream, Is.InRange(4f, 6f));
+            Assert.That(StoryHandRules.ShardCircle, Is.InRange(0.8f, 1.6f), "one round about him, not a carousel");
+            Assert.That(StoryHandRules.ShardRadius, Is.InRange(1.5f, 3f));
+            Assert.Greater(StoryHandRules.ShardRibbon * StoryHandRules.ShardSpeed, 20f, "a long ribbon behind each shard");
+        }
     }
 }

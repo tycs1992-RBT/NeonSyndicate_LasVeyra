@@ -43,7 +43,12 @@ namespace NeonSyndicate
         /// <summary>Seconds the light needs to fade after a fight.</summary>
         public const float FadeSeconds = 2f;
         /// <summary>How much of the open eye of the night is taken back out of the glow, and out of the light round the fist (as a power of the eye).</summary>
-        public const float EyeShare = 0.35f, EyeLamp = 0.7f;
+        public const float EyeShare = 0.35f, EyeLamp = 0.9f;
+        /// <summary>
+        /// How far out of the fist, away from the body, and how far below it its light stands in metres: it is there for the coat, the
+        /// ground and the stones near him. The metal of the cuff stays dark metal with light in its gaps.
+        /// </summary>
+        public const float LampOut = 0.34f, LampDown = 0.24f;
 
         private static readonly float[] Place = { 0f, 0.3f, 0.75f };
 
@@ -115,8 +120,8 @@ namespace NeonSyndicate
         /// <summary>The reach in metres of the light round the fist: off at rest, 1.5 in a fight, 3 at a full charge, 5 in a flare.</summary>
         public static float Reach(float level) { return Steps(level, 1.5f, 3f, 5f); }
 
-        /// <summary>The strength of that light: off at rest, 0.9 in a fight, 2.6 at a full charge, 6 in a flare; at night it goes down with the open eye.</summary>
-        public static float Lamp(float level, float eye) { return Steps(level, 0.9f, 2.6f, 6f) * Mathf.Pow(Mathf.Max(1f, eye), -EyeLamp); }
+        /// <summary>The strength of that light: off at rest, 0.45 in a fight, 1.3 at a full charge, 2.8 in a flare; at night it goes down with the open eye.</summary>
+        public static float Lamp(float level, float eye) { return Steps(level, 0.45f, 1.3f, 2.8f) * Mathf.Pow(Mathf.Max(1f, eye), -EyeLamp); }
 
         /// <summary>The width in metres of the halo round the fist: none at rest, small in a fight (0.22), 0.5 at a full charge, 1.1 in a flare.</summary>
         public static float Halo(float level) { return Steps(level, 0.22f, 0.5f, 1.1f); }

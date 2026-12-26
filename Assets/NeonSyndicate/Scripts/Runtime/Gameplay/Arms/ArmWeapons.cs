@@ -528,6 +528,7 @@ namespace NeonSyndicate
             info.Family = GauntletRules.Family(kind);
             bool other = !_unmarked && CrewBattle.SayOther();
             c.Health.TakeDamage(info);
+            if (boss && !_unmarked) CrewBattle.Told(c);
             if (other) CrewBattle.Hush();
             CombatDirector.MarkCombat();
             if (CrewBattle.KnewIt(c)) return;

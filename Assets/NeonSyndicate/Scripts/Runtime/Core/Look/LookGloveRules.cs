@@ -163,7 +163,7 @@ namespace NeonSyndicate
             if (string.IsNullOrEmpty(part)) return 0f;
             if (part.StartsWith("glove_gems_")) return part.EndsWith("_hand") ? 0.0125f : 0.0138f;
             if (part == Stud) return 0.0096f;
-            if (part.EndsWith("_cuff")) return 0.0785f;
+            if (part.EndsWith("_cuff") || part.EndsWith("_crest")) return 0.0785f;
             if (part.EndsWith("_back")) return 0.0236f;
             if (part.EndsWith("_heart")) return 0.0265f;
             if (part.EndsWith("_seg") || part.EndsWith("_tip")) return 0.006f;
@@ -177,7 +177,7 @@ namespace NeonSyndicate
         public static List<string> AllParts()
         {
             List<string> all = new List<string>();
-            for (int f = 0; f < Families; f++) { all.Add(Cuff(f)); all.Add(Back(f)); all.Add(Segment(f)); all.Add(Tip(f)); all.Add(Heart(f)); }
+            for (int f = 0; f < Families; f++) { all.Add(Cuff(f)); all.Add(Back(f)); all.Add(Segment(f)); all.Add(Tip(f)); all.Add(Heart(f)); all.Add(Crest(f)); }
             all.Add(Stud);
             for (int step = 1; step <= GemSteps; step++) { all.Add(GemsCuff(step)); all.Add(GemsHand(step)); }
             return all;

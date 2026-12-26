@@ -112,11 +112,11 @@ Shader "NeonSyndicate/Look Hand Light"
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws), n = normalize(i.nw) * (front ? 1.0 : -1.0);
                 float nv = saturate(dot(n, v)), f1 = 1.0 - nv, bend = f1 * f1 * f1;
                 float time = _LookWeather.w, fam = _Family;
-                // The cut edges: a line of about 1.2 pixels. A facet smaller than a dozen pixels loses its line, or a far hand
-                // would be all edge and no body.
+                // The cut edges: a line of about one pixel. A facet smaller than some twenty pixels loses its line bit by bit,
+                // or the hand would be a net of wire and no body.
                 float e = min(i.edge.x, min(i.edge.y, i.edge.z));
-                float fe = max(fwidth(e), 1e-4), ew = max(fe * 1.2, 0.012);
-                float edge = (1.0 - smoothstep(ew * 0.5, ew, e)) * saturate(0.085 / fe);
+                float fe = max(fwidth(e), 1e-4), ew = max(fe * 1.1, 0.010);
+                float edge = (1.0 - smoothstep(ew * 0.5, ew, e)) * saturate(0.045 / fe);
                 float tone = 0.5 + 0.5 * sin(dot(n, float3(9.1, 13.7, 6.3)) + i.k.w * 1.7);
                 // The four families: body, deep, edge and hot core.
                 float3 body, deep, edgeC, hot;
@@ -134,7 +134,7 @@ Shader "NeonSyndicate/Look Hand Light"
                 }
                 else if (fam < 2.5)
                 {
-                    body = float3(0.022, 0.010, 0.045); deep = float3(0.004, 0.002, 0.010); edgeC = float3(0.95, 0.42, 2.1); hot = float3(1.05, 0.50, 2.3); solid = 0.97;
+                    body = float3(0.115, 0.040, 0.270); deep = float3(0.014, 0.005, 0.040); edgeC = float3(0.95, 0.42, 2.1); hot = float3(1.05, 0.50, 2.3); solid = 0.97;
                     vein = Veins(q * 0.30 + 1.7, 0.04) * 0.8;
                 }
                 else
@@ -148,13 +148,17 @@ Shader "NeonSyndicate/Look Hand Light"
                 float shine = LookEyeDim(0.9), dim = LookEyeDim(0.45);
                 float level = clamp(dot(_MainLightColor.rgb, float3(0.3, 0.6, 0.1)) * 0.6 + 0.45, 0.4, 1.3);
                 float3 col = lerp(body, deep, saturate(nv * 0.75 + (tone - 0.5) * 0.7)) * (level * dim);
+                // Cut stone, not a drawing of it: the day lies on the facets, and light from inside gathers where they turn away.
+                float3 sun = normalize(_MainLightPosition.xyz + float3(0, 1e-3, 0));
+                col *= 0.62 + 0.78 * saturate(dot(n, sun));
+                col = lerp(col, edgeC * (0.42 * shine), saturate(f1 * f1 * 1.15) * (fam > 1.5 && fam < 2.5 ? 0.62 : 0.45));
                 float alpha = solid;
                 // Glass and Storm let what stands behind show through, stained; Void draws it inwards at its rim.
                 if (_Seen > 0.5 && fam > 1.5 && fam < 2.5)
                 {
                     float2 uv = GetNormalizedScreenSpaceUV(i.pos);
                     float3 pulled = SampleSceneColor(saturate(lerp(uv, i.mid.xy, 0.22 * bend + 0.05)));
-                    col = lerp(col, pulled * float3(0.55, 0.40, 0.85), saturate(bend * 1.4) * 0.8);
+                    col = lerp(col, pulled * float3(0.55, 0.40, 0.85), saturate(bend * 1.4) * 0.55);
                     alpha = 1.0;
                 }
                 // The hot core line along the axis, seen through the body where the eye looks straight in.
@@ -162,10 +166,13 @@ Shader "NeonSyndicate/Look Hand Light"
                 core *= core;
                 col = lerp(col, hot * shine, core * 0.6);
                 col = lerp(col, hot * shine, vein * (fam < 0.5 ? 0.9 : 0.6));
+                // One hard glint of the sun or the moon on the facet that looks at it.
+                float glint = pow(saturate(dot(reflect(-v, n), sun)), 36.0);
+                col = lerp(col, hot * (1.2 * shine), saturate(glint * 0.85) * saturate(level));
                 // Cut edges and the rim (rarity colour from Rare up).
                 float3 rimC = lerp(edgeC, _Rim.rgb, _Rim.a);
                 float rim = saturate(bend * f1 * f1 * 1.6);
-                col = lerp(col, edgeC * shine, edge * 0.85);
+                col = lerp(col, edgeC * shine, edge * 0.70);
                 col = lerp(col, rimC * shine, rim * (front ? 0.8 : 0.2));
                 // The hot front line while it is poured out, and the last flash of a piece before it goes out.
                 float frontLine = saturate(1.0 - (_Grow - i.k.x) * 14.0) * step(_Grow, 0.999);

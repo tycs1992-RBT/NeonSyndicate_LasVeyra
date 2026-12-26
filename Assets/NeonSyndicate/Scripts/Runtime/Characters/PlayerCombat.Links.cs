@@ -9,8 +9,8 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class PlayerCombat
     {
-        private bool _linkGiant, _linkPound, _linkDash;
-        private float _useAsked = -9f, _hitAsked = -9f, _linkDashAt = -9f, _linkRise;
+        private bool _linkGiant, _linkPound, _linkDash, _linkClick;
+        private float _useAsked = -9f, _hitAsked = -9f, _linkDashAt = -9f, _linkPoundAt = -9f, _linkRise;
         private CharacterBase _linkPrey;
         private Transform _linkGrip;
 
@@ -29,17 +29,20 @@ namespace NeonSyndicate
 
         private void ResetLinks()
         {
-            _linkGiant = _linkPound = _linkDash = false;
+            _linkGiant = _linkPound = _linkDash = _linkClick = false;
             _linkPrey = null;
-            _useAsked = _hitAsked = _linkDashAt = -9f;
+            _useAsked = _hitAsked = _linkDashAt = _linkPoundAt = -9f;
         }
 
         private static ArmWeapons Links { get { return ArmWeapons.Instance; } }
 
         // ------------------------------------------------------------------ uppercut into giant hand
 
-        /// <summary>The enemy that hangs in the air after his uppercut, open to the giant hand. Null when there is none.</summary>
-        private CharacterBase LinkInAir
+        /// <summary>
+        /// The enemy that hangs in the air after his uppercut, open to the giant hand. Null when there is none. While there is one the
+        /// use button is his (PlayerController grabs nobody else with it), and no words stand over him: the sign speaks.
+        /// </summary>
+        internal CharacterBase LinkInAir
         {
             get { return Links == null || Finishing || !GauntletsOn || P.IsDead || P.IsRagdolled || P.InVehicle ? null : Links.LinkFoe(P, LinkRules.Giant); }
         }
@@ -109,8 +112,11 @@ namespace NeonSyndicate
             if (SlamReady && ArmWeapons.OpenLink != LinkRules.Pound) return false;
             Stamina = Mathf.Max(Stamina, GauntletMoves.InAir(c, true).Stamina);
             _linkPound = true;
+            _linkPoundAt = Time.time;
             _linkRise = P.IsGroundedPublic ? LinkRules.PoundRise : 0f;
             if (_linkRise > 0f) P.HopUp(LinkRules.PoundHop);
+            _poiseUntil = Mathf.Max(_poiseUntil, Time.time + 0.6f);
+            Links.PoundStarts(P);
             return true;
         }
 
@@ -121,7 +127,8 @@ namespace NeonSyndicate
         {
             _linkDash = false;
             _linkPrey = null;
-            if (!move.Area) _linkPound = false;
+            // Only the pound that begins in the very moment the seeds were taken is a linked one; the next is an ordinary pound again.
+            if (!move.Area || _burst || Time.time > _linkPoundAt) _linkPound = false;
             if (!_gaunt || _burst || Links == null || (move.Kind != MoveKind.Running && move.Kind != MoveKind.Roll)) return;
             CharacterBase prey = Links.LinkFoe(P, LinkRules.Dash);
             if (prey == null) return;
@@ -129,6 +136,8 @@ namespace NeonSyndicate
             _linkPrey = prey;
             _linkDashAt = Time.time;
             _moveBaseDamage *= LinkRules.DashPower;
+            // Nothing shakes him on the way.
+            _poiseUntil = Mathf.Max(_poiseUntil, Time.time + 0.6f);
             Links.LinkStarts(LinkRules.Dash);
         }
 
@@ -160,21 +169,42 @@ namespace NeonSyndicate
             return waits ? Mathf.Clamp(m.Windup * 0.95f - _t, 0f, dt) : dt;
         }
 
-        /// <summary>A dodge under an open link does not run to its end: as soon as he asks for the blow he flies out of it.</summary>
+        /// <summary>
+        /// A dodge under an open link does not run to its end: as soon as he asks for the blow he flies out of it. The same while he
+        /// sprints and the palm that opened the link is not quite down yet.
+        /// </summary>
         private void LinkCutsDodge(WeaponDef d, bool melee)
         {
-            if (State != Phase.Dodging || !melee || !GauntletsOn || Links == null) return;
+            if (melee && GauntletsOn) BreathForLink(StyleOf(d.Id));
+            if (_linkClick)
+            {
+                // The click that started the flight is used up, also when it is let go later.
+                _lmbConverted = true;
+                _linkClick = GInput.GameMouse(0);
+            }
+            bool dodges = State == Phase.Dodging, runs = State == Phase.Free && HandsTaken && P.Sprinting;
+            if ((!dodges && !runs) || !melee || !GauntletsOn || Links == null) return;
             // The press itself counts here, also with the aim button still down from the palm blast.
             if (GInput.GameMouseDown(0) || Act.PadLight || Act.PalmDown) _hitAsked = Time.time;
-            if (_dodgeT < LinkRules.DodgeLeast) return;
+            if (dodges && _dodgeT < LinkRules.DodgeLeast) return;
             bool asked = Time.time - _hitAsked < LinkRules.Early || (_hasQueue && _queued == MoveKind.Light) || (_askKind == MoveKind.Light && FightFeelRules.Remembered(Time.time, _askAt));
-            if (!asked || Links.LinkFoe(P, LinkRules.Dash) == null) return;
+            if (!asked || Links.LinkFoe(P, LinkRules.Dash) == null || (runs && !Links.PalmYields(P))) return;
             _hasQueue = false;
             _askAt = _hitAsked = -9f;
             _rollEndedAt = Time.time;
             State = Phase.Free;
             P.Anim.DodgeT = -1f;
+            _linkClick = GInput.GameMouse(0);
             BeginAttack(MoveKind.Light, d, true);
+        }
+
+        /// <summary>An open link never fails for want of breath: he always has what its second move costs, however tired the first one left him.</summary>
+        private void BreathForLink(MeleeClass c)
+        {
+            int open = ArmWeapons.OpenLink;
+            if ((open != LinkRules.Pound && open != LinkRules.Dash) || !GauntletMoves.Is(c)) return;
+            float costs = open == LinkRules.Pound ? GauntletMoves.InAir(c, true).Stamina : Mathf.Max(MeleeMoves.RollAttack(c).Stamina, MeleeMoves.Running(c).Stamina);
+            Stamina = Mathf.Max(Stamina, costs + 1f);
         }
 
         /// <summary>The linked dash punch met the one it flew after.</summary>
@@ -221,7 +251,11 @@ namespace NeonSyndicate
                 return true;
             }
             if (State != Phase.Free) return false;
-            if (link == LinkRules.Dash) _rollEndedAt = Time.time;
+            if (link == LinkRules.Dash)
+            {
+                if (HandsTaken && Links != null && !Links.PalmYields(P)) return false;
+                _rollEndedAt = Time.time;
+            }
             BeginAttack(kind, d, true);
             return State == Phase.Attacking;
         }

@@ -10,6 +10,24 @@ namespace NeonSyndicate
     /// </summary>
     public static class ReadSignShapes
     {
+        /// <summary>
+        /// How bright a part of the plate is painted: 0 used up, 1 the rim, 2 the picture, 3 ringing. Measured in pictures of the
+        /// game: by day it shows light about 1.9 times as bright as it is given, so a family keeps its colour only well below 1.
+        /// </summary>
+        public static Color Paint(Color light, Color hot, WarFamily f, int strength)
+        {
+            if (f == WarFamily.Glass)
+            {
+                // Its pale sign colour would be white beside the bright stone of the day: here it is deep ice.
+                light = new Color(0.09f, 0.50f, 1f);
+                hot = Color.Lerp(light, hot, 0.6f);
+            }
+            Color deep = new Color(Mathf.Pow(light.r, 1.25f), Mathf.Pow(light.g, 1.25f), Mathf.Pow(light.b, 1.25f));
+            // A colour with two strong channels is brighter to the eye than an orange.
+            float share = f == WarFamily.Ember ? 1f : f == WarFamily.Void ? 0.6f : 0.7f;
+            return (strength == 0 ? deep * 0.10f : strength == 1 ? deep * 0.66f : strength == 2 ? Color.Lerp(light, hot, 0.45f) * 0.70f : hot * 1.05f) * share;
+        }
+
         /// <summary>The outline of the shield, clockwise from its top point.</summary>
         private static readonly Vector2[] Outline =
         {
@@ -49,6 +67,34 @@ namespace NeonSyndicate
             {
                 Tri(a, b, c, want);
                 Tri(a, c, d, want);
+            }
+        }
+
+        /// <summary>The corners that belong to one of the eight pieces, in the order in which Slab and Rim make them.</summary>
+        public const int SlabPiece = 12, RimPiece = 6;
+
+        /// <summary>
+        /// The broken plate after t of so many seconds: every piece goes its own way out, back and down, turns over and shrinks at
+        /// the end. Writes into the two lists, so nothing is made anew in a fight.
+        /// </summary>
+        public static void Fly(Faces f, int perPiece, float t, float seconds, List<Vector3> points, List<Vector3> normals)
+        {
+            points.Clear();
+            normals.Clear();
+            int n = Outline.Length;
+            float size = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(seconds * 0.55f, seconds, t));
+            for (int k = 0; k * perPiece < f.Points.Count; k++)
+            {
+                Vector2 m = (Outline[k % n] + Outline[(k + 1) % n]) * 0.5f;
+                Vector3 mid = new Vector3(m.x * 0.62f, m.y * 0.62f, -0.02f), d = new Vector3(m.x, m.y, 0f).normalized;
+                float quick = 1f + 0.35f * ((k * 5) % 8) / 7f;
+                Vector3 gone = d * (2.1f * quick * t) + Vector3.forward * (0.9f * quick * t) + new Vector3(0f, 0.9f * t - 5.5f * t * t, 0f);
+                Quaternion turn = QMath.AngleAxis(t * (420f + 90f * (k % 3)) * ((k & 1) == 0 ? 1f : -1f), Vector3.Cross(d, Vector3.forward).normalized);
+                for (int i = k * perPiece; i < (k + 1) * perPiece && i < f.Points.Count; i++)
+                {
+                    points.Add(mid + gone + turn * ((f.Points[i] - mid) * size));
+                    normals.Add(turn * f.Normals[i]);
+                }
             }
         }
 
@@ -101,7 +147,7 @@ namespace NeonSyndicate
                     {
                         float a = (i - 2) * 24f * Mathf.Deg2Rad;
                         Vector2 d = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-                        Bar(f, new Vector2(0f, -0.22f) + d * 0.45f, new Vector2(0f, -0.22f) + d * 0.74f, 0.085f, 0f);
+                        Bar(f, new Vector2(0f, -0.22f) + d * 0.45f, new Vector2(0f, -0.22f) + d * 0.70f, 0.085f, 0f);
                     }
                     break;
                 case ReadShape.TwoHands:
@@ -126,10 +172,12 @@ namespace NeonSyndicate
                     Arc(f, new Vector2(-0.22f, 0f), 0.62f, 0.095f, -40f, 40f);
                     break;
                 default:
-                    Bar(f, new Vector2(0f, 0.56f), new Vector2(0f, 0.12f), 0.05f, 0.24f);
-                    Arc(f, new Vector2(0f, -0.40f), 0.22f, 0.09f, 12f, 168f);
-                    Arc(f, new Vector2(0f, -0.40f), 0.42f, 0.09f, 12f, 168f);
-                    Poly(f, new Vector2(-0.52f, -0.42f), new Vector2(0.52f, -0.42f), new Vector2(0.46f, -0.52f), new Vector2(-0.46f, -0.52f));
+                    // A fist on the ground, and what runs away from it to both sides.
+                    Fist(f, new Vector2(0f, 0.13f), 0.60f);
+                    Poly(f, new Vector2(-0.52f, -0.24f), new Vector2(0.52f, -0.24f), new Vector2(0.44f, -0.33f), new Vector2(-0.44f, -0.33f));
+                    Arc(f, new Vector2(0f, -0.24f), 0.50f, 0.085f, 6f, 62f);
+                    Arc(f, new Vector2(0f, -0.24f), 0.50f, 0.085f, 118f, 174f);
+                    for (int i = 0; i < 3; i++) Poly(f, new Vector2(-0.24f + 0.24f * i - 0.06f, -0.37f), new Vector2(-0.24f + 0.24f * i + 0.06f, -0.37f), new Vector2(-0.14f + 0.14f * i, i == 1 ? -0.62f : -0.52f));
                     break;
             }
             for (int i = 0; i < f.Points.Count; i++)

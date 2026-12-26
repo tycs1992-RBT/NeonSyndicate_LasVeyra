@@ -124,7 +124,9 @@ namespace NeonSyndicate
             b.Hum = Time.time + 0.5f;
             b.From = at;
             b.Look = BattleFx.Caught(family, hand);
+            if (b.Look != null) b.Look.Place(at, 0f, 0f);
             CaughtCount++;
+            HandLight.GlowHit();
             LookArms arms = LookArms.Of(p);
             if (arms != null) arms.Kick(1f, hand == 1);
             p.Anim.GuardHit = 1f;
@@ -251,6 +253,7 @@ namespace NeonSyndicate
             _backs.Add(s);
             Empty(b);
             ThrownCount++;
+            HandLight.GlowHit();
             LookArms arms = LookArms.Of(p);
             if (arms != null) arms.Kick(1f, hand == 1);
             BattleFx.CaughtLeaves(s.Family, from, way);

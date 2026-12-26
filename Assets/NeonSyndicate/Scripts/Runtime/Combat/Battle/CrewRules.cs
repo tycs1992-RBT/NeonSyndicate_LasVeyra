@@ -88,11 +88,6 @@ namespace NeonSyndicate
             return GauntletRules.Edge(mine, theirs) > 0 ? 1.8f : GauntletRules.Edge(mine, theirs) < 0 ? 0.6f : 1f;
         }
 
-        /// <summary>A striker parries the same light hit after so many of them in a row.</summary>
-        public static int LazyAfter(int rank) { return rank > 0 ? 4 : 5; }
-        /// <summary>Two hits further apart than this do not count as a row.</summary>
-        public const float LazyGap = 1.1f;
-
         /// <summary>Seconds he waits after an attack before he asks for the next one.</summary>
         public static float Rest(DifficultyLevel d, int rank, float roll)
         {

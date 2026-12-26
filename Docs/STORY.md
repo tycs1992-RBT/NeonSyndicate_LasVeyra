@@ -80,7 +80,7 @@ and lately that is the Warden.
    for her, and Luma's signal blooms. Glass Row Hunters, sent for "the girl who hears the stones", attack. Malik fights,
    rides the hover bike through a hunters' blockade and brings Luma to Mara's clinic. Ion warns the signal is still
    climbing and that the stone is still learning Malik. Super Leap and Glide unlock.
-2. **Heat Mirrors** (`m01_heat_mirrors`, Jax Calder, shown as "The Caged Shard"). Jax is a crystal smith whose forge
+2. **The Caged Shard** (`m01_heat_mirrors`, Jax Calder). Jax is a crystal smith whose forge
    has gone silent: the Glass Jury cut out its heart shard as tithe for the Warden and caged it on a skyride in Glass
    Heights. Jax warns that things with too many legs started crawling out of the drains the night Malik arrived. Malik
    breaks the Jury's guard, the Giant Hand breaks the cage, and the shard rides home at his shoulder to the forge.

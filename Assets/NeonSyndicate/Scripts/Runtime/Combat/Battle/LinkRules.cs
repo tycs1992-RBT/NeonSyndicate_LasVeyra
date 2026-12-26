@@ -19,11 +19,20 @@ namespace NeonSyndicate
 
         /// <summary>Seconds an enemy hangs in the air after the uppercut, how high his hips go (metres above the ground), and the least room he needs.</summary>
         public const float HangSeconds = 1.25f, HangHeight = 2.15f, HangRoom = 1.4f;
+        /// <summary>
+        /// At the top he floats a little up and down (metres a second, and how quick): he does not look nailed to the air, and he never
+        /// counts as a body that has come to rest, which would set him on his feet on the ground in the middle of the hang.
+        /// </summary>
+        public const float HangSway = 0.5f, HangBeat = 8f;
         /// <summary>At most so many enemies hang at once; the hand reaches this far for one (metres).</summary>
         public const int HangMost = 4;
         public const float GiantReach = 6f;
         /// <summary>The linked giant hand is this much faster, throws and hits this much harder, and lifts him only a little more.</summary>
         public const float GiantRate = 1.35f, GiantPower = 1.3f, GiantLift = 0.5f;
+        /// <summary>Once the hand reaches for him he hangs on at least this long (seconds), so it always closes round somebody in the air; the last moment of a hang he sinks.</summary>
+        public const float GiantHold = 0.5f, SinkSeconds = 0.22f;
+        /// <summary>When his own slam comes down instead, they are torn down with it at this speed (metres a second).</summary>
+        public const float SlamDrop = 11f;
 
         // ------------------------------------------------------------------ clap into ground pound
 
@@ -31,8 +40,8 @@ namespace NeonSyndicate
         public const float SeedSeconds = 1.6f, PoundTimes = 2f, PoundPower = 1.25f, PoundMost = 14f;
         /// <summary>The hop into a linked pound (metres a second) and how long he rises: he needs no jump of his own.</summary>
         public const float PoundHop = 7.5f, PoundRise = 0.17f;
-        /// <summary>The nearest and the furthest row of seeds (metres), and how far from them he may pound.</summary>
-        public const float SeedNear = 2.3f, SeedFar = 8.2f, SeedLeash = 7f;
+        /// <summary>The nearest and the furthest row of seeds (metres), and how long they wait for him once he has jumped (seconds).</summary>
+        public const float SeedNear = 2.3f, SeedFar = 8.2f, SeedWait = 1.2f;
 
         // ------------------------------------------------------------------ palm blast into dash punch
 
@@ -42,11 +51,17 @@ namespace NeonSyndicate
         public const float FlyMost = 0.5f, FlyNear = 1.35f;
         /// <summary>A dodge under an open link is cut short after this many seconds, as soon as he asks for the blow.</summary>
         public const float DodgeLeast = 0.11f;
+        /// <summary>The linked punch throws him on: this fast along the way and up (metres a second).</summary>
+        public const float DashThrow = 8.5f, DashLift = 3.6f;
 
         // ------------------------------------------------------------------ the pet
 
         /// <summary>The pet joins when it is this near to him (metres), and rests this long before it joins again (seconds).</summary>
         public const float PetNear = 14f, PetRest = 6f;
+        /// <summary>What its part is worth, as a share of one of its own hits: the bolt and the hold in full, fire and shards (they meet many) less. Seconds the hold lasts.</summary>
+        public const float PetShare = 1.1f, PetSide = 0.6f, PetPin = 1.1f;
+        /// <summary>How wide its part goes round the place it is about (metres): the hold, the shards, the bolt. The fire takes the whole field of seeds.</summary>
+        public const float HoldWide = 2.6f, ShardsWide = 2.4f, BoltWide = 3.2f;
 
         /// <summary>The move that opens a link and the one it leads to.</summary>
         public static HandMove First(int link) { return link == Giant ? HandMove.UpperSlam : link == Pound ? HandMove.Clap : link == Dash ? HandMove.Palm : HandMove.Count; }
@@ -64,6 +79,12 @@ namespace NeonSyndicate
 
         /// <summary>The one link the pet joins by itself with hands of this family.</summary>
         public static int PetLink(WarFamily f) { return f == WarFamily.Ember ? Pound : f == WarFamily.Storm ? Dash : Giant; }
+
+        /// <summary>
+        /// The hands the pet follows in a link that two pairs share (a clap uses both and changes the pair in front): the one
+        /// whose link this is, else the pair that ended it.
+        /// </summary>
+        public static WarFamily PetHands(int link, WarFamily ended, WarFamily began) { return PetLink(ended) != link && PetLink(began) == link ? began : ended; }
 
         /// <summary>True when the pet joins this link now.</summary>
         public static bool PetJoins(int link, WarFamily hands, float petAway, float rested) { return link == PetLink(hands) && petAway <= PetNear && rested >= PetRest; }
@@ -84,8 +105,8 @@ namespace NeonSyndicate
         public static float HangSpeed(float height, float top, float age)
         {
             float left = HangSeconds - age;
-            if (left < 0.22f) return -2.4f;
-            return Mathf.Clamp((top - height) * 7f, -2f, 7.5f);
+            if (left < SinkSeconds) return -2.4f;
+            return Mathf.Clamp((top - height) * 7f, -2f, 7.5f) + HangSway * Mathf.Sin(age * HangBeat);
         }
 
         // ------------------------------------------------------------------ the signs

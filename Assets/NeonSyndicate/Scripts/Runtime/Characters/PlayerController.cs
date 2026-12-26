@@ -711,7 +711,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Vehicle.All.Count; i++)
             {
                 Vehicle v = Vehicle.All[i];
-                if (v == null || v.IsDestroyed || v.Speed > 5f) continue;
+                if (v == null || v.IsDestroyed || v.NoEntry || v.Speed > 5f) continue;
                 Vector3 local = v.transform.InverseTransformPoint(p);
                 float dx = Mathf.Max(0f, Mathf.Abs(local.x) - v.Def.Width * 0.5f);
                 float dz = Mathf.Max(0f, Mathf.Abs(local.z) - v.Def.Length * 0.5f);

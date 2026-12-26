@@ -9,6 +9,18 @@ namespace NeonSyndicate
         private static int _standing;
         private static bool _fullWorth;
 
+        /// <summary>Attacks of crystal fighters on the player that came to their end, and those he broke off before they landed (the fight tester reads them).</summary>
+        public static int Landed { get; private set; }
+        public static int BrokenOff { get; private set; }
+
+        /// <summary>An attack on the player is over: it came to its end, or it was broken off before.</summary>
+        internal static void AttackOver(NpcController n, bool landed)
+        {
+            if (n == null || n.Target == null || !n.Target.IsPlayer) return;
+            if (landed) Landed++;
+            else BrokenOff++;
+        }
+
         /// <summary>How many crystal fighters stand against the player near him now.</summary>
         public static int Standing
         {
@@ -43,6 +55,7 @@ namespace NeonSyndicate
             _countAt = -1f;
             _standing = 0;
             _fullWorth = false;
+            Landed = BrokenOff = 0;
         }
     }
 }

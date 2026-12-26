@@ -43,8 +43,8 @@ namespace NeonSyndicate
         /// <summary>After a block he strikes back, but never on Story.</summary>
         public static bool StrikesBack(int difficulty) { return difficulty > 0; }
 
-        /// <summary>The energy an open hand comes back with when they knew it, on Story.</summary>
-        public static float GivesBack(int move) { return move == (int)HandMove.Palm ? HandMoveRules.PalmCost : move == (int)HandMove.Volley ? HandMoveRules.VolleyCost : move == (int)HandMove.Beam ? HandMoveRules.BeamLeast : 0f; }
+        /// <summary>The energy that comes back when they knew it, on Story: the whole cost of a palm or a volley, and of a beam the cost of each bite that was refused.</summary>
+        public static float GivesBack(int move) { return move == (int)HandMove.Palm ? HandMoveRules.PalmCost : move == (int)HandMove.Volley ? HandMoveRules.VolleyCost : move == (int)HandMove.Beam ? HandMoveRules.BeamCost * HandMoveRules.BeamBite : 0f; }
 
         /// <summary>The giant hand never counts as the same move twice.</summary>
         public static int Counted(HandMove m) { return m < 0 || m >= HandMove.Count || m == HandMove.GiantHand ? Other : (int)m; }
@@ -110,20 +110,27 @@ namespace NeonSyndicate
 
         /// <summary>
         /// A hand move reached one of them. Move is ReadRules.Other for everything that is none of the counted ones; then the row
-        /// is over. The same serial again changes nothing, it only keeps the memory awake.
+        /// is over. The same serial again changes nothing, it only keeps the memory awake. Every beam begins with a palm blast
+        /// (opens: he still holds the button): to a crew that remembers the beam that blast says nothing, and then this is False.
         /// </summary>
-        public void Note(int move, int serial, float now)
+        public bool Note(int move, int serial, float now, bool opens = false)
         {
             if (Move >= 0 && now - At > ReadRules.Forget) Clear();
             if (move < 0)
             {
                 Clear();
-                return;
+                return true;
             }
-            if (move == Move && serial == _serial && serial != 0)
+            bool same = serial == _serial && serial != 0;
+            if (move == (int)HandMove.Palm && Move == (int)HandMove.Beam && (opens || same))
             {
                 At = now;
-                return;
+                return false;
+            }
+            if (move == Move && same)
+            {
+                At = now;
+                return true;
             }
             if (move != Move)
             {
@@ -135,7 +142,11 @@ namespace NeonSyndicate
             _serial = serial;
             Count++;
             At = now;
+            return true;
         }
+
+        /// <summary>True while the next one of the move they know would be refused: the plate is bright. Right after a refused one it is dull.</summary>
+        public bool Ready(float now) { return Knows(now) >= 0 && (_refused == 0 || _refused != _serial); }
 
         /// <summary>True when the move that is noted now is one they refuse. Holds is how long one move keeps being refused.</summary>
         public bool Refuses(float now, float holds)

@@ -16,19 +16,19 @@ import hand_gloves_show as hs
 FAMS = ('ember', 'storm', 'void', 'glass')
 # metal, first crystal, second crystal (light), dark body
 LOOK = (((.86, .60, .24), (1., .50, .10), (1., .86, .42), (.20, .07, .03)),
-        ((.09, .12, .16), (.07, .20, .26), (.45, .95, 1.), (.03, .05, .07)),
-        ((.035, .03, .04), (.10, .05, .20), (.66, .22, 1.), (.012, .01, .016)),
-        ((.33, .37, .43), (.80, .89, .95), (.62, .88, 1.), (.20, .30, .42)),
-        ((.16, .15, .14), (.50, .05, .02), (1., .32, .04), (.035, .03, .03)),
+        ((.18, .24, .32), (.07, .20, .26), (.45, .95, 1.), (.03, .05, .07)),
+        ((.085, .07, .11), (.10, .05, .20), (.66, .22, 1.), (.012, .01, .016)),
+        ((.80, .88, .97), (.80, .89, .95), (.62, .88, 1.), (.20, .30, .42)),
+        ((.32, .30, .28), (.50, .05, .02), (1., .32, .04), (.035, .03, .03)),
         ((.10, .42, .28), (.08, .66, .46), (.50, 1., .72), (.03, .10, .08)),
         ((.30, .08, .30), (.62, .30, .98), (.98, .40, .88), (.006, .004, .012)),
-        ((.11, .19, .33), (.22, .62, 1.), (.78, .95, 1.), (.05, .09, .18)),
+        ((.22, .38, .66), (.22, .62, 1.), (.78, .95, 1.), (.05, .09, .18)),
         ((.46, .22, .12), (.85, .16, .03), (1., .70, .15), (.07, .04, .03)),
         ((.66, .42, .16), (.10, .78, .62), (.60, .92, 1.), (.05, .05, .06)),
-        ((.12, .24, .20), (.20, .12, .62), (.46, .34, 1.), (.02, .02, .05)),
+        ((.24, .48, .40), (.20, .12, .62), (.46, .34, 1.), (.02, .02, .05)),
         ((.74, .62, .82), (.38, .42, 1.), (.55, .95, 1.), (.05, .08, .40)))
 # the same pivots as hand_named.py prints (LIVE lines), in the axes of the forearm bone
-PIVOT = ((0.0696, -0.2278, 0), (0.0655, -0.2198, 0), (0.1195, -0.2198, 0), (0.0775, -0.2198, 0), (0.0895, -0.2198, 0), (0.0896, -0.1554, 0), (0.1009, -0.2223, 0), (0.0895, -0.2198, 0), (0.0775, -0.2236, 0), (0.0655, -0.2198, 0), (0.0755, -0.1647, 0), (0.0735, -0.2445, 0))
+PIVOT = ((0.0696, -0.2278, 0), (0.0655, -0.2198, 0), (0.0953, -0.1340, 0), (0.0775, -0.2198, 0), (0.1246, -0.1810, 0), (0.0896, -0.1554, 0), (0.1009, -0.2223, 0), (0.0895, -0.2198, 0), (0.0898, -0.1729, 0), (0.1204, -0.1394, 0), (0.0755, -0.1647, 0), (0.0735, -0.2445, 0))
 
 
 def named(kit, i, geo):
@@ -58,10 +58,11 @@ def box(lo, hi, col):
     V, T = hs.box(lo, hi); return (V, T, np.tile(col, (len(T) * 3, 1)))
 
 
-def shot(geo, path, eye, look, px, fov=None, ortho=None, world=(.50, .47, .43), up=(0, 1, 0)):
+def shot(geo, path, eye, look, px, fov=None, ortho=None, world=(.50, .47, .43), up=(0, 1, 0), flat=False):
     s = bpy.context.scene
     for o in list(s.objects): bpy.data.objects.remove(o)
     s.render.engine = 'BLENDER_WORKBENCH'; sh = s.display.shading; sh.light = 'STUDIO'; sh.color_type = 'VERTEX'; sh.show_cavity = True; sh.cavity_type = 'BOTH'; sh.show_shadows = False
+    if flat: sh.light = 'FLAT'; sh.show_cavity = False
     if s.world is None: s.world = bpy.data.worlds.new('w')
     s.world.color = world; s.view_settings.view_transform = 'Standard'
     V = []; T = []; C = []; n = 0
@@ -75,15 +76,16 @@ def shot(geo, path, eye, look, px, fov=None, ortho=None, world=(.50, .47, .43), 
     cam.data.clip_start = .05; s.render.resolution_x, s.render.resolution_y = px; s.render.filepath = path; bpy.ops.render.render(write_still=True)
 
 
-def far(geo):
-    """both arms hanging on a plain dark body: bone axes become the world (x right, y up, z forward)"""
+def far(geo, black=False):
+    """both arms hanging on a plain dark body: bone axes become the world (x right, y up, z forward); black = outline only"""
     out = []
+    if black: geo = [(W, T, np.zeros((len(T) * 3, 3))) for W, T, c in geo]
     for side in (1, -1):
         for W, T, c in geo:
             Q = W.copy(); Q[:, 0] = side * (Q[:, 0] + .245); Q[:, 1] += 1.06; out.append((Q, T if side > 0 else T[:, ::-1], c if side > 0 else np.asarray(c).reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)))
-    coat = (.085, .08, .095); out += [box((-.20, .98, -.11), (.20, 1.48, .11), coat), box((-.17, .0, -.09), (-.02, .98, .09), (.07, .07, .08)), box((.02, .0, -.09), (.17, .98, .09), (.07, .07, .08)), box((-.09, 1.52, -.10), (.09, 1.76, .10), (.16, .11, .09))]
+    coat = (0, 0, 0) if black else (.085, .08, .095); out += [box((-.20, .98, -.11), (.20, 1.48, .11), coat), box((-.17, .0, -.09), (-.02, .98, .09), (.07, .07, .08)), box((.02, .0, -.09), (.17, .98, .09), (.07, .07, .08)), box((-.09, 1.52, -.10), (.09, 1.76, .10), (.16, .11, .09))]
     for side in (1, -1): out.append(box((min(side * .20, side * .30), 1.04, -.055), (max(side * .20, side * .30), 1.46, .055), coat))
-    out.append(box((-30, -.02, -30), (30, 0, 30), (.64, .60, .54))); return out
+    out.append(box((-30, -.02, -30), (30, 0, 30), (1, 1, 1) if black else (.64, .60, .54))); return out
 
 
 if __name__ == '__main__':
@@ -93,3 +95,4 @@ if __name__ == '__main__':
         # 1 m: the arm lies across the picture, the fingers to the right; the camera stands outside and behind him
         shot(geo, os.path.join(pics, 'near_%d.png' % i), tuple(np.array(mid) + d * 1.0), mid, (960, 720), fov=30, up=(.75, 0, .66))
         shot(far(geo), os.path.join(pics, 'far_%d.png' % i), (0, 1.75, -4.0), (0, 1.05, 0), (1920, 1080), fov=60, world=(.66, .70, .76))
+        shot(far(geo, True), os.path.join(pics, 'black_%d.png' % i), (0, 1.75, -4.0), (0, 1.05, 0), (1920, 1080), fov=60, world=(1, 1, 1), flat=True)
