@@ -62,6 +62,12 @@ namespace NeonSyndicate
             }
             bool show = _wheelShow > 0f;
             if (show) _wheelShow -= Time.unscaledDeltaTime;
+            // The ancient shape goes before everything else this button does; while it stands there the button sleeps.
+            if ((Act.UnleashDown && TryUnleash()) || _unleashOn)
+            {
+                _petPress.Reset();
+                return;
+            }
             // On a controller the context button calls the pet on release, so holding it is read apart.
             if (Act.PadFormHold && FormReady && TryForm())
             {
@@ -71,7 +77,7 @@ namespace NeonSyndicate
             switch (_petPress.Update(pressed || show, Act.CompanionAssistHeldRaw || show, Time.unscaledDeltaTime))
             {
                 case PetPress.Result.Tap:
-                    if (!BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
+                    if (!SaySpent() && !BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
                     break;
                 case PetPress.Result.Open:
                     // In a fight with a full bond the held button makes them one; else it opens the hearts.

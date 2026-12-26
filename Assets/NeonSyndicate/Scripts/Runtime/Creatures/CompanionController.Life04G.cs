@@ -26,7 +26,7 @@ namespace NeonSyndicate
         private void TickPersonality04G()
         {
             // The event handler owns a UID 0 body's look and alert; never replace its rescue or combat direction.
-            if (Uid <= 0 || Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue || ActionPlaying || Mode == CompanionMode.Goal) return;
+            if (Uid <= 0 || Resting || Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue || ActionPlaying || Mode == CompanionMode.Goal) return;
             SetAlert(Combat ? 0.8f : Archetype==BondIds.StormSkimmer?.25f:Archetype==BondIds.AshWarden?.06f:.12f);
             if (Combat || _vel.sqrMagnitude > 0.12f) { _idleLookUntil04G = 0f; return; }
             if (_clock >= _idleLookAt04G)

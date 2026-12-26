@@ -38,6 +38,10 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | Special of your second pair | X, or the front mouse side button | LB + RT (L1 + R2) |
 | Pet: tag move, or strike together when the Bond bar is full | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | Bond Form, when the Bond bar is full | Hold C | Hold Y (Triangle) in a fight |
+| **Unleash**: a master with a full Bond bar becomes its ancient sire for ten seconds, three times its size | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |
+| Big spark of a baby pet, it leaves its mark | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
+| The rite: at one of the four Veyari stones your pet grows up one stage | E at the stone | Y (Triangle) at the stone |
+| Call a folded pet (the light at your shoulder) out | Hold N | Hold LB (L1), hold D-pad down |
 | Air dash in Glint's Bond Form | Dodge while in the air | The same |
 | Wheel of crystal hearts, when the Bond bar is not full | Hold C | Hold LB + D-pad up |
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |

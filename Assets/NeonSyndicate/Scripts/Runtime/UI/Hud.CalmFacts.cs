@@ -53,7 +53,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>True while something else owns the picture: the entrance of a boss or a scene with a story camera.</summary>
-        private static bool BannerWaits { get { return BossShow.OnStage || (Game.State == GameState.Cutscene && !StoryEnding.Busy); } }
+        private static bool BannerWaits { get { return BossShow.OnStage || PetTitle.Up || (Game.State == GameState.Cutscene && !StoryEnding.Busy); } }
 
         /// <summary>A banner in the calm screen: at once when nothing is shown, else after the one on the screen.</summary>
         private void CalmBanner(string title, string sub, Color color, float seconds)

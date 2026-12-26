@@ -133,6 +133,48 @@ The pet fights the whole fight beside Malik with the crystal of its heart (`PetB
 - **Growing:** each pet earns its own experience in fights (levels 1 to 5: faster and stronger, more lances and bites). Each
   crystal heart has levels 1 to 5 as well: stronger, wider, longer burning, more hops of lightning. Pause > BONDS shows both.
 - **Falling:** a pet that falls gets up after 20 seconds, or after 2 when you stand beside it. It never ends a fight.
+- **On the screen:** one block shows its face, its stage as four pips, its health, the Bond bar and what the pet button does now.
+  The name of a tag move stands over the pet, and a small sign says when it took a blow, set a mark off or ended an enemy.
+
+### It grows up: baby, junior, senior, master
+
+The numbers stand in `PetStageRules`, the bodies come from Blender (`Resources/Look/Beasts/pet_*_s0` to `s3`), the whole plan is in
+`Docs/BOND.md`.
+
+| Stage | Size | What it does | How it gets there |
+|---|---|---|---|
+| Baby | Sits on your left shoulder in a fight, runs at your heel | Small sparks by itself, a big one that leaves its mark on your button. Finds things. Nothing can hurt it | The start of the story |
+| Junior | Up to your hip | Everything in the list above | Pet level 2 and the rite |
+| Senior | Over your head | Moves 1.35 times as strong and 1.4 times as wide. Folds where there is no room | Pet level 4, heart level 3 and the rite |
+| Master | A great beast with a crystal crown | Moves 1.7 times as strong and 1.8 times as wide. Within 12 m of it your blows of its crystal hit 20 percent harder. Can be unleashed | An Awakened bond (or 800 trust and pet level 5) and the rite |
+
+- **The rite:** four Veyari stones stand in the wild lands, one for each crystal; any pet may use any stone. Pause > BONDS marks the
+  nearest one. Lay your hand on it (E, on a controller Y): a cocoon of crystal closes, the camera goes round once, and after ten
+  seconds the new shape stands there.
+- **Folding:** a senior or a master becomes a light at your right shoulder in rooms, narrow lanes and vehicles, fights on from there
+  with bolts and comes out where there is room, in a fight at once, or when you call it (hold N).
+- **Free Roam:** Pause > BONDS sets any pet to any stage at once. SET: MASTER fills the Bond bar as well.
+
+### Unleash
+
+Hold the right mouse button and tap C (hold LT, tap Y) with a master and a full Bond bar. `PetUnleashRules` holds the clock,
+`BondSystem.Unleash` runs it, `PetSire` is the body, `PetUnleashFx` the light.
+
+- Ten seconds: it bursts up to three times its size behind the enemies, roars (everyone within 20 m reels for a second), fills the
+  field at 2.5 and at 6.5 seconds, strikes six great blows in between and bursts. Nothing can hurt it, and your own blows of its
+  crystal hit 40 percent harder.
+- Then it lies down and rests 45 seconds (10 in Free Roam): no attacks, no tag move, no Bond Form.
+- A boss loses at most 12 percent of its whole health to one Unleash.
+
+| Pet | Its sire | The attack that fills the field |
+|---|---|---|
+| Glint | Aurel, the First Prism | Great lances fall over 18 m, everyone they hit is pinned for two seconds |
+| Hob | Torrak, the Old Kiln | A quake runs out 16 m and throws everyone up |
+| Skein | Maelis, the First Gale | A crown of lightning 14 m wide that strikes everyone twice |
+| Neon Jackal | Vantor, the Long Howl | Three waves of a howl, 24 m far and 70 degrees wide, throw everyone back |
+| Violet Wyvern | Ysmere, the Violet Dusk | It rises, draws everyone within 12 m together and falls on them |
+
+Each of the five looks different in each of the four hearts. Ember burns whoever it hits, Glass slows them.
 
 ## 7. The eight newer forms
 

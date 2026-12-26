@@ -526,7 +526,7 @@ namespace NeonSyndicate
             bool boss = ResonanceSystem.IsBossLike(c), special = how == GauntletHit.Special;
             // A boss takes the damage and nothing else: as a power hit it does not wear down its stance.
             if (boss && type == DamageType.Melee) type = DamageType.Power;
-            float worth = damage * _weak * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus * LootGauntlets.Worth(kind);
+            float worth = damage * _weak * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus * LootGauntlets.Worth(kind) * BondSystem.NearWorth(kind);
             DamageInfo info = DamageInfo.Make(worth * Abilities.PowerScale, c.ChestPosition - direction.normalized * (Girth(c) * 0.6f), direction, p.gameObject, type);
             info.Force = boss ? 0f : 5f;
             info.Poise = boss ? 0f : poise * _weak;

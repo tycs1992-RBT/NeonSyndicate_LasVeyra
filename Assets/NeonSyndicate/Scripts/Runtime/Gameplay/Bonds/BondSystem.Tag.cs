@@ -30,7 +30,7 @@ namespace NeonSyndicate
         {
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
-            if (r == null || pl == null || _body == null || (_body.Hidden && !_folded) || _formOn || UnleashOn || !Partner(r)) return false;
+            if (r == null || pl == null || _body == null || (_body.Hidden && !_folded) || _formOn || Spent || !Partner(r)) return false;
             if (pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null) return false;
             if (r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused || r.State == (int)CompanionState.Resting || CombatCooldownLeft(r.Uid) > 0f) return false;
             // The team chain has its own moment and goes first.

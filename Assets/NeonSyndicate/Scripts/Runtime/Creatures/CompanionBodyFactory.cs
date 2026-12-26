@@ -19,6 +19,8 @@ namespace NeonSyndicate
             public int Evolution;
             /// <summary>0 baby to 3 master; -1 the older bodies without stages.</summary>
             public int Stage = -1;
+            /// <summary>The ancient sire of a master, three times its size.</summary>
+            public bool Sire;
             public string Spec = "";
             public int Detail = 1;
             public CreatureBody Body;
@@ -73,6 +75,25 @@ namespace NeonSyndicate
             return body;
         }
 
+        /// <summary>
+        /// The ancient sire of a master: its proportions three times as large, with the body that was made for it in Blender
+        /// (Resources/Look/Beasts/pet_[archetype]_sire). Pure (any thread).
+        /// </summary>
+        public static CreatureBody BuildSire(string archetype, int seed, int detail)
+        {
+            CreatureLook look = PetStageLooks.For(archetype, seed, PetStageRules.Master);
+            look.Scale *= PetStageRules.UnleashSize;
+            CreatureBody body = CreatureBuilder.Build(look, detail);
+            if (body != null && body.Look != null) body.Look.Species = "pet_" + archetype + "_sire";
+            return body;
+        }
+
+        /// <summary>Orders the body of the ancient sire.</summary>
+        public static Job RequestSire(string archetype, int seed, int detail)
+        {
+            return Start(new Job { Archetype = archetype ?? "", Seed = seed, Sire = true, Stage = PetStageRules.Master, Detail = detail });
+        }
+
         /// <summary>Orders the body of a stage (0 baby to 3 master).</summary>
         public static Job RequestStage(string archetype, int seed, int stage, string spec, int detail)
         {
@@ -105,7 +126,7 @@ namespace NeonSyndicate
 
         private static void Run(Job j)
         {
-            try { j.Complete(j.Stage >= 0 ? BuildStage(j.Archetype, j.Seed, j.Stage, j.Spec, j.Detail) : BuildNow(j.Archetype, j.Seed, j.Evolution, j.Spec, j.Detail)); }
+            try { j.Complete(j.Sire ? BuildSire(j.Archetype, j.Seed, j.Detail) : j.Stage >= 0 ? BuildStage(j.Archetype, j.Seed, j.Stage, j.Spec, j.Detail) : BuildNow(j.Archetype, j.Seed, j.Evolution, j.Spec, j.Detail)); }
             catch (Exception e) { j.Fail(e.GetType().Name + ": " + e.Message); }
         }
     }

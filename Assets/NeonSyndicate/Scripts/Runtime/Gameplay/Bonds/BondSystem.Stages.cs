@@ -72,6 +72,7 @@ namespace NeonSyndicate
                 _readyTold = true;
                 if (Game.Hud != null) Game.Hud.Notify(NameOf(r) + " is ready to grow. Bring it to a Veyari stone (Pause > BONDS marks the nearest one).", 7f);
                 if (_body != null) _body.Glow(2f);
+                MoveBook.Teach("pet.grow");
             }
             else if (!ready) _readyTold = false;
         }
@@ -113,6 +114,12 @@ namespace NeonSyndicate
             _cardRefreshH8S = 0f;
             EndUnleash(false);
             message = NameOf(r) + " is a " + PetStageRules.Word(r.Stage).ToLowerInvariant() + " now: " + StageTitle(r) + ".";
+            if (r.Stage >= PetStageRules.Master && Active == r)
+            {
+                // So that he can see the greatest thing at once.
+                FillBond(1f);
+                message += " Its bond is full: in a fight hold the right mouse button and tap C (hold LT, tap Y) to unleash it.";
+            }
             return true;
         }
 
@@ -123,7 +130,7 @@ namespace NeonSyndicate
         {
             if (_body == null) return;
             CharacterBase foe = null;
-            if (pl != null && !_body.Hidden && !pl.InVehicle && !pl.Crouched && r != null && r.State != (int)CompanionState.Waiting && CombatDirector.InCombat && Partner(r))
+            if (pl != null && !_body.Hidden && !pl.InVehicle && !pl.Crouched && r != null && r.State != (int)CompanionState.Waiting && CombatDirector.InCombat && Partner(r) && !Spent)
             {
                 foe = EngagedTargetH8S(pl);
                 if (foe == null || foe.IsDead) foe = NearestFoe(pl, 11f);

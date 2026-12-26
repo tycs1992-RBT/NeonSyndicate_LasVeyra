@@ -111,7 +111,7 @@ namespace NeonSyndicate
             _recallCooldown = Mathf.Max(0f, _recallCooldown - dt);
             if (Mode != CompanionMode.Follow && _yieldH8S) ClearYieldH8S();
             Vector3 pos = transform.position;
-            if (!PerchStep(dt, ref pos) && !LeapStep(dt, ref pos)) switch (Mode)
+            if (!PerchStep(dt, ref pos) && !LeapStep(dt, ref pos)) switch (Resting ? CompanionMode.Downed : Mode)
             {
                 case CompanionMode.Follow: FollowStep(dt, ref pos); break;
                 case CompanionMode.Wait: HoldStep(dt, ref pos); break;
@@ -336,7 +336,7 @@ namespace NeonSyndicate
         private void SettleStep(float dt, ref Vector3 pos)
         {
             _vel = Vector3.MoveTowards(_vel, Vector3.zero, 12f * dt);
-            if (Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue) Flying = false;
+            if (Resting || Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue) Flying = false;
             SteerTo(dt, ref pos, pos, 0f, false);
         }
 
@@ -433,14 +433,14 @@ namespace NeonSyndicate
             switch (Profile.Locomotion)
             {
                 case CompanionLocomotion.Hover:
-                    Flying = Mode != CompanionMode.Downed && Mode != CompanionMode.Rescue;
+                    Flying = !Resting && Mode != CompanionMode.Downed && Mode != CompanionMode.Rescue;
                     break;
                 case CompanionLocomotion.WalkerGlider:
                 {
                     float above = target.y - (_hasGround ? _groundY : pos.y);
                     bool lift = (wantAir || Mode == CompanionMode.Goal && _goalFly) && above > 1.2f;
                     bool gap = !_hasGround || pos.y - _groundY > 2f;
-                    if (Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue) Flying = false;
+                    if (Resting || Mode == CompanionMode.Downed || Mode == CompanionMode.Rescue) Flying = false;
                     else if (lift || gap) Flying = true;
                     else if (Flying && _hasGround && above < 0.8f && pos.y - _groundY < 0.7f) Flying = false;
                     break;

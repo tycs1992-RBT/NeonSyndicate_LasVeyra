@@ -66,7 +66,7 @@ namespace NeonSyndicate
         /// <summary>What a move of the main gauntlet is worth: its form, how well he knows it and the core of the Resonator.</summary>
         public static float GauntletWorth(ArmKind form)
         {
-            return GauntletMoves.BaseDamage(form) * (1f + 0.05f * (Gauntlets.Level(form) - 1)) * CoreBonus * LootGauntlets.Worth(form);
+            return GauntletMoves.BaseDamage(form) * (1f + 0.05f * (Gauntlets.Level(form) - 1)) * CoreBonus * LootGauntlets.Worth(form) * BondSystem.NearWorth(form);
         }
 
         /// <summary>The Resonator's core is the core of the gauntlets: four percent for each level above the first.</summary>

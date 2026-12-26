@@ -79,7 +79,7 @@ namespace NeonSyndicate
         /// <summary>A fight is on, nobody told the pet to do something else, and Malik is not sneaking up on anybody.</summary>
         private bool FightsNow(CompanionRecord r, PlayerController pl)
         {
-            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || UnleashOn) return false;
+            if (r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent) return false;
             if (_body == null || _body.Hidden || _riding || _formOn || _revealT >= 0f || AssistBusy || _bracing || _body.Leaping || _body.ActionPlaying) return false;
             return r.State == (int)CompanionState.Following || r.State == (int)CompanionState.Waiting;
         }

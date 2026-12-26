@@ -12,7 +12,7 @@ namespace NeonSyndicate
     {
         private bool _folded, _lanternOn;
         private float _roomFor, _noRoomFor, _foldCheck, _foldCalled, _foldedShotAt, _unfoldLock;
-        private Vector3 _unfoldAt;
+        private Vector3 _unfoldAt, _unfoldWas;
         private WarFamily _lanternHeart;
 
         /// <summary>True while a big pet is a light at his shoulder.</summary>
@@ -52,9 +52,14 @@ namespace NeonSyndicate
                 }
                 else
                 {
-                    // Its own place decides, and the way he goes: a lane too narrow for it is no place either.
-                    bool room = !carried && (_body.Leaping || _body.ActionPlaying || AssistBusy || RoomAt(_body.transform.position + Vector3.up * (_body.Flying ? 0.2f : 0f), stage))
-                        && (pl.transform.position - _body.transform.position).sqrMagnitude < 24f * 24f;
+                    // Its own place decides, and the way he goes: a lane too narrow for it is no place either, and it does not wait
+                    // outside until he is far away.
+                    float far = (pl.transform.position - _body.transform.position).magnitude;
+                    bool room = !carried && (_body.Leaping || _body.ActionPlaying || AssistBusy || _body.Resting || RoomAt(_body.transform.position + Vector3.up * (_body.Flying ? 0.2f : 0f), stage))
+                        && far < 24f;
+                    if (room && !CombatDirector.InCombat && !_body.Resting && r.State != (int)CompanionState.Waiting && pl.IsGroundedPublic)
+                        room = !Lane(pl.transform.position + Vector3.up * 1.1f, PetStageRules.HalfWidth(stage) * 2f + 0.3f)
+                            && (far <= PetStageRules.Beside(stage) + 1.5f || FindRoom(pl, stage, false, out _unfoldWas));
                     _noRoomFor = room ? 0f : _noRoomFor + 0.12f;
                 }
             }
@@ -66,8 +71,22 @@ namespace NeonSyndicate
             }
             Lantern(r, pl);
             bool now = _foldCalled > 0f || CombatDirector.InCombat;
-            if (_roomFor >= (now ? 0.1f : PetStageRules.UnfoldAfter)) Unfold(r, pl, _unfoldAt);
+            // A tired one stays a light until it is rested.
+            if (!UnleashRests && _roomFor >= (now ? 0.1f : PetStageRules.UnfoldAfter)) Unfold(r, pl, _unfoldAt);
             return _folded;
+        }
+
+        /// <summary>True between two walls that stand closer together than this, whichever way the lane runs.</summary>
+        private static bool Lane(Vector3 at, float wide)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 d = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward;
+                RaycastHit a, b;
+                if (Physics.Raycast(at, d, out a, wide, KingdomCombatRules04N.CompanionObstacleMask, QueryTriggerInteraction.Ignore)
+                    && Physics.Raycast(at, -d, out b, wide - a.distance, KingdomCombatRules04N.CompanionObstacleMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
         }
 
         /// <summary>A free place near him for a body of this size: beside, behind and before him, further out when he called it.</summary>
@@ -167,7 +186,7 @@ namespace NeonSyndicate
         /// <summary>No room for its body: it throws its bolts from his shoulder.</summary>
         private void TickFoldedFight(CompanionRecord r, PlayerController pl)
         {
-            if (!_folded || r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || r.State == (int)CompanionState.Downed || Time.time < _foldedShotAt) return;
+            if (!_folded || r == null || pl == null || pl.IsDead || pl.InVehicle || pl.Crouched || !CombatDirector.InCombat || !Partner(r) || Spent || r.State == (int)CompanionState.Downed || Time.time < _foldedShotAt) return;
             int level = PetBattleRules.PetLevel(PetXp(r));
             _foldedShotAt = Time.time + PetBattleRules.Pause(level, 1);
             CharacterBase foe = EngagedTargetH8S(pl);

@@ -193,6 +193,31 @@ namespace NeonSyndicate
             });
         }
 
+        /// <summary>A smooth ball of radius one: a darkness whose rim of light is one clean ring.</summary>
+        internal static Mesh Globe()
+        {
+            return Solid("big globe", (p, n, t) =>
+            {
+                const int rings = 16, segs = 28;
+                int first = p.Count;
+                for (int r = 0; r <= rings; r++)
+                    for (int s = 0; s <= segs; s++)
+                    {
+                        float lat = Mathf.PI * r / rings, lon = Mathf.PI * 2f * s / segs;
+                        Vector3 d = new Vector3(Mathf.Sin(lat) * Mathf.Cos(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Sin(lon));
+                        p.Add(d);
+                        n.Add(d);
+                    }
+                for (int r = 0; r < rings; r++)
+                    for (int s = 0; s < segs; s++)
+                    {
+                        int a = first + r * (segs + 1) + s, b = a + segs + 1;
+                        if (r > 0) { t.Add(a); t.Add(a + 1); t.Add(b); }
+                        if (r < rings - 1) { t.Add(a + 1); t.Add(b + 1); t.Add(b); }
+                    }
+            });
+        }
+
         /// <summary>A crown of radius one lying flat: a band of crystal with 24 teeth up and out.</summary>
         internal static Mesh Crown()
         {

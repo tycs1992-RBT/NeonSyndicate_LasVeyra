@@ -277,12 +277,13 @@ namespace NeonSyndicate
             p.GroundHeight = _groundFn;
             p.Time = _clock;
             DenPose(ref p);
+            float bright = RestPose(ref p, adt);
             PerchPose(ref p);
             Rig.Pose.Solve(ref p, adt);
             Rig.ApplyPose();
             SwellLook();
             float breathe = 0.12f * Mathf.Sin(_clock * 1.7f);
-            Rig.SetGlow(1f + breathe + _glowBoost + _alert * 0.25f);
+            Rig.SetGlow((1f + breathe + _alert * 0.25f) * bright + _glowBoost);
         }
 
         /// <summary>Teleports the body (recall, summon, separation) and forgets planted feet so nothing drags across the map.</summary>

@@ -53,6 +53,9 @@ namespace NeonSyndicate
         private static Field _lastField;
         private static int _lastPiece = -1;
         private static Transform _root;
+        private static bool _lens;
+        private static Vector3 _lensAt, _lensWay;
+        private static float _lensHero;
 
         /// <summary>Who the next pieces and cues belong to: 1 the rite, 2 Unleash. Clear takes them away by this number.</summary>
         internal static int Owner;
@@ -88,6 +91,7 @@ namespace NeonSyndicate
             _lastField = null;
             _lastPiece = -1;
             _root = null;
+            _lens = false;
             Owner = 0;
         }
 
@@ -321,12 +325,36 @@ namespace NeonSyndicate
                 }
                 _cueHigh = high;
             }
+            TakeLens();
             for (int f = 0; f < _fields.Count; f++)
             {
                 Field fd = _fields[f];
                 if (fd.Live <= 0 || fd.Ps == null) continue;
                 StepField(fd);
             }
+        }
+
+        /// <summary>Where the camera stands and how far away he is: great pieces of an Unleash make room between the two.</summary>
+        private static void TakeLens()
+        {
+            _lens = false;
+            PlayerCamera cam = Game.Cam;
+            PlayerController pl = Game.Player;
+            if (cam == null || pl == null || cam.InCinematic) return;
+            _lensAt = cam.transform.position;
+            Vector3 way = MathUtil.Flat(pl.transform.position - _lensAt);
+            _lensHero = way.magnitude;
+            if (_lensHero < 1f || _lensHero > 24f) return;
+            _lensWay = way / _lensHero;
+            _lens = true;
+        }
+
+        /// <summary>What is left of a piece where it stands now (PetUnleashRules.LensShare). Cracks on the ground hide nobody.</summary>
+        private static float LensShare(Vector3 pos, Vector3 size)
+        {
+            if (size.y < 1.05f) return 1f;
+            float x = pos.x - _lensAt.x, z = pos.z - _lensAt.z;
+            return PetUnleashRules.LensShare(x * _lensWay.x + z * _lensWay.z, x * _lensWay.z - z * _lensWay.x, _lensHero, size.y, 0.35f * Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.z)));
         }
 
         private static float Over(float u)
@@ -391,6 +419,12 @@ namespace NeonSyndicate
                     float h = Rnd(p.Seed * 7 + (int)tick), h2 = Rnd(p.Seed * 13 + (int)tick + 5);
                     alpha *= 1f - p.Flick * h;
                     size.y *= 1f + 0.3f * p.Flick * (h2 - 0.5f);
+                }
+                if (_lens && p.Owner == 2)
+                {
+                    float room = LensShare(pos, size);
+                    if (room < 0.03f) continue;
+                    if (room < 0.999f) size *= room;
                 }
                 Quaternion rot = p.Rot;
                 if (p.SpinStops) spinT = Mathf.Min(age, p.Move);

@@ -74,13 +74,20 @@ namespace NeonSyndicate
         private void FillLink(float add)
         {
             CompanionRecord r = Active;
-            if (r == null || _formOn || UnleashOn || !Partner(r)) return;
+            if (r == null || _formOn || Spent || !Partner(r)) return;
             bool was = PetHeartRules.Full(_linkMeter);
             _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
             if (was || !PetHeartRules.Full(_linkMeter)) return;
             PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.6f, 1f);
             if (_body != null) _body.Glow(1.8f);
             if (_heartLook != null) _heartLook.Flare(1f);
+            if (StageOf(r) >= PetStageRules.Master)
+            {
+                bool pad = Pad.Connected && Pad.LastUsed;
+                Say("The bond is full: " + (pad ? "hold " + Pad.Tag(PadButton.LT) + " and tap " + Pad.Tag(PadButton.North) : "hold the right mouse button and tap " + (Act.Bare ? AssistKeyName() : "C with bare hands")) + " to UNLEASH " + NameOf(r) + ".", 6f, false);
+                MoveBook.Teach("pet.unleash");
+                return;
+            }
             Say("The bond is full: hold " + AssistKeyName() + " and you become one, or tap it to strike together.", 6f, false);
             MoveBook.Teach(MoveBook.Known("pet.form") ? "pet.together" : "pet.form");
         }
@@ -120,7 +127,7 @@ namespace NeonSyndicate
             if (block == LinkBlock.Busy) return;
             CharacterBase target = _markTarget;
             _markTarget = null;
-            if (block == LinkBlock.None && Partner(r) && !UnleashOn) StartLink(r, target, _markState);
+            if (block == LinkBlock.None && Partner(r) && !Spent) StartLink(r, target, _markState);
             else if (block == LinkBlock.SameFamily) MoveBook.Teach("pet.heart");
         }
 
@@ -256,7 +263,7 @@ namespace NeonSyndicate
         {
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
-            if (!PetHeartRules.Full(_linkMeter) || r == null || pl == null || _body == null || !Partner(r) || UnleashOn || !UnfoldNow(r, pl) || _body.Hidden) return false;
+            if (!PetHeartRules.Full(_linkMeter) || r == null || pl == null || _body == null || !Partner(r) || Spent || !UnfoldNow(r, pl) || _body.Hidden) return false;
             if (pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return false;
             // The team chain has its own moment and goes first.
             if (_synergyRunning04N || ResonanceSystem.Chains04N.Available(Time.time)) return false;

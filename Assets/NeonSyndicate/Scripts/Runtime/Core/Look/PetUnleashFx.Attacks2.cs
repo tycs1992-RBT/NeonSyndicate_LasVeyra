@@ -228,12 +228,13 @@ namespace NeonSyndicate
                     break;
                 case WarFamily.Void:
                     // A dark sphere r 6 m with a ring; the stones of the field fall into it, then it closes.
-                    Vector3 s = c + up * 3.5f;
+                    Vector3 s = c + up * 5.5f;
+                    Material night = Dark ?? stone;
                     K.Add(S.Spike(), stone, dive, K.Fall, high, c + way, fall, 0f, 0.05f, K.Hide, Vector3.one * 4f, K.Along(way), Color.white);
-                    K.Add(S.Ball(), stone, hit, K.Stay, s, s, 0.3f, 0.75f, 0.15f, K.Shrink, Vector3.one * 6f, Quaternion.identity, Color.white);
+                    K.Add(Dark != null ? S.Globe() : S.Ball(), night, hit, K.Stay, s, s, 0.3f, 0.75f, 0.15f, K.Shrink, Vector3.one * 4.6f, Quaternion.identity, Color.white);
                     K.From(Vector3.one * 0.6f);
                     K.Spin(up, 30f);
-                    K.Add(S.Crown(), lit, hit, K.Stay, s, s, 0.3f, 0.75f, 0.15f, K.Shrink, new Vector3(8.5f, 5f, 8.5f), Quaternion.Euler(20f, 0f, 12f), Color.white);
+                    K.Add(S.Crown(), lit, hit, K.Stay, s, s, 0.3f, 0.75f, 0.15f, K.Shrink, new Vector3(7.4f, 4f, 7.4f), Quaternion.Euler(20f, 0f, 12f), Color.white);
                     K.From(Vector3.one);
                     K.Spin(up, 150f);
                     int stones = BattleFx.Calm ? 12 : 24;

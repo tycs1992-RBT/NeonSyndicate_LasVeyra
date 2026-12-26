@@ -33,6 +33,10 @@ namespace NeonSyndicate
         public const float EaseIn = 1.4f, EaseHome = 0.4f;
         /// <summary>While a breach runs the camera stands this much farther back and sees this many degrees more; it takes 1.5 s to get there.</summary>
         public const float BreachBack = 1.2f, BreachWide = 8f, BreachEase = 0.65f;
+        /// <summary>While the ancient sire of a pet stands in the fight: this far back, this much wider, tilted up this much (degrees), and how fast.</summary>
+        public const float SireBack = 4.2f, SireWide = 8f, SireTilt = 6f, SireEase = 0.9f;
+        /// <summary>A master beside him asks for this much more room (a senior for less than half of it).</summary>
+        public const float GrownBack = 0.9f;
         /// <summary>Share of the half picture a locked target may use, sideways and up or down.</summary>
         public const float KeepSide = 0.7f, KeepTall = 0.8f;
         /// <summary>A near target stands at least this many degrees beside Malik on the screen, so his back never hides it.</summary>

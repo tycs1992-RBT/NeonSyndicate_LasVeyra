@@ -371,7 +371,7 @@ namespace NeonSyndicate
             _fov = Mathf.Lerp(_fov, wantFov, MathUtil.Damp(10f, dt));
             SetFov(_fov);
 
-            Quaternion rot = Quaternion.Euler(Mathf.Min(78f, Pitch + FightSceneLift(p, Yaw + _recoilYaw, dt)) - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
+            Quaternion rot = Quaternion.Euler(Mathf.Min(78f, Pitch + FightSceneLift(p, Yaw + _recoilYaw, dt)) - SireLook() - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
             Vector3 right = rot * Vector3.right;
             Vector3 shoulderPivot = _pivot + right * _shoulder;
             // Keep the shoulder offset out of walls.

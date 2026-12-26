@@ -45,6 +45,9 @@ namespace NeonSyndicate
             m.enabled = true;
         }
 
+        /// <summary>True while the great words stand on the screen: the small banner of the HUD waits for them.</summary>
+        public static bool Up { get { return _me != null && _me.enabled && Time.time < _me._from + _me._for; } }
+
         /// <summary>Takes title and bars away at once.</summary>
         public static void Hide()
         {

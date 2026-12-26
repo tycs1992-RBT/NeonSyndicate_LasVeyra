@@ -149,7 +149,7 @@ namespace NeonSyndicate
         {
             get
             {
-                if (!PadFree || !BareFight || !Pad.Tapped(PadButton.North)) return false;
+                if (!PadFree || !BareFight || UnleashPad || !Pad.Tapped(PadButton.North)) return false;
                 PlayerController p = Game.Player;
                 return p.Combat == null || (p.Combat.FinishTarget == null && !p.Combat.Finishing);
             }
@@ -159,6 +159,19 @@ namespace NeonSyndicate
         public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.FormReady && PadFree && BareFight && Pad.HoldStarted(PadButton.North); } }
 
         /// <summary>Y on a controller in a fight ends a dazed enemy at once.</summary>
-        public static bool PadFinish { get { return PadFree && BareFight && Pad.Down(PadButton.North); } }
+        public static bool PadFinish { get { return PadFree && BareFight && !UnleashPad && Pad.Down(PadButton.North); } }
+
+        /// <summary>LT held while a master can be unleashed (or is): Y belongs to that.</summary>
+        private static bool UnleashPad { get { return Game.Bonds != null && Pad.Held(PadButton.LT) && (Game.Bonds.UnleashOn || Game.Bonds.UnleashReady); } }
+
+        /// <summary>The right mouse button held and C, on a controller LT held and Y: a master with a full bond takes its ancient shape.</summary>
+        public static bool UnleashDown
+        {
+            get
+            {
+                if (!Free || !Bare || Game.Bonds == null || !Game.Bonds.UnleashReady) return false;
+                return (GInput.GameMouse(1) && GInput.Down(Keys.Shoulder)) || (PadFree && Pad.Held(PadButton.LT) && Pad.Down(PadButton.North));
+            }
+        }
     }
 }

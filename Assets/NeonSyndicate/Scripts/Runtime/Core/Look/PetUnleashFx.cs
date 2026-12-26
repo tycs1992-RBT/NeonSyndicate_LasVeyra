@@ -12,7 +12,8 @@ namespace NeonSyndicate
     public static partial class PetUnleashFx
     {
         private static readonly float[] Reach = { 18f, 16f, 14f, 24f, 12f };
-        private static readonly Material[] _skin = new Material[4];
+        private static readonly Material[] _skin = new Material[4], _edge = new Material[4];
+        private static Material _dark;
         private static readonly Vector3[] _spots = new Vector3[48];
         private static readonly float[] _times = new float[48];
         private static int _debugNext;
@@ -27,7 +28,11 @@ namespace NeonSyndicate
             {
                 if (_skin[i] != null) Object.Destroy(_skin[i]);
                 _skin[i] = null;
+                if (_edge[i] != null) Object.Destroy(_edge[i]);
+                _edge[i] = null;
             }
+            if (_dark != null) Object.Destroy(_dark);
+            _dark = null;
             if (_debugBody != null) Object.Destroy(_debugBody.gameObject);
             _debugBody = null;
             _debugNext = 0;
@@ -116,18 +121,77 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ the sire
 
         /// <summary>
-        /// The crystal light material of the sire body: a copy of the lit crystal of the family, so the builder may change
-        /// it without touching the gauntlets. Lay LinkSign.PetSkin(f, 1) over it as a second material for the rim of light.
+        /// The skin of the sire: dark crystal in which nearly all light runs in broad bright veins. The big lit crystal of the family
+        /// alone filled a body of fifteen metres with one even glow, flat like cut paper. Lay SireEdge over it as a second material.
         /// </summary>
         public static Material SireSkin(WarFamily f)
         {
             int i = (int)f & 3;
             if (_skin[i] != null) return _skin[i];
-            Material from = BattleFx.Lit(f);
+            // The ice of the small crystals has a paint without veins, which turned the first prism plain white: it borrows this one.
+            Material from = BigMats.Lit(f == WarFamily.Glass ? WarFamily.Storm : f);
             if (from == null) from = BattleFx.Stone(f);
             if (from == null) return null;
-            _skin[i] = new Material(from) { name = "Sire skin " + f };
-            return _skin[i];
+            Material m = new Material(from) { name = "Sire skin " + f };
+            switch (f)
+            {
+                case WarFamily.Ember: Skin(m, new Color(0.42f, 0.09f, 0.02f), new Color(0.05f, 0.008f, 0f), new Color(0.207f, 0.050f, 0.005f), new Color(0.97f, 0.405f, 0.068f), new Color(0.5f, 0.10f, 0.01f)); break;
+                case WarFamily.Storm: Skin(m, new Color(0.02f, 0.30f, 0.36f), new Color(0f, 0.035f, 0.06f), new Color(0.014f, 0.153f, 0.140f), new Color(0.27f, 0.756f, 0.702f), new Color(0.02f, 0.40f, 0.45f)); break;
+                case WarFamily.Void: Skin(m, new Color(0.18f, 0.04f, 0.40f), new Color(0.018f, 0f, 0.05f), new Color(0.095f, 0.020f, 0.207f), new Color(0.594f, 0.216f, 0.918f), new Color(0.28f, 0.06f, 0.62f)); break;
+                default: Skin(m, new Color(0.10f, 0.27f, 0.58f), new Color(0.008f, 0.03f, 0.12f), new Color(0.068f, 0.113f, 0.158f), new Color(0.54f, 0.675f, 0.81f), new Color(0.10f, 0.22f, 0.42f)); break;
+            }
+            _skin[i] = m;
+            return m;
+        }
+
+        private static void Skin(Material m, Color body, Color deep, Color heart, Color veins, Color glow)
+        {
+            Paint(m, "_BaseColor", body);
+            Paint(m, "_DeepColor", deep);
+            Paint(m, "_HeartColor", heart);
+            Paint(m, "_HotColor", veins);
+            Paint(m, "_EmissionColor", glow);
+            if (m.HasProperty("_Heart")) m.SetVector("_Heart", new Vector4(0f, 0.5f, 9f, 1f));
+            Number(m, "_Scale", 5f);
+            Number(m, "_Deep", 1.4f);
+            Number(m, "_NightGlow", 0.3f);
+            Number(m, "_NightDark", 0.5f);
+            Number(m, "_EyeOwn", 1f);
+        }
+
+        private static void Paint(Material m, string id, Color c) { if (m.HasProperty(id)) m.SetColor(id, new Color(c.r, c.g, c.b, 1f)); }
+
+        private static void Number(Material m, string id, float x) { if (m.HasProperty(id)) m.SetFloat(id, x); }
+
+        /// <summary>The bright edge over the body of the sire, in the light of the family (the paint of the ghost a Slip leaves behind). Null without its shader.</summary>
+        public static Material SireEdge(WarFamily f)
+        {
+            int i = (int)f & 3;
+            if (_edge[i] == null) _edge[i] = Edge("Sire edge " + f, BattleFx.Tint(f) * 0.72f, 0f, 3.6f);
+            return _edge[i];
+        }
+
+        /// <summary>A ball of darkness with a violet rim, for the fall of the wyvern's sire.</summary>
+        private static Material Dark
+        {
+            get
+            {
+                if (_dark == null) _dark = Edge("Dark ball", BattleFx.Tint(WarFamily.Void), 1f, 2.2f);
+                return _dark;
+            }
+        }
+
+        private static Material Edge(string name, Color light, float inside, float sharp)
+        {
+            Shader s = null;
+            try { s = Resources.Load<Shader>("Look/Shaders/LookGhost"); } catch (System.Exception) { s = null; }
+            if (s == null || !s.isSupported) return null;
+            Material m = new Material(s) { name = name };
+            m.SetColor("_Tint", new Color(light.r * 1.25f, light.g * 1.25f, light.b * 1.25f, 1f));
+            m.SetFloat("_Fade", 1f);
+            m.SetFloat("_Inside", inside);
+            m.SetFloat("_Rim", sharp);
+            return m;
         }
 
         /// <summary>

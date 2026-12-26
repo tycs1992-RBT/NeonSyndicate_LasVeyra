@@ -213,7 +213,7 @@ namespace NeonSyndicate
         public static float Height(int stage) { return Pick(stage, 0.35f, 1.05f, 2.2f, 3.4f); }
 
         /// <summary>How far it stands from him.</summary>
-        public static float Beside(int stage) { return Pick(stage, 1.1f, 2.1f, 3.1f, 4.6f); }
+        public static float Beside(int stage) { return Pick(stage, 1.1f, 2.1f, 3.1f, 5.4f); }
 
         /// <summary>It unfolds after there was room for this long, and folds after there was none for this long.</summary>
         public const float UnfoldAfter = 0.9f, FoldAfter = 0.35f;

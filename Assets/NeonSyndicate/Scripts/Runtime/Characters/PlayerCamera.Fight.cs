@@ -13,7 +13,7 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class PlayerCamera
     {
-        private float _fight, _fightFoes = 1f, _fightScanAt = -9f, _fightExtra, _sceneLift, _sceneScanAt = -9f, _breach;
+        private float _fight, _fightFoes = 1f, _fightScanAt = -9f, _fightExtra, _sceneLift, _sceneScanAt = -9f, _breach, _sire, _grown;
         private int _foesNear = 1;
         private float _ownPitch, _ownLast, _ownAt = -9f;
         private readonly List<Vector3> _sceneMin = new List<Vector3>(), _sceneMax = new List<Vector3>();
@@ -40,6 +40,9 @@ namespace NeonSyndicate
             bool on = free && (CombatDirector.InCombat || locked != null || HordeSystem.InBreach);
             _fight = Mathf.MoveTowards(_fight, on ? 1f : 0f, dt * (on ? FightCamRules.EaseIn : free ? FightCamRules.EaseHome : 3f));
             _breach = Mathf.MoveTowards(_breach, HordeSystem.InBreach ? 1f : 0f, dt * FightCamRules.BreachEase);
+            // A grown pet beside him, and far more its ancient shape, needs room in the picture.
+            _sire = Mathf.MoveTowards(_sire, Game.Bonds != null ? Game.Bonds.SireView : 0f, dt * FightCamRules.SireEase);
+            _grown = Mathf.MoveTowards(_grown, Game.Bonds != null && on ? Game.Bonds.GrownView : 0f, dt * 0.8f);
             if (_fight <= 0f)
             {
                 _fightFoes = 1f;
@@ -95,9 +98,12 @@ namespace NeonSyndicate
         /// <summary>Further back and a little wider. Called after the duel framing, before the limits of rooms and passages.</summary>
         private void FightFraming(ref float dist, ref float fov)
         {
+            bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
+            float s = Smooth(_sire);
+            dist += FightCamRules.SireBack * s + FightCamRules.GrownBack * Smooth(_grown) * (1f - s);
+            if (!reduced) fov += FightCamRules.SireWide * s;
             if (_fight <= 0f) return;
             float k = Smooth(_fight);
-            bool reduced = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             dist += (FightCamRules.Pull(_fightFoes) + _fightExtra) * k;
             fov += FightCamRules.Fov(_fightFoes, reduced) * k;
             // A swarm is more than the count of foes can say: one more step back and a wider view while a breach runs.
@@ -108,6 +114,9 @@ namespace NeonSyndicate
         }
 
         private static float Smooth(float k) { return k * k * (3f - 2f * k); }
+
+        /// <summary>Degrees the view tilts up while the ancient sire of a pet towers over the fight.</summary>
+        private float SireLook() { return FightCamRules.SireTilt * Smooth(_sire); }
 
         /// <summary>The player's own look while a target is locked: it still turns the camera, a little slower.</summary>
         private Vector2 FightLook(PlayerController p, Vector2 look)

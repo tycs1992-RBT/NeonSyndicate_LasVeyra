@@ -287,7 +287,7 @@ namespace NeonSyndicate
             CompanionRecord r = Active;
             if (r == null || amount <= 0f || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return;
             // Nobody can hurt a baby, and nothing can hurt the ancient shape of an unleashed master.
-            if (!PetStageRules.CanBeHurt(StageOf(r)) || UnleashOn || _folded) return;
+            if (!PetStageRules.CanBeHurt(StageOf(r)) || Spent || _folded) return;
             _lastHurt = Time.time;
             float before01 = r.Health01;
             bool downed = BondRules.Hurt(r, amount, MaxHealthOf(r));
@@ -363,6 +363,12 @@ namespace NeonSyndicate
             if (_formOn)
             {
                 // The pet is in his gauntlets now; it comes back beside him when the Bond Form ends.
+                if (_body != null && !_body.Hidden) _body.SetHidden(true);
+                return;
+            }
+            if (_unleashOn)
+            {
+                // Its ancient shape stands in the fight; the pet itself comes back when that bursts.
                 if (_body != null && !_body.Hidden) _body.SetHidden(true);
                 return;
             }

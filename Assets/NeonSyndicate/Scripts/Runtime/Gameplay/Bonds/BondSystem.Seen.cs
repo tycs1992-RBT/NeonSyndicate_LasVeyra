@@ -97,7 +97,7 @@ namespace NeonSyndicate
             _sparkAt = Mathf.Max(_sparkAt, Time.time + 2f);
             NoteCommandH8S(false);
             ThrowSpark(r, foe, true);
-            MoveBook.Used("pet.assist");
+            MoveBook.Used("pet.spark");
             return true;
         }
 

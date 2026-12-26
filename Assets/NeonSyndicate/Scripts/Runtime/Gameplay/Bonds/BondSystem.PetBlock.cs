@@ -18,13 +18,13 @@ namespace NeonSyndicate
             WarFamily f = HeartOf(r);
             Color ink = PetHeartRules.Ink(f), pale = new Color(0.85f, 0.88f, 0.92f);
             bool downed = r.State == (int)CompanionState.Downed, partner = Partner(r), reduced = ReducedEffectsH8S;
-            bool awake = !downed && r.State != (int)CompanionState.Resting, full = PetHeartRules.Full(_linkMeter) && awake && partner;
+            bool tired = UnleashRests, awake = !downed && !tired && r.State != (int)CompanionState.Resting, full = PetHeartRules.Full(_linkMeter) && awake && partner;
             CrystalUi.Plate(block, new Color(0f, 0f, 0f, 0.62f), ink);
             Vector2 c = new Vector2(block.x + 50f, block.y + 44f);
             DrawFace(r, c, 72f, stage, f, awake ? 1f : 0.45f);
             if (partner && !UnleashOn) DrawLinkRing(c, 42f, ink, awake ? 1f : 0.4f);
             DrawStagePips(new Vector2(c.x - 33f, block.yMax - 9f), 22f, 11f, r, stage, ink);
-            if (downed) UIKit.Text(new Rect(c.x - 40f, c.y - 22f, 80f, 44f), Mathf.CeilToInt(r.RecoverIn).ToString(), 28, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (downed || tired) UIKit.Text(new Rect(c.x - 40f, c.y - 22f, 80f, 44f), Mathf.CeilToInt(tired ? RestLeft : r.RecoverIn).ToString(), 28, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             float x = block.x + 104f, w = block.xMax - 8f - x, y = block.y + 4f;
             UIKit.Text(new Rect(x, y, w, 26f), NameOf(r), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
@@ -44,11 +44,11 @@ namespace NeonSyndicate
             // The Bond bar: gold when it is full; the clock of an Unleash or of the Bond Form while that lasts.
             if (partner)
             {
-                float fill = UnleashOn ? UnleashLeft01 : _formOn ? FormLeft01 : _linkMeter;
+                float fill = UnleashOn ? UnleashLeft01 : tired ? RestDone01 : _formOn ? FormLeft01 : _linkMeter;
                 float beat = full && !reduced ? 0.72f + 0.28f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
                 bool gold = full || UnleashOn || _formOn;
                 Rect bar = new Rect(x, y + 45f, w, 11f);
-                UIKit.Bar(bar, fill, gold ? new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, beat) : new Color(ink.r, ink.g, ink.b, 0.9f), new Color(1f, 1f, 1f, 0.13f));
+                UIKit.Bar(bar, fill, tired ? new Color(0.62f, 0.64f, 0.70f, 0.8f) : gold ? new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, beat) : new Color(ink.r, ink.g, ink.b, 0.9f), new Color(1f, 1f, 1f, 0.13f));
                 for (int i = 1; i < 4; i++) UIKit.Rect(new Rect(bar.x + bar.width * 0.25f * i, bar.y, 1f, bar.height), new Color(0f, 0f, 0f, 0.5f));
             }
 
@@ -102,12 +102,13 @@ namespace NeonSyndicate
         private string PetHint(CompanionRecord r, int stage, bool full)
         {
             if (UnleashOn) return "UNLEASHED";
+            if (UnleashRests) return "RESTS: it gave everything";
             if (_formOn) return "ONE WITH YOU";
             if (!CombatDirector.InCombat || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Resting) return "";
             bool pad = Pad.Connected && Pad.LastUsed;
             string key = pad ? Pad.Tag(PadButton.North) : Act.Bare ? AssistKeyName() : "U";
             if (stage == PetStageRules.Baby) return Time.time >= _sparkAskedAt ? key + ": spark that leaves its mark" : "";
-            if (!full) return "";
+            if (!full) return NearWorth(Gauntlets.Main) > 1f ? "NEAR YOU: your " + PetHeartRules.Title(HeartOf(r)) + " blows hit 20% harder" : "";
             string both = key + ": together   hold " + key + ": one";
             return stage >= PetStageRules.Master ? both + "   " + (pad ? Pad.Tag(PadButton.LT) + "+" + key : "RMB+" + key) + ": UNLEASH" : both;
         }

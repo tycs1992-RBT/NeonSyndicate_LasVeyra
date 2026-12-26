@@ -89,12 +89,13 @@ namespace NeonSyndicate
         private void TeachPets()
         {
             CompanionRecord r = Active;
-            if (r == null || _body == null || _body.Hidden || !Partner(r)) return;
+            if (r == null || _body == null || _body.Hidden) return;
             if (CombatDirector.InCombat)
             {
-                MoveBook.Teach("pet.assist");
+                MoveBook.Teach(StageOf(r) == PetStageRules.Baby ? "pet.spark" : "pet.assist");
                 return;
             }
+            if (!Partner(r)) return;
             if (MoveBook.Known("pet.heart")) return;
             for (int i = 0; i < PetHeartRules.Families; i++)
                 if ((WarFamily)i != PetHeartRules.Natural(r.Archetype) && OwnsHeart(r, (WarFamily)i))

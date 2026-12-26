@@ -223,7 +223,7 @@ namespace NeonSyndicate
         {
             if (!Fair(c)) return;
             bool boss = ResonanceSystem.IsBossLike(c);
-            float worth = damage * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus * LootGauntlets.Worth(kind);
+            float worth = damage * (1f + 0.05f * (Gauntlets.Level(kind) - 1)) * PlayerCombat.CoreBonus * LootGauntlets.Worth(kind) * BondSystem.NearWorth(kind);
             DamageInfo info = DamageInfo.Make(worth * Abilities.PowerScale, c.ChestPosition, direction, p.gameObject, type);
             info.Force = boss ? 0f : 1f;
             info.Poise = boss ? 0f : 6f;

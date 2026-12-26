@@ -782,6 +782,12 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/HudLayout04E.cs",
     "Assets/NeonSyndicate/Tests/EditMode/Bonds04ETests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 6 part 4: Unleash (camera, effects, pet system)",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/CompanionController.Life04G.cs"
+   ]
   }
  ],
  "new_in": [
