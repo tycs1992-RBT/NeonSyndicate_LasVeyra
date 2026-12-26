@@ -349,7 +349,8 @@ traits of loot gauntlets and never set anything off by themselves.
   blow of a chain can be met. The others stand back meanwhile. One Clash in nine seconds with an ordinary enemy, captains always. Numbers: `Combat/Battle/ClashRules`.
 - **Catch and throw**: with open palms (hold right mouse | LT) a crystal bolt from the front stays in your hand. Attack, or let the
   palms go, and it flies back with 1.7 times its damage. Two bolts at most, three seconds. The caught bolt burns as a ball in the
-  raised palm beside his head, thrown it wears the colour of his hands and bursts four metres wide. Numbers: `CatchThrowRules`.
+  raised palm beside his head, thrown it wears the colour of his hands and bursts four metres wide. Numbers: `CatchThrowRules`. Opening the
+  palms breaks a punch off right after its hit, on both controls. In a clash nothing else is started until it is over.
 - **Enemies learn**: after the same hand move twice a crystal plate with the shape of that hand grows on their arms. The third time
   they block it or step aside. Any other move breaks the plates and leaves them open for 1.4 seconds. They forget after eight
   seconds. On Story nobody strikes back after a block. The sign: a fighter who knows your move holds both forearms before the chest,

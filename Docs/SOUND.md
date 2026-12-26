@@ -28,6 +28,8 @@ voice and the words (`SpokenLines.Key`), so a changed line looks for a new recor
   `SpeechCast` says who speaks with which voice.
 - **Music**: `Audio/FootMusic`. `TuneMind` decides what kind of piece fits (day, night, wilds, home, fight, boss, breach, and so on)
   and when it is simply quiet: one to three minutes of rest after a calm piece. Fight music only in a real fight.
+- **Loudness**: `Audio/SoundCeiling.cs` sits beside the listener and holds the whole mix just under full scale (the numbers are in
+  `SoundCeilingRules`). In a big fight so many effects met that their sum crackled. What is quieter than the ceiling is not touched.
 - **Import**: `Scripts/Editor/SoundImportDefaults.cs` sets short effects, speech and music the right way when the files come in.
 
 ## The tools (`tools/sound`)

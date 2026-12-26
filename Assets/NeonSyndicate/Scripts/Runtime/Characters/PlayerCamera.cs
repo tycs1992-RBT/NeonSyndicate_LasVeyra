@@ -84,6 +84,7 @@ namespace NeonSyndicate
             cam.allowHDR = true;
             cam.allowMSAA = true;
             go.AddComponent<AudioListener>();
+            go.AddComponent<SoundCeiling>();
             go.AddComponent<NeonPost>();
             PlayerCamera pc = go.AddComponent<PlayerCamera>();
             pc.Cam = cam;
