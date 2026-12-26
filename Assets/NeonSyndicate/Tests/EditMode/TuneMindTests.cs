@@ -355,5 +355,20 @@ namespace NeonSyndicate.Tests
             e.Run(6f);
             Assert.That(e.Heard, Is.Empty);
         }
+
+        [TestCase(FootQuiet.Vehicle)]
+        [TestCase(FootQuiet.OtherMusic)]
+        public void AClosingNeverPlaysOverTheRadioOrAStoryScene(FootQuiet quiet)
+        {
+            Evening e = new Evening(Table);
+            e.Run(3f);
+            e.Scene.Quiet = quiet;
+            e.Run(6f);
+            e.Mind.CloseWith("victory");
+            for (float t = 0f; t < 8f; t += Dt) { e.Frame(); Assert.That(e.Mind.Now, Is.Not.EqualTo(TuneMind.Use.Closing)); }
+            // Out of the car again: it is over and does not come late.
+            e.Scene.Quiet = FootQuiet.None;
+            for (float t = 0f; t < 8f; t += Dt) { e.Frame(); Assert.That(e.Mind.Now, Is.Not.EqualTo(TuneMind.Use.Closing), "a late closing"); }
+        }
     }
 }

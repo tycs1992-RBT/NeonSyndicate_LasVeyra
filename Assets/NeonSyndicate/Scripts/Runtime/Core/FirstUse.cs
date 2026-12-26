@@ -19,7 +19,7 @@ namespace NeonSyndicate
         private readonly List<Type> _types = new List<Type>();
         private readonly List<MethodBase> _methods = new List<MethodBase>();
         private readonly Stopwatch _watch = new Stopwatch();
-        private int _type, _method, _thing, _wait;
+        private int _type, _method, _thing = -3, _wait;
 
         /// <summary>What was made ready so far, for the debug page and the tests: methods, meshes and sounds, and the time it took.</summary>
         public static int Methods, Things;
@@ -61,9 +61,14 @@ namespace NeonSyndicate
             if (most <= 0f) return;
             _watch.Restart();
             bool more = false;
-            // The heavy things first while nothing moves; while he walks one now and then.
+            // The heavy things first, several in a frame while nothing moves; while he walks one now and then.
             if (_wait > 0) _wait--;
-            else if (NextThing()) { more = true; if (Game.IsPlaying) _wait = FirstUseRules.WalkGap; }
+            else if (NextThing())
+            {
+                more = true;
+                if (Game.IsPlaying) _wait = FirstUseRules.WalkGap;
+                else while (_watch.Elapsed.TotalMilliseconds < most && NextThing()) { }
+            }
             while (_watch.Elapsed.TotalMilliseconds < most && NextMethod()) more = true;
             Spent += (float)_watch.Elapsed.TotalMilliseconds;
             if (more || _wait > 0 || _type < _types.Count) return;
@@ -97,20 +102,78 @@ namespace NeonSyndicate
             return true;
         }
 
+        private const int GloveParts = 6, GloveLevels = 3, CrewPieces = 2;
+
+        /// <summary>One part of the gauntlets of a family, so that changing the pair in front waits for nothing.</summary>
+        private static void GlovePart(int i)
+        {
+            int family = i / (GloveParts * GloveLevels), part = i / GloveLevels % GloveParts;
+            string name = part == 0 ? LookGloveRules.Cuff(family) : part == 1 ? LookGloveRules.Back(family) : part == 2 ? LookGloveRules.Segment(family)
+                : part == 3 ? LookGloveRules.Tip(family) : part == 4 ? LookGloveRules.Heart(family) : LookGloveRules.Crest(family);
+            Solid(name, i % GloveLevels);
+        }
+
+        /// <summary>One piece of the carved gauntlets that an enemy crew of a family wears.</summary>
+        private static void CrewPart(int i)
+        {
+            ArmPiece[] list = LookArmRules.Crew((WarFamily)(i / (CrewPieces * GloveLevels)));
+            int piece = i / GloveLevels % CrewPieces;
+            if (piece >= list.Length) return;
+            Solid(list[piece].Part, i % GloveLevels);
+            if (i % GloveLevels == 0) Skins(list[piece].Part);
+        }
+
+        /// <summary>Reads a carved part and makes its mesh, when the part exists.</summary>
+        private static void Solid(string name, int level)
+        {
+            if (LookGear.Get(name, level) != null) LookGear.Solid(name, level);
+        }
+
+        /// <summary>The surfaces of a carved part, which are made with its first wearer.</summary>
+        private static void Skins(string name)
+        {
+            GearPart part = LookGear.Get(name, 0);
+            if (part == null || part.Slots == null) return;
+            for (int i = 0; i < part.Slots.Length; i++) LookArmShape.Skin(part.Slots[i]);
+        }
+
+        private static readonly VehicleClass[] Wardens = { VehicleClass.Police, VehicleClass.PoliceSUV, VehicleClass.Enforcer };
+
+        /// <summary>One whole car of the wardens and its siren, built and thrown away while nothing moves: its parts stay ready for the first that drives up.</summary>
+        private static void Car(int i)
+        {
+            if (Game.Audio != null && i < 2) Game.Audio.PrepareLoop(i == 0 ? SfxId.Siren : SfxId.SirenYelp);
+            VehicleDef d = Game.IsPlaying ? null : VehicleDb.FirstOfClass(Wardens[i]);
+            if (d == null || d.Paints == null || d.Paints.Length == 0) return;
+            // Far below the world, gone at the end of the frame (switched off it would keep its own meshes for ever).
+            GameObject go = new GameObject("First use car");
+            go.transform.position = new Vector3(0f, -5000f, 0f);
+            try { VehicleModels.Build(d, go.transform, d.Paints[0]); }
+            finally { Destroy(go); }
+        }
+
         /// <summary>Builds one mesh or one sound now. False when all are there.</summary>
         private bool NextThing()
         {
             int shapes = (int)HandShape.Count * 2, styles = Enum.GetValues(typeof(ArmKind)).Length, sounds = HandSounds.Kinds * HandSounds.Families;
-            if (_thing >= shapes + styles + sounds) return false;
+            int gloves = LookGloveRules.Families * GloveParts * GloveLevels, crew = LookGloveRules.Families * CrewPieces * GloveLevels;
+            int all = BattleFx.FirstShapes + shapes + styles + sounds + gloves + crew + SwarmSounds.All + HordeBossSounds.All;
+            if (_thing >= all) return false;
             int i = _thing++;
             try
             {
-                if (i < shapes) HandLight.Hand((HandShape)(i / 2), i % 2 == 1);
-                else if (i < shapes + styles) HandLight.Weapon((ArmKind)(i - shapes));
-                else HandSounds.Clip((HandSound)((i - shapes - styles) / HandSounds.Families), (WarFamily)((i - shapes - styles) % HandSounds.Families));
+                if (i < 0) Car(i + Wardens.Length);
+                else if (i < BattleFx.FirstShapes) BattleFx.FirstShape(i);
+                else if ((i -= BattleFx.FirstShapes) < shapes) HandLight.Hand((HandShape)(i / 2), i % 2 == 1);
+                else if ((i -= shapes) < styles) HandLight.Weapon((ArmKind)i);
+                else if ((i -= styles) < sounds) HandSounds.Clip((HandSound)(i / HandSounds.Families), (WarFamily)(i % HandSounds.Families));
+                else if ((i -= sounds) < gloves) GlovePart(i);
+                else if ((i -= gloves) < crew) CrewPart(i);
+                else if ((i -= crew) < SwarmSounds.All) SwarmSounds.Prepare(i);
+                else HordeBossSounds.Prepare(i - SwarmSounds.All);
                 Things++;
             }
-            catch (Exception e) { Log.Warn("First use: thing " + i + " (" + e.Message + ")."); }
+            catch (Exception e) { Log.Warn("First use: thing " + (_thing - 1) + " (" + e.Message + ")."); }
             return true;
         }
     }

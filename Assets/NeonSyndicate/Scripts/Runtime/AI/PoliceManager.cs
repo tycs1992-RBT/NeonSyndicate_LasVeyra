@@ -35,6 +35,7 @@ namespace NeonSyndicate
             Units.RemoveAll(v => v == null);
             Officers.RemoveAll(n => n == null);
             ClearHeliWreck();
+            BoardNext(stars);
             if (stars == 0)
             {
                 if (_responseActive) _quietUntil04F = Time.time + CityCombatRules04F.QuietSeconds;
@@ -73,8 +74,7 @@ namespace NeonSyndicate
                 RecruitPatrols(stars);
                 int available = AvailableOfficers(stars);
                 if (available > 0 && CountActiveUnits() < PoliceResponseRules.Cars(Settings.Difficulty, stars)) SpawnUnit(stars, available);
-                available = AvailableOfficers(stars);
-                if (available > 0 && !Game.Player.InVehicle) SpawnFootSquad(stars, available);
+                _footIn = FootLater;
             }
             UpdateUnits(stars);
             UpdateHeli(stars);
@@ -244,12 +244,12 @@ namespace NeonSyndicate
             ai.PursuitTarget = Game.Player;
             bool swat = def.Class == VehicleClass.Enforcer;
             int crew = Mathf.Min(crewLimit, Mathf.Min(def.Seats, swat ? 4 : 2));
+            // A mission gets its whole crew at once; a car of the ordinary answer fills up over the next frames.
             for (int i = 0; i < crew; i++)
             {
-                NpcController o = NpcController.Spawn(ground + Vector3.up, yaw, swat ? NpcRole.Swat : NpcRole.Police, WardenLook04F(stars, swat, i), -1);
-                ArmWarden04F(o, stars, swat, i);
-                o.EnterVehicleImmediate(v, i);
-                Officers.Add(o);
+                // The count of this call goes up by the whole crew below, so a later one takes that off his turn again.
+                if (i == 0 || crewLimit == int.MaxValue) Board(v, i, i, stars, swat);
+                else _seats.Enqueue(new Seat { Car = v, Index = i, Turn = StoryPursuit04F ? i : i - crew, Stars = stars, Swat = swat });
             }
             Units.Add(v);
             if (crewLimit != int.MaxValue && !StoryPursuit04F) _incidentSpent04F += crew;

@@ -8,7 +8,6 @@ namespace NeonSyndicate
     {
         private float _readOpenUntil = -9f, _slideFrom = -9f, _slideDone;
         private Vector3 _slideWay;
-        private CharacterController _slideBody;
 
         /// <summary>The frame in which he last blocked or dodged a hand move he knew.</summary>
         internal int RefusedFrame { get; set; } = -1;
@@ -66,12 +65,11 @@ namespace NeonSyndicate
             away = away.sqrMagnitude < 0.01f ? -transform.forward : away.normalized;
             Vector3 side = Vector3.Cross(Vector3.up, away);
             if (Random.value < 0.5f) side = -side;
-            // To the side with room for it.
-            if (Physics.Raycast(transform.position + Vector3.up, side, ReadRules.SlideMetres + 0.5f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) side = -side;
+            // To the side with room for it, straight back when there is none.
+            if (!BodyPush.Room(this, side * ReadRules.SlideMetres)) side = BodyPush.Room(this, -side * ReadRules.SlideMetres) ? -side : Vector3.zero;
             _slideWay = (side + away * 0.25f).normalized * ReadRules.SlideMetres;
             _slideFrom = Time.time;
             _slideDone = 0f;
-            if (_slideBody == null) _slideBody = GetComponent<CharacterController>();
             Anim.DodgeDir = transform.InverseTransformDirection(_slideWay.normalized);
             Anim.DodgeT = 0f;
             if (Game.Fx != null && Rig != null && Rig.Body != null) Game.Fx.TravelAfterimage(Rig.Body, 0.45f, CrewFamily);
@@ -97,7 +95,7 @@ namespace NeonSyndicate
                 return false;
             }
             float done = 1f - (1f - t) * (1f - t);
-            if (_slideBody != null && _slideBody.enabled) _slideBody.Move(_slideWay * (done - _slideDone) + Vector3.down * (2f * dt));
+            BodyPush.Step(this, _slideWay * (done - _slideDone));
             _slideDone = done;
             Anim.DodgeT = t;
             return true;

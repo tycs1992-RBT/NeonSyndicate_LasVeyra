@@ -211,5 +211,14 @@ namespace NeonSyndicate
                 default: return 0f;
             }
         }
+
+        /// <summary>
+        /// How loud its owner wants a running sound, without the effects slider: what it plays at now, taken apart. With the
+        /// slider at nothing that cannot be heard any more, then the loudness from before counts.
+        /// </summary>
+        public static float OwnLoudness(float plays, float slider, float before)
+        {
+            return slider > 0.001f ? plays / slider : before;
+        }
     }
 }

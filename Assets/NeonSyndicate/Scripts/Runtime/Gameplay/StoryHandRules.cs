@@ -30,6 +30,19 @@ namespace NeonSyndicate
         public const float WardWindow = 360f;
         /// <summary>A hand move counts against a Keeper for this long after he did it (seconds), and from this far (metres).</summary>
         public const float KeeperWindow = 1.6f, KeeperReach = 18f, KeeperNear = 6.5f;
+        /// <summary>A beam strikes where it burns: its hits count only while it burns and a moment after (seconds).</summary>
+        public const float BeamWindow = 0.35f;
+
+        /// <summary>
+        /// True when a hit may still crack the seal for this hand move: done not too long ago and not counted before. Every hand
+        /// move counts once, whatever else strikes after it; the beam counts on while it burns.
+        /// </summary>
+        public static bool StillCounts(HandMove move, float now, float doneAt, float countedAt)
+        {
+            if (now - doneAt > (move == HandMove.Beam ? BeamWindow : KeeperWindow)) return false;
+            return move == HandMove.Beam || doneAt > countedAt + 0.02f;
+        }
+
         /// <summary>The right hand move takes this share of a Keeper's life each time. Three good ones break it.</summary>
         public const float KeeperShare = 0.34f;
 

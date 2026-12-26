@@ -79,6 +79,12 @@ namespace NeonSyndicate
 
         private static Mesh ReadMesh(ReadSignShapes.Faces f) { return Bake(f.Points, f.Normals, f.Tris); }
 
+        private static Mesh ReadSlab() { return Kept("read slab", () => ReadMesh(ReadSignShapes.Slab())); }
+
+        private static Mesh ReadRim() { return Kept("read rim", () => ReadMesh(ReadSignShapes.Rim())); }
+
+        private static Mesh ReadPicture(ReadShape shape) { return Kept("read sign " + shape, () => ReadMesh(ReadSignShapes.Sign(shape))); }
+
         /// <summary>His colour in four strengths: 0 dull, 1 the rim, 2 the picture, 3 ringing. Laid over the picture, so it stays a colour by day.</summary>
         private static Material ReadLight(WarFamily f, int strength)
         {
@@ -128,9 +134,9 @@ namespace NeonSyndicate
             s.Born = Time.time;
             s.HitAt = -9f;
             s.GoneAt = float.MaxValue;
-            s.SlabF.sharedMesh = Kept("read slab", () => ReadMesh(ReadSignShapes.Slab()));
-            s.RimF.sharedMesh = Kept("read rim", () => ReadMesh(ReadSignShapes.Rim()));
-            s.SignF.sharedMesh = Kept("read sign " + shape, () => ReadMesh(ReadSignShapes.Sign(shape)));
+            s.SlabF.sharedMesh = ReadSlab();
+            s.RimF.sharedMesh = ReadRim();
+            s.SignF.sharedMesh = ReadPicture(shape);
             s.SignR.enabled = true;
             s.SlideR.enabled = false;
             s.SlideF.sharedMesh = SlideMesh(mine);

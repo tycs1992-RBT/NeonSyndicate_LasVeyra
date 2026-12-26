@@ -167,10 +167,10 @@ namespace NeonSyndicate
         /// <summary>Where the data drive falls: on open ground beside the courier, never inside a car or a wall.</summary>
         private static Vector3 DrivePlace(MissionContext c, NpcController courier, Vector3 market)
         {
-            if (courier == null) return OpenGround(c, market, Game.PlayerPosition);
+            if (courier == null) return OpenGround(c, market, market);
             if (courier.InVehicle) return Beside(c, courier.CurrentVehicle, market, 2.5f);
             Vector3 at = courier.IsRagdolled && courier.Ragdoll != null ? courier.Ragdoll.HipsPosition : courier.transform.position;
-            return OpenGround(c, at, Game.PlayerPosition);
+            return OpenGround(c, at, at);
         }
 
         // ------------------------------------------------------------------ The Flooded Grid: the ambulance clock

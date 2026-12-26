@@ -164,7 +164,12 @@ namespace NeonSyndicate
             if (up && !_palmsOpen) _palmsFrom = Time.time;
             bool letGo = _palmsOpen && !up;
             _palmsOpen = up;
-            if (CaughtBolts == 0) return;
+            if (CaughtBolts == 0)
+            {
+                // Nothing left to throw: an old order must not send the next bolt off the moment he catches it.
+                _secondAt = _releaseAt = -9f;
+                return;
+            }
             if (!CanUse(p))
             {
                 DropCaught(true);

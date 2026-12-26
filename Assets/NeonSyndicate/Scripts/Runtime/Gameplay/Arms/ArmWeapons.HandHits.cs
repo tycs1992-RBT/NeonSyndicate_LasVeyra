@@ -367,8 +367,7 @@ namespace NeonSyndicate
                 }
                 else if (!Creature.InSwarm(c) && LightOne(c) && !c.IsDead)
                 {
-                    CharacterController body = c.GetComponent<CharacterController>();
-                    if (body != null && body.enabled) body.Move(Vector3.ClampMagnitude(Flat(to), HandMoveRules.VoidDragSpeed * dt));
+                    BodyPush.Step(c, Vector3.ClampMagnitude(Flat(to), HandMoveRules.VoidDragSpeed * dt));
                 }
             }
             return any;

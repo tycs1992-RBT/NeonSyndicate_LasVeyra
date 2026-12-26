@@ -47,7 +47,6 @@ namespace NeonSyndicate
         private struct Tug
         {
             public CharacterBase Who;
-            public CharacterController Body;
             public Vector3 Left;
         }
 
@@ -336,10 +335,9 @@ namespace NeonSyndicate
         /// <summary>Drags somebody this far over the next moments (the whip).</summary>
         private void Drag(CharacterBase c, Vector3 way)
         {
+            way.y = 0f;
             if (c == null || _tugs.Count >= TugCap || way.sqrMagnitude < 0.01f) return;
-            CharacterController body = c.GetComponent<CharacterController>();
-            if (body == null) return;
-            _tugs.Add(new Tug { Who = c, Body = body, Left = way });
+            _tugs.Add(new Tug { Who = c, Left = way });
         }
 
         private void TickTugs(float dt)
@@ -347,13 +345,12 @@ namespace NeonSyndicate
             for (int i = _tugs.Count - 1; i >= 0; i--)
             {
                 Tug t = _tugs[i];
-                if (t.Who == null || t.Who.IsDead || t.Body == null || !t.Body.enabled || t.Left.sqrMagnitude < 0.0004f)
+                Vector3 step = Vector3.ClampMagnitude(t.Left, 9f * dt);
+                if (t.Left.sqrMagnitude < 0.0004f || !BodyPush.Step(t.Who, step))
                 {
                     _tugs.RemoveAt(i);
                     continue;
                 }
-                Vector3 step = Vector3.ClampMagnitude(t.Left, 9f * dt);
-                t.Body.Move(step);
                 t.Left -= step;
                 _tugs[i] = t;
             }

@@ -91,9 +91,9 @@ namespace NeonSyndicate
             c.Objective("");
             c.ClearTimer();
             c.M.CrimesIgnored = false;
-            StoryHands.Pay(c.Def.Id, 907);
             yield return c.Talk("Officer Valez (phone)", "Three seals gone. Every hunter they signed free is back on my list, and this time the cell holds.",
                 "Officer Valez (phone)", "The ward is shut. I saw nothing, you broke nothing. Nice hands, though.");
+            StoryHands.Pay(c.Def.Id, 907);
         }
 
         private static WarFamily KeeperFamily(KeeperKind kind)
@@ -131,7 +131,7 @@ namespace NeonSyndicate
         private readonly KeeperBody _body;
         private readonly SealDisc _disc;
         private readonly List<GameObject> _signs = new List<GameObject>();
-        private float _share = 1f, _crackAt = -9f;
+        private float _share = 1f, _crackAt = -9f, _countedAt = -99f;
         private bool _open;
 
         /// <summary>How whole the seal is, 1 to 0.</summary>
@@ -172,7 +172,7 @@ namespace NeonSyndicate
         /// <summary>A crystal bolt he caught and threw back struck this Keeper: it cracks the drifting one like a volley.</summary>
         public void ThrownBolt(Vector3 at)
         {
-            if (_kind != KeeperKind.Floating || _open || _owner == null || _owner.IsDead || Game.Player == null || !Crack(at)) return;
+            if (_kind != KeeperKind.Floating || _open || _owner == null || _owner.IsDead || Game.Player == null || !Crack(at, -99f)) return;
             // The last third went to his own bolt: he falls as he would to a volley.
             Fall(at);
         }
@@ -187,7 +187,7 @@ namespace NeonSyndicate
             HandMove move = StoryHandRules.Shown(_kind);
             if (_kind == KeeperKind.Floating || !_watch.Did(move)) return;
             Vector3 way = MathUtil.Flat(_owner.transform.position - Game.PlayerPosition);
-            if (!StoryHandRules.CloseMoveCounts(move, way.magnitude, Vector3.Dot(way.normalized, Game.Player.transform.forward)) || !Crack(_owner.ChestPosition)) return;
+            if (!StoryHandRules.CloseMoveCounts(move, way.magnitude, Vector3.Dot(way.normalized, Game.Player.transform.forward)) || !Crack(_owner.ChestPosition, _watch.DoneAt(move))) return;
             Fall(_owner.ChestPosition);
         }
 
@@ -216,30 +216,35 @@ namespace NeonSyndicate
             if (_open) return true;
             if (_owner == null || !info.FromPlayer || info.Amount <= 0f) return false;
             bool right = _kind == KeeperKind.Floating && info.Crew;
-            float far = MathUtil.FlatDistance(_owner.transform.position, Game.PlayerPosition);
+            float far = MathUtil.FlatDistance(_owner.transform.position, Game.PlayerPosition), doneAt = -99f;
             for (int m = 0; m < HandMoveRules.Moves && !right; m++)
             {
                 HandMove move = (HandMove)m;
-                right = StoryHandRules.Opens(_kind, move) && _watch.Since(move) <= StoryHandRules.KeeperWindow && far <= StoryHandRules.KeeperReachOf(_kind, move);
+                if (!StoryHandRules.Opens(_kind, move) || far > StoryHandRules.KeeperReachOf(_kind, move)) continue;
+                doneAt = _watch.DoneAt(move);
+                right = StoryHandRules.StillCounts(move, Time.time, doneAt, _countedAt);
             }
             if (!right)
             {
+                // The rest of the hit that has just cracked it makes no dull sound of its own.
+                if (Time.time - _crackAt < 0.7f) return false;
                 _look.Hit(info.Point);
                 BattleSounds.Play(BattleSounds.Clip.WardHit, _owner.CrewFamily, info.Point, 0.5f, 0.8f);
                 return false;
             }
-            if (!Crack(info.Point)) return false;
+            if (!Crack(info.Point, doneAt)) return false;
             info.Amount = _owner.Health.Health + _owner.Health.Armor + 1000f;
             info.Flags |= DamageFlags.Unblockable;
             return true;
         }
 
-        /// <summary>One right hand move: a third of the seal goes. True when it shattered.</summary>
-        private bool Crack(Vector3 at)
+        /// <summary>One right hand move, done at this time: a third of the seal goes. True when it shattered.</summary>
+        private bool Crack(Vector3 at, float doneAt)
         {
             if (_open) return true;
             if (Time.time - _crackAt < 0.45f) return false;
             _crackAt = Time.time;
+            _countedAt = Mathf.Max(_countedAt, doneAt);
             _share -= StoryHandRules.KeeperShare;
             bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
             BattleFx.Impact(at, Vector3.up, StoryHands.Mine(), _share > 0f ? 0.6f : 1.1f);

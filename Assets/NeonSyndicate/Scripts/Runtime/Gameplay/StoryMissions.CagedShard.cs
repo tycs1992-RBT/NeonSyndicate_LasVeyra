@@ -74,7 +74,6 @@ namespace NeonSyndicate
             // He stands where Jax waited in the beginning, so that the two talk face to face.
             yield return c.DriveTo(MissionManager.PoiPos("Jax Calder", forge), 9f, "Bring the heart shard home to Jax's forge. It rides at your shoulder.", null);
             yield return ExitVehicleStep(c, "Get off the ride.");
-            StoryHands.Pay(c.Def.Id, 901);
             yield return c.Talk("Jax Calder", "Listen to that. My fire has its voice back. I thought I would be hammering cold iron for the rest of my days.",
                 "Jax Calder", "You and the girl have a friend with a hot forge now. When your hands want better iron, ride into my workshop.",
                 "Luma (phone)", "Dad, I felt you carry it. The stone sings louder every time you bring something home. It wants you in the sky.");
@@ -87,6 +86,7 @@ namespace NeonSyndicate
                 if (last != null) last.Flare = true;
                 yield return c.Wait(1.8f);
             }
+            StoryHands.Pay(c.Def.Id, 901);
         }
 
         /// <summary>The Giant Hand breaks the cage: the use button at the cage calls it, since nobody sways there.</summary>
@@ -129,7 +129,7 @@ namespace NeonSyndicate
                 else
                 {
                     c.Target(cage.transform.position);
-                    c.Objective("Break the cage: Giant Hand (" + (PadWords.Active ? "Y" : "E") + " at the skyride)");
+                    c.Objective("Break the cage: Giant Hand (" + (PadWords.Active ? MoveBook.PadNames("Y") : "E") + " at the skyride)");
                 }
                 yield return null;
             }

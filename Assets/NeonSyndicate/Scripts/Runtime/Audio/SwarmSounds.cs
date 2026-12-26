@@ -59,6 +59,11 @@ namespace NeonSyndicate
             return s;
         }
 
+        /// <summary>How many clips there are, and one of them made now: FirstUse asks for them while the game loads.</summary>
+        internal const int All = (int)Clip.Count * Kinds;
+
+        internal static void Prepare(int i) { if (Ready()) Get((Clip)(i / Kinds), i % Kinds); }
+
         private static AudioClip Get(Clip c, int kind)
         {
             int i = (int)c * Kinds + (kind & 3);

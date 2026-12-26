@@ -163,5 +163,24 @@ namespace NeonSyndicate.Tests
             Assert.Greater(StoryHandRules.KeeperReachOf(KeeperKind.Stone, HandMove.Pound), StoryHandRules.Reach(HandMove.Pound), "the reach grows with the giant");
             Assert.AreEqual(12, StoryHandRules.PlateMoves.Length * StoryHandRules.ShardsOfPlate, "a third of the cage for each plate");
         }
+
+        [Test]
+        public void EachHandMoveCracksAKeeperOnce()
+        {
+            // One pound, then quick punches: only the pound counts.
+            Assert.IsTrue(StoryHandRules.StillCounts(HandMove.Pound, 10.1f, 10f, -99f), "the pound itself");
+            Assert.IsFalse(StoryHandRules.StillCounts(HandMove.Pound, 10.7f, 10f, 10f), "a punch after a pound that has counted");
+            Assert.IsTrue(StoryHandRules.StillCounts(HandMove.Pound, 11.3f, 11.2f, 10f), "the next pound");
+            Assert.IsFalse(StoryHandRules.StillCounts(HandMove.Pound, 10f + StoryHandRules.KeeperWindow + 0.1f, 10f, -99f), "a pound too long ago");
+            // The coals of an Ember volley go off half a second after its shards.
+            Assert.IsFalse(StoryHandRules.StillCounts(HandMove.Volley, 5.9f, 5.2f, 5.2f), "the coals of the same volley");
+        }
+
+        [Test]
+        public void ABeamCountsOnlyWhileItBurns()
+        {
+            Assert.IsTrue(StoryHandRules.StillCounts(HandMove.Beam, 20.5f, 20.5f, 20f), "it burns on");
+            Assert.IsFalse(StoryHandRules.StillCounts(HandMove.Beam, 21f, 20.5f, 20f), "a punch after it went out");
+        }
     }
 }

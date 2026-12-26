@@ -134,7 +134,15 @@ namespace NeonSyndicate
         /// <summary>The crown of a champion: seven tall crystals of his family in a ring over his head.</summary>
         internal static Transform Crown(Transform parent, WarFamily f, float height)
         {
-            Mesh mesh = Kept("crown " + f, () =>
+            MeshRenderer r = Part("Champion crown", parent, CrownMesh(f), Lit(f));
+            r.gameObject.layer = parent.gameObject.layer;
+            r.transform.localPosition = new Vector3(0f, height, 0f);
+            return r.transform;
+        }
+
+        private static Mesh CrownMesh(WarFamily f)
+        {
+            return Kept("crown " + f, () =>
             {
                 List<Vector3> p = new List<Vector3>(), n = new List<Vector3>();
                 List<int> t = new List<int>();
@@ -147,10 +155,6 @@ namespace NeonSyndicate
                 }
                 return Bake(p, n, t);
             });
-            MeshRenderer r = Part("Champion crown", parent, mesh, Lit(f));
-            r.gameObject.layer = parent.gameObject.layer;
-            r.transform.localPosition = new Vector3(0f, height, 0f);
-            return r.transform;
         }
 
         /// <summary>One arm of the crew's carved gauntlets: a piece on the forearm and one on the shoulder.</summary>

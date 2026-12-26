@@ -212,6 +212,7 @@ namespace NeonSyndicate
             s.dopplerLevel = 0.4f;
             s.volume = volume * Settings.SfxVolume * RecordedSounds.LevelOf(s.clip);
             if (s.clip != null) s.Play();
+            KeepLoop(s, volume * RecordedSounds.LevelOf(s.clip));
             return s;
         }
 
@@ -253,6 +254,7 @@ namespace NeonSyndicate
         private void Update()
         {
             AudioListener.volume = Settings.MasterVolume;
+            TickLoops();
             TickFrontier04OG();
             if (_thunderDelay >= 0f)
             {

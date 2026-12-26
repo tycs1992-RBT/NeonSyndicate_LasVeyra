@@ -51,6 +51,9 @@ namespace NeonSyndicate
 
         /// <summary>Seconds since he did this move the last time (a large number when never).</summary>
         public float Since(HandMove m) { Tick(); return Time.time - _at[(int)m]; }
+
+        /// <summary>When he did this move the last time (long ago when never).</summary>
+        public float DoneAt(HandMove m) { Tick(); return _at[(int)m]; }
     }
 
     /// <summary>
@@ -231,7 +234,7 @@ namespace NeonSyndicate
         /// <summary>How a hand move is done on what he holds now: the keyboard words or the controller words.</summary>
         public static string How(HandMove m)
         {
-            return HandMoveWords.Names[(int)m] + " (" + (PadWords.Active ? HandMoveWords.Pads[(int)m] : HandMoveWords.Keys[(int)m]) + ")";
+            return HandMoveWords.Names[(int)m] + " (" + (PadWords.Active ? MoveBook.PadNames(HandMoveWords.Pads[(int)m]) : HandMoveWords.Keys[(int)m]) + ")";
         }
     }
 

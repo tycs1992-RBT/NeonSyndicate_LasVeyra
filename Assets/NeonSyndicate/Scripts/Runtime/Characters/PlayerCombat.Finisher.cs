@@ -64,7 +64,7 @@ namespace NeonSyndicate
         /// <summary>Reads the use button and starts the finisher (called from Tick, before other attacks).</summary>
         private void TickFinishInput(bool canControl)
         {
-            if (!canControl || Finishing || P.InVehicle || (State != Phase.Free && State != Phase.Attacking)) return;
+            if (!canControl || Clashing || Finishing || P.InVehicle || (State != Phase.Free && State != Phase.Attacking)) return;
             if (StartsLinkGiant()) return;
             CharacterBase t = FinishTarget;
             if (t == null) return;

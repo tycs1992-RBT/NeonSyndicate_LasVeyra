@@ -139,5 +139,18 @@ namespace NeonSyndicate.Tests
             }
             return looks == 0 ? 0f : sum / looks;
         }
+
+        [Test]
+        public void TheEffectsSliderReachesASoundThatRunsAndGivesItBack()
+        {
+            // A siren at 0.6 of full, the slider at a half: it plays at 0.3.
+            float own = SoundCalmRules.OwnLoudness(0.3f, 0.5f, 1f);
+            Assert.AreEqual(0.6f, own, 0.001f);
+            // The slider goes to nothing and comes back: the siren is as loud as before.
+            float again = SoundCalmRules.OwnLoudness(0f, 0f, own);
+            Assert.AreEqual(0.6f, again, 0.001f);
+            // Its owner has switched it off in between: it stays off.
+            Assert.AreEqual(0f, SoundCalmRules.OwnLoudness(0f, 0.5f, own), 0.001f);
+        }
     }
 }

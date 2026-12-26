@@ -771,6 +771,8 @@ namespace NeonSyndicate
             {
                 if (v == null) continue;
                 v.MissionCritical = false;
+                v.Invulnerable = false;
+                v.NoEntry = false;
                 if (v.HasPlayer || (passed && ctx.KeepVehiclesOnPass))
                 {
                     if (Game.Traffic != null) Game.Traffic.Adopt(v);

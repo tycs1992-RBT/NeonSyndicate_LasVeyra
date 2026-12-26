@@ -275,7 +275,8 @@ namespace NeonSyndicate
 
         internal void LetGoOfClash()
         {
-            if (_clash == null) return;
+            // An enemy who was destroyed counts as null for Unity, but the pose still has to end.
+            if (ReferenceEquals(_clash, null)) return;
             _clash = null;
             Motion = Vector3.zero;
             P.Anim.CrystalCast04G = 0f;

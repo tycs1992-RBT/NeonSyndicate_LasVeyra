@@ -84,6 +84,8 @@ namespace NeonSyndicate
             {
                 if (_bolts.Count > 0 || _with != null) Clear();
                 if (Game.State == GameState.Loading || Game.State == GameState.Title) ClearRead();
+                // A last blow can lead straight into a scene: it plays at its own speed.
+                EndSlow();
                 return;
             }
             TickClash();

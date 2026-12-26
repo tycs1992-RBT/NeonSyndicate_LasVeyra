@@ -106,7 +106,7 @@ namespace NeonSyndicate
             string tag = c.Def.Id + ":crystal_wake_04i";
             float damage = Settings.Difficulty == DifficultyLevel.Story ? 0.65f :
                 Settings.Difficulty == DifficultyLevel.Balanced ? 0.85f : 1f;
-            Vector3 pack = OpenGround(c, center, Game.PlayerPosition);
+            Vector3 pack = OpenGround(c, center, center);
             Game.Creatures.SpawnGroup("glass_mite", pack, strong ? 9 : 6, new CreatureSpawnOptions
             {
                 Tag = tag, Persistent = true, Hostile = true, Seed = seed, DamageScale = damage
@@ -138,7 +138,7 @@ namespace NeonSyndicate
         {
             if (c == null || c.Def == null || Game.Creatures == null) return;
             string tag = c.Def.Id + ":crystal_wake_04i";
-            Vector3 at = OpenGround(c, center, Game.PlayerPosition);
+            Vector3 at = OpenGround(c, center, center);
             Game.Creatures.SpawnGroup("hollow", at, 3, new CreatureSpawnOptions
             {
                 Tag = tag, Persistent = true, Hostile = false, Seed = 48081,
@@ -237,6 +237,8 @@ namespace NeonSyndicate
         /// <summary>Moves a spawn point out of walls and buildings (toward a reference point, then to the nearest sidewalk).</summary>
 public static Vector3 OpenGround(MissionContext c, Vector3 p, Vector3 toward)
         {
+            // He may fly high above it all: then there is no ground under him to measure by, and the place itself is the measure.
+            if (!Physics.Raycast(toward + Vector3.up * 3f, Vector3.down, 8f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) toward = p;
             // Nobody is put into a canal bed or onto a roof: the ground must lie near the height of the place they belong to.
             float home = PedManager.Ground(toward).y;
             for (int k = 0; k < 7; k++)

@@ -47,6 +47,9 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>Makes what a loop plays now, so that the first siren waits for nothing.</summary>
+        internal void PrepareLoop(SfxId id) { LoopClip(id); }
+
         /// <summary>
         /// What a loop plays: the recording as it is, or the made sound; one with a steady tone comes in a version with rests.
         /// A single sound that is repeated (the calling stone) asks for a file of its own, "name loop": the recording of the

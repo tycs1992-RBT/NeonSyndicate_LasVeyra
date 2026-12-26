@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-25, 13:50, end of the Fable sprints. One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-25, 22:15, during Run 5 (fights that fight back). One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game before Run 2: 46 percent. Now: 97 percent.**
+**The whole game before Run 2: 42 percent. Now: 97 percent.**
 
-Rows: 87. Start: 7 finished, 19 code complete, 35 half, 26 missing. Now: 77 finished, 9 code complete, 1 half, 0 missing.
+Rows: 95. Start: 7 finished, 19 code complete, 35 half, 34 missing. Now: 85 finished, 6 code complete, 4 half, 0 missing. The three sound rows went down on purpose: what was there is out.
 
 
 ## Story and tasks
@@ -119,9 +119,9 @@ Rows: 87. Start: 7 finished, 19 code complete, 35 half, 26 missing. Now: 77 fini
 | Keyboard and controller | Half (code complete, not seen working) | Half (code complete, not seen working) | Every action has a button on both. Many were pressed with a test controller in Unity, not every one. |
 | Settings and graphics | Finished | Finished | Four presets. High in the built game at 1920x1080, all stops together: 9.8 milliseconds a frame, 102 frames per second; a fight against ten 78 to 92, a horde of 48 109 to 144 (25 December, Unity closed). An open Unity editor beside the game takes its graphics memory and makes it crawl. |
 | Saves | Finished | Finished | Checked writes with a backup, a copy of an old save loaded. |
-| Music | Half | Half (code complete, not seen working) | Seven pieces on foot that follow place and danger. Nobody has listened yet. |
-| Sounds | Half | Half (code complete, not seen working) | Own sounds for steps, blows and towns. Nobody has listened yet. |
-| Voices | Missing | Half (code complete, not seen working) | Made by code for every line of talk, can be switched off. Nobody has listened yet. |
+| Music | Half | Half | The computed songs are out, they were annoying. The player for recorded music and the list of pieces are built, but no piece is in the game yet: the download waits for the owner's yes. Until then there is no music. |
+| Sounds | Half | Half | Every sound asks for a recording first now. The recordings wait for the same yes; until then the computed sounds are kept short and quiet. |
+| Voices | Missing | Half | The murmur is out. All 1,451 lines have a speaker with a voice of their own and can be spoken in real English by a free voice program; its download waits for the same yes. Until then the lines are silent text. |
 | Help for players who need it | Half | Half (code complete, not seen working) | Text size, contrast, colours, subtitles, hints and lessons. |
 
 ## Crystal battles, hordes and hidden places
@@ -135,6 +135,12 @@ These came with Run 3 and the sprints after it, so all of them were missing at t
 | Twelve styles and their mastery | Missing | Finished | Until now called forms. Three for each family, each with its own reach, speed, far move and special, and five levels of mastery. The weapon of a style is made of light, flashes out of the hand for the moment of the move and breaks. All twelve seen in Unity. |
 | Powers that leave the hands | Missing | Finished | Each of the 17 powers has its own hand shape and leaves a hand, a fist or both palms. All 17 were seen in Unity, Drive Sigil on a glider. |
 | Five answers | Missing | Finished | Guard, Parry, Catch, Slip and Clash. Every enemy attack with crystal shows a sign first and has one best answer. |
+| Clash won by timing | Missing | Finished | A fist meets an enemy's crystal blow, or the Twin Beam a caster's beam, and both push. Three beats, one press on each. Won, lost and won great, all seen in Unity. |
+| Catch and throw | Missing | Finished | An open palm stops a crystal bolt from the front and throws it back with 1.7 times its damage. Seen in Unity. |
+| Enemies that learn | Missing | Finished | After the same hand move twice, crystal plates with the shape of that hand grow on their arms and the third is blocked or dodged. Another move breaks the plates and leaves them open. Seen in Unity. |
+| Linked moves | Missing | Finished | Uppercut into Giant Hand, clap into Ground Pound, Palm Blast into Dash Punch. The pet joins one of them in each family. All three seen in Unity with the pet. |
+| Forged gauntlets, living fists | Missing | Finished | Four outlines from behind, twelve named pairs of their own, light that climbs the cuff with the charge and flares on a hit. All seen in Unity. |
+| Three missions as fantasy (m01, m07, m09) | Missing | Finished | The caged heart shard, the three Seal Keepers and the Warden's tribute wagon. All three walked to their end in Unity, m09 also with a failure at both checkpoints. |
 | Marks, Fusions and the wheel of four | Missing | Finished | Two families make a Fusion, one makes an Overtone, all without a gun. The stronger family breaks wards faster. |
 | Crews that fight with crystal | Missing | Finished | Striker, caster, warder and handler in every crew, captains who mix them. |
 | Pet as a partner, Bond Form | Missing | Finished | It marks, sets off marks, takes a blow for you and can melt into the gauntlets. |

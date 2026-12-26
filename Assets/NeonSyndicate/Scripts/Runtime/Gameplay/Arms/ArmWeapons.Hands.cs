@@ -70,6 +70,13 @@ namespace NeonSyndicate
         /// <summary>Palm, beam and volley. A press a moment too early is remembered.</summary>
         private void ReadHands(PlayerController p)
         {
+            if (CrewBattle.InClash)
+            {
+                // The attack button pushes now: no palm blast, no volley, and nothing of it is remembered for afterwards.
+                _askPalm = _askVolley = -9f;
+                _palmHeld = _palmWaits = false;
+                return;
+            }
             if (Act.PalmDown && !AsksThrow())
             {
                 _askPalm = _palmFrom = Time.time;
@@ -77,7 +84,7 @@ namespace NeonSyndicate
                 _palmWaits = p.Combat.State == PlayerCombat.Phase.Staggered || p.Combat.State == PlayerCombat.Phase.Dodging;
             }
             if (!Act.PalmHeld) _palmHeld = false;
-            if (!_palmHeld || CrewBattle.InClash) _palmWaits = false;
+            if (!_palmHeld) _palmWaits = false;
             if (Act.VolleyDown) _askVolley = Time.time;
             if (p.Combat.State != PlayerCombat.Phase.Free || p.Combat.CounterTarget != null) return;
             // His own press comes before a far move that goes by itself. A palm that is out makes room for what comes next.

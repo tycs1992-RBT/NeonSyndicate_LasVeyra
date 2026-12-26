@@ -254,8 +254,8 @@ namespace NeonSyndicate
                 _money[i].Time -= dt;
                 if (_money[i].Time <= 0f) _money.RemoveAt(i);
             }
-            // While the pause holds a voice in the middle of its line, the words wait with it.
-            if (!VoicePlayer.Waits) _subTime -= dt;
+            // The words wait through a pause, with the voice in the middle of its line or without one.
+            if (!VoicePlayer.Waits && !GameTime.Paused) _subTime -= dt;
             if (CalmHud.BannerRuns) _bannerTime -= dt;
             _bigTime -= dt;
             _damageDirTime -= dt;

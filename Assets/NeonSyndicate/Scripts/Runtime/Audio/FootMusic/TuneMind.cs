@@ -236,7 +236,9 @@ namespace NeonSyndicate
         private void StartClosing()
         {
             TuneTrack t = PieceFor(_closing);
-            if (t == null || _clock > _closeUntil) { _closing = ""; return; }
+            // Never over the radio of a ride or the music of a story scene.
+            bool other = _scene.Quiet == FootQuiet.Vehicle || _scene.Quiet == FootQuiet.OtherMusic;
+            if (t == null || other || _clock > _closeUntil) { _closing = ""; return; }
             ITuneDeck d = With(t.File);
             if (d == null)
             {

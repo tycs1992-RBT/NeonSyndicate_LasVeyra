@@ -107,7 +107,9 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             TickLearning();
             // Every playthrough begins with the gauntlets in hand, not with the gun of the last save.
-            if (Game.State == GameState.Loading || Game.State == GameState.Title) { _dressed = false; EndCatch(); }
+            if (Game.State == GameState.Loading || Game.State == GameState.Title) _dressed = false;
+            // Nothing he caught or threw back stays through a scene, an arrest or his death.
+            if (!Game.IsPlaying && Game.State != GameState.Paused) EndCatch();
             // Nothing of a named gauntlet stands around in a scene, on the title or while a game loads.
             if ((_iceShown || _mirageShown) && !Game.IsPlaying && Game.State != GameState.Paused) EndNamed();
             if (Game.IsPlaying && p != null)
@@ -129,7 +131,7 @@ namespace NeonSyndicate
                 LootGauntlets.Tick(p);
                 TickNamed(p, dt);
                 TickLessons(p, dt);
-                if (!_wheel && Act.Bare) ReadQuickPowers(p);
+                if (!_wheel && Act.Bare && !CrewBattle.InClash) ReadQuickPowers(p);
             }
             bool can = CanUse(p);
             if (!can)
@@ -155,8 +157,12 @@ namespace NeonSyndicate
             if (p.Combat.GauntletsOn)
             {
                 ReadHands(p);
-                ReadFar(p);
-                ReadSpecial(p);
+                // Both hands push in a clash.
+                if (!CrewBattle.InClash)
+                {
+                    ReadFar(p);
+                    ReadSpecial(p);
+                }
                 ReadGifts(p);
             }
             else if (Act.HandSpecial || Act.FarDown)

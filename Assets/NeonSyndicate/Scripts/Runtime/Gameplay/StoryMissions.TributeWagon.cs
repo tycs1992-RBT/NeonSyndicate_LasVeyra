@@ -31,8 +31,7 @@ namespace NeonSyndicate
             }
             c.PartDone(2, Game.PlayerPosition);
             c.ReleaseStagedContact04L("Sable Knox");
-            Vector3 mine = Game.PlayerPosition;
-            NpcController sableNpc = c.Enemy(OpenGround(c, fight + new Vector3(10f, 0f, 6f), mine), WeaponId.Fists, NamedLook(901, 4, 0, true), 260f);
+            NpcController sableNpc = c.Enemy(OpenGround(c, fight + new Vector3(10f, 0f, 6f), fight), WeaponId.Fists, NamedLook(901, 4, 0, true), 260f);
             sableNpc.DisplayName = "Sable Knox";
             sableNpc.FightAs(CrewKind.Caster, WarFamily.Void, 2);
             List<NpcController> betray = Squad(c, fight, 5, 16f, new[] { WeaponId.Fists }, 100f, r => Gangs.Look(lotus, r), 95);
@@ -43,9 +42,9 @@ namespace NeonSyndicate
                 "Sable Knox", "Then I will take yours to him instead, bearer. It is worth the whole wagon.");
             yield return c.KillAll(betray, "Sable Knox has turned on you. Break her oathbreakers.", "Oathbreakers");
             c.KeepVehiclesOnPass = false;
-            StoryHands.Pay(c.Def.Id, 909);
             yield return c.Talk("Jax Calder (phone)", "I watched them go over my roof. A whole river of lights, heading for the Manor. My forge has not sung like that in years.",
                 "Jax Calder (phone)", "Bring me those lock plates some time. I will hammer you a pair of gauntlets out of the Warden's own iron. He will hate that.");
+            StoryHands.Pay(c.Def.Id, 909);
         }
 
         /// <summary>Where the tribute wagon is bound: the Warden's sky dock at the old airstrip (the same road as before).</summary>
@@ -70,6 +69,8 @@ namespace NeonSyndicate
             // From here the wagon is a thing for his hands: the screen no longer offers to get in.
             wagon.NoEntry = true;
             PutUpright(wagon);
+            // Shot down to the last, it burned on and blew up in the middle of the next fight.
+            if (wagon.OnFire) wagon.Repair();
             wagon.Invulnerable = true;
             TrafficDriver halt = wagon.GetComponent<TrafficDriver>();
             if (halt != null) halt.Mode = DriveMode.Stopped;
@@ -197,7 +198,7 @@ namespace NeonSyndicate
                 if (near != null)
                 {
                     c.Target(near.transform.position);
-                    c.Objective("Lock plate: " + (near.Needs == HandMove.GiantHand ? "Giant Hand (" + (PadWords.Active ? "Y" : "E") + " at the plate)" : StoryHands.How(near.Needs)));
+                    c.Objective("Lock plate: " + (near.Needs == HandMove.GiantHand ? "Giant Hand (" + (PadWords.Active ? MoveBook.PadNames("Y") : "E") + " at the plate)" : StoryHands.How(near.Needs)));
                 }
                 yield return null;
             }

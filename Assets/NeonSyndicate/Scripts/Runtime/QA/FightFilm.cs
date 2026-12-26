@@ -19,16 +19,25 @@ namespace NeonSyndicate
         /// <summary>Pictures that may wait to be written; more are left out, so that filming never stops the game.</summary>
         private const int MostWaiting = 24;
 
+        /// <summary>The pictures are at most this wide: less to copy and to write, and the clip has this size anyway.</summary>
+        private const int Widest = 1280;
+
         private string _folder;
         private int _rate, _next, _waiting, _written, _missed;
         private double _start;
         private bool _on;
         private RenderTexture _screen, _small;
+        /// <summary>The memory of the pictures, used again and again, so that filming leaves nothing to clean up.</summary>
+        private readonly System.Collections.Concurrent.ConcurrentBag<byte[]> _free = new System.Collections.Concurrent.ConcurrentBag<byte[]>();
         private FightFilmEar _ear;
 
         /// <summary>How many pictures were written so far, and how many the game had no time for.</summary>
         public int Written { get { return _written; } }
         public int Missed { get { return _missed; } }
+
+        /// <summary>Seconds of film so far, and the folder it goes into.</summary>
+        public float Seconds { get { return (float)(Time.realtimeSinceStartupAsDouble - _start); } }
+        public string Folder { get { return _folder; } }
 
         /// <summary>Starts filming into a folder (it is made when it is missing), rate pictures a second.</summary>
         public static FightFilm Begin(string folder, int rate)
@@ -69,11 +78,11 @@ namespace NeonSyndicate
 
         private void Take(int number)
         {
-            int w = Screen.width, h = Screen.height;
-            if (_screen == null || _screen.width != w || _screen.height != h)
+            int full = Screen.width, tall = Screen.height, w = Mathf.Min(full, Widest) & ~1, h = Mathf.RoundToInt(tall * (w / (float)full)) & ~1;
+            if (_screen == null || _screen.width != full || _screen.height != tall)
             {
                 Free();
-                _screen = new RenderTexture(w, h, 0, GraphicsFormat.R8G8B8A8_SRGB) { name = "Fight film screen" };
+                _screen = new RenderTexture(full, tall, 0, GraphicsFormat.R8G8B8A8_SRGB) { name = "Fight film screen", filterMode = FilterMode.Bilinear };
                 _small = new RenderTexture(w, h, 0, GraphicsFormat.R8G8B8A8_SRGB) { name = "Fight film picture" };
             }
             ScreenCapture.CaptureScreenshotIntoRenderTexture(_screen);
@@ -92,7 +101,10 @@ namespace NeonSyndicate
                 _missed++;
                 return;
             }
-            byte[] raw = r.GetData<byte>().ToArray();
+            Unity.Collections.NativeArray<byte> data = r.GetData<byte>();
+            byte[] raw;
+            if (!_free.TryTake(out raw) || raw.Length != data.Length) raw = new byte[data.Length];
+            data.CopyTo(raw);
             string file = Path.Combine(_folder, "f_" + number.ToString("00000") + ".jpg");
             ThreadPool.QueueUserWorkItem(o =>
             {
@@ -102,7 +114,11 @@ namespace NeonSyndicate
                     Interlocked.Increment(ref _written);
                 }
                 catch (Exception) { Interlocked.Increment(ref _missed); }
-                finally { Interlocked.Decrement(ref _waiting); }
+                finally
+                {
+                    _free.Add(raw);
+                    Interlocked.Decrement(ref _waiting);
+                }
             });
         }
 

@@ -14,9 +14,11 @@ namespace NeonSyndicate
         private static readonly string[] Names =
         {
             "ArmWeapons", "ArmSounds", "Abilities", "BattleFx", "BattleSounds", "BattleHooks", "BondSystem", "CaughtArm", "CaughtBolt", "ClashCore", "ClashRules",
-            "CombatDirector", "CombatFeedbackH8S", "CombatTellsH8S", "CompanionController", "CrewBattle", "CrewWard", "DamageNumbers", "FacetFx", "FightFeel", "Fx",
+            "CharacterBase", "CharacterHealth", "CombatDirector", "CombatFeedbackH8S", "CombatTellsH8S", "CompanionController", "Creature", "CrewBattle", "CrewWard",
+            "DamageNumbers", "FacetFx", "FightFeel", "Fx",
             "Gauntlet", "GloveGlow", "HandFist", "HandFx", "HandLight", "HandPalm", "HandMove", "HandSounds", "HumanoidPose", "LinkRules", "LinkSign", "LookArm",
-            "LookGlove", "LootGauntlets", "MarkFusion", "MeleeImpact", "MeleeTrail", "PlayerCombat", "PowerFx", "PowerHands", "PowerShots", "ReadRules", "ReadSign",
+            "LookGlove", "LookMachineSuit", "LootGauntlets", "MarkFusion", "MeleeImpact", "MeleeTrail", "NpcController", "PlayerCamera", "PlayerCombat", "PlayerController",
+            "PoliceManager", "PowerFx", "PowerHands", "PowerShots", "Ragdoll", "ReadRules", "ReadSign",
             "ResonanceSystem", "ShatterCut"
         };
 

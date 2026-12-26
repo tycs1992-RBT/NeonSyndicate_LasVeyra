@@ -135,19 +135,21 @@ namespace NeonSyndicate
             PaintBurst();
             if (_with == null)
             {
+                // He was taken out of the world in the middle of it (a mission ended): the hands let go.
+                if (!ReferenceEquals(_with, null) || _clash != null) CancelClash();
                 TickWays(p);
                 return;
             }
             // Every way out that is not a win or a loss ends it cleanly: a menu, a fall, a ragdoll, a car, somebody gone.
             if (GameTime.Paused || GInput.GameplayBlocked || p == null || p.IsDead || p.IsRagdolled || p.InVehicle || _with.IsDead || _with.IsRagdolled
-                || p.Combat == null || !p.Combat.Clashing || Vector3.Distance(p.transform.position, _with.transform.position) > (_kind == ClashKind.Beam ? 24f : 14f))
+                || (_with is NpcController bout && bout.RingRetired) || p.Combat == null || !p.Combat.Clashing || Vector3.Distance(p.transform.position, _with.transform.position) > (_kind == ClashKind.Beam ? 24f : 14f))
             {
                 CancelClash();
                 return;
             }
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
             _for += dt;
-            bool press = GInput.GameMouseDown(0) || Act.PadLight || Act.PadHeavy;
+            bool press = Act.ClashPress;
             // Only the first press of a beat counts, and it is judged at once.
             if (press && !_pressed && _for >= ClashRules.Grace && _score.Beat < ClashRules.Beats)
             {
@@ -285,10 +287,12 @@ namespace NeonSyndicate
             if (!won) BattleFx.Ring(theirs, p.transform.position + Vector3.up * 0.1f, Vector3.up, 0.3f, half, 0.12f, 0.4f, true);
             BattleFx.Shards(weak, at, push + Vector3.up * 0.4f, 7f, 0.9f, 0.06f, 1.2f, calm ? 4 : 9);
             BattleFx.Shards(strong, at, push + Vector3.up * 0.2f, 8f, 0.8f, 0.045f, 1.2f, calm ? 3 : 6);
-            if (calm) return;
-            GameTime.Request(SlowKey, ClashCoreRules.Slow);
-            _slowUntil = Time.unscaledTime + ClashCoreRules.SlowSeconds;
-            if (!great || with.IsDead) return;
+            if (!calm)
+            {
+                GameTime.Request(SlowKey, ClashCoreRules.Slow);
+                _slowUntil = Time.unscaledTime + ClashCoreRules.SlowSeconds;
+            }
+            if (!won || !great || with.IsDead) return;
             // Three of three: the enemy is thrown off his feet.
             with.Knockdown(push * 7f + Vector3.up * 2.5f, with.ChestPosition, 0.8f);
         }
@@ -353,7 +357,7 @@ namespace NeonSyndicate
             EndSlow();
             _burstFrom = -9f;
             if (_burst != null && _burst.Render != null) _burst.Hide();
-            if (_with == null && _clash == null) return;
+            if (ReferenceEquals(_with, null) && _clash == null) return;
             if (_clash != null) _clash.Cancel();
             NpcController n = _with as NpcController;
             Forget();

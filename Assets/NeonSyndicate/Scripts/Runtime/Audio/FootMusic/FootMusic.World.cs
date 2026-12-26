@@ -35,7 +35,7 @@ namespace NeonSyndicate
         {
             PlayerController p = Game.Player;
             Vector3 at = Game.PlayerPosition;
-            TuneScene s = new TuneScene { Place = _scene.Place ?? TuneRole.Day, Title = Game.State == GameState.Title };
+            TuneScene s = new TuneScene { Place = _scene.Place ?? TuneRole.Day, Title = Game.State == GameState.Title && !StoryTune.Heard };
             bool dead = p != null && p.IsDead;
             bool playing = p != null && !dead && (Game.State == GameState.Playing || Game.State == GameState.Cutscene || Game.State == GameState.Paused);
             if (dead && !_wasDead && _played) { _fight.Reset(); _mind.CloseWith(TuneRole.Defeat); }

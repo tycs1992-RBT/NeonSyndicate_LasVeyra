@@ -39,6 +39,9 @@ namespace NeonSyndicate
         /// <summary>The palm blast: the attack button (left mouse, RB) went down while the palms aim.</summary>
         public static bool PalmDown { get { return FarAimHeld && (GInput.GameMouseDown(0) || (PadFree && !Pad.Held(PadButton.LB) && Pad.Down(PadButton.RB))); } }
 
+        /// <summary>The beat of a clash: an attack button (left mouse, RB, RT) went down, whatever else he holds.</summary>
+        public static bool ClashPress { get { return Free && (GInput.GameMouseDown(0) || (PadFree && (Pad.Down(PadButton.RB) || Pad.Down(PadButton.RT)))); } }
+
         /// <summary>The button of the palm blast is still held: after a moment both palms send the beam.</summary>
         public static bool PalmHeld { get { return FarAimHeld && (GInput.GameMouse(0) || (PadFree && Pad.Held(PadButton.RB))); } }
 

@@ -269,6 +269,7 @@ namespace NeonSyndicate
             Game.Cam.Pitch = 8f;
             p.PutGunAway();
             p.Combat.ResetState();
+            Dress();
             Gauntlets.SetMain(_main);
             Gauntlets.SetOff(_off);
             Fresh(p);
@@ -394,6 +395,7 @@ namespace NeonSyndicate
                 return;
             }
             TollTick();
+            FilmTick();
             Watch(p, now);
             Play(p, now);
         }
@@ -570,6 +572,7 @@ namespace NeonSyndicate
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            LevelOn();
             RememberLessons();
             BattleSave s = Gauntlets.Save;
             _wasUse = s.FormUse != null ? (int[])s.FormUse.Clone() : null;
@@ -609,6 +612,7 @@ namespace NeonSyndicate
         {
             if (!_taken) return;
             _taken = false;
+            LevelBack();
             BattleHooks.Hit -= OnHit;
             BattleHooks.Swapped -= OnSwapped;
             BattleHooks.Answered -= OnAnswered;

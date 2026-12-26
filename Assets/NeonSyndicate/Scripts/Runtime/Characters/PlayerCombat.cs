@@ -192,9 +192,13 @@ namespace NeonSyndicate
             if (canControl)
             {
                 if (Act.LockOn && !(gun && P.Aiming)) ToggleLock();
-                if (Act.Heal) TryDrink();
-                if (Act.Dodge) BufferDodge04G(wish);
-                AdvanceDodge04G();
+                // In a clash he stands and pushes: a dodge or a drink would freeze and run on after it.
+                if (!Clashing)
+                {
+                    if (Act.Heal) TryDrink();
+                    if (Act.Dodge) BufferDodge04G(wish);
+                    AdvanceDodge04G();
+                }
             }
 
             if (TickClash(dt, canControl)) return;
