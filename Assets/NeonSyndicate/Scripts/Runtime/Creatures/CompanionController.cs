@@ -276,6 +276,7 @@ namespace NeonSyndicate
             DenPose(ref p);
             Rig.Pose.Solve(ref p, adt);
             Rig.ApplyPose();
+            SwellLook();
             float breathe = 0.12f * Mathf.Sin(_clock * 1.7f);
             Rig.SetGlow(1f + breathe + _glowBoost + _alert * 0.25f);
         }

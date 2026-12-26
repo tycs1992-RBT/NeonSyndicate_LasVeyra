@@ -131,7 +131,7 @@ namespace NeonSyndicate
             if (r != null) c.State = r.State;
             if (!c.HasPet || target == null) return c;
             c.PlayerBusy = pl.IsDead || pl.InVehicle || pl.IsRagdolled;
-            c.PetBusy = _riding || ((AssistBusy || _body.Leaping) && _ak != AssistKind.Own);
+            c.PetBusy = _riding || ((AssistBusy || (_body.Leaping && !OnlyShows)) && _ak != AssistKind.Own);
             c.Sneaking = pl.Crouched;
             c.Carrying = pl.HeldPerson != null || pl.HeldVehicle != null;
             c.PetDistance = (_body.transform.position - pl.transform.position).magnitude;
@@ -260,7 +260,7 @@ namespace NeonSyndicate
             if (pl.InVehicle || pl.IsRagdolled || pl.HeldPerson != null || pl.HeldVehicle != null || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Fused) return false;
             // The team chain has its own moment and goes first.
             if (_synergyRunning04N || ResonanceSystem.Chains04N.Available(Time.time)) return false;
-            if (_body.Leaping || (AssistBusy && !_bracing)) return false;
+            if ((_body.Leaping && !OnlyShows) || (AssistBusy && !_bracing)) return false;
             if ((_body.transform.position - pl.transform.position).magnitude > PetHeartRules.LinkRange) return false;
             CharacterBase target = TogetherTarget(pl);
             IDamageable boss = null;

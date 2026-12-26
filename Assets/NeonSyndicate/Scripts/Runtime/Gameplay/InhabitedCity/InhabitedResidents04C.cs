@@ -81,6 +81,8 @@ namespace NeonSyndicate
                     if (_selected[i].Bodies[slot] != null) { ReleaseBody(_selected[i], slot, false); excess--; }
             if (!_owner.ResidentsAtBoot) return;
             if (!CanAdmitResidents()) return;
+            // Nobody walks into a house while he fights: one body costs a stumble in a single frame. They come right after.
+            if (FightHush.Seconds > 0f) return;
             // Hosts at all admitted venues are considered before optional visitors. One synchronous body build per slice.
             for (int slot = 0; slot <= InhabitedResidentRules04C.VisitorsPerVenue(preset); slot++)
                 foreach (Site site in _selected) if (TrySpawn(site, slot, preset)) return;

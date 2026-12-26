@@ -305,10 +305,10 @@ namespace NeonSyndicate
         internal static void CaughtLeaves(WarFamily mine, Vector3 at, Vector3 way)
         {
             if (Root == null) return;
-            Ring(mine, at + way * 0.2f, way, 0.18f, 0.95f, 0.10f, 0.22f, false);
-            Ring(mine, at + way * 0.9f, way, 0.12f, 0.60f, 0.07f, 0.26f, false);
+            // Small: the hand only lets go. What one should look at is the bolt on its way.
+            Ring(mine, at + way * 0.1f, way, 0.14f, 0.50f, 0.07f, 0.18f, false);
             Shards(mine, at, way, 11f, 0.35f, 0.10f, 0.35f, Calm ? 5 : 10);
-            Glint(at, mine, 3.5f, 6f, 0.14f);
+            Glint(at, mine, 1.7f, 3.5f, 0.12f);
         }
 
         /// <summary>The thrown bolt lands: a burst about four metres wide in his own colour.</summary>

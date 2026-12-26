@@ -19,7 +19,7 @@ namespace NeonSyndicate
             public float Begins, Life, Size;
         }
 
-        private const int KFire = 0, KBolt = 1, KPress = 2, KRide = 3, KCall = 4, KReach = 5;
+        private const int KFire = 0, KBolt = 1, KPress = 2, KRide = 3, KCall = 4, KReach = 5, KFlash = 6;
         private static readonly Part[] _parts = new Part[24];
         private static int _partNext;
 
@@ -46,6 +46,9 @@ namespace NeonSyndicate
             Add(KCall, f, pet.ChestPosition, pet.ChestPosition, null, 0.1f, 0.35f, 0.9f);
             PetThread(p, pet, f, pet.ChestPosition);
         }
+
+        /// <summary>One short flash of blades, so wide, at this place.</summary>
+        internal static void Flash(Vector3 at, WarFamily f, float wide, float seconds) { Add(KFlash, f, at, at, null, 0f, seconds, wide); }
 
         /// <summary>Its fire flies from its mouth to a seed and lights it.</summary>
         internal static void Fire(Vector3 from, Vector3 to, WarFamily f, float wait) { Add(KFire, f, from, to, null, wait, 0.42f, 1f); }
@@ -287,6 +290,19 @@ namespace NeonSyndicate
                         Vector3 o = new Vector3(Mathf.Cos(turn), 0.35f * Mathf.Sin(turn * 2f + i), Mathf.Sin(turn)), way = new Vector3(-o.z, 0.25f, o.x);
                         Vector3 mid = Vector3.Lerp(p.A, at + o * 1.05f, reach);
                         Thorn(p.F, mid - way * 0.55f, mid + way * 0.7f, 0.2f, a);
+                    }
+                    break;
+                }
+                case KFlash:
+                {
+                    // All of it in the first moment: a star of blades, every other one shorter.
+                    int n = Calm ? 6 : 11;
+                    float grow = Mathf.Clamp01(0.8f + t);
+                    for (int i = 0; i < n; i++)
+                    {
+                        float turn = (i + 0.4f * Rnd(i * 3.1f + seed)) / n * 6.2832f, far = p.Size * 0.5f * ((i & 1) == 0 ? 1f : 0.66f) * grow;
+                        Vector3 way = _right * Mathf.Cos(turn) + _up * Mathf.Sin(turn);
+                        Thorn(p.F, p.A + way * (0.05f * p.Size), p.A + way * far, 0.17f * p.Size, a);
                     }
                     break;
                 }

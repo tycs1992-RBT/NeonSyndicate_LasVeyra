@@ -26,6 +26,8 @@ namespace NeonSyndicate
         /// <summary>The plate on his other arm. Only the first one of a pair has it and moves the arms.</summary>
         internal ReadSign Twin;
         internal bool Second;
+        /// <summary>Where the plate sat on his body when it broke, seen from his chest.</summary>
+        internal Vector3 Off;
 
         /// <summary>False while the move he knows would go through (he has just blocked one).</summary>
         public bool Ready = true;
@@ -49,7 +51,7 @@ namespace NeonSyndicate
     public static partial class BattleFx
     {
         private const int ReadCap = 2 * ReadRules.MostPlates + 8;
-        private const float ReadGrow = 0.26f, ReadFade = 0.22f, ReadFlies = 0.62f, ReadHit = 0.34f;
+        private const float ReadGrow = 0.26f, ReadFade = 0.22f, ReadFlies = 0.6f, ReadHit = 0.34f;
 
         private static readonly ReadSign[] _reads = new ReadSign[ReadCap];
         /// <summary>For each family: dull, the rim, the picture on it, and everything while it rings.</summary>
@@ -273,11 +275,12 @@ namespace NeonSyndicate
 
         private static void Paint(MeshRenderer r, Material m) { if (r.sharedMaterial != m) r.sharedMaterial = m; }
 
-        /// <summary>The broken plate: its eight pieces tumble away from the blow and shrink.</summary>
+        /// <summary>The broken plate: its eight pieces burst on his arm, stay there for a moment, and tumble away.</summary>
         private static void FlyRead(ReadSign s)
         {
-            // A little slower than life, so that one sees every piece.
-            float t = (Time.time - s.GoneAt) * 0.75f;
+            float t = Time.time - s.GoneAt;
+            // As long as they hang together they go with the arm they sat on.
+            if (t < ReadSignShapes.BurstHolds && s.Who != null && s.T != null) s.T.position = s.Who.ChestPosition + s.Off;
             if (t >= ReadFlies || s.T == null)
             {
                 FreeRead(s);
@@ -335,6 +338,25 @@ namespace NeonSyndicate
         {
             if (s == null || s.State == ReadSign.Phase.Free || s.State == ReadSign.Phase.Fly || Root == null) return;
             Vector3 at = s.T.position, on = way.sqrMagnitude < 1e-4f ? s.T.forward : way.normalized;
+            if (s.Twin != null && s.Twin.State != ReadSign.Phase.Free)
+            {
+                at = (at + s.Twin.T.position) * 0.5f;
+                Shatters(s.Twin);
+            }
+            s.Twin = null;
+            Shatters(s);
+            // One very short flash as wide as both arms, in the violet of the plates, so that it never hides the pieces for long, and
+            // splinters of the dark stone that stay near.
+            Camera cam = Camera.main;
+            Vector3 eye = cam != null ? (cam.transform.position - at).normalized : -on;
+            LinkSign.Flash(at + eye * 0.25f, WarFamily.Void, 1.05f, 0.09f);
+            Shards(WarFamily.Void, at, on + Vector3.up * 0.7f, 3.2f, 0.9f, 0.11f, 0.45f, Calm ? 4 : 9);
+            Glint(at + eye * 0.5f, WarFamily.Void, 3f, 3.5f, 0.14f);
+        }
+
+        /// <summary>One plate comes apart where it sits, in its own colours: the dark stone, and its edges as bright as when it rings.</summary>
+        private static void Shatters(ReadSign s)
+        {
             if (_slabFaces == null) _slabFaces = ReadSignShapes.Slab();
             if (_rimFaces == null) _rimFaces = ReadSignShapes.Rim();
             if (s.SlabFly == null) s.SlabFly = FlyMesh(_slabFaces);
@@ -345,19 +367,11 @@ namespace NeonSyndicate
             s.RimF.sharedMesh = s.RimFly;
             s.SignR.enabled = false;
             s.SlideR.enabled = false;
-            // Eight big pieces in the colour of the plate, a metre wide from the first moment on, out of the middle of his chest.
-            Paint(s.SlabR, Lit(s.Family));
+            Paint(s.SlabR, Stone(WarFamily.Void));
             Paint(s.RimR, ReadLight(s.Family, 3));
-            if (s.Who != null) at = s.Who.ChestPosition - on * 0.35f;
-            s.T.position = at;
-            s.T.localScale = Vector3.one * Mathf.Max(1.05f, s.T.localScale.x * 1.8f) * (Calm ? 0.8f : 1f);
-            if (s.Twin != null) FreeRead(s.Twin);
-            s.Twin = null;
+            s.Off = s.Who != null ? s.T.position - s.Who.ChestPosition : Vector3.zero;
+            s.T.localScale = Vector3.one * Mathf.Max(0.58f, s.T.localScale.x * 1.15f) * (Calm ? 0.85f : 1f);
             FlyRead(s);
-            Shards(s.Family, at, on + Vector3.up * 0.6f, 7.5f, 0.9f, 0.16f, 0.7f, Calm ? 4 : 8);
-            Ring(s.Family, at, -on, 0.4f, 2.0f, 0.15f, 0.34f, false);
-            Motes(s.Family, at, on + Vector3.up, 6f, 1f, 0.06f, 0.5f, Calm ? 5 : 12);
-            Glint(at, s.Family, 4f, 6f, 0.18f);
         }
 
         /// <summary>His plate broke: a light in the player's colour burns in his chest for so long, there it hurts him more.</summary>

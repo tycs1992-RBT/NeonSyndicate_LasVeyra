@@ -9,6 +9,15 @@ namespace NeonSyndicate.Tests
         private static readonly Vector3 Chest = new Vector3(3f, 1.4f, -2f);
 
         [Test]
+        public void AThrownBoltIsSeenOnItsWayHoweverNearTheTarget()
+        {
+            Assert.AreEqual(CatchThrowRules.Speed, CatchThrowRules.Pace(12f), 1e-3f, "far away it flies at its full speed");
+            for (float far = 0.4f; far < 5f; far += 0.2f) Assert.GreaterOrEqual(far / CatchThrowRules.Pace(far), 0.15f, "at " + far);
+            Assert.Greater(CatchThrowRules.Pace(0f), 1f, "it never stands still");
+            Assert.GreaterOrEqual(CatchThrowRules.Room / CatchThrowRules.Pace(CatchThrowRules.Room), 0.15f, "right in front of him");
+        }
+
+        [Test]
         public void OnStoryTheTimeOfThePalmsNeverMatters()
         {
             Assert.IsTrue(CatchThrowRules.InTime(0, 0f));

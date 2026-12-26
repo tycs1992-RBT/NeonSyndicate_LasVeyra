@@ -20,6 +20,12 @@ namespace NeonSyndicate
         public const float Reach = 1.1f, Aside = 0.95f;
         /// <summary>Thrown back: metres a second, metres it flies, how fast it turns after its target (radians a second), half the angle he may look beside it.</summary>
         public const float Speed = 34f, Far = 45f, Homing = 7f, LookHalf = 22f;
+        /// <summary>So long everybody can see it fly, however near its target stands (seconds), and the least way it has for that (m).</summary>
+        public const float Seen = 0.17f, Room = 0.6f;
+
+        /// <summary>How fast it starts for a target so many metres away: at its full speed, or slower when it would be there before one has seen it.</summary>
+        public static float Pace(float far) { return Mathf.Min(Speed, Mathf.Max(0.35f, far) / Seen); }
+
         /// <summary>Seconds from the point where it was met into the middle of the palm.</summary>
         public const float Settle = 0.12f;
         /// <summary>Metres from the middle of his body to a bolt in his hand, so it is seen past his shoulders from behind.</summary>

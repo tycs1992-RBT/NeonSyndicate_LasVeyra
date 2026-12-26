@@ -87,7 +87,7 @@ namespace NeonSyndicate
             if (Volatile.Read(ref _round.State) == Ready) Take();
         }
 
-        /// <summary>Main thread: the cells near enough whose owners are there, and everything else the worker may not ask the engine for.</summary>
+        /// <summary>Main thread: which owners are there, a copy of the list of cells, and everything else the worker may not ask the engine for.</summary>
         private void Prepare(Camera cam, Vector3 eye, Vector3 look, float now)
         {
             _eye = eye;
@@ -103,23 +103,22 @@ namespace NeonSyndicate
             r.Error = null;
             Matrix4x4 p = Matrix4x4.Perspective(Mathf.Min(150f, cam.fieldOfView + LookFieldRules.Slack), cam.aspect, cam.nearClipPlane, cam.farClipPlane);
             GeometryUtility.CalculateFrustumPlanes(p * cam.worldToCameraMatrix, r.Planes);
+            for (int i = _holders.Count - 1; i >= 0; i--)
+            {
+                Holder h = _holders[i];
+                h.Gone = h.T == null;
+                h.Here = !h.Gone && h.T.gameObject.activeInHierarchy;
+                if (h.Gone) { _holderOf.Remove(h.T); _holders.RemoveAt(i); }
+            }
             // Cells whose owner is gone leave the list, a few at every sorting.
             for (int i = 0; i < 48 && _cells.Count > 0; i++)
             {
                 if (--_sweep < 0 || _sweep >= _cells.Count) _sweep = _cells.Count - 1;
-                if (_cells[_sweep].Owned && _cells[_sweep].Owner == null) { _copies -= _cells[_sweep].N; _cells.RemoveAt(_sweep); }
+                if (_cells[_sweep].Of != null && _cells[_sweep].Of.Gone) { _copies -= _cells[_sweep].N; _cells.RemoveAt(_sweep); }
             }
-            int n = 0;
-            for (int c = 0; c < _cells.Count; c++)
-            {
-                Cell cell = _cells[c];
-                float far = cell.Far * r.Quality;
-                if (Away(cell, eye) > far * far) continue;
-                if (cell.Owned && (cell.Owner == null || !cell.Owner.gameObject.activeInHierarchy)) continue;
-                if (n == r.Cells.Length) Array.Resize(ref r.Cells, n * 2);
-                r.Cells[n++] = cell;
-            }
-            r.CellCount = n;
+            if (r.Cells.Length < _cells.Count) r.Cells = new Cell[Mathf.NextPowerOfTwo(_cells.Count)];
+            _cells.CopyTo(r.Cells);
+            r.CellCount = _cells.Count;
             if (r.Kinds.Length < _all.Count) r.Kinds = new Kind[Mathf.NextPowerOfTwo(_all.Count)];
             _all.CopyTo(r.Kinds);
             r.KindCount = _all.Count;
@@ -169,6 +168,9 @@ namespace NeonSyndicate
             for (int c = 0; c < r.CellCount; c++)
             {
                 Cell cell = r.Cells[c];
+                if (cell.Of != null && !cell.Of.Here) continue;
+                float far = cell.Far * q, away = Away(cell, eye);
+                if (away > far * far) continue;
                 Vector3 mid = (cell.Lo + cell.Hi) * 0.5f, half = cell.Hi - mid;
                 int side = 2;
                 for (int p = 0; p < 5; p++)
@@ -178,7 +180,7 @@ namespace NeonSyndicate
                     if (d < -w) { side = 0; break; }
                     if (d < w) side = 1;
                 }
-                if (side == 0 && Away(cell, eye) > most * most) continue;
+                if (side == 0 && away > most * most) continue;
                 // The main thread may add a copy meanwhile: the count first, never more than this array holds.
                 Item[] items = cell.Items;
                 int count = Mathf.Min(cell.N, items.Length);

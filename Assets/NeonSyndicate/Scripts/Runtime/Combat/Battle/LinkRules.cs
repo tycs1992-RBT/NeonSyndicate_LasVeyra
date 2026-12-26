@@ -148,6 +148,34 @@ namespace NeonSyndicate
         /// <summary>Seconds the ribbon of light needs to reach his hand, and to run into it when the second move begins.</summary>
         public const float RibbonGrows = 0.16f, RibbonGoes = 0.26f;
 
+        /// <summary>The pet in its one link: how large it is drawn, how fast it grows, how long it stays so and how fast it shrinks again.</summary>
+        public const float PetBig = 1.85f, PetGrows = 0.1f, PetStays = 0.95f, PetShrinks = 0.3f;
+
+        /// <summary>It leaps into the picture from so far to the side, and at most so far (m).</summary>
+        public const float PetSideways = 2.6f, PetLeap = 4.5f;
+
+        /// <summary>How much of its light is there so long after it joined: 0 none, 1 all of it.</summary>
+        public static float PetLight(float age)
+        {
+            if (age <= 0f) return 0f;
+            return Mathf.Min(Mathf.Clamp01(age / PetGrows), Mathf.Clamp01((PetGrows + PetStays + PetShrinks - age) / PetShrinks));
+        }
+
+        /// <summary>How large it is drawn with so much light (1 its own size). Reduced Effects: it grows less.</summary>
+        public static float PetSize(float light, bool calm) { return 1f + (calm ? 0.5f : 1f) * (PetBig - 1f) * Mathf.SmoothStep(0f, 1f, light); }
+
+        /// <summary>The streak from the first blow into the second one: how long it is seen, how broad it is in the middle, and how long it is at least on the picture (m).</summary>
+        public const float StreakSeconds = 0.34f, StreakWide = 0.38f, StreakLong = 2.4f;
+
+        /// <summary>How broad the streak is along what is left of it (0 its tail, 1 its head): pointed at both ends, broad for most of its length.</summary>
+        public static float StreakBroad(float along) { return StreakWide * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01(along) * Mathf.PI)), 0.6f); }
+
+        /// <summary>Where its tail is (0 at the first blow). It stands whole from the first frame on, and runs after its head at the end.</summary>
+        public static float StreakTail(float age) { float k = Mathf.Clamp01((age - 0.21f) / (StreakSeconds - 0.21f)); return 0.75f * k * k; }
+
+        /// <summary>How much of it is there: all of it at once, gone at the end.</summary>
+        public static float StreakFade(float age) { return age < 0f ? 0f : 1f - Mathf.Clamp01((age - 0.25f) / (StreakSeconds - 0.25f)); }
+
         /// <summary>
         /// Which part of the ribbon is there, from the place where the first move ended (0) to his hand (1): it shoots into the hand,
         /// stands as long as the link is open, and when it is used its tail runs after it into the hand. Gone is below zero while it is open.

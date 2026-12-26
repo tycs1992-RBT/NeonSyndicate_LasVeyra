@@ -271,6 +271,9 @@ namespace NeonSyndicate
             {
                 if (_plates[i].Man == null) continue;
                 float far = (_plates[i].Who.transform.position - p.transform.position).sqrMagnitude;
+                // The one that stands well in the picture comes first, so that it can be photographed.
+                Vector3 seen = Camera.main != null ? Camera.main.WorldToViewportPoint(_plates[i].Who.ChestPosition) : new Vector3(0.5f, 0.5f, 1f);
+                if (seen.z < 1f || seen.x < 0.2f || seen.x > 0.8f || seen.y < 0.2f || seen.y > 0.85f) far += 10000f;
                 if (far >= least) continue;
                 least = far;
                 best = _plates[i];

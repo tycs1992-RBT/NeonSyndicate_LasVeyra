@@ -65,6 +65,7 @@ namespace NeonSyndicate
         {
             if (Root == null) return;
             BattleSounds.Warm();
+            FirstUse.Begin(Root.gameObject);
         }
 
         /// <summary>True when the player asked for calmer effects: everything is smaller, shorter and without lights.</summary>

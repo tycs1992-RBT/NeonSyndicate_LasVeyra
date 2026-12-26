@@ -17,6 +17,8 @@ namespace NeonSyndicate
         private static float _threadAt = -9f, _trailNext;
         private static readonly Vector3[] _trail = new Vector3[TrailMost + 1];
         private static int _trailCount;
+        private static readonly Material[] _petSkin = new Material[4];
+        private static bool _petPlain;
 
         private static void ResetRibbon()
         {
@@ -25,6 +27,8 @@ namespace NeonSyndicate
             _threadAt = -9f;
             _trailNext = 0f;
             _trailCount = 0;
+            for (int i = 0; i < _petSkin.Length; i++) _petSkin[i] = null;
+            _petPlain = false;
         }
 
         /// <summary>
@@ -75,13 +79,20 @@ namespace NeonSyndicate
         /// </summary>
         private static void DrawGlow(WarFamily f, CharacterBase who, float power, float age)
         {
-            const int n = 14;
-            Vector3 chest = who.ChestPosition, back = (chest - _cam).normalized;
-            float body = Mathf.Max(0.42f, who.BodyRadius), beat = Calm ? 0.3f : 0.5f + 0.5f * Mathf.Sin(age * 14f);
-            if (Calm) power *= 0.6f;
-            Vector3 at = chest - Vector3.up * 0.12f + back * (body + 0.12f);
+            float body = Mathf.Max(0.42f, who.BodyRadius);
             // Upright round him while he stands, a round cloud while he hangs or lies.
-            float wide = (body + 0.30f) * (1f + 0.07f * beat), high = who.IsRagdolled ? wide * 1.25f : (body + 0.70f) * (1f + 0.05f * beat);
+            DrawCloud(f, who.ChestPosition - Vector3.up * 0.12f, body + 0.12f, body + 0.30f, who.IsRagdolled ? (body + 0.30f) * 1.25f : body + 0.70f, power, age);
+        }
+
+        /// <summary>The light itself: so far behind this place, so wide and so high to each side.</summary>
+        private static void DrawCloud(WarFamily f, Vector3 at, float behind, float wide, float high, float power, float age)
+        {
+            const int n = 14;
+            float beat = Calm ? 0.3f : 0.5f + 0.5f * Mathf.Sin(age * 14f);
+            if (Calm) power *= 0.6f;
+            at += (at - _cam).normalized * behind;
+            wide *= 1f + 0.07f * beat;
+            high *= 1f + 0.05f * beat;
             // A wide patch of light: at the strength of the thin signs it would bloom to white, so it burns at about half of it.
             Color full = HandFistRules.Light(f) * 0.55f, hot = Color.Lerp(HandFistRules.Light(f), HandFistRules.Edge(f), 0.25f + 0.35f * beat) * 0.62f, none = Fade(full, 0f), ink = Fade(HandFistRules.Body(f), 0.7f * power), dry = Fade(ink, 0f);
             for (int i = 0; i < n; i++)
@@ -100,6 +111,25 @@ namespace NeonSyndicate
         private static float Ragged(WarFamily f, int i, int n) { return 1.10f + 0.36f * Rnd((i % n) * 2.3f + (int)f + (Calm ? 0f : Mathf.Floor(_now * (f == WarFamily.Storm ? 14f : 7f)))); }
 
         // ------------------------------------------------------------------ the pet
+
+        /// <summary>The light of a family that lies over the whole body of the pet while it takes part in a link, as strong as asked (0 to 1). One for each family.</summary>
+        internal static Material PetSkin(WarFamily f, float light)
+        {
+            int i = (int)f & 3;
+            if (_petPlain) return null;
+            if (_petSkin[i] == null)
+            {
+                Material m = PowerFx.Laid(BattleFx.LightMat("Pet link " + f, Color.white, null));
+                // Only the painted light can lie over a body. Without its shader the pet keeps its own skin and the light of a struck body.
+                _petPlain = m == null || !m.HasProperty("_EyeShare");
+                if (_petPlain) return null;
+                _petSkin[i] = m;
+            }
+            // A whole body is a wide patch: at the strength of the thin signs it would burn out to white.
+            Color c = Color.Lerp(HandFistRules.Light(f), HandFistRules.Edge(f), 0.18f) * 1.4f;
+            _petSkin[i].color = new Color(c.r, c.g, c.b, (Calm ? 0.4f : 0.62f) * Mathf.Clamp01(light));
+            return _petSkin[i];
+        }
 
         /// <summary>A thread from his hand to the pet; from here on the pet draws a trail behind it, that begins where it was.</summary>
         internal static void PetThread(PlayerController p, CompanionController pet, WarFamily f, Vector3 was)
@@ -121,6 +151,9 @@ namespace NeonSyndicate
             if (age < 0f || age >= TrailSeconds || _threadTo == null || _threadFrom == null || _threadTo.Hidden) return false;
             WarFamily f = _threadForm;
             Vector3 pet = _threadTo.ChestPosition;
+            // It burns as a whole while its part lasts: the same light behind it as behind the enemy a link is about.
+            float burns = _threadTo.LinkLight;
+            if (burns > 0.01f) DrawCloud(f, pet, 0.55f * burns, 0.95f, 0.85f, burns, age);
             Color hot = HandFistRules.Edge(f), full = HandFistRules.Light(f), dark = HandFistRules.Body(f);
             // The trail: the last places it was at, thin at the far end.
             if (_now >= _trailNext)

@@ -144,6 +144,10 @@ namespace NeonSyndicate.Tests
             Assert.Less(StoryHandRules.TrailWidth(7f), StoryHandRules.TrailFar);
             Assert.Greater(StoryHandRules.TrailWidth(7f), StoryHandRules.TrailNear);
             Assert.AreEqual(2f, StoryHandRules.ShardTrail, 0.001f);
+            // While they circle him the trails are lines, one above the other, never one white band.
+            Assert.LessOrEqual(StoryHandRules.TrailRound, StoryHandRules.RoundStep * 0.6f, "a gap between two circles");
+            Assert.Greater(StoryHandRules.RoundLift(1f) - StoryHandRules.RoundLift(-1f), 0.5f, "the circles stand apart");
+            Assert.Less(StoryHandRules.RoundLift(1f), 0.5f, "and stay at the height of his chest");
         }
 
         [Test]

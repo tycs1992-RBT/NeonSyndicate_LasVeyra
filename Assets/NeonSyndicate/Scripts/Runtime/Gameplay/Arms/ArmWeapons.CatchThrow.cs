@@ -30,7 +30,10 @@ namespace NeonSyndicate
             public WarFamily Family, Mine;
             public CaughtLook Ball;
             public Vector3 At, Way;
-            public float Damage, Left, Since;
+            public float Damage, Left, Since, Pace;
+            /// <summary>The soft glow of the bolt that was lent to it, and its own size: it gets that back.</summary>
+            public Transform Halo;
+            public Vector3 HaloSize;
         }
 
         private readonly PalmBolt[] _palmBolts = { new PalmBolt(), new PalmBolt() };
@@ -258,6 +261,14 @@ namespace NeonSyndicate
             CharacterBase aim = ThrowAim(p, b.Sender);
             Vector3 from = b.Look != null ? b.Look.At : HandPoint(p, hand == 1), to = aim != null ? aim.ChestPosition : p.AimPoint, way = to - from;
             way = way.sqrMagnitude > 0.01f ? way.normalized : p.transform.forward;
+            float gap = aim != null ? (to - from).magnitude - Girth(aim) : CatchThrowRules.Far;
+            Vector3 back = from - way * (CatchThrowRules.Room - gap);
+            // He stands so near that there would be no flight at all: it swings back a little first, when nothing is behind it.
+            if (gap < CatchThrowRules.Room && !Physics.Linecast(from, back - way * 0.2f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
+            {
+                from = back;
+                gap = CatchThrowRules.Room;
+            }
             BackBolt s = _backSpare.Count > 0 ? _backSpare.Pop() : new BackBolt();
             s.Aim = aim;
             s.Family = b.Family;
@@ -267,6 +278,8 @@ namespace NeonSyndicate
             s.At = from;
             s.Way = way;
             s.Left = CatchThrowRules.Far;
+            // Somebody right before him: it takes its time, or nobody would see it fly.
+            s.Pace = CatchThrowRules.Pace(gap);
             // It goes back as his own: a thick bolt in the colour of his hands with the ball at its head and a long trail.
             s.Body = BattleFx.Bolt(s.Mine, Calm ? 2.2f : 2.9f);
             if (s.Body != null)
@@ -274,8 +287,15 @@ namespace NeonSyndicate
                 Vector3 thick = s.Body.transform.localScale;
                 s.Body.transform.localScale = new Vector3(thick.x, thick.y, thick.z * 0.6f);
                 s.Body.transform.SetPositionAndRotation(from, Quaternion.LookRotation(way));
+                // Its soft glow is meant for a bolt far away: right beside his head it was all one saw, so here it is less than half as wide.
+                s.Halo = s.Body.transform.Find("Halo");
+                if (s.Halo != null)
+                {
+                    s.HaloSize = s.Halo.localScale;
+                    s.Halo.localScale = s.HaloSize * 0.42f;
+                }
             }
-            s.Ball = BattleFx.Thrown(s.Mine, 1.2f, from);
+            s.Ball = BattleFx.Thrown(s.Mine, 1.3f, from);
             if (s.Ball != null) s.Ball.Place(from, 1f, 0f);
             _backs.Add(s);
             Empty(b);
@@ -336,6 +356,8 @@ namespace NeonSyndicate
         {
             BackBolt s = _backs[i];
             _backs.RemoveAt(i);
+            if (s.Halo != null) s.Halo.localScale = s.HaloSize;
+            s.Halo = null;
             if (s.Body != null) BattleFx.Return(s.Body);
             if (s.Ball != null) s.Ball.Off();
             s.Ball = null;
@@ -348,7 +370,7 @@ namespace NeonSyndicate
         private bool FlyBack(PlayerController p, BackBolt s, float dt)
         {
             if (dt <= 0f) return true;
-            float step = Mathf.Min(CatchThrowRules.Speed * dt, s.Left);
+            float step = Mathf.Min((Time.time - s.Since < CatchThrowRules.Seen ? s.Pace : CatchThrowRules.Speed) * dt, s.Left);
             if (Fair(s.Aim)) s.Way = Vector3.RotateTowards(s.Way, (s.Aim.ChestPosition - s.At).normalized, CatchThrowRules.Homing * dt, 0f).normalized;
             CharacterBase met = null;
             float least = float.MaxValue;

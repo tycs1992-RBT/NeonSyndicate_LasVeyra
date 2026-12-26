@@ -65,6 +65,13 @@ namespace NeonSyndicate
             public float S;
         }
 
+        /// <summary>An object some cells belong to. A few hundred of them own eight thousand cells, so the engine is asked once for each owner and not once for each cell.</summary>
+        internal sealed class Holder
+        {
+            internal Transform T;
+            internal bool Here, Gone;
+        }
+
         /// <summary>A square of ground with everything that stands on it; an owner switches the whole cell on and off.</summary>
         public sealed class Cell
         {
@@ -72,8 +79,7 @@ namespace NeonSyndicate
             internal int N;
             internal Vector3 Lo = Vector3.one * 1e9f, Hi = Vector3.one * -1e9f;
             internal float Far;
-            internal Transform Owner;
-            internal bool Owned;
+            internal Holder Of;
 
             public int Count { get { return N; } }
 
@@ -104,6 +110,8 @@ namespace NeonSyndicate
         private readonly List<Kind> _all = new List<Kind>();
         private readonly Dictionary<long, Cell> _grid = new Dictionary<long, Cell>();
         private readonly Dictionary<Transform, Dictionary<long, Cell>> _owned = new Dictionary<Transform, Dictionary<long, Cell>>();
+        private readonly Dictionary<Transform, Holder> _holderOf = new Dictionary<Transform, Holder>();
+        private readonly List<Holder> _holders = new List<Holder>();
         private readonly List<Cell> _cells = new List<Cell>();
         private Vector3 _eye, _look;
         private float _fov, _next, _shadow;
@@ -168,7 +176,7 @@ namespace NeonSyndicate
             Cell cell;
             if (!grid.TryGetValue(key, out cell))
             {
-                cell = new Cell { Owner = owner, Owned = owner != null };
+                cell = new Cell { Of = f.HolderOf(owner) };
                 grid.Add(key, cell);
                 f._cells.Add(cell);
             }
@@ -179,6 +187,17 @@ namespace NeonSyndicate
             f._copies++;
             f._dirty = true;
             return true;
+        }
+
+        private Holder HolderOf(Transform owner)
+        {
+            if (owner == null) return null;
+            Holder h;
+            if (_holderOf.TryGetValue(owner, out h)) return h;
+            h = new Holder { T = owner, Here = owner.gameObject.activeInHierarchy };
+            _holderOf.Add(owner, h);
+            _holders.Add(h);
+            return h;
         }
 
         /// <summary>Shows a cell built elsewhere (the ground cover makes its own, a few per frame).</summary>

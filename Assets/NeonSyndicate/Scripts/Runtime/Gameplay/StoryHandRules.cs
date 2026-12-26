@@ -77,6 +77,12 @@ namespace NeonSyndicate
         public const float ShardTrail = 2f, TrailNear = 0.4f, TrailFar = 1.1f, TrailFarFrom = 10f;
         /// <summary>The bright core of a trail, as a share of its width, and how far the freed shards of one plate spread (metres a second to the sides).</summary>
         public const float TrailCore = 0.3f, FanSpeed = 7f;
+        /// <summary>The trail while a shard circles him: a line of light, not a band (metres), and how far apart in height the circles of one plate lie.</summary>
+        public const float TrailRound = 0.055f, RoundStep = 0.2f;
+
+        /// <summary>The height of the circle of a shard beside the circles of the others (its place in the open hand, -1 to 1), so four trails never burn into one white band.</summary>
+        public static float RoundLift(float fan) { return Mathf.Clamp(fan, -1f, 1f) * RoundStep * 1.5f; }
+
         /// <summary>Seconds the camera looks at the last freeing from the long side of the wagon.</summary>
         public const float FreeingShot = 1.6f;
 

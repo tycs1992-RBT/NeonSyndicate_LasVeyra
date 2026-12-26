@@ -74,6 +74,7 @@ namespace NeonSyndicate
 
         private bool LeapAt(Action onHit, string archetype, float pitch)
         {
+            EndShowLeap();
             if (_leapAimFn == null) _leapAimFn = LeapAimPoint;
             LeapAimPoint();
             Vector3 from = _body.transform.position;
@@ -88,6 +89,7 @@ namespace NeonSyndicate
         private void StartBraceLeap()
         {
             _slammed = false;
+            EndShowLeap();
             if (_braceAimFn == null) _braceAimFn = () => _bracePoint;
             Vector3 from = _body.transform.position;
             if (!_body.StartLeap(_braceAimFn, 0f, CreatureAction.Slam, OnBraceSlam, LeapEnd.Stay)) return;

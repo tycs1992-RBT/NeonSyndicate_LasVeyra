@@ -200,7 +200,8 @@ namespace NeonSyndicate
                 _debugFire = null;
                 if (!Spawn(t, true) && Game.Hud != null) Game.Hud.Notify("Could not place " + t.Title + " here.", 3f);
             }
-            if (NewPlayerGate.Allows("events") && DirectorEnabled && !QuestLease04I && !TrySpawnCrystal04F() && _clock >= _nextSpawn) TrySpawnRandom();
+            // Nothing new begins in the city while he fights (building an event costs a stumble in a single frame): it begins right after.
+            if (NewPlayerGate.Allows("events") && DirectorEnabled && !QuestLease04I && FightHush.Seconds <= 0f && !TrySpawnCrystal04F() && _clock >= _nextSpawn) TrySpawnRandom();
             if (_citySavePending04F)
             {
                 _citySavePending04F = false;

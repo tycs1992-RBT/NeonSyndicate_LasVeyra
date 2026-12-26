@@ -236,6 +236,21 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void ABrokenPlateBurstsWhereItSatBeforeItFlies()
+        {
+            Assert.AreEqual(0f, ReadSignShapes.BurstOut(0f), 1e-4f);
+            Assert.Greater(ReadSignShapes.BurstOut(0.05f), 0.2f, "apart at once");
+            Assert.Less(ReadSignShapes.BurstOut(ReadSignShapes.BurstHolds), 0.35f, "but close together, about a metre with both arms");
+            Assert.Greater(ReadSignShapes.BurstOut(0.4f), 0.8f, "then they fly");
+            float last = 0f;
+            for (float t = 0.01f; t < 0.6f; t += 0.01f)
+            {
+                Assert.GreaterOrEqual(ReadSignShapes.BurstOut(t), last);
+                last = ReadSignShapes.BurstOut(t);
+            }
+        }
+
+        [Test]
         public void ABrokenPlateFliesApartInEightPieces()
         {
             List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();

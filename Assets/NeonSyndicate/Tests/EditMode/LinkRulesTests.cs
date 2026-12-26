@@ -257,5 +257,39 @@ namespace NeonSyndicate.Tests
             LinkRules.Ribbon(1f, LinkRules.RibbonGoes, out tail, out head);
             Assert.AreEqual(1f, tail, 1e-4f, "all of it has gone into the hand");
         }
+
+        [Test]
+        public void TheStreakStandsThereWholeForAThirdOfASecond()
+        {
+            Assert.AreEqual(0.34f, LinkRules.StreakSeconds, 0.05f);
+            Assert.AreEqual(0f, LinkRules.StreakBroad(0f), 1e-3f, "pointed where it begins");
+            Assert.AreEqual(0f, LinkRules.StreakBroad(1f), 1e-3f, "and where it ends");
+            Assert.AreEqual(LinkRules.StreakWide, LinkRules.StreakBroad(0.5f), 1e-3f);
+            Assert.GreaterOrEqual(LinkRules.StreakWide, 0.35f);
+            Assert.Greater(LinkRules.StreakBroad(0.2f), 0.6f * LinkRules.StreakWide, "broad for most of its length");
+            for (float t = 0f; t < 0.2f; t += 0.02f)
+            {
+                Assert.AreEqual(0f, LinkRules.StreakTail(t), 1e-4f, "whole from the first picture on");
+                Assert.AreEqual(1f, LinkRules.StreakFade(t), 1e-4f);
+            }
+            Assert.Greater(LinkRules.StreakTail(LinkRules.StreakSeconds), 0.5f);
+            Assert.Less(LinkRules.StreakTail(LinkRules.StreakSeconds), 1f);
+            Assert.AreEqual(0f, LinkRules.StreakFade(LinkRules.StreakSeconds), 1e-4f);
+        }
+
+        [Test]
+        public void ThePetIsLargeForItsOneLinkOnly()
+        {
+            float end = LinkRules.PetGrows + LinkRules.PetStays + LinkRules.PetShrinks;
+            Assert.AreEqual(0f, LinkRules.PetLight(-1f), 1e-4f);
+            Assert.AreEqual(1f, LinkRules.PetLight(LinkRules.PetGrows), 1e-3f, "large after a tenth of a second");
+            Assert.AreEqual(1f, LinkRules.PetLight(LinkRules.PetGrows + LinkRules.PetStays), 1e-3f);
+            Assert.AreEqual(0.5f, LinkRules.PetLight(end - LinkRules.PetShrinks * 0.5f), 1e-3f);
+            Assert.AreEqual(0f, LinkRules.PetLight(end), 1e-4f);
+            Assert.AreEqual(1f, LinkRules.PetSize(0f, false), 1e-4f, "its own size again");
+            Assert.GreaterOrEqual(LinkRules.PetSize(1f, false), 1.6f);
+            Assert.LessOrEqual(LinkRules.PetSize(1f, false), 2f);
+            Assert.Less(LinkRules.PetSize(1f, true), LinkRules.PetSize(1f, false), "Reduced Effects: it grows less");
+        }
     }
 }

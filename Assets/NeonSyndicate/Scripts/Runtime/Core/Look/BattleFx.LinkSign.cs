@@ -22,7 +22,7 @@ namespace NeonSyndicate
             public CharacterBase Who;
             public PlayerController P;
             public float Begins, Until, Window, Went;
-            public Vector3 Last;
+            public Vector3 Last, First;
         }
 
         private struct SeedLight
@@ -65,6 +65,7 @@ namespace NeonSyndicate
             for (int i = 0; i < _seeds.Length; i++) _seeds[i] = new SeedLight();
             ResetParts();
             ResetRibbon();
+            ResetStreak();
         }
 
         // ================================================================== what the links tell it
@@ -73,7 +74,7 @@ namespace NeonSyndicate
         internal static void Open(int link, WarFamily f, PlayerController p, CharacterBase who, float wait)
         {
             if (link < 0 || link >= _marks.Length || !Ready()) return;
-            _marks[link] = new Mark { On = true, F = f, Who = who, P = p, Begins = Time.time + wait, Until = Time.time + wait + LinkRules.Window(link), Window = LinkRules.Window(link), Went = -1f, Last = who != null ? who.ChestPosition : Vector3.zero };
+            _marks[link] = new Mark { On = true, F = f, Who = who, P = p, Begins = Time.time + wait, Until = Time.time + wait + LinkRules.Window(link), Window = LinkRules.Window(link), Went = -1f, Last = who != null ? who.ChestPosition : Vector3.zero, First = who != null ? who.ChestPosition : Vector3.zero };
             Wake();
             Vector3 hand = ArmWeapons.HandPoint(p, false);
             BattleSounds.Play(BattleSounds.Clip.WardUp, f, hand, 0.35f, 1.5f);
@@ -85,6 +86,7 @@ namespace NeonSyndicate
             if (link < 0 || link >= _marks.Length || !_marks[link].On || _marks[link].Went >= 0f) return;
             _marks[link].Went = Time.time;
             _marks[link].Used = used;
+            if (used) StartStreak(ref _marks[link], link);
         }
 
         internal static void ClearSeeds()
@@ -159,6 +161,8 @@ namespace NeonSyndicate
             for (int i = 0; i < _seeds.Length; i++) if (_seeds[i].On) { DrawSeed(ref _seeds[i]); lives |= _seeds[i].On; }
             lives |= DrawParts();
             lives |= DrawPet();
+            // Last, so it lies over every other sign.
+            lives |= DrawStreak();
             Write(_lightMesh, _lightRend, _lv, _lc, _lu, _ln);
             Write(_darkMesh, _darkRend, _dv, _dc, _du, _dn);
             if (!lives && _runner != null) _runner.enabled = false;

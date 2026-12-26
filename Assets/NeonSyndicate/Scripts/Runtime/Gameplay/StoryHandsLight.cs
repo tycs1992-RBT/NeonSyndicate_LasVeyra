@@ -159,7 +159,11 @@ namespace NeonSyndicate
                 Vector3 off = MathUtil.Flat(_from - Centre());
                 _angle = Mathf.Atan2(off.z, off.x);
                 _light = ShardLight.Put(gameObject, 0.6f, 0);
-                if (_light != null) _light.Ribbon(Circle ? StoryHandRules.ShardTrail : StoryHandRules.ShardRibbon);
+                if (_light != null)
+                {
+                    _light.Ribbon(Circle ? StoryHandRules.ShardTrail : StoryHandRules.ShardRibbon);
+                    if (Round) { _light.Width(StoryHandRules.TrailRound); Calm(); }
+                }
                 // It shoots straight up out of the cage, a little away from him, and only then bends toward home.
                 Vector3 off2 = MathUtil.Flat(_from - Game.PlayerPosition);
                 _v = Vector3.up * 17f + (off2.sqrMagnitude > 0.01f ? off2.normalized : Vector3.forward) * 2.5f + (cam != null ? cam.transform.right : Vector3.right) * (Fan * StoryHandRules.FanSpeed);
@@ -198,8 +202,25 @@ namespace NeonSyndicate
             _v = Vector3.Lerp(_v, want, Mathf.Clamp01((t < 0.7f ? 0.35f : 1.5f) * Time.deltaTime));
             transform.position += _v * Time.deltaTime;
             Camera eye = Camera.main;
-            if (_light != null && eye != null) _light.Width(StoryHandRules.TrailWidth(Vector3.Distance(eye.transform.position, transform.position)));
+            if (_light != null && eye != null)
+            {
+                // The line of the round grows to the full trail only once the shard is well away from him.
+                float full = StoryHandRules.TrailWidth(Vector3.Distance(eye.transform.position, transform.position));
+                _light.Width(Round ? Mathf.Lerp(StoryHandRules.TrailRound, full, Mathf.InverseLerp(0.25f, 1.1f, t)) : full);
+            }
             if (t > StoryHandRules.ShardStream) Destroy(gameObject);
+        }
+
+        /// <summary>So close to the camera the white heart would burn the whole stone out: while it circles him the stone stays violet.</summary>
+        private void Calm()
+        {
+            Renderer r = GetComponentInChildren<MeshRenderer>();
+            if (r == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty("_HotColor")) return;
+            MaterialPropertyBlock b = new MaterialPropertyBlock();
+            r.GetPropertyBlock(b);
+            b.SetColor("_HotColor", new Color(1.05f, 0.70f, 1.45f, 1f));
+            b.SetColor("_HeartColor", new Color(0.55f, 0.20f, 1.25f, 1f));
+            r.SetPropertyBlock(b);
         }
 
         private Vector3 Centre()
@@ -212,7 +233,7 @@ namespace NeonSyndicate
         private Vector3 Ring(float k)
         {
             float a = _angle + k * Mathf.PI * 2f;
-            return Centre() + new Vector3(Mathf.Cos(a), 0.5f * k * k, Mathf.Sin(a)) * StoryHandRules.ShardRadius;
+            return Centre() + new Vector3(Mathf.Cos(a), 0.5f * k * k, Mathf.Sin(a)) * StoryHandRules.ShardRadius + Vector3.up * StoryHandRules.RoundLift(Fan);
         }
     }
 

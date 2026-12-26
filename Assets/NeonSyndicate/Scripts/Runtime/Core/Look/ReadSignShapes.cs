@@ -73,23 +73,36 @@ namespace NeonSyndicate
         /// <summary>The corners that belong to one of the eight pieces, in the order in which Slab and Rim make them.</summary>
         public const int SlabPiece = 12, RimPiece = 6;
 
+        /// <summary>So long the pieces of a broken plate stay close together where it sat, before they fly (seconds).</summary>
+        public const float BurstHolds = 0.15f;
+
+        /// <summary>How far the pieces are out of their place after t seconds: apart at once, then they hang there, and only then they go.</summary>
+        public static float BurstOut(float t)
+        {
+            if (t <= 0f) return 0f;
+            float k = 1f - Mathf.Clamp01(t / 0.05f);
+            return 0.24f * (1f - k * k) + 0.06f * Mathf.Clamp01(t / BurstHolds) + 2.7f * Mathf.Max(0f, t - BurstHolds);
+        }
+
         /// <summary>
-        /// The broken plate after t of so many seconds: every piece goes its own way out, back and down, turns over and shrinks at
-        /// the end. Writes into the two lists, so nothing is made anew in a fight.
+        /// The broken plate after t of so many seconds: it bursts where it sits, the pieces hang there close together for a moment, then
+        /// every piece goes its own way out and down, turns over and shrinks at the end. Writes into the two lists, so nothing is made
+        /// anew in a fight.
         /// </summary>
         public static void Fly(Faces f, int perPiece, float t, float seconds, List<Vector3> points, List<Vector3> normals)
         {
             points.Clear();
             normals.Clear();
             int n = Outline.Length;
-            float size = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(seconds * 0.55f, seconds, t));
+            float size = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(seconds * 0.6f, seconds, t)), free = Mathf.Max(0f, t - BurstHolds);
             for (int k = 0; k * perPiece < f.Points.Count; k++)
             {
                 Vector2 m = (Outline[k % n] + Outline[(k + 1) % n]) * 0.5f;
                 Vector3 mid = new Vector3(m.x * 0.62f, m.y * 0.62f, -0.02f), d = new Vector3(m.x, m.y, 0f).normalized;
                 float quick = 1f + 0.35f * ((k * 5) % 8) / 7f;
-                Vector3 gone = d * (2.1f * quick * t) + Vector3.forward * (0.9f * quick * t) + new Vector3(0f, 0.9f * t - 5.5f * t * t, 0f);
-                Quaternion turn = QMath.AngleAxis(t * (420f + 90f * (k % 3)) * ((k & 1) == 0 ? 1f : -1f), Vector3.Cross(d, Vector3.forward).normalized);
+                // Towards the one who looks, never into the body behind the plate.
+                Vector3 gone = d * (BurstOut(t) * quick) + Vector3.back * (0.5f * quick * free) + new Vector3(0f, 0.8f * free - 5.5f * free * free, 0f);
+                Quaternion turn = QMath.AngleAxis((Mathf.Min(t, BurstHolds) * 150f + free * (460f + 90f * (k % 3))) * ((k & 1) == 0 ? 1f : -1f), Vector3.Cross(d, Vector3.forward).normalized);
                 for (int i = k * perPiece; i < (k + 1) * perPiece && i < f.Points.Count; i++)
                 {
                     points.Add(mid + gone + turn * ((f.Points[i] - mid) * size));

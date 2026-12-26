@@ -14,6 +14,17 @@ namespace NeonSyndicate
     {
         private float _handLinkAt = -99f;
         private WarFamily _handLinkForm;
+        private bool _showLeap;
+
+        /// <summary>The leap that runs now only brings it into the picture of a link and hurts nobody: whatever real thing it is asked for goes first.</summary>
+        private bool OnlyShows { get { return _showLeap && _body != null && _body.Leaping; } }
+
+        /// <summary>A real leap begins: the one for the picture ends where it is.</summary>
+        private void EndShowLeap()
+        {
+            if (OnlyShows) _body.StopLeap();
+            _showLeap = false;
+        }
 
         /// <summary>True while the pet could join a link: it is there, awake and not busy with something of its own.</summary>
         private bool HandLinkFree(CompanionRecord r, PlayerController pl)
@@ -42,8 +53,11 @@ namespace NeonSyndicate
             _body.ClearAction();
             _handLinkAt = Time.time;
             _handLinkForm = hands;
+            bool leaps = LeapsIn(r, pl, at, who);
+            _showLeap = leaps;
             _body.SetLook(at);
-            _body.Glow(1.8f);
+            _body.Swell(hands);
+            _body.Glow(2.2f);
             if (_heartLook != null) _heartLook.Flare(1f);
             PetSounds.Play(PetSounds.Clip.Together, _body.ChestPosition, 0.75f, 1.05f);
             PetXpAdd(r, PetBattleRules.XpTagHit);
@@ -51,22 +65,58 @@ namespace NeonSyndicate
             switch (hands)
             {
                 case WarFamily.Ember:
-                    _body.PlayAction(CreatureAction.Breath, 0.7f, 0.12f, 0.14f, null);
+                    if (!leaps) _body.PlayAction(CreatureAction.Breath, 0.7f, 0.12f, 0.14f, null);
                     StartCoroutine(LightSeeds(r));
                     break;
                 case WarFamily.Storm:
-                    _body.PlayAction(CreatureAction.Roar, 0.8f, 0.3f, 0.34f, null);
+                    if (!leaps) _body.PlayAction(CreatureAction.Roar, 0.8f, 0.3f, 0.34f, null);
                     StartCoroutine(BoltWhereHeLands(r, who, at));
                     break;
                 case WarFamily.Void:
-                    _body.PlayAction(CreatureAction.Roar, 0.9f, 0.3f, 0.4f, null);
+                    if (!leaps) _body.PlayAction(CreatureAction.Roar, 0.9f, 0.3f, 0.4f, null);
                     break;
                 default:
-                    _body.PlayAction(CreatureAction.TailSwipe, 0.6f, 0.12f, 0.16f, null);
+                    if (!leaps) _body.PlayAction(CreatureAction.TailSwipe, 0.6f, 0.12f, 0.16f, null);
                     LinkSign.Ride(_body.MouthPosition, who, hands);
                     break;
             }
             return true;
+        }
+
+        /// <summary>
+        /// It comes into the picture where one sees it: from a free place beside the two, on the side the camera looks at, it leaps at
+        /// the one the link is about and back to its own place. Only its way there: the leap itself hurts nobody. False when there is
+        /// no such place; then it does its part from where it is.
+        /// </summary>
+        private bool LeapsIn(CompanionRecord r, PlayerController pl, Vector3 at, CharacterBase who)
+        {
+            Vector3 spot;
+            if (!SeenSide(pl, at, out spot)) return false;
+            _body.Teleport(spot, MathUtil.YawOf(MathUtil.Flat(at - spot)));
+            LeapEnd end = r.State == (int)CompanionState.Waiting ? LeapEnd.WaitPoint : LeapEnd.BesidePlayer;
+            // Never further than it can jump, however far the thrown one flies.
+            return _body.StartLeap(() => spot + Vector3.ClampMagnitude((who != null ? who.ChestPosition : at + Vector3.up * 0.8f) - spot, LinkRules.PetLeap), 0.9f, CreatureAction.Slam, null, end);
+        }
+
+        /// <summary>A free piece of ground a little ahead of him and to one side, where the camera has both in the picture. The side away from his back comes first.</summary>
+        private static bool SeenSide(PlayerController pl, Vector3 at, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            Camera cam = Game.Cam != null ? Game.Cam.Cam : null;
+            if (cam == null) return false;
+            Vector3 hero = pl.transform.position, right = MathUtil.Flat(cam.transform.right).normalized, on = MathUtil.Flat(cam.transform.forward).normalized;
+            float ahead = Mathf.Clamp(Vector3.Dot(at - hero, on), 1f, 3.2f), first = Vector3.Dot(hero - cam.transform.position, right) > 0.25f ? -1f : 1f;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 p = hero + on * ahead + right * (LinkRules.PetSideways * (i == 0 ? first : -first)), seen = cam.WorldToViewportPoint(p + Vector3.up * 0.5f);
+                if (seen.z < 1f || seen.x < 0.12f || seen.x > 0.88f || seen.y < 0.05f) continue;
+                RaycastHit hit;
+                if (Physics.Linecast(hero + Vector3.up * 0.9f, p + Vector3.up * 0.9f, out hit, Layers.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 3f, Layers.WorldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.6f) continue;
+                spot = hit.point;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>The thrown one met somebody, or came to rest: Void holds him down there, Glass splinters.</summary>
@@ -78,6 +128,7 @@ namespace NeonSyndicate
             if (hands == WarFamily.Void)
             {
                 _body.SetLook(ground);
+                _body.Swell(hands);
                 _body.PlayAction(CreatureAction.Slam, 0.7f, 0.05f, 0.08f, null);
                 LinkSign.Press(_body.ChestPosition, ground, hands, 2.2f);
                 PetSounds.Play(PetSounds.Clip.Slam, ground, 0.95f, 0.85f);
