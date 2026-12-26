@@ -6,7 +6,7 @@ using System.Text;
 namespace NeonSyndicate
 {
     /// <summary>What a fight of the tester is measured against.</summary>
-    public enum FightClass { Ordinary = 0, Elite = 1, Captain = 2, Crowd = 3 }
+    public enum FightClass { Ordinary = 0, Elite = 1, Captain = 2, Crowd = 3, Crew = 4 }
 
     /// <summary>What the test player makes of an attack he has seen: the best answer, a plain guard, or nothing at all.</summary>
     public enum FightChoice { Best, Guard, Miss }
@@ -41,6 +41,8 @@ namespace NeonSyndicate
         public int Falls;
         /// <summary>What he did: gauntlet hits, button presses, swaps, off hand specials, quick powers, pet moves, clashes, giant hands.</summary>
         public int Hits, Presses, Swaps, Specials, Powers, Tags, Clashes, Giants;
+        /// <summary>How often he began each of the ten hand moves (by HandMove).</summary>
+        public readonly int[] Moves = new int[HandMoveRules.Moves];
         /// <summary>The time of every frame in milliseconds.</summary>
         public readonly List<float> Frames = new List<float>(4096);
         /// <summary>Errors in the log while it ran.</summary>
@@ -104,8 +106,8 @@ namespace NeonSyndicate
     {
         /// <summary>Seconds between something he sees and the first press because of it.</summary>
         public const float Reaction = 0.25f;
-        /// <summary>Presses in a second, and how fast he hammers one button in a clash.</summary>
-        public const float PressesPerSecond = 3.5f, Hammering = 5f;
+        /// <summary>Presses in a second.</summary>
+        public const float PressesPerSecond = 3.5f;
 
         private float _next = -99f;
 
@@ -138,6 +140,8 @@ namespace NeonSyndicate
         public const float DefaultSkill = 0.6f;
         /// <summary>So many enemies in the crowd, and the frames per second it has to keep.</summary>
         public const int CrowdSize = 10;
+        /// <summary>A mixed crew: every kind once and one more.</summary>
+        public const int CrewSize = 5;
         public const float CrowdFps = 60f;
 
         // ------------------------------------------------------------------ the round
@@ -158,6 +162,7 @@ namespace NeonSyndicate
             for (int f = 0; f < 4; f++)
                 l.Add(new FightRound { Name = "captain_" + Word(((WarFamily)f).ToString()), Class = FightClass.Captain, Kind = CrewKind.Striker, Family = (WarFamily)f, Enemies = 1, Pet = true });
             l.Add(new FightRound { Name = "nopet", Class = FightClass.Ordinary, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = 1, Pet = false });
+            l.Add(new FightRound { Name = "five", Class = FightClass.Crew, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = CrewSize, Pet = true });
             l.Add(new FightRound { Name = "ten", Class = FightClass.Crowd, Kind = CrewKind.Striker, Family = WarFamily.Ember, Enemies = CrowdSize, Pet = true });
             return l;
         }
@@ -230,6 +235,9 @@ namespace NeonSyndicate
         /// <summary>How much too early (plus) or too late (minus) he presses, in seconds: nothing for a perfect player, up to 0.06 at the usual skill.</summary>
         public static float Shaky(float skill, float roll) { return (Clamp(roll) * 2f - 1f) * (1f - Clamp(skill)) * 0.15f; }
 
+        /// <summary>How many seconds before (plus) or after (minus) the moment of a beat he presses: nothing for a perfect player, up to 0.18 at the usual skill.</summary>
+        public static float BeatOff(float skill, float roll) { return (Clamp(roll) * 2f - 1f) * (1f - Clamp(skill)) * 0.45f; }
+
         private static float Clamp(float v) { return Math.Max(0f, Math.Min(1f, v)); }
 
         // ------------------------------------------------------------------ the targets
@@ -237,8 +245,8 @@ namespace NeonSyndicate
         /// <summary>The shortest and the longest time a fight should take (seconds). A crowd has no time, it has to run smoothly.</summary>
         public static void Target(FightClass c, out float low, out float high)
         {
-            low = c == FightClass.Ordinary ? 4f : c == FightClass.Elite ? 15f : c == FightClass.Captain ? 45f : 0f;
-            high = c == FightClass.Ordinary ? 8f : c == FightClass.Elite ? 25f : c == FightClass.Captain ? 75f : LongestFight;
+            low = c == FightClass.Ordinary ? 4f : c == FightClass.Elite || c == FightClass.Crew ? 15f : c == FightClass.Captain ? 45f : 0f;
+            high = c == FightClass.Ordinary ? 8f : c == FightClass.Elite ? 25f : c == FightClass.Captain || c == FightClass.Crew ? 75f : LongestFight;
         }
 
         public static string TargetText(FightClass c)
@@ -273,7 +281,7 @@ namespace NeonSyndicate
         private static string N(float v, int digits) { return v.ToString("F" + digits, CultureInfo.InvariantCulture); }
 
         public const string CsvHead = "name,class,kind,family,enemies,pet,how,seconds,real_seconds,signs,exchanges,guard,parry,catch,slip,clash,damage_taken,health_end_percent,falls,"
-            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
+            + "hits,presses_a_second,swaps,specials,powers,pet_moves,clashes,giant_hands,different_moves,frames,fps_avg,fps_p95,fps_p99,ms_avg,ms_p95,ms_p99,errors,verdict";
 
         public static string CsvRow(FightResult r)
         {
@@ -303,6 +311,7 @@ namespace NeonSyndicate
             Put(b, N(r.Tags, 0));
             Put(b, N(r.Clashes, 0));
             Put(b, N(r.Giants, 0));
+            Put(b, N(Different(r.Moves), 0));
             Put(b, N(r.Frames.Count, 0));
             Put(b, N(r.Fps, 0));
             Put(b, N(r.FpsAt(95f), 0));
@@ -321,6 +330,14 @@ namespace NeonSyndicate
             b.Append(s.Replace(',', ';'));
         }
 
+        /// <summary>How many of the ten hand moves he used.</summary>
+        public static int Different(int[] moves)
+        {
+            int n = 0;
+            for (int i = 0; moves != null && i < moves.Length; i++) if (moves[i] > 0) n++;
+            return n;
+        }
+
         /// <summary>One fight in one line of plain words.</summary>
         public static string Line(FightResult r)
         {
@@ -328,6 +345,8 @@ namespace NeonSyndicate
             b.Append(r.Round.Name).Append(": ").Append(r.Won ? N(r.Seconds, 1) + " s" : r.How + " after " + N(r.Real, 0) + " s");
             b.Append(", ").Append(r.Exchanges).Append(" exchanges of ").Append(r.Signs).Append(" signs");
             b.Append(", answers ").Append(AnswersText(r.Answers));
+            b.Append(", ").Append(Different(r.Moves)).Append(" kinds of moves");
+            if (r.Clashes > 0) b.Append(", clashes ").Append(r.Clashes);
             b.Append(", took ").Append(N(r.Taken, 0)).Append(", health ").Append(N(r.Health * 100f, 0)).Append(" percent");
             if (r.Falls > 0) b.Append(", FELL ").Append(r.Falls).Append(r.Falls == 1 ? " time" : " times");
             b.Append(", fps ").Append(N(r.Fps, 0)).Append(" / ").Append(N(r.FpsAt(95f), 0)).Append(" / ").Append(N(r.FpsAt(99f), 0));
@@ -348,7 +367,7 @@ namespace NeonSyndicate
         {
             StringBuilder b = new StringBuilder(1024);
             b.Append(Row("enemy", "target", "fights", "in target", "middle", "shortest", "longest", "exchanges", "fell", "fps avg/p95/p99")).Append('\n');
-            for (int c = 0; c < 4; c++)
+            for (int c = 0; c < 5; c++)
             {
                 List<float> times = new List<float>(), frames = new List<float>();
                 int fights = 0, good = 0, falls = 0, exchanges = 0;

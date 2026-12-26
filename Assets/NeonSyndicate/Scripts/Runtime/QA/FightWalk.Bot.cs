@@ -17,7 +17,7 @@ namespace NeonSyndicate
         private struct Hands
         {
             public Vector2 Stick, Look;
-            public bool Light, Heavy, Guard, Dodge, Swap, Context, Lock, FarAim;
+            public bool Light, Heavy, Guard, Dodge, Swap, Context, Lock, FarAim, Jump;
             /// <summary>The quick power he taps: 0 to 3, or minus 1.</summary>
             public int Power;
         }
@@ -27,28 +27,25 @@ namespace NeonSyndicate
         /// <summary>So long he waits before he presses Y at the same swaying enemy again (seconds).</summary>
         private const float GiantAgain = 0.5f;
 
-        private float _lightTo, _heavyTo, _guardTo, _dodgeTo, _swapTo, _contextTo, _lockTo, _farTo, _powerTo, _specialTo, _chargeTo;
-        private float _nextAct, _lockAt, _swapAt, _specialAt, _powerAt, _petAt, _chargeFrom, _hammer, _giantAt;
-        private bool _inGiant;
-        private int _chain, _powerNo, _side = 1;
-        private bool _inClash;
+        private float _lightTo, _heavyTo, _guardTo, _dodgeTo, _contextTo, _lockTo, _powerTo, _specialTo, _chargeTo;
+        private float _palmSign, _nextAct, _lockAt, _specialAt, _powerAt, _petAt, _chargeFrom, _giantAt;
+        private int _powerNo, _side = 1;
+        private bool _inClash, _inGiant, _threatFlies, _palmNext;
         private Foe _at;
 
         /// <summary>Before a fight: nothing is pressed, and he does not start with everything at once.</summary>
         private void Ready(float now)
         {
-            _lightTo = _heavyTo = _guardTo = _dodgeTo = _swapTo = _contextTo = _lockTo = _farTo = _powerTo = _specialTo = _chargeTo = -9f;
+            _lightTo = _heavyTo = _guardTo = _dodgeTo = _contextTo = _lockTo = _powerTo = _specialTo = _chargeTo = -9f;
             _nextAct = now + 0.3f;
             _lockAt = now + 0.3f;
-            _swapAt = now + 6f;
             _specialAt = now + 3f;
             _powerAt = now + 4f;
             _petAt = now + 5f;
             _chargeFrom = now;
-            _hammer = 0f;
             _giantAt = now;
             _inGiant = false;
-            _chain = 0;
+            ReadyMoves(now);
             _inClash = false;
             _at = null;
         }
@@ -71,19 +68,15 @@ namespace NeonSyndicate
             float turn = Mathf.DeltaAngle(Game.Cam.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             Vector2 way = new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad));
 
-            if (CrewBattle.Clashing)
+            if (FightSenses.InClash)
             {
-                // Pushing back in a clash: one button, as fast as a thumb goes.
                 if (!_inClash)
                 {
                     _inClash = true;
-                    _hammer = 0f;
+                    _script = null;
                     _now.Clashes++;
                 }
-                float before = _hammer;
-                _hammer += Time.unscaledDeltaTime * FightPace.Hammering;
-                if (Mathf.FloorToInt(_hammer) != Mathf.FloorToInt(before)) _pace.PressNow(now, 0f);
-                h.Light = Mathf.Repeat(_hammer, 1f) < 0.5f;
+                Beats(ref h, now);
                 Send(h);
                 return;
             }
@@ -101,6 +94,14 @@ namespace NeonSyndicate
             FightChoice choice;
             float off, left = Threat(p, me, now, out best, out choice, out off), lead = FightWalkRules.Lead(best) + off;
             bool threat = best != BattleAnswer.None && c != null && !c.Finishing;
+            bool wants = threat && choice == FightChoice.Best;
+            if (Palms(ref h, threat && _threatFlies && best == BattleAnswer.Catch ? left : 99f, wants && _palmNext, now) || MeetsBlow(ref h, dist, off, !threat || wants, now))
+            {
+                // Both hands belong to the bolt, or his fist is on its way to meet a blow.
+                _script = null;
+                Send(h);
+                return;
+            }
             if (threat && choice == FightChoice.Guard)
             {
                 // He only gets his guard up in time, without the right moment.
@@ -131,10 +132,12 @@ namespace NeonSyndicate
             if (!h.Heavy && now < _chargeTo) h.Heavy = true;
 
             bool busy = threat && left < (best == BattleAnswer.Clash ? FightWalkRules.Lead(best) : 0.42f);
-            if (!busy && !h.Heavy && now > _guardTo && now > _dodgeTo + 0.2f && near != null && c != null && !c.Finishing)
+            if (busy || now <= _guardTo) _script = null;
+            if (_script != null) RunScript(ref h, way, now);
+            else if (!busy && !h.Heavy && now > _guardTo && now > _dodgeTo + 0.2f && near != null && c != null && !c.Finishing)
             {
                 if (dist > 2f) h.Stick = way * (dist > 3.2f ? 1f : 0.7f);
-                if (now >= _nextAct && _pace.May(now)) NextPress(c, near, dist, now);
+                if (now >= _nextAct && _pace.May(now)) NextPress(p, near, dist, now);
             }
 
             // The buttons that are still down from earlier frames.
@@ -142,11 +145,6 @@ namespace NeonSyndicate
             {
                 h.Guard = true;
                 h.Heavy = now > _specialTo - 0.09f;
-            }
-            else if (now < _farTo)
-            {
-                h.FarAim = true;
-                h.Light = now > _farTo - 0.12f;
             }
             else
             {
@@ -159,7 +157,6 @@ namespace NeonSyndicate
                 h.Dodge = true;
                 h.Stick = new Vector2(way.y * _side, -way.x * _side);
             }
-            if (now < _swapTo) h.Swap = true;
             if (now < _contextTo) h.Context = true;
             if (now < _lockTo) h.Lock = true;
             if (now < _powerTo) h.Power = _powerNo & 3;
@@ -168,9 +165,10 @@ namespace NeonSyndicate
             Send(h);
         }
 
-        /// <summary>The next thing he does while nobody threatens him: one press, then a pause.</summary>
-        private void NextPress(PlayerCombat c, Foe near, float dist, float now)
+        /// <summary>The next thing he does while nobody threatens him: one press, or a whole hand move.</summary>
+        private void NextPress(PlayerController p, Foe near, float dist, float now)
         {
+            PlayerCombat c = p.Combat;
             if (c.LockTarget == null && dist < 22f && now >= _lockAt)
             {
                 _lockAt = now + 0.8f;
@@ -182,20 +180,15 @@ namespace NeonSyndicate
                 _giantAt = now + GiantAgain;
                 Press(ref _contextTo, now, Tap, 0.3f);
             }
-            else if (dist < 3.2f && now >= _swapAt)
-            {
-                _swapAt = now + 5.5f;
-                Press(ref _swapTo, now, Tap, 0.45f);
-            }
             else if (dist < 3f && now >= _specialAt)
             {
-                _specialAt = now + 6f;
+                _specialAt = now + 11f;
                 _now.Specials++;
                 Press(ref _specialTo, now, 0.15f, 0.75f);
             }
             else if (dist < 16f && now >= _powerAt)
             {
-                _powerAt = now + 7f;
+                _powerAt = now + 9f;
                 _powerNo++;
                 _now.Powers++;
                 Press(ref _powerTo, now, Tap, 0.5f);
@@ -205,17 +198,7 @@ namespace NeonSyndicate
                 _petAt = now + 6f;
                 Press(ref _contextTo, now, Tap, 0.2f);
             }
-            else if (dist < 2.9f)
-            {
-                _chain++;
-                if (_chain % 4 == 0) Press(ref _heavyTo, now, Tap, 0.62f);
-                else Press(ref _lightTo, now, Tap, 0.36f + 0.08f * Roll());
-            }
-            else if (dist > 5f && dist < 14f && _chain % 3 == 2)
-            {
-                _chain++;
-                Press(ref _farTo, now, 0.18f, 0.75f);
-            }
+            else NextMove(p, dist, now);
         }
 
         private void Press(ref float until, float now, float hold, float pause)
@@ -229,7 +212,7 @@ namespace NeonSyndicate
         private void Answer(ref float until, float now, float hold)
         {
             until = now + hold;
-            _lightTo = _heavyTo = _farTo = _specialTo = -9f;
+            _lightTo = _heavyTo = _specialTo = -9f;
             _nextAct = Mathf.Max(_nextAct, now + hold + 0.08f);
             _pace.PressNow(now, Roll());
         }
@@ -266,6 +249,7 @@ namespace NeonSyndicate
             best = BattleAnswer.None;
             choice = FightChoice.Miss;
             off = 0f;
+            _threatFlies = false;
             float left = 99f, speed = Mathf.Max(0.05f, Time.timeScale);
             for (int i = 0; i < _foes.Count; i++)
             {
@@ -288,6 +272,13 @@ namespace NeonSyndicate
             best = bolt;
             choice = who >= 0 ? _foes[who].Choice : FightChoice.Best;
             off = who >= 0 ? _foes[who].Off : 0f;
+            _threatFlies = true;
+            // Six bolts of ten he takes with an open palm, the others with his guard.
+            if (who < 0 || Mathf.Abs(_foes[who].SeenAt - _palmSign) > 0.001f)
+            {
+                _palmSign = who >= 0 ? _foes[who].SeenAt : 0f;
+                _palmNext = Roll() < 0.6f;
+            }
             return lands / speed;
         }
 
@@ -334,6 +325,7 @@ namespace NeonSyndicate
             if (h.Light) s = s.WithButton(GamepadButton.RightShoulder);
             if (h.Guard) s = s.WithButton(GamepadButton.LeftShoulder);
             if (h.Dodge) s = s.WithButton(GamepadButton.East);
+            if (h.Jump) s = s.WithButton(GamepadButton.South);
             if (h.Swap) s = s.WithButton(GamepadButton.West);
             if (h.Context) s = s.WithButton(GamepadButton.North);
             if (h.Lock) s = s.WithButton(GamepadButton.RightStick);

@@ -18,44 +18,6 @@ namespace NeonSyndicate
             new Leg("hands_breach", 1130f, 0.3f, -560f, 0f, Kind.Breach, 1, false), new Leg("hands_breach_keys", 1130f, 0.3f, -560f, 0f, Kind.Breach, 0, true)
         };
 
-        /// <summary>What a press means. Palms is the left trigger or the right mouse button.</summary>
-        private enum Key { Light, Heavy, Palms, Clap, Grab, Jump, Dodge, Forward }
-
-        private struct Press
-        {
-            public Key Which;
-            public float From, To;
-            public Press(Key which, float from, float to) { Which = which; From = from; To = to; }
-        }
-
-        /// <summary>The presses of the ten moves on a gamepad, in the order of HandMove, in seconds from the start of the move.</summary>
-        private static readonly Press[][] OnPad =
-        {
-            new[] { new Press(Key.Light, 0f, 0.06f), new Press(Key.Light, 0.38f, 0.44f), new Press(Key.Light, 0.76f, 0.82f), new Press(Key.Light, 1.14f, 1.2f) },
-            new[] { new Press(Key.Palms, 0f, 0.5f), new Press(Key.Light, 0.15f, 0.21f) },
-            new[] { new Press(Key.Heavy, 0f, 0.95f) },
-            new[] { new Press(Key.Jump, 0f, 0.06f), new Press(Key.Heavy, 0.3f, 0.38f) },
-            new[] { new Press(Key.Light, 0f, 0.06f), new Press(Key.Light, 0.38f, 0.44f), new Press(Key.Heavy, 0.8f, 0.88f), new Press(Key.Heavy, 1.5f, 1.58f) },
-            new[] { new Press(Key.Forward, 0f, 0.7f), new Press(Key.Dodge, 0.1f, 0.16f), new Press(Key.Light, 0.4f, 0.46f) },
-            new[] { new Press(Key.Palms, 0f, 0.7f), new Press(Key.Clap, 0.15f, 0.21f) },
-            new[] { new Press(Key.Clap, 0f, 0.06f) },
-            new[] { new Press(Key.Palms, 0f, 2.3f), new Press(Key.Light, 0.12f, 2.1f) },
-            new[] { new Press(Key.Grab, 0.35f, 0.41f) }
-        };
-
-        /// <summary>The same moves with the left mouse button for light and heavy: a heavy press is one that is held.</summary>
-        private static readonly Press[][] OnKeys =
-        {
-            OnPad[0], OnPad[1],
-            new[] { new Press(Key.Light, 0f, 1.12f) },
-            new[] { new Press(Key.Jump, 0f, 0.06f), new Press(Key.Light, 0.14f, 0.4f) },
-            new[] { new Press(Key.Light, 0f, 0.06f), new Press(Key.Light, 0.38f, 0.44f), new Press(Key.Light, 0.62f, 0.86f), new Press(Key.Light, 1.32f, 1.56f) },
-            OnPad[5], OnPad[6], OnPad[7], OnPad[8], OnPad[9]
-        };
-
-        /// <summary>Seconds of rest after each move, so that it plays to its end.</summary>
-        private static readonly float[] Rests = { 0.45f, 0.42f, 0.45f, 0.85f, 0.65f, 0.5f, 0.55f, 0.65f, 0.4f, 1.35f };
-
         /// <summary>What the hands do in a breach: the clap, the pound and the beam.</summary>
         private static readonly HandMove[] InBreach = { HandMove.Clap, HandMove.Pound, HandMove.Beam };
 
@@ -128,10 +90,9 @@ namespace NeonSyndicate
                 if (near != null) Game.Cam.Yaw = Mathf.MoveTowardsAngle(Game.Cam.Yaw, MathUtil.YawOf(MathUtil.Flat(near.transform.position - Game.Player.transform.position)), 300f * Time.deltaTime);
             }
             int move = breach ? (int)InBreach[_step % InBreach.Length] : _step % HandMoveRules.Moves;
-            Press[] presses = (leg.OnKeys ? OnKeys : OnPad)[move];
-            float at = t - _stepAt, end = 0f;
-            foreach (Press p in presses) end = Mathf.Max(end, p.To);
-            if (at > end + Rests[move])
+            HandPress[] presses = (leg.OnKeys ? HandPresses.OnKeys : HandPresses.OnPad)[move];
+            float at = t - _stepAt;
+            if (at > HandPresses.Length(presses) + HandPresses.Rests[move])
             {
                 _step++;
                 _stepAt = t;
@@ -145,18 +106,18 @@ namespace NeonSyndicate
                 }
                 return;
             }
-            foreach (Press p in presses)
+            foreach (HandPress p in presses)
             {
                 if (at < p.From || at >= p.To) continue;
                 switch (p.Which)
                 {
-                    case Key.Light: _light = true; break;
-                    case Key.Heavy: _fire = 1f; break;
-                    case Key.Palms: _aim = true; break;
-                    case Key.Clap: _clap = true; break;
-                    case Key.Grab: _grab = true; break;
-                    case Key.Jump: _jump = true; break;
-                    case Key.Dodge: _run = true; break;
+                    case HandKey.Light: _light = true; break;
+                    case HandKey.Heavy: _fire = 1f; break;
+                    case HandKey.Palms: _aim = true; break;
+                    case HandKey.Clap: _clap = true; break;
+                    case HandKey.Grab: _grab = true; break;
+                    case HandKey.Jump: _jump = true; break;
+                    case HandKey.Dodge: _run = true; break;
                     default: _move = Vector2.up; break;
                 }
             }

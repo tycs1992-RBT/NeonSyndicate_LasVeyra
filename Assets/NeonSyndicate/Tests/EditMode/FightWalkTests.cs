@@ -23,7 +23,7 @@ namespace NeonSyndicate.Tests.EditMode
         {
             List<FightRound> all = FightWalkRules.Rounds();
             HashSet<string> names = new HashSet<string>(), ordinary = new HashSet<string>(), elites = new HashSet<string>(), captains = new HashSet<string>();
-            int alone = 0, crowds = 0;
+            int alone = 0, crowds = 0, crews = 0;
             foreach (FightRound r in all)
             {
                 Assert.IsTrue(names.Add(r.Name), "two fights are called " + r.Name);
@@ -31,6 +31,7 @@ namespace NeonSyndicate.Tests.EditMode
                 Assert.IsFalse(r.Name.Contains(",") || r.Name.Contains(" "), r.Name + " can not be asked for on the command line");
                 if (!r.Pet) alone++;
                 if (r.Class == FightClass.Crowd) { crowds++; Assert.AreEqual(10, r.Enemies); }
+                else if (r.Class == FightClass.Crew) { crews++; Assert.AreEqual(5, r.Enemies); }
                 else Assert.AreEqual(1, r.Enemies);
                 if (r.Class == FightClass.Ordinary && r.Pet) ordinary.Add(r.Kind + " " + r.Family);
                 if (r.Class == FightClass.Elite) elites.Add(r.Family.ToString());
@@ -41,7 +42,17 @@ namespace NeonSyndicate.Tests.EditMode
             Assert.AreEqual(4, captains.Count);
             Assert.AreEqual(1, alone, "one fight without the pet");
             Assert.AreEqual(1, crowds);
-            Assert.AreEqual(26, all.Count);
+            Assert.AreEqual(1, crews);
+            Assert.AreEqual(27, all.Count);
+        }
+
+        [Test]
+        public void ABeatIsHitBySkillAndNeverMissedByAPerfectPlayer()
+        {
+            for (int i = 0; i <= 10; i++) Assert.AreEqual(0f, FightWalkRules.BeatOff(1f, i / 10f), 0.0001f);
+            Assert.AreEqual(0.18f, FightWalkRules.BeatOff(FightWalkRules.DefaultSkill, 1f), 0.001f);
+            Assert.AreEqual(-0.18f, FightWalkRules.BeatOff(FightWalkRules.DefaultSkill, 0f), 0.001f);
+            Assert.AreEqual(1, FightWalkRules.Choose("five").Count);
         }
 
         [Test]
@@ -61,9 +72,9 @@ namespace NeonSyndicate.Tests.EditMode
         [Test]
         public void NamesAndPartsOfNamesFindTheRightFights()
         {
-            Assert.AreEqual(26, FightWalkRules.Choose(null).Count);
-            Assert.AreEqual(26, FightWalkRules.Choose(" ").Count);
-            Assert.AreEqual(26, FightWalkRules.Choose("All").Count);
+            Assert.AreEqual(27, FightWalkRules.Choose(null).Count);
+            Assert.AreEqual(27, FightWalkRules.Choose(" ").Count);
+            Assert.AreEqual(27, FightWalkRules.Choose("All").Count);
             List<FightRound> one = FightWalkRules.Choose("striker_ember");
             Assert.AreEqual(1, one.Count);
             Assert.AreEqual(CrewKind.Striker, one[0].Kind);
