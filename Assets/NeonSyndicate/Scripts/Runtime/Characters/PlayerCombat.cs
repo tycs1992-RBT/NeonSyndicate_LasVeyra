@@ -207,10 +207,13 @@ namespace NeonSyndicate
             bool guardHeld = canControl && (Act.PadGuardHeld || (!gun && d.Fire != FireKind.Throw && GInput.GameMouse(1)));
             if (guardHeld && !_guardPrev) _guardStart = GuardRaised();
             _guardPrev = guardHeld;
-            if (guardHeld && State == Phase.Attacking && _move != null && CombatResponse04G.CanDefend(_move, _t, _moveClass))
+            // His open palms break a punch off as the guard does. The mouse has both on one button; on a controller LT did not, so a
+            // bolt that came in the middle of a chain could not be caught there.
+            bool palmsHeld = canControl && GauntletsOn && Act.FarAimHeld;
+            if ((guardHeld || palmsHeld) && State == Phase.Attacking && _move != null && CombatResponse04G.CanDefend(_move, _t, _moveClass))
             {
                 EndAttack04G();
-                _guardStart = Time.time; // Parry timing begins when the arms can actually rise.
+                if (guardHeld) _guardStart = Time.time; // Parry timing begins when the arms can actually rise.
             }
             Guarding = guardHeld && State == Phase.Free && Stamina > 0f && !P.InVehicle && !HandsTaken;
             GuardWeight = Mathf.MoveTowards(GuardWeight, Guarding ? 1f : 0f, dt * 9f);

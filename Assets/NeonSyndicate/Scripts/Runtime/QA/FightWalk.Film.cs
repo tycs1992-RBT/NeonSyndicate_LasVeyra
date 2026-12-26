@@ -23,6 +23,8 @@ namespace NeonSyndicate
         private const int FilmRate = 30;
 
         private static int _filmMain = -1, _filmOff = -1, _filmLevel = -1;
+        /// <summary>"-fightHud 1" leaves the bars, cards and words on the screen in the film; without it the film shows the fight alone.</summary>
+        private static bool _filmHud;
 
         private static readonly string[] EventNames =
         {
@@ -40,6 +42,7 @@ namespace NeonSyndicate
             Hour = 14f;
             Take = 0;
             _filmMain = _filmOff = _filmLevel = -1;
+            _filmHud = false;
         }
 
         /// <summary>Reads the film's part of the command line.</summary>
@@ -52,6 +55,7 @@ namespace NeonSyndicate
                 if (args[i] == "-fightFilm") FilmTo = next;
                 else if (args[i] == "-fightHour" && Number(next, out v)) Hour = Mathf.Repeat(v, 24f);
                 else if (args[i] == "-fightTake" && Number(next, out v)) Take = Mathf.RoundToInt(v);
+                else if (args[i] == "-fightHud") _filmHud = next == "1";
                 else if (args[i] == "-fightLevel" && Number(next, out v)) _filmLevel = Mathf.Clamp(Mathf.RoundToInt(v), 0, 2);
                 else if (args[i] == "-fightHands")
                 {
@@ -126,13 +130,18 @@ namespace NeonSyndicate
             _film = FightFilm.Begin(Path.Combine(FilmTo, r.Name + "_" + Take.ToString("00", CultureInfo.InvariantCulture)), FilmRate);
             _events.Clear();
             _seen = Counts();
+            _hudWas = Game.Hud != null && Game.Hud.Hidden;
+            if (Game.Hud != null && !_filmHud) Game.Hud.Hidden = true;
         }
+
+        private bool _hudWas;
 
         private void FilmOff()
         {
             if (_film == null) return;
             FilmTick();
             _film.End();
+            if (Game.Hud != null) Game.Hud.Hidden = _hudWas;
             File.WriteAllText(Path.Combine(_film.Folder, "events.txt"), _events.ToString());
             Say("filmed " + _film.Written + " pictures, " + _film.Missed + " left out");
             _film = null;

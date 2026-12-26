@@ -85,7 +85,9 @@ namespace NeonSyndicate
             {
                 Collider c = hits[i];
                 if (c == null) continue;
-                Vector3 closest = c.ClosestPoint(pos);
+                // Unity cannot tell the nearest point of a rough shape and logs an error: its box is near enough for a blast.
+                MeshCollider rough = c as MeshCollider;
+                Vector3 closest = rough != null && !rough.convex ? c.bounds.ClosestPoint(pos) : c.ClosestPoint(pos);
                 float dist = Vector3.Distance(closest, pos);
                 float fall = Mathf.Clamp01(1f - dist / (radius * 1.6f));
                 if (fall <= 0f) continue;

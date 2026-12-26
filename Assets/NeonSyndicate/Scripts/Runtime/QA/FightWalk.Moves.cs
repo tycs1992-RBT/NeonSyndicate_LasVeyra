@@ -53,6 +53,8 @@ namespace NeonSyndicate
         private float _scriptAt, _scriptEnd, _beatOff, _palmsTo, _boltSince, _fistAt;
         private int _last = -1, _again;
         private bool _beatPressed, _palmsFor;
+        private float _flick, _flickTo;
+        private NpcController _thrower;
 
         private void ReadyMoves(float now)
         {
@@ -60,7 +62,8 @@ namespace NeonSyndicate
             _scriptAt = _scriptEnd = now;
             _beatOff = 0f;
             _beatPressed = false;
-            _palmsTo = _boltSince = _fistAt = -9f;
+            _palmsTo = _boltSince = _fistAt = _flickTo = -9f;
+            _thrower = null;
             _palmsFor = false;
             _last = -1;
             _again = 0;
@@ -103,12 +106,23 @@ namespace NeonSyndicate
             {
                 _palmsFor = true;
                 _palmsTo = now + PalmsEarly + 0.35f;
+                // Whoever throws from the side gets a flick of the right stick: the lock and his palms turn to them.
+                float side = _thrower == null ? 0f : Mathf.DeltaAngle(Game.Cam.Yaw, YawTo(_thrower.transform.position));
+                _flick = Mathf.Abs(side) > 32f ? Mathf.Sign(side) : 0f;
+                _flickTo = now + 0.12f;
                 _pace.PressNow(now, Roll());
             }
             else if (left > 90f) _palmsFor = false;
             if (now >= _palmsTo) return false;
             h.FarAim = true;
+            if (now < _flickTo) h.Look = new Vector2(_flick, 0f);
             return true;
+        }
+
+        private static float YawTo(Vector3 at)
+        {
+            Vector3 to = at - Game.Player.transform.position;
+            return Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
         }
 
         /// <summary>He sees the glint on an enemy's fist and strikes at it: the press comes so early that the two blows meet.</summary>

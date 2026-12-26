@@ -273,6 +273,7 @@ namespace NeonSyndicate
             choice = who >= 0 ? _foes[who].Choice : FightChoice.Best;
             off = who >= 0 ? _foes[who].Off : 0f;
             _threatFlies = true;
+            _thrower = owner;
             // Six bolts of ten he takes with an open palm, the others with his guard.
             if (who < 0 || Mathf.Abs(_foes[who].SeenAt - _palmSign) > 0.001f)
             {
