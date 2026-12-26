@@ -64,8 +64,21 @@ namespace NeonSyndicate
         public const int SealRings = 3;
         /// <summary>How much taller than a man a Seal Keeper stands (its body is tall already, the rest is scale).</summary>
         public const float KeeperScale = 1.3f, KeeperTall = 1.5f;
+
+        /// <summary>How many times as tall as a man each Seal Keeper stands: the stone one, the drifting one, the glass one.</summary>
+        public static float KeeperSize(KeeperKind kind) { return kind == KeeperKind.Stone ? 1.9f : kind == KeeperKind.Floating ? 1.75f : 1.8f; }
+
+        /// <summary>The scale its whole body is given, for a body that was built this many times as tall as a man.</summary>
+        public static float KeeperGrow(KeeperKind kind, float built) { return KeeperSize(kind) / Mathf.Clamp(built, 0.6f, 1.2f); }
+
+        /// <summary>The reach of a hand move against a Keeper: it grows with the giant, so a move that would reach a man of its shape reaches it.</summary>
+        public static float KeeperReachOf(KeeperKind kind, HandMove move) { return Reach(move) * Mathf.Max(1f, KeeperSize(kind) * 0.75f); }
         /// <summary>Seconds the trail of a freed shard lasts, and its width near the camera and far from it.</summary>
-        public const float ShardTrail = 2f, TrailNear = 0.1f, TrailFar = 0.45f, TrailFarFrom = 8f;
+        public const float ShardTrail = 2f, TrailNear = 0.4f, TrailFar = 1.1f, TrailFarFrom = 10f;
+        /// <summary>The bright core of a trail, as a share of its width, and how far the freed shards of one plate spread (metres a second to the sides).</summary>
+        public const float TrailCore = 0.3f, FanSpeed = 7f;
+        /// <summary>Seconds the camera looks at the last freeing from the long side of the wagon.</summary>
+        public const float FreeingShot = 1.6f;
 
         /// <summary>The width of a trail this many metres from the camera: thin close by, so no white band ever crosses the picture.</summary>
         public static float TrailWidth(float metres) { return Mathf.Lerp(TrailNear, TrailFar, Mathf.InverseLerp(TrailFarFrom * 0.5f, TrailFarFrom, metres)); }

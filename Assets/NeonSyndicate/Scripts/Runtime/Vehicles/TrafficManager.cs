@@ -52,12 +52,12 @@ namespace NeonSyndicate
             if (_timer <= 0f)
             {
                 _timer = 0.22f;
-                if (Moving.Count < Desired(p)) TrySpawnMoving(p);
+                if (Moving.Count < Desired(p) && (Game.Player.InVehicle || FightHush.MayCome())) TrySpawnMoving(p);
             }
             if (_parkTimer <= 0f)
             {
                 _parkTimer = 0.6f;
-                if (ParkedCars.Count < 14) TrySpawnParked(p);
+                if (ParkedCars.Count < 14 && (Game.Player.InVehicle || FightHush.MayCome())) TrySpawnParked(p);
             }
         }
 

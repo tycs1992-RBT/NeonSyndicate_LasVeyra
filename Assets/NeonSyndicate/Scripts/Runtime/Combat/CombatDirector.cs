@@ -43,6 +43,7 @@ namespace NeonSyndicate
             CameraScenery.ResetStatics();
             _lastPlayerHostile = -99f;
             _combat = 0f;
+            FightHush.ResetStatics();
             _hitScratch.Clear();
             System.Array.Clear(_overlap,0,_overlap.Length);
             CombatPressureRules.ResetStatics();

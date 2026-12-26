@@ -176,5 +176,16 @@ Shader "NeonSyndicate/Look Ice"
             #include "LookPasses.hlsl"
             ENDHLSL
         }
+        Pass
+        {
+            // Where every point stood a frame ago. Without it the smoothing of the picture looks in the wrong place and a quick
+            // body tears into dots.
+            Name "MotionVectors"
+            Tags { "LightMode"="MotionVectors" }
+            ColorMask RG
+            HLSLPROGRAM
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl"
+            ENDHLSL
+        }
     }
 }

@@ -22,6 +22,7 @@ namespace NeonSyndicate
 
         private readonly Material[] _lights = new Material[GloveGlowRules.Zones * 2];
         private readonly Material[] _cuffLights = new Material[GloveGlowRules.Thirds];
+        private Material _edgeLight;
         private readonly List<Own> _taken = new List<Own>();
         private readonly List<MeshRenderer> _found = new List<MeshRenderer>();
         private int _takenFor;
@@ -52,6 +53,13 @@ namespace NeonSyndicate
             return _cuffLights[third];
         }
 
+        /// <summary>The thin line of the family's light on the worn edges of the plates: this glove's own copy.</summary>
+        private Material EdgeLight()
+        {
+            if (_edgeLight == null && _glow != null) _edgeLight = new Material(_glow) { name = _glow.name + " edge" };
+            return _edgeLight;
+        }
+
         /// <summary>Sets the light of every glowing part for this frame. Kick is the old flare of the arm (0 to 1) and still lifts it a little.</summary>
         private void Shine(float kick)
         {
@@ -70,6 +78,7 @@ namespace NeonSyndicate
             // The crystal in the palm, the lit studs, the heart crystal and everything taken go with the back of the hand.
             float hand = GloveGlowRules.Level(GloveGlowRules.Hand, false, g, time, calm) + lift;
             Paint(_glow, _glowBase, _glowHas, hand, eye, 1f);
+            if (_edgeLight != null) Paint(_edgeLight, _glowBase, _glowHas, GloveGlowRules.EdgeLevel(hand), eye, 1f);
             for (int i = 0; i < _heartLights.Count; i++) if (_heartLights[i] != null) Paint(_heartLights[i], _glowBase, _glowHas, hand, eye, _heartGlow);
             for (int i = 0; i < _taken.Count; i++) if (_taken[i].Copy != null) Paint(_taken[i].Copy, _taken[i].Base, _taken[i].Has, hand, eye, 1f);
             LookGloveNamed.Shine(_rig, _left, GloveGlowRules.Seen(hand, eye));
@@ -83,7 +92,7 @@ namespace NeonSyndicate
             if (m == _glow) return true;
             for (int i = 0; i < _lights.Length; i++) if (_lights[i] == m) return true;
             for (int i = 0; i < _cuffLights.Length; i++) if (_cuffLights[i] == m) return true;
-            return false;
+            return m == _edgeLight;
         }
 
         /// <summary>One glowing skin at a strength: brighter, and from its own deep colour to nearly white.</summary>
@@ -227,6 +236,8 @@ namespace NeonSyndicate
                 if (_cuffLights[i] != null) Object.Destroy(_cuffLights[i]);
                 _cuffLights[i] = null;
             }
+            if (_edgeLight != null) Object.Destroy(_edgeLight);
+            _edgeLight = null;
             for (int i = 0; i < _taken.Count; i++) if (_taken[i].Copy != null) Object.Destroy(_taken[i].Copy);
             _taken.Clear();
             _takenFor = 0;

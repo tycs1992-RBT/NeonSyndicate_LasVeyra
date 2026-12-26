@@ -12,10 +12,12 @@ namespace NeonSyndicate
         public float SinceHit;
         /// <summary>Seconds since he last fought or moved a hand; the light fades with it after a fight.</summary>
         public float SinceMove;
+        /// <summary>True for the hand that does not charge: its cuff climbs with the other one, at OtherShare of its brightness.</summary>
+        public bool Second;
 
         public GloveGlow(bool inFight, float charge, float sinceHit, float sinceMove)
         {
-            InFight = inFight; Charge = charge; SinceHit = sinceHit; SinceMove = sinceMove;
+            InFight = inFight; Charge = charge; SinceHit = sinceHit; SinceMove = sinceMove; Second = false;
         }
 
         /// <summary>A glove that nobody fights with.</summary>
@@ -33,7 +35,7 @@ namespace NeonSyndicate
         /// <summary>The three places of the light on the arm: the finger plates, the back of the hand, the cuff up to the elbow.</summary>
         public const int Fingers = 0, Hand = 1, Cuff = 2, Zones = 3;
         /// <summary>The strength at rest, how deep it breathes and how fast (turns a second).</summary>
-        public const float Rest = 0.3f, RestBreath = 0.04f, BreathTurns = 0.27f;
+        public const float Rest = 0.6f, RestBreath = 0.04f, BreathTurns = 0.27f;
         /// <summary>The strength in a fight, the depth of its pulse and how fast it beats (turns a second).</summary>
         public const float Fight = 1f, Pulse = 0.08f, PulseTurns = 2.2f;
         /// <summary>The strength at a full charge, and the power of the curve that puts half a charge at 2.</summary>
@@ -81,7 +83,7 @@ namespace NeonSyndicate
             // In a fight never under 1; the pulse only adds and runs up the arm.
             float level = Fight + (calm ? 0f : Pulse * (0.5f + 0.5f * Mathf.Sin(time * PulseTurns * 6.2832f - Place[zone] * 2.5f)));
             float c = Climbed(zone, g.Charge);
-            if (c > 0f) level = Mathf.Max(level, Fight + (Full - Fight) * Mathf.Pow(c, ChargeCurve));
+            if (c > 0f) level = Mathf.Max(level, (Fight + (Full - Fight) * Mathf.Pow(c, ChargeCurve)) * (g.Second ? OtherShare : 1f));
             if (g.SinceHit >= 0f && g.SinceHit < FlareSeconds + BackSeconds)
             {
                 float flare = Mathf.Max(level, calm ? level + (Flare - level) * 0.5f : Flare);
@@ -90,6 +92,16 @@ namespace NeonSyndicate
             }
             return Mathf.Lerp(rest, level, Awake(g));
         }
+
+        /// <summary>The cuff of the hand that does not charge is this bright against the charging one.</summary>
+        public const float OtherShare = 0.7f;
+        /// <summary>The worn edges of the plates carry a thin line of the family's light: this strong at rest, and this share of what the hand gains above rest.</summary>
+        public const float EdgeRest = 0.5f, EdgeGain = 0.3f;
+        /// <summary>The power of the open eye of the night that is taken out of a light at rest: twice the old rest by day, about the old rest at the darkest night (eye 3.5).</summary>
+        public const float RestEye = 0.553f;
+
+        /// <summary>The strength of the line of light on the plate edges for the strength of the hand: steady at rest, a little more with a fight and a charge, never as bright as the seams.</summary>
+        public static float EdgeLevel(float hand) { return EdgeRest + Mathf.Max(0f, hand - Rest) * EdgeGain; }
 
         /// <summary>The cuff's seams and channels are lit in this many parts along the forearm: wrist, middle, elbow.</summary>
         public const int Thirds = 3;
@@ -116,7 +128,7 @@ namespace NeonSyndicate
             float fill = Filled(third, g.Charge);
             if (fill > 0f)
             {
-                float full = Fight + (Full - Fight) * Mathf.Pow(Mathf.Clamp01(g.Charge), ChargeCurve);
+                float full = (Fight + (Full - Fight) * Mathf.Pow(Mathf.Clamp01(g.Charge), ChargeCurve)) * (g.Second ? OtherShare : 1f);
                 bool edge = fill < 1f || (third == Thirds - 1 && g.Charge >= 1f) || Filled(third + 1, g.Charge) <= 0f && third < Thirds - 1;
                 level = Mathf.Max(level, Mathf.Lerp(SeamDark, full * (edge ? EdgeMore : 1f), fill));
             }
@@ -134,7 +146,13 @@ namespace NeonSyndicate
         /// <summary>The strength seen with the eye of the picture (1 by day, up to 3.5 at night): what lies above 1 is turned down, so it does not blind.</summary>
         public static float Seen(float shine, float eye)
         {
-            if (shine <= 1f || eye <= 1f) return shine;
+            if (eye <= 1f) return shine;
+            if (shine <= 1f)
+            {
+                // At rest the night takes the doubled glow back; from a fight on (1) nothing is taken.
+                float dimmed = shine * Mathf.Pow(eye, -RestEye);
+                return Mathf.Lerp(dimmed, shine, Mathf.Clamp01((shine - Rest) / (1f - Rest)));
+            }
             return 1f + (shine - 1f) * Mathf.Pow(eye, -EyeShare);
         }
 

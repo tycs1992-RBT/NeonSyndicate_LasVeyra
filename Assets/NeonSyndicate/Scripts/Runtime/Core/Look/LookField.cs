@@ -10,7 +10,7 @@ namespace NeonSyndicate
     /// into view are drawn as shadows only. LookSolid makes the parts without an owner solid.
     /// </summary>
     [DefaultExecutionOrder(32000)]
-    public sealed class LookField : MonoBehaviour
+    public sealed partial class LookField : MonoBehaviour
     {
         /// <summary>How far each level reaches, in metres from the surface of a copy, and where it stops being drawn.</summary>
         public struct Reach
@@ -50,7 +50,8 @@ namespace NeonSyndicate
             internal LookPart Part;
             internal Material[][] Materials;
             internal Reach Far;
-            internal Batch[] Seen, Cast, Shade;
+            /// <summary>What is drawn, and what the next sorting fills (LookField.Sorting swaps them).</summary>
+            internal Batch[] Seen, Cast, Shade, SeenNext, CastNext, ShadeNext;
             internal int Levels, Layer;
         }
 
@@ -104,7 +105,6 @@ namespace NeonSyndicate
         private readonly Dictionary<long, Cell> _grid = new Dictionary<long, Cell>();
         private readonly Dictionary<Transform, Dictionary<long, Cell>> _owned = new Dictionary<Transform, Dictionary<long, Cell>>();
         private readonly List<Cell> _cells = new List<Cell>();
-        private readonly Plane[] _planes = new Plane[6];
         private Vector3 _eye, _look;
         private float _fov, _next, _shadow;
         private bool _dirty = true;
@@ -138,14 +138,14 @@ namespace NeonSyndicate
             {
                 k = new Kind { Part = p, Levels = p.Levels.Length, Far = ReachOf(part), Layer = part.StartsWith(MountRules.Style, System.StringComparison.Ordinal) ? Layers.Horizon : Layers.World };
                 k.Materials = new Material[k.Levels][];
-                k.Seen = new Batch[k.Levels];
-                k.Cast = new Batch[k.Levels];
-                k.Shade = new Batch[k.Levels];
+                k.Seen = Batches(k.Levels);
+                k.Cast = Batches(k.Levels);
+                k.Shade = Batches(k.Levels);
+                k.SeenNext = Batches(k.Levels);
+                k.CastNext = Batches(k.Levels);
+                k.ShadeNext = Batches(k.Levels);
                 for (int l = 0; l < k.Levels; l++)
                 {
-                    k.Seen[l] = new Batch();
-                    k.Cast[l] = new Batch();
-                    k.Shade[l] = new Batch();
                     k.Materials[l] = new Material[p.Slots[l].Length];
                     for (int s = 0; s < p.Slots[l].Length; s++) k.Materials[l][s] = LookKit.Surface(part, p.Slots[l][s], style);
                 }
@@ -237,80 +237,6 @@ namespace NeonSyndicate
         }
 
         private void OnDestroy() { if (_instance == this) _instance = null; }
-
-        private void LateUpdate()
-        {
-            Camera cam = Game.Cam != null && Game.Cam.Cam != null ? Game.Cam.Cam : Camera.main;
-            if (cam == null || !cam.isActiveAndEnabled || _cells.Count == 0 || !LookMats.On) return;
-            Transform t = cam.transform;
-            Vector3 eye = t.position, look = t.forward;
-            // Rooms far above the street and the halls below it have no streets to draw.
-            if (eye.y > 900f || eye.y < -60f) return;
-            float now = Time.unscaledTime;
-            if (_dirty || now >= _next || (eye - _eye).sqrMagnitude > 0.36f || Vector3.Dot(look, _look) < 0.9978f || Mathf.Abs(cam.fieldOfView - _fov) > 0.5f)
-            {
-                _eye = eye;
-                _look = look;
-                _fov = cam.fieldOfView;
-                _next = now + 0.5f;
-                _dirty = false;
-                _shadow = Mathf.Min(QualitySettings.shadowDistance, SkyMath.ShadowDistance(Settings.Graphics));
-                Matrix4x4 p = Matrix4x4.Perspective(Mathf.Min(150f, cam.fieldOfView + 13f), cam.aspect, cam.nearClipPlane, cam.farClipPlane);
-                GeometryUtility.CalculateFrustumPlanes(p * cam.worldToCameraMatrix, _planes);
-                Sort(eye);
-            }
-            Draw();
-        }
-
-        private void Sort(Vector3 eye)
-        {
-            for (int i = 0; i < _all.Count; i++)
-                for (int l = 0; l < _all[i].Levels; l++) { _all[i].Seen[l].Clear(); _all[i].Cast[l].Clear(); _all[i].Shade[l].Clear(); }
-            float q = Settings.Graphics == GraphicsPreset.Ultra ? 1.35f : Settings.Graphics == GraphicsPreset.High ? 1f : 0.7f;
-            Vector3 n0 = _planes[0].normal, n1 = _planes[1].normal, n2 = _planes[2].normal, n3 = _planes[3].normal, n4 = _planes[4].normal;
-            float d0 = _planes[0].distance, d1 = _planes[1].distance, d2 = _planes[2].distance, d3 = _planes[3].distance, d4 = _planes[4].distance;
-            for (int c = _cells.Count - 1; c >= 0; c--)
-            {
-                Cell cell = _cells[c];
-                if (cell.Owned)
-                {
-                    if (cell.Owner == null) { _copies -= cell.N; _cells.RemoveAt(c); continue; }
-                    if (!cell.Owner.gameObject.activeInHierarchy) continue;
-                }
-                float dx = Mathf.Max(0f, Mathf.Max(cell.Lo.x - eye.x, eye.x - cell.Hi.x)), dy = Mathf.Max(0f, Mathf.Max(cell.Lo.y - eye.y, eye.y - cell.Hi.y)), dz = Mathf.Max(0f, Mathf.Max(cell.Lo.z - eye.z, eye.z - cell.Hi.z));
-                float near2 = dx * dx + dy * dy + dz * dz, far = cell.Far * q;
-                if (near2 > far * far) continue;
-                Vector3 mid = (cell.Lo + cell.Hi) * 0.5f, half = cell.Hi - mid;
-                int side = 2;
-                for (int p = 0; p < 5; p++)
-                {
-                    Vector3 n = _planes[p].normal;
-                    float r = Mathf.Abs(n.x) * half.x + Mathf.Abs(n.y) * half.y + Mathf.Abs(n.z) * half.z, d = Vector3.Dot(n, mid) + _planes[p].distance;
-                    if (d < -r) { side = 0; break; }
-                    if (d < r) side = 1;
-                }
-                if (side == 0 && near2 > _shadow * _shadow) continue;
-                Item[] items = cell.Items;
-                for (int i = 0; i < cell.N; i++)
-                {
-                    Kind k = items[i].K;
-                    Vector3 v = items[i].C;
-                    float x = v.x - eye.x, y = v.y - eye.y, z = v.z - eye.z, r = items[i].R, s = items[i].S * q;
-                    float reach = (k.Far.Cull < 0f ? -k.Far.Cull : k.Far.Cull) * s + r, dd = x * x + y * y + z * z;
-                    if (dd > reach * reach || dd < k.Far.From * k.Far.From) continue;
-                    bool seen = side == 2 || (side == 1 &&
-                        n0.x * v.x + n0.y * v.y + n0.z * v.z + d0 > -r && n1.x * v.x + n1.y * v.y + n1.z * v.z + d1 > -r &&
-                        n2.x * v.x + n2.y * v.y + n2.z * v.z + d2 > -r && n3.x * v.x + n3.y * v.y + n3.z * v.z + d3 > -r &&
-                        n4.x * v.x + n4.y * v.y + n4.z * v.z + d4 > -r);
-                    float dist = Mathf.Sqrt(dd) - r * 0.7f, shade = Mathf.Min(_shadow, k.Far.Shadow * s);
-                    if (!seen && dist > shade) continue;
-                    int l = dist < k.Far.Near * s ? 0 : dist < k.Far.Mid * s ? 1 : dist < k.Far.Low * s ? 2 : 3;
-                    if (l >= k.Levels) l = k.Levels - 1;
-                    if (seen) (dist < shade ? k.Cast[l] : k.Seen[l]).Add(ref items[i]);
-                    else k.Shade[Mathf.Min(l + 1, k.Levels - 1)].Add(ref items[i]);
-                }
-            }
-        }
 
         private void Draw()
         {

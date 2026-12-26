@@ -20,7 +20,8 @@ namespace NeonSyndicate.Tests
                             float rest = GloveGlowRules.Level(z, g, GloveGlow.AtRest, t, c), fight = GloveGlowRules.Level(z, g, Fighting(), t, c);
                             float half = GloveGlowRules.Level(z, g, Fighting(0.5f), t, c), full = GloveGlowRules.Level(z, g, Fighting(1f), t, c);
                             float flare = GloveGlowRules.Level(z, g, Fighting(0f, 0f), t, c), flareFull = GloveGlowRules.Level(z, g, Fighting(1f, 0f), t, c);
-                            Assert.Less(rest * 2.5f, fight, "rest is far under a fight");
+                            Assert.Less(rest * 1.5f, fight, "rest is clearly under a fight (rest is twice the old glow, to read from far by day)");
+                            Assert.Less(rest * 2.4f, half, "and far under half a charge");
                             Assert.Less(fight * 1.3f, half, "half a charge is clearly over a fight");
                             Assert.Less(half * 1.6f, full, "a full charge is clearly over half");
                             Assert.Less(full, flareFull, "a blow out of a full charge still flashes");
@@ -32,7 +33,8 @@ namespace NeonSyndicate.Tests
         [Test]
         public void TheStrengthsAreAboutOneThirdOneTwoFourEight()
         {
-            Assert.AreEqual(0.3f, GloveGlowRules.Level(GloveGlowRules.Hand, false, GloveGlow.AtRest, 0f, true), 1e-4f);
+            Assert.AreEqual(GloveGlowRules.Rest, GloveGlowRules.Level(GloveGlowRules.Hand, false, GloveGlow.AtRest, 0f, true), 1e-4f);
+            Assert.AreEqual(0.6f, GloveGlowRules.Rest, 1e-4f, "rest is twice the old 0.3, so the family reads from far by day");
             Assert.AreEqual(1f, GloveGlowRules.Level(GloveGlowRules.Fingers, false, Fighting(), 0f, true), 1e-4f);
             Assert.AreEqual(2f, GloveGlowRules.Level(GloveGlowRules.Fingers, false, Fighting(0.5f), 0f, true), 0.02f);
             for (int z = 0; z < GloveGlowRules.Zones; z++)
@@ -53,7 +55,7 @@ namespace NeonSyndicate.Tests
                     Assert.GreaterOrEqual(GloveGlowRules.Level(z, false, Fighting(), t, false), GloveGlowRules.Fight - 1e-4f);
                     Assert.Less(GloveGlowRules.Level(z, false, Fighting(), t, false), 1.1f, "the pulse is small");
                     float rest = GloveGlowRules.Level(z, false, GloveGlow.AtRest, t, false);
-                    Assert.That(rest, Is.InRange(0.25f, 0.35f), "a breath");
+                    Assert.That(rest, Is.InRange(0.55f, 0.65f), "a breath");
                 }
             for (int z = 0; z < GloveGlowRules.Zones; z++)
             {
@@ -127,7 +129,9 @@ namespace NeonSyndicate.Tests
         {
             Assert.AreEqual(4f, GloveGlowRules.Seen(4f, 1f), 1e-5f);
             Assert.Less(GloveGlowRules.Seen(4f, 3.5f), 3f);
-            Assert.AreEqual(0.3f, GloveGlowRules.Seen(0.3f, 3.5f), 1e-5f);
+            Assert.AreEqual(0.3f, GloveGlowRules.Seen(GloveGlowRules.Rest, 3.5f), 0.01f, "by night the rest glow is about the old one");
+            Assert.AreEqual(GloveGlowRules.Rest, GloveGlowRules.Seen(GloveGlowRules.Rest, 1f), 1e-5f);
+            Assert.AreEqual(1f, GloveGlowRules.Seen(1f, 3.5f), 1e-5f);
             Assert.Less(GloveGlowRules.Seen(1f, 3.5f), GloveGlowRules.Seen(2f, 3.5f));
             Assert.Less(GloveGlowRules.Seen(2f, 3.5f) * 1.4f, GloveGlowRules.Seen(4f, 3.5f));
             Assert.Less(GloveGlowRules.Seen(4f, 3.5f) * 1.5f, GloveGlowRules.Seen(8f, 3.5f));

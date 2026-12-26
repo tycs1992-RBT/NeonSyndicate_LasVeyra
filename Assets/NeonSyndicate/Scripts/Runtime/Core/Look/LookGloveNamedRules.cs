@@ -74,7 +74,7 @@ namespace NeonSyndicate
                 NamedGloveLife.Rise, V(0.0780f, -0.1340f), new Vector3(0.010f, 0f, 0f), 1f, 3.2f, 0.079f, 292),
             Row("a tall pale kite shield standing off the forearm and one pane that folds", "paint", C(0.80f, 0.88f, 0.97f), C(0.72f, 0.84f, 0.92f), C(0.16f, 0.34f, 0.50f), C(0.10f, 0.25f, 0.35f), 0.85f, C(0.55f, 0.86f, 1f), C(0.20f, 0.30f, 0.42f),
                 NamedGloveLife.Sway, V(0.0690f, -0.2198f), Vector3.down, 32f, 6f, 0.077f, 1123),
-            Row("the head of the coal beast with its jaw open, and three claws over the knuckles", "forged", C(0.32f, 0.30f, 0.28f), C(0.50f, 0.05f, 0.02f), C(0.09f, 0.006f, 0.005f), C(0.80f, 0.10f, 0.02f), 0.04f, C(1f, 0.32f, 0.04f), C(0.035f, 0.03f, 0.03f),
+            Row("the head of the coal beast with its jaw open, and three claws over the knuckles", "forged", C(0.32f, 0.30f, 0.28f), C(0.16f, 0.02f, 0.012f), C(0.03f, 0.004f, 0.004f), C(0.80f, 0.10f, 0.02f), 0.04f, C(1f, 0.26f, 0.03f), C(0.012f, 0.011f, 0.011f),
                 NamedGloveLife.Pulse, V(0.1100f, -0.1810f), Vector3.forward, 0.28f, 2.6f, 0.086f, 1196),
             Row("three wires braided along the ridge, bright knots, one big ring of wire standing over the wrist with a bead on top", "steel", C(0.10f, 0.42f, 0.28f), C(0.08f, 0.66f, 0.46f), C(0.01f, 0.20f, 0.14f), C(0.06f, 0.55f, 0.36f), 0.30f, C(0.50f, 1f, 0.72f), C(0.03f, 0.10f, 0.08f),
                 NamedGloveLife.Rise, V(0.0740f, -0.1554f), new Vector3(-0.015f, -0.104f, 0f), 1f, 2.8f, 0.083f, 2006),
@@ -82,8 +82,8 @@ namespace NeonSyndicate
                 NamedGloveLife.Spin, V(0.0938f, -0.2223f), Vector3.forward, 1f, 7f, 0.084f, 1763),
             Row("a straight wall of five ice teeth of different height", "forged", C(0.22f, 0.38f, 0.66f), C(0.22f, 0.62f, 1f), C(0.02f, 0.14f, 0.42f), C(0.10f, 0.40f, 0.85f), 0.10f, C(0.72f, 0.93f, 1f), C(0.05f, 0.09f, 0.18f),
                 NamedGloveLife.Spin, V(0.0810f, -0.2198f), Vector3.forward, 1f, 9f, 0.090f, 2754),
-            Row("a tall lantern over the elbow with fire in its window and a ring to carry it, a stone heart", "brass", C(0.46f, 0.22f, 0.12f), C(0.85f, 0.16f, 0.03f), C(0.20f, 0.018f, 0.006f), C(1.25f, 0.30f, 0.045f), 0.05f, C(1f, 0.70f, 0.15f), C(0.07f, 0.04f, 0.03f),
-                NamedGloveLife.Pulse, V(0.0820f, -0.1086f), Vector3.forward, 0.22f, 1.7f, 0.080f, 658),
+            Row("a tall lantern over the elbow with fire in its window and a ring to carry it, a stone heart", "brass", C(0.46f, 0.22f, 0.12f), C(0.85f, 0.16f, 0.03f), C(0.20f, 0.018f, 0.006f), C(1.25f, 0.30f, 0.045f), 0.05f, C(1f, 0.92f, 0.58f), C(0.07f, 0.04f, 0.03f),
+                NamedGloveLife.Pulse, V(0.0820f, -0.1086f), Vector3.forward, 0.22f, 1.7f, 0.086f, 990),
             Row("three upright copper rods with ball heads and nine separate dark rings", "brass", C(0.66f, 0.42f, 0.16f), C(0.10f, 0.78f, 0.62f), C(0.02f, 0.26f, 0.22f), C(0.08f, 0.60f, 0.50f), 0.20f, C(0.50f, 0.92f, 1f), C(0.05f, 0.05f, 0.06f),
                 NamedGloveLife.Blink, V(0.1035f, -0.1394f), Vector3.forward, 0.35f, 0.18f, 0.086f, 986),
             Row("a chain wound three times round the cuff and an anchor at the elbow", "brass", C(0.24f, 0.48f, 0.40f), C(0.20f, 0.12f, 0.62f), C(0.03f, 0.015f, 0.16f), C(0.30f, 0.10f, 0.95f), 0.05f, C(0.46f, 0.34f, 1f), C(0.02f, 0.02f, 0.05f),
@@ -95,14 +95,17 @@ namespace NeonSyndicate
         /// <summary>
         /// The plate metal of a named pair: dark forged steel, darker than its old paint and half as coloured.
         /// Three pairs that share a crest outline with another (5, 6 and 8) wear a metal of their own instead: old brass,
-        /// pale bone steel and burnt copper.
+        /// pale bone steel and burnt copper; Cinder Kin (4) has ash grey fins on a near black body. The four pale pairs
+        /// (0, 3, 7, 11) are a quarter darker again, so their worn edges and crystals stand out of the plates.
         /// </summary>
         public static Color DarkSteel(int named, Color paint)
         {
+            if (named == 4) return new Color(0.40f, 0.39f, 0.38f, 1f);
             if (named == 5) return new Color(0.26f, 0.20f, 0.08f, 1f);
             if (named == 6) return new Color(0.30f, 0.29f, 0.26f, 1f);
             if (named == 8) return new Color(0.24f, 0.10f, 0.05f, 1f);
             float grey = (paint.r + paint.g + paint.b) / 3f;
+            if (named == 0 || named == 3 || named == 7 || named == 11) { paint *= 0.75f; grey *= 0.75f; }
             return new Color((paint.r + grey) * 0.5f * DarkShare, (paint.g + grey) * 0.5f * DarkShare, (paint.b + grey) * 0.5f * DarkShare, 1f);
         }
 

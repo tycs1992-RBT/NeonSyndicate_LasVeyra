@@ -142,7 +142,7 @@ namespace NeonSyndicate
                     if (p == null || !p.IsAlive)
                     {
                         off++;
-                        if (p != null && p.Shards.Count > 0) FreeShards(c, p, home);
+                        if (p != null && p.Shards.Count > 0) FreeShards(c, p, home, Left(plates) == 0);
                         if (i < blips.Count && blips[i] != null) { c.RemoveBlip(blips[i]); blips[i] = null; }
                         continue;
                     }
@@ -211,16 +211,61 @@ namespace NeonSyndicate
                 // Empty and broken: nothing of crystal stays behind in it.
                 foreach (Transform inside in child) if (inside.name != "Bar" && inside.name != "Cage roof" && inside.name != "Cage floor") Object.Destroy(inside.gameObject);
             }
+            // One ring of light runs over the ground from under the wagon.
+            Vector3 under = PedManager.Ground(wagon.transform.position) + Vector3.up * 0.08f;
+            BattleFx.Ring(WarFamily.Void, under, Vector3.up, 1.5f, 11f, 0.55f, 0.9f, true);
             if (Game.Hud != null) Game.Hud.ClearCounter();
             c.ClearTarget();
             c.Objective("");
             Line("Malik", "Go home. All of you.", 3f);
-            yield return c.Wait(4.5f);
+            float seen = Time.time;
+            yield return FreeingShot(c, wagon);
+            yield return c.Wait(Mathf.Max(1f, 4.5f - (Time.time - seen)));
         }
 
-        private static void FreeShards(MissionContext c, LockPlate p, Vector3 home)
+        /// <summary>Plates that still hold.</summary>
+        private static int Left(List<LockPlate> plates)
         {
-            for (int i = 0; i < p.Shards.Count; i++) StoryHands.Free(p.Shards[i], home, 0.1f + 0.28f * i, c);
+            int n = 0;
+            for (int i = 0; i < plates.Count; i++) if (plates[i] != null && plates[i].IsAlive) n++;
+            return n;
+        }
+
+        /// <summary>
+        /// The last freeing seen from the long side of the wagon: him, the open cage and the rising shards in one picture.
+        /// Only when nobody fights him, never with Reduced Effects, and any press ends it. The camera is given back in every case.
+        /// </summary>
+        private static IEnumerator FreeingShot(MissionContext c, Vehicle wagon)
+        {
+            bool calm = Game.CrystalCombat != null && Game.CrystalCombat.ReducedEffects;
+            if (calm || wagon == null || Game.Cam == null || Game.Cam.InCinematic || CombatDirector.InCombat || c.Player == null || c.Player.InVehicle) yield break;
+            Transform t = wagon.transform;
+            Vector3 right = MathUtil.Flat(t.right).normalized;
+            // The side he stands on, or the side the camera is on when he stands behind the wagon.
+            float his = Vector3.Dot(Game.PlayerPosition - t.position, right);
+            Camera eye = Camera.main;
+            if (Mathf.Abs(his) < 1.2f && eye != null) his = Vector3.Dot(eye.transform.position - t.position, right);
+            float side = his < 0f ? -1f : 1f;
+            Vector3 pos = PedManager.Ground(t.position + right * (side * 11f) - MathUtil.Flat(t.forward).normalized * 2.5f) + Vector3.up * 1.7f;
+            Vector3 look = Vector3.Lerp(t.position, Game.PlayerPosition, 0.35f) + Vector3.up * 3.4f;
+            Game.Cam.SetCinematic(pos, look, 58f);
+            float until = Time.time + StoryHandRules.FreeingShot;
+            yield return null;
+            while (Time.time < until && !GInput.AnyKeyDown && !CombatDirector.InCombat && c.Player != null && !c.Player.IsDead) yield return null;
+            if (Game.Cam != null && Game.Cam.InCinematic) Game.Cam.ClearCinematic();
+        }
+
+        private static void FreeShards(MissionContext c, LockPlate p, Vector3 home, bool last)
+        {
+            int n = p.Shards.Count;
+            for (int i = 0; i < n; i++)
+            {
+                FreedShard f = StoryHands.Free(p.Shards[i], home, 0.1f + 0.24f * i, c);
+                if (f == null) continue;
+                // Each on its own trail, spread like an opening hand; the last ones circle him once first.
+                f.Fan = n > 1 ? i / (float)(n - 1) * 2f - 1f : 0f;
+                f.Round = last;
+            }
             p.Shards.Clear();
             BattleSounds.Play(BattleSounds.Clip.WardBreak, StoryHands.Mine(), p.transform.position, 0.8f, 1.2f);
         }

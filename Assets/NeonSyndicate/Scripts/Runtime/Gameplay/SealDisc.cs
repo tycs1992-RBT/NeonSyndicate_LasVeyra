@@ -12,6 +12,11 @@ namespace NeonSyndicate
     {
         private readonly List<Transform> _rings = new List<Transform>();
         private WarFamily _family;
+        private readonly List<Renderer> _faces = new List<Renderer>();
+        private Material _cold, _hot;
+        private Transform _sign;
+        private float _signSize = 1f, _flashAt = -9f;
+        private bool _lit;
 
         /// <summary>Rings that are still whole.</summary>
         public int Rings { get { return _rings.Count; } }
@@ -32,20 +37,35 @@ namespace NeonSyndicate
                 float inner = radius * (0.64f + 0.125f * i);
                 d._rings.Add(d.Ring("Seal ring " + i, inner, inner + radius * 0.085f, 5 + 2 * i, 0.82f, glow).transform);
             }
+            // The picture of the move that hurts it, the same picture the learned plates of a crew show, big enough to read from ten metres.
             HandMove shown = StoryHandRules.Shown(kind);
-            HandShape shape = StoryHandRules.Shape(shown);
-            if (kind == KeeperKind.Stone)
+            ReadShape shape = ReadRules.Shape((int)shown);
+            ReadSignShapes.Faces faces = ReadSignShapes.Sign(shape);
+            Mesh picture = faces != null && faces.Points != null && faces.Points.Count > 0 ? BattleFx.Kept("read sign " + shape, () => BattleFx.Bake(faces.Points, faces.Normals, faces.Tris)) : null;
+            d._cold = StoryHands.Glow(c, 1.9f);
+            d._hot = StoryHands.Glow(Color.Lerp(c, Color.white, 0.55f), 3.4f);
+            if (picture != null)
             {
-                StoryHands.Sign(go.transform, shape, new Vector3(-radius * 0.2f, 0f, 0f), Vector3.down, Vector3.forward, radius * 0.42f, c);
-                StoryHands.Sign(go.transform, shape, new Vector3(radius * 0.2f, 0f, 0f), Vector3.down, Vector3.forward, radius * 0.42f, c);
+                float wide = Mathf.Max(0.05f, Mathf.Max(picture.bounds.size.x, picture.bounds.size.y));
+                GameObject holder = new GameObject("Seal sign");
+                holder.transform.SetParent(go.transform, false);
+                d._sign = holder.transform;
+                d._signSize = radius * 0.95f / wide;
+                holder.transform.localScale = Vector3.one * d._signSize;
+                // Twice, back to back, so it is read from before and from behind the Keeper.
+                for (int side = 0; side < 2; side++)
+                {
+                    GameObject face = Shapes.MeshObject("Seal sign face", picture, new[] { d._cold }, holder.transform, false);
+                    face.transform.localRotation = Quaternion.Euler(0f, side * 180f, 0f);
+                    face.transform.localPosition = -(face.transform.localRotation * picture.bounds.center) + new Vector3(0f, 0f, side == 0 ? 0.02f : -0.02f);
+                    d._faces.Add(face.GetComponent<Renderer>());
+                }
             }
-            else if (kind == KeeperKind.Glass)
+            else
             {
-                // Two palms that meet: the clap.
-                StoryHands.Sign(go.transform, shape, new Vector3(-radius * 0.12f, 0f, 0f), Vector3.up, Vector3.left, radius * 0.7f, c);
-                StoryHands.Sign(go.transform, shape, new Vector3(radius * 0.12f, 0f, 0f), Vector3.up, Vector3.right, radius * 0.7f, c);
+                HandShape hand = StoryHandRules.Shape(shown);
+                StoryHands.Sign(go.transform, hand, Vector3.zero, Vector3.up, Vector3.forward, radius * 0.8f, c);
             }
-            else StoryHands.Sign(go.transform, shape, Vector3.zero, Vector3.up, Vector3.forward, radius * 0.8f, c);
             return d;
         }
 
@@ -78,8 +98,19 @@ namespace NeonSyndicate
             return Shapes.MeshObject(name, OwnedMeshes.Track(gameObject, mesh), new[] { mat }, transform, false);
         }
 
+        /// <summary>The right move landed: the sign flashes hot and swells for a quarter of a second.</summary>
+        public void Flash() { _flashAt = Time.time; }
+
         private void Update()
         {
+            float since = Time.time - _flashAt;
+            bool lit = since < 0.28f;
+            if (lit != _lit)
+            {
+                _lit = lit;
+                for (int i = 0; i < _faces.Count; i++) if (_faces[i] != null) _faces[i].sharedMaterial = lit ? _hot : _cold;
+            }
+            if (_sign != null) _sign.localScale = Vector3.one * (_signSize * (lit ? 1f + 0.3f * (1f - since / 0.28f) : 1f));
             for (int i = 0; i < _rings.Count; i++)
                 if (_rings[i] != null) _rings[i].Rotate(0f, 0f, ((i & 1) == 0 ? 1f : -1f) * (18f + 9f * i) * Time.deltaTime, Space.Self);
         }

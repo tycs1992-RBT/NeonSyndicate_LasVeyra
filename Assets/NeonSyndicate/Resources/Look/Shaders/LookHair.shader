@@ -261,6 +261,17 @@ Shader "NeonSyndicate/Look Hair"
             half4 Frag(V i, bool front:SV_IsFrontFace):SV_Target { LookThin(i.c, i.uv); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
             ENDHLSL
         }
+        Pass
+        {
+            // Where every point stood a frame ago. Without it the smoothing of the picture looks in the wrong place and a quick
+            // body tears into dots.
+            Name "MotionVectors"
+            Tags { "LightMode"="MotionVectors" }
+            ColorMask RG
+            HLSLPROGRAM
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl"
+            ENDHLSL
+        }
     }
     FallBack "Universal Render Pipeline/Lit"
 }

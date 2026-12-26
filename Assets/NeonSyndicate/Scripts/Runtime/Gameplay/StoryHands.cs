@@ -177,18 +177,19 @@ namespace NeonSyndicate
         }
 
         /// <summary>Lets a shard go: it shoots out, circles him once, then streams to the heart and is gone. It leaves its parent first.</summary>
-        public static void Free(GameObject shard, Vector3 home, float wait, MissionContext c) { Free(shard, home, wait, c, true); }
+        public static FreedShard Free(GameObject shard, Vector3 home, float wait, MissionContext c) { return Free(shard, home, wait, c, true); }
 
         /// <summary>Lets a shard go, with or without the round it flies about him first.</summary>
-        public static void Free(GameObject shard, Vector3 home, float wait, MissionContext c, bool circle)
+        public static FreedShard Free(GameObject shard, Vector3 home, float wait, MissionContext c, bool circle)
         {
-            if (shard == null) return;
+            if (shard == null) return null;
             shard.transform.SetParent(c != null && c.M != null ? c.M.transform : null, true);
             if (c != null && !c.Objects.Contains(shard)) c.Objects.Add(shard);
             FreedShard f = shard.AddComponent<FreedShard>();
             f.Home = home;
             f.Wait = wait;
             f.Circle = circle;
+            return f;
         }
 
         /// <summary>Bursts the roof and the bars of a cage open: they tumble away from the camera and lie on the road.</summary>

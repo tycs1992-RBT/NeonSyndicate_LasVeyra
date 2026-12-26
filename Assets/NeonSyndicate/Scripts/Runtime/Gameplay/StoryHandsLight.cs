@@ -10,7 +10,7 @@ namespace NeonSyndicate
     public sealed class ShardLight : MonoBehaviour
     {
         private Transform _halo;
-        private TrailRenderer _trail;
+        private TrailRenderer _trail, _core;
         private Material _haloMat;
         private float _size, _phase;
 
@@ -62,6 +62,21 @@ namespace NeonSyndicate
             _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _trail.receiveShadows = false;
             _trail.emitting = false;
+            // The bright core inside the coloured trail: a thin warm line, so the trail reads as light and not as a band.
+            GameObject heart = new GameObject("Ribbon core");
+            heart.transform.SetParent(holder.transform, false);
+            _core = heart.AddComponent<TrailRenderer>();
+            _core.sharedMaterial = BattleFx.LineMat;
+            _core.time = 0.5f;
+            _core.minVertexDistance = 0.15f;
+            _core.startWidth = 1f;
+            _core.widthMultiplier = StoryHandRules.TrailNear * StoryHandRules.TrailCore;
+            _core.endWidth = 0f;
+            _core.startColor = new Color(1f, 0.88f, 1f, 1f);
+            _core.endColor = new Color(0.85f, 0.55f, 1f, 0f);
+            _core.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _core.receiveShadows = false;
+            _core.emitting = false;
             Beat();
         }
 
@@ -79,12 +94,17 @@ namespace NeonSyndicate
             _trail.Clear();
             _trail.time = seconds * (calm ? 0.5f : 1f);
             _trail.emitting = true;
+            if (_core == null) return;
+            _core.Clear();
+            _core.time = _trail.time * 0.8f;
+            _core.emitting = true;
         }
 
         /// <summary>Sets the width of the ribbon in metres (the freed shards ask for it by their distance from the camera).</summary>
         public void Width(float metres)
         {
             if (_trail != null) _trail.widthMultiplier = metres;
+            if (_core != null) _core.widthMultiplier = metres * StoryHandRules.TrailCore;
         }
 
         private void Update() { Beat(); }
@@ -116,6 +136,10 @@ namespace NeonSyndicate
         public bool Circle = true;
         /// <summary>True: where it arrives the forge flares (a burst of Ember beside the burst of his own colour).</summary>
         public bool Flare;
+        /// <summary>-1 to 1: how far to the side of the picture it leaves, so the shards of one plate open like a hand.</summary>
+        public float Fan;
+        /// <summary>True: it circles once round Malik before it rises (the shards of the last plate).</summary>
+        public bool Round;
         private float _t, _angle;
         private Vector3 _from, _ahead = Vector3.forward, _v;
         private ShardLight _light;
@@ -138,7 +162,7 @@ namespace NeonSyndicate
                 if (_light != null) _light.Ribbon(Circle ? StoryHandRules.ShardTrail : StoryHandRules.ShardRibbon);
                 // It shoots straight up out of the cage, a little away from him, and only then bends toward home.
                 Vector3 off2 = MathUtil.Flat(_from - Game.PlayerPosition);
-                _v = Vector3.up * 17f + (off2.sqrMagnitude > 0.01f ? off2.normalized : Vector3.forward) * 2.5f;
+                _v = Vector3.up * 17f + (off2.sqrMagnitude > 0.01f ? off2.normalized : Vector3.forward) * 2.5f + (cam != null ? cam.transform.right : Vector3.right) * (Fan * StoryHandRules.FanSpeed);
                 BattleFx.Impact(_from, Vector3.up, StoryHands.Mine(), 0.35f);
             }
             float t = _t - Wait;
@@ -160,6 +184,14 @@ namespace NeonSyndicate
                 }
                 return;
             }
+            if (Round)
+            {
+                // The last ones thank him: out to him, once round him at the height of his chest, then up.
+                float outT = StoryHandRules.ShardOut, roundT = StoryHandRules.ShardCircle;
+                if (t < outT) { transform.position = Vector3.Lerp(_from, Ring(0f), QMath.Smooth01(t / outT)); return; }
+                if (t < outT + roundT) { transform.position = Ring((t - outT) / roundT); return; }
+                t -= outT + roundT;
+            }
             // Up first, then the river home: the way bends slowly, so the trail stands as an arc over the roofs.
             Vector3 to = Home + Vector3.up * 40f - transform.position;
             Vector3 want = (to.sqrMagnitude > 1f ? to.normalized : Vector3.up) * StoryHandRules.ShardSpeed;
@@ -173,7 +205,7 @@ namespace NeonSyndicate
         private Vector3 Centre()
         {
             Vector3 him = Game.Player != null ? Game.Player.transform.position : Game.PlayerPosition;
-            return him + Vector3.up * 2f + _ahead * (StoryHandRules.ShardRadius + 0.7f);
+            return Round ? him + Vector3.up * 1.5f : him + Vector3.up * 2f + _ahead * (StoryHandRules.ShardRadius + 0.7f);
         }
 
         /// <summary>A point of the one round he is given, 0 to 1; it climbs a little at the end, ready to leave.</summary>

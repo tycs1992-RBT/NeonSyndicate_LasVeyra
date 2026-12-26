@@ -99,6 +99,7 @@ def big8(s):        # Kiln Heart: a tall lantern stands over the elbow, fire in 
     s.strip('nk', K, [(-.040, .046), (0, .060)], [(.040, .046), (0, .060)], T + .004, 0, .2)
     for z in (-1, 1): s.strip('nb', K, [(-.020, c[1] - .016), (-.020, c[1] + .014)], [(.020, c[1] - .016), (.020, c[1] + .014)], .003, z * (T / 2 + .0012), .2)
     s.hoop('nm', K, (0, .0655), .0065, .0032, .006, n=10)
+    for x in (.50, .56): s.tube('nb', [fore(L * x, 2 * PI * j / 16, .0195)[0] for j in range(17)], [.0052] * 17, 5)       # its lantern light as a full bright band round the cuff
     s.strip('nk', K, [(-.038, -.005), (-.038, .003)], [(.038, -.005), (.038, .003)], T + .006, 0, .1)
 
 

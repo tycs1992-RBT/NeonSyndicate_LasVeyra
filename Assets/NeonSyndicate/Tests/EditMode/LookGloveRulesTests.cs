@@ -204,6 +204,12 @@ namespace NeonSyndicate.Tests
             Assert.Less(GloveGlowRules.CuffLevel(2, half, 0f, true), 0.1f, "and not the elbow");
             Assert.Greater(GloveGlowRules.CuffLevel(2, full, 0f, true), GloveGlowRules.CuffLevel(0, full, 0f, true), "a full charge is brightest at its running edge, the elbow");
             Assert.GreaterOrEqual(GloveGlowRules.CuffLevel(0, full, 0f, true), GloveGlowRules.Full);
+            // The hand that does not charge climbs with the other one, at 70 percent of its brightness.
+            GloveGlow other = new GloveGlow(true, 1f, 99f, 0f) { Second = true };
+            for (int third = 0; third < GloveGlowRules.Thirds; third++)
+                Assert.AreEqual(GloveGlowRules.CuffLevel(third, full, 0f, true) * GloveGlowRules.OtherShare, GloveGlowRules.CuffLevel(third, other, 0f, true), 0.01f, "third " + third);
+            Assert.Greater(GloveGlowRules.EdgeLevel(GloveGlowRules.Rest), 0.4f, "the plate edges glow steadily at rest");
+            Assert.Less(GloveGlowRules.EdgeLevel(GloveGlowRules.Full), GloveGlowRules.Full * 0.5f, "and never as bright as the seams");
             // The wave of a blow passes the wrist before the elbow.
             GloveGlow early = new GloveGlow(true, 0f, 0.13f, 0f), late = new GloveGlow(true, 0f, 0.24f, 0f);
             Assert.Greater(GloveGlowRules.CuffLevel(0, early, 0f, false), 4f);

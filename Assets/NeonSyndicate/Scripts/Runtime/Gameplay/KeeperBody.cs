@@ -22,6 +22,8 @@ namespace NeonSyndicate
         private int _whole;
         private float _hip = -1f;
         private bool _built, _burst;
+        /// <summary>The scale the giant keeps (asked again every frame, so nothing that poses the body can make it a man again).</summary>
+        public float Grow = 1f;
 
         /// <summary>Gives a Keeper its body of crystal (built as soon as its bones are there).</summary>
         public static KeeperBody Put(NpcController owner, KeeperKind kind)
@@ -42,11 +44,12 @@ namespace NeonSyndicate
 
         private void LateUpdate()
         {
+            if (!_burst && Grow > 1.01f && Mathf.Abs(transform.localScale.y - Grow) > 0.001f) transform.localScale = Vector3.one * Grow;
             // The drifting one: the body is lifted after the pose is set, the feet no longer reach the ground.
             if (_kind != KeeperKind.Floating || _burst || _owner == null || _owner.IsDead) return;
             HumanoidRig rig = _owner.Rig;
             if (rig == null || rig.Hips == null) return;
-            if (_hip < 0f) _hip = Mathf.Clamp(rig.Hips.position.y - transform.position.y, 0.7f, 2.2f);
+            if (_hip < 0f) _hip = Mathf.Clamp(rig.Hips.position.y - transform.position.y, 0.7f, 2.6f);
             Vector3 at = rig.Hips.position;
             at.y = transform.position.y + _hip + Float + Sway * Mathf.Sin(Time.time * 1.3f);
             rig.Hips.position = at;

@@ -80,7 +80,7 @@ namespace NeonSyndicate
             {
                 case 0: return GloveGlow.AtRest;
                 case 1: return new GloveGlow(true, 0f, 99f, 0f);
-                case 2: return new GloveGlow(true, left ? _glowDebugAmount * 0.4f : _glowDebugAmount, 99f, 0f);
+                case 2: return new GloveGlow(true, _glowDebugAmount, 99f, 0f) { Second = left };
                 case 3: return new GloveGlow(true, 0f, _glowDebugAmount * (GloveGlowRules.FlareSeconds + GloveGlowRules.BackSeconds), 0f);
                 case 4: return new GloveGlow(false, 0f, 99f, _glowDebugAmount * GloveGlowRules.FadeSeconds);
             }
@@ -89,7 +89,8 @@ namespace NeonSyndicate
             bool fight = !p.IsDead && (CombatDirector.InCombat || (c != null && (c.LockTarget != null || c.State == PlayerCombat.Phase.Attacking)));
             if (fight) _glowMoveAt = now;
             float charge = now - _glowChargeAt < 0.1f ? _glowCharge : 0f;
-            return new GloveGlow(fight, left ? charge * 0.4f : charge, now - _glowHitAt, now - _glowMoveAt);
+            // Both cuffs climb with a charge; the left one, which does not charge, at 70 percent of the brightness.
+            return new GloveGlow(fight, charge, now - _glowHitAt, now - _glowMoveAt) { Second = left };
         }
 
         /// <summary>

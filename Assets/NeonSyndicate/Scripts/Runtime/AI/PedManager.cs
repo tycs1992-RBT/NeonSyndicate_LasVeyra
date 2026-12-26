@@ -102,11 +102,13 @@ namespace NeonSyndicate
             if (_timer <= 0f)
             {
                 _timer = 0.18f;
-                if (CivilianCount < DesiredCivilians(p)) TrySpawnCivilian(p);
+                if (CivilianCount < DesiredCivilians(p) && FightHush.MayCome()) TrySpawnCivilian(p);
             }
             if (_gangTimer <= 0f)
             {
                 _gangTimer = 1.5f;
+                // Whole crews and patrols wait for the end of a fight.
+                if (FightHush.Seconds > 0f) return;
                 SpawnGangCrews(p);
                 SpawnPolicePatrols(p);
             }

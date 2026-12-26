@@ -42,8 +42,9 @@ namespace NeonSyndicate
                 NpcController keeper = c.Enemy(spot, WeaponId.Fists, KeeperLook(kind), 180f);
                 keeper.DisplayName = StoryHandRules.KeeperName(kind);
                 // A giant of its stone: the whole body grows from the feet, and what is measured from its height grows with it.
-                keeper.transform.localScale = Vector3.one * StoryHandRules.KeeperScale;
-                keeper.BodyHeight *= StoryHandRules.KeeperScale;
+                float grow = StoryHandRules.KeeperGrow(kind, KeeperLook(kind).Height);
+                keeper.transform.localScale = Vector3.one * grow;
+                keeper.BodyHeight *= grow;
                 keeper.FightAs(kind == KeeperKind.Stone ? CrewKind.Warder : kind == KeeperKind.Floating ? CrewKind.Caster : CrewKind.Striker, KeeperFamily(kind), 0);
                 keeper.GuardAt(keeper.transform.position);
                 seals.Add(SealKeeper.Put(keeper, kind, watch));
@@ -146,6 +147,7 @@ namespace NeonSyndicate
             _look = BattleFx.Ward(owner, f);
             _look.Set(1f);
             _body = KeeperBody.Put(owner, kind);
+            _body.Grow = owner.transform.localScale.y;
             // The seal disc behind the head carries the hand sign and the three rings.
             float scale = Mathf.Max(0.01f, owner.transform.localScale.y);
             float tall = Mathf.Max(1.7f, owner.BodyHeight / scale);
@@ -218,7 +220,7 @@ namespace NeonSyndicate
             for (int m = 0; m < HandMoveRules.Moves && !right; m++)
             {
                 HandMove move = (HandMove)m;
-                right = StoryHandRules.Opens(_kind, move) && _watch.Since(move) <= StoryHandRules.KeeperWindow && far <= StoryHandRules.Reach(move);
+                right = StoryHandRules.Opens(_kind, move) && _watch.Since(move) <= StoryHandRules.KeeperWindow && far <= StoryHandRules.KeeperReachOf(_kind, move);
             }
             if (!right)
             {
@@ -248,7 +250,7 @@ namespace NeonSyndicate
                 _look.Set(Mathf.Clamp01(_share));
                 _look.Hit(at);
                 if (_body != null) _body.BreakTo(_share);
-                if (_disc != null) _disc.BreakRing();
+                if (_disc != null) { _disc.BreakRing(); _disc.Flash(); }
                 BattleSounds.Play(BattleSounds.Clip.WardHit, _owner.CrewFamily, at, 0.8f, 1.3f);
                 return false;
             }

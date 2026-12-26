@@ -400,6 +400,8 @@ namespace NeonSyndicate
                     continue;
                 }
                 if (spawned) continue;
+                // In a fight only someone a quest needs or whose place he stands at is built.
+                if (!reserved && FightHush.Seconds > 0f && GuidanceRules04E.LayerDistance(player, s.Post) > FightHushRules.Beside) continue;
                 if (!s.Present && Time.time >= s.RetryAt) { TrySpawn(s); spawned = true; }
                 else if (s.Terminal != null && s.Actor == null && s.Failures < 3 && Time.time >= s.RetryAt) { TrySpawn(s); spawned = true; }
             }

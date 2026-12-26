@@ -764,6 +764,13 @@
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/CrystalWar/CrystalWarSounds.cs",
     "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/InhabitedCity/InhabitedResidents04C.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 5, gauntlets and fights: the surfaces of moving bodies carry a movement pass, residents and passers-by wait during a fight",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Guidance04E/CampaignDirector.Cast.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/Vehicles/TrafficManager.cs"
+   ]
   }
  ],
  "new_in": [

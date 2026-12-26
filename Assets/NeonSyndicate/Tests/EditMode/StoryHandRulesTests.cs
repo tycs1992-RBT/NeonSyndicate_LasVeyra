@@ -138,10 +138,11 @@ namespace NeonSyndicate.Tests
         {
             Assert.AreEqual(StoryHandRules.TrailNear, StoryHandRules.TrailWidth(1f), 0.001f);
             Assert.AreEqual(StoryHandRules.TrailNear, StoryHandRules.TrailWidth(4f), 0.001f);
-            Assert.AreEqual(StoryHandRules.TrailFar, StoryHandRules.TrailWidth(8f), 0.001f);
+            Assert.AreEqual(StoryHandRules.TrailFar, StoryHandRules.TrailWidth(StoryHandRules.TrailFarFrom), 0.001f);
+            Assert.GreaterOrEqual(StoryHandRules.TrailNear, 0.4f, "four times the thin line of before");
             Assert.AreEqual(StoryHandRules.TrailFar, StoryHandRules.TrailWidth(60f), 0.001f);
-            Assert.Less(StoryHandRules.TrailWidth(6f), StoryHandRules.TrailFar);
-            Assert.Greater(StoryHandRules.TrailWidth(6f), StoryHandRules.TrailNear);
+            Assert.Less(StoryHandRules.TrailWidth(7f), StoryHandRules.TrailFar);
+            Assert.Greater(StoryHandRules.TrailWidth(7f), StoryHandRules.TrailNear);
             Assert.AreEqual(2f, StoryHandRules.ShardTrail, 0.001f);
         }
 
@@ -150,7 +151,12 @@ namespace NeonSyndicate.Tests
         {
             Assert.AreEqual(3, StoryHandRules.SealRings);
             Assert.That(StoryHandRules.SealRings * StoryHandRules.KeeperShare, Is.GreaterThan(1f), "the third move ends it");
-            Assert.That(StoryHandRules.KeeperScale * 1.16f, Is.EqualTo(StoryHandRules.KeeperTall).Within(0.05f), "about 1.5 times a man");
+            Assert.AreEqual(1.9f, StoryHandRules.KeeperSize(KeeperKind.Stone), 0.001f);
+            Assert.AreEqual(1.75f, StoryHandRules.KeeperSize(KeeperKind.Floating), 0.001f);
+            Assert.AreEqual(1.8f, StoryHandRules.KeeperSize(KeeperKind.Glass), 0.001f);
+            Assert.AreEqual(1.9f, StoryHandRules.KeeperGrow(KeeperKind.Stone, 1.16f) * 1.16f, 0.001f, "the scale makes up what the body lacks");
+            Assert.AreEqual(1.75f, StoryHandRules.KeeperGrow(KeeperKind.Floating, 3f) * 1.2f, 0.001f, "a body is never built taller than 1.2");
+            Assert.Greater(StoryHandRules.KeeperReachOf(KeeperKind.Stone, HandMove.Pound), StoryHandRules.Reach(HandMove.Pound), "the reach grows with the giant");
             Assert.AreEqual(12, StoryHandRules.PlateMoves.Length * StoryHandRules.ShardsOfPlate, "a third of the cage for each plate");
         }
     }

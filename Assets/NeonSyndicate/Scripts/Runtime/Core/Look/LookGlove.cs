@@ -176,7 +176,8 @@ namespace NeonSyndicate
                 {
                     string slot = g.Slots[s];
                     if (slot == "rim" && rim != null) mats[s] = rim;
-                    else if (slot == "lip" && lip != null) mats[s] = lip;
+                    // The worn edge of a plate carries a thin steady line of the family's light (bare worn metal without it).
+                    else if (slot == "lip" && (_glow != null || lip != null)) mats[s] = _glow != null ? EdgeLight() : lip;
                     else if (slot == "pad" && pad != null) mats[s] = pad;
                     else if (slot == "steel" && steel != null) mats[s] = steel;
                     else if (slot == "gem") mats[s] = gem;
