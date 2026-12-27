@@ -154,7 +154,9 @@ namespace NeonSyndicate
             HookText();
 #endif
             if (RawAnyKeyDown() || RawMouseMoved() || TestKeys.Any) Pad.NotifyKeyboardUsed();
-            Pad.Refresh();
+            // Asking for any button reads the controller once a frame. Everybody else asks first whether one is connected, so without this
+            // a controller switched on (or woken) in the middle of play stayed unseen until a menu opened.
+            Pad.Held(PadButton.South);
         }
 
         // ------------------------------------------------------------------ keyboard and mouse backend

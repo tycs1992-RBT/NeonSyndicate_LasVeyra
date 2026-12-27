@@ -825,12 +825,6 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.Brain.cs"
    ]
-  },
-  {
-   "reason": "Owner order 2026-12-24 (Fable sprints): Run 8: a controller switched on in the middle of play is noticed",
-   "files": [
-    "Assets/NeonSyndicate/Scripts/Runtime/Core/Pad.cs"
-   ]
   }
  ],
  "new_in": [

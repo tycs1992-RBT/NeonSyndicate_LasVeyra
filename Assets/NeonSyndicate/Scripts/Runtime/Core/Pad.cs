@@ -87,12 +87,6 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ queries
 
-        /// <summary>
-        /// Looks for a controller and reads it, once a frame. GInput calls it with the keys: whoever asks for a button asks whether one is
-        /// connected first, so without this a controller switched on (or woken) in the middle of play stayed unseen until a menu opened.
-        /// </summary>
-        public static void Refresh() { Poll(); }
-
         public static bool Held(PadButton b) { Poll(); return _held[(int)b]; }
         public static bool Down(PadButton b) { Poll(); return _held[(int)b] && !_prev[(int)b]; }
         public static bool Up(PadButton b) { Poll(); return !_held[(int)b] && _prev[(int)b]; }
