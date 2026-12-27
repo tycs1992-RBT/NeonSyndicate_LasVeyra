@@ -154,6 +154,7 @@ namespace NeonSyndicate
             HookText();
 #endif
             if (RawAnyKeyDown() || RawMouseMoved() || TestKeys.Any) Pad.NotifyKeyboardUsed();
+            Pad.Refresh();
         }
 
         // ------------------------------------------------------------------ keyboard and mouse backend

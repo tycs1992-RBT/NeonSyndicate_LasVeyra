@@ -4,7 +4,7 @@ No new input binding. Existing keyboard/controller Pause > EXPLORE and PLAY FANT
 
 # Controls
 
-Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most others). The game switches the moment you touch either one, and button prompts follow the device you used last. Click the game window once to capture the mouse. **F1** in game shows a quick reference.
+Keyboard and mouse, or a game controller (Xbox, PlayStation, Switch Pro and most others). The game switches the moment you touch either one, also when you switch the controller on in the middle of the game, and button prompts follow the device you used last. Click the game window once to capture the mouse. **F1** in game shows a quick reference.
 
 ## His hands: fighting with crystal
 

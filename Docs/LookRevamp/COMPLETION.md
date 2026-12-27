@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-26, after Run 7 (riding the pet and becoming one with it). One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-26, after Run 8 (the Link, fights in the air, the great attacks and the rival). One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -149,7 +149,11 @@ These came with Run 3 and the sprints after it, so all of them were missing at t
 | Growing up through the story at the right pace | Missing | Finished | At the latest after one, three and five of the twelve missions. Checked in Unity in a new story: the pet became ready each time and the rite worked. How it feels over the hours, only a person can say. |
 | Ride your pet, fly and fight from its back | Missing | Finished | From Senior on. All five ridden through fights in Unity as Senior and as Master: gallop, flight or leap, bite, breath, dive, its big move and your own palms. |
 | Become one with your pet | Missing | Finished | From Master on your whole body changes into one of five new beings, made in Blender. All five fought in Unity, with wings where the pet has wings, and a last blow only parts you. |
-| Three aeries in the sky | Missing | Finished | Windrest, Cinderperch and the Crown of Dusk. You land in the nest on your pet and get a gift for good. All three visited in Unity, all three gifts taken. |
+| Three aeries in the sky | Missing | Finished | Windrest, Cinderperch and the Crown of Dusk. You land in the nest on your pet, a guardian of the sky fights you first, then you get a gift for good. All three visited in Unity, all three gifts taken, all three guardians fought. |
+| The Link with your pet | Missing | Finished | From Junior on: a held line of light that cuts, gives marks and trades your places. The pet repeats the blows of your hands and one guard covers both. Seen in Unity with all five pets, against a crew and in a breach. |
+| Fights in the air | Missing | Finished | Wyverns and griffins hunt a flying pair, a breach can send a flying wave, three guardians hold the nests. Lock, roll, bite, breath, dive and palms seen in Unity. |
+| One great attack for each being | Missing | Finished | It spends the rest of the Bond bar and the ancient sire rises over you. All five seen in Unity against ten crew fighters. |
+| A rival with a beast of his own | Missing | Finished | Ilven Sarrow and Vesk, three fights at the Proving Ring, in the last one the two become one. All three played in Unity. |
 | Proving Ring and its trials | Missing | Finished | The ring stands in the court where Free Roam starts, with its own list of enemies. The test player won all twelve trials in Unity; the endless breach counts waves and keeps the best. |
 | Facets, Strains and the core | Missing | Half (code complete, not seen working) | Two facets for each power, sixteen Strains, core levels to ten. The pages were seen, not every effect was tried. |
 | Breaches and hordes | Missing | Finished | Five tiers, each one won in Unity by the test player, up to 60 enemies up at once. |
