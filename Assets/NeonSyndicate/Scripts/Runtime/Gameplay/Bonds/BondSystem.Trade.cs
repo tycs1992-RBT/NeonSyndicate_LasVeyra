@@ -9,13 +9,20 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class BondSystem
     {
-        private float _chordT = -1f, _tradeAt, _tradeTurn, _tradeYaw;
+        private float _chordT = -1f, _tradeAt, _tradeTurn, _tradeYaw, _tradeWish;
         private bool _lineWaitUp;
 
         /// <summary>One frame of the two buttons. True while they (or the press that just did something) own the pet button.</summary>
         private bool TickLineButton()
         {
             bool key = Act.BondKeyHeld;
+            // A press while the pet still leaps to its place is remembered: the two trade as soon as it stands there.
+            if (_tradeWish > 0f && (!_lineOn || Time.time > _tradeWish)) _tradeWish = 0f;
+            if (_tradeWish > 0f && _lineAtPlace)
+            {
+                _tradeWish = 0f;
+                TradePlaces();
+            }
             if (_lineWaitUp)
             {
                 if (!key) _lineWaitUp = false;
@@ -91,7 +98,12 @@ namespace NeonSyndicate
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
             if (!_lineOn || r == null || pl == null || _body == null) return false;
-            if (!_lineAtPlace || Time.time < _tradeAt || pl.IsRagdolled || pl.Climbing || _body.Leaping) return true;
+            if (!_lineAtPlace)
+            {
+                _tradeWish = Time.time + BondLineRules.TradeWish;
+                return true;
+            }
+            if (Time.time < _tradeAt || pl.IsRagdolled || pl.Climbing || _body.Leaping) return true;
             int stage = StageOf(r);
             Vector3 his = pl.transform.position, pet = _body.transform.position, its = pet;
             RaycastHit hit;

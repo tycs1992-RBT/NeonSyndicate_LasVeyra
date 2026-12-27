@@ -37,6 +37,9 @@ namespace NeonSyndicate
 
         /// <summary>Seconds between two trades, seconds both are light, seconds nothing hurts him, and how near the line everybody is cut by a trade.</summary>
         public const float TradeRest = 2.5f, TradeSeconds = 0.25f, TradeSafe = 0.4f, TradeWide = 0.6f;
+
+        /// <summary>Seconds a press on the trade is remembered while the pet still leaps to its place.</summary>
+        public const float TradeWish = 1.6f;
         /// <summary>A blow on the pet that he guards costs him this share of the stamina a blow on himself would.</summary>
         public const float SharedGuard = 0.5f;
         /// <summary>While the pet draws the enemies onto its armour he takes this share of every hit.</summary>
