@@ -435,6 +435,64 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 26th 17:03 | Run 7 (step 100): last look at riding with fresh eyes. The pet bit people only: wards of a keep, turrets, targets, braziers, crates and hostile cars take its bite, breath and landing now (one helper for his powers, the ridden pet, the rings of the one being and the giants of Unleash), and a gallop scatters street props. An arrest or a fall out of the world while they are one parts the two first, the new body was squeezed into his own bones otherwise. As one with a gun raised the wings lie down and the camera stands further off (a wing covered half the picture). The line of his flight stands above the power row in a fight, it lay under the icons. The nest offers its gift from 8 m. Closing checks of Run 7. | P138: 18 edges of riding and being one, 18 good (put somewhere new, stage or pet changed in the middle, sent home, the Veil, a gun from the saddle and as one, urn, turret, three street props at a gallop, both landings, a ward stone from 525 to 0 by bites), 0 errors. The gift of the nest taken with a real press of E. A film of 71 seconds from the running game (Builds/Look/RUN7/riding_and_one.mp4). Whole suite on the last code 16:18 to 16:32: 4,747 tests, 4,739 passed, the same 8 old failures, none new. Story walk P139: twelve of twelve, 0 problems. Windows build 16:34 of exactly this code, 0 shader errors, 0 code errors. Finished game on High (average / 95 of 100 / 99 of 100 / worst, ms): fights and horde 10.80 / 14.45 / 15.88 / 62.4 (worst before 373), ten minutes over all places 10.18 / 13.85 / 16.36 / 110.6 (worst before 473), riding and being one in a breach three times: 8.62 / 11.29 / 12.61, 8.66 / 11.58 / 13.05, 8.65 / 11.56 / 12.90, worst 3461, 73.3, 39.6 (the one stop of 3.5 s came once in three runs, every step of the game before it took under 4 ms, so most likely the picture waited for Windows or the graphics card, graphics memory at most 3.5 of 8 GB; cause NOT proven). A copy of the old save on Medium 8.72 / 11.21 / 13.59 / 87.9. 0 errors, 0 exceptions in all. Guard check 7 of 7. Real saves the same, 4 of 4. |
 | 26th 18:05 | Run 7 (step 101, interim): the first seconds of play. My sentence "the start of the game no longer freezes" was too strong, the raw numbers of the finished game said otherwise: a frame of 0.9 s behind the black, then stops of 0.12 to 0.29 s until 2.5 s after play began, while the picture was already there. Markers round every step named the main cause: the six pictures of the hair were painted one after the other in the first frame of play, 314 ms. Other cores paint them during the loading now, a frame makes new live bodies only until it has spent 6 ms on them, and after a loading the black waits until the world is set out, with the quiet line "The world wakes ...". | In the editor the first frame went from 487 to 112 ms, pictures of the first seconds opened. Story walk P140: twelve of twelve, 0 problems. Whole suite 17:36 to 17:58: 4,755 tests, 4,747 passed, the same 8 old failures, none new. NOT RUN YET on this code: Windows build, first seconds and speed of the finished game (the owner plays). The finished game on the PC is still the build of 16:34 (step 100). |
 | 26th 23:34 | Run 8 (step 102), Tyler's order "The Link, and fights worth a giant" (18:14, 5 hours at most, stop at 80 percent of the weekly limit). Part 1, I want to see us: the seat is higher and the camera looks over his shoulder, Malik is seen from head to hips on all five pets, on the ground and in the air; the merged being is 1.78 to 2.0 times his size and the fight camera stands nearer, it fills 46 to 52 percent of the picture height. Part 2, the Link (BondLineRules, MirrorRules, BondSystem.Line, .Trade, .Mirror): from Junior on a held line cuts and marks whoever it sweeps through, one press trades places, one guard covers both, the pet repeats his blows; it lives only in a fight, a full bar lasts 20 seconds, it breaks at 16 m. Seen with all five pets, in a tier 2 breach a Master's line cut 44 times. Part 3, the sky fights back (Creatures/Sky, PlayerCombat.Sky): wyverns and griffins hunt a flying pair, a breach sends a flying wave, lock, roll, breath and dive in the air, a guardian before the gift of each aerie (new save field Guardians, gifts already owned stay), a Senior flies through the storm of its heart, a Master through all. Part 4: a great attack for each of the five beings (GreatRules, BondSystem.Great) and the rival Ilven Sarrow with his beast Vesk (RivalRules, RivalDuel), three fights at the Proving Ring, in the last one the two become one, 15 new spoken lines. Found on the way and repaired: the pet answered only bare fist blows of the Link, a guardian that rests kept a full boss bar. Plays P141 to P145, 0 errors in every scene; 109 of 109 tests of the touched parts in Unity at 23:15. Choices: line hits fill no Bond bar, the flying wave is made of the known swarm kinds, one being passes every storm, the white banner of the rival at the ring was left out. Fable passed its mark early, the last judging looks are my own. The PC was asleep from 19:58 to 23:08, only working time counts for the 5 hours. From 23:28 to 23:32 my own idle Unity stood open beside Tyler's game: memory ran out and the swap file grew by about 18 GB on C: until I closed Unity, then the space came back. Rule from it: after a chain has ended my Unity never stays open idle. | Play the corrections (rival, the controller that is switched on in the middle of play, the gift of a won nest), the film, closing checks, handoff. |
+| 27th 06:20 | Wrap up (step 103), Tyler's order "Wrap up and stand by" (05:18, 90 minutes at most, not past 95 percent of the weekly limit; nothing new is built). The last corrections of Run 8 played once in the editor, with a pretend controller and a test player: the rival on Story difficulty, fight 1 won in 14.7 s (26 health lost), fight 2 in 29.7 s (39), fight 3 in 68.2 s (133) and once more in 60.3 s (114), a sign 0.85 to 2.20 s before every attack. The gift of a nest: refused while its guardian lives, given after it fell, a gift already owned stays. A controller switched on in the middle of play is noticed by itself. One guard covers both through the Link (the pet lost nothing under LB). In the air with the controller: take off 29 m, lock, roll, breath (73 damage at 7 m). The pet's answers: in two running fights only 4 of 5 and 1 of 5 presses were answered, which looked like a fault. Counted one by one it answers every blow that goes out, and against enemies that stand still palm, clap and volley went out 18 of 18 times and were answered 12 of 12 times under the Link, by controller and by keyboard. The missing ones came while enemies were hitting him, most likely his blow was broken off; nothing was changed. One small fault found and fixed (2e137dba): a press on the trade in the first second of the Link, while the pet still leaps to its place, was lost; it is now kept for up to 1.6 s. The three rival fights at 05:24 had single stops of 1.4, 4.0 and 5.9 s just after the Unity of another project had started beside mine; fight 3 again at 05:33: worst frame 141 ms. Most likely the load of the PC, not proven. Closing checks on 2e137dba: story walk twelve of twelve missions with 0 problems; whole test set 4,778 of 4,786 (the 8 old known failures, the same names as before Run 8); Windows build at 06:08 with 0 shader errors and 0 code errors; the finished game started once with a copy of the old save on Medium: 28 s to play (24 to 28 before), average 8.76 ms, 95 of 100 frames under 11.00, 99 under 13.25, worst 94.0 (the build of the 26th: 8.72, 11.21, 13.59, 87.9), 0 errors. Its stops in the first seconds, 0.52 s the longest, now lie behind the black and the picture is clear 4.3 s after play begins. Guard check 7 of 7, real saves 4 of 4 the same. The version before stays as a spare in Builds/Windows_lastgood_26Dec. |
+
+## HANDOFF, the Link and fights worth a giant (Run 8, 27 December 2026)
+
+### Every new button of Run 8
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| **The Link**: a line of light from your hand to your pet that cuts everyone it sweeps through. Junior or older, on the ground, in a fight, a quarter of the Bond bar | hold right mouse, press C | hold LT, press Y |
+| The Link with a Master and a full Bond bar (a tap is Unleash) | hold right mouse, hold C a moment | hold LT, hold Y a moment |
+| Linked: trade places with your pet | C | Y |
+| Linked: one guard covers both of you | right mouse | LB |
+| Linked: let the line go | hold right mouse, hold C | hold LT, hold Y |
+| **In the air on your pet**: roll out of the way | tap Shift with A or D | tap B with the left stick to a side |
+| In the air: lock on the nearest flyer | Z or middle mouse | R3 |
+| In the air: its breath at a flyer in front of you, a dive on one far below | hold left mouse | RT |
+| **As one with a Master: the great attack**, it needs a fifth of the Bond bar | hold right mouse, tap C | hold LT, tap Y |
+| **Call your rival** at the ring keeper in front of Veyra Lofts | E, then RIVAL | Y, then RIVAL |
+| The gift of an aerie, after you beat its guardian | E in the nest | Y in the nest |
+
+While the Link holds, your pet repeats the blows of your hands by itself. To see all of it at once: Free Roam, Pause > BONDS, choose a
+pet, SET: MASTER. Then go to the keeper, RIVAL, The White Accord.
+
+### New without a button
+
+- You always see Malik on the back of all five pets, and the merged being is nearly twice his size.
+- Wild wyverns and griffins hunt you in the air, a breach sends a flying wave when you fly near it, and a guardian holds each of the
+  three nests. Gifts you already had stay yours.
+- A Senior flies through the storm of the crystal its heart wears, a Master through every storm.
+- A controller that you switch on in the middle of the game is noticed at once.
+
+### Checked on the last version
+
+- Story walk: all twelve missions from start to end, with a failure on purpose at every checkpoint, 0 problems.
+- Whole test set: 4,778 of 4,786 passed. The 8 that fail are the old known ones, the same names as before Run 8.
+- New Windows version, `Builds/Windows/NeonSyndicate.exe` of 27 December, 06:08: built without an error, started once with a copy of your
+  old save on Medium. 28 seconds to play, about 114 pictures a second, no error. The stops of the first seconds now lie behind the black.
+- The version before it is kept as a spare: `Builds/Windows_lastgood_26Dec/NeonSyndicate.exe`.
+- Your real saves are unchanged, 4 of 4. The check of the protected files passes, 7 of 7.
+- In the editor, with a pretend controller: the rival (three fights won on Story), the gift of a nest, one guard for both, the pet's
+  answers, take off, lock, roll and breath in the air.
+
+### Not run
+
+- A real controller in a hand. A pretend controller inside the game pressed the buttons of the Link, of the air and of the great attack.
+  Three new ones were not pressed with it: the Link of a Master with a full bar (hold LT, hold Y), RIVAL at the keeper, and Y in the nest.
+- The rival on a harder setting than Story.
+- The speed over all places with Run 8 in it. Only the checks above were measured.
+- Sound: it plays, but I cannot hear it. How fast the pets grow and how the fights feel is for you to judge.
+
+### Left for later
+
+- Run 9: the twelve Aspect Orbs. Run 10: the eight Engines and five missions. Run 11: the Rite of the Crown, balance and the last proof
+  (Docs/BOND.md).
+- Small flaws that I saw and left: as a winged being with a gun raised, a wing can cover a quarter of the picture; the wings hang like a
+  cape when you stand; a big crystal of the landscape can stand before the camera; the words OPEN: STRIKE IT can lie over the crown of
+  Glint's being; "Back to the breach, or it folds" flickers when you circle wide; your pet can stand large at the edge of the picture while the rival talks.
+- The white banner of the rival was planned and left out.
 
 ## HANDOFF, riding and becoming one (26 December 2026)
 
@@ -461,6 +519,7 @@ at one of the four stones and press E (Y).
 
 CORRECTION, 18:05: this heading was too strong. In the finished game of 16:34 the first two and a half seconds of play still stutter.
 That is changed in the code of step 101, the finished game with it is not built and not measured yet.
+27 December: since the Windows version of 06:08 the stops of the first seconds lie behind the black (0.52 s the longest), the picture is clear 4.3 s after play begins.
 
 Right after the start the game stood still for half a second. Two things did that. The first was one reading of the whole ground of the
 world, it runs beside the game now. The second I found only in the finished game: the places of the 140 chests were worked out ten
@@ -883,3 +942,6 @@ Run 3 and the Fable sprints: 2026-12-23 23:50 to 2026-12-25 08:00, about 20 hour
 Hands first: 2026-12-25 14:10 to 18:12, about 4 hours. Weekly use at the end: 15 percent, Fable 9.
 Run 5, fights that fight back: 2026-12-25 19:06 to 23:59, closing checks until 00:25, about 5.5 hours.
 Run 6, pets that grow: 2026-12-25 23:59 to 05:45 on the 26th.
+Run 7, riding and becoming one: 2026-12-26 13:05 to 18:05, about 5 hours.
+Run 8, the Link and fights worth a giant: 2026-12-26 18:14 to 19:57 and 23:08 to 23:59, about 2.5 hours (the PC slept from 19:57 to 23:08, its lid was shut on battery).
+Wrap up of Run 8: 2026-12-27 05:18 to about 06:45. Weekly use at the end: 88 percent.
