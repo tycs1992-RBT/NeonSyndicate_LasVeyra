@@ -56,6 +56,8 @@ namespace NeonSyndicate
                     {
                         HandFx.Punch(fist, ahead, m.Range, false, tone, 1f);
                         Jolt(0.16f, 0.5f, 0.3f, 0.1f);
+                        // Let go too early for a shock it is a hard punch, and a linked pet answers it as one.
+                        if (Game.Bonds != null) Game.Bonds.MirrorHand(HandMove.Fists, form);
                         break;
                     }
                     float reach = HandMoveRules.ShockReach * (HordeSystem.InBreach ? CrowdShock : 1f);

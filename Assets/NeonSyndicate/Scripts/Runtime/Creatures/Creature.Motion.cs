@@ -796,6 +796,13 @@ namespace NeonSyndicate
                 p.Windup = 0.25f;
                 p.Strike = 0.5f;
             }
+            else if (_skyActT >= 0f)
+            {
+                p.Action = _skyAct;
+                p.ActionT = Mathf.Clamp01(_skyActT / _skyActFor);
+                p.Windup = _skyWind;
+                p.Strike = _skyStrike;
+            }
             else if (_atk >= 0)
             {
                 p.Action = _attacks[_atk].Action;
@@ -818,7 +825,7 @@ namespace NeonSyndicate
             CRig.Pose.Solve(ref p, adt);
             CRig.ApplyPose();
             Footfalls(camD);
-            float glow = _atk >= 0 ? _glow : (IsStaggered ? 0.5f : 1f);
+            float glow = _atk >= 0 || (_sky != null && _skyActT >= 0f) ? _glow : (IsStaggered ? 0.5f : 1f);
             if (Mode == CreatureMode.Warn) glow += 0.6f + 0.6f * Mathf.Sin(Time.time * 7f);
             if (Elite) glow += 0.4f + 0.3f * Mathf.Sin(Time.time * 5f);
             // Rises stay instant (the wind-up flare is a warning); falls ease over about a tenth of a second. Visual only.

@@ -41,6 +41,7 @@ namespace NeonSyndicate
             "bram_achterberg|m|bram achterberg",
             "ansel_whit|m|ansel whit",
             "ser_brannoch|m|ser brannoch",
+            "ilven_sarrow|m|ilven sarrow|sarrow",
             "the_collector|m|the collector",
             "bike_runner|m|bike runner|bike courier|runner",
             // The guilds and the roads.

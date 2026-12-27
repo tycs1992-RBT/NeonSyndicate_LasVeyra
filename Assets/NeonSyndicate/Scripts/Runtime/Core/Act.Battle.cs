@@ -177,17 +177,23 @@ namespace NeonSyndicate
         /// <summary>Y on a controller in a fight ends a dazed enemy at once.</summary>
         public static bool PadFinish { get { return PadFree && BareFight && !UnleashPad && Pad.Down(PadButton.North); } }
 
-        /// <summary>LT held while a master can be unleashed (or is): Y belongs to that.</summary>
-        private static bool UnleashPad { get { return Game.Bonds != null && Pad.Held(PadButton.LT) && (Game.Bonds.UnleashOn || Game.Bonds.UnleashReady); } }
-
-        /// <summary>The right mouse button held and C, on a controller LT held and Y: a master with a full bond takes its ancient shape.</summary>
-        public static bool UnleashDown
+        /// <summary>LT held while the two buttons of the bond do something (the Link, Unleash, a great attack): Y belongs to that.</summary>
+        private static bool UnleashPad
         {
             get
             {
-                if (!Free || !Bare || Game.Bonds == null || !Game.Bonds.UnleashReady) return false;
-                return (GInput.GameMouse(1) && GInput.Down(Keys.Shoulder)) || (PadFree && Pad.Held(PadButton.LT) && Pad.Down(PadButton.North));
+                BondSystem b = Game.Bonds;
+                return b != null && Pad.Held(PadButton.LT) && (b.UnleashOn || b.LineOn || b.Whole || b.UnleashReady || b.LineReady);
             }
         }
+
+        /// <summary>
+        /// The two buttons of the bond went down: the right mouse button held and C, on a controller LT held and Y. They draw the Link, a
+        /// master with a full bond takes its ancient shape with them, and the one being gives its great attack.
+        /// </summary>
+        public static bool BondChordDown { get { return Free && Bare && ((GInput.GameMouse(1) && GInput.Down(Keys.Shoulder)) || (PadFree && Pad.Held(PadButton.LT) && Pad.Down(PadButton.North))); } }
+
+        /// <summary>C or Y is still held after those two went down.</summary>
+        public static bool BondKeyHeld { get { return Free && (GInput.Held(Keys.Shoulder) || (PadFree && Pad.Held(PadButton.North))); } }
     }
 }

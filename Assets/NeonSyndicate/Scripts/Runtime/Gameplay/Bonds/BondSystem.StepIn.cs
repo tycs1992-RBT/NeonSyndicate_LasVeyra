@@ -24,7 +24,8 @@ namespace NeonSyndicate
             if (_body == null || _body.Hidden || _riding || _revealT >= 0f || _bracing || _synergyRunning04N || Spent || !Partner(r)) return true;
             if (r.State != (int)CompanionState.Following && r.State != (int)CompanionState.Waiting && r.State != (int)CompanionState.Assisting) return true;
             // It never gives its last strength: a nearly beaten pet keeps out of the way.
-            if (r.Health01 < 0.2f || (_body.transform.position - pl.transform.position).magnitude > PetBattleRules.StepInReach) return true;
+            if (_lineOn && Time.time < _tauntUntil) info.Amount *= BondLineRules.TauntShare;
+            if (r.Health01 < 0.2f || (!_lineOn && (_body.transform.position - pl.transform.position).magnitude > PetBattleRules.StepInReach)) return true;
             bool knock = (info.Flags & DamageFlags.Knockdown) != 0, heavy = (info.Flags & DamageFlags.Heavy) != 0;
             if (!PetBattleRules.WorthStepping(knock, heavy, info.Amount, pl.Health.Health + pl.Health.Armor * 0.5f)) return true;
             CharacterBase attacker = info.Source.GetComponentInParent<CharacterBase>();
@@ -40,6 +41,11 @@ namespace NeonSyndicate
             if (way.sqrMagnitude < 0.01f && attacker != null) way = MathUtil.Flat(attacker.transform.position - pl.transform.position);
             if (way.sqrMagnitude < 0.01f) way = pl.transform.forward;
             way.Normalize();
+            if (_lineOn)
+            {
+                StepAcross(r, pl, attacker, info, way);
+                return;
+            }
             EndAssist();
             _body.StopLeap();
             _body.ClearAction();

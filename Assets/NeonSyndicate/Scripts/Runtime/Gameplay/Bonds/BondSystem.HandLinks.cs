@@ -29,7 +29,7 @@ namespace NeonSyndicate
         /// <summary>True while the pet could join a link: it is there, awake and not busy with something of its own.</summary>
         private bool HandLinkFree(CompanionRecord r, PlayerController pl)
         {
-            if (r == null || pl == null || _body == null || _body.Hidden || _formOn || _riding || _bracing || _synergyRunning04N || _revealT >= 0f) return false;
+            if (r == null || pl == null || _body == null || _body.Hidden || _formOn || _lineOn || _riding || _bracing || _synergyRunning04N || _revealT >= 0f) return false;
             if (!Partner(r) || Spent || r.Health01 < 0.2f) return false;
             if (r.State != (int)CompanionState.Following && r.State != (int)CompanionState.Waiting && r.State != (int)CompanionState.Assisting) return false;
             return !AssistBusy || _ak == AssistKind.Own;

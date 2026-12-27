@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace NeonSyndicate
 {
-    /// <summary>What a bout of the Proving Ring is. Endless is the breach without an end: HordeSystem runs its waves, the ring holds him. Hands is the practice of the ten hand moves.</summary>
-    public enum RingMode { Free, First, Trial, Endless, Hands }
+    /// <summary>What a bout of the Proving Ring is. Endless is the breach without an end: HordeSystem runs its waves, the ring holds him. Hands is the practice of the ten hand moves, Rival a fight against Ilven Sarrow and his beast.</summary>
+    public enum RingMode { Free, First, Trial, Endless, Hands, Rival }
 
     /// <summary>How a bout ended.</summary>
     public enum RingEnd { Won, Lost, Left, Skipped, Broken }
@@ -165,6 +165,7 @@ namespace NeonSyndicate
                     Poll();
                 }
                 if (_fighting) TickBout(dt);
+                TickRivalLeaving(dt);
                 TickAfter();
             }
             catch (Exception e)
@@ -211,7 +212,9 @@ namespace NeonSyndicate
             if (_prompt == null) MakePrompt();
             _readyFor += PollEvery;
             if (_readyFor > 8f && !FirstDone && (Save.Ring & CalledBit) == 0 && !Busy(false) && PastPrologue) Call();
-            if (FirstDone && Game.Gps != null && Game.Gps.LeadKey == LeadKey) Game.Gps.ClearLead();
+            // The way marker goes when he stands before the keeper.
+            if (FirstDone && Game.Gps != null && Game.Gps.LeadKey == LeadKey && far < 6f) Game.Gps.ClearLead();
+            PollRival();
         }
 
         /// <summary>True when Hearthspire stands in this world and is his (in Free Roam it is his from the start).</summary>

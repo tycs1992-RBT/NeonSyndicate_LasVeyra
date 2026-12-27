@@ -85,6 +85,17 @@ namespace NeonSyndicate.Tests
             }
             Assert.Greater(most, OneRules.Grow);
             Assert.Less(most, OneRules.Grow * 1.08f);
+            for (int i = 0; i < Pets.Length; i++)
+            {
+                float size = OneRules.Size(Pets[i]);
+                Assert.Greater(OneRules.Tall(size), 2.9f, Pets[i] + " is a giant");
+                Assert.AreEqual(size, OneRules.Growing(1f, size), 1e-4f);
+                Assert.AreEqual(size, OneRules.Fitting(Pets[i], 9f), 1e-4f, "under the open sky he is as large as he gets");
+                Assert.AreEqual(OneRules.Grow, OneRules.Fitting(Pets[i], 1.9f), 1e-4f, "never smaller than before");
+                Assert.LessOrEqual(OneRules.Tall(OneRules.Fitting(Pets[i], 2.8f)), 2.8f, "he fits under a roof");
+            }
+            Assert.AreEqual(0f, OneRules.CameraRise(1f), 1e-5f, "his own size keeps his own camera");
+            Assert.Greater(OneRules.Size(BondIds.AshWarden), OneRules.Size(BondIds.VioletWyvern));
         }
     }
 }

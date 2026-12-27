@@ -447,7 +447,7 @@ namespace NeonSyndicate
             // H8S: blows on the player land a moment apart (CombatCadenceH8S). One that would land on top of another
             // waits a beat (before any token is taken) while this creature keeps circling.
             if (Target.IsPlayer && !swarm && CadenceWaitsH8S(a)) return;
-            if (Target.IsPlayer && !swarm)
+            if (Target.IsPlayer && !swarm && !FreeHand)
             {
                 if (a.Melee)
                 {
@@ -472,7 +472,7 @@ namespace NeonSyndicate
             get
             {
                 if (Target == null || !Target.IsPlayer) return true;
-                if (_mite && Group != null && Group.Swarm) return true;
+                if (FreeHand || (_mite && Group != null && Group.Swarm)) return true;
                 return _hasToken || CombatDirector.CreatureTokenFree(this);
             }
         }

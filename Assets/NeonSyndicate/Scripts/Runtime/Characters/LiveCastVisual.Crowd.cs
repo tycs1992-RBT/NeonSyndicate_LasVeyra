@@ -210,6 +210,7 @@ namespace NeonSyndicate
             Color gangColor = gang != null ? gang.MapColor : Color.black;
             LiveCrowdTint tint = LiveCrowdRules.Tint(_crowdRole, _rig.Look, gangColor, gang != null, elite);
             LookWardrobe.DressCrowd(_visual, _crowdRole, _rig.Look, gangColor, gang != null, elite, LookPower.ClothOf(_npc));
+            if (_npc != null && _npc.PaleHeir) LookWardrobe.DressRival(_visual);
             int total = _puppet.Emission.Length;
             _tints = new Color[total];
             _emission = new Color[total];

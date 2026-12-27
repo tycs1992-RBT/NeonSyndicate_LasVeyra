@@ -860,10 +860,10 @@ namespace NeonSyndicate
             if (P.InVehicle || P.IsDead) { ReleaseLock(); return; }
             CharacterBase t = LockTarget;
             float dist = t != null ? Vector3.Distance(t.transform.position, P.transform.position) : 999f;
-            if (t == null || t.IsDead || dist > 32f + (t != null ? t.BodyRadius : 0f))
+            if (t == null || t.IsDead || dist > (P.MountAir ? SkyFightRules.LockReach + 15f : 32f) + (t != null ? t.BodyRadius : 0f))
             {
                 // The target fell (person or creature): hop to the next enemy close by, if any.
-                CharacterBase next = t != null && t.IsDead ? FindLockTarget(null, 0, 16f, true) : null;
+                CharacterBase next = t != null && t.IsDead ? (P.MountAir ? SkyPick(180f) : FindLockTarget(null, 0, 16f, true)) : null;
                 LockTarget = next;
                 return;
             }

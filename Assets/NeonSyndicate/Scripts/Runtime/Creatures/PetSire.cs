@@ -21,7 +21,7 @@ namespace NeonSyndicate
         private CreatureAction _action = CreatureAction.None;
         private Action _onStrike;
         private float _actionT = -1f, _actionLen = 1f, _windup = 0.4f, _strike = 0.6f;
-        private float _yaw, _clock, _age, _hover, _lift, _liftTo, _liftSpeed, _flare, _lunge, _gone, _yawWas;
+        private float _yaw, _clock, _age, _hover, _lift, _liftTo, _liftSpeed, _flare, _lunge, _gone, _yawWas, _most = 1f, _quick = 1f;
         private bool _looks, _flies;
 
         /// <summary>The pet it belongs to.</summary>
@@ -75,9 +75,14 @@ namespace NeonSyndicate
 
         private float Ground(float x, float z) { return _feet.y; }
 
-        /// <summary>It bursts out of the ground light at this place, in the crystal of this heart.</summary>
-        public void Rise(Vector3 feet, float yaw, WarFamily f, float hover)
+        /// <summary>
+        /// It bursts out of the ground light at this place, in the crystal of this heart. most is its size against that of an
+        /// Unleash, quick how many times faster it grows.
+        /// </summary>
+        public void Rise(Vector3 feet, float yaw, WarFamily f, float hover, float most = 1f, float quick = 1f)
         {
+            _most = Mathf.Clamp(most, 0.2f, 1.5f);
+            _quick = Mathf.Clamp(quick, 0.5f, 4f);
             _feet = feet;
             _yaw = yaw;
             _hover = Mathf.Max(0f, hover);
@@ -96,6 +101,9 @@ namespace NeonSyndicate
             Place(PetUnleashRules.Size(0f));
             Pose(1f / 60f);
         }
+
+        /// <summary>Where its mouth will be when it is fully grown (asked right after Rise).</summary>
+        public Vector3 MouthGrown { get { return _feet + (Mouth - _feet) / Mathf.Max(0.05f, PetUnleashRules.Size(_age)); } }
 
         /// <summary>Asleep until the next time.</summary>
         public void Sleep()
@@ -158,7 +166,7 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             if (_rig == null || dt <= 0f || !Game.IsPlaying || GameTime.Paused) return;
             _clock += dt;
-            _age += dt;
+            _age += dt * _quick;
             _flare = Mathf.MoveTowards(_flare, 0f, dt * 1.4f);
             if (_action != CreatureAction.None)
             {
@@ -183,6 +191,7 @@ namespace NeonSyndicate
 
         private void Place(float size)
         {
+            size *= _most;
             if (_looks)
             {
                 Vector3 to = MathUtil.Flat(_look - _feet);

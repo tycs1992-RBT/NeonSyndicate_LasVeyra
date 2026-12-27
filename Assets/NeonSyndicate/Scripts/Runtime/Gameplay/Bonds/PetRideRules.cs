@@ -133,8 +133,14 @@ namespace NeonSyndicate
         /// <summary>He can turn in the saddle this far to either side to throw his powers.</summary>
         public const float TwistMost = 80f;
 
-        /// <summary>The camera: how far behind and how high over the ground its eye point lies.</summary>
-        public static float CameraBack(int stage) { return PetStageRules.Limit(stage) >= PetStageRules.Master ? 9.2f : 6.6f; }
-        public static float CameraHigh(string archetype, int stage) { return Saddle(archetype, stage)[Seat].At.y + Hang(archetype) + 0.85f; }
+        /// <summary>
+        /// The camera looks at him, not at the middle of the pet: how far behind him it stands, how far over his seat its eye point lies,
+        /// how far aside, and by how many degrees it looks down more than on foot. High enough that he is seen over the back, the crest
+        /// and the tail of every pet (worked out with the bodies themselves: the upper half of him is free on all ten).
+        /// </summary>
+        public static float CameraBack(int stage) { return PetStageRules.Limit(stage) >= PetStageRules.Master ? 6.0f : 4.8f; }
+        public static float CameraOver(int stage) { return PetStageRules.Limit(stage) >= PetStageRules.Master ? 1.85f : 1.35f; }
+        public static float CameraSide(int stage) { return PetStageRules.Limit(stage) >= PetStageRules.Master ? 0.6f : 0.4f; }
+        public static float CameraTilt(int stage) { return PetStageRules.Limit(stage) >= PetStageRules.Master ? 8f : 6f; }
     }
 }

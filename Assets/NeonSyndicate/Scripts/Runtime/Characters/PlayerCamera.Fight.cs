@@ -105,7 +105,7 @@ namespace NeonSyndicate
             if (!reduced) fov += FightCamRules.SireWide * s;
             if (_fight <= 0f) return;
             float k = Smooth(_fight);
-            dist += (FightCamRules.Pull(_fightFoes) + _fightExtra) * k;
+            dist += (FightCamRules.Pull(_fightFoes) + _fightExtra) * k * Mathf.Lerp(1f, OneRules.FightBack, Smooth(_oneBlend));
             fov += FightCamRules.Fov(_fightFoes, reduced) * k;
             // A swarm is more than the count of foes can say: one more step back and a wider view while a breach runs.
             if (_breach <= 0f) return;

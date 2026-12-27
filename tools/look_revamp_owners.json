@@ -819,6 +819,12 @@
     "Assets/NeonSyndicate/Tests/EditMode/LiveCrowdRulesTests.cs",
     "Assets/NeonSyndicate/Tests/EditMode/LiveHairTextureTests.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2026-12-24 (Fable sprints): Run 8: the Link, the sky fights back, the great attacks and the rival",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.Brain.cs"
+   ]
   }
  ],
  "new_in": [

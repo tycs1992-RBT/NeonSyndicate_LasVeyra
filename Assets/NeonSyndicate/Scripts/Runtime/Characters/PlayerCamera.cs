@@ -201,6 +201,7 @@ namespace NeonSyndicate
             {
                 UpdateFootCam(p, dt);
             }
+            GreatView(p, dt);
             ApplyShakeAndRecoil(dt);
             p.Weapons.SetFirstPerson(IsFirstPerson && !p.InVehicle);
             UpdateViewmodel(p, dt);
@@ -306,7 +307,7 @@ namespace NeonSyndicate
             height += TravelPivotLift(p, dt);
             height += MountLift(p, dt);
             height += CoverPivotLift(p, dt);
-            Vector3 targetPivot = p.transform.position + Vector3.up * height * p.Rig.Scale;
+            Vector3 targetPivot = p.transform.position + Vector3.up * height * p.Rig.Scale + MountAhead;
             _pivot = Vector3.Lerp(_pivot == Vector3.zero ? targetPivot : _pivot, targetPivot, MathUtil.Damp(TravelPivotSharpness(p, 25f), dt));
             if ((_pivot - targetPivot).sqrMagnitude > TravelSnapSqr(p, 25f)) _pivot = targetPivot;
 
@@ -373,7 +374,7 @@ namespace NeonSyndicate
             _fov = Mathf.Lerp(_fov, wantFov, MathUtil.Damp(10f, dt));
             SetFov(_fov);
 
-            Quaternion rot = Quaternion.Euler(Mathf.Min(78f, Pitch + FightSceneLift(p, Yaw + _recoilYaw, dt)) - SireLook() - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
+            Quaternion rot = Quaternion.Euler(Mathf.Min(78f, Pitch + MountTilt(p) + FightSceneLift(p, Yaw + _recoilYaw, dt)) - SireLook() - _recoilPitch, Yaw + _recoilYaw, TravelRoll(p, dt));
             Vector3 right = rot * Vector3.right;
             Vector3 shoulderPivot = _pivot + right * _shoulder;
             // Keep the shoulder offset out of walls.

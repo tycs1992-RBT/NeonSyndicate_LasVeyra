@@ -234,6 +234,7 @@ namespace NeonSyndicate
             _lodTimer = lodStep;
             float step = Mathf.Min(_lodDt, 0.25f);
             _lodDt = 0f;
+            if (SkyFrame(step, playerDist) || LedFrame(step, playerDist)) return;
             _thinkTimer -= step;
             if (_thinkTimer <= 0f)
             {
@@ -275,6 +276,11 @@ namespace NeonSyndicate
             }
             if (Options.Vanguard04K) mult *= VanguardRules04K.ExposedMultiplier(AttackPhase);
             if (IsStaggered) mult *= 1.25f;
+            if (_sky != null)
+            {
+                mult *= _sky.Weak;
+                if (info.FromPlayer) _sky.Hurt();
+            }
             if (info.FromPlayer) mult *= Mathf.Max(0f, SkillMods.CreatureDamage);
             info.Amount *= mult;
             info.Headshot = crit;
@@ -377,7 +383,7 @@ namespace NeonSyndicate
             if (_wingDamage > Health.MaxHealth * 0.1f)
             {
                 _wingDamage = 0f;
-                ForceLanding(true);
+                if (!SkyTumble(SkyFightRules.TumbleSeconds)) ForceLanding(true);
                 if (info.FromPlayer && Game.Hud != null) Game.Hud.CombatText("Wing hit", new Color(1f, 0.8f, 0.4f));
             }
         }
@@ -391,6 +397,7 @@ namespace NeonSyndicate
             _staggerStart = Time.time;
             _staggerUntil = Mathf.Max(_staggerUntil, Time.time + seconds);
             _staggerDur = Mathf.Max(0.1f, _staggerUntil - _staggerStart);
+            if (SkyTumble(seconds)) return;
             if (_flying && seconds > 0.6f) ForceLanding(false);
         }
 

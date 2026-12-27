@@ -95,7 +95,7 @@ namespace NeonSyndicate
             use.HeightTolerance = 3f;
             use.Condition = delegate { return !GiftOn && !RiteOn && !CombatDirector.InCombat && !UnleashOn && !AerieRules.Has(Aeries, a.Index) && Game.Player != null && !Game.Player.Mounted; };
             use.DynamicPrompt = delegate { return NestPrompt(); };
-            a.Mark = Blip.Add(BlipKind.Activity, null, a.Go.transform.position, PetHeartRules.Crystal(family), "N", "Aerie " + AerieRules.Name(i) + ": fly up, its nest has a gift for your pets", false);
+            a.Mark = Blip.Add(BlipKind.Activity, null, a.Go.transform.position, PetHeartRules.Crystal(family), "N", "Aerie " + AerieRules.Name(i) + ": fly up, beat its guardian, and its nest has a gift for your pets", false);
             return a;
         }
 
@@ -133,6 +133,7 @@ namespace NeonSyndicate
 
         private string NestPrompt()
         {
+            if (_giftAt == null && !NestOpen(NearestAerie(Game.Player.transform.position))) return SkyHunters.GuardName(NearestAerie(Game.Player.transform.position)) + " keeps this nest";
             CompanionRecord r = Active;
             if (r == null || _loan != null) return "Come back with a pet of yours";
             return _formOn ? "Rest in the nest" : "Lay " + NameOf(r) + " into the nest";
@@ -151,6 +152,7 @@ namespace NeonSyndicate
             if (a == null || GiftOn) return "Wait a moment.";
             if (AerieRules.Has(Aeries, a.Index)) return "The nest of " + AerieRules.Name(a.Index) + " has given its gift.";
             if (r == null || _loan != null) return "The nest waits for a pet of yours.";
+            if (!NestOpen(a.Index)) return SkyHunters.GuardName(a.Index) + " keeps this nest. Beat it in the air first.";
             if (r.State == (int)CompanionState.Downed) return NameOf(r) + " is down. Help it up first.";
             if (r.State == (int)CompanionState.Resting) return NameOf(r) + " rests at home. Call it on the BONDS page.";
             if (r.State == (int)CompanionState.Fused) return NameOf(r) + " is part of your car. Part them first.";
@@ -196,7 +198,7 @@ namespace NeonSyndicate
                 {
                     a.Gold = has;
                     a.Mark.Color = has ? UIKit.Gold : PetHeartRules.Crystal(AerieRules.Family(a.Index));
-                    a.Mark.Label = "Aerie " + AerieRules.Name(a.Index) + (has ? ": " + AerieRules.Gift(a.Index) + " is yours" : ": fly up, its nest has a gift for your pets");
+                    a.Mark.Label = "Aerie " + AerieRules.Name(a.Index) + (has ? ": " + AerieRules.Gift(a.Index) + " is yours" : (NestOpen(a.Index) ? ": its nest is open, fly up and take the gift" : ": fly up, beat its guardian, and its nest has a gift for your pets"));
                 }
                 if (a.Heart == null) continue;
                 bool shown = !has;

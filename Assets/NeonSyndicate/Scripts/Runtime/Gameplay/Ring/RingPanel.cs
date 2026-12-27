@@ -11,8 +11,8 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class RingPanel : MonoBehaviour
     {
-        public enum Page { Choose, Trials, Result, Hands }
-        private enum Then { Nothing, Begin, First, Trial, Again, Endless, Hands }
+        public enum Page { Choose, Trials, Result, Hands, Rival }
+        private enum Then { Nothing, Begin, First, Trial, Again, Endless, Hands, Rival }
 
         /// <summary>The ring this screen belongs to.</summary>
         public RingSystem Ring;
@@ -60,7 +60,7 @@ namespace NeonSyndicate
         private void DoClose()
         {
             Then then = _then;
-            int trial = _trial;
+            int trial = _trial, rival = _rival;
             CloseSilently();
             GInput.GameplayBlocked = false;
             GInput.LatchMouse();
@@ -77,6 +77,7 @@ namespace NeonSyndicate
                 : then == Then.Again ? Ring.Again(out why)
                 : then == Then.Endless ? Ring.Begin(RingMode.Endless, null, out why)
                 : then == Then.Hands ? Ring.Begin(RingMode.Hands, null, out why)
+                : then == Then.Rival ? Ring.BeginRival(rival, out why)
                 : Ring.Begin(RingMode.Trial, RingTrials.Get(trial), out why);
             if (!ok && Game.Hud != null && !string.IsNullOrEmpty(why)) Game.Hud.Notify(why, 4f);
         }
@@ -93,7 +94,7 @@ namespace NeonSyndicate
             {
                 // The release of B must not become a dodge roll once gameplay has the pad again.
                 Pad.Consume(PadButton.East);
-                if (_page == Page.Trials || _page == Page.Hands)
+                if (_page == Page.Trials || _page == Page.Hands || _page == Page.Rival)
                 {
                     _page = Page.Choose;
                     _note = "";
@@ -152,8 +153,9 @@ namespace NeonSyndicate
             if (_page == Page.Choose) DrawChoose(p);
             else if (_page == Page.Trials) DrawTrials(p);
             else if (_page == Page.Hands) DrawHands(p);
+            else if (_page == Page.Rival) DrawRival(p);
             else DrawResult(p);
-            UIKit.Text(new Rect(p.x, p.yMax - 30f, p.width, 24f), _page == Page.Trials || _page == Page.Hands ? "Esc or B: back to the choices" : "Esc or B: leave", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(p.x, p.yMax - 30f, p.width, 24f), _page == Page.Trials || _page == Page.Hands || _page == Page.Rival ? "Esc or B: back to the choices" : "Esc or B: leave", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
         }
 
         private void Head(Rect p, string title, string sub, out float x, out float w, out float y)
@@ -176,21 +178,22 @@ namespace NeonSyndicate
             Head(p, "THE PROVING RING", RingRules.KeeperName + ": \"" + (RingSystem.FirstDone ? RingRules.KeeperAgain : "Take the first bout. It is short.") + "\"", out x, out w, out y);
 
             // The row that starts things comes first: the pad begins on BEGIN, so a bout is one press away.
-            float bw = (w - 5f * 12f) / 6f;
+            float bw = (w - 6f * 12f) / 7f;
             if (UIKit.Button(new Rect(x, y, bw, 64f), "BEGIN", false, 30)) Start(Then.Begin);
-            if (UIKit.Button(new Rect(x + (bw + 12f), y, bw, 64f), "HAND MOVES", false, 26))
+            if (UIKit.Button(new Rect(x + (bw + 12f), y, bw, 64f), "HAND MOVES", false, 23))
             {
                 _page = Page.Hands;
                 _note = "";
             }
-            if (UIKit.Button(new Rect(x + 2f * (bw + 12f), y, bw, 64f), RingSystem.FirstDone ? "FIRST BOUT AGAIN" : "FIRST BOUT", false, 20)) Start(Then.First);
+            if (UIKit.Button(new Rect(x + 2f * (bw + 12f), y, bw, 64f), RingSystem.FirstDone ? "FIRST BOUT AGAIN" : "FIRST BOUT", false, 18)) Start(Then.First);
             if (UIKit.Button(new Rect(x + 3f * (bw + 12f), y, bw, 64f), "TRIALS", false, 26))
             {
                 _page = Page.Trials;
                 _note = "";
             }
-            if (UIKit.Button(new Rect(x + 4f * (bw + 12f), y, bw, 64f), "ENDLESS BREACH", false, 21)) Start(Then.Endless);
-            if (UIKit.Button(new Rect(x + 5f * (bw + 12f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
+            if (UIKit.Button(new Rect(x + 4f * (bw + 12f), y, bw, 64f), "ENDLESS BREACH", false, 19)) Start(Then.Endless);
+            if (UIKit.Button(new Rect(x + 5f * (bw + 12f), y, bw, 64f), "RIVAL", false, 26)) OpenRival();
+            if (UIKit.Button(new Rect(x + 6f * (bw + 12f), y, bw, 64f), "LEAVE", false, 26)) _closeRequested = true;
             y += 78f;
             UIKit.Text(new Rect(x + w * 0.66f, y, w * 0.34f, 26f), HordeSystem.EndlessBest > 0 ? "Endless breach: best wave " + HordeSystem.EndlessBest : "Endless breach: waves until it catches you", 18, UIKit.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
             UIKit.Text(new Rect(x, y, w * 0.66f, 26f), "Now: " + RingRules.Describe(s) + ". " + GauntletRules.Names[s.Main] + " and " + GauntletRules.Names[s.Off] + ".", 20, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -372,7 +375,7 @@ namespace NeonSyndicate
             if (UIKit.Button(new Rect(x, by, bw, 64f), "AGAIN", false, 30)) Start(Then.Again);
             if (UIKit.Button(new Rect(x + bw + 14f, by, bw, 64f), "CHANGE", false, 28))
             {
-                _page = r.Mode == RingMode.Trial ? Page.Trials : Page.Choose;
+                _page = r.Mode == RingMode.Trial ? Page.Trials : r.Mode == RingMode.Rival ? Page.Rival : Page.Choose;
                 _note = "";
             }
             if (UIKit.Button(new Rect(x + 2f * (bw + 14f), by, bw, 64f), "LEAVE", false, 28)) _closeRequested = true;

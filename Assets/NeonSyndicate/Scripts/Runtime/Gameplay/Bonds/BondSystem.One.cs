@@ -66,6 +66,7 @@ namespace NeonSyndicate
         /// <summary>The held pet button with a master: one, or two again. True when it was used (then no wheel opens).</summary>
         private bool ToggleOne()
         {
+            if (_greatOn) return true;
             if (Whole)
             {
                 PartNow();
@@ -118,8 +119,13 @@ namespace NeonSyndicate
         private string OneHint()
         {
             float left = _oneStrikeAt - Time.time;
-            string key = !(Pad.Connected && Pad.LastUsed) ? (Act.Bare ? "C" : "U") : Act.BareFight ? Pad.Tag(PadButton.North) : Pad.Tag(PadButton.LB) + "+up";
-            return OneRules.Name(_wholeKind) + (left > 0f ? "   strike in " + Mathf.CeilToInt(left) + " s" : "   " + key + ": strike");
+            int pet = PetBattleRules.Index(_wholeKind);
+            if (_greatOn) return GreatRules.Name(pet);
+            bool pad = Pad.Connected && Pad.LastUsed;
+            string key = !pad ? (Act.Bare ? "C" : "U") : Act.BareFight ? Pad.Tag(PadButton.North) : Pad.Tag(PadButton.LB) + "+up";
+            string strike = key + ": strike" + (left > 0f ? " " + Mathf.CeilToInt(left) + "s" : "");
+            if (_linkMeter < GreatRules.Needs || !Act.Bare) return strike;
+            return strike + "   " + (pad ? Pad.Tag(PadButton.LT) + "+" + Pad.Tag(PadButton.North) : "RMB+C") + ": " + GreatRules.Name(pet);
         }
 
         /// <summary>Makes the body of a grown pet ahead of time, a moment after the pet came out, so that the change itself never stops the game.</summary>
@@ -138,8 +144,9 @@ namespace NeonSyndicate
             bool fight = CombatDirector.InCombat;
             if (fight && !_oneFought) _linkMeter = OneRules.Begins(_linkMeter);
             _oneFought = fight;
-            _linkMeter = OneRules.Drain(_linkMeter, dt / OneLasts, fight);
-            if (fight && _linkMeter <= 0f)
+            if (fight && _linkMeter >= GreatRules.Needs && !_greatOn) MoveBook.Teach("pet.great");
+            if (!_greatOn) _linkMeter = OneRules.Drain(_linkMeter, dt / OneLasts, fight);
+            if (fight && _linkMeter <= 0f && !_greatOn)
             {
                 EndForm();
                 _oneRestAt = Time.time + OneRules.RestDry;
@@ -173,7 +180,7 @@ namespace NeonSyndicate
             if (!Whole) return false;
             CompanionRecord r = Active;
             PlayerController pl = Game.Player;
-            if (r == null || pl == null || pl.IsDead) return true;
+            if (r == null || pl == null || pl.IsDead || _greatOn) return true;
             float left = _oneStrikeAt - Time.time;
             if (left > 0f)
             {

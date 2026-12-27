@@ -42,6 +42,10 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | As one: the pet strikes out of you, every six seconds | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | As one: wings (Glint, Skein, the wyvern) | Space in the air | A (Cross) in the air |
 | **Unleash**: a master with a full Bond bar becomes its ancient sire for ten seconds, three times its size | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |
+| **The Link** (from a Junior on, on the ground in a fight, a quarter of the Bond bar): a held line of light between your gauntlet and the pet's heart. It cuts everyone it sweeps through, so walk round a crowd with the pet on the far side | Hold right mouse, press C. With a Master and a full Bond bar hold C a moment longer, a tap is Unleash | Hold LT (L2), press Y (Triangle). With a Master and a full bar hold Y a moment longer |
+| Linked: trade places along the line | C | Y (Triangle) |
+| Linked: let the line go | Hold right mouse, then hold C | Hold LT (L2), then hold Y (Triangle) |
+| **As one: the great attack.** It spends what is left of the Bond bar (a fifth is needed) and the ancient sire rises | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |
 | Big spark of a baby pet, it leaves its mark | Tap C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | The rite: at one of the four Veyari stones your pet grows up one stage | E at the stone | Y (Triangle) at the stone |
 | **Ride your pet** (a Senior or a Master): get on | E beside it | Y (Triangle) beside it. In a fight with a Master ready, Y makes you one instead: get on before it |
@@ -49,7 +53,9 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | In the saddle: take off (Glint, Skein, the wyvern) or leap (Hob, the jackal; hold it to leap further) | Space | A (Cross) |
 | In the air: climb, sink, race | Hold Space, hold Ctrl, hold Left Shift | Hold A, hold L3, hold B |
 | In the saddle: the pet bites, or throws a bolt at somebody far away | Left mouse | RB (R1) |
-| In the saddle: its breath. In the air: a dive onto the ground | Hold left mouse | RT (R2) |
+| In the saddle: its breath. In the air: its breath at a flyer in front of you, a dive on one far below or onto the ground | Hold left mouse | RT (R2) |
+| In the air: roll out of the way, nothing hits you meanwhile | Tap Left Shift with A or D | Tap B (Circle) with the left stick to a side |
+| In the air: lock on the nearest flyer, the pet keeps its height by itself | Z or middle mouse | R3 |
 | In the saddle: its tag move | C (or U) | Tap Y (Triangle) in a fight, or LB + D-pad up |
 | In the saddle: palm blast, volley and beam work as on foot | Hold right mouse | Hold LT (L2) |
 | Get off. In the air he leaps off and glides | F or E | Y (Triangle), hold it in a fight |
@@ -57,7 +63,8 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | Air dash in Glint's Bond Form | Dodge while in the air | The same |
 | Wheel of crystal hearts, when the Bond bar is not full (a Junior or a Senior) | Hold C | Hold LB + D-pad up |
 | Wheel of crystal hearts with a Master | Hold U, or Pause > BONDS | Hold LB + D-pad up in a fight, or Pause > BONDS |
-| An aerie, one of the three islands in the sky: lay your pet into the nest | E in the nest | Y (Triangle) in the nest |
+| An aerie, one of the three islands in the sky: beat its guardian in the air, then lay your pet into the nest | E in the nest | Y (Triangle) in the nest |
+| Call your rival Ilven Sarrow to the Proving Ring | E at the keeper, then RIVAL | Y (Triangle) at the keeper, then RIVAL |
 | Quick powers 1 to 4 | 1, 2, 3, 4 | D-pad left, up, right, down |
 | Second part of a power (the facets Night Door and Shellbreak) | Press the same power again | The same |
 | Put another power on a quick button | Open the power wheel, point at it, press 1 to 4 | Open the power wheel, point at it, press that D-pad side |

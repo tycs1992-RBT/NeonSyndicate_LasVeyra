@@ -32,6 +32,7 @@ namespace NeonSyndicate
         private int _crystal;
         private OneBodyMove _move;
         private float _age, _burn = 1f, _roar, _yaw, _turnRate, _wasUp;
+        private float _tall, _wantTall, _tallIn;
 
         /// <summary>How far the wings want to be open on the ground (0 to 1): a fight, a volley, a strike.</summary>
         public float Spread;
@@ -193,7 +194,7 @@ namespace NeonSyndicate
             float dt = Time.deltaTime;
             Hide();
             _age += dt;
-            if (_whole && _p.Anim != null) _p.Anim.Grow = OneRules.Growing(_age / OneRules.ChangeSeconds);
+            if (_whole && _p.Anim != null) _p.Anim.Grow = OneRules.Growing(_age / OneRules.ChangeSeconds, Sized(dt));
             // First person hides the body or keeps only its shadow: the new one follows the old one's switches.
             if (_rig.Body != null)
             {
@@ -205,6 +206,27 @@ namespace NeonSyndicate
             if (dt > 0f) Move(dt);
             _burn = Mathf.MoveTowards(_burn, 0f, dt * 1.7f);
             Paint();
+        }
+
+        /// <summary>His size: a giant under the open sky, as large as fits under a roof or a gate. Looked at five times a second, taken on softly.</summary>
+        private float Sized(float dt)
+        {
+            _tallIn -= dt;
+            if (_tallIn <= 0f)
+            {
+                bool first = _tall <= 0f;
+                _tallIn = 0.2f;
+                Vector3 at = _p.transform.position + Vector3.up;
+                float most = OneRules.Tall(OneRules.Size(_archetype)) + 0.3f, roof = most;
+                RaycastHit hit;
+                if (Physics.SphereCast(at, 0.4f, Vector3.up, out hit, most, Layers.WorldMask, QueryTriggerInteraction.Ignore)) roof = 1f + hit.distance + 0.4f;
+                Vector3 v = MathUtil.Flat(_p.Velocity);
+                if (v.sqrMagnitude > 1f && Physics.SphereCast(at + v.normalized * 1.6f, 0.4f, Vector3.up, out hit, most, Layers.WorldMask, QueryTriggerInteraction.Ignore)) roof = Mathf.Min(roof, 1f + hit.distance + 0.4f);
+                _wantTall = OneRules.Fitting(_archetype, roof);
+                if (first) _tall = _wantTall;
+            }
+            _tall = Mathf.MoveTowards(_tall, _wantTall, dt * (_wantTall < _tall ? 2.4f : 0.7f));
+            return _tall;
         }
 
         // ------------------------------------------------------------------ the parts that are not his

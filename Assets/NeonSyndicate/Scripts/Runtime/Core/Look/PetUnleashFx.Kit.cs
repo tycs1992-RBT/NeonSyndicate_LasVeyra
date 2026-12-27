@@ -14,7 +14,7 @@ namespace NeonSyndicate
         internal const int Fall = 0, Rise = 1, Fly = 2, Arc = 3, Stay = 4;
         internal const int Shrink = 0, Thin = 1, Hide = 2, Sink = 3, Scatter = 4, Drop = 5, Swell = 6, Fade = 7;
         internal const int CueShards = 0, CueMotes = 1, CueRing = 2, CueArc = 3, CueInward = 4, CueGlint = 5, CueCall = 6;
-        private const int PieceCap = 200, CueCap = 360, FieldCap = 48;
+        private const int PieceCap = 200, CueCap = 360, FieldCap = 160;
 
         private struct Piece
         {

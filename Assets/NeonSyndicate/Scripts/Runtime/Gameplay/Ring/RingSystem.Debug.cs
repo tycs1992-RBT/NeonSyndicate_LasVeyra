@@ -19,6 +19,12 @@ namespace NeonSyndicate
             what = (what ?? "").Trim().ToLowerInvariant();
             if (what == "endless") return r.DebugBegin(RingMode.Endless, null);
             if (what == "hands") return r.DebugBegin(RingMode.Hands, null);
+            if (what.StartsWith("rival"))
+            {
+                int fight;
+                r._rivalFight = int.TryParse(what.Substring(5).Trim(), out fight) ? Mathf.Clamp(fight, 1, RivalRules.Fights) : 1;
+                return r.DebugBegin(RingMode.Rival, null);
+            }
             if (what.StartsWith("trial:"))
             {
                 TrialDef d = RingTrials.Find(what.Substring(6).Trim());
@@ -134,6 +140,12 @@ namespace NeonSyndicate
                 DebugBout("trial:" + i);
             }
             y += 3f * 46f + 6f;
+            for (int i = 1; i <= RivalRules.Fights; i++)
+            {
+                if (!UIKit.Button(new Rect(x + 320f + (i - 1) * 190f, y, 180f, 38f), "Rival, fight " + i, false, 16)) continue;
+                if (Game.Menus != null) Game.Menus.Close();
+                DebugBout("rival" + i);
+            }
             if (UIKit.Button(new Rect(x, y, 300f, 38f), "Forget the first bout and medals", false, 16))
             {
                 BattleSave s = Save;

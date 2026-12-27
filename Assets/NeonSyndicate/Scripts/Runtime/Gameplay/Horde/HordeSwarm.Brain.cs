@@ -48,6 +48,11 @@ namespace NeonSyndicate
             float dist = to.magnitude;
             Marked(i, now, dt);
             if (!_alive[i]) return;
+            if (_wing[i].On)
+            {
+                WingStep(i, p, now, dt);
+                return;
+            }
             if (now < _mind[i].FrozenUntil)
             {
                 // Solid glass: it stands where it froze.

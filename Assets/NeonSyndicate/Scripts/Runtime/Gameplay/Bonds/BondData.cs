@@ -91,5 +91,7 @@ namespace NeonSyndicate
         public int HintsShown;
         /// <summary>The gifts of the three aeries, one bit for each (AerieRules). 0 in every older save.</summary>
         public int Aeries;
+        /// <summary>The guardians of the aeries he has beaten, one bit for each. 0 in every older save (a gift he has asks for no fight).</summary>
+        public int Guardians;
     }
 }

@@ -215,12 +215,12 @@ namespace NeonSyndicate
             Vector3 him = p != null ? p.transform.position : Vector3.one * 99999f;
             for (int i = 0; i < Most; i++)
             {
-                if (!_alive[i] || Agents[i].Lift > 0.6f) continue;
+                if (!_alive[i] || Agents[i].Lift > 0.6f || _wing[i].On) continue;
                 Vector3 a = Agents[i].Pos;
                 float ra = SwarmMesh.Radius[Agents[i].Kind] * Agents[i].Size;
                 for (int j = i + 1; j < Most; j++)
                 {
-                    if (!_alive[j]) continue;
+                    if (!_alive[j] || _wing[j].On) continue;
                     float dx = Agents[j].Pos.x - a.x, dz = Agents[j].Pos.z - a.z;
                     float need = (ra + SwarmMesh.Radius[Agents[j].Kind] * Agents[j].Size) * SwarmRules.Apart, d2 = dx * dx + dz * dz;
                     if (d2 >= need * need || Agents[j].Lift > 0.6f) continue;

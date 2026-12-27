@@ -162,7 +162,12 @@ namespace NeonSyndicate.Tests
                     float h = PetRideRules.Height(kind, stage);
                     Assert.Greater(h, PetRideRules.Saddle(kind, stage)[PetRideRules.Seat].At.y + 0.8f, kind);
                     Assert.Greater(h, PetRideRules.Radius(stage) * 2f, kind + " a standing capsule");
-                    Assert.Greater(PetRideRules.CameraBack(stage), PetStageRules.Size(kind, stage).Back, kind + " the camera stands behind its tail");
+                    // The camera looks at him: from high enough that the animal under him never hides him, and near enough to see him.
+                    float back = PetRideRules.CameraBack(stage), pitch = (PlayerCamera.FootPitch + PetRideRules.CameraTilt(stage)) * Mathf.Deg2Rad;
+                    float over = PetRideRules.CameraOver(stage) + Mathf.Sin(pitch) * back, away = Mathf.Cos(pitch) * back;
+                    Assert.Greater(Mathf.Atan2(over, away) * Mathf.Rad2Deg, 24f, kind + " the camera looks down on him");
+                    Assert.Less(Mathf.Atan2(over + 0.6f, away) * Mathf.Rad2Deg - pitch * Mathf.Rad2Deg, 27f, kind + " his feet stay in the picture");
+                    Assert.Less(away, 6.5f, kind + " he is large enough to be seen");
                 }
         }
     }

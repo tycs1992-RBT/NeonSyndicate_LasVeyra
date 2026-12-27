@@ -32,7 +32,7 @@ namespace NeonSyndicate
         public static float FormWorth { get { return Game.Bonds != null && Game.Bonds._formOn ? OneRules.Power(StageOf(Game.Bonds.Active)) : 1f; } }
 
         /// <summary>True while the moment of an air dash protects him, or the light that threw him and his master apart.</summary>
-        public bool AirSafe { get { return _dashLeft > 0f || PartedSafe; } }
+        public bool AirSafe { get { return _dashLeft > 0f || PartedSafe || _greatOn || (Game.Player != null && Game.Player.MountRolls); } }
 
         /// <summary>True when holding the pet button starts the Bond Form now (else it opens the wheel of hearts).</summary>
         public bool FormReady
@@ -58,6 +58,7 @@ namespace NeonSyndicate
             WarFamily f = HeartOf(r);
             bool fight = !whole || CombatDirector.InCombat, onWings = pl.MountAir;
             Vector3 speed = pl.Velocity;
+            EndLine(null);
             EndAssist();
             EndBrace(false);
             pl.DropMount();

@@ -11,6 +11,26 @@ namespace NeonSyndicate
     {
         /// <summary>How much larger the whole body is than he is.</summary>
         public const float Grow = 1.2f;
+
+        /// <summary>
+        /// How many times his own size he is where there is room: a giant, 3.5 to 4 metres high, the colossus the largest. Under a
+        /// roof he is as large as fits, never smaller than Grow.
+        /// </summary>
+        public static float Size(string archetype)
+        {
+            return archetype == BondIds.AshWarden ? 2f : archetype == BondIds.VioletWyvern ? 1.86f : archetype == BondIds.QuartzGuide ? 1.84f : 1.78f;
+        }
+
+        /// <summary>The height of a body of this size, crown or ears with it, and the size that fits under a roof this high over his feet.</summary>
+        public static float Tall(float size) { return 1.98f * size; }
+        public static float Fitting(string archetype, float roof) { return Mathf.Clamp((roof - 0.15f) / 1.98f, Grow, Size(archetype)); }
+
+        /// <summary>The camera of a being this large: how far its eye point rises, how much further it stands off and aside than for himself.</summary>
+        public static float CameraRise(float size) { return 1.25f * Mathf.Max(0f, size - 1f); }
+        public static float CameraBack(float size) { return 0.2f + 0.75f * Mathf.Max(0f, size - 1f); }
+        /// <summary>The share of the step back for a crowd that is left while they are one: the giant shall fill the picture.</summary>
+        public const float FightBack = 0.45f;
+        public static float CameraSide(float size) { return 0.75f * Mathf.Max(0f, size - 1f); }
         /// <summary>Seconds the change takes until the new body stands.</summary>
         public const float ChangeSeconds = 0.55f;
         /// <summary>A full Bond bar holds the whole body this long in a fight; outside one it holds without an end.</summary>
@@ -51,7 +71,7 @@ namespace NeonSyndicate
         public static float Power(int stage) { int d = Depth(stage); return d == 3 ? 1.6f : d == 2 ? 1.35f : PetBattleRules.FormPower; }
 
         /// <summary>How much farther his blows reach with the arms of a grown pet.</summary>
-        public static float Reach(int depth) { return depth >= 3 ? 1.28f : depth == 2 ? 1.12f : 1f; }
+        public static float Reach(int depth) { return depth >= 3 ? 1.65f : depth == 2 ? 1.12f : 1f; }
 
         /// <summary>The share of a hit the whole body lets through. Hob is a fortress.</summary>
         public static float Takes(string archetype) { return archetype == BondIds.AshWarden ? 0.35f : 0.7f; }
@@ -105,11 +125,14 @@ namespace NeonSyndicate
         public static bool Enough(float bar, bool fight) { return !fight || bar >= Needs; }
 
         /// <summary>The size of the body while it changes (0 to 1): it starts at his own size, runs a little past the new one and settles.</summary>
-        public static float Growing(float t)
+        public static float Growing(float t) { return Growing(t, Grow); }
+
+        /// <summary>The same for a body that ends at another size.</summary>
+        public static float Growing(float t, float size)
         {
             float k = Mathf.Clamp01(t), s = 1f - k;
             float back = 1f - s * s * s * (1f + 2.6f * k);
-            return Mathf.LerpUnclamped(1f, Grow, back + 0.35f * Mathf.Sin(k * Mathf.PI) * k);
+            return Mathf.LerpUnclamped(1f, size, back + 0.35f * Mathf.Sin(k * Mathf.PI) * k);
         }
     }
 }

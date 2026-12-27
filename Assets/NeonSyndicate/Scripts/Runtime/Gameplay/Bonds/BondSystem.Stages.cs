@@ -176,6 +176,11 @@ namespace NeonSyndicate
         private void TickPlace(CompanionRecord r, PlayerController pl)
         {
             if (_body == null) return;
+            if (_lineOn && _lineLeapt && r != null && pl != null)
+            {
+                LinePlace(r, pl);
+                return;
+            }
             CharacterBase foe = null;
             if (pl != null && !_body.Hidden && !pl.InVehicle && !pl.Crouched && r != null && r.State != (int)CompanionState.Waiting && CombatDirector.InCombat && Partner(r) && !Spent)
             {

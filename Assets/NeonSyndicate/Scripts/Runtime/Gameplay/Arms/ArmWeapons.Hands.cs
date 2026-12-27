@@ -61,6 +61,7 @@ namespace NeonSyndicate
             _done[(int)m]++;
             MoveBook.Used(HandMoveWords.Ids[(int)m]);
             MoveBook.Used(HandMoveWords.FamilyIds[(int)GauntletRules.Family(form)]);
+            if (Game.Bonds != null) Game.Bonds.MirrorHand(m, form);
         }
 
         // ================================================================== the buttons

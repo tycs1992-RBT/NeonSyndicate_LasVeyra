@@ -373,7 +373,7 @@ namespace NeonSyndicate
         private void TickUnleash(CompanionRecord r, PlayerController pl, float dt)
         {
             OrderSire(r, false);
-            PostGrade.Hush = Mathf.MoveTowards(PostGrade.Hush, _unleashOn ? 1f : 0f, dt * (_unleashOn ? 1.3f : 0.8f));
+            PostGrade.Hush = Mathf.MoveTowards(PostGrade.Hush, _unleashOn || _greatOn ? 1f : 0f, dt * (_greatOn ? 2.4f : _unleashOn ? 1.3f : 0.8f));
             TickRest(r, pl, dt);
             if (!_unleashOn)
             {
@@ -675,8 +675,14 @@ namespace NeonSyndicate
             }
             if (r == null || r.Uid != _unleashUid) return;
             _linkMeter = 0f;
+            LieDown(r, pl, feet, yaw, _unleashHeart, PetUnleashRules.Rest(Game.Root != null && Game.Root.FreeRoam));
+        }
+
+        /// <summary>The tired master lies down near this place and rests for these seconds.</summary>
+        private void LieDown(CompanionRecord r, PlayerController pl, Vector3 feet, float yaw, WarFamily f, float rest)
+        {
             _restUid = r.Uid;
-            _restLeft = _restWhole = PetUnleashRules.Rest(Game.Root != null && Game.Root.FreeRoam);
+            _restLeft = _restWhole = rest;
             _cardRefreshH8S = 0f;
             if (_body == null || pl == null || pl.InVehicle || pl.IsDead) return;
             Vector3 lie;
@@ -690,7 +696,7 @@ namespace NeonSyndicate
             _revealT = 0.18f;
             _body.SetDissolve(0.7f);
             _unfoldLock = Time.time + 2f;
-            PetFx.Unfold(feet + Vector3.up * (tall * 0.5f), feet, _unleashHeart, tall, 0.5f);
+            PetFx.Unfold(feet + Vector3.up * (tall * 0.5f), feet, f, tall, 0.5f);
             Say(NameOf(r) + " rests for " + Mathf.CeilToInt(_restLeft) + " seconds.", 4f, false);
         }
 

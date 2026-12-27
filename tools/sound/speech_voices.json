@@ -29,6 +29,7 @@
   "bram_achterberg": {"who": "Bram Achterberg, keeps the glass gardens: slow, gentle", "blend": {"bm_fable": 8, "bm_george": 2}, "speed": 0.92, "pitch": -0.5, "lang": "en-gb"},
   "ansel_whit": {"who": "Ansel Whit: careful, a little afraid", "blend": {"am_eric": 8, "am_michael": 2}, "speed": 1.0, "pitch": 1.0, "lang": "en-us"},
   "ser_brannoch": {"who": "Ser Brannoch, keeper of the Proving Ring: old knight", "blend": {"bm_george": 5, "bm_fable": 5}, "speed": 0.9, "pitch": -1.0, "lang": "en-gb"},
+  "ilven_sarrow": {"who": "Ilven Sarrow, the Pale Heir: cold, courtly, wounded pride", "blend": {"bm_lewis": 6, "bm_daniel": 4}, "speed": 0.92, "pitch": -0.4, "lang": "en-gb"},
   "the_collector": {"who": "the Collector: a voice on the phone, sly", "blend": {"bm_fable": 7, "am_onyx": 3}, "speed": 0.97, "pitch": -1.0, "lang": "en-gb"},
   "bike_runner": {"who": "the runner who brings rides: out of breath", "blend": {"am_liam": 4, "am_puck": 6}, "speed": 1.1, "pitch": 1.2, "lang": "en-us"},
   "oren_vasque": {"who": "Oren Vasque, guild master: broad, proud", "blend": {"bm_george": 5, "am_eric": 5}, "speed": 0.96, "pitch": -0.8, "lang": "en-us"},

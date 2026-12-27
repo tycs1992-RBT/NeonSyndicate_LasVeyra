@@ -21,10 +21,18 @@ namespace NeonSyndicate
         /// <summary>Which pet is on loan (0 to 4), or -1.</summary>
         public int OnLoan { get { return _loan != null ? _loanIndex : -1; } }
 
-        /// <summary>Lends a pet with a heart; an index of -1 gives it back and his own pet returns.</summary>
-        public void Loan(int index, WarFamily heart)
+        /// <summary>The oldest stage any pet of his own has reached (0 baby to 3 master), or -1 without one.</summary>
+        public int BestStage()
         {
-            if (index == OnLoan && (_loan == null || HeartOf(_loan) == heart)) return;
+            int best = -1;
+            for (int i = 0; i < Roster.Count; i++) if (Roster[i] != null) best = Mathf.Max(best, StageOf(Roster[i]));
+            return best;
+        }
+
+        /// <summary>Lends a pet with a heart, on request already grown to a stage; an index of -1 gives it back and his own pet returns.</summary>
+        public void Loan(int index, WarFamily heart, int stage = -1)
+        {
+            if (index == OnLoan && (_loan == null || (HeartOf(_loan) == heart && (stage < 0 || StageOf(_loan) == stage)))) return;
             EndLoan();
             if (index < 0 || index >= LoanKinds.Length) return;
             List<string> aspects = new List<string>();
@@ -32,9 +40,10 @@ namespace NeonSyndicate
             _loanIndex = index;
             _loan = new CompanionRecord
             {
-                Uid = -1000 - index * 10 - (int)heart, Archetype = LoanKinds[index], Name = LoanNames[index], Rank = BondIds.RankHarmonized,
+                Uid = -1000 - index * 10 - (int)heart - 100 * (stage + 1), Archetype = LoanKinds[index], Name = LoanNames[index], Rank = BondIds.RankHarmonized,
                 Health01 = 1f, State = (int)CompanionState.Following, Aspects = aspects, Seed = 4200 + index, Milestones = new List<string>()
             };
+            if (stage >= 0) _loan.Stage = PetStageRules.Limit(stage);
             _revealT = 0f;
             _cardRefreshH8S = 0f;
             ReportStatus();

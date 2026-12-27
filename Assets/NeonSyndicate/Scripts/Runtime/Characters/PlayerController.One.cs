@@ -21,7 +21,7 @@ namespace NeonSyndicate
             get
             {
                 string k = OneKind;
-                return k.Length > 0 && OneRules.Flies(k) && TravelAllowed && !PlaceStorm.NoFlight(transform.position);
+                return k.Length > 0 && OneRules.Flies(k) && TravelAllowed;
             }
         }
 
@@ -59,6 +59,25 @@ namespace NeonSyndicate
             _grounded = false;
             if (OneWings) StartFlight();
             else EnterAir(false, false);
+        }
+
+        /// <summary>A great attack turns him.</summary>
+        internal void GreatLead(float yaw)
+        {
+            _yaw = yaw;
+            _vel = Vector3.zero;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        /// <summary>The hunt of light carries him along its way, through whoever stands there.</summary>
+        internal void GreatRun(Vector3 feet, float yaw)
+        {
+            bool was = Controller.enabled;
+            Controller.enabled = false;
+            transform.position = feet + Vector3.up * 0.04f;
+            Controller.enabled = was;
+            _vy = 0f;
+            GreatLead(yaw);
         }
 
         /// <summary>Nothing throws the one being off its feet: what would throw him down pushes him back a little.</summary>

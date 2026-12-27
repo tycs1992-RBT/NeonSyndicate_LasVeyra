@@ -107,6 +107,7 @@ namespace NeonSyndicate
                 Vector3 go = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward;
                 Agents[i] = new SwarmAgent { Pos = at, Kind = k, Size = size, Rise = 1f, Phase = UnityEngine.Random.value * 10f, Yaw = Mathf.Atan2(go.x, go.z) * Mathf.Rad2Deg };
                 _mind[i] = new Mind { Deed = SwarmDeed.Rise, Length = SwarmRules.RiseTime, Way = go, Vel = go * SwarmRules.RiseSpeed, Next = Time.time + UnityEngine.Random.Range(0.4f, 1.6f) };
+                _wing[i] = default(Wing);
                 _alive[i] = true;
                 _count++;
                 _body[i].SwarmWake(k, size, _health, at);
@@ -178,6 +179,7 @@ namespace NeonSyndicate
             {
                 Ground(p != null ? p.transform.position : transform.position);
                 TickFalls(dt);
+                TickWings(p, dt);
                 if (p != null) for (int i = 0; i < Most; i++) if (Agents[i].Size > 0f) Step(i, p, dt);
                 Room(p, dt);
                 TickShards(p, dt);

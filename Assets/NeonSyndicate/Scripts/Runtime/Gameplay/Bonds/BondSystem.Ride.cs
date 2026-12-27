@@ -147,7 +147,8 @@ namespace NeonSyndicate
             {
                 _lightDown = GInput.GameMouseDown(0);
                 _lightFrom = Time.time;
-                Bite(r, pl);
+                if (pl.MountAir) AirBite(r, pl);
+                else Bite(r, pl);
             }
             if (_lightDown)
             {
@@ -159,7 +160,7 @@ namespace NeonSyndicate
                 }
             }
             if (!heavy) return;
-            if (pl.MountAir) pl.BeginDive();
+            if (pl.MountAir) AirHeavy(r, pl);
             else Breath(r, pl);
         }
 

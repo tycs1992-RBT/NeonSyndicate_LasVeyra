@@ -87,6 +87,9 @@ namespace NeonSyndicate
         /// <summary>One line about the storm: always when it took his wings, else once a minute at the most.</summary>
         private void TellStorm(Place a, Vector3 me, bool took)
         {
+            // A storm that knows his beast lets the pair through: then it takes nothing.
+            PlayerController him = Game.Player;
+            if (!took && him != null && (him.Mounted || (Game.Bonds != null && Game.Bonds.Whole)) && Game.Bonds != null && Game.Bonds.StormKnows(a.Site)) return;
             if (took) PlaceSounds.Beat(a.Site.Id, 0, me);
             if (!took && Time.time - _stormLine < StormLineEvery || Time.time - _stormLine < 4f) return;
             _stormLine = Time.time;

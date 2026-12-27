@@ -56,6 +56,11 @@ namespace NeonSyndicate
                 }
                 return;
             }
+            if (_mode == RingMode.Rival)
+            {
+                RivalPet();
+                return;
+            }
             if (_mode != RingMode.Trial) return;
             if (_trial.Main >= 0) Gauntlets.SetMain((ArmKind)_trial.Main);
             if (_trial.Bond)

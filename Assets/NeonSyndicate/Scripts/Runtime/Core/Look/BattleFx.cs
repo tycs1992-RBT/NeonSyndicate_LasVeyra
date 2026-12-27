@@ -59,6 +59,11 @@ namespace NeonSyndicate
             ResetCaught();
             BattleSounds.ResetStatics();
             PetFx.ResetStatics();
+            BondLineFx.ResetStatics();
+            BondMirrorFx.ResetStatics();
+            SkyFightFx.ResetStatics();
+            GreatFx.ResetStatics();
+            RivalFx.ResetStatics();
             PetUnleashFx.ResetStatics();
             PetRiteFx.ResetStatics();
             RiteStoneLook.ResetStatics();
@@ -349,6 +354,11 @@ namespace NeonSyndicate
                 StepShatter(dt);
                 PetFx.Step(dt);
                 PetUnleashFx.Step(dt);
+                BondLineFx.Step(dt);
+                BondMirrorFx.Step(dt);
+                SkyFightFx.Step(dt);
+                GreatFx.Step(dt);
+                RivalFx.Step(dt);
                 PetRiteFx.Step(dt);
                 RiteStoneLook.Step(dt);
                 StepFar(dt);

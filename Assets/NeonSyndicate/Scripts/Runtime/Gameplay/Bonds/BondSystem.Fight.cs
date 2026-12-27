@@ -58,11 +58,15 @@ namespace NeonSyndicate
             TickGrowth(r, pl, dt);
             TickStages(r);
             TickSaddle(r, pl);
+            TickSky(r, pl);
             TickPlace(r, pl);
             TickBaby(r, pl);
             TickFoldedFight(r, pl);
             TickUnleash(r, pl, dt);
+            TickGreat(r, pl, dt);
             TickFoot(r, pl);
+            TickLine(r, pl, dt);
+            if (_lineOn) return;
             if (!FightsNow(r, pl))
             {
                 _ownAt = Mathf.Max(_ownAt, Time.time + 0.6f);
@@ -348,7 +352,7 @@ namespace NeonSyndicate
         internal void HurtByFoe(DamageInfo info)
         {
             CompanionRecord r = Active;
-            if (r == null || _body == null || info.Amount <= 0f) return;
+            if (r == null || _body == null || info.Amount <= 0f || GuardedForBoth(r, info)) return;
             bool taunts = Time.time < _tauntUntil;
             HurtActive(info.Amount * (taunts ? PetBattleRules.TauntTakes : PetBattleRules.HuntedTakes), info.Direction);
             if (info.HasFamily) BattleFx.Impact(_body.ChestPosition, -info.Direction, info.Family, 0.6f);
@@ -358,6 +362,7 @@ namespace NeonSyndicate
         private void ClearFight()
         {
             for (int i = _shots.Count - 1; i >= 0; i--) DropShot(i);
+            ClearLine();
             _heroMarks.Clear();
             _ownAt = 0f;
             _petTookAt = -99f;

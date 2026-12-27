@@ -40,6 +40,23 @@ namespace NeonSyndicate
 
         private static float ParryTime { get { return AnswerTime(CombatDirector.ParryWindow + (Game.Gear != null ? Game.Gear.ParryBonus : 0f) + SkillMods.ParryWindowBonus); } }
 
+        /// <summary>Seconds his guard has been up (a big number while it is down), and how long a parry lasts.</summary>
+        internal float GuardSeconds { get { return Guarding ? Time.time - _guardStart : 99f; } }
+        internal static float ParrySeconds { get { return ParryTime; } }
+
+        /// <summary>His guard holds a blow that lands on his pet at the other end of the Link. False when he has not the strength for it.</summary>
+        internal bool PayGuard(DamageInfo info, float share)
+        {
+            float cost = (info.Type == DamageType.Melee ? info.Amount * 0.75f + 6f : 6f) * share * SkillMods.GuardCost;
+            if (Game.Gear != null) cost *= Game.Gear.GuardCostMultiplier;
+            if (GauntletsOn) cost *= LootGauntlets.GuardCost;
+            if (Stamina < cost) return false;
+            _staminaDelay = Mathf.Max(_staminaDelay, 0.5f);
+            Stamina -= cost;
+            P.Anim.GuardHit = 1f;
+            return true;
+        }
+
         /// <summary>Tells the damage of his swing which crystal it carries (CombatDirector.Strike).</summary>
         internal void MarkBlow(ref DamageInfo info)
         {

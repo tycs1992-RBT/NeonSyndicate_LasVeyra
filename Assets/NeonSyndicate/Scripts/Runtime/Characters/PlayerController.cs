@@ -211,7 +211,7 @@ namespace NeonSyndicate
                 AimingDownSights = false;
                 return;
             }
-            bool canControl = ControlsEnabled && Game.IsPlaying && !GInput.GameplayBlocked && !GInput.Broken;
+            bool canControl = ControlsEnabled && Game.IsPlaying && !GInput.GameplayBlocked && !GInput.Broken && !(Game.Bonds != null && Game.Bonds.GreatHolds);
             Health.DamageScale = CoverDashGuard * CombatDirector.PlayerDamageTaken * (Game.Gear != null ? Game.Gear.ArmorMultiplier : 1f);
             // Gun damage grows with Might and gear affixes.
             if (Weapons != null) Weapons.DamageScale = (Game.Progress != null ? Game.Progress.GunMultiplier : 1f) * (Game.Gear != null ? Game.Gear.GunMultiplier : 1f);

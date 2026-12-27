@@ -42,6 +42,15 @@ namespace NeonSyndicate
         public float MountYaw { get { return _beastYaw; } }
         public string MountKind { get { return _beastKind; } }
         public int MountStage { get { return _beastStage; } }
+        /// <summary>Where he sits on its back right now (his own place while he is not in a saddle).</summary>
+        public Vector3 MountSeat
+        {
+            get
+            {
+                Transform s = _beast != null ? _beast.Saddle : null;
+                return s != null && s.childCount > 0 ? s.GetChild(0).position : transform.position + Vector3.up;
+            }
+        }
 
         /// <summary>He leaps onto its back. False when something stands in the way of it.</summary>
         internal bool BeginMount(CompanionController beast)
@@ -214,7 +223,7 @@ namespace NeonSyndicate
             }
             Steps(dt, way);
             if (!jump) return;
-            if (PetRideRules.Flies(_beastKind) && !PlaceStorm.NoFlight(transform.position)) TakeOff(8f);
+            if (PetRideRules.Flies(_beastKind) && !StormStops()) TakeOff(8f);
             else
             {
                 float high = Mathf.Max(PetRideRules.LeapHeight(_beastKind, _beastStage), 2f);
@@ -269,7 +278,7 @@ namespace NeonSyndicate
         private void StepsOff()
         {
             bool deep = !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 3.4f, Layers.GroundMask, QueryTriggerInteraction.Ignore);
-            if (deep && PetRideRules.Flies(_beastKind) && !PlaceStorm.NoFlight(transform.position)) IntoAir(true, 0f);
+            if (deep && PetRideRules.Flies(_beastKind) && !StormStops()) IntoAir(true, 0f);
             else IntoAir(false, 0f);
         }
 
@@ -291,7 +300,7 @@ namespace NeonSyndicate
         private void FlyOn(float dt, bool canControl, bool fast)
         {
             Vector2 input = canControl ? Vector2.ClampMagnitude(GInput.Move, 1f) : Vector2.zero;
-            if (PlaceStorm.NoFlight(transform.position))
+            if (StormStops())
             {
                 // The storm takes its wings: it glides down.
                 _vy = Mathf.MoveTowards(_vy, -6f, 20f * dt);
@@ -305,7 +314,8 @@ namespace NeonSyndicate
             float pitch = TravelMath.FlightPitch(Game.Cam != null ? Game.Cam.Pitch : PlayerCamera.FootPitch) * Mathf.Deg2Rad;
             Vector3 ahead = MathUtil.DirFromYaw(camYaw);
             Vector3 way = (ahead * Mathf.Cos(pitch) - Vector3.up * Mathf.Sin(pitch)) * input.y + MathUtil.RightOf(ahead) * input.x;
-            Vector3 target = way * (PetRideRules.Fly(_beastKind, _beastStage, fast) * BeastPace) + Vector3.up * (((up ? 1f : 0f) - (down ? 1f : 0f)) * PetRideRules.Climb(_beastKind, _beastStage, fast));
+            Vector3 target = way * (PetRideRules.Fly(_beastKind, _beastStage, fast) * BeastPace) + Vector3.up * (((up ? 1f : 0f) - (down ? 1f : 0f)) * PetRideRules.Climb(_beastKind, _beastStage, fast) + LevelHelp(up, down));
+            AirRoll(dt, input.x, canControl);
             Vector3 vel = _vel + Vector3.up * _vy;
             vel = Vector3.MoveTowards(vel, target, PetRideRules.Gain(target.sqrMagnitude > vel.sqrMagnitude, true) * dt);
             vel.y = TravelMath.CeilingClamp(transform.position.y, vel.y);
@@ -335,6 +345,7 @@ namespace NeonSyndicate
             float flat = MathUtil.Flat(way).magnitude, deep = Mathf.Max(1f, -way.y);
             _diveWay = (MathUtil.Flat(way).normalized * Mathf.Min(flat, deep * 1.6f) + Vector3.down * deep).normalized;
             _diving = true;
+            _divePrey = null;
             _airTop = transform.position.y;
             _beast.PlayAction(CreatureAction.Dive, 1.2f, 0.12f, 0.5f, null);
             TravelSound(TravelSounds.Clip.Whoosh, 0.9f, 0.9f);
@@ -343,6 +354,7 @@ namespace NeonSyndicate
 
         private void DiveOn(float dt)
         {
+            if (SkyDiveOn(dt)) return;
             Vector3 v = Vector3.MoveTowards(_vel + Vector3.up * _vy, _diveWay * PetRideRules.DiveSpeed, 190f * dt);
             _vel = MathUtil.Flat(v);
             _vy = v.y;
@@ -387,9 +399,10 @@ namespace NeonSyndicate
             if (InSaddle) _hang = Mathf.MoveTowards(_hang, PetRideRules.Hang(_beastKind), dt * 2f);
             bool wings = _beastWings || PetRideRules.Hang(_beastKind) > 0f;
             float ground = _beastAir ? BeastGround(feet).y : feet.y;
-            float nose = _beastAir && (_beastWings || _diving) ? PetRideRules.Nose(up, speed) : 0f;
+            float nose = _beastAir && (_beastWings || _diving) ? PetRideRules.Nose(up, speed) : 0f, roll = RollTurn;
+            _beast.RideRoll = roll;
             _beast.RideStep(dt, feet + Vector3.up * _hang, _beastYaw, _beastTurn, _vel + Vector3.up * (_beastAir ? up : 0f), wings, _beastAir, ground, nose, PetRideRules.Bank(_beastTurn, speed, _beastAir));
-            Anim.RideLean = PetRideRules.Bank(_beastTurn, speed, _beastAir);
+            Anim.RideLean = PetRideRules.Bank(_beastTurn, speed, _beastAir) + roll;
             Anim.RidePitch = Mathf.Lerp(Anim.RidePitch, nose, MathUtil.Damp(5f, dt));
             Anim.Steer = Mathf.Clamp(_beastTurn / 140f, -1f, 1f);
         }

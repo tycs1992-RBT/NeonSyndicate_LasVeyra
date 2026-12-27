@@ -211,6 +211,7 @@ namespace NeonSyndicate
             Anim.Aiming = false;
             Anim.Hold = Weapons.Current != null ? Weapons.Current.Hold : HoldType.None;
             Anim.HoldBlade = Anim.TwoHanded = false;
+            if (RivalDrives(dt, out speed)) return true;
             int rank = IsChampion || HasCrystalRole04F ? 2 : Elite ? 1 : 0;
             if (rank > _crewRank) RankUp(rank);
             _meleeReady = true;

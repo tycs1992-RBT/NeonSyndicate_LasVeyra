@@ -28,7 +28,7 @@ namespace NeonSyndicate
 
             float x = block.x + 104f, w = block.xMax - 8f - x, y = block.y + 4f;
             UIKit.Text(new Rect(x, y, w, 26f), NameOf(r), 20, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIKit.Text(new Rect(x + 90f, y + 4f, w - 90f, 22f), UnleashOn ? PetStageRules.SireName(r.Archetype) : StageTitle(r), 14, ink, TextAnchor.UpperRight, FontStyle.Bold);
+            UIKit.Text(new Rect(x + 90f, y + 4f, w - 90f, 22f), UnleashOn ? PetStageRules.SireName(r.Archetype) : _whole ? OneRules.Name(_wholeKind) : StageTitle(r), 14, ink, TextAnchor.UpperRight, FontStyle.Bold);
 
             // Health; a baby cannot be hurt.
             if (stage == PetStageRules.Baby) UIKit.Text(new Rect(x, y + 25f, w, 17f), "A baby: nothing can hurt it", 13, new Color(pale.r, pale.g, pale.b, 0.8f), TextAnchor.MiddleLeft);
@@ -103,13 +103,16 @@ namespace NeonSyndicate
         {
             if (UnleashOn) return "UNLEASHED";
             if (UnleashRests) return "RESTS: it gave everything";
+            if (_lineOn) return LineHint();
             if (_whole) return OneHint();
             if (_formOn) return "ONE WITH YOU";
             if (!CombatDirector.InCombat || r.State == (int)CompanionState.Downed || r.State == (int)CompanionState.Resting) return "";
             bool pad = Pad.Connected && Pad.LastUsed;
             string key = pad ? Pad.Tag(PadButton.North) : Act.Bare ? AssistKeyName() : "U";
             if (stage == PetStageRules.Baby) return Time.time >= _sparkAskedAt ? key + ": spark that leaves its mark" : "";
-            if (!full && OneReady) return "hold " + key + ": ONE";
+            string line = _lineShows ? (pad ? Pad.Tag(PadButton.LT) + "+" + key : "RMB+C") + ": LINK" : "";
+            if (!full && OneReady) return "hold " + key + ": ONE" + (line.Length > 0 ? "   " + line : "");
+            if (!full && line.Length > 0) return line;
             if (!full) return NearWorth(Gauntlets.Main) > 1f ? "NEAR YOU: your " + PetHeartRules.Title(HeartOf(r)) + " blows hit 20% harder" : "";
             string both = key + ": together   hold " + key + ": one";
             return stage >= PetStageRules.Master && Act.Bare ? both + "   " + (pad ? Pad.Tag(PadButton.LT) + "+" + key : "RMB+" + key) + ": UNLEASH" : both;

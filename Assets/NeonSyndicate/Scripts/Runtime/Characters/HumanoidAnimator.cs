@@ -492,7 +492,7 @@ namespace NeonSyndicate
         }
 
         private int _powerHand;
-        private float _powerT, _powerTotal;
+        private float _powerT, _powerTotal, _powerHeld, _powerHoldAt;
 
         /// <summary>
         /// Plays the hands of a crystal power (its place in CrystalPowerRules) as a short layer over what the body does: the
@@ -504,6 +504,20 @@ namespace NeonSyndicate
             _powerHand = power + 1;
             _powerT = 0f;
             _powerTotal = PowerHands.Total(power);
+            _powerHeld = 0f;
+        }
+
+        /// <summary>The same gesture held for these seconds: in the pose in which the power leaves his hands, or raised, just before it. Power -1 lets go.</summary>
+        public void HoldPower(int power, float seconds, bool raised = false)
+        {
+            if (power < 0)
+            {
+                _powerHeld = 0f;
+                return;
+            }
+            CastPower(power);
+            _powerHeld = seconds;
+            _powerHoldAt = raised ? PowerHands.Row(power).In * 0.4f : PowerHands.Row(power).In + PowerHands.Hold * 0.5f;
         }
 
         private void PowerClock(float dt)
@@ -511,6 +525,11 @@ namespace NeonSyndicate
             if (_powerHand > 0)
             {
                 _powerT += dt;
+                if (_powerHeld > 0f && _powerT >= _powerHoldAt)
+                {
+                    _powerHeld -= dt;
+                    _powerT = _powerHoldAt;
+                }
                 if (_powerT >= _powerTotal) _powerHand = 0;
             }
             Pose.PowerHand = _powerHand;

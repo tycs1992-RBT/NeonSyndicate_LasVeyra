@@ -132,6 +132,7 @@ namespace NeonSyndicate
             poise = 0f;
             label = "";
             if (p == null) return false;
+            if (SkyHunters.Guardian(out boss, out poise, out label) || RingSystem.RivalBar(out boss, out poise, out label)) return true;
             HordeBoss horde = HordeBoss.Instance;
             if (horde != null && !horde.Beaten && horde.Body != null && !horde.Body.IsDead)
             {
@@ -158,7 +159,7 @@ namespace NeonSyndicate
             for (int i = 0; i < Creature.All.Count; i++)
             {
                 Creature c = Creature.All[i];
-                if (c == null || c.IsDead || !c.IsBossLike || !c.IsEngaged) continue;
+                if (c == null || c.IsDead || !c.IsBossLike || !c.IsEngaged || (SkyHunters.Instance != null && SkyHunters.Instance.Rests(c))) continue;
                 float d = (c.transform.position - p.transform.position).sqrMagnitude;
                 if (d < bd) { bd = d; best = c; }
             }

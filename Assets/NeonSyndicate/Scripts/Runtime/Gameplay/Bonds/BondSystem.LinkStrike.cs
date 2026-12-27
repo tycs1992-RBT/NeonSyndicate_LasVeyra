@@ -59,22 +59,36 @@ namespace NeonSyndicate
         private void OnBurstForLink(CharacterBase target, ResonanceState mark) { FillLink(PetHeartRules.BurstFill); }
 
         /// <summary>A mark was set off with a gauntlet, a swap, a power or the pet: that ties the two together as well.</summary>
-        private void OnSetOffForLink(CharacterBase target, WarFamily mark, WarFamily by, BattleSource how) { FillLink(PetHeartRules.BurstFill); }
+        private void OnSetOffForLink(CharacterBase target, WarFamily mark, WarFamily by, BattleSource how)
+        {
+            if (_lineOn) LineBack(0.05f);
+            else FillLink(PetHeartRules.BurstFill);
+        }
 
         /// <summary>A good answer in a fight fills the bond fast (AnswerRules.Bond), a plain guard a little.</summary>
-        public void AnswerFill(BattleAnswer a, bool good) { FillLink(AnswerRules.Bond(a, good)); }
+        public void AnswerFill(BattleAnswer a, bool good)
+        {
+            if (!_lineOn)
+            {
+                FillLink(AnswerRules.Bond(a, good));
+                return;
+            }
+            _linkMeter = BondLineRules.Back(_linkMeter, _lineBegan, AnswerRules.Bond(a, good));
+            if (good && a == BattleAnswer.Parry) _mirrorFull = true;
+        }
 
         /// <summary>A hit he takes loosens the bond a little. A full one stays full.</summary>
         public void AnswerDrain(float damage)
         {
-            if (damage <= 0f || PetHeartRules.Full(_linkMeter)) return;
+            if (damage > 0f && _lineOn) _linkMeter = Mathf.Max(0f, _linkMeter - BondLineRules.HurtCosts);
+            if (damage <= 0f || _lineOn || PetHeartRules.Full(_linkMeter)) return;
             _linkMeter = Mathf.Max(0f, _linkMeter - AnswerRules.Drain(damage));
         }
 
         private void FillLink(float add)
         {
             CompanionRecord r = Active;
-            if (r == null || _formOn || Spent || !Partner(r)) return;
+            if (r == null || _formOn || _lineOn || Spent || !Partner(r)) return;
             bool was = PetHeartRules.Full(_linkMeter);
             _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
             if (was || !PetHeartRules.Full(_linkMeter)) return;
@@ -121,7 +135,7 @@ namespace NeonSyndicate
                 _markTarget = null;
                 return;
             }
-            if (dt <= 0f || _formOn || Time.time - _markAt < PetBattleRules.HeroFirst) return;
+            if (dt <= 0f || _formOn || _lineOn || Time.time - _markAt < PetBattleRules.HeroFirst) return;
             CompanionRecord r = Active;
             LinkBlock block = PetHeartRules.Link(LinkNow(r, pl, _markTarget, _markState));
             if (block == LinkBlock.Busy) return;

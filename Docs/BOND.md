@@ -20,7 +20,7 @@ There is never a second pet system.
 |---|---|
 | 6 | The pet is seen in every fight. Four stages (Baby, Junior, Senior, Master), the rite at four Veyari stones, Unleash. |
 | 7 | Riding the pet from Senior on, flying on it, fighting from its back. Synkrasis, becoming ONE with a Master (moved here from Run 8 by the owner's order of 26 December 2026, and reached before the middle of the story). Three aeries in the sky. |
-| 8 | The Link: a held line of crystal light between his hand and the pet's heart on the ground. |
+| 8 | The Link: a held line of crystal light between his hand and the pet's heart on the ground. Fights in the air, guardians at the three aeries. One great attack for each of the five beings. The rival Ilven Sarrow and his beast Vesk. |
 | 9 | Twelve Aspect Orbs won in quests at vaults of the Veyari, sockets in the pet's crest by stage, Concords (an Artifact and an orb that answer each other), steles and visions that tell the history, crews that race for the orbs. |
 | 10 | Eight Engines restored, each changing its district in sight, and the five missions that still read like a crime game told as fantasy. |
 | 11 | The Rite of the Crown for each pet, pace and balance from a new save, lessons, sounds, closing proof. |
@@ -94,3 +94,30 @@ and its own body made in Blender (`Resources/Look/Beasts/pet_<archetype>_s<stage
   night.
 - **Measured** (five crew fighters, pet level 1, health they lose a second): his fists 33 to 55, bite and breath of a ridden Senior 58,
   of a ridden Master 100 to 200 (200 with the gift of Cinderperch), as one with a Master 140, with the strikes of the pet 210 to 240.
+
+### As built in Run 8 (read this before Run 9)
+
+- **He is always seen on its back** (`PetRideRules.CameraBack/Over/Side/Tilt`, `PlayerController.Mount.MountSeat`): the seat is higher and
+  the camera looks over his shoulder, so no crown and no wing stands before him for long. The one being is 1.78 to 2 times his size
+  (`OneRules.Size`), the change takes half a second (`Growing`), and the camera of a fight stands nearer (`FightBack`).
+- **The Link** (`BondLineRules`, `MirrorRules`, pure; `BondSystem.Line`, `.Trade`, `.Mirror`; light `BondLineFx`, `BondMirrorFx`): from Junior
+  on, only in a fight (somebody who means him within 25 m) and on the ground. A quarter of the Bond bar opens it, a full bar lasts
+  20 seconds. The line hits by the way it swept between two frames, at most twelve at once and each of them again after 0.8 s; a
+  point of the pet's mark comes with it. It warns from 13 m, breaks at 16 m or after 1.5 s behind a wall, and rests 3 s. Line hits
+  give no Bond bar, a kill gives 0.02. While it holds the pet repeats each of his hand moves in its own crystal, a guard of one of
+  them guards both, and one press trades their places (0.4 s nothing hits them). `CrewStandRules` does not weaken the line.
+- **The sky fights back** (`SkyFightRules` pure, `Creatures/Sky/SkyHunter*`, `Creature.Sky`): the wild wyverns and griffins hunt a flying pair,
+  one after the other on Story, with a sign before each bite, breath and dive. Rolling, the lock on a flyer, bite, breath, dive and palms
+  are in `PlayerCombat.Sky` and `PlayerController.Sky`. A flyer has a balance of its own and hangs open when it is gone. Missions, the Veil,
+  quiet places, the hidden places and the sky over a guarded nest keep them away. A breach can send three rows of six flying
+  swarmers at a pair in the air (`HordeSwarm.Sky`).
+- **The storms** round the hidden places let a Senior through whose heart is of their crystal, and every Master (`SkyFightRules.StormOpens`).
+  The storm shows it beforehand: it parts into an arch or shuts into a wall.
+- **The guardians of the aeries** (`SkyHunters.Guards`): Oriss the Gale Keeper at Windrest, Karth the Cinder Talon at Cinderperch, Nyvael the Dusk
+  Mother at the Crown of Dusk. 3000 health for a Senior, 5200 for a Master, a fifth less on Story. Whoever breaks the fight off finds
+  it as he left it for 90 seconds. A won nest is a bit in `BondSave.Guardians`; a gift he already had counts as won.
+- **One great attack for each being** (`GreatRules` pure, `BondSystem.Great`, `PlayerCamera.Great`, light `GreatFx`): THOUSAND FACETS, KILN FALL,
+  EYE OF THE GALE, THE LONG HUNT, NIGHTFALL. It needs a fifth of the bar, spends all of it and is worth more with a fuller one. A boss
+  loses at most a tenth of its whole health. The ancient sire is the living body of `PetSire`, on the far side of the camera.
+- **The rival** (`RivalRules` pure, `Gameplay/Ring/RivalDuel*`, `RingSystem.Rival`, `RingPanel.Rival`, body `LookRivalBody`): see `Docs/BATTLE.md`
+  section 18. His wins and the keeper's three calls are bits in `BattleSave.Ring`.

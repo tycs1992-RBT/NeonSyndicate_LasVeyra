@@ -257,6 +257,13 @@ class Collector:
             self.talk([x["Speaker"] for x in o if isinstance(x, dict) and "Speaker" in x])
             for x in o: self.json(x, text, seconds, name, kind)
 
+    def rival(self):
+        """The rival at the Proving Ring (RivalRules.Words) and the keeper's three calls for him."""
+        s = self.src
+        for cls, field, who in (("RivalRules", "Words", "Ilven Sarrow"), ("RingSystem", "RivalCalls", "Ser Brannoch")):
+            f, a, b, _ = s.fields[cls][field]
+            for e in s.list(cs.Ctx(f, cls), a, b): self.add([V(who)], e, say, f.name, f.t[a].n, "the ring")
+
     def own(self):
         """The slider's sample line and the row of voices for the ear (VoicePlayer.DebugAll)."""
         s = self.src
@@ -278,7 +285,7 @@ def main():
     root = args[0] if args else os.path.join(HERE, "../..")
     out = args[1] if len(args) > 1 else os.path.join(root, "Builds/LookTools/sound/lines.tsv")
     c = Collector(root, args[2] if len(args) > 2 else os.path.join(root, "Assets/NeonSyndicate/Resources"))
-    c.data(); c.code(); c.people(); c.underheart(); c.film(); c.own()
+    c.data(); c.code(); c.people(); c.underheart(); c.film(); c.rival(); c.own()
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     rows = sorted(c.rows.values(), key=lambda r: (r[1], r[6], r[4]))
     with open(out, "w", encoding="utf-8", newline="\n") as f:

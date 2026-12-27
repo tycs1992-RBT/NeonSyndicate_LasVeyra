@@ -15,6 +15,9 @@ namespace NeonSyndicate
             public HordeStage Stage;
             /// <summary>Seconds in this stage, and since it opened.</summary>
             public float T, Clock;
+            /// <summary>How long he has flown over it, and whether it sent its flying wave (once).</summary>
+            public float Aloft;
+            public bool Winged;
             /// <summary>The ground under the tear, the middle he has to stay near, and how far away he may go.</summary>
             public Vector3 At, Centre;
             public float Reach;
@@ -256,6 +259,7 @@ namespace NeonSyndicate
         {
             if (r.T < PourAfter) return;
             PourOut(r, p, dt);
+            WingsUp(r, p, dt);
             r.FoeWait -= dt;
             if (r.Queue.Count > 0 && r.FoeWait <= 0f && r.Poured >= r.Total * FoesFrom && FoesAlive < HordeRules.MostFull)
             {
@@ -294,6 +298,25 @@ namespace NeonSyndicate
                 if (!PourOne(r, p)) return;
                 r.Poured++;
             }
+        }
+
+        /// <summary>He flies over the breach: once it sends a wave of flyers up to him (HordeSwarm.Sky).</summary>
+        private void WingsUp(Run r, PlayerController p, float dt)
+        {
+            if (r.Winged || r.Kind == HordeKind.Room) return;
+            r.Aloft = HordeSwarm.Aloft(p) && MathUtil.FlatDistance(p.transform.position, r.At) < 95f ? r.Aloft + dt : 0f;
+            if (r.Aloft < 3f) return;
+            r.Winged = true;
+            Vector3 tear = r.At + Vector3.up * 3f;
+            // A full crowd makes room: some of those that run go back into the tear and come out of it with wings.
+            r.Poured = Mathf.Max(0, r.Poured - r.Swarm.MakeRoom(HordeSwarm.WingRow * HordeSwarm.WingRows, tear));
+            r.Swarm.BeginWings(tear, r.Family);
+            for (int i = 0; i < HordeSwarm.WingRow * HordeSwarm.WingRows; i++) r.Swarm.Fly(i % 3 == 0 ? (int)SwarmKind.GlassEye : HordeRules.KindFor(r.Family, r.Rand), i);
+            SkyFightFx.Ribbon(tear, SkyHunter.Middle(p), r.Family, 2.4f);
+            SwarmFx.WaveRoar(5, r.Family);
+            Note("WINGS FROM THE TEAR. They come in rows: roll through a lit lane, or bite and breathe into the row.", 5f);
+            MoveBook.Teach("sky.fight");
+            Log.Info(LogPrefix + "A flying wave leaves the tear.");
         }
 
         private static void StopPour(Run r)

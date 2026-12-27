@@ -103,13 +103,14 @@ namespace NeonSyndicate
                 p.Health.OnLethal = _ringLethal;
                 p.Health.Heal(p.Health.MaxHealth);
                 p.Health.Burning = 0f;
-                p.Teleport(_place.StartSpot, _place.StartYaw);
+                p.Teleport(mode == RingMode.Rival ? Vector3.MoveTowards(_place.StartSpot, new Vector3(_place.Centre.x, _place.StartSpot.y, _place.Centre.z), 2.6f) : _place.StartSpot, _place.StartYaw);
                 _lastHealth = p.Health.Health + p.Health.Armor;
-                if (mode != RingMode.Endless) LoadWave(0);
-                _total = mode == RingMode.Trial ? RingTrials.Foes(_trial) : mode == RingMode.First ? FirstFoes() : _queue.Count;
+                if (mode != RingMode.Endless && mode != RingMode.Rival) LoadWave(0);
+                _total = mode == RingMode.Trial ? RingTrials.Foes(_trial) : mode == RingMode.First ? FirstFoes() : mode == RingMode.Rival ? 1 : _queue.Count;
                 _family = _queue.Count > 0 ? _queue[0].Family : mode == RingMode.Endless ? (WarFamily)_rand.Next(4) : WarFamily.Glass;
                 _place.Curtain(true, _family);
                 _place.SetMood(RingMood.Bout, _family);
+                if (mode == RingMode.Rival) StartRival();
                 if (mode == RingMode.Endless)
                 {
                     // The tear opens at the far side of the floor, where he looks when he begins.
@@ -131,6 +132,7 @@ namespace NeonSyndicate
 
         private string Title(RingMode mode)
         {
+            if (mode == RingMode.Rival) return RivalTitle;
             return mode == RingMode.Trial ? _trial.Name : mode == RingMode.First ? "The first bout" : mode == RingMode.Endless ? "The endless breach" : mode == RingMode.Hands ? "The ten hand moves" : RingRules.Describe(_setup);
         }
 
@@ -248,6 +250,11 @@ namespace NeonSyndicate
             {
                 _crowd = 1f;
                 KeepOthersOut();
+            }
+            if (_mode == RingMode.Rival)
+            {
+                TickRival(dt, p);
+                return;
             }
             if (_mode == RingMode.Endless)
             {
@@ -499,6 +506,7 @@ namespace NeonSyndicate
                 _tally.Fallen = HordeSystem.EndlessKills;
             }
             SendEchoesAway(1.4f);
+            EndRival(end == RingEnd.Won, false);
             GiveBack(true);
             if (_place != null)
             {
@@ -529,7 +537,8 @@ namespace NeonSyndicate
                         _mode == RingMode.First ? "The ring knows your hands now." : _mode == RingMode.Hands ? "Your hands know the moves." : r.Title + "  " + RingRules.Clock(_clock), UIKit.Gold, 3.2f);
                     if (Game.Audio != null) Game.Audio.Play2D(SfxId.CrystalChime, 0.8f, 1.15f);
                     if (Game.Cam != null) Game.Cam.Shake(0.2f);
-                    _cardAt = Time.time + (_mode == RingMode.First ? 2.6f : 1.8f);
+                    // His last word is heard before the card stops the world.
+                    _cardAt = Time.time + (_mode == RingMode.Rival ? 5.4f : _mode == RingMode.First ? 2.6f : 1.8f);
                     break;
                 case RingEnd.Lost:
                     if (r.Waves > 0 && Game.Hud != null) Game.Hud.Banner((r.NewBest ? "NEW BEST: WAVE " : "WAVE ") + r.Waves, "The ring caught you. No harm done, you stand up whole.", UIKit.Gold, 3f);
@@ -555,6 +564,7 @@ namespace NeonSyndicate
         {
             _cardAt = -1f;
             if (_panel != null) _panel.CloseSilently();
+            EndRival(false, true);
             if (!_fighting && !_loan && _slots.Count == 0) return;
             _fighting = false;
             if (_mode == RingMode.Endless) HordeSystem.EndEndless();
@@ -626,6 +636,11 @@ namespace NeonSyndicate
                 if (r.End != RingEnd.Won) return;
                 r.NewBest = RingRules.Better(_clock, best);
                 if (r.NewBest) _bestFree[key] = r.Best = _clock;
+                return;
+            }
+            if (_mode == RingMode.Rival)
+            {
+                RewardRival(r);
                 return;
             }
             if (_mode == RingMode.Hands)

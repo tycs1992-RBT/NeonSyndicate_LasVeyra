@@ -36,6 +36,8 @@ namespace NeonSyndicate
         /// <summary>The stage, the wave and the streak of the breach that runs, for other systems and the test bot.</summary>
         public static HordeStage Stage { get { return Instance != null && Instance._run != null ? Instance._run.Stage : HordeStage.None; } }
         public static int Wave { get { return Instance != null && Instance._run != null ? Instance._run.Wave : 0; } }
+        /// <summary>The tier of the breach that runs (1 to 5), 1 without one.</summary>
+        public static int TierNow { get { return Instance != null && Instance._run != null ? BossTier(Instance._run) : 1; } }
         public static int Streak { get { return Instance != null ? Instance._streak : 0; } }
 
         private Transform _root;

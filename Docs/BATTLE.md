@@ -334,6 +334,7 @@ horde boss and a chest at the end. The whole page is `Docs/HORDES.md`. What it c
 - **Pressure:** all four full enemies of a breach may press him at once (two on Story). Everywhere else it stays at two and one.
 - **Camera:** 1.2 m farther back and 8 degrees wider for the whole breach.
 - **The endless breach** is a button at the Proving Ring: waves until the ring catches him.
+- **In the air:** while he flies near the tear a wave can send three rows of six swarmers up to him (`HordeSwarm.Sky`).
 
 ## 14. The Artifacts
 Twelve Artifacts, one worn at a time, never changed in a fight. Each changes how a fight is played: a heavy blow that bursts, a
@@ -429,3 +430,26 @@ traits of loot gauntlets and never set anything off by themselves.
 - **The big hand hangs on his arm**: while one big hand of light is out, his own arm reaches for it (`HandLight.ReachOut`,
   `HumanoidPose.HandGoal`) and an arm of crystal pieces grows out of his cuff into its wrist, close together at the cuff
   (`HandLightRules.ArmPlace`). Two hands (the Twin Beam) keep their own pose, a Clash has the last word.
+
+## 18. The rival (Run 8, 26 December)
+
+Ilven Sarrow, the Pale Heir, is the last of a Veyari house that was shut out when the Crystal Manor became a lock. He wears a long coat of bone
+white and a gauntlet of white glass. His beast Vesk is a Senior on the body of the jackal, white, with a red crest. Together they are the
+White Accord. He waits at the Proving Ring; the keeper calls once for each of his three fights and marks the way. In Free Roam all three
+are open at once: E | Y at the keeper, RIVAL. The ring catches him as always, nothing is lost.
+
+| Fight | When | What the two do together |
+|---|---|---|
+| Side by side | The first pet is a Senior | Two against one, and every few seconds both throw glass at once. Vesk falls and is back after 20 seconds with half its strength |
+| The held line | The first is won and you held the Link once | Vesk leaps to your far side, the red line hangs between them. It sweeps a quarter circle: jump it, roll through it or guard it. Panes from both sides: catch them. They trade places: leave the two rings |
+| The White Accord | The second is won and you were one with a pet once | They become one. Four claws (parry the fourth), a rush along a lane, a howl to jump over. From half its health on every 25 seconds Last Inheritance, a lane 22 m long: leave it, or meet it with your own great attack |
+
+- **Signs:** every one of these has a mark on the floor and a sound first, 0.7 to 1.8 seconds, a fifth longer on Story. Between them he fights like
+  a captain of the Glass family. A guarded line makes both reel for a second, a great attack against Last Inheritance for 2.4.
+- **Your pet:** your own, when it is out and old enough for this fight, else the ring lends one that is. The Bond bar is half full in the first
+  fight and full in the other two.
+- **Pay**, once for each fight: 6 Glass crystals and a facet stone; 8 crystals of each family; two facet stones.
+- **Numbers:** `RivalRules` (test `RivalRulesTests`). Code: `RivalDuel` (the bout), `.Moves` (what the two do), `.One` (the change and how they
+  leave), `NpcController.Rival` (the hold on his body), `Creature.Led` (a beast led step by step), `LookRivalBody` (the white body), `RivalFx`
+  (the light), `LookWardrobe.DressRival` (his coat). Voice `ilven_sarrow` in `tools/sound/speech_voices.json`.
+- **For testing:** F2 > Proving Ring > Rival, or `RingSystem.DebugBout("rival1")` to `"rival3"`, `RingSystem.RivalState()`.

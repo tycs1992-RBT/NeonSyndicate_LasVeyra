@@ -49,6 +49,8 @@ namespace NeonSyndicate
                 HandStrike(p, form, m, hit, ahead, level);
                 return;
             }
+            // A linked pet repeats a blow with the crystal weapon as well as one of the bare fist.
+            if (Game.Bonds != null) Game.Bonds.MirrorHand(MirrorRules.Styled(m.Kind == MoveKind.Light, plunge, hit == GauntletHit.Launcher), form);
             Vector3 spot = PedManager.Ground(p.transform.position + ahead * (plunge ? 0.2f : Mathf.Max(1.3f, m.Range * 0.75f)) + Vector3.up * 0.6f);
             if (plunge || hit == GauntletHit.Charged || (big && level >= 3))
             {

@@ -189,6 +189,36 @@ namespace NeonSyndicate
             LookFaces.Put(worn, seed);
         }
 
+        /// <summary>The Pale Heir: a long coat of bone white over dark grey, a red scarf at the collar, silver at the buckles and a red stone.</summary>
+        internal static void DressRival(GameObject visual)
+        {
+            LookWardrobeBody worn = visual != null ? visual.GetComponent<LookWardrobeBody>() : null;
+            if (worn == null || worn.Body == "malik") return;
+            Put(worn, worn.Body + "_" + (worn.Body == "elder" ? "gown" : worn.Body == "heavy" ? "guard" : "traveler"));
+            Dye(worn, RivalDye);
+        }
+
+        private static Color RivalDye(string slot)
+        {
+            switch (slot)
+            {
+                case "coat": return Rgb(0.90f, 0.87f, 0.80f);
+                case "vest": return Rgb(0.80f, 0.77f, 0.71f);
+                case "cloth": return Rgb(0.17f, 0.17f, 0.19f);
+                case "cloth2": return Rgb(0.24f, 0.24f, 0.27f);
+                case "linen": return Rgb(0.76f, 0.74f, 0.70f);
+                case "scarf": return Rgb(0.46f, 0.07f, 0.08f);
+                case "denim": return Rgb(0.15f, 0.15f, 0.17f);
+                case "leather": return Rgb(0.15f, 0.14f, 0.14f);
+                case "leather2": return Rgb(0.11f, 0.10f, 0.10f);
+                case "steel":
+                case "metal": return Rgb(0.80f, 0.81f, 0.84f);
+                case "crystal": return Rgb(1f, 0.16f, 0.12f);
+                case "hair": return Rgb(0.88f, 0.88f, 0.90f);
+                default: return Rgb(0.6f, 0.58f, 0.55f);
+            }
+        }
+
         /// <summary>True when the outfit brings its own hair, hood, hat or helmet, so the old head pieces stay off.</summary>
         internal static bool OwnHead(GameObject visual)
         {

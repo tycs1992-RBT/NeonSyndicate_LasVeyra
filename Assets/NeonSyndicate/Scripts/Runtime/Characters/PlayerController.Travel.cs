@@ -718,7 +718,7 @@ namespace NeonSyndicate
             Sprinting = false;
             Crouched = false;
             bool jumpDown = canControl && Act.Jump;
-            bool storm = PlaceStorm.NoFlight(transform.position);
+            bool storm = PlaceStorm.NoFlight(transform.position) && !OneWings;
             bool locked = storm || (Game.Travel != null && !Game.Travel.FlightUnlocked && !OneWings);
             if (locked || (jumpDown && _jumpTaps.Press(Time.time) && _travelTime > 0.2f))
             {

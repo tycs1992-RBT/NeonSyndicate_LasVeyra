@@ -57,13 +57,14 @@ namespace NeonSyndicate
             // Another wheel or window blocked the input in the middle of a press: forget it.
             if (!ButtonLives() || (!_heartWheel && GInput.GameplayBlocked))
             {
+                _chordT = -1f;
                 CloseWheel(false);
                 return;
             }
             bool show = _wheelShow > 0f;
             if (show) _wheelShow -= Time.unscaledDeltaTime;
-            // The ancient shape goes before everything else this button does; while it stands there the button sleeps.
-            if ((Act.UnleashDown && TryUnleash()) || _unleashOn)
+            // The Link and the ancient shape go before everything else this button does; while the shape stands there the button sleeps.
+            if (_unleashOn || TickLineButton())
             {
                 _petPress.Reset();
                 return;
@@ -77,11 +78,12 @@ namespace NeonSyndicate
             switch (_petPress.Update(pressed || show, Act.CompanionAssistHeldRaw || show, Time.unscaledDeltaTime))
             {
                 case PetPress.Result.Tap:
-                    if (!SaddleTag() && !OneStrike() && !SaySpent() && !BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
+                    if (_lineOn) TradePlaces();
+                    else if (!SaddleTag() && !OneStrike() && !SaySpent() && !BabyButton() && !TryTogether() && !TryTag()) RequestAssist();
                     break;
                 case PetPress.Result.Open:
                     // In a fight with a full bond the held button makes them one, with a master at any time; else it opens the hearts.
-                    if (!show && HoldOne(false)) _petPress.Reset();
+                    if ((!show && HoldOne(false)) || _lineOn) _petPress.Reset();
                     else OpenWheel();
                     break;
                 case PetPress.Result.Close:

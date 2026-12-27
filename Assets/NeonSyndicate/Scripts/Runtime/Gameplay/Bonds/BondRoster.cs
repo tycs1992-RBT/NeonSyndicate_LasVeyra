@@ -137,6 +137,7 @@ namespace NeonSyndicate
             s.ActiveUid = live.ActiveUid;
             s.HintsShown = live.HintsShown;
             s.Aeries = live.Aeries;
+            s.Guardians = live.Guardians;
             if (live.Companions != null)
             {
                 for (int i = 0; i < live.Companions.Count; i++)
@@ -218,6 +219,7 @@ namespace NeonSyndicate
             }
             if (d.HintsShown < 0) { d.HintsShown = 0; fixes++; }
             if (d.Aeries != (d.Aeries & AerieRules.All)) { d.Aeries &= AerieRules.All; fixes++; }
+            if (d.Guardians != (d.Guardians & AerieRules.All)) { d.Guardians &= AerieRules.All; fixes++; }
             return fixes;
         }
 

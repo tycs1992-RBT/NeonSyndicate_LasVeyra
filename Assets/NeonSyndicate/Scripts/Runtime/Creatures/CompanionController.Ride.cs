@@ -89,6 +89,9 @@ namespace NeonSyndicate
                 if (_saddleBones[i] != null) _saddlePoints[i].position = _saddleBones[i].TransformPoint(_saddleAt[i]);
         }
 
+        /// <summary>Degrees of a roll in the air, right is positive (PlayerController.Sky).</summary>
+        internal float RideRoll;
+
         /// <summary>
         /// One frame under him: where its feet are, where it looks, how fast it goes, whether it is in the air (wings or a leap),
         /// how high the ground lies, and how far its nose and its side tilt. Poses the body and moves the saddle with it.
@@ -107,7 +110,14 @@ namespace NeonSyndicate
             _rideAir = air;
             _rideNose = Mathf.Lerp(_rideNose, air ? nose : 0f, MathUtil.Damp(5f, dt));
             _rideBank = Mathf.Lerp(_rideBank, bank, MathUtil.Damp(5f, dt));
-            transform.SetPositionAndRotation(feet, Quaternion.Euler(_rideNose, yaw, -_rideBank));
+            Quaternion turn = Quaternion.Euler(_rideNose, yaw, -_rideBank - RideRoll);
+            // A roll turns it about its middle, not about its feet.
+            if (Mathf.Abs(RideRoll) > 0.01f)
+            {
+                Vector3 mid = Vector3.up * (Profile.BodyHeight * 0.55f);
+                feet += Quaternion.Euler(_rideNose, yaw, -_rideBank) * mid - turn * mid;
+            }
+            transform.SetPositionAndRotation(feet, turn);
             TickAction(dt);
             Animate(dt);
             SaddleStep();

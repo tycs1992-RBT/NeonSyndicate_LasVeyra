@@ -110,9 +110,9 @@ namespace NeonSyndicate
             if (c == null || pl == null || c.IsDead || c.IsPlayer) return false;
             if (!LootCombat.IsFoe(c, pl.gameObject)) return false;
             NpcController n = c as NpcController;
-            if (n != null) return n.IsHostileToPlayer;
+            if (n != null) return n.IsHostileToPlayer && !n.RivalTalks;
             Creature cr = c as Creature;
-            return cr != null && cr.IsHostileToPlayer && cr.Targetable;
+            return cr != null && cr.IsHostileToPlayer && cr.Targetable && !(cr.Led && cr.Health != null && cr.Health.Invulnerable);
         }
 
         private static bool FoeNear(Vector3 p, float radius)

@@ -58,6 +58,8 @@ the boss away, clears the swarm, and folds the tear. Each step stands alone, so 
 
 - **Too far away** (70 m, or in a ride) for 20 s: it folds without pay, the streak ends, the mark stays and opens again after 60 s.
 - **He falls:** it folds without pay and the streak ends. He wakes as always.
+- **He is in the air on his pet, near the tear:** a wave sends three rows of six swarmers up to him (`HordeSwarm.Sky`, 18 at most). They fly at
+  him, a bite or a breath breaks many of them. On the ground they are swarmers like all others.
 - **A mission, a Shatter Night, a great beast, the Veil, a load, a new game, the title:** it folds at once.
 - **The boss is down already:** then it counts as won, whatever comes.
 
