@@ -201,6 +201,7 @@ namespace NeonSyndicate
             r.Home = home.transform;
             r.Party.Join(hero);
             r.Book = new HeartfallBook(unchecked(Environment.TickCount * 31 + tier), tier, 1 + echoes, r.Difficulty, r.Might);
+            for (int i = 1; i <= echoes && i < r.Book.Who.Length; i++) r.Book.Who[i].Echo = true;
             r.Book.HeartWhole = _save.Whole;
             _run = r;
             _echoes = echoes;

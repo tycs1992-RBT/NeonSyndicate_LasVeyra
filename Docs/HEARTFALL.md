@@ -301,7 +301,9 @@ moves, can go down, and use the party's Second Winds. Their pets reuse the built
 | 3 | 3 | 1.5 | 2.45, 1.95 | The third pair of Wardens comes (Orrun Dask and Mael) |
 | 4 | 4 | 1.7 | 3.2, 2.4 | At the end of the race the heart splits in two halves, which two fighters must strike within 6 s of each other |
 
-Anchor health and seal health rise with the enemies' number. Three Second Winds for the whole party at every size.
+Anchor health and seal health rise with the enemies' number. Three Second Winds for the whole party at every size. The last one is never spent on
+an Echo: it is out and comes back by itself after 25 seconds (or sooner, with the next wave or phase). An Echo also feels every blow
+without the measure of the act, because it cannot read one, and the Titan's only two thirds.
 
 **As built (Run 9).** An Echo's plain blows come to about 24 health a second. What the act asks it to strike takes more from it (a seal half
 more, a Warden twice, a part of the Titan three times), because those grow with every fighter: an Echo is worth most of a fighter there, and
@@ -323,7 +325,8 @@ The other gauntlets are one step plainer. Their level is the tier.
 
 **What a tier changes (as built):** every blow of the battle is 1, 1.15, 1.3, 1.45 and 1.6 times as hard, health is 1, 1.06, 1.12, 1.19 and 1.27
 times as much, the swarm is of a tougher kind, anchors hold a quarter more for each tier, and from tier 3 on one more crystal fighter steps out
-with every wave. So a higher tier is a harder battle, not a longer one.
+with every wave. So a higher tier is a harder battle, not a longer one. Each act has its own measure on top: 1.2, 2, 1.4 and 1.5 times in acts 1 to 4
+(set with the test player, which then won alone after 17:51 with one of the three Second Winds left).
 
 Two, three and four fighters get 1.25, 1.5 and 1.8 times the crystals, a better chance of the rarer steps (7 percent for each), and one
 more loot gauntlet. Each standing anchor at the end adds a tenth more crystals. A won tier opens the next and is saved in one new field.

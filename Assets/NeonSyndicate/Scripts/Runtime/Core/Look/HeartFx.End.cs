@@ -37,7 +37,7 @@ namespace NeonSyndicate
                 K.Owner = Mine;
                 // A round ball and never a big one: a wide one is a flat disc of colour across the picture.
                 float wide = Mathf.Min(2.4f, 1.3f * big);
-                K.Add(S.Globe(), Line, 0f, K.Stay, at, at + Vector3.up * 1.5f, 0.1f, 0.05f, 0.4f, K.Swell, Vector3.one * wide, Quaternion.identity, A(R.HeartGold, 0.3f));
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Stay, at, at + Vector3.up * 1.5f, 0.1f, 0.05f, 0.4f, K.Swell, Vector3.one * wide, Quaternion.identity, A(R.HeartGold, 0.3f));
                 K.From(Vector3.one * (0.35f * wide));
                 K.At(0f, K.CueMotes, WarFamily.Ember, at, Vector3.up * 6f, 0.2f, BattleFx.Calm ? 5 : 11);
                 K.At(0.1f, K.CueGlint, WarFamily.Ember, at + Vector3.up, Vector3.zero, 22f * big, 3);
@@ -64,7 +64,7 @@ namespace NeonSyndicate
                 Flash(Color.white, Color.white, 0.6f);
                 // 0.6 s: the crack. A white heart, a ring, and rays of gold in every direction, long and short.
                 float t = 0.6f;
-                K.Add(S.Globe(), Line, t, K.Stay, heart, heart, 0.08f, 0.1f, 0.55f, K.Swell, Vector3.one * 3.2f, Quaternion.identity, white);
+                K.Add(HeartShapes.Glow(), Soft, t, K.Stay, heart, heart, 0.08f, 0.1f, 0.55f, K.Swell, Vector3.one * 3.2f, Quaternion.identity, white);
                 K.From(Vector3.one * 0.8f);
                 K.At(t, K.CueRing, WarFamily.Glass, heart, Vector3.up, 12f, 1);
                 K.At(t, K.CueRing, WarFamily.Ember, heart, Vector3.forward, 9f, 1);
@@ -108,7 +108,7 @@ namespace NeonSyndicate
                 Vector3 rest = g + Vector3.up * 1.1f, start = heart + Vector3.up * 2f;
                 K.Add(BattleFx.HeartShard(3), BattleFx.HeartStone(), 6.0f, K.Fly, start, rest, 3.4f, 0.5f, 0.3f, K.Shrink, Vector3.one * 1.5f, Quaternion.Euler(12f, 0f, 8f), Color.white);
                 K.Spin(Vector3.up, 80f);
-                K.Add(S.Globe(), Line, 6.0f, K.Fly, start, rest, 3.4f, 0.5f, 0.6f, K.Swell, Vector3.one * 1.5f, Quaternion.identity, A(R.HeartGold, 0.6f));
+                K.Add(HeartShapes.Glow(), Soft, 6.0f, K.Fly, start, rest, 3.4f, 0.5f, 0.6f, K.Swell, Vector3.one * 1.5f, Quaternion.identity, A(R.HeartGold, 0.6f));
                 K.Flicker(0.2f);
                 K.Add(S.Column(), BigMats.Fire(true), 6.0f, K.Fly, start, rest, 3.4f, 0.5f, 0.8f, K.Thin, new Vector3(0.22f, 30f, 0.22f), Quaternion.identity, A(R.WhiteGold, 0.5f));
                 for (int i = 0; i < 5; i++) K.At(6.2f + 0.6f * i, K.CueMotes, WarFamily.Ember, Vector3.Lerp(start, rest, i / 5f), Vector3.down * 2f, 0.16f, 6);
@@ -196,7 +196,7 @@ namespace NeonSyndicate
                 K.From(new Vector3(w, 0.1f, w));
                 K.Add(S.Column(), Line, 0f, K.Stay, b, b, 0.07f, 0.10f, 0.28f, K.Thin, new Vector3(w, len * 0.5f, w), K.Along(-way), K.Light(fb, 1f, true));
                 K.From(new Vector3(w, 0.1f, w));
-                K.Add(S.Globe(), Line, 0.06f, K.Stay, mid, mid, 0.05f, 0.04f, 0.25f, K.Swell, Vector3.one * 0.9f, Quaternion.identity, A(Color.white, 1f));
+                K.Add(HeartShapes.Glow(), Soft, 0.06f, K.Stay, mid, mid, 0.05f, 0.04f, 0.25f, K.Swell, Vector3.one * 0.9f, Quaternion.identity, A(Color.white, 1f));
                 K.From(Vector3.one * 0.2f);
                 K.At(0.06f, K.CueShards, fa, mid, (Vector3.up + way.normalized).normalized * 5f, 0.06f, 3);
                 K.At(0.06f, K.CueShards, fb, mid, (Vector3.up - way.normalized).normalized * 5f, 0.06f, 3);

@@ -47,7 +47,7 @@ namespace NeonSyndicate
                 Transform t = transform;
                 _halo = HeartFx.NewLine(t, "Halo", Points, R.ThreadWide);
                 _core = HeartFx.NewLine(t, "Core", Points, R.ThreadThin);
-                _knotGlow = BattleFx.Part("Knot glow", t, S.Globe(), HeartFx.Line);
+                _knotGlow = BattleFx.Part("Knot glow", t, HeartShapes.Glow(), HeartFx.Soft);
                 _knot = BattleFx.Part("Knot", t, S.Crown(), BigMats.Lit(f));
                 for (int i = 0; i < Beads; i++) _beads[i] = BattleFx.Part("Bead " + i, t, S.Globe(), HeartFx.FarLine);
                 _core.sharedMaterial = _halo.sharedMaterial = _knotGlow.sharedMaterial = HeartFx.FarLine;
@@ -82,7 +82,7 @@ namespace NeonSyndicate
             {
                 K.Owner = HeartFx.Mine;
                 Vector3 way = _a != null && _b != null ? (_b.position - _a.position).normalized : Vector3.right;
-                K.Add(S.Globe(), HeartFx.Line, 0f, K.Stay, at, at, 0.05f, 0.04f, 0.25f, K.Swell, Vector3.one * 2.4f, Quaternion.identity, HeartFx.A(Color.white, 1f));
+                K.Add(HeartShapes.Glow(), HeartFx.Soft, 0f, K.Stay, at, at, 0.05f, 0.04f, 0.25f, K.Swell, Vector3.one * 2.4f, Quaternion.identity, HeartFx.A(Color.white, 1f));
                 K.From(Vector3.one * 0.5f);
                 K.At(0f, K.CueRing, _f, at, way, 3f, 1);
                 K.At(0f, K.CueShards, _f, at, way * 9f, 0.13f, BattleFx.Calm ? 5 : 10);

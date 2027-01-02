@@ -52,7 +52,7 @@ namespace NeonSyndicate
                     }
                 }
                 // The head: a hot ball that flies along the line with a short tongue behind it.
-                K.Add(S.Globe(), Line, 0f, K.Fly, a + Vector3.up * 0.3f, b + Vector3.up * 0.3f, seconds, 0.05f, 0.2f, K.Swell, Vector3.one * 1.1f, Quaternion.identity, hot);
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Fly, a + Vector3.up * 0.3f, b + Vector3.up * 0.3f, seconds, 0.05f, 0.2f, K.Swell, Vector3.one * 1.1f, Quaternion.identity, hot);
                 K.Flicker(0.3f);
                 K.Add(S.Flame(), BigMats.Fire(true), 0f, K.Fly, a, b, seconds, 0.02f, 0.15f, K.Thin, new Vector3(1.2f, 4.5f, 1.2f), K.Along(-dir + Vector3.up * 0.12f), violet);
                 // It arrives: the anchor's ground is marked.
@@ -80,7 +80,7 @@ namespace NeonSyndicate
                 float t0 = 0.3f, run = R.SongRun;
                 // 0.0 to 0.3 s: the rings spin up, light is drawn into the anchor.
                 K.At(0f, K.CueInward, WarFamily.Glass, g + Vector3.up * 5f, Vector3.up, 6f, 14);
-                K.Add(S.Globe(), Line, 0f, K.Stay, g + Vector3.up * 6f, g + Vector3.up * 6f, t0, 0.05f, 0.3f, K.Swell, Vector3.one * 2.4f, Quaternion.identity, hot);
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Stay, g + Vector3.up * 6f, g + Vector3.up * 6f, t0, 0.05f, 0.3f, K.Swell, Vector3.one * 2.4f, Quaternion.identity, hot);
                 K.From(Vector3.one * 0.3f);
                 // 0.3 s: the disc, its rim and the turning floor.
                 K.Add(HeartShapes.Disc(), Line, t0, K.Stay, lift, lift, run, 0.12f, 0.45f, K.Fade, new Vector3(radius, 1f, radius), Quaternion.identity, gold);
@@ -135,7 +135,7 @@ namespace NeonSyndicate
                 // One last thin cry of gold that is strangled.
                 K.Add(S.Column(), BigMats.Fire(true), 0f, K.Stay, g, g, 0.1f, 0.25f, 0.9f, K.Thin, new Vector3(0.5f, 22f, 0.5f), Quaternion.identity, A(R.PaleGold, 0.9f));
                 K.Flicker(0.7f);
-                K.Add(S.Globe(), Line, 0f, K.Stay, mid, mid, 0.08f, 0.1f, 0.5f, K.Shrink, Vector3.one * 2.2f, Quaternion.identity, A(R.PaleGold, 0.9f));
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Stay, mid, mid, 0.08f, 0.1f, 0.5f, K.Shrink, Vector3.one * 2.2f, Quaternion.identity, A(R.PaleGold, 0.9f));
                 K.Flicker(0.5f);
                 // The dark closes on it.
                 K.Add(S.Teeth(), BattleFx.DarkMat, 0.1f, K.Stay, g + Vector3.up * 0.08f, g + Vector3.up * 0.08f, 0.7f, 0.2f, 0.6f, K.Fade, new Vector3(1.2f, 1f, 1.2f), Quaternion.identity, new Color(0.03f, 0.01f, 0.06f, 0.85f));
@@ -197,7 +197,7 @@ namespace NeonSyndicate
                 Vector3 side = Vector3.Cross(away, Mathf.Abs(away.y) < 0.9f ? Vector3.up : Vector3.right).normalized, up = Vector3.Cross(side, away);
                 Color hot = A(Color.Lerp(R.HeartGold, Color.white, 0.5f), 1f);
                 // The bang: a white heart, a ring that faces the hit, a star of short rays.
-                K.Add(S.Globe(), Line, 0f, K.Stay, at, at, 0.04f, 0.03f, 0.2f, K.Swell, Vector3.one * 1.8f, Quaternion.identity, hot);
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Stay, at, at, 0.04f, 0.03f, 0.2f, K.Swell, Vector3.one * 1.8f, Quaternion.identity, hot);
                 K.From(Vector3.one * 0.4f);
                 K.At(0f, K.CueRing, WarFamily.Glass, at, away, 2.4f, 1);
                 for (int i = 0; i < 5; i++)
@@ -222,7 +222,7 @@ namespace NeonSyndicate
                 K.At(0.02f, K.CueShards, WarFamily.Glass, at, (away + Vector3.up).normalized * 6f, 0.07f, 5);
                 K.At(0f, K.CueGlint, WarFamily.Ember, at + away * 0.5f, Vector3.zero, 12f, 6);
                 // The body under it glows for a moment.
-                K.Add(S.Globe(), Line, 0.05f, K.Stay, at - away * 0.1f, at - away * 0.1f, 0.1f, 0.5f, 0.6f, K.Fade, Vector3.one * 0.9f, Quaternion.identity, A(R.WhiteGold, 0.6f));
+                K.Add(HeartShapes.Glow(), Soft, 0.05f, K.Stay, at - away * 0.1f, at - away * 0.1f, 0.1f, 0.5f, 0.6f, K.Fade, Vector3.one * 0.9f, Quaternion.identity, A(R.WhiteGold, 0.6f));
                 K.Flicker(0.3f);
             }
             catch (System.Exception e) { Log.Warn("Heartfall effects: plate burst failed: " + e.Message); }

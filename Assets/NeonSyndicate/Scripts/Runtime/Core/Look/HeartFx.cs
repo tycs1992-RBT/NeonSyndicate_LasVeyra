@@ -36,6 +36,7 @@ namespace NeonSyndicate
             try { K.Clear(Mine); } catch (System.Exception) { }
             _root = null;
             _farLine = null;
+            _soft = null;
             _block = null;
             _seed = 0;
             _warm = 0;
@@ -72,7 +73,7 @@ namespace NeonSyndicate
                     case 1: m = HeartShapes.Disc(); m = HeartShapes.Tear(); mat = BattleFx.LineMat; break;
                     case 2: m = HeartShapes.Petal(); m = HeartShapes.Wall(); mat = BigMats.Fire(false); break;
                     case 3: m = S.Column(); m = S.Teeth(); m = S.Crest(); mat = BigMats.Fire(true); break;
-                    case 4: m = S.Crack(); m = S.Ball(); m = S.Globe(); m = G.Swirl(); m = G.Gale(); break;
+                    case 4: m = S.Crack(); m = S.Ball(); m = HeartShapes.Glow(); mat = Soft; m = G.Swirl(); m = G.Gale(); break;
                     case 5: m = BattleFx.HeartShard(0); mat = BattleFx.HeartStone(); break;
                     case 6: m = S.Block(); m = S.Pane(); mat = Bronze; mat = Earth; break;
                     case 7: mat = BattleFx.DarkMat; mat = BattleFx.DotMat; m = S.Crown(); break;
@@ -130,7 +131,21 @@ namespace NeonSyndicate
             }
         }
 
-        private static Material _farLine;
+        /// <summary>The same light for round things: a face seen from its edge fades, so a ball of light has a soft rim.</summary>
+        internal static Material Soft
+        {
+            get
+            {
+                if (_soft != null) return _soft;
+                Material from = Line;
+                if (from == null || !from.HasProperty("_Sheet")) return from;
+                _soft = new Material(from) { name = "Heart soft light" };
+                _soft.SetFloat("_Sheet", -1f);
+                return _soft;
+            }
+        }
+
+        private static Material _farLine, _soft;
 
         /// <summary>Old bronze for plates that fly off.</summary>
         internal static Material Bronze { get { Material m = Mats.UhCopper; return m != null ? m : BigMats.Stone(WarFamily.Ember); } }

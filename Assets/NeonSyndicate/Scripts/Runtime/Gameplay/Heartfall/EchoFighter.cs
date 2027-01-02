@@ -112,6 +112,7 @@ namespace NeonSyndicate
             if (_gone || _n == null || dt <= 0f) return;
             CharacterHealth h = _n.Health;
             HeartfallBook book = _run.Book;
+            h.DamageScale = book != null ? HeartfallRules.EchoHurt(book.Act) : 1f;
             // The book has the last word on who stands: the body follows it when nobody told it.
             if (book != null && Index >= 0 && Index < book.Who.Length)
             {

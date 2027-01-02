@@ -32,6 +32,32 @@ namespace NeonSyndicate
 
         private static Color32 Al(float a) { return new Color32(255, 255, 255, (byte)Mathf.Clamp(Mathf.RoundToInt(a * 255f), 0, 255)); }
 
+        /// <summary>
+        /// A soft ball of light of radius one: three balls inside each other, brighter towards the middle. With HeartFx.Soft their
+        /// rims fade away, so a flash looks like a glow and not like a flat disc.
+        /// </summary>
+        internal static Mesh Glow()
+        {
+            return Make("heart glow", (p, c, u, t) =>
+            {
+                const int rings = 14, segs = 24;
+                for (int shell = 0; shell < 3; shell++)
+                {
+                    float r = shell == 0 ? 1f : shell == 1 ? 0.72f : 0.44f, lit = shell == 0 ? 0.20f : shell == 1 ? 0.32f : 0.55f;
+                    int first = p.Count;
+                    for (int i = 0; i <= rings; i++)
+                        for (int k = 0; k <= segs; k++)
+                        {
+                            float lat = Mathf.PI * i / rings, lon = Mathf.PI * 2f * k / segs;
+                            p.Add(new Vector3(Mathf.Sin(lat) * Mathf.Cos(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Sin(lon)) * r);
+                            c.Add(Al(lit));
+                            u.Add(Vector2.zero);
+                        }
+                    for (int i = 0; i < rings; i++) Join(t, first + i * (segs + 1), first + (i + 1) * (segs + 1), segs);
+                }
+            });
+        }
+
         /// <summary>Joins two rows of the same length (each cols + 1 corners) with quads.</summary>
         private static void Join(List<int> t, int a, int b, int cols)
         {

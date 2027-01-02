@@ -226,7 +226,7 @@ namespace NeonSyndicate
                     {
                         K.Owner = Mine;
                         Vector3 p = palm.position;
-                        K.Add(S.Globe(), Line, 0f, K.Stay, p, p, 0.06f, 0.04f, 0.25f, K.Swell, Vector3.one * (_graspRadius[i] * 1.1f), Quaternion.identity, A(R.WhiteGold, 0.9f));
+                        K.Add(HeartShapes.Glow(), Soft, 0f, K.Stay, p, p, 0.06f, 0.04f, 0.25f, K.Swell, Vector3.one * (_graspRadius[i] * 1.1f), Quaternion.identity, A(R.WhiteGold, 0.9f));
                         K.From(Vector3.one * (_graspRadius[i] * 0.3f));
                         K.At(0f, K.CueShards, WarFamily.Glass, p, Vector3.up * 6f, 0.14f, 6);
                     }

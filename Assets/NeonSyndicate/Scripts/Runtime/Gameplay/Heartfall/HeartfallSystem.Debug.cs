@@ -10,12 +10,15 @@ namespace NeonSyndicate
             switch (tier)
             {
                 case 1: return "Tier 1: learn the four acts.";
-                case 2: return "Tier 2: every blow is a fifth harder.";
+                case 2: return "Tier 2: every blow is " + Harder(2) + " percent harder.";
                 case 3: return "Tier 3: one more crystal fighter steps out with every wave.";
-                case 4: return "Tier 4: blows two thirds harder than in the first. Keep every anchor.";
+                case 4: return "Tier 4: every blow is " + Harder(4) + " percent harder than in the first. Keep every anchor.";
                 default: return "Tier 5: nothing forgives you here.";
             }
         }
+
+        /// <summary>By how many percent a blow of this tier is harder than one of the first. The words take it from the rules, so they stay true.</summary>
+        private static int Harder(int tier) { return Mathf.RoundToInt((HeartfallRules.HarmScale(tier) - 1f) * 100f); }
 
         internal static string EchoesBring(int echoes)
         {

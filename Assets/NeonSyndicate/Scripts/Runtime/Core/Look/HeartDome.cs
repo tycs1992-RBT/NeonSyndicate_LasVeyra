@@ -46,7 +46,7 @@ namespace NeonSyndicate
                     go.transform.SetParent(transform, false);
                     _hinge[i] = go.transform;
                     _petal[i] = BattleFx.Part("Petal", _hinge[i], HeartShapes.Petal(), HeartFx.Line);
-                    _seal[i] = BattleFx.Part("Seal " + i, transform, S.Globe(), HeartFx.Line);
+                    _seal[i] = BattleFx.Part("Seal " + i, transform, HeartShapes.Glow(), HeartFx.Soft);
                     _sealRing[i] = BattleFx.Part("Seal ring " + i, transform, BondFxShapes.Hoop(), HeartFx.Line);
                 }
             }
@@ -101,7 +101,7 @@ namespace NeonSyndicate
             {
                 K.Owner = HeartFx.Mine;
                 Vector3 at = SealPoint(i), outward = (at - _centre).normalized;
-                K.Add(S.Globe(), HeartFx.Line, 0f, K.Stay, at, at, 0.05f, 0.05f, 0.3f, K.Swell, Vector3.one * (R.SealSize * 1.5f), Quaternion.identity, HeartFx.A(Color.white, 1f));
+                K.Add(HeartShapes.Glow(), HeartFx.Soft, 0f, K.Stay, at, at, 0.05f, 0.05f, 0.3f, K.Swell, Vector3.one * (R.SealSize * 1.5f), Quaternion.identity, HeartFx.A(Color.white, 1f));
                 K.From(Vector3.one * R.SealSize);
                 K.At(0f, K.CueRing, WarFamily.Glass, at, outward, 5f, 1);
                 K.At(0f, K.CueShards, WarFamily.Ember, at, outward * 10f, 0.22f, BattleFx.Calm ? 6 : 12);
@@ -150,7 +150,7 @@ namespace NeonSyndicate
             {
                 K.Owner = HeartFx.Mine;
                 Vector3 top = _centre + Vector3.up * _radius;
-                K.Add(S.Globe(), HeartFx.Line, 0f, K.Stay, top, top, 0.08f, 0.05f, 0.4f, K.Swell, Vector3.one * (_radius * 0.16f), Quaternion.identity, HeartFx.A(Color.white, 0.9f));
+                K.Add(HeartShapes.Glow(), HeartFx.Soft, 0f, K.Stay, top, top, 0.08f, 0.05f, 0.4f, K.Swell, Vector3.one * (_radius * 0.16f), Quaternion.identity, HeartFx.A(Color.white, 0.9f));
                 K.From(Vector3.one * 1f);
                 K.At(0f, K.CueShards, WarFamily.Glass, top, Vector3.down * 5f, 0.3f, 10);
                 K.At(0f, K.CueGlint, WarFamily.Glass, top, Vector3.zero, 60f, 9);

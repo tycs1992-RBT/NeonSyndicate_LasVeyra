@@ -50,7 +50,7 @@ namespace NeonSyndicate
                 K.Add(BattleFx.HeartShard(2), BattleFx.HeartStone(), 0f, K.Fly, from + off, to + off, seconds, 0f, 0.02f, K.Hide, Vector3.one * (size * 0.45f), nose * Quaternion.Euler(12f, 0f, 20f), Color.white);
                 K.Spin(Vector3.up, -90f);
                 // Its burning head and the tail: gold at the core, violet round it, dark smoke far behind.
-                K.Add(S.Globe(), Line, 0f, K.Fly, from, to, seconds, 0f, 0.05f, K.Swell, Vector3.one * (size * 0.9f), Quaternion.identity, A(Color.Lerp(R.HeartGold, Color.white, 0.5f), 0.9f));
+                K.Add(HeartShapes.Glow(), Soft, 0f, K.Fly, from, to, seconds, 0f, 0.05f, K.Swell, Vector3.one * (size * 0.9f), Quaternion.identity, A(Color.Lerp(R.HeartGold, Color.white, 0.5f), 0.9f));
                 K.Flicker(0.3f);
                 Quaternion tail = K.Along(back);
                 K.Add(S.Column(), BigMats.Fire(true), 0f, K.Fly, from, to, seconds, 0f, 0.3f, K.Thin, new Vector3(size * 0.16f, R.ShardTail * 0.7f, size * 0.16f), tail, A(Color.white, 1f));
@@ -76,7 +76,7 @@ namespace NeonSyndicate
                 Vector3 g = _shardTo;
                 Ray(seconds, g, Vector3.up, 160f, 14f, 0.12f, 0.7f, 1.4f, A(R.HeartViolet, 0.9f), A(Color.white, 1f), 0.15f);
                 Ray(seconds + 0.05f, g, (Vector3.up + back * 0.35f).normalized, 90f, 7f, 0.15f, 0.4f, 1.0f, A(R.HeartGold, 0.85f), A(Color.white, 0.9f), 0.25f);
-                K.Add(S.Globe(), Line, seconds, K.Stay, g + Vector3.up * 8f, g + Vector3.up * 8f, 0.1f, 0.12f, 0.7f, K.Swell, Vector3.one * 42f, Quaternion.identity, A(Color.white, 0.8f));
+                K.Add(HeartShapes.Glow(), Soft, seconds, K.Stay, g + Vector3.up * 8f, g + Vector3.up * 8f, 0.1f, 0.12f, 0.7f, K.Swell, Vector3.one * 42f, Quaternion.identity, A(Color.white, 0.8f));
                 K.From(Vector3.one * 8f);
                 PetUnleashFx.Cracks(WarFamily.Void, g, 42f, seconds, 0.4f, 6f, 0.9f);
                 DustRing(g, 6f, 46f, 14f, seconds + 0.05f, 1.2f, A(R.HeartGold, 0.8f), 0.85f);

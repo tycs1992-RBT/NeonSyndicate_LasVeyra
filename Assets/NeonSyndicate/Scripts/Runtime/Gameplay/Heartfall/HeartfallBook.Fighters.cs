@@ -17,6 +17,8 @@ namespace NeonSyndicate
             public float Dealt;
             /// <summary>Nobody came for this place: it stays empty for the whole battle.</summary>
             public bool Gone;
+            /// <summary>Played by the computer: the last Second Wind of the party is never spent on it, it rests and comes back by itself.</summary>
+            public bool Echo;
         }
 
         public readonly Fighter[] Who;
@@ -54,7 +56,7 @@ namespace NeonSyndicate
         public bool Fell(int f)
         {
             if (!Running || f < 0 || f >= Fighters || Who[f].State != FighterState.Up) return Running && f >= 0 && f < Fighters && Who[f].State == FighterState.Down;
-            if (Winds <= 0)
+            if (Winds <= (Who[f].Echo ? 1 : 0))
             {
                 GoOut(f);
                 return false;
@@ -107,7 +109,7 @@ namespace NeonSyndicate
         private void GoOut(int f)
         {
             Who[f].State = FighterState.Out;
-            Who[f].Left = 0f;
+            Who[f].Left = Who[f].Echo ? HeartfallRules.EchoOutSeconds : 0f;
             Say(HeartNews.Out, f);
             for (int i = 0; i < Fighters; i++) if (Who[i].State != FighterState.Out) return;
             Next(HeartAct.Lost);
@@ -132,9 +134,12 @@ namespace NeonSyndicate
         {
             for (int i = 0; i < Fighters && Running; i++)
             {
-                if (Who[i].State != FighterState.Down) continue;
+                bool rests = Who[i].Echo && !Who[i].Gone && Who[i].State == FighterState.Out;
+                if (!rests && Who[i].State != FighterState.Down) continue;
                 Who[i].Left -= dt;
-                if (Who[i].Left <= 0f) GoOut(i);
+                if (Who[i].Left > 0f) continue;
+                if (rests) Return(i);
+                else GoOut(i);
             }
             float least = 1f;
             for (int i = 0; i < Fighters; i++) if (Who[i].State == FighterState.Up) least = Mathf.Min(least, Who[i].Share);

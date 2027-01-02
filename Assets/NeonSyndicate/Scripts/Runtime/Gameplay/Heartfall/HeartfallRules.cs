@@ -71,6 +71,8 @@ namespace NeonSyndicate
 
         /// <summary>How hard the blows of an act are.</summary>
         public static float ActHarm(HeartAct act) { int i = (int)act; return i > 0 && i < ActHarmAt.Length ? ActHarmAt[i] : 1f; }
+        /// <summary>An Echo cannot read a blow as a person does, so the measure of the act is taken off it again, and before the Titan it feels two thirds.</summary>
+        public static float EchoHurt(HeartAct act) { return (act == HeartAct.Titan ? 0.67f : 1f) / ActHarm(act); }
         /// <summary>Story is softer, the two harder settings bite more. 0 Story, 1 Street, 2 and more the rest.</summary>
         public static float Hard(int difficulty) { return difficulty <= 0 ? 0.8f : difficulty == 1 ? 1f : 1.2f; }
 
@@ -203,6 +205,8 @@ namespace NeonSyndicate
 
         public const int SecondWinds = 3;
         public const float DownSeconds = 8f, RiseHealth = 0.45f, RiseSafe = 2.5f;
+        /// <summary>An Echo that is out comes back by itself after so long: a phase of the Titan lasts minutes, and the Titan grew for every fighter.</summary>
+        public const float EchoOutSeconds = 25f;
         /// <summary>His pet fights for him while he lies: from when on, how often, and how far it reaches.</summary>
         public const float PetStrikesFrom = 3.6f, PetStrikeRest = 1.5f, PetStrikeReach = 6.5f;
         /// <summary>This much harm to a Warden or the Titan from the ground lifts him too: there is not always somebody small to beat.</summary>

@@ -224,6 +224,47 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void TheLastSecondWindIsNeverSpentOnAnEcho()
+        {
+            HeartfallBook b = To(HeartAct.Storm, 4);
+            for (int i = 1; i < 4; i++) b.Who[i].Echo = true;
+            Assert.IsTrue(b.Fell(1)); b.Kill(1);
+            Assert.IsTrue(b.Fell(2)); b.Kill(2);
+            Assert.AreEqual(1, b.Winds);
+            Assert.IsFalse(b.Fell(3), "an Echo took the last Second Wind");
+            Assert.AreEqual(FighterState.Out, b.Who[3].State);
+            Assert.AreEqual(1, b.Winds);
+            Assert.AreEqual(HeartAct.Storm, b.Act);
+            Assert.IsTrue(b.Fell(0), "the last Second Wind is for the person");
+            Assert.AreEqual(0, b.Winds);
+        }
+
+        [Test]
+        public void AnEchoThatIsOutComesBackByItself()
+        {
+            HeartfallBook b = To(HeartAct.Titan, 4);
+            for (int i = 1; i < 4; i++) b.Who[i].Echo = true;
+            Run(b, 15f);   // the Titan has risen: its first phase has begun and brought everybody back
+            while (b.Winds > 1) { b.Fell(0); b.Kill(0); }
+            Assert.IsFalse(b.Fell(2));
+            Assert.AreEqual(FighterState.Out, b.Who[2].State);
+            Run(b, HeartfallRules.EchoOutSeconds - 1f);
+            Assert.AreEqual(FighterState.Out, b.Who[2].State);
+            Run(b, 2f);
+            Assert.IsTrue(b.IsUp(2), "an Echo stayed out");
+            Assert.AreEqual(1, b.Winds);
+            Assert.AreEqual(HeartfallRules.RiseHealth, b.Who[2].Share, 0.001f);
+        }
+
+        [Test]
+        public void AnEchoFeelsThePlainBlowInEveryAct()
+        {
+            foreach (HeartAct act in new[] { HeartAct.Fall, HeartAct.Storm, HeartAct.Wardens })
+                Assert.AreEqual(1f, HeartfallRules.ActHarm(act) * HeartfallRules.EchoHurt(act), 0.001f, act.ToString());
+            Assert.Less(HeartfallRules.ActHarm(HeartAct.Titan) * HeartfallRules.EchoHurt(HeartAct.Titan), 0.7f);
+        }
+
+        [Test]
         public void ASecondWindLiftsWhoeverBeatsAnEnemy()
         {
             HeartfallBook b = To(HeartAct.Storm);
