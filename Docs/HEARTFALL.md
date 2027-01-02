@@ -279,7 +279,8 @@ again once in slow motion only if it was a great attack or a joined great attack
 
 ## 7. The Echoes and the team
 Echoes are old Veyari pairs that the anchors remember, made of light. They call at the beacon (0 to 3). They fight with the hand
-moves, can go down, and use the party's Second Winds. Their pets reuse the built pet bodies with the light material.
+moves, can go down, and use the party's Second Winds, never the last one: then they are out and come back by themselves after 25 seconds.
+Their pets reuse the built pet bodies with the light material.
 
 | Echo | Family | As light | Gauntlets | Pet | How it fights | Two lines |
 |---|---|---|---|---|---|---|

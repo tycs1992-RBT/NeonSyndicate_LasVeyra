@@ -1,6 +1,6 @@
 # How complete the game is
 
-Written 2026-12-26, after Run 8 (the Link, fights in the air, the great attacks and the rival). One row for every system and kind of content, judged from what the code really does.
+Written 2026-12-26 after Run 8, brought up to date on 2027-01-02 after Run 9 (Heartfall, the twenty-minute battle). One row for every system and kind of content, judged from what the code really does.
 
 - **Finished**: I saw it work in Unity.
 - **Half**: it works in part. "Code complete, not seen working" means nothing seems to be missing, but I have not watched it work.
@@ -10,9 +10,9 @@ The percent counts Finished as 100, code complete as 80, Half as 50 and Missing 
 
 It says whether a thing is there and works. It does not say how good it looks, sounds or feels: test code did most of the playing, and only a person can judge that.
 
-**The whole game before Run 2: 39 percent. Now: 98 percent.** (The start went down from 41, because three rows are new that nobody had thought of then.)
+**The whole game before Run 2: 37 percent. Now: 98 percent.** (The start went down from 41, because eight rows are new that nobody had thought of then.)
 
-Rows: 101. Start: 7 finished, 19 code complete, 35 half, 40 missing. Now: 94 finished, 6 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Tyler's verdict on 26 December: "Sounds good".
+Rows: 106. Start: 7 finished, 19 code complete, 35 half, 45 missing. Now: 98 finished, 7 code complete, 1 half, 0 missing. The three sound rows are up again: recorded music, recorded effects and real words are in. Tyler's verdict on 26 December: "Sounds good".
 
 
 ## Story and tasks
@@ -154,6 +154,11 @@ These came with Run 3 and the sprints after it, so all of them were missing at t
 | Fights in the air | Missing | Finished | Wyverns and griffins hunt a flying pair, a breach can send a flying wave, three guardians hold the nests. Lock, roll, bite, breath, dive and palms seen in Unity. |
 | One great attack for each being | Missing | Finished | It spends the rest of the Bond bar and the ancient sire rises over you. All five seen in Unity against ten crew fighters. |
 | A rival with a beast of his own | Missing | Finished | Ilven Sarrow and Vesk, three fights at the Proving Ring, in the last one the two become one. All three played in Unity. |
+| A great battle of twenty minutes (Heartfall) | Missing | Finished | Four acts over a fallen shard, called at the golden splinter in the home court: a ward and hunters of the sky, five waves at three anchors, two pairs of Wardens who each become one, a Titan of eighteen metres in three phases. Fought in Unity by the test player: alone in one go, with three Echoes in two parts. |
+| Down, not out: Second Wind, Rally, one breath | Missing | Finished | At zero health you have eight seconds to beat one enemy and rise, three times for the party. Under a quarter of your health the Bond bar fills faster. The battle presses who is far ahead and gives one breath to who is nearly lost. Seen in Unity. |
+| Echoes beside you, rules for one to four fighters | Missing | Finished | Up to three heroes of crystal light with gauntlets and a pet each, played by the computer. With every fighter more enemies and one new thing to deal with. Shared Fusions, a Link between two gauntlets, two great attacks that join. Seen in Unity with three Echoes. |
+| Heartshard chest and its page | Missing | Finished | Loot gauntlets, crystals and a petal of Heartglass, a page with your time, your Second Winds and your best moment. Opened in Unity after a won battle. |
+| Heartfall tiers 2 to 5 | Missing | Half (code complete, not seen working) | Each win opens the next tier, kept in the save. Checked by tests, only tier 1 was played. |
 | Proving Ring and its trials | Missing | Finished | The ring stands in the court where Free Roam starts, with its own list of enemies. The test player won all twelve trials in Unity; the endless breach counts waves and keeps the best. |
 | Facets, Strains and the core | Missing | Half (code complete, not seen working) | Two facets for each power, sixteen Strains, core levels to ten. The pages were seen, not every effect was tried. |
 | Breaches and hordes | Missing | Finished | Five tiers, each one won in Unity by the test player, up to 60 enemies up at once. |
