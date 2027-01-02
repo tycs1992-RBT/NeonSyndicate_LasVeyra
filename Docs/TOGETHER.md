@@ -14,7 +14,7 @@ from Run 9 on. Read `Docs/BUILD_02I_MULTIPLAYER_BOUNDARY.md` with it: that page 
 
 | Run | What it brings |
 |---|---|
-| 9 | **Heartfall**, the battle of about twenty minutes, alone and with Echoes (`Docs/HEARTFALL.md`). |
+| 9 | **Heartfall**, the battle of about twenty minutes, alone and with Echoes (`Docs/HEARTFALL.md`). Built on 1 and 2 January 2027. |
 | 10 | The war for the lands: one war map of fourteen crystal lands, attacks of the Veil on towns, taking and holding land, calling a horde. |
 | 11 | Shelter or Throne: keeping the law or breaking it, a Price on the head of whoever breaks it, towns that grow, which side rules the map. |
 | 12 | Two players in one Heartfall over the network, as a proof before anything else is built on it. |
@@ -56,6 +56,10 @@ Everything stands in `Scripts/Runtime/Gameplay/Heartfall`.
 | What fighters do together: shared Fusions, the Link between two gauntlets, two great attacks that join | `HeartTeam.cs` |
 | The chest of each fighter and what a save keeps | `HeartfallSystem.Pay.cs`, `HeartChest.cs`, `HeartfallSave.cs` |
 | The test player that fights a whole battle with pretend keys: `-heartWalk <folder> -heartOrders "tier=1 echoes=3 plan=good"` | `QA/HeartWalk*.cs` |
+
+What Run 10 should know: the battle has only been played on tier 1 and near home, never at a town. Alone it took the test player 17:51,
+with three Echoes about 20 minutes (in two parts). Act 1 is the shortest: 1:47 alone, 46 seconds with three Echoes. An Echo never takes the
+last Second Wind and comes back by itself after 25 seconds (`HeartfallRules.EchoOutSeconds`).
 
 Not ready for a second real player yet: enemies and the swarm run on one PC only, and damage is counted where it is struck. That is the
 work of Run 12 (see `Docs/BUILD_02I_MULTIPLAYER_BOUNDARY.md`).

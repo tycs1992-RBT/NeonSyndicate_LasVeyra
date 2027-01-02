@@ -440,6 +440,70 @@ plays, tests and commits. All rules of Run 3 stay. Times are local (date where i
 | 1st 22:25 | Run 9 (step 105), Tyler's order "Heartfall, the twenty-minute battle" (19:34 on 1 January 2027, 6 hours at most, at most 30 percent of the weekly limit, which stood at 5 percent). The plan for a game of up to four players is in `Docs/TOGETHER.md`, the design of the battle in `Docs/HEARTFALL.md`. Built in part 1: the beacon in the home court, the place as a setting, the ward with its seals, five waves at three anchors, two Warden pairs (three with three fighters) that become one, Ombral the Heartbound (18 m, nine parts, three phases), three Echoes with gauntlets and pets, down and up again, the chest and its page, music, sky and light for each act. All code asks for the fighters of the battle, a test holds that. Test player `HeartWalk` fights with pretend keys. Trials of one act each in the editor at double speed, 0 errors: act 2 alone 4:01, act 3 alone 2:20, act 4 alone 4:42 and won, act 3 with three Echoes 2:33 with 16 shared Fusions. After them the Titan got 40,000 health and the Wardens a third more, no great attack can skip a pair, the shard hangs over the field while the Wardens fight, the fallen Titan goes up in light so that it no longer lies on the chest. The laptop was on battery from 21:19 to 21:55: no play, no build, only writing and offline tests. | Part 1 stands, weekly use 12 percent. Next: two whole battles. |
 | 2nd 00:55 | Run 9 (step 106), parts 2, 3 and 4 of Heartfall. A whole battle alone, played by the test player in the editor (pretend keys, tier 1, Street): the first one (b1, double speed) was lost after 18:48. The main cause was mine: once the second Warden pair was one body, its thread ran from hand to tail, too short to cut, so nobody could open it and it healed until the time limit of the act. Now the thread hangs from the shard over the field. Also the Wardens and seals are a little softer and the harm is set per act. The second one (b2, triple speed) was WON after 18:51: act 1 2:05, act 2 4:16 (1,724 of 1,869 enemies, two anchors lost), act 3 3:54 (both pairs opened by their own answer), act 4 8:37 (strings cut by the Link, the race won as one being after 70 of 105 seconds), 30 Links, 3 songs, 9 tonics, 0 falls, 0 errors, the chest was opened and its page read. All three Second Winds were left, so the enemies' harm went up by a sixth to a fifth in acts 2 to 4. Badly played from act 3 on (p1: no answers, no Link, no Unleash): LOST after 6:11 with all three Second Winds spent, as it should be. After that the enemies were a sixth to a fifth stronger (b3, triple speed): WON after 17:51 with exactly one Second Wind left, two falls in the Titan's first phase, 1 percent health at the closest moment, act 1 1:47, act 2 3:54, act 3 3:04, act 4 9:05, 1,589 enemies, 27 Links, 3 great attacks, 11 tonics, 0 errors, the page of the chest seen in a picture. That is nine seconds under the 18 minutes asked for, so the three seals of the ward now hold 900 instead of 600 (not played alone again). With three Echoes (pretend keys, triple speed, normal speed in the great moments): the first try (w4) was stopped by me after 6:15, because falls of the Echoes in act 2 had already spent all three Second Winds. Now the last Second Wind is never spent on an Echo, and an Echo feels the plain blow without the act's measure (two new tests). The second try (w5): acts 1 to 3 in 11:09 (act 1 0:46, act 2 4:32 with one anchor lost, act 3 5:51 with three pairs), no fall of Malik, two of Virel, one Second Wind left, 63 shared Fusions, one great attack that joined, 6 hands taken, 0 errors. Then all three Echoes went out in the first phase of the Titan, and the rule kept them out until its next phase, so its life, grown for four fighters, went down far too slowly; the run ended by its time limit after 15:45. Now an Echo that is out comes back by itself after 25 seconds and feels the Titan's blows by a third less (one new test). The Titan alone was then played again with three Echoes (w6): WON after 9:01 with exactly one Second Wind left, no fall of Malik (two of Ashka), two Echoes went out in the race and the first came back by itself after 25 seconds (the battle was won before the second could), 11 Links, eleven strings cut, three attacks of two that joined into one, 37 shared Fusions, the race won after 122 seconds as one being, chest opened, page read, 0 errors, 10.5 ms average in the editor. The round flashes of the battle were flat discs, now they are soft glows. A pretend controller found a real fault: with a full Bond bar a held Y neither let the anchor sing nor put him in the saddle, because a hold answers only the first who asks and his moves asked before the prompt did. Fixed in GInput and proven in a scene (pad4: the song, into the saddle, out of it, one being, all four by held Y). Eleven findings of a first-time player fixed (hold Y in a fight for the anchor, a fallen Echo and the pet, prompts with their button, short answers on the screen, quieter Echoes). Found in the pictures and fixed: the white discs of the ward stood beside the real seals, the Titan's fall showed a white ball and an orange dome, round lights were corners, a battle lost by walking away could lose the next one at once, his powers moved him while he rode (16 errors in b1). A win is saved at once, and the hour, weather, place and health from before the battle are what is saved. | 81 of 81 tests in Unity, twelve compile setups fine, real saves 4 of 4 after a won battle, weekly use 14 percent |
 
+## HANDOFF, Heartfall, the twenty-minute battle (Run 9, 1 January 2027)
+
+### Five things you can do now that you could not do before
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| **1. Call down a Heartfall.** The golden splinter in your home court (mark H on the map) opens the great battle at once in Free Roam, and in the story from the day your pet is a Senior. Pick a tier and how many Echoes come along, then CALL IT DOWN | E at the splinter | Y at the splinter |
+| **2. Fight a Titan of eighteen metres.** First from your pet's back: | E beside your pet, Space to take off, left mouse bites, hold it for the breath | hold Y beside your pet, A to take off, RB bites, RT for the breath |
+| then cut the strings that hold it with the Link, | hold right mouse, press C, walk so that the line lies across a string | hold LT, hold Y |
+| then win the race for its heart as one being | hold C | hold Y on foot, LB and D-pad up in the saddle |
+| **3. Go down and get up again.** At zero health you are down, not out: beat one enemy in eight seconds and you rise. Three times for the whole battle | left mouse, your palm still fires, hold it for the beam | RB, hold it for the beam |
+| **4. Fight beside up to three Echoes**, heroes of light with a pet each. Set off a mark that one of them left, take a hand, | hold right mouse, press C near one of them | hold LT, hold Y |
+| or strike together while READY stands over one of them. Get one up that is down with | hold right mouse, tap C; E | hold LT, tap Y; hold Y |
+| **5. Win a Heartshard chest and your first petal of Heartglass**, and open the next of five tiers | E at the chest | Y at the chest |
+
+### NOT RUN
+
+- **A person playing it.** Every time and result above comes from the test player. You will look around and read, so expect to be slower.
+- **Tiers 2 to 5** have never been played, only their rules are tested.
+- **One or two Echoes** for a whole battle. Three were played.
+- **The battle inside the story.** Only the opening rule was checked.
+- **A real controller in a hand.** I used a pretend one.
+- **Sound by ear.** My runs are muted, so nobody has heard the music of the four acts in the battle.
+- **The battle at another place** than near home (Run 10 needs that).
+- **The whole battle alone with the tougher seals** of act 1.
+- **A whole battle with three Echoes in one go** after the last rule change. I played it in two parts, together about 20 minutes.
+
+### The battle in short
+
+- **Where:** open land near home, about 1.4 km south of the court. The place is a setting of the battle, so Run 10 can start it at a town.
+- **Act 1, the Fall:** ride or fly to the site while hunters of the sky come, roll through the shock ring, break the three seals of the ward.
+- **Act 2, the Storm:** five waves, 1,589 enemies beaten in the whole battle played alone. Three anchors: leave one in peace and it fills with light, then its song (E beside it, on the controller hold Y) breaks the crowd. A lost anchor makes the Titan stronger.
+- **Act 3, the Wardens:** Kaerd and Brall open to a perfect guard (right mouse, LB, just as the blow lands). Nhalia Threnn and Siv are bound by a thread of light: cut it with the Link or roll through it. As one body the thread hangs from the shard over the field. Each pair becomes one.
+- **Act 4, Ombral the Heartbound:** 18 metres, nine parts that break, three phases. No great attack can skip a phase or a pair.
+- **Echoes:** they can go down and use a Second Wind like you, but the last one is always kept for you. An Echo that is out comes back after 25 seconds.
+- **Tiers 1 to 5:** a win opens the next. A higher tier hits harder and holds a little more, it is not a longer battle.
+
+### Checked on the last version
+
+- **The whole battle alone**, played by the test player (tier 1, Street, pretend keys): won after 18:51 with all three Second Winds left, which was too easy. With stronger enemies: **won after 17:51 with exactly one Second Wind left**, two falls, 1 percent health at the closest moment, no errors. Played badly on purpose from act 3 on: **lost** after 6:11. After that the seals of act 1 got half as much health again, because 17:51 is a little under your 18 minutes.
+- **The battle with three Echoes, in two parts:** acts 1 to 3 in 11:09 without a fall of yours. Then all three Echoes dropped out at the Titan and the rule kept them out too long, so I changed the rule and played the Titan again with three Echoes: **won after 9:01 with exactly one Second Wind left and four seconds on the clock**, no errors.
+- **Controller:** with a pretend controller a held Y lets the anchor sing, puts you in the saddle, takes you off again and makes you one being. Until tonight a held Y at an anchor or beside your pet did nothing while the Bond bar was full.
+- **Looks, judged harshly from pictures by a second pair of eyes (0 to 10, first look in brackets):** battlefield 6 (5), Titan 6 (5), Wardens 6 (4), Echoes 4 (3), easy to read 5 (4).
+- **The chest and its page:** seen in pictures, with the time, the Second Winds left, the best moment and what tier 2 asks.
+- **The story:** the splinter stays closed while your pet is a Baby or a Junior and opens for a Senior and a Master, checked in the running game.
+- **Whole suite in Unity:** 4,841 of 4,849 passed. The 8 that fail are the same old ones as after Run 8, none of them is about the battle.
+- **Story walk:** twelve of twelve missions, with a failure on purpose at every checkpoint, 0 problems.
+- **Windows build:** made on 2 January 2027 at 01:17 from the tested version, no errors: `Builds\Windows\NeonSyndicate.exe`. All twelve compile setups are fine.
+- **Speed of the finished game, High, 1920x1080, Unity closed:** the Titan with three Echoes ran at about 137 pictures a second on average, 99 of 100 were faster than 90, the slowest single one took 28 thousandths of a second, no errors. That was the Titan's first phase, about two minutes. You asked for 60.
+- **Saves:** a copy of your old save loads and plays in the new version, a won battle is saved, and your real saves are unchanged (4 of 4).
+
+### Known flaws, for next time
+
+- **Act 1 is short.** You asked for about three minutes. The test player needs 1:47 alone and 46 seconds with three Echoes.
+- **The one to fix first: crowded pictures.** In busy moments numbers, labels and words lie on top of each other and hide you and the Titan. That comes first next time.
+- When you go down close to the Titan, the red picture and a camera inside its body can hide you.
+- The pet can cover you or your target, and as one being its wings can fill the picture.
+- Of the three Echoes only Virel (pale blue) is easy to see as a person. Ashka and Onn look like a flame and a dot from far away, and their pets are hard to tell from enemies.
+- Act 1 is plain daylight, the torn sky is hard to notice. In act 4 the sand near the Titan is too bright, and up close it still looks like many flat plates.
+- Siv, the flying beast of the second pair, hovers without beating its wings.
+- Of the third pair (three fighters or more) one idea is not built: that the line between them shares the damage.
+- If you fall out of the world during the battle you wake up on a road far away.
+- If you leave the battle in its first seconds, the falling shard stays in the sky until its flight ends.
+
 ## HANDOFF, the Link and fights worth a giant (Run 8, 27 December 2026)
 
 ### Every new button of Run 8
@@ -949,3 +1013,5 @@ Run 6, pets that grow: 2026-12-25 23:59 to 05:45 on the 26th.
 Run 7, riding and becoming one: 2026-12-26 13:05 to 18:05, about 5 hours.
 Run 8, the Link and fights worth a giant: 2026-12-26 18:14 to 19:57 and 23:08 to 23:59, about 2.5 hours (the PC slept from 19:57 to 23:08, its lid was shut on battery).
 Wrap up of Run 8: 2026-12-27 05:18 to 06:25. Weekly use at the end: 87 percent.
+
+Run 9 (Heartfall): 2027-01-01 19:34 to 2027-01-02 01:27, about 6 hours. Weekly use: 5 percent of all models at the start, 14 at the end (Fable 7 and 20).
