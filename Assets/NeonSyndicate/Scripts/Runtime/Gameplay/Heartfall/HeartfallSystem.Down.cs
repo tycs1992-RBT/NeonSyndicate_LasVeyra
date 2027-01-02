@@ -17,7 +17,7 @@ namespace NeonSyndicate
         public static bool Catches(CharacterBase who)
         {
             HeartfallSystem s = Instance;
-            if (!Running || s == null || s._run == null || s._run.Book == null || who == null || (s._scene != Scene.Fighting && s._scene != Scene.Ending)) return false;
+            if (!Running || s == null || s._run == null || s._run.Book == null || who == null || s._scene == Scene.None) return false;
             BattleFighter f = null;
             for (int i = 0; i < s._run.Party.Count; i++) if (s._run.Party[i].Body == who) f = s._run.Party[i];
             if (f == null) return false;
@@ -49,7 +49,7 @@ namespace NeonSyndicate
             {
                 Say(f.Name + " is down. Give them a hand.", 3.5f);
                 int index = i;
-                _hand[i] = Interactable.Create("Hand for " + f.Name, f.Feet, 3f, "Get " + f.Name + " up", () => _run.Book.Help(index, _run.Party.Mine.Index), _run.Home);
+                _hand[i] = Interactable.Create("Hand for " + f.Name, f.Feet, 3f, "Press E to get " + f.Name + " up", () => _run.Book.Help(index, _run.Party.Mine.Index), _run.Home);
                 _hand[i].Priority = 20;
                 _hand[i].HeightTolerance = 4f;
             }

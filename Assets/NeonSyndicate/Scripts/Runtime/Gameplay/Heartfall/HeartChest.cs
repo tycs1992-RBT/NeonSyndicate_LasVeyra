@@ -59,7 +59,7 @@ namespace NeonSyndicate
             box.size = new Vector3(1.3f, 1f, 1.3f);
             if (whose.Mine)
             {
-                c._hand = Interactable.Create("Heartshard", at, 3.2f, "Open the Heartshard", c.Open, go.transform);
+                c._hand = Interactable.Create("Heartshard", at, 3.2f, "Press E to open the Heartshard", c.Open, go.transform);
                 c._hand.Priority = 15;
             }
             go.transform.localScale = Vector3.one * 0.01f;

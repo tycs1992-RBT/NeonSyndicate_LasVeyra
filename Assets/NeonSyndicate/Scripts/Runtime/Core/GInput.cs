@@ -119,6 +119,7 @@ namespace NeonSyndicate
             _navFrame = -1;
             Pad.ResetStatics();
             TestKeys.ResetStatics();
+            Act.ForgetUse();
 #if NS_KBM_NEW
             _textHooked = null;
             _typed.Length = 0;
@@ -649,7 +650,28 @@ namespace NeonSyndicate
         public static bool InteractKey { get { return Free && GInput.Down(Keys.Interact); } }
         public static bool VehicleKey { get { return Free && GInput.Down(Keys.Vehicle); } }
         /// <summary>The pad's one context button: talk, use, open, or get into the nearest car.</summary>
-        public static bool PadUse { get { return PadFree && (BareFight ? (Game.Bonds == null || OnPet || !Game.Bonds.HoldMakesOne) && Pad.HoldStarted(PadButton.North) : Pad.Down(PadButton.North)); } }
+        public static bool PadUse
+        {
+            get
+            {
+                if (!PadFree) return false;
+                if (!BareFight) return Pad.Down(PadButton.North);
+                // In a fight it is a hold, and a hold answers only the first who asks. His moves ask before the prompt beside him does, so the answer stays for the frame.
+                if (_useFrame == Time.frameCount) return true;
+                if (Game.Bonds != null && !OnPet && !UseFirst && Game.Bonds.HoldMakesOne) return false;
+                if (!Pad.HoldStarted(PadButton.North)) return false;
+                _useFrame = Time.frameCount;
+                return true;
+            }
+        }
+
+        private static int _useFrame = -1;
+
+        /// <summary>Called by GInput.ResetStatics.</summary>
+        internal static void ForgetUse()
+        {
+            _useFrame = -1;
+        }
 
         // ------------------------------------------------------------------ on foot: combat
 

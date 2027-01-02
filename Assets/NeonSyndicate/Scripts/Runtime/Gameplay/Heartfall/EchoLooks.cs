@@ -62,6 +62,9 @@ namespace NeonSyndicate
             if (m.HasProperty("_Scale")) m.SetFloat("_Scale", 0.45f);
             if (m.HasProperty("_Joined")) m.SetFloat("_Joined", 1f);
             if (m.HasProperty("_Frost")) m.SetFloat("_Frost", 0.05f);
+            // A whole body shines far more than one crystal: dimmer, and the violet one keeps its violet instead of turning pink.
+            Color heart = m.GetColor("_HeartColor");
+            m.SetColor("_HeartColor", new Color(heart.r * (which == EchoRules.Onn ? 0.42f : 0.6f), heart.g * 0.6f, heart.b * 0.6f, heart.a));
             _glass[i] = m;
             return m;
         }

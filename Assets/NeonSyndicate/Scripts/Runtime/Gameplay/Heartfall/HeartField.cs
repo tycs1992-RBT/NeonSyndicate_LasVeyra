@@ -78,6 +78,7 @@ namespace NeonSyndicate
                 GameObject piece = HeartParts.Make("heart_shard_" + i, transform, "heart", HeartParts.White, true);
                 piece.transform.SetPositionAndRotation(c, lean);
                 _shard.Add(piece.GetComponent<Renderer>());
+                if (i == 1) _run.Shard = piece.transform;
             }
             GameObject wall = new GameObject("Shard wall") { layer = Layers.World };
             wall.transform.SetParent(transform, false);
@@ -189,7 +190,7 @@ namespace NeonSyndicate
                 a.Body.DisplayName = "Anchor";
                 a.Body.Struck = (HearthPost post, float damage, CharacterBase by) => { a.Hurt = 1f; struck(index, damage, by); };
                 for (int f = 0; f < _run.Party.Count; f++) a.Body.LetThrough(_run.Party[f].Body as PlayerController);
-                a.Hand = Interactable.Create("Anchor song " + i, at + Vector3.up * 0.2f, HeartfallRules.SongReach, "Let the anchor sing", () => sing(index), transform);
+                a.Hand = Interactable.Create("Anchor song " + i, at + Vector3.up * 0.2f, HeartfallRules.SongReach, "Press E to let the anchor sing", () => sing(index), transform);
                 a.Hand.Priority = 12;
                 a.Hand.HeightTolerance = 9f;
                 a.Hand.Condition = () => maySing(index);

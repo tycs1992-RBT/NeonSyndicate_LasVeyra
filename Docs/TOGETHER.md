@@ -42,3 +42,20 @@ These hold for every line of a battle, so that Runs 10 and 12 can use it as it i
    starts the same battle at a town.
 5. **Numbers for one to four fighters stand in one rules class with tests** (`HeartfallRules`).
 6. **Rewards are paid once for each fighter and by a token**, never by "whoever opens the chest".
+
+## 4. Where the battle of Run 9 lives (for Runs 10 and 12)
+Everything stands in `Scripts/Runtime/Gameplay/Heartfall`.
+
+| What | File |
+|---|---|
+| Start a battle anywhere: `HeartfallSystem.Instance.Call(tier, echoes, BattleSite.Around(centre, facing, name))`. `WhyNot()` says why it cannot be now. | `HeartfallSystem.cs`, `BattleSite.cs` |
+| The book: who stands, acts, waves, parts, Second Winds, one seed. No engine, every change is a method, every event a word (`HeartNews`). This is what Run 12 sends over the network. | `HeartfallBook*.cs` |
+| All numbers for tiers and for one to four fighters, with tests | `HeartfallRules.cs`, `EchoRules.cs`, `WardenRules.cs` |
+| A fighter of the battle, whoever plays them: the hero, an Echo, later a friend. A new kind of fighter is a new class here. | `BattleFighter.cs`, `BattleParty.cs`, `EchoFighter.cs` |
+| `MyBody()` is the one door to the hero of this PC (camera, rumble, screen). A test fails when other battle code asks for the player. | `HeartfallSystem.cs` |
+| What fighters do together: shared Fusions, the Link between two gauntlets, two great attacks that join | `HeartTeam.cs` |
+| The chest of each fighter and what a save keeps | `HeartfallSystem.Pay.cs`, `HeartChest.cs`, `HeartfallSave.cs` |
+| The test player that fights a whole battle with pretend keys: `-heartWalk <folder> -heartOrders "tier=1 echoes=3 plan=good"` | `QA/HeartWalk*.cs` |
+
+Not ready for a second real player yet: enemies and the swarm run on one PC only, and damage is counted where it is struck. That is the
+work of Run 12 (see `Docs/BUILD_02I_MULTIPLAYER_BOUNDARY.md`).

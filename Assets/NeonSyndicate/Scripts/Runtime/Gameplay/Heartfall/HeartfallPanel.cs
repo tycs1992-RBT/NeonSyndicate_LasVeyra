@@ -123,7 +123,7 @@ namespace NeonSyndicate
             CrystalUi.Plate(p, UIKit.Panel, new Color(HeartParts.Gold.r, HeartParts.Gold.g, HeartParts.Gold.b, 0.8f));
             if (_page == Page.Call) DrawCall(p);
             else DrawResult(p);
-            UIKit.Text(new Rect(p.x, p.yMax - 32f, p.width, 24f), _page == Page.Call ? "Esc or B: leave" : "Esc or B: stay here", 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            UIKit.Text(new Rect(p.x, p.yMax - 32f, p.width, 24f), (PadWords.Active ? MoveBook.PadNames("B:") : "Esc:") + (_page == Page.Call ? " leave" : " stay here"), 16, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
         }
 
         // ------------------------------------------------------------------ the call

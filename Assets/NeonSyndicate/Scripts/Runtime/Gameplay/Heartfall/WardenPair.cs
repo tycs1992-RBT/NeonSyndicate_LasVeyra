@@ -325,7 +325,7 @@ namespace NeonSyndicate
                     if (Game.Cam != null) Game.Cam.Shake(0.35f);
                 }
             }
-            PetTitle.Show(WardenRules.Title(_i, false), WardenRules.Rank(_i), Ink(), WardenRules.TalkSeconds, false);
+            PetTitle.Show(WardenRules.Title(_i, false), _i == 0 ? WardenRules.Rank(_i) : WardenRules.Teaches(_i), Ink(), WardenRules.TalkSeconds, false);
             Say(0, 3.6f);
             if (_beast != null && _beastKind != null) CreatureAudio.Play(_beastKind, CreatureCry.Roar, _beast.ChestPosition, 3f);
             Next(Phase.Talk);

@@ -64,7 +64,7 @@ Battle clock: Act 1 0:00 to 3:00, Act 2 3:00 to 8:00, Act 3 8:00 to 13:00, Act 4
 - **Light, sky, weather:** late gold afternoon, warm low sun (255, 196, 128), sky clear blue turning to a violet wound over the site,
   high wind, no rain. **Music:** one low horn and wind until the shard lands, then a fast riding drum, no melody yet.
 
-**As built (Run 9).** Seals 520 each (alone), hung at 6, 14 and 22 m. The sky tears when he has gone 60 m or after 20 s, the shard strikes
+**As built (Run 9).** Seals 900 each (alone), hung at 6, 14 and 22 m. The sky tears when he has gone 60 m or after 20 s, the shard strikes
 3.7 s later, the wall of dust runs 460 m in 7 s: a dodge as it meets him goes through it and fills a quarter of the bar. The first hunter
 comes after 16 s, another every 24 s, sooner when he is far ahead. Each struck seal answers with a lance. At 3:30 the ward begins to
 thin by itself and is gone a minute later. All numbers of the battle stand in `HeartfallRules.cs`.
@@ -113,7 +113,7 @@ a fifth of the usual back to the Bond bar, otherwise the Link would feed on the 
 | 1:50 to 2:30 | Pair 1 becomes one body: THE SHUT GATE | Two more perfect guards, then everything he has | Wide sweeps, a slam | It falls |
 | 2:30 | The second pair drops out of the sky on its beast at 180 deg | Sees the thread glow, sees his hits heal back | Fast, many small cuts | He understands the answer (10 s) |
 | 2:40 to 4:10 | Pair 2 as two bodies with the Long Thread | Cuts the thread with the Link or a dash through it, then hurts them in the 8 s it is down | The thread itself cuts him when it sweeps over him | Each is under 40 percent |
-| 4:10 to 5:00 | Pair 2 becomes one body: THE LONG HUNT OF THRENN, thread now from its hand to its own tail | One last cut, then the finish | Dives from the air | It falls |
+| 4:10 to 5:00 | Pair 2 becomes one body: THE LONG HUNT OF THRENN, thread now from its hand up to the shard over the field | One last cut, then the finish | Dives from the air | It falls |
 
 - **Slow:** at 5:30 the pairs that stand take the Oath (30 percent faster). At 7:00 the pairs that still stand walk into the shard: the
   Titan rises with 10 percent more health for each. The battle goes on. (Built like this.)
@@ -127,7 +127,7 @@ a fifth of the usual back to the Bond bar, otherwise the Link would feed on the 
   (150, 110, 230), long shadows, still air, ash drifting down. **Music:** the choir leaves, two solo voices (a low horn for pair 1, a
   bowed high string for pair 2) duel with the drum, and join into one line when a pair becomes one.
 
-**As built (Run 9).** A Warden has 2100 health, a beast 1250, the two as one 3500. Closed they take a quarter of a blow, answered they stand
+**As built (Run 9).** A Warden has 2200 health, a beast 1300, the two as one 3700. Closed they take a quarter of a blow, answered they stand
 open for 7 s and take half more than the blow. Nothing takes more than 22 percent of one of them in six seconds, so no great attack skips a
 pair. The shard hangs 13 m over the crater while they fight and falls back when the last pair has fallen. A fallen pair heals every fighter by a quarter. With two fighters or more the next pair
 comes as soon as the one before has become one. The third pair must fall within 10 s of each other. At 5:30 those that stand take the
@@ -184,8 +184,8 @@ While a pair holds its line, both share damage. Becoming one: the beast leaps in
 - **Attacks:** Stitch, she crosses the field in a straight flash, line shown 0.6 s: dodge, or hit first. Thread Sweep, both run so the
   thread sweeps the ground at knee height, thread turns white for 0.8 s: jump. Siv's Dive from the air, a shadow circle 4 m for 1.0 s:
   dodge out, or guard.
-- **One body, THE LONG HUNT OF THRENN:** 3.2 m, winged, the needles become long claws, the thread runs from its right hand to its tail
-  tip and heals it. It dives and circles.
+- **One body, THE LONG HUNT OF THRENN:** 3.2 m, winged, the needles become long claws, the thread runs from its right hand up to the
+  shard that hangs over the field and heals it (from hand to tail, as first built, it was too short to be seen or cut). It dives and circles.
 - **The answer:** cut the thread, with his own Link swept through it or by a dash straight through it. The thread is down 8 s.
   While it holds, they heal (as built: 2 percent of a first tier pair each second) and take a third of the damage.
 - **Taught in ten seconds:** damage numbers on them turn green and run backward along the thread as beads of light. The thread's
@@ -311,20 +311,22 @@ time. An Echo that only rolls through the Long Thread does not cut it: that answ
 ## 8. The Heartshard chest
 Each fighter gets a chest of their own with their own rolls. The chest wears the colour of the best thing in it.
 
-| Tier | Loot gauntlets | Rarity | Crystals of each family | Heartglass |
+| Tier | Loot gauntlets | The best of them, alone: Rare, Epic, Legendary, Mythic in percent | Crystals of each family | Heartglass |
 |---|---|---|---|---|
-| 1 | 1 | Rare to Epic | 30 | Facet 1 on the first win |
-| 2 | 1, half a chance of 2 | Rare to Epic | 50 | Facet 2 |
-| 3 | 2 | Epic to Legendary | 75 | Facet 3 |
-| 4 | 2, one named at a fifth | Epic to Legendary | 105 | Facet 4 |
-| 5 | 3, one named at a half | Legendary, a twelfth Mythic | 140 | Facet 5 |
+| 1 | 2, with company 3 | 45, 45, 10, 0 | 18 | Facet 1 on the first win |
+| 2 | 2, with company 3 | 31, 45, 24, 0 | 28 | Facet 2 |
+| 3 | 2, with company 3 | 17, 45, 38, 0 | 38 | Facet 3 |
+| 4 | 2, with company 3 | 3, 45, 42, 10 | 48 | Facet 4 |
+| 5 | 2, with company 3 | 0, 34, 42, 24 | 58 | Facet 5 |
 
-**What a tier changes (as built):** every blow of the battle is 1, 1.2, 1.4, 1.65 and 1.9 times as hard, health is 1, 1.06, 1.12, 1.19 and 1.27
+The other gauntlets are one step plainer. Their level is the tier.
+
+**What a tier changes (as built):** every blow of the battle is 1, 1.15, 1.3, 1.45 and 1.6 times as hard, health is 1, 1.06, 1.12, 1.19 and 1.27
 times as much, the swarm is of a tougher kind, anchors hold a quarter more for each tier, and from tier 3 on one more crystal fighter steps out
 with every wave. So a higher tier is a harder battle, not a longer one.
 
-For each fighter beyond the first: a quarter more crystals, 8 percent more chance of the rarer step, and with four fighters one more
-loot gauntlet. Each standing anchor at the end adds a tenth more crystals. A won tier opens the next and is saved in one new field.
+Two, three and four fighters get 1.25, 1.5 and 1.8 times the crystals, a better chance of the rarer steps (7 percent for each), and one
+more loot gauntlet. Each standing anchor at the end adds a tenth more crystals. A won tier opens the next and is saved in one new field.
 
 **The one thing only a Heartfall gives: HEARTGLASS.** The proposal is kept, with one change: the facets sit as five petals round a
 small heart on the back of each gauntlet, so the count can be read across a field. Each is cut from the heart of that win.

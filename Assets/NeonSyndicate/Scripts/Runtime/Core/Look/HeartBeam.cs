@@ -34,8 +34,8 @@ namespace NeonSyndicate
                 _line = HeartFx.NewLine(t, "Warn", 2, R.WarnLine);
                 _body = BattleFx.Part("Body", t, S.Column(), BigMats.Fire(false));
                 _core = BattleFx.Part("Core", t, S.Column(), BigMats.Fire(true));
-                _mouth = BattleFx.Part("Mouth", t, S.Ball(), HeartFx.Line);
-                _far = BattleFx.Part("Far", t, S.Ball(), HeartFx.Line);
+                _mouth = BattleFx.Part("Mouth", t, S.Globe(), HeartFx.Line);
+                _far = BattleFx.Part("Far", t, S.Globe(), HeartFx.Line);
                 _light = HeartFx.NewLight(t, "Light", 30f);
             }
             _length = length;

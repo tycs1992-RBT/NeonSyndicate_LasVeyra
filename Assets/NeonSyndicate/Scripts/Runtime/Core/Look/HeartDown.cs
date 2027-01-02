@@ -33,7 +33,7 @@ namespace NeonSyndicate
                 _floor = BattleFx.Part("Floor", t, HeartShapes.Disc(), HeartFx.Line);
                 _whole = HeartFx.NewLine(t, "Whole", Points, 0.05f);
                 _arc = HeartFx.NewLine(t, "Arc", Points, 0.13f);
-                _tip = BattleFx.Part("Tip", t, S.Ball(), HeartFx.Line);
+                _tip = BattleFx.Part("Tip", t, S.Globe(), HeartFx.Line);
             }
             _who = who;
             _f = f;

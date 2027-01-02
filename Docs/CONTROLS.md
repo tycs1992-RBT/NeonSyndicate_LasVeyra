@@ -85,14 +85,14 @@ Everything you know from a fight works here too. These are the moves only a Hear
 |---|---|---|
 | Call a Heartfall at the splinter in the home court (Free Roam, or the story once your pet is a Senior) | E, then arrows or mouse and Enter | Y (Triangle), then D-pad and A (Cross) |
 | Act 1: break the seals of the ward from the saddle | Left mouse bites, hold it for the breath | RB bites, RT breathes |
-| Act 2: let an anchor sing once its ring is full | E at its foot | Y (Triangle) at its foot |
+| Act 2: let an anchor sing once its ring is full | E at its foot | Hold Y (Triangle) at its foot |
 | Act 3, first pair: a perfect guard opens the Gate | Right mouse at the last moment | LB (L1) at the last moment |
-| Act 3, second pair: lay the line of the Link across their thread | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
-| Act 4: off the ground when it glows | E beside your pet, then Space | Y (Triangle) beside your pet, then A (Cross) |
+| Act 3, second pair: lay the line of the Link across their thread, or roll through it | Hold right mouse, press C. Roll: tap Left Shift | Hold LT (L2), hold Y (Triangle). Roll: tap B (Circle) |
+| Act 4: onto your pet, and off the ground when it glows | E beside your pet, then Space | Hold Y (Triangle) beside your pet, then A (Cross) |
 | Act 4: cut the strings with the line of the Link | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
-| Act 4, the race: become one and strike the heart | Hold C | Hold Y (Triangle) |
-| Down, not out: strike from the ground, one beaten enemy lifts you | Left mouse, hold for the palm | RB (R1), hold RT (R2) for the palm |
-| Help a fallen Echo up | E beside them | Y (Triangle) beside them |
+| Act 4, the race: become one and strike the heart | Hold C | Hold Y (Triangle) on foot, or LB (L1) + D-pad up in the saddle |
+| Down, not out: strike from the ground, one beaten enemy lifts you | Left mouse, hold for the beam | RB (R1), hold it for the beam |
+| Help a fallen Echo up | E beside them | Hold Y (Triangle) beside them |
 | Shared Fusion: set off a mark an ally left | Strike the marked enemy | Strike the marked enemy |
 | Take a hand: a second line to an ally within 14 metres | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
 | Two as one: Unleash while an ally shows READY | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |

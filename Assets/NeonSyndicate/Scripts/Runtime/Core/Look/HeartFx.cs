@@ -72,7 +72,7 @@ namespace NeonSyndicate
                     case 1: m = HeartShapes.Disc(); m = HeartShapes.Tear(); mat = BattleFx.LineMat; break;
                     case 2: m = HeartShapes.Petal(); m = HeartShapes.Wall(); mat = BigMats.Fire(false); break;
                     case 3: m = S.Column(); m = S.Teeth(); m = S.Crest(); mat = BigMats.Fire(true); break;
-                    case 4: m = S.Crack(); m = S.Ball(); m = G.Swirl(); m = G.Gale(); break;
+                    case 4: m = S.Crack(); m = S.Ball(); m = S.Globe(); m = G.Swirl(); m = G.Gale(); break;
                     case 5: m = BattleFx.HeartShard(0); mat = BattleFx.HeartStone(); break;
                     case 6: m = S.Block(); m = S.Pane(); mat = Bronze; mat = Earth; break;
                     case 7: mat = BattleFx.DarkMat; mat = BattleFx.DotMat; m = S.Crown(); break;

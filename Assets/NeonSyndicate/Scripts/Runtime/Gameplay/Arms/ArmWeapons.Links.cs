@@ -158,7 +158,8 @@ namespace NeonSyndicate
         {
             CharacterBase c = p.Combat.LinkPrey;
             float gap = p.Combat.LinkGap;
-            if (c == null || dt <= 0f || gap <= 0.02f) return;
+            // In the saddle his own body does not walk.
+            if (c == null || dt <= 0f || gap <= 0.02f || !p.Controller.enabled) return;
             Vector3 to = Flat(c.ChestPosition - p.transform.position);
             float already = p.Combat.Motion.magnitude, more = Mathf.Min(LinkRules.DashSpeed - already, gap / dt - already);
             if (more <= 0f) return;

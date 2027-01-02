@@ -46,7 +46,9 @@ namespace NeonSyndicate
             if (_oath != 0) p.Quick(1.3f);
             // Everybody stays with the pair they are at: the newest waits its turn.
             if (_pair == null) _pair = p;
-            Card(p.Title.ToUpperInvariant(), WardenLine(i), HeartParts.Gold);
+            // The title of the act comes first and may be read.
+            if (i == 0) StartCoroutine(After(2.9f, () => Card(p.Title.ToUpperInvariant(), WardenLine(0), HeartParts.Gold)));
+            else Card(p.Title.ToUpperInvariant(), WardenLine(i), HeartParts.Gold);
         }
 
         private static string WardenLine(int i) { return i == 0 ? "Only a perfect guard opens the gate" : i == 1 ? "Cut the thread between them" : "Down both at once"; }

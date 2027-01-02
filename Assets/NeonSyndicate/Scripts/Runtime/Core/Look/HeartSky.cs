@@ -132,6 +132,38 @@ namespace NeonSyndicate
             if (_wound && _woundCloseFor <= 0f) CloseWound(Mathf.Max(0.3f, seconds));
         }
 
+        /// <summary>
+        /// Everything back in this very frame: for a battle that is broken off, one that was lost behind the dark picture, and a game
+        /// that is loaded in the middle of it. Nothing writes the hour afterwards, so the hour of the loaded game stands.
+        /// </summary>
+        public static void Drop()
+        {
+            _wound = false;
+            _woundClose = _woundCloseFor = 0f;
+            if (_on)
+            {
+                _on = _ending = _hoursMoving = false;
+                _act = 0;
+                _t = _dur = 0f;
+                Atmosphere atmo = Game.Atmo;
+                if (atmo != null)
+                {
+                    atmo.SetTime(_hours0);
+                    atmo.SetWeather(_weather0, true);
+                    atmo.Frozen = _frozen0;
+                }
+            }
+            HideAll();
+        }
+
+        /// <summary>The hour and the weather as they were before the battle. False when no battle holds them.</summary>
+        public static bool Before(out float hours, out Weather weather)
+        {
+            hours = _hours0;
+            weather = _weather0;
+            return _on;
+        }
+
         private static Look LookOf(int act)
         {
             Look l = default(Look);

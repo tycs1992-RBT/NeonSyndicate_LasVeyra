@@ -23,6 +23,8 @@ namespace NeonSyndicate
         public int Difficulty = 1;
         /// <summary>Everything the battle makes hangs here.</summary>
         public Transform Home;
+        /// <summary>The fallen shard once it stands. The second pair of Wardens, as one, feeds from it.</summary>
+        public Transform Shard;
         public HordeSwarm Swarm;
         /// <summary>The battle gives one breath: nobody starts a new attack until then.</summary>
         public float QuietUntil;
@@ -50,7 +52,7 @@ namespace NeonSyndicate
         public float Harm(float share)
         {
             float lost = Book != null && Book.Act == HeartAct.Titan ? 1f + HeartfallRules.LostAnchorHarm * Book.AnchorsLost : 1f;
-            return share * HeartfallRules.HarmScale(Tier) * HeartfallRules.Hard(Difficulty) * lost;
+            return share * HeartfallRules.HarmScale(Tier) * HeartfallRules.Hard(Difficulty) * (Book != null ? HeartfallRules.ActHarm(Book.Act) : 1f) * lost;
         }
 
         // ------------------------------------------------------------------ what the acts ask of the Echoes

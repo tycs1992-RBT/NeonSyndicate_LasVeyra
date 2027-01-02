@@ -70,6 +70,7 @@ namespace NeonSyndicate
             _ridePrompt = Interactable.Create("Ride the pet", _body.transform.position, PetRideRules.MountReach + PetRideRules.Radius(StageOf(r)), "", delegate { RideNow(); }, _body.transform);
             _ridePrompt.HeightTolerance = 3f;
             _ridePrompt.Priority = -5;
+            _ridePrompt.FirstInFight = true;
             _ridePrompt.Condition = RideOffered;
             _ridePrompt.DynamicPrompt = delegate { return "Press E to ride " + NameOf(Active); };
         }
@@ -80,8 +81,8 @@ namespace NeonSyndicate
             PlayerController pl = Game.Player;
             if (pl == null || pl.Kneels || _body == null || !CanRide) return false;
             if (pl.EnterCandidate != null && Pad.LastUsed) return false;
-            // In a fight the held context button of a controller makes them one: that goes first.
-            if (CombatDirector.InCombat && Pad.LastUsed && HoldMakesOne) return false;
+            // In a fight the held context button of a controller makes them one: that goes first, but for the hours a Heartfall wants him in the air.
+            if (Act.BareFight && Pad.LastUsed && HoldMakesOne && !HeartfallSystem.WantsHimUp) return false;
             return !CombatDirector.InCombat || (pl.transform.position - _body.transform.position).sqrMagnitude < 9f;
         }
 

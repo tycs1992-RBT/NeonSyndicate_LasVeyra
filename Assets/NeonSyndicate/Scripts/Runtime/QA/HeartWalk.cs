@@ -177,26 +177,46 @@ namespace NeonSyndicate
             if (c == 0 && _said.Count < 12) _report.Append("  ERROR ").Append(key.Length > 300 ? key.Substring(0, 300) : key).Append('\n');
         }
 
-        /// <summary>With film=2 a whole battle is filmed, but only its great moments stay.</summary>
+        /// <summary>
+        /// With film=2 a whole battle is filmed, but only its great moments stay. Together with fast=2 or more the game runs at its
+        /// own speed while such a moment is on the film, and fast in between.
+        /// </summary>
         private void Moment(string news)
         {
             string[] w = news.Split(' ');
             switch (w[0])
             {
-                case "ActBegins": _reel.Keep(1f, w.Length > 1 && w[1] == "1" ? 42f : 8f); break;
-                case "WardFell": _reel.Keep(7f, 6f); break;
-                case "AnchorSings": _reel.Keep(5f, 8f); break;
-                case "WaveTurns": _reel.Keep(1f, 4f); break;
-                case "PairOpens": _reel.Keep(4f, 4f); break;
-                case "PairOne": _reel.Keep(3f, 8f); break;
-                case "PairFell": _reel.Keep(7f, 5f); break;
-                case "Down": _reel.Keep(5f, 11f); break;
-                case "PartBroke": _reel.Keep(5f, 2f); break;
-                case "PhaseEnds": _reel.Keep(6f, 6f); break;
-                case "HeartOpens": _reel.Keep(7f, 11f); break;
-                case "RaceBegins": _reel.Keep(1f, 16f); break;
-                case "Won": _reel.Keep(13f, 45f); break;
+                case "ActBegins": Keep(1f, w.Length > 1 && w[1] == "1" ? 42f : 9f); break;
+                case "SealBroke": Keep(5f, 5f); break;
+                case "WardFell": Keep(7f, 6f); break;
+                case "AnchorSings": Keep(5f, 8f); break;
+                case "WaveTurns": Keep(1f, 4f); break;
+                case "PairOpens": Keep(4f, 6f); break;
+                case "PairOne": Keep(3f, 9f); break;
+                case "PairFell": Keep(7f, 5f); break;
+                case "Down": Keep(5f, 11f); break;
+                case "PartBroke": Keep(5f, 2f); break;
+                case "PhaseEnds": Keep(6f, 6f); break;
+                case "StringCut": Keep(2f, 5f); break;
+                case "HeartOpens": Keep(7f, 11f); break;
+                case "RaceBegins":
+                    Keep(1f, 16f);
+                    // The race is filmed from its end, so all of it runs at its own speed.
+                    _ownSpeed = Mathf.Max(_ownSpeed, Time.unscaledTime + 120f);
+                    break;
+                case "Won":
+                    _ownSpeed = 0f;
+                    Keep(13f, 45f);
+                    break;
             }
+        }
+
+        private float _ownSpeed;
+
+        private void Keep(float before, float after)
+        {
+            _reel.Keep(before, after);
+            _ownSpeed = Mathf.Max(_ownSpeed, Time.unscaledTime + after);
         }
 
         private static string Health()
@@ -239,6 +259,7 @@ namespace NeonSyndicate
             }
             if (Game.Phone != null && Game.Phone.IsOpen) Game.Phone.Close();
             if (Game.Menus != null && Game.Menus.IsOpen) Game.Menus.Close();
+            if (_moments && _fast > 1f && _reel != null) GameTime.SetFast(Time.unscaledTime < _ownSpeed ? 1f : _fast);
             HeartfallSystem.Scene scene = HeartfallSystem.Now;
             switch (_step)
             {
@@ -252,7 +273,7 @@ namespace NeonSyndicate
                         if (_moments)
                         {
                             _reel.Rolling(13f);
-                            if (_from <= 1) _reel.Keep(0f, 42f);
+                            if (_from <= 1) Keep(0f, 42f);
                         }
                         p.Health.Damaged += Hurt;
                     }
@@ -375,7 +396,17 @@ namespace NeonSyndicate
             HeartfallPanel page = FindAnyObjectByType<HeartfallPanel>();
             if (page != null && page.IsOpen)
             {
-                if (_pageAt <= 0f) _pageAt = Time.unscaledTime + 3f;
+                if (_pageAt <= 0f)
+                {
+                    _pageAt = Time.unscaledTime + 4f;
+                    _pageShot = Time.unscaledTime + 2f;
+                }
+                if (_pageShot > 0f && Time.unscaledTime > _pageShot)
+                {
+                    _pageShot = 0f;
+                    Directory.CreateDirectory(_folder);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_folder, "page.png"));
+                }
                 if (Time.unscaledTime < _pageAt) return;
                 Say("the page was read");
                 page.Choose(HeartfallPanel.Then.Home);
@@ -396,7 +427,7 @@ namespace NeonSyndicate
             if (_now - _stepAt > 90f) End("the chest or the page did not come (" + scene + ")");
         }
 
-        private float _pageAt;
+        private float _pageAt, _pageShot;
 
         private void Hurt(DamageInfo info)
         {

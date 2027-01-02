@@ -206,7 +206,9 @@ namespace NeonSyndicate
             {
                 HeartSky.Act(5, 4f);
                 TieStrings();
-                Say("The strings hold it. Only the Link cuts them.", 5f);
+                // Nobody stands before the strings with an empty bond: a quarter of the bar opens the Link once.
+                for (int i = 0; i < _run.Party.Count; i++) _run.Party[i].FillBar(0.3f);
+                Say(PadWords.Active ? MoveBook.PadNames("The strings hold it. On foot, not as one: hold LT, hold Y for the Link.") : "The strings hold it. On foot, not as one: hold right mouse, press C for the Link.", 6f);
                 MoveBook.Teach("heart.strings");
             }
         }

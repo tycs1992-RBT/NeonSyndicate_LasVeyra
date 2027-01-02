@@ -28,6 +28,14 @@ namespace NeonSyndicate
         /// <summary>The act on the field now.</summary>
         public static HeartAct Act { get { return Running && Instance != null && Instance._run != null && Instance._run.Book != null ? Instance._run.Book.Act : HeartAct.None; } }
 
+        /// <summary>True while its acts are fought: the whole battle is one fight for the buttons, also in a quiet moment.</summary>
+        public static bool Fights { get { return Running && Instance != null && Instance._scene == Scene.Fighting; } }
+        /// <summary>True in the parts that are fought from the pet's back: the way in, and the Titan's crown and shoulders.</summary>
+        public static bool WantsHimUp
+        {
+            get { return Fights && Instance._run != null && (Act == HeartAct.Fall || (Act == HeartAct.Titan && Instance._run.Book.Phase <= 1)); }
+        }
+
         private HeartRun _run;
         private HeartField _field;
         private Transform _root;
@@ -126,6 +134,8 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.NotifyBattle(why, 3f);
                 return false;
             }
+            // The one before may have been lost by walking away.
+            _away = 0f;
             StartCoroutine(Calling(Mathf.Clamp(tier, 1, HeartfallRules.Tiers), Mathf.Clamp(echoes, 0, HeartfallRules.MostFighters - 1), site ?? BattleSite.NearHome()));
             return true;
         }
@@ -137,6 +147,7 @@ namespace NeonSyndicate
             _sceneT = 0f;
             _gameOver = false;
             _troubles = 0;
+            RememberPlace();
             if (Game.Hud != null) Game.Hud.FadeTo(1f, 0.45f);
             BattleSounds.Play(BattleSounds.Clip.Zone, WarFamily.Glass, Game.Player.ChestPosition, 0.8f, 0.7f);
             yield return new WaitForSecondsRealtime(0.5f);
@@ -163,6 +174,21 @@ namespace NeonSyndicate
             _scene = Scene.Fighting;
             _sceneT = 0f;
             _run.Book.Begin();
+        }
+
+        // Where he was before the battle. A save that is made in the middle of it puts him back there.
+        private Vector3 _cameFrom;
+        private float _cameYaw;
+        private bool _stays;
+
+        private void RememberPlace()
+        {
+            bool again = _stays;
+            _stays = false;
+            PlayerController p = MyBody();
+            if (again || p == null) return;
+            _cameFrom = p.transform.position;
+            _cameYaw = p.transform.eulerAngles.y;
         }
 
         private bool Prepare(int tier, int echoes, BattleSite site)
@@ -270,6 +296,8 @@ namespace NeonSyndicate
         private void Update()
         {
             TickBeacon();
+            TickKeep();
+            TickLostPage();
             if (_run == null || _scene == Scene.None || _scene == Scene.Calling) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
@@ -343,9 +371,10 @@ namespace NeonSyndicate
         /// <summary>Who leaves the field for too long loses it.</summary>
         private void TickLeash(float dt)
         {
-            if (_run.Book.Act == HeartAct.Fall) { _away = 0f; return; }
+            // In the first act he still comes in from far away.
+            float leash = _run.Book.Act == HeartAct.Fall ? HeartfallRules.RideIn + HeartfallRules.Leash : HeartfallRules.Leash;
             bool any = false;
-            for (int i = 0; i < _run.Party.Count; i++) if (MathUtil.FlatDistance(_run.Party[i].Feet, _run.Site.Centre) < HeartfallRules.Leash) any = true;
+            for (int i = 0; i < _run.Party.Count; i++) if (MathUtil.FlatDistance(_run.Party[i].Feet, _run.Site.Centre) < leash) any = true;
             float was = _away;
             _away = any ? 0f : _away + dt;
             if (_away > 1f && was <= 1f && Game.Hud != null) Game.Hud.NotifyBattle("Back to the shard, or it is lost.", 4f);
@@ -466,7 +495,11 @@ namespace NeonSyndicate
                 Safe("home", () => { if (r.Home != null) Destroy(r.Home.gameObject, hard ? 0f : 0.1f); });
             }
             Safe("pet", () => { if (_lent && Game.Bonds != null) Game.Bonds.Loan(-1, WarFamily.Glass); _lent = false; });
-            Safe("sky", () => { if (HeartSky.Running) HeartSky.End(hard ? 0.1f : 4f); });
+            Safe("sky", () =>
+            {
+                if (hard) HeartSky.Drop();
+                else if (HeartSky.Running) HeartSky.End(4f);
+            });
             Safe("quiet", () => LocalQuiet.Release(QuietKey));
             Safe("wardens", () => HoldWardens(false));
             BondSystem.BarRate = 1f;

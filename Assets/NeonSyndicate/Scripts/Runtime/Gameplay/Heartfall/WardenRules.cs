@@ -62,7 +62,8 @@ namespace NeonSyndicate
         private static readonly string[] TwoTitles = { "KAERD AND BRALL", "NHALIA THRENN AND SIV", "ORRUN DASK AND MAEL" };
         private static readonly string[] OneTitles = { "THE SHUT GATE", "THE LONG HUNT OF THRENN", "THE LOW VAULT" };
         private static readonly string[] Ranks = { "Warden of the Shut Gate", "Warden of the Long Thread", "Warden of the Low Vault" };
-        private static readonly string[] Teach = { "Perfect guard breaks the Gate.", "Cut their thread.", "Down both at once." };
+        private static readonly string[] Teach = { "Perfect guard breaks the Gate.", "Cut their thread: Link, or roll through.", "Down both at once." };
+        private static readonly string[] Shorts = { "guard at the last moment", "cut the thread, or roll through it", "down both at once" };
         private static readonly string[] ManFiles = { "warden_kaerd", "warden_threnn", "warden_dask" };
         private static readonly string[] OneFiles = { "warden_gate", "warden_hunt", "warden_vault" };
         private static readonly string[] BeastFiles = { "beast_brall", "beast_siv", "beast_mael" };
@@ -83,6 +84,8 @@ namespace NeonSyndicate
         public static string Title(int pair, bool one) { return one ? OneTitles[At(pair)] : TwoTitles[At(pair)]; }
         public static string Rank(int pair) { return Ranks[At(pair)]; }
         public static string Teaches(int pair) { return Teach[At(pair)]; }
+        /// <summary>The same in few words, for the line that stays on the screen.</summary>
+        public static string Short(int pair) { return Shorts[At(pair)]; }
         /// <summary>A spoken line: 0 stepping in, 1 the answer landed, 2 becoming one, 3 falling.</summary>
         public static string Line(int pair, int which) { return Lines[At(pair) * 4 + Mathf.Clamp(which, 0, 3)]; }
         public static string SuitFile(int pair, bool one) { return one ? OneFiles[At(pair)] : ManFiles[At(pair)]; }

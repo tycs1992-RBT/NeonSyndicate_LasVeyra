@@ -167,13 +167,12 @@ namespace NeonSyndicate
             return true;
         }
 
-        /// <summary>The thread between the two of the second pair, while it holds.</summary>
+        /// <summary>The thread of the second pair, while it holds: between the two, or the near end of the long line from the one body to the shard.</summary>
         internal bool ThreadAt(out Vector3 a, out Vector3 b)
         {
-            a = b = Vector3.zero;
-            if (!ThreadUp || _man == null || _beast == null) return false;
-            a = _man.ChestPosition;
-            b = _beast.ChestPosition;
+            if (!ThreadHolds(out a, out b)) return false;
+            float flat = MathUtil.FlatDistance(a, b);
+            if (_one && flat > 4f) b = Vector3.Lerp(a, b, 4f / flat);
             return true;
         }
 

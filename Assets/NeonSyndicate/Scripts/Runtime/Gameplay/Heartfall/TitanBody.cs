@@ -397,8 +397,10 @@ namespace NeonSyndicate
                 float from = core ? 1.05f : 0.06f * ((i * 7) % BoneCount), u = Mathf.Clamp01((_dissolve - from) / 0.8f);
                 if (u <= 0f) continue;
                 if (before <= from) HeartFx.LimbToLight(_bone[i].position, core ? 2f : 1f);
-                float left = 1f - u * u;
-                _bone[i].localScale *= Mathf.Max(0.001f, left);
+                float left = Mathf.Max(0.001f, 1f - u * u);
+                // Head and heart get their size anew in every frame, the others keep what they had.
+                if (i == (int)TitanBone.Head || i == (int)TitanBone.Heart) _bone[i].localScale *= left;
+                else _bone[i].localScale = new Vector3(left, left, left);
                 _bone[i].localPosition += Vector3.up * (1.6f * u);
                 if (u >= 1f && _boneRend[i] != null) _boneRend[i].enabled = false;
             }

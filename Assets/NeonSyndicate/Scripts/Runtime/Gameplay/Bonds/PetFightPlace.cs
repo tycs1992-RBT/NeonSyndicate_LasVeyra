@@ -73,8 +73,11 @@ namespace NeonSyndicate
         public static bool Large(int stage) { return stage >= PetStageRules.Senior; }
 
         /// <summary>How far behind the enemy a big one stands, as the camera sees it, and how far to the side.</summary>
-        public static float Deep(int stage) { return stage >= PetStageRules.Master ? 4.6f : 3.2f; }
-        public static float Aside(int stage) { return stage >= PetStageRules.Master ? 4.0f : 2.9f; }
+        public static float Deep(int stage) { return stage >= PetStageRules.Master ? 4.1f : 3f; }
+        public static float Aside(int stage) { return stage >= PetStageRules.Master ? 4.9f : 3.4f; }
+
+        /// <summary>A wide enemy pushes it further out: metres on top for the enemy's own radius.</summary>
+        public static float Wider(float foeRadius) { return Mathf.Clamp(foeRadius - 0.6f, 0f, 0.8f); }
 
         private static Vector3 FlatWay(Vector3 v)
         {
@@ -86,12 +89,12 @@ namespace NeonSyndicate
         /// The place of a big one: behind the enemy as the camera looks, to one side (plus 1 right in the picture, minus 1 left). An
         /// enemy beside or behind the hero is no landmark: then it stands ahead of the hero.
         /// </summary>
-        public static Vector3 Behind(Vector3 look, Vector3 hero, Vector3 foe, int side, int stage)
+        public static Vector3 Behind(Vector3 look, Vector3 hero, Vector3 foe, int side, int stage, float foeRadius = 0.4f)
         {
             Vector3 ahead = FlatWay(look), right = new Vector3(ahead.z, 0f, -ahead.x) * (side >= 0 ? 1f : -1f);
             float deep = (foe.x - hero.x) * ahead.x + (foe.z - hero.z) * ahead.z;
             Vector3 mark = deep >= 0.8f ? foe : new Vector3(hero.x + ahead.x * 2.4f, foe.y, hero.z + ahead.z * 2.4f);
-            return mark + ahead * Deep(stage) + right * Aside(stage);
+            return mark + ahead * Deep(stage) + right * (Aside(stage) + Wider(foeRadius));
         }
 
         /// <summary>How far from the middle of the picture it may stand (the edge is at about 1): the longer the body, the less.</summary>
@@ -110,7 +113,7 @@ namespace NeonSyndicate
         public static bool Good(Vector3 camera, Vector3 look, Vector3 hero, Vector3 foe, Vector3 at, int stage)
         {
             float x = at.x - foe.x, z = at.z - foe.z, far = Mathf.Sqrt(x * x + z * z);
-            return far > 2.6f && far < Deep(stage) + Aside(stage) + 1.5f && Seen(camera, look, hero, at, stage);
+            return far > 2.6f && far < Deep(stage) + Aside(stage) + 1.9f && Seen(camera, look, hero, at, stage);
         }
 
         /// <summary>A place that is still good is kept: it moves only when the enemy went further than this.</summary>

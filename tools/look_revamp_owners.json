@@ -829,7 +829,8 @@
   {
    "reason": "Owner order 2027-01-01, Run 9: Heartfall, the great battle in four acts",
    "files": [
-    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Territories/TerritorySystem.cs"
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Territories/TerritorySystem.cs",
+    "Assets/NeonSyndicate/Scripts/Runtime/World/InnerWorld.cs"
    ]
   }
  ],

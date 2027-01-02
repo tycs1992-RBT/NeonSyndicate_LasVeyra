@@ -35,6 +35,8 @@ namespace NeonSyndicate
 
         /// <summary>Prompts of a Heartfall carry this or more: while one is fought, no door, guide or flag may take the button.</summary>
         public const int BattlePriority = 12;
+        /// <summary>In a fight a held Y on a controller uses this before it makes the pet and him one (his pet's back, when the battle wants him up).</summary>
+        public bool FirstInFight;
         private bool _inside;
         private float _cooldown;
 

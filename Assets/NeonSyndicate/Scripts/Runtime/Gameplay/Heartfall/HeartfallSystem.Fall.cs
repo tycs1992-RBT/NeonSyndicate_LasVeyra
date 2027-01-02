@@ -18,6 +18,7 @@ namespace NeonSyndicate
         private SphereCollider _wardWall;
         private readonly Creature[] _seals = new Creature[HeartfallRules.Seals];
         private readonly GameObject[] _sealLook = new GameObject[HeartfallRules.Seals];
+        private readonly Blip[] _sealBlip = new Blip[HeartfallRules.Seals];
 
         private void BeginFall()
         {
@@ -76,7 +77,7 @@ namespace NeonSyndicate
             HeartFx.ShockWall(c, DustFrom, DustTo, DustSeconds);
             if (Game.Cam != null) Game.Cam.Shake(0.9f);
             Pad.Rumble(0.9f, 0.6f, 0.9f);
-            _dome = HeartFx.Dome(c, HeartfallRules.WardRadius);
+            _dome = HeartFx.Dome(c, HeartfallRules.WardRadius, r.Site.Facing);
             GameObject wall = new GameObject("Ward wall") { layer = Layers.World };
             wall.transform.SetParent(r.Home, false);
             wall.transform.position = c;
@@ -96,11 +97,13 @@ namespace NeonSyndicate
                 HeartParts.Make("heart_seal", look.transform, "glass", HeartParts.White, false);
                 HeartParts.Make("heart_seal_knot", look.transform, "glass", HeartParts.White, false);
                 _sealLook[i] = look;
+                if (r.Book.Act == HeartAct.Fall) _sealBlip[i] = Blip.Add(BlipKind.Objective, look.transform, at, CrystalUi.Gold, (i + 1).ToString(), "Seal of the ward", true);
                 if (_dome != null) _dome.Seam(i, true);
             }
             WakeSwarm(false);
             BringEchoes();
             Goal("Break the three seals of the ward", 20f);
+            if (r.Book.Act == HeartAct.Fall) Say("A shock wave comes. Roll through it, or fly high over it.", 4f);
             MoveBook.Teach("heart.seals");
         }
 
@@ -175,8 +178,15 @@ namespace NeonSyndicate
             }
         }
 
+        private void SealMarkOff(int i)
+        {
+            if (_sealBlip[i] != null) Blip.Remove(_sealBlip[i]);
+            _sealBlip[i] = null;
+        }
+
         private void SealBroke(int i, int left)
         {
+            SealMarkOff(i);
             if (_dome != null) _dome.Seam(i, false);
             if (_seals[i] != null)
             {
@@ -216,7 +226,7 @@ namespace NeonSyndicate
         {
             if (_dome != null) _dome.End();
             _dome = null;
-            for (int i = 0; i < _seals.Length; i++) { _seals[i] = null; _sealLook[i] = null; }
+            for (int i = 0; i < _seals.Length; i++) { _seals[i] = null; _sealLook[i] = null; SealMarkOff(i); }
             if (SkyHunters.Instance != null) SkyHunters.Instance.Clear();
         }
     }

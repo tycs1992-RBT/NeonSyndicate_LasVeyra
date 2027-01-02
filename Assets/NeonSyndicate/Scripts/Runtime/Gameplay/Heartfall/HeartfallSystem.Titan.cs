@@ -165,12 +165,23 @@ namespace NeonSyndicate
                 End(true);
                 GoHome();
                 if (Game.Hud != null) Game.Hud.FadeTo(0f, 0.8f);
-                if (_panel != null) _panel.Open(HeartfallPanel.Page.Result, res);
+                _lostPage = res;
+                _lostUntil = Time.unscaledTime + 20f;
                 return;
             }
             _scene = Scene.Chest;
             _sceneT = 0f;
             BringChests();
+        }
+
+        private HeartResult _lostPage;
+        private float _lostUntil;
+
+        /// <summary>The page after a lost battle. The phone or a menu may be open in this moment: then it waits for its turn.</summary>
+        private void TickLostPage()
+        {
+            if (_lostPage == null) return;
+            if (Running || _panel == null || Time.unscaledTime > _lostUntil || _panel.Open(HeartfallPanel.Page.Result, _lostPage)) _lostPage = null;
         }
 
         /// <summary>Back before the beacon in the court, on his feet.</summary>
@@ -202,6 +213,7 @@ namespace NeonSyndicate
                 if (i > 0) _chests[i].OpensAt = Time.time + 5f + i;
             }
             Goal("Open the Heartshard", 999f);
+            KeepIt();
         }
 
         private float _pageAt = -1f;
@@ -212,6 +224,7 @@ namespace NeonSyndicate
             PayThings(_result, _chests[i].transform.position);
             _pageAt = Time.time + 3.6f;
             if (Game.Hud != null) Game.Hud.ClearObjective();
+            KeepIt();
         }
 
         private void TickChest(float dt)
@@ -233,14 +246,12 @@ namespace NeonSyndicate
         }
 
         /// <summary>The end page was closed.</summary>
-        /// <summary>A win is written to the disk as soon as the battle is over and the lent pet is given back.</summary>
-        private void KeepIt() { if (_result != null && _result.Won && Game.Root != null) Game.Root.Autosave(); }
-
         internal void PageClosed(HeartfallPanel.Then then)
         {
             int tier = _result != null ? _result.Tier : 1, echoes = Save.Echoes;
             if (Running) End(false);
             KeepIt();
+            _stays = then == HeartfallPanel.Then.Again || then == HeartfallPanel.Then.Next;
             if (then == HeartfallPanel.Then.Home) GoHome();
             else if (then == HeartfallPanel.Then.Again) Call(tier, echoes);
             else if (then == HeartfallPanel.Then.Next) Call(Mathf.Min(HeartfallRules.Tiers, tier + 1), echoes);

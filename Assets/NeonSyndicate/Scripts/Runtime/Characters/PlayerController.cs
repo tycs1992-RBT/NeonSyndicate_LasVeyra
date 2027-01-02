@@ -221,7 +221,7 @@ namespace NeonSyndicate
             else if (_enter != EnterPhase.None) UpdateEntering(dt, canControl);
             else if (Mounted) UpdateMount(dt, canControl);
             else if (_climbing) UpdateClimb(dt);
-            else if (!UpdateCover(dt, canControl && !Pushing)) UpdateOnFoot(dt, canControl);
+            else if (Kneels || !UpdateCover(dt, canControl && !Pushing)) UpdateOnFoot(dt, canControl);
             UpdateTravelPresentation(dt);
             UpdateAim(canControl);
             UpdateWeapons(dt, canControl && !Pushing && !_climbing && _enter == EnterPhase.None);
@@ -706,9 +706,9 @@ namespace NeonSyndicate
                 EnterCandidate = null;
                 return;
             }
-            Focus = Interactable.Nearest(transform.position, InVehicle);
+            Focus = Kneels ? null : Interactable.Nearest(transform.position, InVehicle);
             EnterCandidate = null;
-            if (!InVehicle && _enter == EnterPhase.None)
+            if (!InVehicle && !Kneels && _enter == EnterPhase.None)
             {
                 EnterCandidate = FindVehicleToEnter();
                 bool padUse = canControl && Act.PadUse;

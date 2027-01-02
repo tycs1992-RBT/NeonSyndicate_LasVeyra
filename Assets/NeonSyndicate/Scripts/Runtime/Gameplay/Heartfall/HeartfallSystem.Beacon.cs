@@ -32,15 +32,15 @@ namespace NeonSyndicate
         {
             const string group = "Heartfall";
             MoveBook.Add("heart.beacon", group, "Call a Heartfall", "E", "Y", "At the splinter in your home court. Pick a tier and how many Echoes fight beside you. It carries you to the field.");
-            MoveBook.Add("heart.seals", group, "Break the three seals", "Left mouse", "RB, RT", "They sit low, higher and highest on the ward. Ride or leap for the high one.");
+            MoveBook.Add("heart.seals", group, "Break the three seals", "Left mouse", "RB, RT", "They sit round the ward: one low, one higher, one highest. Ride up to the high ones. The map marks all three.");
             MoveBook.Add("heart.anchors", group, "Hold the anchors", "Your hands", "Your hands", "A line of light shows which one the wave wants. A lost anchor does not end the battle, it makes the Titan stronger.");
-            MoveBook.Add("heart.song", group, "Anchor song", "E", "Y", "A full anchor sings when you lay your hand on it: everything round it breaks. Keep it for the worst moment.");
-            MoveBook.Add("heart.wardens", group, "Every pair has one answer", "Guard: right mouse", "LB", "The first opens to a perfect guard. The second when the Link cuts the thread between them. The third when both fall together.");
-            MoveBook.Add("heart.titan", group, "Get off the ground", "E beside your pet, then Space", "Y beside your pet, then A", "When the ground glows the tide comes. Be on your pet, in the air, or in the wind of an anchor.");
-            MoveBook.Add("heart.tide", group, "The tide", "Space, or your pet", "A, or your pet", "It stays for three seconds and only reaches those who stand on the ground.");
+            MoveBook.Add("heart.song", group, "Anchor song", "E", "Hold Y", "A full anchor sings when you lay your hand on it: everything round it breaks. One you keep to the end takes a piece of the Titan's life.");
+            MoveBook.Add("heart.wardens", group, "Every pair has one answer", "Guard: right mouse", "LB", "The first opens to a perfect guard. The second when the Link, or a roll, cuts the thread between them. The third when both fall together.");
+            MoveBook.Add("heart.titan", group, "Get off the ground", "E beside your pet, then Space", "Hold Y beside your pet, then A", "Its crown and shoulders are high up: fight them from your pet's back. When the ground glows, be in the air or in the wind of an anchor.");
+            MoveBook.Add("heart.tide", group, "The tide", "Space, or your pet", "A, or your pet", "It strikes once, and only those who stand on the ground. One jump clears it: go when the glow is brightest.");
             MoveBook.Add("heart.strings", group, "Cut the strings", "Hold right mouse, press C", "Hold LT, hold Y", "Open the Link and walk so that its line lies across a string. When the last one is cut the Titan falls on its hands.");
-            MoveBook.Add("heart.one", group, "The race", "Hold C", "Hold Y", "Become one with your pet and strike the open heart. Every bit of harm turns the clock back.");
-            MoveBook.Add("heart.down", group, "Down, not out", "Left mouse, or hold it", "RB, or hold RT", "Beat one enemy in eight seconds and you rise. Your palm still fires, and your pet fights for it too.");
+            MoveBook.Add("heart.one", group, "The race", "Hold C", "Hold Y, on foot", "Become one with your pet and strike the open heart: that counts more than twice. Every bit of harm turns the clock back.");
+            MoveBook.Add("heart.down", group, "Down, not out", "Left mouse, or hold it", "RB, or hold it", "Beat one enemy in eight seconds and you rise. Your palm still fires, and your pet fights for it too.");
             MoveBook.Add("heart.rally", group, "Rally", "Strike", "Strike", "Under a quarter of your health every blow fills the Bond bar twice as fast.");
             MoveBook.Add("heart.fusion", group, "Shared Fusion", "Strike a marked enemy", "Strike a marked enemy", "A mark you left and an ally sets off, or one an ally left and you set off, strikes harder and fills the bar of both.");
             MoveBook.Add("heart.hands", group, "Take a hand", "Hold right mouse, press C", "Hold LT, hold Y", "Open the Link within fourteen metres of an ally and a second line runs from your gauntlet to theirs. It cuts like the first.");
@@ -78,7 +78,7 @@ namespace NeonSyndicate
             float beat = HeartFxRules.Beat(_beaconLook * 0.8f);
             HeartParts.Glow(_beaconShard, HeartParts.White, open ? 0.6f + 1.3f * beat : 0.12f);
             HeartParts.Glow(_beaconRing, HeartParts.Gold, open ? 0.5f + 0.9f * beat : 0.1f);
-            _beaconLight.intensity = open ? 8f + 16f * beat : 0f;
+            _beaconLight.intensity = open ? 4f + 6f * beat : 0f;
             _beaconTurn.localPosition = Vector3.up * (1.15f + 0.07f * Mathf.Sin(_beaconLook * 1.3f));
             _beaconTurn.localRotation = Quaternion.Euler(0f, _beaconLook * 14f, 0f);
             if (d < 9f && open) MoveBook.Teach("heart.beacon");
@@ -147,7 +147,7 @@ namespace NeonSyndicate
             c.height = 3.4f;
             c.center = Vector3.up * 1.7f;
             _beaconMark = Blip.Add(BlipKind.Activity, null, at, HeartParts.Gold, "H", "Heartfall: call the great battle", false);
-            _beaconHand = Interactable.Create("Heartfall beacon", at, 3.4f, "Call a Heartfall", UseBeacon, _beacon.transform);
+            _beaconHand = Interactable.Create("Heartfall beacon", at, 3.4f, "Press E to call a Heartfall", UseBeacon, _beacon.transform);
             _beaconHand.Priority = 4;
             _beaconHand.DynamicPrompt = () => BeaconOpen ? "Call a Heartfall" : "The splinter sleeps until your pet is a Senior";
             _beaconHand.Condition = () => !Running;

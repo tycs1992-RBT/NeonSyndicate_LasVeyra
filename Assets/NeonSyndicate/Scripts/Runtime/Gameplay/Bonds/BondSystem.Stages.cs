@@ -211,7 +211,7 @@ namespace NeonSyndicate
             for (int k = 0; k < 2; k++)
             {
                 int side = k == 0 ? _placeSide : -_placeSide;
-                spot = big ? PetFightPlace.Behind(look, pl.transform.position, foe.transform.position, side, stage) : PetFightPlace.Spot(pl.transform.position, foe.transform.position, side, stage);
+                spot = big ? PetFightPlace.Behind(look, pl.transform.position, foe.transform.position, side, stage, foe.BodyRadius) : PetFightPlace.Spot(pl.transform.position, foe.transform.position, side, stage);
                 if (!PlaceOk(pl, foe, stage, ref spot)) continue;
                 _placeSide = side;
                 if (big || !_body.FightSet || (spot - _body.FightAt).magnitude > PetFightPlace.Keep(stage)) _body.FightAt = spot;

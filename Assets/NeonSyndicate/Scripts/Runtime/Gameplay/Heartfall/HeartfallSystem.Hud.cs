@@ -111,14 +111,14 @@ namespace NeonSyndicate
                 CrystalUi.Panel(r, c, aimed ? 0.95f : 0.7f);
                 CrystalUi.Ring(new Rect(r.x + 8f, r.y + 7f, 32f, 32f), full ? HeartParts.Gold : CrystalUi.Pale, stands ? b.Charge[i] : 0f);
                 UIKit.Text(new Rect(r.x + 8f, r.y + 7f, 32f, 32f), (i + 1).ToString(), 18, stands ? Color.white : Dim, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIKit.Text(new Rect(r.x + 48f, r.y + 4f, w - 56f, 20f), !stands ? "LOST" : full ? "FULL: LAY A HAND ON IT" : aimed ? "THEY COME HERE" : bitten ? "THEY BITE IT" : "HOLDS", full ? 13 : 14, full ? HeartParts.Gold : c, TextAnchor.MiddleLeft, FontStyle.Bold);
+                UIKit.Text(new Rect(r.x + 48f, r.y + 4f, w - 56f, 20f), !stands ? "LOST" : full ? "FULL: SING OR KEEP" : aimed ? "THEY COME HERE" : bitten ? "THEY BITE IT" : "HOLDS", full ? 13 : 14, full ? HeartParts.Gold : c, TextAnchor.MiddleLeft, FontStyle.Bold);
                 if (stands) CrystalUi.Bar(new Rect(r.x + 48f, r.y + 26f, w - 58f, 11f), life, c, 0.7f);
             }
         }
 
         private void DrawWardens(HeartfallBook b, Rect box, float W)
         {
-            UIKit.Text(new Rect(box.x + 130f, box.y + 40f, box.width - 260f, 22f), "Pair " + Mathf.Min(b.Pairs, b.PairsFallen + 1) + " of " + b.Pairs, 16, CrystalUi.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(box.x + 110f, box.y + 40f, box.width - 220f, 22f), "Pair " + Mathf.Min(b.Pairs, b.PairsFallen + 1) + " of " + b.Pairs + Answer(), 16, CrystalUi.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             for (int i = 0; i < _pairs.Count; i++)
             {
                 WardenPair p = _pairs[i];
@@ -130,9 +130,16 @@ namespace NeonSyndicate
             }
         }
 
+        /// <summary>What opens the pair that fights now, as long as it stands.</summary>
+        private string Answer()
+        {
+            for (int i = 0; i < _pairs.Count; i++) if (_pairs[i] != null && !_pairs[i].Over) return ": " + WardenRules.Short(_pairs[i].Number);
+            return "";
+        }
+
         private void DrawTitan(HeartfallBook b, Rect box, float W, float H)
         {
-            string line = b.Shift > 0f ? "It changes" : b.Phase == 1 ? "Its crown and shoulders: break them from the air" : b.Phase == 2 ? (b.HeartFor > 0f ? "ITS CHEST LIES OPEN" : "Only the Link cuts the strings") : "BREAK THE HEART";
+            string line = b.Shift > 0f ? "It changes" : b.Phase == 1 ? "Its crown and shoulders: break them from the air" : b.Phase == 2 ? (b.HeartFor > 0f ? "ITS CHEST LIES OPEN" : "Only the Link cuts the strings") : _run.Party.Mine.IsOne ? "BREAK THE HEART" : "BECOME ONE, BREAK THE HEART";
             UIKit.Text(new Rect(box.x + 110f, box.y + 40f, box.width - 220f, 22f), line, 16, CrystalUi.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             float wide = Mathf.Min(980f, W - 520f);
             Rect r = new Rect((W - wide) * 0.5f, box.yMax + 8f, wide, 20f);
@@ -215,7 +222,7 @@ namespace NeonSyndicate
             UIKit.Text(ring, Mathf.CeilToInt(left).ToString(), 52, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(0f, ring.y - 88f, W, 50f), "DOWN, NOT OUT", 42, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIKit.Text(new Rect(0f, ring.y - 42f, W, 30f), "Beat one enemy and you rise. Your pet fights for it too.", 22, CrystalUi.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIKit.Text(new Rect(0f, ring.yMax + 8f, W, 28f), Pad.Connected && Pad.LastUsed ? "RB: palm blast     Hold RT: beam" : "Left mouse: palm blast     Hold it: beam", 20, CrystalUi.Soft, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIKit.Text(new Rect(0f, ring.yMax + 8f, W, 28f), PadWords.Active ? MoveBook.PadNames("RB: palm blast     Hold RB: beam") : "Left mouse: palm blast     Hold it: beam", 20, CrystalUi.Soft, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
     }
 }

@@ -78,7 +78,7 @@ namespace NeonSyndicate
             {
                 K.Owner = HeartFx.Mine;
                 Vector3 at = _hasStrainAt ? _strainAt : Vector3.Lerp(_ground, _top, 0.35f), way = (_top - _ground).normalized;
-                K.Add(S.Ball(), HeartFx.Line, 0f, K.Stay, at, at, 0.05f, 0.03f, 0.22f, K.Swell, Vector3.one * 2.2f, Quaternion.identity, HeartFx.A(Color.white, 1f));
+                K.Add(S.Globe(), HeartFx.Line, 0f, K.Stay, at, at, 0.05f, 0.03f, 0.22f, K.Swell, Vector3.one * 2.2f, Quaternion.identity, HeartFx.A(Color.white, 1f));
                 K.From(Vector3.one * 0.5f);
                 K.At(0f, K.CueShards, WarFamily.Glass, at, way * 9f, 0.12f, BattleFx.Calm ? 5 : 10);
                 K.At(0f, K.CueShards, WarFamily.Glass, at, -way * 7f, 0.12f, BattleFx.Calm ? 4 : 8);

@@ -58,6 +58,22 @@ namespace NeonSyndicate.Tests
         }
 
         [Test]
+        public void AWideEnemyPushesItFurtherOutAndItStaysInThePicture()
+        {
+            Vector3 camera = new Vector3(0f, 2f, -4.6f), look = Vector3.forward, hero = Vector3.zero;
+            for (int stage = PetStageRules.Senior; stage <= PetStageRules.Master; stage++)
+                foreach (float far in new[] { 3f, 5f, 8f })
+                {
+                    Vector3 foe = new Vector3(0f, 0f, far);
+                    Vector3 slim = PetFightPlace.Behind(look, hero, foe, 1, stage, 0.4f), wide = PetFightPlace.Behind(look, hero, foe, 1, stage, 1.8f);
+                    Assert.Greater(wide.x, slim.x + 0.5f);
+                    Assert.Greater(slim.x - PetStageRules.HalfWidth(stage), 1.5f, "the enemy stands free beside it");
+                    Assert.IsTrue(PetFightPlace.Good(camera, look, hero, foe, wide, stage), "stage " + stage + " at " + far);
+                    Assert.Less(PetFightPlace.Behind(look, hero, foe, -1, stage, 1.8f).x, -slim.x);
+                }
+        }
+
+        [Test]
         public void ABigOneInTheWayOrOutOfSightIsToldToMove()
         {
             Vector3 camera = new Vector3(0f, 2f, -4.6f), look = Vector3.forward, hero = Vector3.zero;

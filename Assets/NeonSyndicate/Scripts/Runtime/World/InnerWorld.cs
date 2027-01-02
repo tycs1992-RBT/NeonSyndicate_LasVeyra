@@ -112,6 +112,11 @@ namespace NeonSyndicate
                 if (Game.Hud != null) Game.Hud.Notify("The Veil will not open this far underground. Return to the surface first.", 3f);
                 return false;
             }
+            if (!IsInner && HeartfallSystem.Running)
+            {
+                if (Game.Hud != null) Game.Hud.Notify("The fallen shard holds the Veil shut.", 2.5f);
+                return false;
+            }
             if (Time.unscaledTime - _lastPlayerShift < 1f) return false;
             Abilities ab = Game.Abilities;
             if (!IsInner)

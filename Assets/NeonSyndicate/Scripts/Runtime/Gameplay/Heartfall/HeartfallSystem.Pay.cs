@@ -47,7 +47,15 @@ namespace NeonSyndicate
         public void ResetAll()
         {
             if (Running) End(true);
+            Forget();
             _save = new HeartfallSave();
+        }
+
+        private void Forget()
+        {
+            _keep = false;
+            _lostPage = null;
+            _stays = false;
         }
 
         public void Capture(SaveData d)
@@ -55,11 +63,59 @@ namespace NeonSyndicate
             if (d == null) return;
             if (d.CrystalWar == null) d.CrystalWar = new CrystalWarSave();
             d.CrystalWar.Heartfall = HeartfallSave.Fixed(_save);
+            _written = true;
+            try { AsBefore(d); }
+            catch (Exception e) { Log.Exception(LogPrefix + "A save in the battle", e); }
+        }
+
+        /// <summary>
+        /// A save that is made in the middle of a battle holds the world as it was before it: the hour and the weather, his place at home
+        /// and health to stand on. The battle itself is not saved.
+        /// </summary>
+        private void AsBefore(SaveData d)
+        {
+            float hours;
+            Weather weather;
+            if (HeartSky.Before(out hours, out weather))
+            {
+                d.Hours = hours;
+                d.Weather = (int)weather;
+            }
+            if (!Running) return;
+            PlayerController p = MyBody();
+            if (p != null) d.Health = Mathf.Max(d.Health, p.Health.MaxHealth * 0.6f);
+            d.PosX = _cameFrom.x;
+            d.PosY = _cameFrom.y;
+            d.PosZ = _cameFrom.z;
+            d.Yaw = _cameYaw;
+            d.AtSafehouse = false;
+        }
+
+        // A win is written to the disk as soon as the chest stands there, and again with what was in it. An autosave can be refused (two
+        // within four seconds, a page on the screen): then it is asked again until it was written.
+        private bool _keep, _written;
+        private float _keepAt;
+
+        private void KeepIt()
+        {
+            if (_result == null || !_result.Won) return;
+            _keep = true;
+            _keepAt = 0f;
+        }
+
+        private void TickKeep()
+        {
+            if (!_keep || Time.unscaledTime < _keepAt || !Game.IsPlaying || Game.Root == null) return;
+            _keepAt = Time.unscaledTime + 4.2f;
+            _written = false;
+            Game.Root.Autosave();
+            if (_written) _keep = false;
         }
 
         public void Restore(SaveData d)
         {
             if (Running) End(true);
+            Forget();
             _save = HeartfallSave.Fixed(d != null && d.CrystalWar != null ? d.CrystalWar.Heartfall : null);
         }
 

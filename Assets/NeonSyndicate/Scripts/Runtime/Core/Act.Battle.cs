@@ -25,7 +25,17 @@ namespace NeonSyndicate
         }
 
         /// <summary>A fight is on and his hands are bare: the context button of the pad calls the pet, held it still uses things.</summary>
-        public static bool BareFight { get { return Bare && CombatDirector.InCombat; } }
+        public static bool BareFight { get { return Bare && (CombatDirector.InCombat || HeartfallSystem.Fights); } }
+
+        /// <summary>What stands beside him wants the held button of a fight for itself: a full anchor or a fallen ally of a Heartfall, or his pet's back.</summary>
+        public static bool UseFirst
+        {
+            get
+            {
+                Interactable near = Game.Player != null ? Game.Player.Focus : null;
+                return near != null && (near.FirstInFight || near.Priority >= Interactable.BattlePriority);
+            }
+        }
 
         /// <summary>
         /// In a fight with bare hands LB has been guarding for a while: RB is then a blow out of the guard, not the Third Eye.
@@ -159,7 +169,7 @@ namespace NeonSyndicate
         private static bool OnPet { get { PlayerController p = Game.Player; return p != null && p.Mounted; } }
 
         /// <summary>Y held on a controller in a fight: the pet and he become one (with a full bond, a master already before), or two again.</summary>
-        public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.HoldMakesOne && !OnPet && PadFree && BareFight && !UnleashPad && Pad.HoldStarted(PadButton.North); } }
+        public static bool PadFormHold { get { return Game.Bonds != null && Game.Bonds.HoldMakesOne && !OnPet && !UseFirst && PadFree && BareFight && !UnleashPad && Pad.HoldStarted(PadButton.North); } }
 
         /// <summary>
         /// The held button that makes a master and him one: C, or LB with D-pad up while no fight runs or he rides (in a fight on foot Y

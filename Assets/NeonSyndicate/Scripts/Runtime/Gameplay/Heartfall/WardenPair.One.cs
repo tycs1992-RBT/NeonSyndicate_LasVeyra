@@ -27,13 +27,16 @@ namespace NeonSyndicate
             return true;
         }
 
+        /// <summary>How high over the foot of the hanging shard the thread of the one body ends.</summary>
+        private const float ShardTip = -1.5f;
+
         private void ThreadEnds(out Vector3 a, out Vector3 b)
         {
             if (_one || _beast == null)
             {
                 Transform hand = _man.Rig != null ? _man.Rig.HandR : null, tail = _suit != null ? _suit.TailTip : null;
                 a = hand != null ? hand.position : _man.ChestPosition;
-                b = tail != null ? tail.position : _man.transform.position - _man.transform.forward * 1.6f + Vector3.up * 0.8f;
+                b = _run.Shard != null ? _run.Shard.position + Vector3.up * ShardTip : tail != null ? tail.position : _man.transform.position - _man.transform.forward * 1.6f + Vector3.up * 0.8f;
                 return;
             }
             a = _man.ChestPosition;
@@ -145,10 +148,12 @@ namespace NeonSyndicate
             {
                 Transform hand = _man.Rig != null ? _man.Rig.HandR : null, tail = _suit != null ? _suit.TailTip : null;
                 if (hand == null) return;
-                _thread = HeartFx.Thread(hand, tail != null ? tail : _man.transform, _f);
+                // As one it feeds from the shard over the field: a long line of light that everybody can see and cut.
+                Transform end = _run.Shard != null ? _run.Shard : tail != null ? tail : _man.transform;
+                _thread = HeartFx.Thread(hand, end, _f);
                 if (_thread == null) return;
                 _thread.LiftA = 0f;
-                _thread.LiftB = tail != null ? 0f : 0.4f;
+                _thread.LiftB = _run.Shard != null ? ShardTip : tail != null ? 0f : 0.4f;
             }
             else
             {
@@ -189,7 +194,7 @@ namespace NeonSyndicate
             if (_beast != null && !_beastDown && _beast.Health.Health > WardenRules.FloorHealth) _beast.Health.Heal(HeartfallRules.Beast(1, 1, might) * heal);
             Vector3 a, b, la, lb, at = Vector3.zero;
             ThreadEnds(out a, out b);
-            float reach = _one ? 1.5f : WardenRules.ThreadReach, dash = _one ? 1.6f : WardenRules.ThreadDash;
+            float reach = _one ? 2.6f : WardenRules.ThreadReach, dash = _one ? 1.6f : WardenRules.ThreadDash;
             for (int i = 0; i < _run.Party.Count && i < _cutT.Length; i++)
             {
                 BattleFighter f = _run.Party[i];

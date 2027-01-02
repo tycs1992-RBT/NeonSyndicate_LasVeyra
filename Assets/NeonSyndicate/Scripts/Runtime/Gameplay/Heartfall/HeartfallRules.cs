@@ -61,10 +61,16 @@ namespace NeonSyndicate
         // ------------------------------------------------------------------ the five tiers
 
         // A higher tier hits harder and comes with more. Health rises only a little, so that the battle stays one of about twenty minutes.
-        private static readonly float[] HealthAt = { 1f, 1.06f, 1.12f, 1.19f, 1.27f }, HarmAt = { 1f, 1.2f, 1.4f, 1.65f, 1.9f };
+        private static readonly float[] HealthAt = { 1f, 1.06f, 1.12f, 1.19f, 1.27f }, HarmAt = { 1f, 1.15f, 1.3f, 1.45f, 1.6f };
 
         public static float HealthScale(int tier) { return HealthAt[At(tier)]; }
         public static float HarmScale(int tier) { return HarmAt[At(tier)]; }
+
+        // None, Fall, Storm, Wardens, Titan. Tuned with the test player: with a good plan two of the three Second Winds are spent.
+        private static readonly float[] ActHarmAt = { 1f, 1.2f, 2f, 1.4f, 1.5f };
+
+        /// <summary>How hard the blows of an act are.</summary>
+        public static float ActHarm(HeartAct act) { int i = (int)act; return i > 0 && i < ActHarmAt.Length ? ActHarmAt[i] : 1f; }
         /// <summary>Story is softer, the two harder settings bite more. 0 Story, 1 Street, 2 and more the rest.</summary>
         public static float Hard(int difficulty) { return difficulty <= 0 ? 0.8f : difficulty == 1 ? 1f : 1.2f; }
 
@@ -78,7 +84,7 @@ namespace NeonSyndicate
 
         /// <summary>The ward grows thin by itself after this long, so that nobody can be stuck before it.</summary>
         public const float FallSlow = 210f, FallThins = 60f;
-        private const float SealHealth = 520f;
+        private const float SealHealth = 900f;
         /// <summary>Metres he starts from the centre when a beacon opens the battle.</summary>
         public const float RideIn = 480f;
 
@@ -94,7 +100,7 @@ namespace NeonSyndicate
         /// <summary>A wave is called this long before it comes, and it ends by itself after WaveSeconds.</summary>
         public const float WaveCall = 6f, WaveSeconds = 52f, WaveBreath = 5f;
         private const float AnchorHealth = 900f;
-        private static readonly int[] WaveBodies = { 200, 270, 320, 360, 460 };
+        private static readonly int[] WaveBodies = { 210, 285, 345, 390, 490 };
 
         public static float Anchor(int tier, int fighters) { return AnchorHealth * (1f + 0.2f * Crew(fighters)) * (1f + 0.25f * At(tier)); }
 
@@ -121,7 +127,7 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ act 3, the Wardens
 
-        private const float WardenHealth = 2100f, WardenBeast = 1250f, WardenOne = 3500f;
+        private const float WardenHealth = 2200f, WardenBeast = 1300f, WardenOne = 3700f;
 
         public static float Warden(int tier, int fighters, float might) { return WardenHealth * Scale(tier, fighters, might); }
         public static float Beast(int tier, int fighters, float might) { return WardenBeast * Scale(tier, fighters, might); }

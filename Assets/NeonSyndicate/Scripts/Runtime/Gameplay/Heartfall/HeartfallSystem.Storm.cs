@@ -72,7 +72,7 @@ namespace NeonSyndicate
             if (anchors) for (int i = 0; i < _field.Anchors.Count; i++) s.Preys.Add(new SwarmPrey { Body = _field.Anchors[i].Body, Thing = true, Wide = 1.9f, Bites = 7 });
             int tier = HeartfallRules.SwarmTier(r.Tier, r.Book.Wave);
             float city = GearScoreRules.EnemyHealthScale(GearScore.Tier);
-            s.Begin(r.Site.Centre, tier, HordeRules.SwarmHealth(tier, SwarmHit, city), HordeRules.Tier(tier).Bite * HeartfallRules.HarmScale(r.Tier), SwarmHit * city);
+            s.Begin(r.Site.Centre, tier, HordeRules.SwarmHealth(tier, SwarmHit, city), HordeRules.Tier(tier).Bite * HeartfallRules.HarmScale(r.Tier) * HeartfallRules.ActHarm(r.Book.Act), SwarmHit * city);
             s.Fallen += SwarmFell;
             s.Angry = true;
         }
@@ -252,7 +252,7 @@ namespace NeonSyndicate
         private void AnchorFull(int i)
         {
             BattleSounds.Play(BattleSounds.Clip.Loaded, WarFamily.Glass, _field.Anchors[i].TipAt, 1f, 0.8f);
-            Say("Anchor " + (i + 1) + " is full. Lay your hand on it.", 4f);
+            Say("Anchor " + (i + 1) + " is full. Let it sing now, or keep it for the Titan.", 5f);
             MoveBook.Teach("heart.song");
         }
 
