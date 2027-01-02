@@ -93,7 +93,16 @@ Shader "NeonSyndicate/Look Light"
             {
                 float4 c = i.c * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
                 if (_Flame > 0.01) c = lerp(c, Fire(c, i.uv.xy, i.ws), _Flame);
-                if (_Pane > 0.5)
+                if (_Pane > 3.5)
+                {
+                    // A wall of cloud far away: big slow rolls, lit on their shoulders, torn open toward the top (x runs up from 0.5 to 1).
+                    float3 p = i.ws * float3(0.0071, 0.0108, 0.0071) + float3(_Time.y * 0.005, -_Time.y * 0.003, 0.0);
+                    float body = Cloud(p) * 0.64 + Cloud(p * 2.3 + 0.31) * 0.26 + Cloud(p * 6.1 + 0.17) * 0.10;
+                    float high = saturate(i.uv.x * 2.0 - 1.0), lit = saturate((body - 0.34) * 2.5);
+                    c.rgb *= 0.58 + 0.95 * lit * lit + 0.35 * high;
+                    c.a *= smoothstep(0.16 + 0.34 * high, 0.48 + 0.34 * high, body + 0.12);
+                }
+                else if (_Pane > 0.5)
                 {
                     float3 n = normalize(cross(ddy(i.ws), ddx(i.ws)));
                     float upright = 1.0 - smoothstep(0.45, 0.75, abs(n.y));
@@ -127,7 +136,7 @@ Shader "NeonSyndicate/Look Light"
                     c.a *= smoothstep(0.04, 0.50, abs(dot(n, to)) / max(far * length(n), 1e-6)) * smoothstep(0.8, 4.0, far);
                 }
                 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
-                c.a *= saturate(ComputeFogIntensity(i.uv.z));
+                c.a *= _Pane > 3.5 ? 1.0 : saturate(ComputeFogIntensity(i.uv.z));
                 #endif
                 return half4(min(c.rgb, 40.0), c.a);
             }

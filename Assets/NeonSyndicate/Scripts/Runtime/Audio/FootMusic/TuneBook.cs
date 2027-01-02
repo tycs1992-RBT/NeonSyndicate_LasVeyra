@@ -11,6 +11,8 @@ namespace NeonSyndicate
         public const string Day = "day", Night = "night", Strip = "strip", Wilds = "wilds", Frost = "frost", Veil = "veil", Home = "home", Underheart = "underheart";
         /// <summary>Pieces of a fight.</summary>
         public const string Fight = "fight", FightBig = "fight_big", Boss = "boss", Breach = "breach";
+        /// <summary>The third and the fourth act of a Heartfall: the Wardens and the Titan.</summary>
+        public const string Pair = "pair", Titan = "titan";
         /// <summary>The title screen, the short closings and the two endings.</summary>
         public const string Title = "title", Victory = "victory", Defeat = "defeat", EndMercy = "end_mercy", EndPower = "end_power";
         /// <summary>The radio stations and the street musicians are numbered: radio_0, radio_1, street_0 ...</summary>
@@ -19,7 +21,7 @@ namespace NeonSyndicate
         /// <summary>Every role without a number.</summary>
         public static readonly string[] Plain =
         {
-            Day, Night, Strip, Wilds, Frost, Veil, Home, Underheart, Fight, FightBig, Boss, Breach, Title, Victory, Defeat, EndMercy, EndPower
+            Day, Night, Strip, Wilds, Frost, Veil, Home, Underheart, Fight, FightBig, Boss, Breach, Pair, Titan, Title, Victory, Defeat, EndMercy, EndPower
         };
 
         private static readonly string[] Radios = Numbered(RadioHead, 12), Streets = Numbered(StreetHead, 12);

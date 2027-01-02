@@ -31,15 +31,15 @@ MOST_LIMIT = 6.0               # peaks are pushed down by at most this many dB, 
 BITRATE = 128000
 ENDINGS = ('.mp3', '.wav', '.ogg', '.flac')
 
-PLAIN = ('day night strip wilds frost veil home underheart fight fight_big boss breach '
+PLAIN = ('day night strip wilds frost veil home underheart fight fight_big boss breach pair titan '
          'title victory defeat end_mercy end_power').split()
-LOOPS = {'fight', 'fight_big', 'boss', 'breach'}
+LOOPS = {'fight', 'fight_big', 'boss', 'breach', 'pair', 'titan'}
 CLOSINGS = {'victory', 'defeat'}
 
 HEAD = """# tracks.txt: the recorded music of the game, one piece in a line (read by TuneBook.cs).
 # file | roles | gain | seconds to skip at the start | seconds to skip at the end
 # file:  its name in this folder without the ending (small letters, digits and _)
-# roles: day night strip wilds frost veil home underheart, fight fight_big boss breach, title victory defeat
+# roles: day night strip wilds frost veil home underheart, fight fight_big boss breach pair titan, title victory defeat
 #        end_mercy end_power, radio_0 to radio_5 (the stations), street_0 (club) street_1 (musician) street_2 (court)
 # gain:  0 to 2, left out it is 1. All files are made equally loud, so 1 is right. Street pieces take their volume from the place.
 # To exchange a piece change its line. A file that is not there is left out: its role borrows a related piece or is silent.

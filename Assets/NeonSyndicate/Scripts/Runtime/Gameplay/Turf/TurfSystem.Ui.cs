@@ -60,7 +60,7 @@ namespace NeonSyndicate
 
         private void DrawHud(float W, float H)
         {
-            if (this == null || Book == null) return;
+            if (this == null || Book == null || HeartfallSystem.Running) return;
             if (_fight != null) _fight.Draw(W, H);
             if (_cardFor <= 0f || _cardLand < 0 || !CalmHud.LandMay) return;
             if (Event.current != null && Event.current.type == EventType.Repaint) _cardFor -= Time.unscaledDeltaTime;

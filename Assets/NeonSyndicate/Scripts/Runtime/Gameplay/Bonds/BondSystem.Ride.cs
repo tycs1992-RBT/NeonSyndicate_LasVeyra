@@ -78,7 +78,7 @@ namespace NeonSyndicate
         private bool RideOffered()
         {
             PlayerController pl = Game.Player;
-            if (pl == null || _body == null || !CanRide) return false;
+            if (pl == null || pl.Kneels || _body == null || !CanRide) return false;
             if (pl.EnterCandidate != null && Pad.LastUsed) return false;
             // In a fight the held context button of a controller makes them one: that goes first.
             if (CombatDirector.InCombat && Pad.LastUsed && HoldMakesOne) return false;

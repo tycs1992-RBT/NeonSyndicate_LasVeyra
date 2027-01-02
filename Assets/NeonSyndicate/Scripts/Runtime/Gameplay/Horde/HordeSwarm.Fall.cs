@@ -69,6 +69,7 @@ namespace NeonSyndicate
             Vector3 way = info.Direction;
             way.y = 0f;
             Vector3 push = way.sqrMagnitude > 0.001f ? way.normalized * Mathf.Clamp(2.5f + info.Force * 0.6f, 2.5f, 8f) : Vector3.zero;
+            TurnTo(i, info.Source);
             SwarmFx.Hit(Middle(i), Agents[i].Kind, info.HasFamily ? info.Family : (WarFamily)Agents[i].Kind, push);
             if (info.Type == DamageType.Fire) Kindle(i);
             if (_mind[i].Deed != SwarmDeed.Thrown) Shove(i, push, SwarmRules.StunTime);
@@ -188,6 +189,7 @@ namespace NeonSyndicate
             if (i < 0 || i >= Most || !_alive[i]) return;
             Vector3 way = info.Direction;
             way.y = 0f;
+            FelledBy = info.Source;
             End(i, way.sqrMagnitude > 0.001f ? way.normalized * Mathf.Clamp(3f + info.Force, 3f, 12f) : Vector3.zero, true);
         }
 

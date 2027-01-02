@@ -18,12 +18,13 @@ namespace NeonSyndicate
             public float Left;
             public int From;
             public GameObject Body;
+            public CharacterBase For;
         }
 
         private const float ShardSpeed = 11f, ShardReach = 18f, ShardNear = 0.62f;
         private readonly Shard[] _shards = new Shard[6];
 
-        private void Step(int i, PlayerController p, float dt)
+        private void Step(int i, PlayerController hero, float dt)
         {
             float now = Time.time;
             int kind = Agents[i].Kind;
@@ -43,16 +44,17 @@ namespace NeonSyndicate
                 if (Agents[i].Dying >= 1f) Agents[i] = default(SwarmAgent);
                 return;
             }
-            Vector3 him = p.transform.position, to = him - Agents[i].Pos;
-            to.y = 0f;
-            float dist = to.magnitude;
             Marked(i, now, dt);
             if (!_alive[i]) return;
             if (_wing[i].On)
             {
-                WingStep(i, p, now, dt);
+                WingStep(i, hero, now, dt);
                 return;
             }
+            CharacterBase p = PreyOf(i, hero);
+            Vector3 him = p.transform.position, to = him - Agents[i].Pos;
+            to.y = 0f;
+            float dist = Mathf.Max(0f, to.magnitude - _wide);
             if (now < _mind[i].FrozenUntil)
             {
                 // Solid glass: it stands where it froze.
@@ -133,25 +135,25 @@ namespace NeonSyndicate
         }
 
         /// <summary>Running at him, or circling while others have their turn.</summary>
-        private void Prowl(int i, int kind, PlayerController p, Vector3 him, Vector3 to, float dist, float now, float dt)
+        private void Prowl(int i, int kind, CharacterBase p, Vector3 him, Vector3 to, float dist, float now, float dt)
         {
             Settle(i, dt);
             bool eye = kind == (int)SwarmKind.GlassEye, near = dist < SwarmRules.Waits[kind] + 2.5f;
             float strikes = SwarmRules.Strikes[kind];
             bool may = Angry && !p.IsDead && !p.InVehicle && now >= _mind[i].Next && dist < strikes && dist > 0.4f && Mathf.Abs(him.y - Agents[i].Pos.y) < 2.2f;
-            if (may && (eye ? Attacking(true) < 2 && FreeShard() >= 0 : now >= _nextBite && Attacking(false) < SwarmRules.BitesAtOnce(_tier)))
+            if (may && (eye ? Attacking(true) < 2 && FreeShard() >= 0 : MayBite(i, now)))
             {
-                if (!eye) _nextBite = now + SwarmRules.BetweenBites(_tier);
+                if (!eye) TakesBite(i, now);
                 Do(i, SwarmDeed.Wind, SwarmRules.WindUp[kind]);
                 return;
             }
             // The next ones in line press closer, so that the ring never looks like it politely waits.
             bool closing = Angry && !eye && now >= _mind[i].Next - 0.4f && dist > strikes * 0.8f;
-            Vector3 goal = near && !closing || eye ? SwarmRules.RingPoint(him, i, kind, _clock) : him;
+            Vector3 goal = near && !closing || eye ? RingAt(him, i, kind) : him;
             if (now >= _mind[i].LookAt)
             {
                 _mind[i].LookAt = now + 0.12f + 0.01f * (i & 7);
-                _mind[i].Way = WayTo(Agents[i].Pos, goal);
+                _mind[i].Way = WayTo(Agents[i].Pos, goal, p.IsPlayer);
             }
             Vector3 left = goal - Agents[i].Pos;
             left.y = 0f;
@@ -166,7 +168,7 @@ namespace NeonSyndicate
             Turn(i, near ? to : _mind[i].Vel, near ? 300f : 520f, dt);
         }
 
-        private void Leaps(int i, int kind, PlayerController p, Vector3 him, Vector3 to, float dist)
+        private void Leaps(int i, int kind, CharacterBase p, Vector3 him, Vector3 to, float dist)
         {
             Do(i, SwarmDeed.Leap, SwarmRules.LeapTime[kind]);
             Vector3 way = dist > 0.05f ? to / dist : Vector3.forward;
@@ -179,14 +181,14 @@ namespace NeonSyndicate
             Vector3 lead = new Vector3(p.Velocity.x, 0f, p.Velocity.z) * (SwarmRules.LeapTime[kind] * 0.4f);
             Vector3 aim = him + Vector3.ClampMagnitude(lead, 0.8f) - Agents[i].Pos;
             aim.y = 0f;
-            float far = Mathf.Min(aim.magnitude + SwarmRules.LeapPast, SwarmRules.Strikes[kind] + SwarmRules.LeapPast);
+            float far = Mathf.Min(Mathf.Max(0.4f, aim.magnitude - _wide) + SwarmRules.LeapPast, SwarmRules.Strikes[kind] + SwarmRules.LeapPast);
             way = aim.sqrMagnitude > 0.01f ? aim.normalized : way;
             _mind[i].From = Agents[i].Pos;
             _mind[i].To = Agents[i].Pos + way * far;
             _mind[i].Vel = way * (far / SwarmRules.LeapTime[kind]);
         }
 
-        private void Leaping(int i, int kind, PlayerController p, Vector3 him, float share, float dt)
+        private void Leaping(int i, int kind, CharacterBase p, Vector3 him, float share, float dt)
         {
             Agents[i].Leap = Mathf.Max(0.01f, share);
             if (kind == (int)SwarmKind.GlassEye)
@@ -201,7 +203,7 @@ namespace NeonSyndicate
             if (!_mind[i].Done && share > 0.25f)
             {
                 Vector3 d = him - Agents[i].Pos;
-                if (Mathf.Abs(d.y) < 1.5f && d.x * d.x + d.z * d.z < SwarmRules.BiteReach * SwarmRules.BiteReach)
+                if (Mathf.Abs(d.y) < 1.5f && d.x * d.x + d.z * d.z < (SwarmRules.BiteReach + _wide) * (SwarmRules.BiteReach + _wide))
                 {
                     _mind[i].Done = true;
                     Bite(i, kind, p, d);
@@ -220,7 +222,7 @@ namespace NeonSyndicate
             Do(i, SwarmDeed.Rest, 0f);
         }
 
-        private void Bite(int i, int kind, PlayerController p, Vector3 way)
+        private void Bite(int i, int kind, CharacterBase p, Vector3 way)
         {
             if (p == null || p.IsDead || p.Health == null) return;
             way.y = 0f;
@@ -233,14 +235,15 @@ namespace NeonSyndicate
             if (!_alive[i]) return;
             if (p.Health.LastBlocked) return;
             SwarmFx.Bite(p.ChestPosition - way.normalized * 0.3f, kind);
-            if (kind == (int)SwarmKind.Grasp && p.Combat != null) p.Combat.Held(SwarmRules.HoldTime);
+            PlayerController held = p as PlayerController;
+            if (kind == (int)SwarmKind.Grasp && held != null && held.Combat != null) held.Combat.Held(SwarmRules.HoldTime);
         }
 
         /// <summary>He parried a bite: that one breaks and the ring around him is thrown back, open to his answer.</summary>
         internal void Parried(int i)
         {
             Vector3 at = Agents[i].Pos;
-            PlayerController p = Game.Player;
+            CharacterBase p = Game.Player != null ? PreyOf(i, Game.Player) : null;
             Vector3 him = p != null ? p.transform.position : at;
             Harm(i, 9999f, (WarFamily)Agents[i].Kind, at - him, 6f, true);
             for (int k = 0; k < Most; k++)
@@ -260,23 +263,24 @@ namespace NeonSyndicate
             return -1;
         }
 
-        private void Throw(int from, PlayerController p)
+        private void Throw(int from, CharacterBase p)
         {
             int s = FreeShard();
             if (s < 0) return;
             Vector3 at = Agents[from].Pos + Vector3.up * (SwarmMesh.EyeFloats + SwarmMesh.Tall[(int)SwarmKind.GlassEye] * 0.5f * Agents[from].Size), way = (p.ChestPosition - at).normalized;
             GameObject body = BattleFx.Bolt(WarFamily.Glass, 0.75f);
             if (body != null) body.transform.SetPositionAndRotation(at + way * 0.5f, Quaternion.LookRotation(way));
-            _shards[s] = new Shard { On = true, At = at + way * 0.5f, Way = way, Left = ShardReach, From = from, Body = body };
+            _shards[s] = new Shard { On = true, For = p, At = at + way * 0.5f, Way = way, Left = ShardReach, From = from, Body = body };
         }
 
-        private void TickShards(PlayerController p, float dt)
+        private void TickShards(PlayerController hero, float dt)
         {
             for (int i = 0; i < _shards.Length; i++)
             {
                 if (!_shards[i].On) continue;
                 float step = ShardSpeed * dt;
                 Vector3 at = _shards[i].At, way = _shards[i].Way;
+                CharacterBase p = _shards[i].For != null ? _shards[i].For : hero;
                 RaycastHit hit;
                 bool over = false;
                 if (ArmWeapons.Catches(_body[_shards[i].From], WarFamily.Glass, at, way, step, 0.15f, _bite * 1.3f)) { EndShard(i); continue; }

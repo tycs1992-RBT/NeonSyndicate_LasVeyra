@@ -226,7 +226,7 @@ namespace NeonSyndicate
             UpdateAim(canControl);
             UpdateWeapons(dt, canControl && !Pushing && !_climbing && _enter == EnterPhase.None);
             UpdateInteraction(canControl && !Pushing);
-            UpdateRegen(dt);
+            if (!Kneels) UpdateRegen(dt);
             UpdateExitDoor(dt);
         }
 
@@ -242,8 +242,8 @@ namespace NeonSyndicate
         {
             if (!Controller.enabled) Controller.enabled = true;
             // Surge, the air powers and flight move Malik themselves (PlayerController.Travel.cs).
-            if (UpdateTravelModes(dt, canControl && !Pushing)) return;
-            Vector2 input = canControl ? GInput.Move : Vector2.zero;
+            if (UpdateTravelModes(dt, canControl && !Pushing && !Kneels)) return;
+            Vector2 input = canControl && !Kneels ? GInput.Move : Vector2.zero;
             Vector3 camFwd = Game.Cam != null ? Game.Cam.FlatForward : transform.forward;
             Vector3 camRight = MathUtil.RightOf(camFwd);
             Vector3 wish = camRight * input.x + camFwd * input.y;
@@ -257,7 +257,7 @@ namespace NeonSyndicate
             bool walk = canControl && Act.WalkHeld;
             bool sprintKey = canControl && Act.SprintHeld;
             // The crouch button while sprinting switches on the Surge (super speed) instead of crouching.
-            if (canControl && Act.Crouch && free && !TryStartSurge(sprintKey, wish)) Crouched = !Crouched;
+            if (canControl && !Kneels && Act.Crouch && free && !TryStartSurge(sprintKey, wish)) Crouched = !Crouched;
             WeaponDef d = Weapons.Current;
             bool melee = d.Fire == FireKind.Melee;
             // With a melee weapon or fists the right mouse button guards instead of aiming.
@@ -327,7 +327,7 @@ namespace NeonSyndicate
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 
             // Jump / climb / gravity.
-            bool jump = canControl && Act.Jump && Combat.State == PlayerCombat.Phase.Free && !Combat.Guarding;
+            bool jump = canControl && !Kneels && Act.Jump && Combat.State == PlayerCombat.Phase.Free && !Combat.Guarding;
             if (_grounded)
             {
                 if (_vy < 0f) _vy = -2f;

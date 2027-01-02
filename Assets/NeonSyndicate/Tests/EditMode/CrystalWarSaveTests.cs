@@ -20,7 +20,7 @@ namespace NeonSyndicate.Tests
             "HearthLevels:Int32[]", "HearthOffline:Boolean", "NightsWon:Int32", "NightsLost:Int32", "LastNightDay:Int32", "NightChest:Int32",
             "HearthGuard:Int32", "LastReportDay:Int32", "LastSkirmishDay:Int32", "LastSurgeDay:Int32",
             "PendingEchoes:List<String>", "Serial:Int32", "CoreLevel:Int32", "Battle:BattleSave",
-            "Horde:HordeSave"
+            "Horde:HordeSave", "Heartfall:HeartfallSave"
         };
 
         private static readonly string[] KeepFields =

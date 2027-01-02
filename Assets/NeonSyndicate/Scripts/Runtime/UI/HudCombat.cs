@@ -263,6 +263,8 @@ namespace NeonSyndicate
 
         private void DrawBossBar(float W, float H, PlayerController p)
         {
+            // The Wardens and the Titan of a Heartfall have their bars at the top.
+            if (HeartfallSystem.Act >= HeartAct.Wardens) return;
             // Creature bosses and great beasts first (with their phase), then the elite people.
             CharacterBase cb;
             float cPoise;

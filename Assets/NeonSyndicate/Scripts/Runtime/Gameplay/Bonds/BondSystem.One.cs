@@ -347,7 +347,7 @@ namespace NeonSyndicate
         /// <summary>A gauntlet hit of the one being: what the pet adds to it.</summary>
         private void OnOneHit(CompanionRecord r, PlayerController pl, CharacterBase c, bool heavy, bool air, bool killed)
         {
-            if (killed) _linkMeter = Mathf.Min(1f, _linkMeter + OneRules.KillGives);
+            if (killed) _linkMeter = Mathf.Min(1f, _linkMeter + OneRules.KillGives * (Creature.InSwarm(c) ? CrowdGives : 1f));
             switch (_wholeKind)
             {
                 case BondIds.AshWarden:

@@ -52,7 +52,7 @@ namespace NeonSyndicate
             if (pl.IsDead || pl.InVehicle || pl.Mounted || pl.IsRagdolled || pl.Climbing || pl.Entering || pl.HeldPerson != null || pl.HeldVehicle != null) return "Not now.";
             if (Time.time < _lineRestAt) return "The line rests: " + Mathf.CeilToInt(_lineRestAt - Time.time) + " s.";
             if (_linkMeter < BondLineRules.Needs) return "The Link needs a quarter of the bond bar.";
-            if ((_body.transform.position - pl.transform.position).magnitude > BondLineRules.Breaks) return NameOf(r) + " is too far away.";
+            if ((_body.transform.position - pl.transform.position).magnitude > BondLineRules.Breaks + LineLonger) return NameOf(r) + " is too far away.";
             if (!CombatDirector.InCombat && !FoeNear(pl.transform.position, BondLineRules.FightNear)) return "The Link is made for fights.";
             return "";
         }
@@ -178,7 +178,7 @@ namespace NeonSyndicate
             if (_body == null || _body.Hidden || _riding) return "";
             if (_linkMeter <= 0f) return "The bond is burnt down: the line goes out.";
             float far = MathUtil.Flat(_body.transform.position - pl.transform.position).magnitude;
-            if (far > BondLineRules.Breaks || Mathf.Abs(_body.transform.position.y - pl.transform.position.y) > 9f) return "Too far apart: the line broke.";
+            if (far > BondLineRules.Breaks + LineLonger || Mathf.Abs(_body.transform.position.y - pl.transform.position.y) > 9f) return "Too far apart: the line broke.";
             _lineWallT = LineClear(pl.ChestPosition, _body.ChestPosition) ? 0f : _lineWallT + dt;
             if (_lineWallT > BondLineRules.WallSeconds) return "A wall cut the line.";
             _lineCalmT = CombatDirector.InCombat || _lineMiddle != Vector3.zero ? 0f : _lineCalmT + dt;
@@ -349,7 +349,7 @@ namespace NeonSyndicate
             if (c.IsDead)
             {
                 _lineKills++;
-                LineBack(BondLineRules.KillGives);
+                LineBack(BondLineRules.KillGives * (small ? CrowdGives : 1f));
                 return;
             }
             if (small) return;
@@ -497,7 +497,7 @@ namespace NeonSyndicate
             bool pad = Pad.Connected && Pad.LastUsed;
             string key = pad ? Pad.Tag(PadButton.North) : Act.Bare ? AssistKeyName() : "U", chord = pad ? Pad.Tag(PadButton.LT) + "+" + key : "RMB+C";
             float far = pl != null && _body != null ? MathUtil.Flat(_body.transform.position - pl.transform.position).magnitude : 0f;
-            if (far > BondLineRules.Warn) return "TOO FAR: go back to " + NameOf(Active);
+            if (far > BondLineRules.Warn + LineLonger) return "TOO FAR: go back to " + NameOf(Active);
             float wait = _tradeAt - Time.time;
             return "LINK " + Mathf.CeilToInt(_linkMeter * BondLineRules.FullSeconds) + "s  " + key + (wait > 0f ? ": swap in " + Mathf.CeilToInt(wait) : ": swap") + "  hold " + chord + ": end";
         }

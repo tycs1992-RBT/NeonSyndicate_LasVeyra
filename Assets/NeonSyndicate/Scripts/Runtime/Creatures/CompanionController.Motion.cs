@@ -183,10 +183,14 @@ namespace NeonSyndicate
             bool los = _direct || (close && !Physics.Linecast(pos + Vector3.up * 0.4f, pp + Vector3.up * 0.9f, Layers.WorldMask, QueryTriggerInteraction.Ignore));
             bool idle = CompanionFollowRules.ShouldIdle(dist, Profile.FollowDistance + (_direct ? 0f : -0.2f), los, sameLayer);
             if (FightOn && _direct) idle = MathUtil.FlatDistance(pos, target) < 0.8f;
+            // A great beast walks on to its own place beside him instead of stopping across the picture, and then turns the way he looks.
+            bool great = PetFightPlace.Large(BuiltStage) && _direct && !FightOn && !_narrowSlot04I;
+            if (great) idle = MathUtil.FlatDistance(pos, target) < (_settledR9 ? PetFightPlace.Stays : PetFightPlace.Settles);
+            _settledR9 = great && idle;
             bool plays = BuiltStage == PetStageRules.Baby && !Combat && _direct && !_narrowSlot04I;
             if (plays) idle = MathUtil.FlatDistance(pos, target) < PetStageRules.BabyLoose;
             // Recover a comfortable formation when the player backs into the companion.
-            if (_direct && dist < Profile.BodyRadius + 0.9f) idle = false;
+            if (_direct && !great && dist < Profile.BodyRadius + 0.9f) idle = false;
             // H8S: a hurt companion settles only on its sheltered slot, and an idle one steps out of the player's lane.
             if (ShelterH8S && _direct) idle = MathUtil.FlatDistance(pos, target) < CompanionSpacingRulesH8S.ShelterStopRadius;
             Vector3 yieldTo = pos;

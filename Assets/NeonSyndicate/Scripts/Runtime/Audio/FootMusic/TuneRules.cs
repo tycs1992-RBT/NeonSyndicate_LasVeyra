@@ -24,6 +24,8 @@ namespace NeonSyndicate
         public bool Boss, Breach, Big;
         /// <summary>One of these is close enough that its piece should stand ready.</summary>
         public bool BossNear, BreachNear, BigNear;
+        /// <summary>The role a great battle asks for in its running act, and the one that comes after it ("" or null: none).</summary>
+        public string Asked, AskedNext;
     }
 
     /// <summary>
@@ -101,7 +103,8 @@ namespace NeonSyndicate
                 new[] { TuneRole.Wilds, TuneRole.Day }, new[] { TuneRole.Frost, TuneRole.Wilds, TuneRole.Day }, new[] { TuneRole.Home, TuneRole.Day },
                 new[] { TuneRole.Veil, TuneRole.Underheart }, new[] { TuneRole.Underheart, TuneRole.Veil },
                 new[] { TuneRole.Fight, TuneRole.FightBig }, new[] { TuneRole.FightBig, TuneRole.Fight },
-                new[] { TuneRole.Boss, TuneRole.FightBig, TuneRole.Fight }, new[] { TuneRole.Breach, TuneRole.FightBig, TuneRole.Fight }
+                new[] { TuneRole.Boss, TuneRole.FightBig, TuneRole.Fight }, new[] { TuneRole.Breach, TuneRole.FightBig, TuneRole.Fight },
+                new[] { TuneRole.Pair, TuneRole.Boss, TuneRole.FightBig, TuneRole.Fight }, new[] { TuneRole.Titan, TuneRole.Boss, TuneRole.FightBig, TuneRole.Fight }
             };
             foreach (string[] chain in help) all[chain[0]] = chain;
             foreach (string role in TuneRole.All()) if (!all.ContainsKey(role)) all[role] = new[] { role };
@@ -161,7 +164,8 @@ namespace NeonSyndicate
         public static string LoudRole(TuneScene s)
         {
             if (s.Title) return TuneRole.Title;
-            return s.Quiet == FootQuiet.None && s.Fight ? FightRole(s.Boss, s.Breach, s.Big) : "";
+            if (s.Quiet != FootQuiet.None || !s.Fight) return "";
+            return string.IsNullOrEmpty(s.Asked) ? FightRole(s.Boss, s.Breach, s.Big) : s.Asked;
         }
 
         /// <summary>
@@ -171,6 +175,7 @@ namespace NeonSyndicate
         public static string ReadyRole(TuneScene s)
         {
             if (s.Title || (s.Quiet != FootQuiet.None && s.Quiet != FootQuiet.StreetMusic)) return "";
+            if (!string.IsNullOrEmpty(s.Asked)) return s.AskedNext ?? "";
             if (!s.Fight) return FightRole(s.BossNear, s.BreachNear, s.BigNear);
             if (s.Boss || s.Breach) return TuneRole.Victory;
             return s.BossNear || s.BreachNear || s.BigNear ? FightRole(s.BossNear, s.BreachNear, s.BigNear) : "";
@@ -230,7 +235,7 @@ namespace NeonSyndicate
             switch (role)
             {
                 case TuneRole.Fight: return FightLevel;
-                case TuneRole.FightBig: case TuneRole.Boss: case TuneRole.Breach: return BigLevel;
+                case TuneRole.FightBig: case TuneRole.Boss: case TuneRole.Breach: case TuneRole.Pair: case TuneRole.Titan: return BigLevel;
                 case TuneRole.Victory: case TuneRole.Defeat: return CloseLevel;
                 case TuneRole.Title: return TitleLevel;
                 default: return CalmLevel;

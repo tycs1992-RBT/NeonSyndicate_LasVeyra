@@ -198,7 +198,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>How much faster every pet carries him since the gift of Windrest.</summary>
-        private static float BeastPace { get { return Game.Bonds != null ? Game.Bonds.RidePace : 1f; } }
+        private static float BeastPace { get { return (Game.Bonds != null ? Game.Bonds.RidePace : 1f) * (HeartfallSystem.Facet(3) ? 1.05f : 1f); } }
 
         private void RunOn(float dt, Vector3 wish, float stick, bool fast, bool jump)
         {

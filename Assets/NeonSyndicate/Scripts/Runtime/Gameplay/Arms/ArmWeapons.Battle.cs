@@ -118,7 +118,7 @@ namespace NeonSyndicate
                 "A fully charged hit sends a wave ahead."
             };
             string head = GauntletRules.Names[(int)form].ToUpperInvariant() + "  LEVEL " + level, what = news[Mathf.Clamp(level, 0, 5)] + " The crystal on your hands grows.";
-            if (RingSystem.BoutRunning) Game.Hud.Notify(head + ". " + what, 5f);
+            if (RingSystem.BoutRunning || HeartfallSystem.Running) Game.Hud.Notify(head + ". " + what, 5f);
             else Game.Hud.Banner(head, what, LookPower.Light(ArmRules.Family(form)), 5f);
             PlayerController p = Game.Player;
             if (p == null) return;

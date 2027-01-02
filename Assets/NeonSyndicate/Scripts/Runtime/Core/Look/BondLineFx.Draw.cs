@@ -30,7 +30,7 @@ namespace NeonSyndicate
             public float Phase, MoteIn, ShardIn, Clock;
         }
 
-        private static readonly Held[] _held = new Held[2];
+        private static readonly Held[] _held = new Held[6];
         private static readonly float[] FaceLight = { 1f, 0.42f, 0.78f, 0.30f };
 
         private static Color32 C32(Color c, float a)
@@ -58,7 +58,7 @@ namespace NeonSyndicate
             Transform root = BattleFx.Root;
             if (root == null) return null;
             Held h = new Held();
-            h.Go = new GameObject(slot == 0 ? "Bond line" : "Bond line of the rival");
+            h.Go = new GameObject(slot == 0 ? "Bond line" : slot == 1 ? "Bond line of the rival" : "Bond line of an ally " + slot);
             h.Go.transform.SetParent(root, false);
             List<int> lt = new List<int>(), dt = new List<int>();
             for (int i = 0; i < Pts - 1; i++)
@@ -106,9 +106,12 @@ namespace NeonSyndicate
         /// held; a line that was not drawn for a frame is gone. grown01 is how much of it has grown from the palm,
         /// strain01 how near it is to breaking (thinner, flickers, trembles), rival the white line with the red core.
         /// </summary>
-        public static void Draw(Vector3 palm, Vector3 heart, WarFamily hand, WarFamily heartOf, float grown01, float strain01, bool rival)
+        public static void Draw(Vector3 palm, Vector3 heart, WarFamily hand, WarFamily heartOf, float grown01, float strain01, bool rival) { Draw(rival ? 1 : 0, palm, heart, hand, heartOf, grown01, strain01); }
+
+        /// <summary>The same for the line in a slot of its own: 0 his own, 1 the rival's, 2 to 4 the Echoes', 5 the one between two fighters.</summary>
+        internal static void Draw(int slot, Vector3 palm, Vector3 heart, WarFamily hand, WarFamily heartOf, float grown01, float strain01)
         {
-            int slot = rival ? 1 : 0;
+            bool rival = slot == 1;
             Held h = _held[slot];
             if (h == null || h.Go == null) { h = Make(slot); _held[slot] = h; }
             if (h == null) return;
@@ -293,7 +296,7 @@ namespace NeonSyndicate
         {
             Vector3 best = Vector3.zero;
             float near = 4f;
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; s < _held.Length; s++)
             {
                 Held h = _held[s];
                 if (h == null || h.LastFrame < Time.frameCount - 2) continue;
@@ -309,7 +312,7 @@ namespace NeonSyndicate
 
         private static void ResetHeld()
         {
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; s < _held.Length; s++)
             {
                 Held h = _held[s];
                 if (h == null) continue;

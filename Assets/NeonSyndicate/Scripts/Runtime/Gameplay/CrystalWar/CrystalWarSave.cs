@@ -42,6 +42,8 @@ namespace NeonSyndicate
         public BattleSave Battle = new BattleSave();
         /// <summary>The breaches: wins, the open marks on the map, the best of the endless one.</summary>
         public HordeSave Horde = new HordeSave();
+        /// <summary>Run 9: the Heartfalls: wins and best times of each tier, and the facets of Heartglass.</summary>
+        public HeartfallSave Heartfall = new HeartfallSave();
     }
 
     /// <summary>One keep's lasting state. Clocks are absolute in-game hours; -1 means not set.</summary>

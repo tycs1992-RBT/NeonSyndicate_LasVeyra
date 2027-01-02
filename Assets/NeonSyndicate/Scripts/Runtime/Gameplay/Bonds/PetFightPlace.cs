@@ -56,8 +56,18 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ the big ones
 
-        /// <summary>Following, a big one goes this share of its distance ahead of him.</summary>
-        public const float Ahead = 0.75f;
+        /// <summary>
+        /// Where a big one stands while nothing happens: well to his side and a little ahead, so that he sees it whole and it hides
+        /// nothing. Width: half the body.
+        /// </summary>
+        public static Vector3 Beside(Vector3 hero, Vector3 forward, int side, float width)
+        {
+            Vector3 f = FlatWay(forward), right = new Vector3(f.z, 0f, -f.x) * (side >= 0 ? 1f : -1f);
+            return hero + right * (Mathf.Max(0f, width) + 2.7f) + f * 1.7f;
+        }
+
+        /// <summary>It settles this near to that spot, and stays until the spot has moved this far.</summary>
+        public const float Settles = 1f, Stays = 3.2f;
 
         /// <summary>True for the stages that would hide the fight if they stood in it.</summary>
         public static bool Large(int stage) { return stage >= PetStageRules.Senior; }

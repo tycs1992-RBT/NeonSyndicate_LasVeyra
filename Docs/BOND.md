@@ -5,6 +5,10 @@ any work on the pets. Hands first stays the rule in every run: power leaves his 
 that exists (`Gameplay/Bonds`, `Creatures/Companion*`): levels, hearts, ranks, tag moves, stepping in and the Bond Form stay.
 There is never a second pet system.
 
+**Since 1 January 2027 the runs after Run 8 follow a new plan, `Docs/TOGETHER.md`**: a game for up to four players who fight great battles
+together. Run 9 is Heartfall, the battle of twenty minutes (`Docs/HEARTFALL.md`). The orbs, the other Engines and the Rite of the Crown in the
+table below move to Runs 15 and 17 of that plan. What this page says about the pet itself stays true.
+
 ## 1. The story under it
 
 - The **Veyari** lived here long before Las Veyra. The city and the Veyr family carry their name.

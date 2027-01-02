@@ -15,6 +15,7 @@ namespace NeonSyndicate
         {
             public string Text;
             public float Time;
+            public bool Battle;
         }
 
         private sealed class Popup
@@ -89,19 +90,33 @@ namespace NeonSyndicate
 
         // ------------------------------------------------------------------ api
 
-        public void Notify(string text, float seconds)
+        public void Notify(string text, float seconds) { AddNote(text, seconds, false); }
+
+        /// <summary>What a great battle says. While it runs nothing else speaks: short news is dropped, long news waits for the end.</summary>
+        public void NotifyBattle(string text, float seconds) { AddNote(text, seconds, true); }
+
+        private void AddNote(string text, float seconds, bool battle)
         {
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text) || (!battle && HeartfallSystem.Running && text.Length <= 46)) return;
             text = LookWords.Shown(PadWords.Now(text));
             foreach (Note n in _notes) if (n.Text == text) { n.Time = Mathf.Max(n.Time, seconds); return; }
-            _notes.Add(new Note { Text = text, Time = seconds });
+            if (!battle && HeartfallSystem.Running && WaitingNotes() >= 3) return;
+            _notes.Add(new Note { Text = text, Time = seconds, Battle = battle });
             if (_notes.Count > 7) _notes.RemoveAt(0);
             if (Game.Audio != null) Game.Audio.Note();
+        }
+
+        private int WaitingNotes()
+        {
+            int k = 0;
+            for (int i = 0; i < _notes.Count; i++) if (!_notes[i].Battle) k++;
+            return k;
         }
 
         /// <summary>Long notes (tips, new quests) wait while the player fights; short ones that matter now still show.</summary>
         private static bool Waits(Note n)
         {
+            if (HeartfallSystem.Running) return !n.Battle;
             return n.Text.Length > 46 && CombatDirector.InCombat && Game.IsPlaying;
         }
 
@@ -436,6 +451,8 @@ namespace NeonSyndicate
             float hp = p.Health.Health / Mathf.Max(1f, p.Health.MaxHealth);
             float low = hp < 0.3f ? (0.3f - hp) / 0.3f * (0.6f + Mathf.Sin(Time.unscaledTime * 6f) * 0.25f) : 0f;
             float a = SeeingRules.RedAlpha(Settings.HitRed, _damageAlpha, low);
+            // Down in a great battle he has to see whom to strike: only a red rim then.
+            if (p.Kneels) a = Mathf.Min(a, 0.28f);
             if (a > 0.01f) DrawRed(new Rect(0f, 0f, W, H), a);
             if (Game.Abilities != null && Game.Abilities.ThirdEyeActive) UIKit.Tex(new Rect(0f, 0f, W, H), UIKit.Vignette, new Color(0.2f, 0.9f, 1f, 0.55f));
             DrawVeilVignette(W, H);
@@ -636,7 +653,7 @@ namespace NeonSyndicate
                 UIKit.Text(new Rect(x - 600f, y - 40f, 600f, 40f), _vehicleName, 34, new Color(0.4f, 0.95f, 1f, a), TextAnchor.LowerRight, FontStyle.Bold);
                 y -= 46f;
             }
-            if (_districtTime > 0f && !string.IsNullOrEmpty(_districtName))
+            if (_districtTime > 0f && !string.IsNullOrEmpty(_districtName) && !HeartfallSystem.Running)
             {
                 float a = Mathf.Clamp01(_districtTime);
                 // Above the speedometer in a vehicle (as before). On foot (or with the speedometer off) the two large lines

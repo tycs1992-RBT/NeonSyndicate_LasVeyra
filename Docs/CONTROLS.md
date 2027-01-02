@@ -77,6 +77,27 @@ are in Pause > MOVES, and the Proving Ring in front of Veyra Lofts has a practic
 | Draw the last gun, or put it away (in a fight, D-pad right behind a guard held longer than half a second casts its quick power instead) | Tap Tab | Tap LB + D-pad right |
 | Gadgets 1 and 2 while no gun is out | Hold 1 or 2, let go | Hold D-pad left or right, let go |
 
+## Heartfall: the great battle
+
+Everything you know from a fight works here too. These are the moves only a Heartfall has. Each one shows a hint the first time.
+
+| What | Keyboard and mouse | Controller |
+|---|---|---|
+| Call a Heartfall at the splinter in the home court (Free Roam, or the story once your pet is a Senior) | E, then arrows or mouse and Enter | Y (Triangle), then D-pad and A (Cross) |
+| Act 1: break the seals of the ward from the saddle | Left mouse bites, hold it for the breath | RB bites, RT breathes |
+| Act 2: let an anchor sing once its ring is full | E at its foot | Y (Triangle) at its foot |
+| Act 3, first pair: a perfect guard opens the Gate | Right mouse at the last moment | LB (L1) at the last moment |
+| Act 3, second pair: lay the line of the Link across their thread | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
+| Act 4: off the ground when it glows | E beside your pet, then Space | Y (Triangle) beside your pet, then A (Cross) |
+| Act 4: cut the strings with the line of the Link | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
+| Act 4, the race: become one and strike the heart | Hold C | Hold Y (Triangle) |
+| Down, not out: strike from the ground, one beaten enemy lifts you | Left mouse, hold for the palm | RB (R1), hold RT (R2) for the palm |
+| Help a fallen Echo up | E beside them | Y (Triangle) beside them |
+| Shared Fusion: set off a mark an ally left | Strike the marked enemy | Strike the marked enemy |
+| Take a hand: a second line to an ally within 14 metres | Hold right mouse, press C | Hold LT (L2), hold Y (Triangle) |
+| Two as one: Unleash while an ally shows READY | Hold right mouse, tap C | Hold LT (L2), tap Y (Triangle) |
+| The chest, and the page after it | E, then arrows or mouse and Enter | Y (Triangle), then D-pad and A (Cross) |
+
 ## Guns
 
 A gun is drawn on purpose and goes away by itself about six seconds after the fight. While it is out the buttons have their old

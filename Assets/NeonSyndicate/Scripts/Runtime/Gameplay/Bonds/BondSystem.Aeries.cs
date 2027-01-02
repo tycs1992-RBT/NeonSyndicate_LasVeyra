@@ -40,7 +40,7 @@ namespace NeonSyndicate
         /// <summary>What the gifts are worth now: how fast a pet carries him, how hard it strikes with him, how long they stay one.</summary>
         internal float RidePace { get { return AerieRules.Pace(Aeries); } }
         internal float RideMight { get { return AerieRules.Might(Aeries); } }
-        internal float OneLasts { get { return AerieRules.Lasts(Aeries); } }
+        internal float OneLasts { get { return (AerieRules.Lasts(Aeries)) * (HeartfallSystem.Facet(4) ? 1f + 2f / OneRules.FightSeconds : 1f) * HeartfallSystem.OneLonger; } }
 
         /// <summary>True while a nest gives its gift.</summary>
         public bool GiftOn { get { return _giftAt != null; } }

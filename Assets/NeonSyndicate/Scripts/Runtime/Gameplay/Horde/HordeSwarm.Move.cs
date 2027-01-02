@@ -8,23 +8,29 @@ namespace NeonSyndicate
     /// </summary>
     public sealed partial class HordeSwarm
     {
-        private const int Side = 64, Mask = Side - 1, Cells = Side * Side;
+        private const int SideMost = 128, CellsMost = SideMost * SideMost;
+        /// <summary>The window of known ground: 64 m round him in a breach, 128 m round the middle of a great battle.</summary>
+        private int _side = 64, _mask = 63, _cells = 64 * 64;
+        private bool _fixed;
         private const byte Unknown = 0, Open = 1, Shut = 2;
         private const int RaysMost = 220;
-        private readonly float[] _high = new float[Cells];
-        private readonly byte[] _kind = new byte[Cells];
-        private readonly int[] _cellX = new int[Cells], _cellZ = new int[Cells];
-        private readonly ushort[] _far = new ushort[Cells];
-        private readonly int[] _line = new int[Cells];
+        private readonly float[] _high = new float[CellsMost];
+        private readonly byte[] _kind = new byte[CellsMost];
+        private readonly int[] _cellX = new int[CellsMost], _cellZ = new int[CellsMost];
+        private readonly ushort[] _far = new ushort[CellsMost];
+        private readonly int[] _line = new int[CellsMost];
         private int _midX, _midZ, _scan;
         private float _floor, _fieldAt;
         private bool _fresh;
 
         private void StartGround(Vector3 centre)
         {
-            System.Array.Clear(_kind, 0, Cells);
-            for (int i = 0; i < Cells; i++) _far[i] = ushort.MaxValue;
+            System.Array.Clear(_kind, 0, _cells);
+            for (int i = 0; i < _cells; i++) _far[i] = ushort.MaxValue;
             _floor = centre.y;
+            _side = _fixed ? SideMost : 64;
+            _mask = _side - 1;
+            _cells = _side * _side;
             _midX = Mathf.FloorToInt(centre.x);
             _midZ = Mathf.FloorToInt(centre.z);
             _scan = 0;
@@ -32,23 +38,22 @@ namespace NeonSyndicate
             _fresh = true;
         }
 
-        private static int Cell(int x, int z) { return (x & Mask) + (z & Mask) * Side; }
+        private int Cell(int x, int z) { return (x & _mask) + (z & _mask) * _side; }
 
         /// <summary>One step of looking the ground up, nearest to the middle first at the start, and the ways to him four times a second.</summary>
         private void Ground(Vector3 round)
         {
             int x = Mathf.FloorToInt(round.x), z = Mathf.FloorToInt(round.z);
-            if (Mathf.Abs(x - _midX) > 3 || Mathf.Abs(z - _midZ) > 3) { _midX = x; _midZ = z; _scan = 0; }
+            if (!_fixed && (Mathf.Abs(x - _midX) > 3 || Mathf.Abs(z - _midZ) > 3)) { _midX = x; _midZ = z; _scan = 0; }
             float g;
-            if (Height(round, out g)) _floor = g;
-            else _floor = round.y;
+            if (!_fixed) _floor = Height(round, out g) ? g : round.y;
             int rays = 0;
             for (int n = 0; n < 1024 && rays < RaysMost; n++)
             {
                 // A square spiral would be nicer; rows from the middle outward are enough and cost nothing.
-                int row = _scan / Side, col = _scan % Side;
-                int cz = _midZ + ((row & 1) == 0 ? row / 2 : -1 - row / 2), cx = _midX - Side / 2 + col;
-                _scan = (_scan + 1) % Cells;
+                int row = _scan / _side, col = _scan % _side;
+                int cz = _midZ + ((row & 1) == 0 ? row / 2 : -1 - row / 2), cx = _midX - _side / 2 + col;
+                _scan = (_scan + 1) % _cells;
                 int c = Cell(cx, cz);
                 if (_kind[c] != Unknown && _cellX[c] == cx && _cellZ[c] == cz) continue;
                 rays++;
@@ -56,7 +61,7 @@ namespace NeonSyndicate
             }
             if (Time.time < _fieldAt && !_fresh) return;
             _fresh = false;
-            _fieldAt = Time.time + 0.25f;
+            _fieldAt = Time.time + (_fixed ? 0.4f : 0.25f);
             Ways(x, z);
         }
 
@@ -111,7 +116,7 @@ namespace NeonSyndicate
         /// <summary>How many steps each open cell is away from him, walls and high steps in between counted.</summary>
         private void Ways(int px, int pz)
         {
-            for (int i = 0; i < Cells; i++) _far[i] = ushort.MaxValue;
+            for (int i = 0; i < _cells; i++) _far[i] = ushort.MaxValue;
             int head = 0, tail = 0;
             float h;
             if (!Known(px, pz, out h))
@@ -137,7 +142,7 @@ namespace NeonSyndicate
                 for (int d = 0; d < 8; d++)
                 {
                     int nx = x + Dx[d], nz = z + Dz[d];
-                    if (nx < _midX - Side / 2 || nx >= _midX + Side / 2 || nz < _midZ - Side / 2 || nz >= _midZ + Side / 2) continue;
+                    if (nx < _midX - _side / 2 || nx >= _midX + _side / 2 || nz < _midZ - _side / 2 || nz >= _midZ + _side / 2) continue;
                     int n = Cell(nx, nz);
                     if (_far[n] <= next || _kind[n] != Open || _cellX[n] != nx || _cellZ[n] != nz) continue;
                     if (Mathf.Abs(_high[n] - _high[c]) > 0.95f) continue;
@@ -145,7 +150,7 @@ namespace NeonSyndicate
                     if (d >= 4 && (!Known(nx, z, out h) || !Known(x, nz, out h))) continue;
                     _far[n] = next;
                     _line[tail++] = n;
-                    if (tail >= Cells) return;
+                    if (tail >= _cells) return;
                 }
             }
         }
@@ -153,7 +158,7 @@ namespace NeonSyndicate
         private static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1 }, Dz = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
         /// <summary>The way from a point toward a goal near him: straight when nothing stands between, else down the field.</summary>
-        private Vector3 WayTo(Vector3 from, Vector3 goal)
+        private Vector3 WayTo(Vector3 from, Vector3 goal, bool field)
         {
             Vector3 to = goal - from;
             to.y = 0f;
@@ -161,6 +166,17 @@ namespace NeonSyndicate
             if (m < 0.05f) return Vector3.zero;
             to /= m;
             if (Clear(from, to, Mathf.Min(m, 16f))) return to;
+            if (!field)
+            {
+                // The field leads to him only. Toward anybody else it feels its way round what stands there.
+                for (int a = 1; a <= 4; a++)
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector3 turned = GreatRules.Turned(to, 28f * a * side);
+                        if (Clear(from, turned, Mathf.Min(m, 4.5f))) return turned;
+                    }
+                return to;
+            }
             int x = Mathf.FloorToInt(from.x), z = Mathf.FloorToInt(from.z), c = Cell(x, z);
             int best = _cellX[c] == x && _cellZ[c] == z ? _far[c] : ushort.MaxValue;
             Vector3 way = to;
@@ -210,9 +226,8 @@ namespace NeonSyndicate
         }
 
         /// <summary>Keeps the bodies apart from each other and out of him. 60 bodies are 1,770 pairs, a fraction of a tenth of a millisecond.</summary>
-        private void Room(PlayerController p, float dt)
+        private void Room(PlayerController hero, float dt)
         {
-            Vector3 him = p != null ? p.transform.position : Vector3.one * 99999f;
             for (int i = 0; i < Most; i++)
             {
                 if (!_alive[i] || Agents[i].Lift > 0.6f || _wing[i].On) continue;
@@ -232,9 +247,10 @@ namespace NeonSyndicate
                     a.x -= dx;
                     a.z -= dz;
                 }
-                if (_mind[i].Deed != SwarmDeed.Leap)
+                if (_mind[i].Deed != SwarmDeed.Leap && hero != null)
                 {
-                    float dx = a.x - him.x, dz = a.z - him.z, need = 0.42f + ra, d2 = dx * dx + dz * dz;
+                    Vector3 him = PreyOf(i, hero).transform.position;
+                    float dx = a.x - him.x, dz = a.z - him.z, need = 0.42f + _wide + ra, d2 = dx * dx + dz * dz;
                     if (d2 < need * need && Mathf.Abs(him.y - a.y) < 1.5f)
                     {
                         float d = Mathf.Max(0.05f, Mathf.Sqrt(d2)), out1 = need - d;
@@ -260,8 +276,8 @@ namespace NeonSyndicate
             get
             {
                 int n = 0;
-                for (int i = 0; i < Cells; i++) if (_kind[i] != Unknown) n++;
-                return n / (float)Cells;
+                for (int i = 0; i < _cells; i++) if (_kind[i] != Unknown) n++;
+                return n / (float)_cells;
             }
         }
     }

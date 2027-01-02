@@ -780,6 +780,7 @@ namespace NeonSyndicate
     {
         public static void ResetStatics()
         {
+            BondSystem.BarRate = 1f;
             CompanionBudget.ResetStatics();
             CompanionBodyFactory.ResetStatics();
             CompanionController.ResetStatics();

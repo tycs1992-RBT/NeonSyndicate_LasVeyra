@@ -31,6 +31,9 @@ namespace NeonSyndicate
             public Vector3 Vel, From, To, Way;
             public bool Done, Asleep;
             public ResonanceState Mark;
+            /// <summary>Whom it hunts (a place in Preys), and when it thinks about it again.</summary>
+            public int Prey;
+            public float ThinkAt;
         }
 
         private readonly Mind[] _mind = new Mind[Most];
@@ -84,6 +87,7 @@ namespace NeonSyndicate
         public void Begin(Vector3 centre, int tier, float health, float bite, float blow)
         {
             Clear();
+            _fixed = Preys.Count > 0;
             _tier = Mathf.Clamp(tier, 1, HordeRules.Tiers);
             _health = Mathf.Max(1f, health);
             _bite = Mathf.Max(0.5f, bite);
@@ -96,7 +100,7 @@ namespace NeonSyndicate
         }
 
         /// <summary>Puts one swarmer into the world at the mouth of the tear. Way is where it runs first. -1 when all rows are taken.</summary>
-        public int Add(int kind, Vector3 at, Vector3 way)
+        public int Add(int kind, Vector3 at, Vector3 way, int prey = -1)
         {
             int k = Mathf.Clamp(kind, 0, SwarmMesh.Kinds - 1);
             for (int i = 0; i < Most; i++)
@@ -106,7 +110,7 @@ namespace NeonSyndicate
                 way.y = 0f;
                 Vector3 go = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward;
                 Agents[i] = new SwarmAgent { Pos = at, Kind = k, Size = size, Rise = 1f, Phase = UnityEngine.Random.value * 10f, Yaw = Mathf.Atan2(go.x, go.z) * Mathf.Rad2Deg };
-                _mind[i] = new Mind { Deed = SwarmDeed.Rise, Length = SwarmRules.RiseTime, Way = go, Vel = go * SwarmRules.RiseSpeed, Next = Time.time + UnityEngine.Random.Range(0.4f, 1.6f) };
+                _mind[i] = new Mind { Prey = prey, Deed = SwarmDeed.Rise, Length = SwarmRules.RiseTime, Way = go, Vel = go * SwarmRules.RiseSpeed, Next = Time.time + UnityEngine.Random.Range(0.4f, 1.6f) };
                 _wing[i] = default(Wing);
                 _alive[i] = true;
                 _count++;

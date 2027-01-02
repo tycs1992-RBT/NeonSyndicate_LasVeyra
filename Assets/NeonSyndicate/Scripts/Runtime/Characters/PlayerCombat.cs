@@ -195,8 +195,8 @@ namespace NeonSyndicate
                 // In a clash he stands and pushes: a dodge or a drink would freeze and run on after it.
                 if (!Clashing)
                 {
-                    if (Act.Heal) TryDrink();
-                    if (Act.Dodge) BufferDodge04G(wish);
+                    if (Act.Heal && !P.Kneels) TryDrink();
+                    if (Act.Dodge && !P.Kneels) BufferDodge04G(wish);
                     AdvanceDodge04G();
                 }
             }
@@ -1151,6 +1151,8 @@ namespace NeonSyndicate
         {
             // One with a master: the blow tears the two apart instead (BondSystem.One).
             if (Game.Bonds != null && Game.Bonds.BreaksInstead(info)) return true;
+            // In a great battle he goes down on one knee and can win his way up again.
+            if (HeartfallSystem.Catches(P)) return true;
             float cd = CombatDirector.LastStandCooldown;
             if (cd <= 0f) return false;
             if (Time.time - _lastStand < cd) return false;

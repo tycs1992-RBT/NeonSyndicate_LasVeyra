@@ -42,6 +42,7 @@ namespace NeonSyndicate
             Step("Proving Ring", () => Add<RingSystem>(systems, "Proving Ring").Init());
             Step("Hordes", () => Add<HordeSystem>(systems, "Hordes").Init());
             Step("Sky hunters", () => Add<SkyHunters>(systems, "Sky hunters").Init());
+            Step("Heartfall", () => Add<HeartfallSystem>(systems, "Heartfall").Init());
             Step("Artifacts", () => Add<ArtifactEffects>(systems, "Artifacts").Init());
             Step("Gun traits", () => Add<GunTraitSystem>(systems, "Gun traits").Init());
             Step("Turf", () => Add<TurfSystem>(systems, "Turf").Init());
@@ -98,6 +99,7 @@ namespace NeonSyndicate
             ObjectSounds.ResetStatics();
             StoryWalk.ResetStatics();
             PrologueDuel.ResetStatics();
+            HeartWalk.ResetStatics();
             FightWalk.ResetStatics();
             StoryEnding.ResetStatics();
             StoryTune.ResetStatics();
@@ -115,6 +117,8 @@ namespace NeonSyndicate
             RingPlace.ResetStatics();
             HordeSystem.ResetStatics();
             SkyHunters.ResetStatics();
+            HeartfallSystem.ResetStatics();
+            EchoLooks.ResetStatics();
             GunTraitSystem.ResetStatics();
             TurfSystem.ResetStatics();
             FootMusic.ResetStatics();

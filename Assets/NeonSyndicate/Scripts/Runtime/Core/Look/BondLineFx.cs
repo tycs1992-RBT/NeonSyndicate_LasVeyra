@@ -29,7 +29,7 @@ namespace NeonSyndicate
         {
             BigKit.Step(dt);
             int frame = Time.frameCount;
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; s < _held.Length; s++)
             {
                 Held h = _held[s];
                 if (h != null && h.Shown && h.LastFrame < frame - 1) Hide(h);

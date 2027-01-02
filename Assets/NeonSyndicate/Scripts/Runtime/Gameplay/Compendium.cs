@@ -353,6 +353,8 @@ namespace NeonSyndicate
 
         private void DrawToasts(float W, float H)
         {
+            // The book fills silently while a Heartfall is fought.
+            if (HeartfallSystem.Running) return;
             float y = CalmHud.OpenToasts(210f, _toasts.Count);
             for (int i = 0; i < _toasts.Count; i++)
             {

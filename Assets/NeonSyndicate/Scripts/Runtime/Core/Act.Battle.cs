@@ -34,7 +34,7 @@ namespace NeonSyndicate
         private static bool GuardFirst { get { return BareFight && Pad.Held(PadButton.LB) && Pad.HeldTime(PadButton.LB) > 0.2f; } }
 
         /// <summary>His palms are open and aim: right mouse button (which also guards) or LT.</summary>
-        public static bool FarAimHeld { get { return Free && Bare && (GInput.GameMouse(1) || (PadFree && Pad.Held(PadButton.LT))); } }
+        public static bool FarAimHeld { get { return Free && Bare && (GInput.GameMouse(1) || (PadFree && Pad.Held(PadButton.LT)) || (Game.Player != null && Game.Player.Kneels)); } }
 
         /// <summary>The palm blast: the attack button (left mouse, RB) went down while the palms aim.</summary>
         public static bool PalmDown { get { return FarAimHeld && (GInput.GameMouseDown(0) || (PadFree && !Pad.Held(PadButton.LB) && Pad.Down(PadButton.RB))); } }

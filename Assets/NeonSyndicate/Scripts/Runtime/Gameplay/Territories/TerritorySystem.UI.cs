@@ -123,7 +123,7 @@ namespace NeonSyndicate
         private void DrawTerritoryHint(float width, float height)
         {
             if (this == null || !Game.IsPlaying || Game.Player == null || Game.Player.IsDead || QaTools.Busy) return;
-            if ((Game.Inner != null && Game.Inner.IsInner) || (Game.Missions != null && Game.Missions.Active != null)) return;
+            if ((Game.Inner != null && Game.Inner.IsInner) || (Game.Missions != null && Game.Missions.Active != null) || HeartfallSystem.Running) return;
             string hint = UiNearbyHint();
             if (string.IsNullOrEmpty(hint)) return;
             Rect panel = CalmHud.Site(new Rect(width - 440f, height - 348f, 410f, 132f));

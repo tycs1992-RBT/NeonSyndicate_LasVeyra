@@ -208,7 +208,7 @@ namespace NeonSyndicate
                 CalmHud.Part(CalmBlock.Map);
                 return false;
             }
-            if (CalmHud.Alpha(CalmBlock.Compass) <= 0f) return true;
+            if (CalmHud.Alpha(CalmBlock.Compass) <= 0f || HeartfallSystem.Running) return true;
             CalmHud.Part(CalmBlock.Compass);
             Rect r = CalmLayout.Compass(W, H);
             string title;

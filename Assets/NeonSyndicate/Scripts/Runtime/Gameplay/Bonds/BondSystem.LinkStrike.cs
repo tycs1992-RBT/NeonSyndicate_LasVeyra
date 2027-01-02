@@ -90,7 +90,7 @@ namespace NeonSyndicate
             CompanionRecord r = Active;
             if (r == null || _formOn || _lineOn || Spent || !Partner(r)) return;
             bool was = PetHeartRules.Full(_linkMeter);
-            _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()));
+            _linkMeter = PetHeartRules.Fill(_linkMeter, add * ResonatorRules.BondRate(HearthCore.Level()) * BarRate);
             if (was || !PetHeartRules.Full(_linkMeter)) return;
             PetSounds.Play2D(PetSounds.Clip.LinkFull, 0.6f, 1f);
             if (_body != null) _body.Glow(1.8f);

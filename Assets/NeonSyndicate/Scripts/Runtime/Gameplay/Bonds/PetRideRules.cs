@@ -27,7 +27,7 @@ namespace NeonSyndicate
         public const int Seat = 0, HoldL = 1, HoldR = 2, FootL = 3, FootR = 4, Points = 5;
 
         /// <summary>How near he has to stand to its flank to get on, and how long the leap into the saddle takes.</summary>
-        public const float MountReach = 2.2f, HopSeconds = 0.42f;
+        public const float MountReach = 3.6f, HopSeconds = 0.42f;
 
         /// <summary>A master runs and flies this much faster than a senior.</summary>
         public const float MasterPace = 1.15f;

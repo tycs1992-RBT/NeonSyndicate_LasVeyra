@@ -825,6 +825,12 @@
    "files": [
     "Assets/NeonSyndicate/Scripts/Runtime/Creatures/Creature.Brain.cs"
    ]
+  },
+  {
+   "reason": "Owner order 2027-01-01, Run 9: Heartfall, the great battle in four acts",
+   "files": [
+    "Assets/NeonSyndicate/Scripts/Runtime/Gameplay/Territories/TerritorySystem.cs"
+   ]
   }
  ],
  "new_in": [

@@ -36,12 +36,14 @@ namespace NeonSyndicate.Tests
                 TuneTrack t = TuneRules.Pick(Full, role, "", null, 5, true);
                 bool own = Full.Of(role).Count > 0;
                 if (own) Assert.That(t != null && t.Is(role), Is.True, role + " plays its own piece");
+                // The two acts of a Heartfall borrow the piece of a boss.
+                else if (role == TuneRole.Pair || role == TuneRole.Titan) Assert.That(t != null && t.Is(TuneRole.Boss), Is.True, role + " borrows a boss piece");
                 else Assert.That(t, Is.Null, role + " is silent");
             }
             // With only one calm and one fight piece in the table every place and every fight still finds something.
             TuneBook small = TuneBook.Read("a|day\nb|fight");
             foreach (string role in new[] { "day", "night", "strip", "wilds", "frost", "home" }) Assert.That(TuneRules.Pick(small, role, "", null, 5, false).File, Is.EqualTo("a"), role);
-            foreach (string role in new[] { "fight", "fight_big", "boss", "breach" }) Assert.That(TuneRules.Pick(small, role, "", null, 5, true).File, Is.EqualTo("b"), role);
+            foreach (string role in new[] { "fight", "fight_big", "boss", "breach", "pair", "titan" }) Assert.That(TuneRules.Pick(small, role, "", null, 5, true).File, Is.EqualTo("b"), role);
             foreach (string role in new[] { "title", "victory", "defeat", "end_mercy", "end_power", "radio_0", "street_0" }) Assert.That(TuneRules.Pick(small, role, "", null, 5, true), Is.Null, role);
             // A calm piece never stands in for a fight, nor the other way round.
             foreach (string role in new[] { "day", "night", "strip", "wilds", "frost", "veil", "home", "underheart" })

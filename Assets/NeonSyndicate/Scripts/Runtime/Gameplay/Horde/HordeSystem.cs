@@ -32,7 +32,8 @@ namespace NeonSyndicate
         /// <summary>The live system, or null before the boot step.</summary>
         public static HordeSystem Instance { get; private set; }
         /// <summary>True while a breach runs, from its opening until the tear folds. A plain flag, so that pure rules may read it.</summary>
-        public static bool InBreach { get; private set; }
+        public static bool InBreach { get { return _inBreach || HeartfallSystem.Running; } private set { _inBreach = value; } }
+        private static bool _inBreach;
         /// <summary>The stage, the wave and the streak of the breach that runs, for other systems and the test bot.</summary>
         public static HordeStage Stage { get { return Instance != null && Instance._run != null ? Instance._run.Stage : HordeStage.None; } }
         public static int Wave { get { return Instance != null && Instance._run != null ? Instance._run.Wave : 0; } }

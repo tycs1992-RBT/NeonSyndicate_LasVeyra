@@ -135,6 +135,13 @@ namespace NeonSyndicate
             CharacterBase far = Game.Creatures != null ? Game.Creatures.ActiveBoss : null;
             s.BossNear = s.Boss || (far != null && (far.transform.position - at).sqrMagnitude < BossNear * BossNear);
             if (boss != null) _boss = boss;
+            HeartAct act = HeartfallSystem.Act;
+            if (act < HeartAct.Fall || act > HeartAct.Titan) return;
+            // A Heartfall turns its music with its acts; the piece of the next act stands ready.
+            _foes = Mathf.Max(_foes, 1);
+            _strong = true;
+            s.Asked = act == HeartAct.Fall ? TuneRole.FightBig : act == HeartAct.Storm ? TuneRole.Breach : act == HeartAct.Wardens ? TuneRole.Pair : TuneRole.Titan;
+            s.AskedNext = act == HeartAct.Fall ? TuneRole.Breach : act == HeartAct.Storm ? TuneRole.Pair : act == HeartAct.Wardens ? TuneRole.Titan : TuneRole.Victory;
         }
 
         // ------------------------------------------------------------------ what has just been won

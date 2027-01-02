@@ -350,6 +350,8 @@ namespace NeonSyndicate
             DuelFraming(p, aim, dt, ref wantDist, ref wantShoulder);
             FightFraming(ref wantDist, ref wantFov);
             MountFraming(p, ref wantDist, ref wantShoulder, ref wantFov);
+            // Before a giant the camera steps back, so the picture holds more of it than its knees.
+            wantDist *= HeartfallSystem.CameraFar;
             // Local framing preserves the selected view, first-person option and all outdoor travel camera settings.
             if (Game.Inhabited != null && Game.Inhabited.isActiveAndEnabled && Game.Inhabited.IsOperational && Game.Inhabited.Inside)
             {
@@ -504,6 +506,7 @@ namespace NeonSyndicate
                 if (h.distance <= 0f || RingPlace.LooksThrough(h.collider)) continue;
                 if (h.distance < best) best = h.distance;
             }
+            best = HeartfallSystem.CameraRoom(pivot, dir, best);
             return Mathf.Max(0.35f, best - 0.08f);
         }
 

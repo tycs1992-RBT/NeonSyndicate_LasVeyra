@@ -161,7 +161,8 @@ namespace NeonSyndicate
                     site.Marker.Label = site.Title + (state.Owned ? " / owned tier " + state.Fortification : " / opt-in relay challenge");
                     site.Marker.ShowOnMap = state.Discovered || site.Definition.hub;
                 }
-                site.Art.gameObject.SetActive(outer); site.Marker.Visible = outer;
+                bool here = outer && !HeartfallSystem.Covers(site.Origin);
+                site.Art.gameObject.SetActive(here); site.Marker.Visible = here;
             }
             if (_homeDisplay != null) { _homeDisplay.SetProgress(Book.OwnedCount); _homeDisplay.gameObject.SetActive(outer); }
         }

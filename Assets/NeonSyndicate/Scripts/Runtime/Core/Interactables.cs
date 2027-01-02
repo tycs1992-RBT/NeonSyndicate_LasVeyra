@@ -32,6 +32,9 @@ namespace NeonSyndicate
         public int Priority;
         /// <summary>The priority of prompts created by a quest step, the quest resume point and quest talk prompts.</summary>
         public const int QuestPriority = 10;
+
+        /// <summary>Prompts of a Heartfall carry this or more: while one is fought, no door, guide or flag may take the button.</summary>
+        public const int BattlePriority = 12;
         private bool _inside;
         private float _cooldown;
 
@@ -140,6 +143,8 @@ namespace NeonSyndicate
             {
                 Interactable it = All[i];
                 if (it == null || it.AutoTrigger) continue;
+                // In a Heartfall only the battle's own hands (an anchor, a fallen friend, the chest) and the pet's back ask for the button.
+                if (it.Priority >= 0 && it.Priority < BattlePriority && HeartfallSystem.Running) continue;
                 if (!it.Available(pos, inVehicle)) continue;
                 float d = MathUtil.FlatSqrDistance(pos, it.transform.position);
                 if (best != null && !InteractRules.Prefer(it.Priority, d, bp, bd)) continue;

@@ -20,6 +20,7 @@ namespace NeonSyndicate
         public bool YieldingH8S { get { return _yieldH8S && Mode == CompanionMode.Follow; } }
 
         private bool _tightH8S;
+        private bool _settledR9;
         private float _viewTimerH8S;
         private bool _viewAltH8S;
         private Vector3 _viewOffsetH8S;
@@ -34,9 +35,9 @@ namespace NeonSyndicate
                 return CompanionSpacingRulesH8S.ShelterSlot(pp, ShelterFromH8S, pl.transform.forward, Profile.Side, Profile.FollowDistance + CompanionSpacingRulesH8S.ShelterExtra);
             if (FightOn) return FightAt;
             if (BuiltStage == PetStageRules.Baby && !Combat) return PetStageRules.BabySpot(pp, pl.transform.forward, Profile.Side);
-            Vector3 slot = CompanionFollowRules.Slot(pp, pl.transform.forward, Profile.Side, Profile.FollowDistance + (Combat ? -0.4f : 0f));
-            // A great beast goes a little ahead of him, where he sees it whole.
-            return PetFightPlace.Large(BuiltStage) ? slot + MathUtil.Flat(pl.transform.forward).normalized * (Profile.FollowDistance * PetFightPlace.Ahead) : slot;
+            // A great beast goes wide and a little ahead of him, where he sees it whole.
+            if (PetFightPlace.Large(BuiltStage)) return PetFightPlace.Beside(pp, pl.transform.forward, Profile.Side, Profile.BodyRadius);
+            return CompanionFollowRules.Slot(pp, pl.transform.forward, Profile.Side, Profile.FollowDistance + (Combat ? -0.4f : 0f));
         }
 
         /// <summary>The height of the body's centre above a floor point (hovering bodies at their current hover).</summary>

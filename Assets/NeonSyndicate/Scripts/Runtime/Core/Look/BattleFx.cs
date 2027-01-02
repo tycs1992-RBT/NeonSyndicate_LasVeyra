@@ -64,6 +64,8 @@ namespace NeonSyndicate
             SkyFightFx.ResetStatics();
             GreatFx.ResetStatics();
             RivalFx.ResetStatics();
+            HeartFx.ResetStatics();
+            HeartSky.ResetStatics();
             PetUnleashFx.ResetStatics();
             PetRiteFx.ResetStatics();
             RiteStoneLook.ResetStatics();

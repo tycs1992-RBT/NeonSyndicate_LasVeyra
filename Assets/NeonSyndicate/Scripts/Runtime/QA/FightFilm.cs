@@ -31,6 +31,11 @@ namespace NeonSyndicate
         private readonly System.Collections.Concurrent.ConcurrentBag<byte[]> _free = new System.Collections.Concurrent.ConcurrentBag<byte[]>();
         private FightFilmEar _ear;
 
+        // the rolling film: only the stretches somebody asked for stay
+        private float _hold;
+        private int _oldest;
+        private readonly List<Vector2Int> _keep = new List<Vector2Int>();
+
         /// <summary>How many pictures were written so far, and how many the game had no time for.</summary>
         public int Written { get { return _written; } }
         public int Missed { get { return _missed; } }
@@ -38,6 +43,9 @@ namespace NeonSyndicate
         /// <summary>Seconds of film so far, and the folder it goes into.</summary>
         public float Seconds { get { return (float)(Time.realtimeSinceStartupAsDouble - _start); } }
         public string Folder { get { return _folder; } }
+
+        /// <summary>True when this frame goes into the film: a single picture of the screen taken in the same frame would come out black.</summary>
+        public bool TakesNow { get { return _on && (int)((Time.realtimeSinceStartupAsDouble + 0.004 - _start) * _rate) >= _next; } }
 
         /// <summary>Starts filming into a folder (it is made when it is missing), rate pictures a second.</summary>
         public static FightFilm Begin(string folder, int rate)
@@ -51,9 +59,49 @@ namespace NeonSyndicate
             f._start = Time.realtimeSinceStartupAsDouble;
             f._on = true;
             AudioListener ear = FindAnyObjectByType<AudioListener>();
-            if (ear != null) f._ear = ear.gameObject.AddComponent<FightFilmEar>();
+            if (ear != null)
+            {
+                f._ear = ear.gameObject.AddComponent<FightFilmEar>();
+                f._ear.Begin(Path.Combine(folder, "film.wav"));
+            }
             f.StartCoroutine(f.Roll());
             return f;
+        }
+
+        /// <summary>
+        /// A rolling film for a long fight: pictures older than this many seconds are thrown away again, except the stretches that
+        /// Keep asked for. The sound is kept whole.
+        /// </summary>
+        public void Rolling(float seconds) { _hold = Mathf.Max(2f, seconds); }
+
+        /// <summary>Something worth seeing happens now: the film keeps what was just before it and what comes after it.</summary>
+        public void Keep(float before, float after)
+        {
+            int now = (int)(Seconds * _rate);
+            _keep.Add(new Vector2Int(now - (int)(before * _rate), now + (int)(after * _rate)));
+        }
+
+        private void Forget(int now)
+        {
+            int until = now - (int)(_hold * _rate);
+            List<string> gone = null;
+            for (; _oldest < until; _oldest++)
+            {
+                bool kept = false;
+                for (int i = 0; i < _keep.Count && !kept; i++) kept = _oldest >= _keep[i].x && _oldest <= _keep[i].y;
+                if (kept) continue;
+                if (gone == null) gone = new List<string>(64);
+                gone.Add(Path.Combine(_folder, "f_" + _oldest.ToString("00000") + ".jpg"));
+            }
+            if (gone == null) return;
+            ThreadPool.QueueUserWorkItem(o =>
+            {
+                foreach (string f in gone)
+                {
+                    try { File.Delete(f); }
+                    catch (Exception) { }
+                }
+            });
         }
 
         private IEnumerator Roll()
@@ -66,6 +114,7 @@ namespace NeonSyndicate
                 if (now < _next) continue;
                 _missed += now - _next;
                 _next = now + 1;
+                if (_hold > 0f && now - _oldest > (_hold + 1f) * _rate) Forget(now);
                 if (_waiting >= MostWaiting) { _missed++; continue; }
                 try { Take(now); }
                 catch (Exception e)
@@ -130,7 +179,7 @@ namespace NeonSyndicate
             double seconds = Time.realtimeSinceStartupAsDouble - _start;
             if (_ear != null)
             {
-                _ear.Save(Path.Combine(_folder, "film.wav"));
+                _ear.End();
                 Destroy(_ear);
                 _ear = null;
             }
